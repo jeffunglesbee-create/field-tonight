@@ -1,0 +1,97 @@
+# The mutation table against the F# suite, sharded (scripts/mutation-check.mjs). Each shard breaks its mutations one at a time and requires the suite to go red.
+# The merge job refuses to pass unless EVERY id in the table was run, every verdict is CAUGHT, and each tree was restored clean (scripts/mutation-merge.mjs).
+# Triggers: a push of outbox/.trigger-mutation-run, or workflow_dispatch. No schedule: about 40 s a mutation x 205, an Actions cost, so it is run when asked.
+name: mutation-run
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-mutation-run'
+
+permissions:
+  contents: write
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/10', '2/10', '3/10', '4/10', '5/10', '6/10', '7/10', '8/10', '9/10', '10/10']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci
+      - name: The harness's own logic, before it judges anything
+        run: |
+          node scripts/mutation-check.mjs --self-test
+          node scripts/mutation-merge.mjs --self-test
+          node scripts/mutation-check.mjs --anchors
+      - name: Run this shard
+        id: run
+        continue-on-error: true
+        run: |
+          S="${{ matrix.shard }}"
+          node scripts/mutation-check.mjs --shard "$S" --out "outbox/mutation-shard-${S%%/*}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ strategy.job-index }}
+          path: outbox/mutation-shard-*.json
+          if-no-files-found: warn
+      - name: This shard's result decides its job
+        if: steps.run.outcome != 'success'
+        run: |
+          echo "a mutation in this shard was not CAUGHT, or the run stopped (see the step log)"
+          exit 1
+
+  merge:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+          pattern: shard-*
+          merge-multiple: true
+      - name: Merge, and require every id
+        id: merge
+        continue-on-error: true
+        run: |
+          ls shards
+          node scripts/mutation-merge.mjs shards 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Commit the result
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git rm -q --ignore-unmatch outbox/.trigger-mutation-run
+          git add outbox/mutation-latest.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "mutation run: the table against the F# suite"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land"; exit 1; }
+      - name: The merge decides the job
+        if: steps.merge.outcome != 'success'
+        run: |
+          echo "the mutation run is not a pass (see mutation-latest.json)"
+          exit 1

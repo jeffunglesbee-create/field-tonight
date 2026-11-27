@@ -63,6 +63,13 @@ jobs:
           node scripts/proof-fs0025.mjs
       # The page itself, in a real browser, against a mocked relay answered from real captures (test/fixtures/). A failed install ends the job red
       # before the check runs; nothing after it is skipped that this job needs.
+      # The mutation harness's own logic, and that every anchor in its table still occurs exactly once (a stale anchor means a mutation silently stops running).
+      # The 205 mutations themselves are run by mutation-run.yml (sharded, on request): about 40 s each.
+      - name: The mutation harness (self-test and anchors)
+        run: |
+          node scripts/mutation-check.mjs --self-test
+          node scripts/mutation-merge.mjs --self-test
+          node scripts/mutation-check.mjs --anchors
       - name: Install Chromium
         timeout-minutes: 5
         run: npx playwright install chromium

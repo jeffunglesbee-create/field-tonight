@@ -6,3 +6,4 @@ bin/
 obj/
 fable_modules/
 *.proof-backup
+.mutation-state

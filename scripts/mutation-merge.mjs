@@ -1,0 +1,53 @@
+// Merge the shard records of a mutation run into one result, and refuse to call it a pass unless EVERY id in the table was run and each verdict is good.
+// A shard that never reported is not a pass: it is a missing denominator (Rule 91). Usage: node scripts/mutation-merge.mjs <dir with mutation-shard-*.json> | --self-test
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { GOOD } from './mutation-lib.mjs'
+
+/** Pure. `shards`: parsed shard files. `tableIds`: every id the table holds. */
+export const mergeShards = (shards, tableIds) => {
+  const records = shards.flatMap(s => s.records ?? [])
+  const seen = new Map()
+  for (const r of records) seen.set(r.id, r)
+  const missing = tableIds.filter(id => !seen.has(id))
+  const unknown = [...seen.keys()].filter(id => !tableIds.includes(id))
+  const tally = {}
+  for (const r of seen.values()) tally[r.verdict] = (tally[r.verdict] ?? 0) + 1
+  const notGood = [...seen.values()].filter(r => !GOOD.has(r.verdict) || r.restoredClean === false).map(r => ({ id: r.id, verdict: r.verdict, restoredClean: r.restoredClean, note: r.note ?? r.buildNote ?? null }))
+  const ok = missing.length === 0 && unknown.length === 0 && notGood.length === 0
+  return { ok, tally, missing, unknown, notGood, coverage: `checked ${seen.size} of ${tableIds.length} mutations in the table` }
+}
+
+const selfTest = () => {
+  const bad = []
+  const eq = (n, g, w) => { if (JSON.stringify(g) !== JSON.stringify(w)) bad.push(`${n}: got ${JSON.stringify(g)} want ${JSON.stringify(w)}`) }
+  const rec = (id, verdict = 'CAUGHT', restoredClean = true) => ({ id, verdict, restoredClean })
+  eq('all present and caught is ok', mergeShards([{ records: [rec('a'), rec('b')] }], ['a', 'b']).ok, true)
+  eq('a missing id is not ok and is named', (m => [m.ok, m.missing])(mergeShards([{ records: [rec('a')] }], ['a', 'b'])), [false, ['b']])
+  eq('a survivor is not ok', mergeShards([{ records: [rec('a'), rec('b', 'SURVIVED')] }], ['a', 'b']).ok, false)
+  eq('a tree not restored clean is not ok even when caught', mergeShards([{ records: [rec('a', 'CAUGHT', false)] }], ['a']).ok, false)
+  eq('an id the table does not hold is not ok', mergeShards([{ records: [rec('a'), rec('z')] }], ['a']).ok, false)
+  eq('two shards merge', mergeShards([{ records: [rec('a')] }, { records: [rec('b')] }], ['a', 'b']).coverage, 'checked 2 of 2 mutations in the table')
+  eq('no shards is not ok', mergeShards([], ['a']).ok, false)
+  const n0 = bad.length; eq('MUST-FAIL', mergeShards([{ records: [rec('a', 'SURVIVED')] }], ['a']).ok, true)
+  if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
+  if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
+  console.log('mutation-merge self-test: ok (the deliberately wrong expectation was refused)')
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--self-test')) selfTest()
+  else {
+    const dir = process.argv[2]
+    const { MUTATIONS } = await import('./mutations.mjs')
+    const shards = readdirSync(dir).filter(f => /^mutation-shard-.*\.json$/.test(f)).map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')))
+    const m = mergeShards(shards, MUTATIONS.map(x => x.id))
+    const out = { generated_at: new Date().toISOString(), shards: shards.length, ...m, records: shards.flatMap(s => s.records) }
+    const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'outbox', 'mutation-latest.json')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, JSON.stringify(out, null, 2) + '\n')
+    console.log(JSON.stringify({ ok: m.ok, tally: m.tally, missing: m.missing.length, notGood: m.notGood }, null, 1), '\n' + m.coverage)
+    process.exit(m.ok ? 0 : 1)
+  }
+}
