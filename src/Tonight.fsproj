@@ -15,6 +15,7 @@
        code (33 modules, none pulling in a diagnostic one), not guessed. -->
   <ItemGroup>
     <Compile Include="Verify.fs" />
+    <Compile Include="Fixtures.fs" />
     <Compile Include="Units.fs" />
     <Compile Include="Palette.fs" />
     <Compile Include="Market.fs" />
@@ -50,6 +51,7 @@
     <Compile Include="DrawView.fs" />
     <Compile Include="Suite.fs" />
     <Compile Include="Program.fs" />
+    <Compile Include="FixturesNode.fs" />
     <Compile Include="VerifyMain.fs" />
   </ItemGroup>
 

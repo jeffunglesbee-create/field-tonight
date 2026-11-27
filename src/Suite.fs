@@ -1407,12 +1407,1452 @@ let private otherSports () =
 // matches 61272 and 61315; outbox/live-capture-bsd-events-live-20261126-2338Z.json, event 7362, whole). The tennis route's odds and ~40 statistics
 // fields are left out of the inline copy because the decoder does not read them. Every check below holds on the good input and FAILS on its counter.
 
+/// Tennis: a scoreline that is an array, and the rules that constrain it.
+///
+/// Every row here was written AFTER `data/tennis-live.json` was captured, and
+/// two of the five invariants drafted before the capture did not survive it —
+/// see the header of `Tennis.fs`. The rows below are the ones the real payload
+/// supports.
+///
+/// COVERAGE, stated where the result is read (Rule 91). The capture carries
+/// statuses `live` and `interrupted` only. NO FINISHED MATCH is in it, so
+/// `Finished` is exercised by constructed inputs and not by a captured one. A
+/// finished tennis match is not a shape this fixture proves.
+let private tennis () : Verify.Sealed list =
+    [
+      // The set a match is CURRENTLY playing sits in the same array as the ones
+      // it has finished, with nothing marking it. What says which is which is
+      // the summary falling one short of the list — measured on all 11 rows.
+      Verify.check "the in-progress set is identified by the summary, not by a flag"
+          (fun (won, sets) ->
+              match Tennis.decode 1 "t" won sets with
+              | Ok m -> Tennis.inPlay m && Tennis.currentSet m = Some(5, 5)
+              | Error _ -> false)
+          // Menšik v Tien, US Open R32, exactly as captured: 1-1 in sets, third
+          // set live at 5-5.
+          (2, [ (3, 6, None); (6, 1, None); (5, 5, None) ])
+          // Same list, summary says all three are done. Then nothing is live.
+          (3, [ (3, 6, None); (6, 1, None); (5, 5, None) ])
+
+      // The summary and the list are two statements of the same fact, and a
+      // payload where they disagree by more than the one live set is not a
+      // match state — it is a decode error, and saying so is the point.
+      Verify.check "A SUMMARY THAT DISAGREES WITH THE SET LIST IS REFUSED"
+          (fun (won, sets) ->
+              match Tennis.decode 1 "t" won sets with
+              | Error(Tennis.SummaryDisagreesWithSets _) -> true
+              | _ -> false)
+          (0, [ (6, 3, None); (6, 4, None) ])
+          (2, [ (6, 3, None); (6, 4, None) ])
+
+      // The invariant the capture BROKE before it could ship. Applied to the
+      // whole array, "a set ends 6-n, 7-5 or 7-6" calls every live match
+      // corrupt: 5-5 is a perfectly good in-progress set. Applied to all but
+      // the last, it is true of all 11 captured rows.
+      Verify.check "a set BEFORE the last must be one a set can end on"
+          (fun (won, sets) ->
+              match Tennis.decode 1 "t" won sets with
+              | Error(Tennis.IllegalCompletedSet _) -> true
+              | _ -> false)
+          // 5-5 as a FINISHED first set is impossible.
+          (1, [ (5, 5, None); (2, 1, None) ])
+          // The same 5-5 as the LAST set is ordinary live play.
+          (0, [ (5, 5, None) ])
+
+      // A tiebreak is played at 6-6 and nowhere else, so it may accompany a 7-6
+      // and no other score. Both tiebreaks in the capture are on 7-6 sets.
+      Verify.check "a tiebreak belongs to a 7-6 set and no other"
+          (fun sets ->
+              match Tennis.decode 1 "t" 1 sets with
+              | Ok _ -> true
+              | Error _ -> false)
+          [ (7, 6, Some(8, 6)) ]
+          [ (6, 3, Some(7, 5)) ]
+
+      // The capture supplied this one; it was not guessed. `[8,6]` means a
+      // tiebreak is first to seven WIN BY TWO, not a race capped at seven.
+      Verify.check "A TIEBREAK IS WON BY TWO, so 7-6 in the breaker is refused"
+          (fun tb ->
+              match Tennis.decode 1 "t" 1 [ (7, 6, Some tb) ] with
+              | Ok _ -> true
+              | Error _ -> false)
+          (8, 6)
+          (7, 6)
+
+      // Sets won are RECOMPUTED from the completed sets rather than read back
+      // from the payload's summary. The summary chose which set is live; if the
+      // two could disagree afterwards, one of them would be decoration.
+      Verify.check "sets won are derived from the sets, not echoed from the summary"
+          (fun (won, sets) ->
+              match Tennis.decode 1 "t" won sets with
+              | Ok m -> Tennis.setsWon m = (1, 1)
+              | Error _ -> false)
+          (2, [ (3, 6, None); (6, 1, None); (5, 5, None) ])
+          (2, [ (6, 3, None); (6, 1, None); (5, 5, None) ])
+
+      // A finished match cannot be level. Reported rather than made
+      // unrepresentable: without a best-of — and the capture shows there is
+      // none, with `circuit` reading ATP on a women's match — "3-1 is
+      // impossible in a best-of-3" is not decidable here. "2-2 with nothing
+      // left to play" is, and it is what a decoder bug would actually produce.
+      Verify.check "A FINISHED MATCH CANNOT BE LEVEL"
+          (fun (won, sets) ->
+              match Tennis.decode 1 "t" won sets with
+              | Ok m -> Tennis.endedLevel m
+              | Error _ -> false)
+          (4, [ (6, 3, None); (3, 6, None); (6, 4, None); (4, 6, None) ])
+          (4, [ (6, 3, None); (3, 6, None); (6, 4, None); (6, 4, None) ])
+
+      // The whole captured payload decodes. Not a spot check on one row: every
+      // match in data/tennis-live.json, or this fails.
+      Verify.check "EVERY MATCH IN THE REAL CAPTURE DECODES"
+          (fun json -> Tennis.decodeAll json |> List.forall (fun r -> Result.isOk r))
+          (Fixtures.tennisLive ())
+          // The same capture with one completed set changed to 5-1, a score no
+          // set can end on. The mutation guards its own anchor — see
+          // (Fixtures.tennisLiveCorrupted ()). Written inline first, against a JSON
+          // shape the file does not use, and this row reported NO TEETH.
+          (Fixtures.tennisLiveCorrupted ())
+
+      // ── Sets.Finished, from a real capture at last ──────────────────────
+      //
+      // The coverage note at the top of this list said `Finished` was exercised
+      // by constructed inputs only, because the live capture comes from
+      // /bsd/tennis/matches/live and carries `live` and `interrupted` and
+      // nothing else. That note is now out of date, and this is why.
+      Verify.check "A FINISHED SLAM DECODES, AND NOTHING IN IT IS STILL BEING PLAYED"
+          (fun json ->
+              let rows = Tennis.decodeDrawNodes json
+              let ok = rows |> List.filter Result.isOk
+              // A PROPORTION, not "all", and the reason is a real row: node
+              // 36028 carries "tiebreak": [40, 15] on a 6-4 set. 40 and 15 are
+              // game points, not a breaker, so `completedSet` refuses it —
+              // correctly. Asserting all 127 would be asserting something
+              // false about the vendor's data.
+              //
+              // Nine tenths rather than a count, because a count would couple
+              // this row to one capture's contents. That coupling is what took
+              // the tennis fixture row to NO TEETH when the capture workflow
+              // ran a second time.
+              not (List.isEmpty rows)
+              && List.length ok * 10 >= List.length rows * 9
+              && ok |> List.forall (fun r ->
+                     match r with
+                     | Ok m -> not (Tennis.inPlay m)
+                     | Error _ -> false))
+          (Fixtures.tennisDraw ())
+          // Every set corrupted, not one — a proportion cannot be falsified by
+          // breaking a single match out of 127.
+          (Fixtures.tennisDrawSetCorrupted ())
+
+      // The refusal above is not a shrug. Every failure must be a scoreline the
+      // sport cannot produce, named as such — not a decoder that gave up.
+      //
+      // `IllegalTiebreak` ADDED 2026-09-07, and the reason is the row itself: the
+      // capture's one refusal is match 36028, whose second set is 6-4 carrying
+      // `tiebreak: [40, 15]`. That was reported as `IllegalCompletedSet` until
+      // the Draw panel printed the message out loud — "set 2 is 6-4, which is not
+      // a score a set ends on" — over a set whose games are perfectly legal. One
+      // case for two defects named the half of the row that was fine.
+      Verify.check "...and every match it refuses is refused for a stated reason"
+          (fun json ->
+              Tennis.decodeDrawNodes json
+              |> List.forall (fun r ->
+                     match r with
+                     | Ok _ -> true
+                     | Error(Tennis.IllegalCompletedSet _) -> true
+                     | Error(Tennis.IllegalTiebreak _) -> true
+                     | Error _ -> false))
+          (Fixtures.tennisDraw ())
+          // A payload whose sets list is empty: NoSets, which is a different
+          // error and must not be waved through by this row.
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":99,"p2":99}]}]}"""
+
+      // The split itself, on the shape that forced it. A 6-4 set carrying a
+      // tiebreak must report the TIEBREAK, because the games are legal and
+      // saying otherwise is a report about the wrong half of the row.
+      //
+      // The counterexample is the same set with the same illegal tiebreak on a
+      // score that is ALSO not a legal set — 4-3 — so it comes back as
+      // `IllegalCompletedSet`. That is what gives this row teeth: a
+      // `completedSetError` that always answered `IllegalTiebreak` whenever a
+      // tiebreak was present would pass the first input and fail this one.
+      Verify.check "an illegal tiebreak on a LEGAL set score is reported as a tiebreak"
+          (fun json ->
+              Tennis.decodeDrawNodes json
+              |> List.exists (fun r ->
+                     match r with
+                     | Error(Tennis.IllegalTiebreak _) -> true
+                     | Ok _ | Error _ -> false))
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":6,"p2":4,"tiebreak":[40,15]},{"p1":6,"p2":0}]}]}"""
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":4,"p2":3,"tiebreak":[40,15]},{"p1":6,"p2":0}]}]}"""
+
+      // ...and the other direction, so the pair cannot both be satisfied by a
+      // classifier that has stopped distinguishing. An illegal set score with NO
+      // tiebreak must stay `IllegalCompletedSet`.
+      Verify.check "...and an illegal set score with no tiebreak stays a set-score refusal"
+          (fun json ->
+              Tennis.decodeDrawNodes json
+              |> List.exists (fun r ->
+                     match r with
+                     | Error(Tennis.IllegalCompletedSet _) -> true
+                     | Ok _ | Error _ -> false))
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":4,"p2":3},{"p1":6,"p2":0}]}]}"""
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":6,"p2":4,"tiebreak":[40,15]},{"p1":6,"p2":0}]}]}"""
+
+      // The three retirements. A match that ENDED on an unfinished set is not
+      // in play and is not finished — measured in the capture, not anticipated:
+      // 35384 (4-5), 35152 (3-6 6-0 4-1) and 35142 (7-6 2-1), all status
+      // `finished`, all stopping mid-set.
+      Verify.check "A RETIREMENT IS NEITHER IN PLAY NOR FINISHED"
+          (fun json ->
+              Tennis.decodeDrawNodes json
+              |> List.choose (fun r -> match r with Ok m -> Some m | Error _ -> None)
+              |> List.exists (fun m -> (Tennis.abandonedSet m).IsSome && not (Tennis.inPlay m)))
+          (Fixtures.tennisDraw ())
+          // A draw of one match played out to a completed set. No retirement in
+          // it, so nothing should report an abandoned set — which is what makes
+          // this row fail if `abandonedSet` ever answers on a finished match.
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":6,"p2":3},{"p1":6,"p2":4}]}]}"""
+
+      // ...and it is 127 matches, not one. `forall` is vacuous on an empty
+      // list, and `decodeDrawNodes` DROPS nodes with no sets — so a capture of
+      // an unplayed draw would satisfy the row above by having nothing in it.
+      Verify.check "...and a finished slam is 127 matches, not a handful"
+          (fun json -> List.length (Tennis.decodeDrawNodes json) >= 127)
+          (Fixtures.tennisDraw ())
+          // One node, played. Decodes cleanly, is not a slam.
+          """{"nodes":[{"id":1,"round":"Final","sets":[{"p1":6,"p2":3}]}]}"""
+
+      // A capture that decoded zero matches would satisfy `List.forall` on an
+      // empty list, and the row above would pass while proving nothing. This is
+      // that hole, closed.
+      //
+      // NOT a fixed count. This asserted `= 11` against a file that
+      // capture-tennis-fixture.yml overwrites, so the next capture — eight
+      // matches instead of eleven — turned a correct suite red. A recapture is
+      // the fixture working as intended and must never read as a regression.
+      // What the row actually needs is that the list is not empty, which is
+      // exactly what makes forall vacuous.
+      Verify.check "...and the capture is not empty, which forall would not catch"
+          (fun json -> not (List.isEmpty (Tennis.decodeAll json)))
+          (Fixtures.tennisLive ())
+          "[]" ]
+
+/// The knockout draw. Every row here was written against a real slam edition
+/// read on 2026-09-06, and the split it exercises — what is REFUSED versus what
+/// is only REPORTED — was decided by that reading rather than by taste.
+///
+/// COVERAGE, stated where the result is read (Rule 91). Six editions were read.
+/// One of the six (Roland Garros Women 2026) has a canonical 64/32/16/8/4/2/1
+/// ladder; the other five do not. That is why "rounds halve" is a query here and
+/// not a construction law: as a law it would reject five real slams and pass on
+/// the tidy one, which is the shape of every apparatus defect this repo has
+/// counted.
+///
+/// The rows below use four-player mini draws (Semifinals + Final) rather than a
+/// captured 127-match edition, because a mutation has to be READABLE to be
+/// trustworthy — see the NO TEETH the tennis fixture row earned when its
+/// mutation was anchored to a set score the next capture overwrote. The real
+/// edition is exercised separately by the fixture rows at the end.
+let private draw () : Verify.Sealed list =
+    let p id name : Draw.Player =
+        { Id = id; Name = name; ShortName = None; CountryCode = None; Rank = None }
+    // A four-player draw: two semi-finals feeding one final.
+    // (matchId, round, p1, p2, winnerId, status)
+    let sf1 = (1, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+    let sf2 = (2, Draw.Semifinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished")
+    let fin = (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished")
+    let ok = [ sf1; sf2; fin ]
+    [
+      // The join is what makes this module worth having, and ambiguity is the
+      // one condition under which it must not answer. An `AmbiguousEdge` case
+      // was written for exactly that — and this row could not be given an input
+      // that reached it.
+      //
+      // For a winner to appear in two next-round matches, that player must
+      // appear twice in that round, and the player-twice law refuses first. The
+      // ambiguity check is strictly subsumed, so the case was deleted rather
+      // than left as an unreachable refusal that reads like an enforced one.
+      // This row is what remains: the shape that WOULD make a join ambiguous,
+      // refused one step earlier and under the stronger name.
+      //
+      // The relay keeps its 409, and it is reachable there: /bsd/tennis/draw
+      // performs the join with no player-twice law, so ambiguity is the only
+      // guard standing at the boundary where the vendor's rows arrive.
+      Verify.check "the shape that would make a join ambiguous is refused, one step earlier"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Error(Draw.PlayerTwiceInRound(r, pid)) -> r = "Final" && pid = 10
+              | _ -> false)
+          // One semi-final, two finals, Alcaraz in both — which is what joining
+          // two editions of one tournament produces. BSD id 135 holds 477
+          // matches across 2025 and 2026, and the first attempt at this join
+          // read that as ambiguity in the data.
+          [ sf1
+            (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished")
+            (4, Draw.Final, Some(p 10 "Alcaraz"), Some(p 13 "Zverev"), None, Some "scheduled") ]
+          ok
+
+      // A winner who is not one of the two players is not a winner. This is what
+      // would catch a join performed against the wrong row — the failure mode
+      // that produces a complete-looking bracket out of mismatched ids.
+      Verify.check "a winner who did not play in the match REFUSES the draw"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Error(Draw.WinnerNotInMatch _) -> true
+              | _ -> false)
+          [ sf1; sf2; (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 99, Some "finished") ]
+          ok
+
+      // "A player appears in at most one match per round" is the premise the
+      // whole join rests on. Without it a single hit is a coincidence rather
+      // than an edge, so a violation is refused rather than reported.
+      Verify.check "the same player twice in one round REFUSES the draw"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Error(Draw.PlayerTwiceInRound _) -> true
+              | _ -> false)
+          [ sf1
+            (2, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 13 "Zverev"), Some 10, Some "finished")
+            fin ]
+          ok
+
+      // Two matches sharing an id would make every edge address the wrong one,
+      // silently — the edges would still resolve, and to the wrong match.
+      Verify.check "two matches with one id REFUSE the draw"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Error(Draw.DuplicateMatchId _) -> true
+              | _ -> false)
+          [ sf1; (1, Draw.Semifinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished"); fin ]
+          ok
+
+      // The other half of the split, and the one a construction law would have
+      // got wrong. A Semifinals round holding ONE match is off canonical size —
+      // and five of the six real slam editions read on 2026-09-06 are
+      // off-canonical somewhere. It must BUILD.
+      Verify.check "a round short of its size still builds — it is reported, not refused"
+          (fun rows -> Draw.build "t" "2026" rows |> Result.isOk)
+          // One semi-final where two belong: an INNER round short by one, which
+          // is exactly Toronto 2025's Round of 32 = 15.
+          [ (1, Draw.Quarterfinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (2, Draw.Quarterfinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished")
+            (3, Draw.Quarterfinals, Some(p 14 "Medvedev"), Some(p 15 "Rune"), Some 14, Some "finished")
+            (4, Draw.Quarterfinals, Some(p 16 "Ruud"), Some(p 17 "Fritz"), Some 16, Some "finished")
+            (5, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished")
+            (7, Draw.Final, Some(p 10 "Alcaraz"), Some(p 14 "Medvedev"), Some 10, Some "finished") ]
+          // Nothing builds from nothing, which is the only way this predicate
+          // can be made to fail without breaking the very law it asserts.
+          []
+
+      // ...and having built, it says so. A draw that quietly returned an empty
+      // anomaly list would satisfy the row above while hiding the thing the row
+      // above exists to permit.
+      Verify.check "...and the short INNER round is REPORTED on the built draw"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.roundsOffCanonicalSize d |> List.exists (fun (r, have, want) ->
+                            r = "Semifinals" && have = 1 && want = 2)
+              | Error _ -> false)
+          [ (1, Draw.Quarterfinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (2, Draw.Quarterfinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished")
+            (3, Draw.Quarterfinals, Some(p 14 "Medvedev"), Some(p 15 "Rune"), Some 14, Some "finished")
+            (4, Draw.Quarterfinals, Some(p 16 "Ruud"), Some(p 17 "Fritz"), Some 16, Some "finished")
+            (5, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished")
+            (7, Draw.Final, Some(p 10 "Alcaraz"), Some(p 14 "Medvedev"), Some 10, Some "finished") ]
+          // The same one-semi-final shape with the quarter-finals removed. Now
+          // Semifinals IS the entry round, holds whoever did not get a bye, and
+          // has nothing to be short of. This row went red when that rule
+          // landed, on this exact input — which is the rule working, not the
+          // row: the old input asserted that an entry round reports.
+          [ sf1; (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished") ]
+
+      // US Open Men 2025 serves 31 second-round matches where 32 exist, so a
+      // player reaches Round of 32 without a winning row behind them. Real, and
+      // therefore a question rather than a refusal.
+      Verify.check "a player who appears without winning the round before is reported"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.playersFromNowhere d |> List.exists (fun (pid, r) -> pid = 14 && r = "Final")
+              | Error _ -> false)
+          // Medvedev is in the final having played no semi-final.
+          [ sf1; sf2; (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 14 "Medvedev"), None, Some "scheduled") ]
+          ok
+
+      // The champion is the Final's winner, read from the Final. A draw still
+      // being played has no champion, and None is the answer rather than a
+      // name-shaped placeholder.
+      Verify.check "the champion is the winner OF THE FINAL, and is None while it is unplayed"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.champion d |> Option.map (fun p -> p.Name) = Some "Alcaraz"
+              | Error _ -> false)
+          ok
+          // The same draw with the final unplayed. Alcaraz has still won a
+          // semi-final, so a champion read from "whoever won most" or from the
+          // last row would answer Alcaraz here.
+          [ sf1; sf2; (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), None, Some "scheduled") ]
+
+      // Edges are the product. Two semi-finals feeding one final is two edges,
+      // and the final feeds nothing — the champion is not an edge.
+      Verify.check "every completed match feeds exactly one edge, and the final feeds none"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.edgePairs d |> List.sort = [ (1, 3, 10); (2, 3, 12) ]
+              | Error _ -> false)
+          ok
+          // The final marked as feeding onward would be a third edge. It cannot
+          // be expressed as a Final row, so the mutation is the shape that
+          // WOULD produce one: a semi-final whose winner is not in the final.
+          [ sf1
+            (2, Draw.Semifinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 13, Some "finished")
+            fin ]
+
+      // A qualifying round is not a round of the draw. The relay excludes them;
+      // this is the second lock. A row carrying one must fail the decode rather
+      // than be dropped, because a dropped row makes a payload with qualifying
+      // in it build a clean-looking draw.
+      Verify.check "a round name outside the draw fails the decode, it is not dropped"
+          (fun json ->
+              match Draw.decodeResponse json with
+              | Error(Draw.UnknownRound n) -> n = "Qualification Final"
+              | _ -> false)
+          """{"tournament":{"name":"US Open, Men"},"season":"2025","nodes":[
+             {"id":1,"round":"Qualification Final","p1":{"id":1,"name":"A"},"p2":{"id":2,"name":"B"},"winnerId":1}]}"""
+          """{"tournament":{"name":"US Open, Men"},"season":"2025","nodes":[
+             {"id":1,"round":"Final","p1":{"id":1,"name":"A"},"p2":{"id":2,"name":"B"},"winnerId":1}]}"""
+
+      // A 96-draw Masters: 32 players get a bye, so the first round holds 32
+      // matches where a 128 ladder says 64. Measured against the relay on
+      // 2026-09-06 — nine of ten masters_1000 ids were flagged on their entry
+      // round and not one was missing a match.
+      Verify.check "the ENTRY round's size is never off-canonical, whatever the draw"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.roundsOffCanonicalSize d |> List.isEmpty
+              | Error _ -> false)
+          // A Masters shape in miniature: an entry round of ONE match where
+          // Semifinals says two, feeding a final. Under the old rule this
+          // reported Semifinals=1 want 2.
+          [ (1, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished") ]
+          // ...and an INNER round short by one still reports. Toronto 2025
+          // serves Round of 32 = 15 where 16 belong, and that is a match the
+          // vendor does not have. Two semi-finals, one quarter-final: the QF is
+          // the entry round and exempt, the SF is inner and one short of two.
+          [ (1, Draw.Quarterfinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (2, Draw.Quarterfinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished")
+            (3, Draw.Quarterfinals, Some(p 14 "Medvedev"), Some(p 15 "Rune"), Some 14, Some "finished")
+            (4, Draw.Quarterfinals, Some(p 16 "Ruud"), Some(p 17 "Fritz"), Some 16, Some "finished")
+            (5, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished")
+            (7, Draw.Final, Some(p 10 "Alcaraz"), Some(p 14 "Medvedev"), Some 10, Some "finished") ]
+
+      // The mirror. A draw still being played is filling its innermost round,
+      // and that round's size is not a fact about it yet. Found on the live
+      // page minutes after the entry-round rule shipped: US Open Women 2026
+      // served Quarterfinals=1 and the page said three were missing.
+      Verify.check "the innermost round of an UNFINISHED draw is not off-canonical"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.roundsOffCanonicalSize d |> List.isEmpty
+              | Error _ -> false)
+          // Four quarter-finals and ONE semi-final, no final at all: the
+          // semi-final round is still being played.
+          [ (1, Draw.Quarterfinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (2, Draw.Quarterfinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished")
+            (3, Draw.Quarterfinals, Some(p 14 "Medvedev"), Some(p 15 "Rune"), Some 14, Some "finished")
+            (4, Draw.Quarterfinals, Some(p 16 "Ruud"), Some(p 17 "Fritz"), Some 16, Some "finished")
+            (5, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished") ]
+          // The same shape with the final PLAYED. The draw is finished, the
+          // semi-final round is now interior, and one semi-final where two
+          // belong is a match that does not exist — US Open Men 2025's Round of
+          // 64 = 31 in miniature. It must still be found.
+          [ (1, Draw.Quarterfinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (2, Draw.Quarterfinals, Some(p 12 "Sinner"), Some(p 13 "Zverev"), Some 12, Some "finished")
+            (3, Draw.Quarterfinals, Some(p 14 "Medvedev"), Some(p 15 "Rune"), Some 14, Some "finished")
+            (4, Draw.Quarterfinals, Some(p 16 "Ruud"), Some(p 17 "Fritz"), Some 16, Some "finished")
+            (5, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished")
+            (7, Draw.Final, Some(p 10 "Alcaraz"), Some(p 14 "Medvedev"), Some 10, Some "finished") ]
+
+      // A Final that EXISTS is not a Final that has been played. It is
+      // scheduled before it is played, so the innermost exemption keys on the
+      // WINNER, not on the round being present.
+      Verify.check "a scheduled final does not make a draw complete"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> not (Draw.isComplete d)
+              | Error _ -> false)
+          [ sf1; sf2
+            (3, Draw.Final, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), None, Some "scheduled") ]
+          ok
+
+      // The entry round is the outermost one PRESENT, not Round of 128. Monte
+      // Carlo and Paris start at Round of 64; Indian Wells, mid-tournament,
+      // started at Round of 32.
+      Verify.check "the entry round is the outermost round present, not a fixed one"
+          (fun rows ->
+              match Draw.build "t" "2026" rows with
+              | Ok d -> Draw.entryRound d = Some Draw.Quarterfinals
+              | Error _ -> false)
+          [ (1, Draw.Quarterfinals, Some(p 10 "Alcaraz"), Some(p 11 "Djokovic"), Some 10, Some "finished")
+            (5, Draw.Semifinals, Some(p 10 "Alcaraz"), Some(p 12 "Sinner"), Some 10, Some "finished") ]
+          // A draw that starts a round earlier. If entryRound returned a fixed
+          // round rather than the outermost present, both of these would answer
+          // the same thing.
+          [ (0, Draw.RoundOf16, Some(p 20 "A"), Some(p 21 "B"), Some 20, Some "finished")
+            (1, Draw.Quarterfinals, Some(p 20 "A"), Some(p 11 "Djokovic"), Some 20, Some "finished")
+            (5, Draw.Semifinals, Some(p 20 "A"), Some(p 12 "Sinner"), Some 20, Some "finished") ]
+
+      // `pathOf` and `setScores` exist because a bracket prints both: which
+      // matches a player appeared in, and what the scores were. Neither had a
+      // caller until these rows, and `check:unused` said so by name.
+      //
+      // The champion's path is the draw's spine — one match per round, every
+      // one won, in order.
+      Verify.check "the champion's path is one match per round, all won, in order"
+          (fun json ->
+              match Draw.decodeResponse json with
+              | Error _ -> false
+              | Ok d ->
+                  match Draw.champion d with
+                  | None -> false
+                  | Some c ->
+                      let path = Draw.pathOf d c.Id
+                      // Seven rounds, every one a win, and no round twice —
+                      // which is the premise the whole winner-join rests on.
+                      List.length path = List.length (Draw.roundsPresent d)
+                      && path |> List.forall (fun (_, _, won) -> won)
+                      && (path |> List.map (fun (_, r, _) -> r) |> List.distinct |> List.length)
+                         = List.length path)
+          (Fixtures.tennisDraw ())
+          // A two-match draw where the "champion" lost their semi-final: the
+          // final's winner never played the round before it. Decodes cleanly,
+          // and no path through it is all wins.
+          """{"tournament":{"name":"x"},"season":"2026","nodes":[
+             {"id":1,"round":"Semifinals","p1":{"id":10,"name":"A"},"p2":{"id":11,"name":"B"},"winnerId":11},
+             {"id":3,"round":"Final","p1":{"id":10,"name":"A"},"p2":{"id":11,"name":"B"},"winnerId":10}]}"""
+
+      // Every completed set of the real capture is a score a set can end on.
+      // Guaranteed by construction — `completedSet` is the only way to build
+      // one — so this is the guarantee being READ BACK rather than a new claim,
+      // and it is what gives `setScores` and `completedPair` a consumer.
+      Verify.check "every completed set read back from a real slam is a legal set score"
+          (fun json ->
+              let ms = Tennis.decodeDrawNodes json
+                       |> List.choose (fun r -> match r with Ok m -> Some m | Error _ -> None)
+              let legal (a, b) =
+                  let hi = max a b
+                  let lo = min a b
+                  (hi = 6 && lo <= 4) || (hi = 7 && (lo = 5 || lo = 6))
+              not (List.isEmpty ms)
+              && ms |> List.forall (fun m -> Tennis.setScores m |> List.forall legal)
+              // ...and it read something. `forall` on a match with no completed
+              // sets is vacuous, and a retirement in the first set has none.
+              //
+              // MORE SETS THAN MATCHES, which is true of any real tennis — the
+              // shortest completed match is two sets — and false of a read that
+              // returned nothing. The first version of this line said `> 300`,
+              // a number picked by eye; the capture holds 284 completed sets
+              // across 126 matches and the row went red. A floor guessed from
+              // the shape of the data is a floor that fails on the next capture.
+              && ms |> List.sumBy (fun m -> List.length (Tennis.setScores m))
+                 > List.length ms)
+          (Fixtures.tennisDraw ())
+          // Every set corrupted to 9-n. If `setScores` returned the abandoned
+          // or live set alongside the completed ones, this is where it would
+          // show — those are exactly the scores that are not legal set scores.
+          (Fixtures.tennisDrawSetCorrupted ())
+
+      // ── the real capture ───────────────────────────────────────────────
+      //
+      // Roland Garros WTA 2026, 127 main-draw matches, captured from the
+      // deployed relay. The eleven rows above use four-player mini draws so
+      // their mutations stay readable; this is the one that proves the module
+      // decodes an actual slam.
+      Verify.check "A REAL SLAM DRAW DECODES AND BUILDS"
+          (fun json -> Draw.decodeResponse json |> Result.isOk)
+          (Fixtures.tennisDraw ())
+          // The same capture with one match's round renamed to a qualifying
+          // round. The mutation derives its anchor from the file rather than
+          // naming a value in it — see (Fixtures.tennisDrawCorrupted ()), and the
+          // NO TEETH the tennis fixture row earned for doing the opposite.
+          (Fixtures.tennisDrawCorrupted ())
+
+      // A capture that decoded to a one-match draw would satisfy the row above
+      // while proving nothing about seven rounds. Not a fixed count: the
+      // capture workflow can be pointed at a different edition, and a suite
+      // coupled to the CONTENTS of a file a workflow rewrites turns a working
+      // recapture into a red run. What the row needs is that the ladder is a
+      // full one.
+      Verify.check "...and it is a WHOLE draw — seven rounds, not one match"
+          (fun json ->
+              match Draw.decodeResponse json with
+              | Ok d -> List.length (Draw.roundsPresent d) = 7 && Draw.matchCount d >= 127
+              | Error _ -> false)
+          (Fixtures.tennisDraw ())
+          // A final and nothing else: decodes cleanly, and is not a draw.
+          """{"tournament":{"name":"x"},"season":"2026","nodes":[
+             {"id":1,"round":"Final","p1":{"id":1,"name":"A"},"p2":{"id":2,"name":"B"},"winnerId":1}]}"""
+
+      // 126 edges from 127 matches: every match feeds the next except the
+      // final. This is the product of the whole module and the number the
+      // relay's own verify run re-derives independently.
+      Verify.check "every match of the real draw but the final feeds exactly one edge"
+          (fun json ->
+              match Draw.decodeResponse json with
+              | Ok d -> Draw.edgeCount d = Draw.matchCount d - 1
+              | Error _ -> false)
+          (Fixtures.tennisDraw ())
+          // A draw whose semi-final winner never reaches the final: three
+          // matches, one edge, and matchCount - 1 is two.
+          """{"tournament":{"name":"x"},"season":"2026","nodes":[
+             {"id":1,"round":"Semifinals","p1":{"id":10,"name":"A"},"p2":{"id":11,"name":"B"},"winnerId":10},
+             {"id":2,"round":"Semifinals","p1":{"id":12,"name":"C"},"p2":{"id":13,"name":"D"},"winnerId":12},
+             {"id":3,"round":"Final","p1":{"id":10,"name":"A"},"p2":{"id":99,"name":"E"},"winnerId":10}]}"""
+
+      // The real draw is canonical, which is what makes it the right capture:
+      // it is the one edition of the three the relay verifies where nothing is
+      // off size. A row asserting the OPPOSITE would be satisfied by any draw
+      // at all, so this asserts the empty list and falsifies with a real one.
+      Verify.check "the captured draw is canonical in every round after the entry round"
+          (fun json ->
+              match Draw.decodeResponse json with
+              | Ok d -> Draw.roundsOffCanonicalSize d |> List.isEmpty
+              | Error _ -> false)
+          (Fixtures.tennisDraw ())
+          // An INNER round short by one — four quarter-finals and a single
+          // semi-final. The first version of this row used a lone semi-final
+          // and a final, which the entry-round rule made exempt: the row went
+          // NO TEETH the moment that rule landed, and said so.
+          """{"tournament":{"name":"x"},"season":"2026","nodes":[
+             {"id":1,"round":"Quarterfinals","p1":{"id":10,"name":"A"},"p2":{"id":11,"name":"B"},"winnerId":10},
+             {"id":2,"round":"Quarterfinals","p1":{"id":12,"name":"C"},"p2":{"id":13,"name":"D"},"winnerId":12},
+             {"id":3,"round":"Quarterfinals","p1":{"id":14,"name":"E"},"p2":{"id":15,"name":"F"},"winnerId":14},
+             {"id":4,"round":"Quarterfinals","p1":{"id":16,"name":"G"},"p2":{"id":17,"name":"H"},"winnerId":16},
+             {"id":5,"round":"Semifinals","p1":{"id":10,"name":"A"},"p2":{"id":12,"name":"C"},"winnerId":10},
+             {"id":7,"round":"Final","p1":{"id":10,"name":"A"},"p2":{"id":14,"name":"E"},"winnerId":10}]}"""
+
+      // The relay's field names, not BSD's. The relay maps short_name to
+      // shortName and current_ranking.position to rank before this sees a row,
+      // and `rank` is a RANKING — there is no seed field anywhere on a BSD
+      // tennis row or player, measured 2026-09-06.
+      Verify.check "the relay's payload decodes, rank included"
+          (fun json ->
+              match Draw.decodeResponse json with
+              | Ok d ->
+                  Draw.champion d
+                  |> Option.map (fun p -> p.Name, p.Rank)
+                  |> (=) (Some("Alcaraz", Some 2))
+              | Error _ -> false)
+          """{"tournament":{"name":"US Open, Men"},"season":"2025","nodes":[
+             {"id":3,"round":"Final","p1":{"id":10,"name":"Alcaraz","shortName":"C. Alcaraz","countryCode":"ES","rank":2},
+              "p2":{"id":12,"name":"Sinner","shortName":"J. Sinner","countryCode":"IT","rank":1},
+              "winnerId":10,"status":"finished"}]}"""
+          // The same payload with rank absent. A decoder that defaulted a
+          // missing rank to a number would pass this.
+          """{"tournament":{"name":"US Open, Men"},"season":"2025","nodes":[
+             {"id":3,"round":"Final","p1":{"id":10,"name":"Alcaraz"},
+              "p2":{"id":12,"name":"Sinner"},"winnerId":10,"status":"finished"}]}"""
+    ]
+
+let private lineups () =
+    // Inline rather than read from data/lineups-*.json ON PURPOSE. Those two
+    // files are rewritten by capture-lineups-fixture.yml every time it runs, and
+    // src/Fixtures.fs records what happens to a check anchored on a captured
+    // value: the tennis suite dropped 119 -> 117 when a recapture changed a
+    // scoreline the assertions named. The bodies below are the SHAPES, which are
+    // the contract; the captures exercise the real bytes in the render check.
+    let served = """{"lineups":{"home":{"team_name":"H","formation":"4-4-2","confidence":0.8,"players":[{"name":"A","position":"G","jersey_number":1,"ai_score":0.7}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}}"""
+    let body status = sprintf """%s,"lineup_status":%s}""" served status
+    let predicted = body "\"predicted\""
+    let confirmed = body "\"confirmed\""
+    let unstated = served + "}"
+    let nulled = body "null"
+    let blankStatus = body "\"\""
+    let unknown = body "\"probable\""
+    let emptySheet = """{"lineups":{},"lineup_status":"predicted"}"""
+    let noKey = """{"lineup_status":"predicted"}"""
+    let nullSheet = """{"lineups":null,"lineup_status":"predicted"}"""
+    let garbage = """{"lineups":{"home":"""
+    // A name on the sheet AND on the injury list, and the same shape without it.
+    let clash =
+        """{"lineup_status":"confirmed","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"A","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
+    let noClash =
+        """{"lineup_status":"confirmed","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"Z","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
+    let clashUnstated =
+        """{"lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"A","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
+
+    let answerOf (json: string) = (Lineups.fromString json).Answer
+
+    /// A real decoded side, so a `Sheet` can be constructed for the
+    /// standings-iteration check below without hand-building a record.
+    let aSide =
+        match Lineups.sidesOf (answerOf predicted) with
+        | Some(h, _) -> h
+        | None -> failwith "the predicted fixture body must decode to two sides"
+
+    let isPredictedSheet json =
+        match answerOf json with
+        | Lineups.Sheet(Lineups.Standing.Predicted, _, _) -> true
+        | _ -> false
+
+    let isConfirmedSheet json =
+        match answerOf json with
+        | Lineups.Sheet(Lineups.Standing.Confirmed, _, _) -> true
+        | _ -> false
+
+    let isAnySheet json =
+        match answerOf json with
+        | Lineups.Sheet _ -> true
+        | _ -> false
+
+    let is (expected: Lineups.Answer) json = answerOf json = expected
+
+    [ // --- the two answers ------------------------------------------------
+      Verify.check "a predicted body decodes as a PREDICTED sheet" isPredictedSheet predicted confirmed
+      Verify.check "a confirmed body decodes as a CONFIRMED sheet" isConfirmedSheet confirmed predicted
+
+      // --- the five non-answers, each refusing a different neighbour ------
+      //
+      // THE ONE THAT MATTERS MOST. `status-unrecognised` is the non-answer the
+      // commissioning document does not name — it lists three. A decoder built
+      // to three falls through on the fourth, and falling through means drawing
+      // the sheet under whichever standing the fall-through lands on. A sheet
+      // drawn as confirmed over a status nobody has seen is the fabrication the
+      // document exists to prevent.
+      Verify.check "an unrecognised status is NOT a sheet of a known kind"
+          (fun json -> not (isAnySheet json))
+          unknown
+          predicted
+
+      Verify.check "an unrecognised status KEEPS THE WORD, so the page can name it"
+          (fun json ->
+              match answerOf json with
+              | Lineups.SheetOfUnknownKind(s, _, _) -> s = "probable"
+              | _ -> false)
+          unknown
+          unstated
+
+      Verify.check "an absent status is UNSTATED, never predicted"
+          (fun json ->
+              match answerOf json with
+              | Lineups.SheetOfUnstatedKind _ -> true
+              | _ -> false)
+          unstated
+          predicted
+
+      Verify.check "a NULL status is unstated too, not a sheet"
+          (fun json ->
+              match answerOf json with
+              | Lineups.SheetOfUnstatedKind _ -> true
+              | _ -> false)
+          nulled
+          confirmed
+
+      Verify.check "an EMPTY-STRING status is unstated as well — the third of Rule 99's four"
+          (fun json ->
+              match answerOf json with
+              | Lineups.SheetOfUnstatedKind _ -> true
+              | _ -> false)
+          blankStatus
+          predicted
+
+      // --- the three fills that are not a sheet ---------------------------
+      //
+      // Each MustFail is one of the OTHER two, so none of these can pass by
+      // being generically "not a sheet".
+      Verify.check "an EMPTY lineups object is served-empty, not a missing key"
+          (is Lineups.ServedEmpty)
+          emptySheet
+          noKey
+
+      Verify.check "a MISSING lineups key is not-in-payload, not served-empty"
+          (is Lineups.NotInPayload)
+          noKey
+          emptySheet
+
+      Verify.check "an explicit NULL lineups is its own case, not served-empty"
+          (is Lineups.ExplicitlyNull)
+          nullSheet
+          emptySheet
+
+      Verify.check "...and not a missing key either"
+          (is Lineups.ExplicitlyNull)
+          nullSheet
+          noKey
+
+      // --- the failure -----------------------------------------------------
+      //
+      // A body that will not parse means the state is UNKNOWN. Rendering it as
+      // an empty sheet tells the reader nobody has been named, which the payload
+      // never said.
+      Verify.check "a body that does not decode is UPSTREAM FAILED, not an empty sheet"
+          (fun json ->
+              match answerOf json with
+              | Lineups.UpstreamFailed _ -> true
+              | _ -> false)
+          garbage
+          emptySheet
+
+      // --- the seven sentences differ -------------------------------------
+      //
+      // Task 3: the non-answers "must not render as a thin team sheet" and they
+      // are not each other. If two of these ever collapse to the same string,
+      // two different facts are being reported identically, which is the defect
+      // in a different place.
+      Verify.check "ALL SEVEN HEADLINES ARE DISTINCT"
+          (fun (answers: Lineups.Answer list) ->
+              let said = answers |> List.map Lineups.headline
+              List.length (List.distinct said) = List.length said)
+          [ answerOf predicted
+            answerOf confirmed
+            answerOf unstated
+            answerOf unknown
+            answerOf emptySheet
+            answerOf noKey
+            answerOf nullSheet ]
+          [ answerOf predicted; answerOf predicted ]
+
+      // None of the seven may say the phrase the relay's own source forbids.
+      //
+      // THIS CHECK FAILED ON ITS FIRST RUN, on the code it was written against,
+      // and it is the reason `headline` no longer interpolates anything into
+      // the failure sentence. The original wrote the upstream detail into its
+      // prose, so `UpstreamFailed "no lineup announced"` produced a page that
+      // said the phrase in its own voice — through a field the page does not
+      // control. The sentences are fixed text now and the detail is a separate
+      // diagnostic line.
+      //
+      // The predicate takes SENTENCES rather than answers so it has a
+      // counterexample at all: once the sentences are fixed, no `Answer` can
+      // produce the phrase, and a check with no reachable failure is the
+      // toothless shape this harness refuses.
+      Verify.check "NO headline says \"no lineup announced\""
+          (fun (said: string list) ->
+              said |> List.forall (fun t -> not (t.Contains "no lineup announced")))
+          [ Lineups.headline (answerOf predicted)
+            Lineups.headline (answerOf confirmed)
+            Lineups.headline (answerOf unstated)
+            Lineups.headline (answerOf unknown)
+            Lineups.headline (answerOf emptySheet)
+            Lineups.headline (answerOf noKey)
+            Lineups.headline (answerOf nullSheet)
+            Lineups.headline (Lineups.UpstreamFailed "no lineup announced") ]
+          [ Lineups.headline (answerOf predicted)
+            "the vendor reports no lineup announced for this fixture" ]
+
+      // The specific defect, asserted directly: the upstream detail does not
+      // reach the sentence.
+      //
+      // The assertion is "the detail does not APPEAR", which is weaker than
+      // "the detail is not interpolated" for a detail that happens to be a
+      // substring of the fixed wording — which is exactly what the MustFail
+      // below is, and why it fails. That boundary is stated rather than left
+      // for a reader to discover.
+      Verify.check "an upstream detail does not reach the headline"
+          (fun (detail: string) ->
+              not ((Lineups.headline (Lineups.UpstreamFailed detail)).Contains detail))
+          "the response did not decode: Expecting an object at $.lineups"
+          "The request failed."
+
+      // ...and it is still reported, in its own channel.
+      Verify.check "the detail is REPORTED, in a diagnostic rather than in prose"
+          (fun (a: Lineups.Answer) -> Option.isSome (Lineups.failureDetail a))
+          (Lineups.UpstreamFailed "boom")
+          (answerOf predicted)
+
+      // A status is a token, not a sentence. The word survives so the page can
+      // name what it refused; a sentence smuggled through the same field does
+      // not survive intact.
+      Verify.check "an unrecognised status survives as a TOKEN"
+          (fun (raw: string) -> Lineups.safeToken raw = Some "probable")
+          "probable"
+          "probable lineup, per the vendor"
+
+      Verify.check "a status with nothing token-shaped in it yields None, not an empty quote"
+          (fun (raw: string) -> Option.isNone (Lineups.safeToken raw))
+          "   ...   "
+          "xi"
+
+      // --- the mark is a property of the row ------------------------------
+      Verify.check "a predicted sheet and a confirmed one carry DIFFERENT row marks"
+          (fun (a: Lineups.Answer, b: Lineups.Answer) ->
+              match Lineups.markFor a, Lineups.markFor b with
+              | Some x, Some y -> x <> y
+              | _ -> false)
+          (answerOf predicted, answerOf confirmed)
+          (answerOf predicted, answerOf predicted)
+
+      // ADDED HERE, not ported: the laboratory's rows above only compare the two marks with each other, so swapping which standing gets which mark
+      // passed the whole suite (found by mutation on 2026-11-27, field-tonight). This pins the direction.
+      Verify.check "a predicted sheet is marked Unannounced and a confirmed one Announced, not the other way round"
+          (fun (a: Lineups.Answer, b: Lineups.Answer) ->
+              Lineups.markFor a = Some Lineups.Unannounced && Lineups.markFor b = Some Lineups.Announced)
+          (answerOf predicted, answerOf confirmed)
+          (answerOf confirmed, answerOf predicted)
+
+      Verify.check "an answer with no players has NO row mark rather than a default one"
+          (fun (a: Lineups.Answer) -> Option.isNone (Lineups.markFor a))
+          (answerOf emptySheet)
+          (answerOf predicted)
+
+      Verify.check "a sheet of unstated kind is marked as such, not as either answer"
+          (fun (a: Lineups.Answer) -> Lineups.markFor a = Some Lineups.KindNotStated)
+          (answerOf unstated)
+          (answerOf confirmed)
+
+      // THE TWO CHECKS ABOVE COMPARE CASES, AND THE PAGE PRINTS WORDS.
+      //
+      // That gap was not noticed by reading. It was found by mutation
+      // (`lineups-mark-says-one-thing`): changing `markWord Announced` from
+      // "confirmed" to "predicted" left every check above green, because
+      // `Unannounced <> Announced` is still true — while every row of a
+      // CONFIRMED team sheet rendered the word "predicted". Which is the
+      // commissioning document's opening sentence, arrived at through the one
+      // layer its checks were not looking at.
+      //
+      // So the word is asserted as well as the case. A mark is only a treatment
+      // if what it prints differs.
+      Verify.check "THE THREE MARKS PRINT THREE DIFFERENT WORDS"
+          (fun (marks: Lineups.RowMark list) ->
+              let words = marks |> List.map Lineups.markWord
+              List.length (List.distinct words) = List.length words)
+          [ Lineups.Unannounced; Lineups.Announced; Lineups.KindNotStated ]
+          [ Lineups.Unannounced; Lineups.Announced; Lineups.Unannounced ]
+
+      Verify.check "...and a predicted sheet's WORD is not a confirmed sheet's"
+          (fun (a: Lineups.Answer, b: Lineups.Answer) ->
+              match Lineups.markFor a, Lineups.markFor b with
+              | Some x, Some y -> Lineups.markWord x <> Lineups.markWord y
+              | _ -> false)
+          (answerOf predicted, answerOf confirmed)
+          (answerOf predicted, answerOf predicted)
+
+      // The colours are the redundant channel and must not collapse either —
+      // same failure one layer over.
+      Verify.check "...and they resolve to different palette tokens"
+          (fun (a: Lineups.Answer, b: Lineups.Answer) ->
+              match Lineups.markFor a, Lineups.markFor b with
+              | Some x, Some y -> Lineups.markSemantic x <> Lineups.markSemantic y
+              | _ -> false)
+          (answerOf predicted, answerOf confirmed)
+          (answerOf predicted, answerOf predicted)
+
+      // EVERY standing, iterated rather than spelled out. A third `Standing`
+      // added without a distinct word would pass the pairwise check above,
+      // which only knows about two.
+      //
+      // The predicate takes the list so it HAS a counterexample: the property
+      // holds for every real `Standing`, so a predicate over `Standing` alone
+      // could not be made to fail and would have no teeth.
+      Verify.check "EVERY standing yields a mark, and no two standings share a word"
+          (fun (standings: Lineups.Standing list) ->
+              let words =
+                  standings
+                  |> List.map (fun st -> Lineups.markFor (Lineups.Sheet(st, aSide, aSide)))
+                  |> List.choose id
+                  |> List.map Lineups.markWord
+              List.length words = List.length standings
+              && List.length (List.distinct words) = List.length words)
+          Lineups.allStandings
+          [ Lineups.Standing.Predicted; Lineups.Standing.Predicted ]
+
+      // `hasPlayers` and `markFor` are two functions over the same seven cases
+      // and they must agree. Disagreement is either a marked sheet with nothing
+      // to mark, or rows drawn with no mark on them — the second being the
+      // failure this whole surface exists to prevent.
+      //
+      // Expectations are carried in the input so a wrong one is a real
+      // counterexample, rather than a property no list of answers can violate.
+      Verify.check "hasPlayers and markFor AGREE on all seven answers"
+          (fun (pairs: (Lineups.Answer * bool) list) ->
+              pairs
+              |> List.forall (fun (a, expected) ->
+                  Lineups.hasPlayers a = expected
+                  && Option.isSome (Lineups.markFor a) = expected))
+          [ answerOf predicted, true
+            answerOf confirmed, true
+            answerOf unstated, true
+            answerOf unknown, true
+            answerOf emptySheet, false
+            answerOf noKey, false
+            answerOf nullSheet, false
+            Lineups.UpstreamFailed "boom", false ]
+          [ answerOf predicted, true
+            answerOf emptySheet, true ]
+
+      // --- the name seal ---------------------------------------------------
+      //
+      // A nameless row renders as a player who has not been announced, which the
+      // payload did not say. The MustFail is a real name: a predicate that
+      // dropped everything would pass the first half and fail here.
+      Verify.check "a BLANK name is dropped rather than rendered as an empty row"
+          (fun (raw: string) -> Option.isNone (Lineups.tryPlayerName raw))
+          "   "
+          "Kristijan Kahlina"
+
+      Verify.check "an empty name is dropped too"
+          (fun (raw: string) -> Option.isNone (Lineups.tryPlayerName raw))
+          ""
+          "A"
+
+      Verify.check "a player with no usable name does not shorten the sheet silently"
+          (fun json ->
+              match Lineups.playersSeen (answerOf json) with
+              | Some(h, _) -> h = 1
+              | None -> false)
+          predicted
+          emptySheet
+
+      // --- the score is sealed ---------------------------------------------
+      //
+      // There is no formatter for a SealedScore, so "the number is not printed"
+      // is a compile-time property and cannot be asserted at runtime. What CAN
+      // be asserted is the thing the seal exists to enable: presence, used as
+      // corroboration and nothing else.
+      Verify.check "a predicted sheet's players carry a model score"
+          (fun json ->
+              match Lineups.sidesOf (answerOf json) with
+              | Some(h, _) -> h.Players |> List.forall (fun p -> Lineups.isScored p.Score)
+              | None -> false)
+          predicted
+          emptySheet
+
+      // --- corroboration reports, never overrides --------------------------
+      Verify.check "a CONFIRMED sheet still carrying model scores is reported as a disagreement"
+          (fun (json: string) -> not (List.isEmpty (Lineups.disagreements(Lineups.fromString json))))
+          confirmed
+          predicted
+
+      // The standing itself is NOT changed by the disagreement. The vendor's
+      // statement stands; the note is for the reader.
+      Verify.check "...and the standing is NOT rewritten by it"
+          isConfirmedSheet
+          confirmed
+          predicted
+
+      // --- a name on both lists --------------------------------------------
+      //
+      // NOT HYPOTHETICAL. data/lineups-confirmed.json names Idan Toklomati in
+      // Charlotte FC's starting eleven and lists him under unavailable_players
+      // as "injured · Knee Injury" — on a CONFIRMED sheet, the kind this page
+      // tells the reader is the names as submitted. Both halves rendered, side
+      // by side, and nothing said so.
+      //
+      // The MustFail is the SAME SHAPE with a different name on the injury
+      // list, so the check cannot pass by firing on any sheet that has an
+      // unavailable list at all.
+      Verify.check "A NAME ON THE SHEET AND ON THE INJURY LIST IS REPORTED"
+          (fun (json: string) ->
+              Lineups.disagreements (Lineups.fromString json)
+              |> List.exists (fun n -> n.Contains "AND listed unavailable"))
+          clash
+          noClash
+
+      // It is a fact about two lists, not about the standing, so it must fire
+      // on a sheet whose kind the vendor never stated.
+      Verify.check "...on a sheet of unstated kind too, where there is no standing to contradict"
+          (fun (json: string) ->
+              Lineups.disagreements (Lineups.fromString json)
+              |> List.exists (fun n -> n.Contains "AND listed unavailable"))
+          clashUnstated
+          noClash
+
+      // Reported, never resolved. Which half is wrong is the vendor's question
+      // and dropping either would be this page answering it.
+      Verify.check "...and NEITHER half is dropped — the player stays on the sheet"
+          (fun (json: string) ->
+              match Lineups.sidesOf (Lineups.fromString json).Answer with
+              | Some(h, _) -> h.Players |> List.exists (fun p -> Lineups.playerName p.Name = "A")
+              | None -> false)
+          clash
+          emptySheet
+
+      Verify.check "...and stays on the injury list"
+          (fun (json: string) ->
+              (Lineups.fromString json).UnavailableHome
+              |> List.exists (fun u -> Lineups.playerName u.Who = "A"))
+          clash
+          noClash ]
+
+let private lineupCards () =
+    let row (sport: string) (extra: string) =
+        sprintf """{"id":"g1","sport":"%s","home":"H","away":"A"%s}""" sport extra
+    let decoded (json: string) = Thoth.Json.Decode.fromString gameDecoder json
+    let idOf (json: string) =
+        match decoded json with
+        | Ok g -> g.BsdEventId
+        | Error _ -> Some "decode failed"
+    let stateOf (json: string) =
+        match decoded json with
+        | Ok g -> Some(Scoreboard.lineupStateOf g)
+        | Error _ -> None
+    let withId = row "MLS" (""","bsd_event_id":"5243" """.Trim())
+    let withoutId = row "MLS" ""
+    let nulled = row "MLS" ""","bsd_event_id":null"""
+    let blank = row "MLS" (""","bsd_event_id":"  " """.Trim())
+    let numeric = row "MLS" ""","bsd_event_id":5243"""
+
+    [ Verify.check "a row carrying bsd_event_id decodes to that id"
+          (fun (json: string) -> idOf json = Some "5243")
+          withId
+          withoutId
+
+      Verify.check "a row without the field decodes to None, not to an empty id"
+          (fun (json: string) -> idOf json = None)
+          withoutId
+          withId
+
+      Verify.check "a null is NOT JOINED: None, never Some \"\""
+          (fun (json: string) -> idOf json = None)
+          nulled
+          withId
+
+      Verify.check "a number is refused by name rather than read as an id"
+          (fun (json: string) ->
+              match decoded json with
+              | Error message -> message.Contains "bsd_event_id"
+              | Ok _ -> false)
+          numeric
+          withId
+
+      Verify.check "a soccer row with an id is Joined to that id"
+          (fun (json: string) -> stateOf json = Some(Scoreboard.Joined "5243"))
+          withId
+          withoutId
+
+      Verify.check "a soccer row with no id, a null or a blank id is NotJoined, and is not fetched for"
+          (fun (jsons: string list) -> jsons |> List.forall (fun j -> stateOf j = Some Scoreboard.NotJoined))
+          [ withoutId; nulled; blank ]
+          [ withoutId; withId ]
+
+      Verify.check "a row that is not soccer has no lineup affordance even when it carries an id"
+          (fun (json: string) -> stateOf json = Some Scoreboard.NotSoccer)
+          (row "NBA" (""","bsd_event_id":"5243" """.Trim()))
+          withId
+
+      Verify.check "an unpinned page asks the relay for the event's own lineups route"
+          (fun (id: string) ->
+              let expected =
+                  LineupsView.FromRelay(sprintf "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/events/%s/lineups" id)
+              LineupsView.sourceForEvent false id = expected)
+          "5243"
+          "5a43"
+
+      Verify.check "a pinned page resolves 5327 and 220230 to the committed captures the Lineups tab uses"
+          (fun (pairs: (string * string) list) ->
+              pairs |> List.forall (fun (id, file) -> LineupsView.sourceForEvent true id = LineupsView.FromCapture file))
+          [ "5327", "./data/lineups-confirmed.json"; "220230", "./data/lineups-predicted.json" ]
+          [ "5327", "./data/lineups-predicted.json" ]
+
+      Verify.check "a pinned page makes no request for an event it holds no capture of"
+          (fun (id: string) -> LineupsView.sourceForEvent true id = LineupsView.NoCaptureHere id)
+          "5243"
+          "5327"
+
+      Verify.check "an id that is not ASCII digits is never put in a URL"
+          (fun (ids: string list) ->
+              ids |> List.forall (fun id ->
+                  LineupsView.sourceForEvent false id = LineupsView.NotAnEventId id
+                  && LineupsView.sourceForEvent true id = LineupsView.NotAnEventId id))
+          [ ""; " 5243"; "5243/../x"; "5243?x=1"; "\u0665\u0662\u0664\u0663" ]
+          [ "5243" ] ]
+
+// ---------------------------------------------------------------------------
+// The forecast line on an EPL card (docs/CC-CMD-2026-09-11-epl-forecaster-phase1.md).
+//
+// Two things are proved here and they fail differently. The DECODER is proved on
+// the real table the relay served, and every refusal is proved on a table
+// derived from it. The LINE is proved on rows decoded from JSON text through the
+// real `gameDecoder`, not built by hand, at fixed instants.
+//
+// Every MustFail is the neighbouring case. The look-ahead guards are the ones
+// that matter most: a Final card, and a card whose kickoff has passed, must carry
+// no forecast, and the counterexample for each is the SAME card one step earlier
+// — Scheduled, kickoff still ahead — so a guard that stopped looking would fail
+// here rather than pass twice.
+//
+// The fixtures sit at 2026-11-21, after the committed table's own date, so a
+// forecast built here is never a forecast built from a table that already
+// contains its result.
+// ---------------------------------------------------------------------------
+
+let private cardForecast () =
+    let tableJson = Fixtures.standingsEng1 ()
+    let rows =
+        match Standings.fromString tableJson with
+        | Ok r -> r
+        | Error _ -> []
+    let loaded = CardForecast.Loaded rows
+
+    // Matchday 11's first kickoff, and an instant either side of it.
+    let kickoff = ",\"start_time\":\"2026-11-21T12:30Z\""
+    let before = at "2026-11-21T09:00Z"
+    let after = at "2026-11-21T12:31Z"
+
+    let game (sport: string) (home: string) (away: string) (extra: string) : Game =
+        let json = sprintf "{\"id\":\"g1\",\"sport\":\"%s\",\"home\":\"%s\",\"away\":\"%s\"%s}" sport home away extra
+        match Thoth.Json.Decode.fromString gameDecoder json with
+        | Ok g -> g
+        | Error why -> failwithf "card-forecast fixture did not decode: %s" why
+
+    let lineAt (now: DateTimeOffset) (g: Game) (state: GameState) (table: CardForecast.TableState) =
+        CardForecast.lineFor now g state table
+    let kindAt now g state table = CardForecast.kind (lineAt now g state table)
+    let textAt now g state table = CardForecast.text g (lineAt now g state table)
+
+    let arsSpurs = game "EPL" "Arsenal" "Spurs" kickoff
+    let spursArs = game "EPL" "Spurs" "Arsenal" kickoff
+    let newcastle = game "EPL" "Newcastle" "Nottm Forest" kickoff
+
+    // A market price on the same fixture. The odds are a JSON string inside the
+    // JSON, which is how the archive serves them.
+    let priced =
+        game "EPL" "Arsenal" "Spurs"
+            (kickoff + ",\"opening_odds\":\"{\\\"source\\\":\\\"dk\\\",\\\"moneyline\\\":{\\\"home\\\":-250,\\\"away\\\":650,\\\"draw\\\":380}}\"")
+
+    let withRow (team: string) (change: Forecast.TableRow -> Forecast.TableRow) =
+        rows |> List.map (fun r -> if r.Team = team then change r else r)
+
+    [ // ── the decoder ──────────────────────────────────────────────────────
+      Verify.check "the committed standings capture decodes to twenty clubs"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Ok r -> List.length r = 20
+              | Error _ -> false)
+          tableJson
+          "{}"
+
+      // A stat that is not there is an error and not a zero. Reading it as 0
+      // would hand the model a club that "has played nothing".
+      Verify.check "a table with a stat missing is refused by name, never read as zero"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Error why -> why.Contains "gamesPlayed" && why.Contains "Arsenal"
+              | Ok _ -> false)
+          (tableJson.Replace("\"name\":\"gamesPlayed\"", "\"name\":\"gamesPlayedX\""))
+          tableJson
+
+      Verify.check "a count that is not a whole number is refused, not rounded"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Error why -> why.Contains "not a whole number"
+              | Ok _ -> false)
+          (tableJson.Replace("\"type\":\"gamesplayed\",\"value\":10.0", "\"type\":\"gamesplayed\",\"value\":10.5"))
+          tableJson
+
+      Verify.check "a table in which two rows answer to one name is refused whole"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Error why -> why.Contains "more than one row answers to: Brighton"
+              | Ok _ -> false)
+          (tableJson.Replace("\"shortDisplayName\":\"Arsenal\"", "\"shortDisplayName\":\"Brighton\""))
+          tableJson
+
+      Verify.check "a table with no entries is refused, not an empty table"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Error why -> why.Contains "no entries"
+              | Ok _ -> false)
+          "{\"children\":[{\"standings\":{\"entries\":[]}}]}"
+          tableJson
+
+      // A points deduction is carried, so `deductionsUnsettled` can refuse it.
+      // Rounded to zero here, it would be silently modelled instead.
+      Verify.check "a points deduction in the payload reaches the row and is not zeroed"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Ok r -> r |> List.forall (fun row -> row.Deductions = -6)
+              | Error _ -> false)
+          (tableJson.Replace("\"type\":\"deductions\",\"value\":0.0", "\"type\":\"deductions\",\"value\":-6.0"))
+          tableJson
+
+      // ── when the line is drawn at all ──────────────────────────────────
+      Verify.check "an EPL card that is Scheduled with kickoff ahead carries a forecast"
+          (fun (state: GameState) -> kindAt before arsSpurs state loaded = "model")
+          Scheduled
+          (Final(2, 1, false))
+
+      // THE LOOK-AHEAD GUARD. The table contains a match the moment it ends, so a
+      // Final card's "forecast" is hindsight under a forecast's label.
+      Verify.check "a Final EPL card carries no forecast, though the table is loaded"
+          (fun (state: GameState) -> lineAt before arsSpurs state loaded = CardForecast.NoLine)
+          (Final(2, 1, false))
+          Scheduled
+
+      Verify.check "an EPL card in play carries no forecast"
+          (fun (state: GameState) -> lineAt before arsSpurs state loaded = CardForecast.NoLine)
+          (InProgress(0, 1))
+          Scheduled
+
+      // `gameStateAt` calls ANY unscored row Scheduled, including a match that
+      // kicked off minutes ago. Man Utd v Aston Villa was one on 2026-11-08.
+      Verify.check "a Scheduled card whose kickoff has passed carries no forecast"
+          (fun (now: DateTimeOffset) -> lineAt now arsSpurs Scheduled loaded = CardForecast.NoLine)
+          after
+          before
+
+      Verify.check "a Scheduled card with no kickoff time is refused by name, not given a forecast"
+          (fun (g: Game) -> lineAt before g Scheduled loaded = CardForecast.NoModelLine CardForecast.KickoffUnknown)
+          (game "EPL" "Arsenal" "Spurs" "")
+          arsSpurs
+
+      Verify.check "a card that is not EPL carries no forecast line at all"
+          (fun (g: Game) -> lineAt before g Scheduled loaded = CardForecast.NoLine)
+          (game "MLS" "Arsenal" "Spurs" kickoff)
+          arsSpurs
+
+      // ── the refusals, each named ───────────────────────────────────────
+      Verify.check "a club the table does not list is named in the refusal"
+          (fun (g: Game) ->
+              let shown = textAt before g Scheduled loaded
+              shown = "model table-v2 — no forecast: not in the standings table: Man United")
+          (game "EPL" "Man United" "Arsenal" kickoff)
+          (game "EPL" "Man Utd" "Arsenal" kickoff)
+
+      Verify.check "when both clubs are missing both are named"
+          (fun (g: Game) ->
+              let expected = CardForecast.NoModelLine(CardForecast.ClubsNotInTable [ "Atlantis"; "Gotham" ])
+              lineAt before g Scheduled loaded = expected)
+          (game "EPL" "Atlantis" "Gotham" kickoff)
+          (game "EPL" "Atlantis" "Arsenal" kickoff)
+
+      // The missing side is the side that is named. "Man United" above is a home
+      // club; the away branch is a separate line of `decide` and needs its own pin,
+      // and its counterexample is the card with the OTHER club missing.
+      Verify.check "a missing away club is named, and the home club is not"
+          (fun (g: Game) ->
+              let expected = CardForecast.NoModelLine(CardForecast.ClubsNotInTable [ "Atlantis" ])
+              lineAt before g Scheduled loaded = expected)
+          (game "EPL" "Arsenal" "Atlantis" kickoff)
+          (game "EPL" "Gotham" "Arsenal" kickoff)
+
+      // EXACT equality. Both sides are ESPN's shortDisplayName, so a name that
+      // differs by case or by a stray space is a different name and the card says
+      // so. A client that folded it quietly would be inventing the alias
+      // convention the relay owns (Rule 60, Rule 64). The counterexample is the
+      // club spelled exactly as the table spells it, which joins.
+      Verify.check "a club joins to the table by exact name: case and spacing make a different name"
+          (fun (names: string list) ->
+              names
+              |> List.forall (fun n ->
+                  let expected = CardForecast.NoModelLine(CardForecast.ClubsNotInTable [ n ])
+                  lineAt before (game "EPL" n "Spurs" kickoff) Scheduled loaded = expected))
+          [ "arsenal"; "ARSENAL"; "Arsenal "; " Arsenal" ]
+          [ "arsenal"; "Arsenal" ]
+
+      Verify.check "a club carrying a points deduction is named, not modelled"
+          (fun (table: Forecast.TableRow list) ->
+              let expected = CardForecast.NoModelLine(CardForecast.PointsDeducted [ "Arsenal" ])
+              lineAt before arsSpurs Scheduled (CardForecast.Loaded table) = expected)
+          (withRow "Arsenal" (fun r -> { r with Deductions = -3 }))
+          rows
+
+      // The same guard, on the away side. `deductionsUnsettled` is handed both
+      // clubs, and a deduction carried by the visitor must refuse as the host's does.
+      Verify.check "a visiting club carrying a points deduction is named too"
+          (fun (table: Forecast.TableRow list) ->
+              let expected = CardForecast.NoModelLine(CardForecast.PointsDeducted [ "Spurs" ])
+              lineAt before arsSpurs Scheduled (CardForecast.Loaded table) = expected)
+          (withRow "Spurs" (fun r -> { r with Deductions = -3 }))
+          rows
+
+      Verify.check "a club that has played nothing is named, not modelled"
+          (fun (table: Forecast.TableRow list) ->
+              let expected = CardForecast.NoModelLine(CardForecast.NoMatchesPlayed [ "Spurs" ])
+              lineAt before arsSpurs Scheduled (CardForecast.Loaded table) = expected)
+          (withRow "Spurs" (fun r -> { r with Played = 0 }))
+          rows
+
+      Verify.check "a hosting club that has played nothing is named too"
+          (fun (table: Forecast.TableRow list) ->
+              let expected = CardForecast.NoModelLine(CardForecast.NoMatchesPlayed [ "Arsenal" ])
+              lineAt before arsSpurs Scheduled (CardForecast.Loaded table) = expected)
+          (withRow "Arsenal" (fun r -> { r with Played = 0 }))
+          rows
+
+      Verify.check "a card whose standings have not arrived says so rather than drawing nothing"
+          (fun (table: CardForecast.TableState) -> kindAt before arsSpurs Scheduled table = "standings-pending")
+          CardForecast.Pending
+          loaded
+
+      Verify.check "a card whose standings request failed carries the reason"
+          (fun (table: CardForecast.TableState) ->
+              (textAt before arsSpurs Scheduled table).Contains "HTTP 503")
+          (CardForecast.Unavailable "HTTP 503")
+          CardForecast.Pending
+
+      // A decoder's failure names a path into the payload and can run long; the
+      // card has room for 80 characters of it and marks the cut. Two checks, one
+      // per side of the boundary: 80 itself is shown whole, 81 is cut. Each one's
+      // counterexample is the other one's input.
+      Verify.check "a failure reason longer than 80 characters is cut at 80 and the cut is marked"
+          (fun (why: string) ->
+              let shown = textAt before arsSpurs Scheduled (CardForecast.Unavailable why)
+              shown = "model table-v2 — no forecast: standings unavailable (" + String.replicate 80 "x" + "…)")
+          (String.replicate 200 "x")
+          (String.replicate 80 "x")
+
+      Verify.check "a failure reason of exactly 80 characters is shown whole and unmarked"
+          (fun (why: string) ->
+              let shown = textAt before arsSpurs Scheduled (CardForecast.Unavailable why)
+              shown = "model table-v2 — no forecast: standings unavailable (" + why + ")")
+          (String.replicate 80 "x")
+          (String.replicate 81 "x")
+
+      // ── what the line says ─────────────────────────────────────────────
+      // PINNED to the model's own output, worked independently of the F# from the
+      // committed table: Arsenal 27 pts, goals 15-5 in 10 (rating 3.100); Spurs 12
+      // pts, 10-11 in 10 (rating 1.275); home +0.42 gives a gap of 2.245, a draw
+      // share of 27% as for every match, home 0.73/(1+exp(-2.245/1.14)) = 64.1%,
+      // away 8.9%.
+      //
+      // The pin is the point: a change to the model's constants moves this number,
+      // fails here, and has to be answered with a new `METHOD_TAG` and a
+      // `ModelRevised` row rather than a card that quietly says something else.
+      Verify.check "the line states the model's number for the fixture, home side first"
+          (fun (g: Game) ->
+              let shown = textAt before g Scheduled loaded
+              shown = "model table-v2 — Arsenal 64% · draw 27% · Spurs 9%")
+          arsSpurs
+          spursArs
+
+      // THE STRUCTURAL HALF OF "NO EDGE". `lineFor` has no market parameter, so a
+      // card cannot render a difference from the market; this proves the other
+      // half — that a market price on the card does not change the line.
+      Verify.check "the model line is the same whether or not the card carries a market price"
+          (fun (a: Game, b: Game) -> textAt before a Scheduled loaded = textAt before b Scheduled loaded)
+          (arsSpurs, priced)
+          (arsSpurs, newcastle)
+
+      // The ruling: divergence is never rendered as edge. The counterexample is a
+      // line that does render it.
+      Verify.check "no line, however the card is placed, names an edge or a gap"
+          (fun (texts: string list) ->
+              let banned = [ "edge"; "value"; "gap"; "vs market"; "pts" ]
+              let names (t: string) =
+                  let lower = t.ToLowerInvariant()
+                  banned |> List.exists (fun w -> lower.Contains w)
+              texts |> List.forall (fun t -> not (names t)))
+          [ textAt before arsSpurs Scheduled loaded
+            textAt before arsSpurs Scheduled CardForecast.Pending
+            textAt before arsSpurs Scheduled (CardForecast.Unavailable "HTTP 503")
+            textAt before (game "EPL" "Man United" "Arsenal" kickoff) Scheduled loaded
+            textAt before (game "EPL" "Arsenal" "Spurs" "") Scheduled loaded ]
+          [ "model table-v2 — Arsenal 64% · draw 27% · Spurs 9% · edge +12 pts vs market" ] ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Live scores", liveScore ()
       "Live feed", liveFeed ()
       "Live sources", liveSources ()
       "Twin rows", twinRows ()
-      "Live scores, other sports", otherSports () ]
+      "Live scores, other sports", otherSports ()
+      "Tennis scorelines", tennis ()
+      "Tennis draws", draw ()
+      "Lineups", lineups ()
+      "Lineup cards", lineupCards ()
+      "Card forecasts", cardForecast () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

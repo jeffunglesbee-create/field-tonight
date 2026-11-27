@@ -193,10 +193,9 @@ let private code =
         printfn "Suite NOT run: the harness failed its own self-test, so its verdicts mean nothing."
         1
     else
-        // Ported from field-laboratory, where a `FixturesNode.loadAll ()` call stood here: it read the committed captures from disk BEFORE the
-        // suite was built, because an ES import is hoisted and a module-level load would run after `Suite`'s own initialisation. This
-        // repository's suite carries its captures inline, so nothing is loaded yet. When a row needs a file, load it HERE, before
-        // `Suite.all ()`, and keep every group in `Suite.fs` a function for the same reason.
+        // Read the committed captures from `test/data/` BEFORE the suite is built: an ES import is hoisted, and every group in `Suite.fs` stays a function so
+        // nothing reads a fixture at module initialisation.
+        FixturesNode.loadAll ()
         Verify.exitCode (Verify.runGate "F# suite" (Suite.all ()))
 
 exit code

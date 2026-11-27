@@ -25,7 +25,7 @@ export const commitSha = (env = process.env, run = args => execFileSync('git', a
 }
 
 /** The Fable output files that ship. Test modules do not. Pure. */
-export const ships = file => !/^(Verify|VerifyMain|Suite)\.(js|js\.map)$/.test(basename(file))
+export const ships = file => !/^(Verify|VerifyMain|Suite|Fixtures|FixturesNode)\.(js|js\.map)$/.test(basename(file))
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const OUT = `${ROOT}public`
