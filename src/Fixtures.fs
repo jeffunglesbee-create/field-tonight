@@ -1,7 +1,7 @@
 module Fixtures
 
-// PORTED from field-laboratory's src/Fixtures.fs, trimmed to the captures the ported suite groups read (tennis live, tennis draw, the EPL table). The
-// statsapi, NHL and BSD-flow captures are not here because no module that reads them is. The files are copied from the laboratory's `data/` into `test/data/`.
+// PORTED from field-laboratory's src/Fixtures.fs, trimmed to the captures the ported suite groups read (statsapi schedule, tennis live, tennis draw, the EPL table). The
+// NHL and BSD-flow captures are not here because no module that reads them is. The files are copied from the laboratory's `data/` into `test/data/`.
 
 open Fable.Core
 
@@ -40,7 +40,8 @@ let mutable private loaded : Map<string, string> = Map.empty
 /// here rather than at each call site means a host cannot fill three of four and
 /// discover the fourth only when a row throws.
 let paths =
-    [ "data/tennis-live.json"
+    [ "data/statsapi-schedule-2026-06-29.json"
+      "data/tennis-live.json"
       "data/tennis-draw.json"
       "data/standings-eng1-2026-11-08.json" ]
 
@@ -70,6 +71,31 @@ let private read (path: string) : string =
 /// pairing a forecast with its own hindsight, which is why the card checks below
 /// build their fixtures at instants AFTER this capture's own date.
 let standingsEng1 () : string = read "data/standings-eng1-2026-11-08.json"
+
+/// Production's recorded statsapi schedule response.
+///
+/// VERIFIED BYTE-IDENTICAL to the upstream blob (sha aba791bd…) rather than
+/// trusted as transcribed — `git hash-object` on this file reproduces the sha
+/// the relay reports for `docs/adapter-fixtures-mlb-ok.json` in
+/// jubilant-bassoon. Transcription is how the Comerica timezone error got in;
+/// a hash comparison is what makes it safe to do at all.
+let statsapiSchedule () : string = read "data/statsapi-schedule-2026-06-29.json"
+
+/// The same games, in the envelope the LIVE endpoint actually returns.
+///
+/// statsapi nests under `dates[].games`; the recorded fixture is of the
+/// normalised form with `games` at the top level. Built here by re-wrapping the
+/// real games array rather than by hand, so the nested test runs on the same
+/// real data as the flat one and cannot quietly diverge from it.
+[<Emit("JSON.stringify({ dates: [ { games: JSON.parse($0).games } ] })")>]
+let private nestGames (json: string) : string = jsNative
+
+let statsapiNested () : string = nestGames (statsapiSchedule ())
+
+/// The nested envelope carrying a CHANGED record, so "these two decode to the
+/// same thing" has an input for which it is false.
+let statsapiNestedAltered () : string =
+    nestGames ((statsapiSchedule ()).Replace("\"wins\": 39", "\"wins\": 40"))
 
 /// A real live tennis payload, captured 2026-09-06 from
 /// `/bsd/tennis/matches/live` by `scripts/capture-tennis-fixture.mjs`.

@@ -2842,8 +2842,1409 @@ let private cardForecast () =
             textAt before (game "EPL" "Arsenal" "Spurs" "") Scheduled loaded ]
           [ "model table-v2 — Arsenal 64% · draw 27% · Spurs 9% · edge +12 pts vs market" ] ]
 
+let private zone () =
+    [ // 00:30 UTC on the 10th is 20:30 ET on the 9th. This is the window the
+      // laboratory was broken in every night of US prime time: the page asked
+      // for tomorrow's slate and `datePassed` went true for tonight's fixtures,
+      // so live games rendered as Final.
+      Verify.check "an instant in US prime time is the ET day, not the UTC day"
+          (fun (instant, expected) -> fieldDayIso (fieldDayAt (at instant)) = expected)
+          ("2026-08-10T00:30:00Z", "2026-08-09")
+          ("2026-08-10T00:30:00Z", "2026-08-10")
+
+      // The other side of DST. A fixed -4 passes the summer cases and fails
+      // here, which is exactly what 11/11 could not tell anyone.
+      Verify.check "the offset is not a constant — January is UTC-5"
+          (fun (instant, expected) -> fieldDayIso (fieldDayAt (at instant)) = expected)
+          ("2026-01-10T04:30:00Z", "2026-01-09")
+          ("2026-01-10T04:30:00Z", "2026-01-10")
+
+      Verify.check "midday UTC is the same calendar day in ET"
+          (fun (instant, expected) -> fieldDayIso (fieldDayAt (at instant)) = expected)
+          ("2026-08-10T12:00:00Z", "2026-08-10")
+          ("2026-08-10T12:00:00Z", "2026-08-09") ]
+
+// ---------------------------------------------------------------------------
+// Home/away convention. `Sport` was a `string`, so every fixture rendered
+// `Away @ Home` — a Sydney home game against Collingwood read as
+// "Collingwood @ Sydney". Both captures went through it and every check stayed
+// green, because no check named the AFL answer.
+// ---------------------------------------------------------------------------
+
+let private matchup () =
+    [ Verify.check "AFL reads home first — the American convention is the bug"
+          (fun (sport, expected) -> matchupText sport "Sydney" "Collingwood" = expected)
+          (Sport.AFL, "Sydney v Collingwood")
+          (Sport.AFL, "Collingwood @ Sydney")
+
+      Verify.check "MLB really does read away-at-home"
+          (fun (sport, expected) -> matchupText sport "Diamondbacks" "Rockies" = expected)
+          (Sport.MLB, "Rockies @ Diamondbacks")
+          (Sport.MLB, "Diamondbacks v Rockies")
+
+      // An unmodelled sport must not be rendered under a guessed convention.
+      Verify.check "an unrecognised sport refuses to pick a convention"
+          (fun (sport, expected) -> matchupText sport "Home" "Away" = expected)
+          (Sport.Unrecognised "kabaddi", "Home vs Away")
+          (Sport.Unrecognised "kabaddi", "Away @ Home")
+
+      // The transposition that arrived WITH the fix: names in one order and
+      // numbers in the other, internally consistent before and after.
+      Verify.check "the score orders through the same function as the names"
+          (fun (sport, expected) -> presentByMatchup sport 75 81 = expected)
+          (Sport.AFL, Contest(75, 81))
+          (Sport.AFL, Contest(81, 75))
+
+      // The sentence this case exists to stop the desk from saying.
+      Verify.check "golf renders an event, never a contest"
+          (fun (sport, expected) -> matchupText sport "BMW Championship" "R4" = expected)
+          (Sport.Golf, "BMW Championship · R4")
+          (Sport.Golf, "BMW Championship v R4")
+
+      // A non-contest yields no pair AT ALL, which is the whole point of
+      // returning a decision rather than two values.
+      Verify.check "a non-contest yields no pair to order"
+          (fun (sport, expected) -> presentByMatchup sport "BMW Championship" "R4" = expected)
+          (Sport.Golf, Event LeaderboardSnapshot)
+          (Sport.Golf, Contest("BMW Championship", "R4"))
+
+      // The event score line, over every input it can be handed. Enumerated
+      // rather than sampled: the fallback branches are the ones no live row
+      // has exercised, so nothing else would notice them going wrong.
+      Verify.check "the leader is named when the row names them"
+          (fun (input, expected) -> (fun (n, f) -> eventScoreText n f) input = expected)
+          ((Some "Wyndham Clark -17", Some -17), "Wyndham Clark -17")
+          ((Some "Wyndham Clark -17", Some -17), "-17")
+
+      Verify.check "the bare figure stands in when no note names a leader"
+          (fun (input, expected) -> (fun (n, f) -> eventScoreText n f) input = expected)
+          ((None, Some -17), "-17")
+          ((None, Some -17), "—")
+
+      Verify.check "an event with neither is a dash, not a fabricated zero"
+          (fun (input, expected) -> (fun (n, f) -> eventScoreText n f) input = expected)
+          ((None, None), "—")
+          ((None, None), "0")
+
+      // The two disagreeing is the case that decides which column is the
+      // source of truth, and it is asserted rather than left to whoever reads
+      // the match order.
+      Verify.check "the note wins when the note and the figure disagree"
+          (fun (input, expected) -> (fun (n, f) -> eventScoreText n f) input = expected)
+          ((Some "Wyndham Clark -17", Some -6), "Wyndham Clark -17")
+          ((Some "Wyndham Clark -17", Some -6), "-6")
+
+      // A finished round rendered "Scheduled — no start time" on the live desk
+      // until 2026-08-25: an event never reaches Final through the contest
+      // state machine, which needs both scores.
+      Verify.check "a completed event is Final, not scheduled"
+          (fun (input, expected) -> eventStatusText input = expected)
+          (Some "2026-08-24 12:39:06", "Final")
+          (Some "2026-08-24 12:39:06", "Scheduled — no start time")
+
+      // Absent completion is absent knowledge, not "scheduled". The row may be
+      // mid-round or may not have started, and nothing here can tell.
+      Verify.check "an event with no completion recorded does not claim to be scheduled"
+          (fun (input, expected) -> eventStatusText input = expected)
+          (None, "No completion recorded")
+          (None, "Scheduled") ]
+
+// ---------------------------------------------------------------------------
+// Grading. A draw is neither correct nor wrong, and an unfinished game is not
+// gradeable at all.
+// ---------------------------------------------------------------------------
+
+let private grading () =
+    [ Verify.check "a drawn game yields no verdict"
+          (fun state -> Pickem.decide state Pickem.Home = None)
+          (Final(2, 2, false))
+          (Final(3, 2, false))
+
+      Verify.check "a game in progress is not graded"
+          (fun state -> Pickem.decide state Pickem.Home = None)
+          (InProgress(3, 2))
+          (Final(3, 2, false))
+
+      Verify.check "a won game grades correct for the side that won"
+          (fun (state, side) ->
+              Pickem.decide state side
+              |> Option.map Pickem.verdictIsCorrect = Some true)
+          (Final(3, 2, false), Pickem.Home)
+          (Final(3, 2, false), Pickem.Away) ]
+
+// ---------------------------------------------------------------------------
+// Units. `implied` is not `prob`: -142/+132 implies 0.587 and 0.431, which sum
+// to 1.018, and the 1.8% is the book's margin.
+// ---------------------------------------------------------------------------
+
+let private units () =
+    [ Verify.check "a devigged pair sums to exactly 1"
+          (fun (home, away) ->
+              match Units.devig home away with
+              | Some(h, a) -> abs (float h + float a - 1.0) < 1e-12
+              | None -> false)
+          (0.5305<Units.implied>, 0.5169<Units.implied>)
+          (0.0<Units.implied>, 0.0<Units.implied>)
+
+      Verify.check "devig keeps the favourite favoured"
+          (fun (home, away) ->
+              match Units.devig home away with
+              | Some(h, a) -> h > a
+              | None -> false)
+          (0.5305<Units.implied>, 0.5169<Units.implied>)
+          (0.5169<Units.implied>, 0.5305<Units.implied>)
+
+      // Written first as "toPct and toProb are inverses", with the counterexample
+      // left to be found later. There isn't one: the round trip holds for every
+      // finite float, so the predicate is true of anything and the check is
+      // vacuous. The harness would have returned NO TEETH, which is the harness
+      // doing its job on its own first suite.
+      //
+      // The claim with content is the SCALE — a missing or extra factor of ten
+      // is the mistake `formatWinProbability` exists to prevent, and it is a
+      // counterexample that can actually be written down.
+      Verify.check "toPct scales by exactly 100, and toProb comes back"
+          (fun (p, expected) ->
+              abs (float (Units.toPct p) - float expected) < 1e-9
+              && abs (float (Units.toProb (Units.toPct p)) - float p) < 1e-12)
+          (0.53<Units.prob>, 53.0<Units.pct>)
+          (0.53<Units.prob>, 5.3<Units.pct>) ]
+
+// ---------------------------------------------------------------------------
+// Game state at fixed instants. `gameState` used to read the wall clock twice.
+// ---------------------------------------------------------------------------
+
+let private state () =
+    let game (start: DateTimeOffset option) (finalized: string option) home away =
+        { Id = "g1"
+          Sport = Sport.MLB
+          League = "MLB"
+          Day = Some(fieldDayAt (at "2026-08-09T18:00:00Z"))
+          Home = "Diamondbacks"
+          Away = "Rockies"
+          HomeScore = home
+          AwayScore = away
+          Venue = None
+          Streams = None
+          Note = None
+          LocalNote = None
+          Crew = None
+          Tags = NotPresent
+          StartTime = start
+          RawStartTime = None
+          DramaPeak = None
+          DramaArc = NotPresent
+          OpeningOdds = NotPresent
+          ClosingOdds = NotPresent
+          Overtime = RegulationOnly
+          EspnEventId = None
+          BsdEventId = None
+          FinalizedAt = finalized }
+
+    let kickoff = Some(at "2026-08-09T23:05:00Z")
+
+    [ // A score of 0-0 exists before kickoff. Status comes from the clock, not
+      // from a score being present.
+      Verify.check "a game before kickoff is Scheduled, whatever scores exist"
+          (fun (now, g) -> gameStateAt (at now) g = Scheduled)
+          ("2026-08-09T22:00:00Z", game kickoff None (Some 0) (Some 0))
+          ("2026-08-10T02:00:00Z", game kickoff None (Some 0) (Some 0))
+
+      // I wrote this the other way round first — asserting that a game with no
+      // start time is Scheduled — and the harness failed it on the first run.
+      // `notYetStartedAt` is documented as returning false for an absent start
+      // time: "an unknown start time is not evidence that a game has not begun."
+      // Reading a missing field as "hasn't started" is the guess that rule
+      // exists to refuse, so the check now states the rule rather than my
+      // assumption about it.
+      Verify.check "an absent start time is not read as 'has not started'"
+          (fun (now, g) -> gameStateAt (at now) g = InProgress(4, 2))
+          ("2026-08-10T02:00:00Z", game None None (Some 4) (Some 2))
+          ("2026-08-09T22:00:00Z", game kickoff None (Some 4) (Some 2))
+
+      // The bug that was live in US prime time: a started game with no
+      // finalized_at is In Progress, and must not read as Final.
+      Verify.check "a started game without finalized_at is In Progress, not Final"
+          (fun (now, g) -> gameStateAt (at now) g = InProgress(4, 2))
+          ("2026-08-10T00:30:00Z", game kickoff None (Some 4) (Some 2))
+          ("2026-08-10T00:30:00Z", game kickoff (Some "2026-08-10T00:20:00Z") (Some 4) (Some 2))
+
+      // docs/CC-CMD-2026-11-11-soccer-live-scores.md, Task 4. The start time has passed only when there is one and it is
+      // behind the instant; an absent one is no evidence either way, as `notYetStartedAt` already says.
+      Verify.check "the start time has passed once the instant is at or after it"
+          (fun (now, g) -> startTimePassedAt (at now) g)
+          ("2026-08-09T23:05:00Z", game kickoff None None None)
+          ("2026-08-09T23:04:59Z", game kickoff None None None)
+
+      Verify.check "an absent start time has not 'passed' either"
+          (fun (now, g) -> not (startTimePassedAt (at now) g))
+          ("2026-08-10T02:00:00Z", game None None None None)
+          ("2026-08-10T02:00:00Z", game kickoff None None None)
+
+      // THE MEASURED BUG: a row with no score whose start time has passed read `Scheduled <time>` while the match was in
+      // play. It now says what is known. Whether the start time has passed is an input, so each reading can be asked for.
+      Verify.check "a Scheduled row whose start time has passed says so, and does not read as Scheduled"
+          (fun started ->
+              let g = { game kickoff None None None with RawStartTime = Some "2026-08-09T23:05:00Z" }
+              Scoreboard.statusTextWith started g Scheduled = "Start time passed, no score served")
+          true
+          false
+
+      // The strings the 2026-11-21 forecast probe and the render checks read must not move: they are pinned here byte for byte.
+      Verify.check "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte"
+          (fun started ->
+              let g = { game kickoff None None None with RawStartTime = Some "2026-08-09T23:05:00Z" }
+              Scoreboard.statusTextWith started g Scheduled = "Scheduled 2026-08-09T23:05:00Z (parsed 23:05)")
+          false
+          true
+
+      Verify.check "a row with a raw start time that did not parse is 'Scheduled <raw> (UNPARSED)', byte for byte"
+          (fun started ->
+              let g = { game None None None None with RawStartTime = Some "soon" }
+              Scoreboard.statusTextWith started g Scheduled = "Scheduled soon (UNPARSED)")
+          false
+          true
+
+      Verify.check "a row with no start time at all is 'Scheduled — no start time', byte for byte"
+          (fun started -> Scoreboard.statusTextWith started (game None None None None) Scheduled = "Scheduled — no start time")
+          false
+          true
+
+      // Only `Scheduled` reads the start time. These three are asked with it TRUE, the case that could have leaked.
+      Verify.check "In progress is 'In progress' even when the start time has passed"
+          (fun state -> Scoreboard.statusTextWith true (game kickoff None (Some 1) (Some 0)) state = "In progress")
+          (InProgress(1, 0))
+          Scheduled
+
+      Verify.check "Final is 'Final' even when the start time has passed"
+          (fun state -> Scoreboard.statusTextWith true (game kickoff None (Some 1) (Some 0)) state = "Final")
+          (Final(1, 0, false))
+          (InProgress(1, 0))
+
+      Verify.check "Final after overtime is 'Final / OT' even when the start time has passed"
+          (fun state -> Scoreboard.statusTextWith true (game kickoff None (Some 1) (Some 0)) state = "Final / OT")
+          (Final(1, 0, true))
+          (Final(1, 0, false)) ]
+
+// ---------------------------------------------------------------------------
+// Weather. Each counterexample below is a failure written down in FIELD's own
+// documents or in playground's source comments — not one I invented.
+// ---------------------------------------------------------------------------
+
+// The hand rows of src/Venues.fs between its markers "hand rows 2026-11-12" (Task 4 of
+// docs/CC-CMD-2026-11-09-venue-review-remainder.md), held here by name, roof, zone and point, as
+// Manadon Sports Hub's and U.S. Bank Stadium's rows are below. Generated with that block by
+// `node outbox/venue-hand-rows-2026-11-12.mjs suite`; the same script compares both with the
+// evidence. The numbers are the rows' own: this table guards a row against an edit, and the
+// evidence is what the script checks.
+// --- BEGIN hand rows table 2026-11-12
+let private handRows =
+    [
+        "AIL Arena", 46.0235, 8.9610, Weather.OpenAir, "Europe/Zurich"
+        "Allianz Stadium", 45.1095, 7.6416, Weather.OpenAir, "Europe/Rome"
+        "Almaty Ortalyk Stadium", 43.2384, 76.9243, Weather.OpenAir, "Asia/Almaty"
+        "American Express Stadium", 50.8617, -0.0835, Weather.OpenAir, "Europe/London"
+        "Arena Egnatia", 41.0767, 19.6617, Weather.OpenAir, "Europe/Tirane"
+        "Bloomfield Road", 53.8048, -3.0482, Weather.OpenAir, "Europe/London"
+        "Chase Field (NH)", 33.4455, -112.0667, Weather.Retractable, "America/Phoenix"
+        "Children's Mercy Park", 39.1217, -94.8233, Weather.OpenAir, "America/Chicago"
+        "Clarence T.C. Ching Athletics Complex", 21.2941, -157.8176, Weather.OpenAir, "Pacific/Honolulu"
+        "Cotton Bowl", 32.7795, -96.7597, Weather.OpenAir, "America/Chicago"
+        "Coventry Building Society Arena", 52.4481, -1.4963, Weather.OpenAir, "Europe/London"
+        "Crabble Athletic Ground", 51.1379, 1.2851, Weather.OpenAir, "Europe/London"
+        "Crown Oil Arena", 53.6208, -2.1800, Weather.OpenAir, "Europe/London"
+        "De Kuip", 51.8939, 4.5231, Weather.OpenAir, "Europe/Amsterdam"
+        "DW Stadium", 53.5478, -2.6540, Weather.OpenAir, "Europe/London"
+        "EnviroVent Stadium", 53.9917, -1.5145, Weather.OpenAir, "Europe/London"
+        "Estadi de la FAF d'Encamp", 42.5335, 1.5759, Weather.OpenAir, "Europe/Andorra"
+        "Estadio Universitario", 25.7228, -100.3120, Weather.OpenAir, "America/Monterrey"
+        "Europa Point Stadium", 36.1106, -5.3468, Weather.OpenAir, "Europe/Gibraltar"
+        "Field of Dreams", 42.4978, -91.0550, Weather.OpenAir, "America/Chicago"
+        "Gaughan Group Stadium", 51.5602, -0.0127, Weather.OpenAir, "Europe/London"
+        "GEHA Field at Arrowhead Stadium", 39.0489, -94.4839, Weather.OpenAir, "America/Chicago"
+        "Generali-Arena", 48.1623, 16.3875, Weather.OpenAir, "Europe/Vienna"
+        "Goodison Park", 53.4388, -2.9664, Weather.OpenAir, "Europe/London"
+        "Highmark Stadium", 42.7730, -78.7917, Weather.OpenAir, "America/New_York"
+        "Hillsborough", 53.4114, -1.5006, Weather.OpenAir, "Europe/London"
+        "Kenilworth Road", 51.8841, -0.4317, Weather.OpenAir, "Europe/London"
+        "McLane Stadium", 31.5582, -97.1157, Weather.OpenAir, "America/Chicago"
+        "Medinah CC (No. 3)", 41.9657, -88.0464, Weather.OpenAir, "America/Chicago"
+        "Miejski Stadion Pilkarski Raków", 50.7768, 19.1592, Weather.OpenAir, "Europe/Warsaw"
+        "Mikheil Meskhi Stadioni", 41.7098, 44.7462, Weather.OpenAir, "Asia/Tbilisi"
+        "Mornflake Stadium", 53.0875, -2.4358, Weather.OpenAir, "Europe/London"
+        "Municipal Stadium-Poznan", 52.3976, 16.8579, Weather.OpenAir, "Europe/Warsaw"
+        "Nu Stadium", 25.7928, -80.2596, Weather.OpenAir, "America/New_York"
+        "Olimpico", 41.9338, 12.4548, Weather.OpenAir, "Europe/Rome"
+        "Olympia", 56.0497, 12.7074, Weather.OpenAir, "Europe/Stockholm"
+        "Our Lady of Lourdes Stadium", 30.2159, -92.0418, Weather.OpenAir, "America/Chicago"
+        "Parken Stadium", 55.7026, 12.5722, Weather.Retractable, "Europe/Copenhagen"
+        "Peninsula Stadium", 53.5136, -2.2768, Weather.OpenAir, "Europe/London"
+        "RAW Charging Stadium", 51.7739, -1.2278, Weather.OpenAir, "Europe/London"
+        "Reale Arena", 43.3014, -1.9736, Weather.OpenAir, "Europe/Madrid"
+        "Riazor", 43.3687, -8.4174, Weather.OpenAir, "Europe/Madrid"
+        "Rodney Parade", 51.5890, -2.9895, Weather.OpenAir, "Europe/London"
+        "Stade Boréale", 45.5748, -73.7038, Weather.OpenAir, "America/Toronto"
+        "Stade de France", 48.9244, 2.3601, Weather.OpenAir, "Europe/Paris"
+        "Stade Jean Bouin", 48.8432, 2.2529, Weather.OpenAir, "Europe/Paris"
+        "Stade Vélodrome", 43.2698, 5.3959, Weather.OpenAir, "Europe/Paris"
+        "Stadio Artemio Franchi", 43.7809, 11.2825, Weather.OpenAir, "Europe/Rome"
+        "Stanford Stadium", 37.4345, -122.1615, Weather.OpenAir, "America/Los_Angeles"
+        "TDECU Stadium", 29.7220, -95.3492, Weather.OpenAir, "America/Chicago"
+        "The Cherry Red Records Stadium", 51.4313, -0.1866, Weather.OpenAir, "Europe/London"
+        "The Completely-Suzuki Stadium", 51.9061, -2.0603, Weather.OpenAir, "Europe/London"
+        "The County Ground", 51.5645, -1.7708, Weather.OpenAir, "Europe/London"
+        "The Croud Meadow", 52.6886, -2.7493, Weather.OpenAir, "Europe/London"
+        "Ulker Stadyumu", 40.9877, 29.0370, Weather.OpenAir, "Europe/Istanbul"
+        "URSAPHARM-Arena an der Kaiserlinde", 49.3187, 7.1216, Weather.OpenAir, "Europe/Berlin"
+        "Vare Areena TN", 62.8846, 27.6717, Weather.OpenAir, "Europe/Helsinki"
+        "Via Del Mare", 40.3652, 18.2089, Weather.OpenAir, "Europe/Rome"
+        "Vodafone Park", 41.0393, 28.9945, Weather.OpenAir, "Europe/Istanbul"
+        "Wham Stadium", 53.7653, -2.3709, Weather.OpenAir, "Europe/London"
+        "Yager Stadium", 39.5194, -84.7329, Weather.OpenAir, "America/New_York"
+    ]
+// --- END hand rows table 2026-11-12
+
+let private weather () =
+    let reading temp wind total rain =
+        { Weather.Temperature = temp * 1.0<Weather.degF>
+          Weather.FeelsLike = None
+          Weather.Wind = wind * 1.0<Weather.mph>
+          Weather.Gusts = None
+          Weather.WindFrom = None
+          Weather.Precip =
+            match Weather.precipitation (total * 1.0<Weather.mm>) (rain * 1.0<Weather.mm>) with
+            | Some p -> p
+            | None -> failwith "fixture is not a possible reading" }
+
+    let venue name roof temp =
+        { Weather.Venue = name
+          Weather.Where =
+            match Weather.coordinates 40.0 -80.0 with
+            | Some c -> c
+            | None -> failwith "fixture coordinates"
+          Weather.Roof = roof
+          Weather.Reading = reading temp 5.0 0.0 0.0 }
+
+    [ // Playground's own comment: "describeConditions checks snow before rain:
+      // precipitation includes snow, so snow (rain === 0, precipitation > 0)
+      // would otherwise be labelled rain". The must-fail is that label.
+      Verify.check "precipitation with no rain is not called rain"
+          (fun (total, rain) ->
+              match Weather.precipitation (total * 1.0<Weather.mm>) (rain * 1.0<Weather.mm>) with
+              | Some p -> (match Weather.falling p with Weather.FrozenOrMixed _ -> true | _ -> false)
+              | None -> false)
+          (2.0, 0.0)
+          (2.0, 2.0)
+
+      // ...and the other direction, which the check above alone does not cover:
+      // a harness that called everything frozen would satisfy it.
+      Verify.check "rain really is called rain"
+          (fun (total, rain) ->
+              match Weather.precipitation (total * 1.0<Weather.mm>) (rain * 1.0<Weather.mm>) with
+              | Some p -> (match Weather.falling p with Weather.Raining _ -> true | _ -> false)
+              | None -> false)
+          (2.0, 2.0)
+          (2.0, 0.0)
+
+      // Rain cannot exceed total precipitation. Every time this repo has seen
+      // that shape it has been a units mix-up.
+      Verify.check "a reading where rain exceeds precipitation is refused"
+          (fun (total, rain) ->
+              (Weather.precipitation (total * 1.0<Weather.mm>) (rain * 1.0<Weather.mm>)).IsNone)
+          (1.0, 5.0)
+          (5.0, 1.0)
+
+      // Production files loanDepot park as `isOutdoor: true`. It is retractable.
+      // A boolean has no third state, so the error had nowhere to be visible.
+      Verify.check "loanDepot park is retractable, not open air"
+          (fun (name, expected) ->
+              match Venues.tryFind name with
+              | Some v -> v.Roof = expected
+              | None -> false)
+          ("loanDepot park", Weather.Retractable)
+          ("loanDepot park", Weather.OpenAir)
+
+      // Nothing knows whether a retractable roof was closed. Playground says so
+      // in a title attribute; here there is no constructor that turns it into an
+      // open-air claim.
+      Verify.check "a retractable roof's state is unknown, never assumed open"
+          (fun (roof, expected) -> Weather.roofState roof = expected)
+          (Weather.Retractable, Weather.UnknownRoofState)
+          (Weather.Retractable, Weather.PlayedInTheOpen)
+
+      // Aliases are one place and must be one request. 98 venue keys, 95
+      // locations.
+      Verify.check "two names for one stadium collapse to a single fetch"
+          (fun (a, b) ->
+              match Venues.tryFind a, Venues.tryFind b with
+              | Some x, Some y -> Weather.coordKey x.Where = Weather.coordKey y.Where
+              | _ -> false)
+          ("Minute Maid Park", "Daikin Park")
+          ("Minute Maid Park", "Wrigley Field")
+
+      // A reading is taken once per place and labelled with ONE name; every alias
+      // card of that place must still be filled (verify 40116546191: 73 known
+      // venues, 71 chips, on a slate naming "DICK'S" and "Dick's" Sporting Goods
+      // Park; the table then also held Red Bull Arena and Sports Illustrated
+      // Stadium as one place, which was the stale Red Bull Arena row).
+      Verify.check "a reading for one alias fills the card that says the other"
+          (fun (reading, card) -> Venues.servesCard reading card)
+          ("DICK'S Sporting Goods Park", "Dick's Sporting Goods Park")
+          ("DICK'S Sporting Goods Park", "Fenway Park")
+
+      Verify.check "an alias is symmetric: either name serves the other's card"
+          (fun (a, b) -> Venues.servesCard a b && Venues.servesCard b a)
+          ("Minute Maid Park", "Daikin Park")
+          ("Minute Maid Park", "Anfield")
+
+      // Two names are one place only if the table says so with the same
+      // coordinates. Red Bull Arena (Leipzig) and Sports Illustrated Stadium (New
+      // Jersey) are two grounds and must not serve each other's cards.
+      Verify.check "Red Bull Arena is Leipzig's, not an alias of Sports Illustrated Stadium"
+          (fun (reading, card) -> not (Venues.servesCard reading card))
+          ("Red Bull Arena", "Sports Illustrated Stadium")
+          ("Minute Maid Park", "Daikin Park")
+
+      Verify.check "a venue name with a double quote is compared, never parsed as a selector"
+          (fun (reading, card) -> Venues.servesCard reading card)
+          ("Johnny \"Red\" Floyd Stadium", "Johnny \"Red\" Floyd Stadium")
+          ("Johnny \"Red\" Floyd Stadium", "Fenway Park")
+
+      Verify.check "a name the table does not know serves only itself"
+          (fun (reading, card) -> Venues.servesCard reading card)
+          ("Some Unlisted Park", "Some Unlisted Park")
+          ("Some Unlisted Park", "Fenway Park")
+
+      Verify.check "distinct locations dedupe aliases but keep real venues"
+          (fun names ->
+              let found, _ = Venues.weatherEligible names
+              List.length (Venues.distinctLocations found) = 2)
+          [ "Minute Maid Park"; "Daikin Park"; "Wrigley Field" ]
+          [ "Minute Maid Park"; "Wrigley Field"; "Fenway Park" ]
+
+      // A real slate, accounted for name by name. The 26 venues are the
+      // 2026-10-20 slate that turned verify red, copied from the render
+      // check's own annotation (verify run 39446347687). Each must be a table
+      // entry, a recorded indoor arena, or one of the outdoor venues this table
+      // is known not to carry yet, and at least one must be a table entry. A
+      // table entry deleted, or an arena dropped from its list, makes a name
+      // unaccounted for. The must-fail is the same slate plus a stadium nobody
+      // recorded. docs/CC-CMD-2026-10-20-live-slate-venue-coverage.md
+      Verify.check "every venue on the 2026-10-20 slate is accounted for"
+          (fun slate ->
+              let notYetCarried =
+                  // The other nine were sourced (venue-source run 40119286792; Maradona
+                  // by the home-team rule). This one is an ambiguous name, still in
+                  // its review list: OpenStreetMap does not agree with the pick.
+                  [ "Olimpico" ]
+              let inTable n = (Venues.tryFind n).IsSome
+              let accounted n = inTable n || Venues.isIndoorArena n || List.contains n notYetCarried
+              List.forall accounted slate && List.exists inTable slate)
+          [ "Bell Centre"; "Prudential Center"; "UBS Arena"; "Capital One Arena"; "Nationwide Arena"
+            "Enterprise Center"; "American Airlines Center"; "Rogers Place"; "Climate Pledge Arena"
+            "Rogers Arena"; "T-Mobile Arena"; "Şükrü Saracoğlu Stadium"; "Baku Olympic Stadium"
+            "Olimpico"; "Estádio do Dragão"; "Anfield"; "Etihad Stadium"
+            "Stadio Diego Armando Maradona"; "Parc des Princes"; "MHPArena"; "Pitbull Stadium"
+            "Delaware Stadium"; "Joan C. Edwards Stadium"; "Little Caesars Arena"
+            "Madison Square Garden"; "Frost Bank Center" ]
+          [ "Bell Centre"; "Anfield"; "Some Unlisted Park" ]
+
+      // An arena is a venue with no weather; a table entry is one with weather.
+      // A name in both would be a chip the render check then calls "nothing to
+      // observe".
+      // The day's 44 college football games, one venue each (field-archive D1, read
+      // 2026-10-24, the Saturday whose slate named 12 grounds the table lacked).
+      // 32 were table rows already; 10 came from the sourcing run's wider net, 2
+      // were accepted by the owner with their evidence beside them in Venues.fs.
+      // Every one must now be a table row, so a card for any of them can carry a
+      // weather chip. docs/CC-CMD-2026-10-20-outdoor-venue-sourcing.md, condition 2.
+      Verify.check "every venue on the 2026-10-24 college football slate is in the table"
+          (fun slate -> List.forall (fun n -> (Venues.tryFind n).IsSome) slate)
+          [ "Jordan-Hare Stadium"; "Nippert Stadium"; "Flagler Credit Union Stadium"
+            "Hard Rock Stadium"; "Michigan Stadium"; "Ryan Field"
+            "Gerald J. Ford Stadium"; "Amon G. Carter Stadium"; "Glass Bowl"
+            "Kelly/Shorts Stadium"; "David Booth Kansas Memorial Stadium"; "Zoeller Field at Dix Stadium"
+            "Gies Memorial Stadium"; "Bryant-Denny Stadium"; "Scheumann Stadium"
+            "Broadview Stadium"; "Bobby Dodd Stadium"; "Huntington Bank Stadium"
+            "Davis Wade Stadium"; "Huskie Stadium"; "Navy-Marine Corps Memorial Stadium"
+            "Williams-Brice Stadium"; "Acrisure Bounce House"; "Rose Bowl"
+            "Mountain America Stadium"; "Peden Stadium"; "Veterans Memorial Stadium (AL)"
+            "Joe Aillet Stadium"; "Mackay Stadium"; "M. M. Roberts Stadium"
+            "Martin Stadium"; "Canvas Stadium"; "Centennial Bank Stadium"
+            "Memorial Stadium (Clemson, SC)"; "Boone Pickens Stadium"; "Casino Del Sol Stadium"
+            "Kroger Field"; "Kenan Stadium"; "DKR-Texas Memorial Stadium"
+            "UFCU Stadium"; "Camp Randall Stadium"; "Yulman Stadium"
+            "University Stadium (NM)"; "Rice-Eccles Stadium" ]
+          [ "Kenan Stadium"; "Some Unlisted Park" ]
+
+      // The 2026-11-09 slate that turned verify and live-check red a second time:
+      // eleven NBA and NHL arenas (recorded indoor, so nothing to observe) and two
+      // grounds the table did not carry, U.S. Bank Stadium and Manadon Sports Hub
+      // (FA Cup, "Plymouth v Berkhamsted" on the card). No venue on it was a table row, so
+      // "the venue table covers at least one venue on this slate" failed. Both are
+      // rows now: U.S. Bank Stadium by the sourcing rule, Manadon Sports Hub by hand,
+      // accepted by the owner on 2026-11-11 with its evidence beside it in Venues.fs
+      // (docs/CC-CMD-2026-11-09-venue-review-remainder.md, Task 3). Nothing on the
+      // slate is exempt: every ground must be a row or a recorded arena, and at least
+      // one must be a row. The must-fail is the failure itself: a slate whose only
+      // grounds are not rows.
+      Verify.check "the grounds on the 2026-11-09 slate include a table row"
+          (fun slate ->
+              let inTable n = (Venues.tryFind n).IsSome
+              let accounted n = inTable n || Venues.isIndoorArena n
+              List.forall accounted slate && List.exists inTable slate)
+          [ "U.S. Bank Stadium"; "Manadon Sports Hub" ]
+          [ "Bell Centre"; "Some Unlisted Park" ]
+
+      // A hand-accepted row has no generated twin to compare against
+      // (check:venue-sourced covers the sourced block only), so its content is held
+      // here: a fixed roof, Minneapolis's zone, and a point that rounds to the same
+      // three decimals as the one the evidence gives. Ford Field is a fixed-roof
+      // row too, in Detroit, so the must-fail fails on place and not on roof.
+      Verify.check "U.S. Bank Stadium is a fixed-roof row at Minneapolis, in America/Chicago"
+          (fun name ->
+              match Venues.tryFind name, Weather.coordinates 44.9739 -93.2581 with
+              | Some v, Some c ->
+                  v.Roof = Weather.Dome
+                  && v.Zone = "America/Chicago"
+                  && Weather.coordKey v.Where = Weather.coordKey c
+              | _ -> false)
+          "U.S. Bank Stadium"
+          "Ford Field"
+
+      // Manadon Sports Hub is hand-accepted too (Venues.fs, 2026-11-11), so its content
+      // is held here for the same reason: an open-air row, in England's zone, at a
+      // point that rounds to the same three decimals as the one its evidence gives
+      // (the OS postcode directory's PL5 3FD). Anfield is open air in Europe/London as
+      // well, so the must-fail fails on place and not on roof or zone.
+      Verify.check "Manadon Sports Hub is an open-air row at Plymouth, in Europe/London"
+          (fun name ->
+              match Venues.tryFind name, Weather.coordinates 50.40913 -4.145326 with
+              | Some v, Some c ->
+                  v.Roof = Weather.OpenAir
+                  && v.Zone = "Europe/London"
+                  && Weather.coordKey v.Where = Weather.coordKey c
+              | _ -> false)
+          "Manadon Sports Hub"
+          "Anfield"
+
+      // Task 4's hand rows of 2026-11-12 are held as one table (handRows above): each row must exist
+      // with the roof and zone its evidence gives and a point that rounds to the same three
+      // decimals (Weather.coordKey keeps three). The must-fail is the same table with one row's zone
+      // changed to another country's, so it fails on the zone and not on a missing row. The four
+      // entries scripts/mutation-check.mjs holds for these rows break one row in Venues.fs each way.
+      Verify.check "the hand rows of 2026-11-12 are held at the roof, zone and point their evidence gives"
+          (fun rows ->
+              rows
+              |> List.forall (fun (name, lat, lon, roof, zone) ->
+                  match Venues.tryFind name, Weather.coordinates lat lon with
+                  | Some v, Some c ->
+                      v.Roof = roof
+                      && v.Zone = zone
+                      && Weather.coordKey v.Where = Weather.coordKey c
+                  | _ -> false))
+          handRows
+          (handRows
+           |> List.map (fun (name, lat, lon, roof, zone) ->
+               if name = "Rodney Parade" then (name, lat, lon, roof, "Europe/Paris") else (name, lat, lon, roof, zone)))
+
+      // The archive spells them apart by a full stop and an apostrophe: Exeter's
+      // `St James Park` and Newcastle's `St. James' Park`. Both are table rows and
+      // they are not the same place (the first run put Exeter's at Newcastle's).
+      Verify.check "Exeter's St James Park and Newcastle's St. James' Park are two places"
+          (fun (a, b) ->
+              match Venues.tryFind a, Venues.tryFind b with
+              | Some x, Some y -> Weather.coordKey x.Where <> Weather.coordKey y.Where
+              | _ -> false)
+          ("St James Park", "St. James' Park")
+          ("St James Park", "St James Park")
+
+      Verify.check "no table venue is also recorded as an indoor arena"
+          (fun names -> names |> List.forall (fun n -> not (Venues.isIndoorArena n)))
+          (Venues.all |> List.map (fun v -> v.Name))
+          [ "Fenway Park"; "Bell Centre" ]
+
+      // The empty state that means four things. Playground throws to avoid it;
+      // a throw is swallowable and production's six undefined functions are what
+      // swallowing looks like.
+      Verify.check "an outage is EveryFetchFailed, not an empty slate"
+          (fun (eligible, readings) ->
+              Weather.slateWeather eligible readings [] = Weather.EveryFetchFailed(eligible, []))
+          ([ "Fenway Park" ], [])
+          ([], [])
+
+      // The reasons survive the total failure. Until 2026-08-27 this case
+      // carried the venue NAMES alone, so "all 13 requests failed", "all 13
+      // were refused with HTTP 429" and "all 13 could not reach the host" were
+      // one value. verify 159 hit exactly this and could report only the count,
+      // which is why WHICH of the three it was is still unknown.
+      Verify.check "a total failure carries what each request reported"
+          (fun (eligible, failed) ->
+              match Weather.slateWeather eligible [] failed with
+              | Weather.EveryFetchFailed(_, why) -> why = failed && not (List.isEmpty why)
+              | _ -> false)
+          ([ "Fenway Park" ], [ "Fenway Park: HTTP 429" ])
+          ([ "Fenway Park" ], [])
+
+      Verify.check "a slate with no locatable venue says so separately"
+          (fun (eligible, readings) -> Weather.slateWeather eligible readings [] = Weather.NoVenuesWithCoordinates)
+          ([], [])
+          ([ "Fenway Park" ], [])
+
+      // The verdict line ranks open venues only, because a covered venue's
+      // location weather is not necessarily what the game experiences.
+      Verify.check "the warmest venue is never a covered one"
+          (fun venues ->
+              match Weather.extremes venues with
+              | Some(warmest, _) -> Weather.roofState warmest.Roof = Weather.PlayedInTheOpen
+              | None -> false)
+          [ venue "Tropicana Field" Weather.Dome 99.0; venue "Fenway Park" Weather.OpenAir 70.0 ]
+          [ venue "Tropicana Field" Weather.Dome 99.0 ]
+
+      // Wraparound at 360 is where a chain of range comparisons loses a case.
+      Verify.check "the compass wraps rather than falling off the end"
+          (fun (degrees, expected) -> Weather.compass degrees = expected)
+          (350, "N")
+          (350, "NW")
+
+      // The cache takes an instant rather than reading one, so this is an
+      // assertion about the TTL and not about when the suite ran.
+      Verify.check "a reading older than the TTL is not served"
+          (fun (storedAt, askedAt) ->
+              let key =
+                  Weather.coordKey (match Weather.coordinates 40.0 -80.0 with
+                                    | Some c -> c
+                                    | None -> failwith "fixture")
+              let c = Weather.put key storedAt (reading 70.0 5.0 0.0 0.0) Weather.emptyCache
+              (Weather.tryGet key askedAt c).IsNone)
+          (0.0, Weather.CACHE_TTL_MS + 1.0)
+          (0.0, Weather.CACHE_TTL_MS - 1.0)
+
+      // The card chip. Short by design — the card already carries six lines —
+      // and the roof caveat must NOT be in it, because a caveat trimmed to fit
+      // is the display walking past the honest limit.
+      Verify.check "a dry card chip is temperature only"
+          (fun (roof, expected) ->
+              Weather.cardChip { Weather.Venue = "Fenway Park"
+                                 Weather.Where = (match Weather.coordinates 42.3467 -71.0972 with
+                                                  | Some c -> c
+                                                  | None -> failwith "fixture")
+                                 Weather.Roof = roof
+                                 Weather.Reading = reading 72.0 5.0 0.0 0.0 } = expected)
+          (Weather.OpenAir, "72°F")
+          (Weather.OpenAir, "72°F · rain")
+
+      Verify.check "a snowy chip says snow, not rain"
+          (fun (total, rain) ->
+              let vw = { Weather.Venue = "Wrigley Field"
+                         Weather.Where = (match Weather.coordinates 41.9484 -87.6553 with
+                                          | Some c -> c
+                                          | None -> failwith "fixture")
+                         Weather.Roof = Weather.OpenAir
+                         Weather.Reading = reading 28.0 12.0 total rain }
+              (Weather.cardChip vw).Contains "snow")
+          (2.0, 0.0)
+          (2.0, 2.0)
+
+      // The caveat rides with the chip and is never dropped.
+      Verify.check "a retractable venue's chip title says the roof is unknown"
+          (fun roof ->
+              let vw = { Weather.Venue = "Rogers Centre"
+                         Weather.Where = (match Weather.coordinates 43.6414 -79.3894 with
+                                          | Some c -> c
+                                          | None -> failwith "fixture")
+                         Weather.Roof = roof
+                         Weather.Reading = reading 70.0 5.0 0.0 0.0 }
+              (Weather.cardChipTitle vw).Contains "not known whether it was closed")
+          Weather.Retractable
+          Weather.OpenAir
+
+      Verify.check "the venue table parses every entry"
+          (fun expected -> fst (Venues.venueTableIsSound ()) = expected)
+          Venues.count
+          (Venues.count - 1)
+
+      // --- the decoder and the URL ---------------------------------------
+      //
+      // TRANSCRIBED, not captured: this sandbox's egress blocks
+      // api.open-meteo.com — the same reason playground verified CORS from a
+      // GitHub Actions runner rather than from here. The field names and units
+      // come from FIELD's May 9 2026 integration log, which records the exact
+      // request FIELD makes. Meeting the real service is a runner's job and is
+      // not claimed here.
+      Verify.check "a real-shaped current block decodes"
+          (fun json ->
+              match Weather.decodeReading json with
+              | Ok r -> abs (float r.Temperature - 72.4) < 0.001 && r.WindFrom = Some 210
+              | Error _ -> false)
+          """{"current":{"time":"2026-08-11T17:00","temperature_2m":72.4,"apparent_temperature":74.1,"precipitation":0.0,"rain":0.0,"wind_speed_10m":8.1,"wind_direction_10m":210,"wind_gusts_10m":14.3}}"""
+          """{"current":{"time":"2026-08-11T17:00","apparent_temperature":74.1}}"""
+
+      // A payload where rain exceeds total precipitation is a decode FAILURE,
+      // not a reading that renders confidently and wrongly. The must-fail is the
+      // same payload made valid, so this cannot pass by rejecting everything.
+      Verify.check "an impossible reading is refused by the decoder"
+          (fun json -> (Weather.decodeReading json) |> Result.isError)
+          """{"current":{"temperature_2m":40.0,"precipitation":0.5,"rain":9.9,"wind_speed_10m":4.0}}"""
+          """{"current":{"temperature_2m":40.0,"precipitation":9.9,"rain":0.5,"wind_speed_10m":4.0}}"""
+
+      // The URL carries the unit parameters that the measures downstream assume.
+      // Changing `fahrenheit` here without changing `degF` is the drift this
+      // check exists to make loud — the must-fail is the metric request, which
+      // returns numbers that are still numbers and mean something else.
+      Verify.check "the request asks for the units the types assume"
+          (fun (c, wanted: string) -> (Weather.forecastUrl c).Contains(wanted))
+          ((match Weather.coordinates 42.3467 -71.0972 with
+            | Some c -> c
+            | None -> failwith "fixture"), "temperature_unit=fahrenheit")
+          ((match Weather.coordinates 42.3467 -71.0972 with
+            | Some c -> c
+            | None -> failwith "fixture"), "temperature_unit=celsius") ]
+
+// ---------------------------------------------------------------------------
+// The Stats tab. Counterexamples are production's live bugs, quoted in
+// docs/STATS-PROOF.md and visible in the screenshot that prompted this build.
+// ---------------------------------------------------------------------------
+
+let private stats () =
+    [ // THE headline bug. "Tied — anyone's game" on all seven pre-game cards,
+      // beneath the records, reading as a verdict on them: a 47-73 team called
+      // even with a 73-46 team.
+      Verify.check "a scheduled game has no margin at all — not a margin of zero"
+          (fun state -> (Stats.liveMargin state).IsNone)
+          Scheduled
+          (InProgress(0, 0))
+
+      // A finished game is refused too. Production's guard excluded `post` and
+      // forgot `pre`; a list of states to exclude is maintained by hand.
+      Verify.check "a finished game is refused as well, not just a scheduled one"
+          (fun state -> (Stats.liveMargin state).IsNone)
+          (Final(4, 2, false))
+          (InProgress(4, 2))
+
+      // ...and the affirmative direction, or "always None" would satisfy both.
+      Verify.check "a game in progress DOES yield a margin"
+          (fun state -> (Stats.liveMargin state).IsSome)
+          (InProgress(4, 2))
+          Scheduled
+
+      // docs/CC-CMD-2026-11-11-soccer-live-scores.md, Task 3. The line's words are runs and innings; a soccer match in
+      // progress must not carry one, and a baseball game in progress must keep it, or "always None" satisfies the first.
+      Verify.check "a soccer match in progress has no comeback line: its words are about runs and innings"
+          (fun sport -> (Stats.comebackMargin sport (InProgress(1, 0))).IsNone)
+          Sport.EPL
+          Sport.MLB
+
+      Verify.check "a baseball game in progress keeps its comeback line"
+          (fun sport -> (Stats.comebackMargin sport (InProgress(4, 2))).IsSome)
+          Sport.MLB
+          Sport.EPL
+
+      // The sentence itself is true exactly when it is reachable.
+      Verify.check "a real 0-0 in progress is genuinely tied"
+          (fun state ->
+              match Stats.liveMargin state with
+              | Some m -> Stats.comebackText m = "Tied — anyone's game"
+              | None -> false)
+          (InProgress(0, 0))
+          (InProgress(4, 2))
+
+      // ADDED HERE, not ported (field-tonight 2026-11-27): swapping `marginOf` to `trailer - leader` passed every ported row, because the only
+      // margin the laboratory's rows read through `comebackText` is zero. A zero margin is unchanged by the sign.
+      Verify.check "the comeback line reads the size of the gap: a 3-run lead reads 3-run gap"
+          (fun (state, expected: string) ->
+              match Stats.liveMargin state with
+              | Some m -> Stats.comebackText m = expected
+              | None -> false)
+          (InProgress(4, 1), "3-run gap")
+          (InProgress(4, 1), "Within 3 — live")
+
+      Verify.check "a one-run game is Within 1, whichever side leads, and a ten-run gap is not called Within 10"
+          (fun (state, expected: string) ->
+              match Stats.liveMargin state with
+              | Some m -> Stats.comebackText m = expected
+              | None -> false)
+          (InProgress(2, 3), "Within 1 — live")
+          (InProgress(2, 12), "Within 10 — live")
+
+      // The second bug, visible in the screenshot without reading any source:
+      // header "Orioles @ Twins", and anything listing both sides beneath it
+      // must lead with the same team.
+      Verify.check "the sides lead with the same team as the header"
+          (fun (sport, expectedFirst: string) ->
+              let r = { Stats.Sport = sport; Stats.Home = "Twins"; Stats.Away = "Orioles"; Stats.Rows = [] }
+              (match Stats.sidesInHeaderOrder r with Contest(f, _) -> f | Event _ -> "") = expectedFirst
+              && (Stats.headerText r).StartsWith expectedFirst)
+          (Sport.MLB, "Orioles")
+          (Sport.MLB, "Twins")
+
+      // AFL reads home first, so the same function must flip. Without this a
+      // hardcoded "away first" would satisfy the check above.
+      Verify.check "...and flips for a sport that reads home first"
+          (fun (sport, expectedFirst: string) ->
+              let r = { Stats.Sport = sport; Stats.Home = "Sydney"; Stats.Away = "Collingwood"; Stats.Rows = [] }
+              (match Stats.sidesInHeaderOrder r with Contest(f, _) -> f | Event _ -> "") = expectedFirst)
+          (Sport.AFL, "Sydney")
+          (Sport.AFL, "Collingwood")
+
+      // Every row carries a label and a value. There is no unresolved case to
+      // render, which is the point of the rewrite.
+      Verify.check "a venue row names the venue and its cover"
+          (fun (roof, expected: string) ->
+              (Stats.rowValue (Stats.VenueRow("Rogers Centre", roof))).EndsWith expected)
+          (Weather.Retractable, "retractable roof")
+          (Weather.Retractable, "open air")
+
+      // Written first as "every row kind has a non-empty label", which the
+      // harness returned NO TEETH for — correctly. `rowLabel` is derived from
+      // the case, so it can never be empty and the property is true of
+      // anything. The claim with content is that the five kinds are told apart:
+      // two rows sharing a label is a card where the reader cannot tell which
+      // is which.
+      Verify.check "each row kind carries its own distinct label"
+          (fun (rows, expected) ->
+              (rows |> List.map Stats.rowLabel |> List.distinct |> List.length) = expected)
+          ([ Stats.VenueRow("Fenway Park", Weather.OpenAir); Stats.MarketRow "x"
+             Stats.DramaRow "y"; Stats.BroadcastRow "z"; Stats.OvertimeRow "w" ], 5)
+          ([ Stats.VenueRow("Fenway Park", Weather.OpenAir); Stats.MarketRow "x"
+             Stats.DramaRow "y"; Stats.BroadcastRow "z"; Stats.OvertimeRow "w" ], 4)
+
+      // --- production's tables, carried ------------------------------------
+      //
+      // Each of these names a value cross-checked against a live production
+      // render before it was imported, so a failure here means the import
+      // drifted from what the page shows — not that a threshold was retuned.
+
+      // The zero case is real and is the one a naive format gets wrong.
+      // loanDepot park is exactly league average for runs, and production
+      // renders "0% runs"; `sprintf "%+d"` would render "+0%".
+      //
+      // EXACT, not `Contains`. The first version asked whether the row
+      // contained "0% runs" and the mutation that renders "+0% runs" SURVIVED
+      // it — because "+0% runs" contains "0% runs". That is the same substring
+      // trap production's own CC-CMD names in its `teamNick()` matching, and I
+      // walked into it in the check written to catch it.
+      Verify.check "a park exactly at league average reads 0%, not +0%"
+          (fun (venue: string, expected: string) ->
+              match Scouting.tryParkByVenue venue with
+              | Some f -> Stats.rowValue (Stats.ParkRow f) = expected
+              | None -> false)
+          ("loanDepot park", "loanDepot park · 0% runs · -2% HR")
+          ("loanDepot park", "loanDepot park · +0% runs · -2% HR")
+
+      // ADR-002 PROHIBITED #3. The composite index is 128 for Coors; the
+      // reader is shown +28%. `Runs` is private, so the prohibited render is
+      // not merely avoided here — outside Scouting.fs it is FS1093.
+      Verify.check "the park row shows the deviation, never the raw index"
+          (fun (venue: string, raw: string) ->
+              match Scouting.tryParkByVenue venue with
+              | Some f ->
+                  let text = Stats.rowValue (Stats.ParkRow f)
+                  text.Contains "+28% runs" && not (text.Contains raw)
+              | None -> false)
+          ("Coors Field", "128")
+          ("Coors Field", "+28")
+
+      // The badge is a function of the tier, so the two cannot disagree.
+      // Production keeps `badgeClass` as its own field beside `tier`.
+      Verify.check "the park badge follows the tier it is derived from"
+          (fun (venue: string) ->
+              match Scouting.tryParkByVenue venue with
+              | Some f -> Scouting.parkBadge f = Some "Pitcher's Park"
+              | None -> false)
+          "Petco Park"
+          "Yankee Stadium"
+
+      // Rule 1, as a type. A venue with no published factor yields no row —
+      // not a neutral one.
+      Verify.check "a venue with no published factor yields no park row at all"
+          (fun (venue: string) -> (Scouting.tryParkByVenue venue).IsNone)
+          "Sahlen Field"
+          "Fenway Park"
+
+      // `tryParkByVenue` is only unambiguous while the labels are unique, and
+      // nothing else would notice two parks sharing one.
+      Verify.check "no two parks share a venue label"
+          (fun (parks: Scouting.ParkFactor list) ->
+              (parks |> List.map Scouting.venueOf |> List.distinct |> List.length) = parks.Length)
+          Scouting.parkFactors
+          (List.head Scouting.parkFactors :: Scouting.parkFactors)
+
+      // The rate is COMPUTED from the counts. Production stores it as a third
+      // field beside them, where it can drift; verified across all 51 imported
+      // umpires that it never had.
+      Verify.check "an umpire's overturn rate comes from their own counts"
+          (fun (lastName: string) ->
+              match Scouting.tryUmpire lastName with
+              | Some r -> (Stats.rowValue (Stats.UmpireRow("Jimenez", Some r))).Contains "50% overturns"
+              | None -> false)
+          "jimenez"
+          "parra"
+
+      // --- the venue vocabularies disagree, and that used to lose rows -----
+      //
+      // This is the check whose absence set a confidence docking. The park
+      // lookup was verified on TWO venues out of thirty — both from the one
+      // capture in this repo — while a confirmed counterexample sat in a
+      // production fixture already read: statsapi calls Camden Yards "Oriole
+      // Park at Camden Yards", and an exact match against the park table's
+      // label would have silently dropped Baltimore's PARK row.
+      Verify.check "the statsapi name for a park resolves to that park"
+          (fun (venue: string) ->
+              match Scouting.tryParkByVenue venue with
+              | Some f -> Scouting.venueOf f = "Camden Yards"
+              | None -> false)
+          "Oriole Park at Camden Yards"
+          "Oriole Park at Wrigley Field"
+
+      // Production's venue map still carries the pre-rename name, which is
+      // exactly why the pre-rename name has to resolve.
+      Verify.check "a renamed park resolves under its former name"
+          (fun (venue: string) ->
+              match Scouting.tryParkByVenue venue with
+              | Some f -> Scouting.venueOf f = "Rate Field"
+              | None -> false)
+          "Guaranteed Rate Field"
+          "Rate Stadium"
+
+      // One character apart, and no rule short of an explicit statement should
+      // be trusted to bridge it.
+      Verify.check "a park whose map entry is pluralised still resolves"
+          (fun (venue: string) ->
+              (Scouting.tryParkByVenue venue).IsSome)
+          "Angels Stadium"
+          "Angel Field"
+
+      // The city-suffixed form, which is most of the imported variants.
+      Verify.check "the city-suffixed form of a venue resolves to the same park"
+          (fun (a: string, b: string) ->
+              Scouting.tryParkByVenue a = Scouting.tryParkByVenue b)
+          ("Oracle Park", "Oracle Park, San Francisco")
+          ("Oracle Park", "Petco Park, San Diego")
+
+      // EXACT, never a prefix or a contains. The whole alias table exists so
+      // that resolution never has to be similar to anything — a name that
+      // merely contains a known one must NOT resolve, or the table has bought
+      // nothing over the substring matching it replaced.
+      Verify.check "a name that merely contains a known venue does not resolve"
+          (fun (venue: string) -> (Scouting.tryParkByVenue venue).IsNone)
+          "Old Yankee Stadium Site"
+          "Yankee Stadium"
+
+      // Written first as "no venue name resolves to two different parks", which
+      // the harness returned NO TEETH for — correctly, and it is the better
+      // catch of the two. `tryParkByVenue` returns an OPTION, so resolving to
+      // two parks is not merely false, it is unrepresentable. The claim was
+      // guaranteed by the return type and therefore said nothing, and the
+      // empty-list counterexample passed vacuously through `List.forall` on top
+      // of that. Six of these now, all found by the harness rather than by me.
+      //
+      // The claim with content is that each alias lands on the park it names —
+      // an alias pointing at the WRONG park is the failure that would put one
+      // stadium's run factor on another stadium's game.
+      Verify.check "every alias lands on the park it names"
+          (fun (pairs: (string * string) list) ->
+              pairs
+              |> List.forall (fun (alias, expected) ->
+                  match Scouting.tryParkByVenue alias with
+                  | Some f -> Scouting.venueOf f = expected
+                  | None -> false))
+          [ "Oriole Park at Camden Yards", "Camden Yards"
+            "Oriole Park, Baltimore", "Camden Yards"
+            "Guaranteed Rate Field", "Rate Field"
+            "Angels Stadium", "Angel Stadium"
+            "Oracle Park, San Francisco", "Oracle Park"
+            "Progressive Field, Cleveland", "Progressive Field" ]
+          [ "Oriole Park at Camden Yards", "Camden Yards"
+            "Guaranteed Rate Field", "Wrigley Field" ]
+
+      // --- pitchers and records, from the real statsapi capture -------------
+      //
+      // `data/statsapi-schedule-2026-06-29.json` is production's own recorded
+      // response, verified BYTE-IDENTICAL against the upstream blob sha
+      // (aba791bd…) rather than trusted as transcribed. Every value below is
+      // that file's, not one I chose.
+
+      Verify.check "a record renders as W–L"
+          (fun (json: string) ->
+              match Schedule.decodeSchedule json with
+              | Ok [ g ] -> Schedule.recordText (Schedule.recordOf (Schedule.homeOf g)) = "39–46"
+              | _ -> false)
+          (Fixtures.statsapiSchedule ())
+          ((Fixtures.statsapiSchedule ()).Replace("\"wins\": 39", "\"wins\": 40"))
+
+      // The nested wire shape. A decoder proven only against the flattened
+      // fixture would pass everything here and fail on the first live call.
+      Verify.check "the live dates[].games envelope decodes to the same thing"
+          (fun (json: string) ->
+              Schedule.decodeSchedule json = Schedule.decodeSchedule (Fixtures.statsapiSchedule ()))
+          (Fixtures.statsapiNested ())
+          (Fixtures.statsapiNestedAltered ())
+
+      // Production's Gap 2, which cannot be expressed here: `if (hT && aT)`
+      // drops BOTH records when one nickname fails to match. The record is a
+      // required field of a side, so a side that decodes has one.
+      //
+      // The counterexample removes the WHOLE `leagueRecord`, not a field inside
+      // it. Written first as `.Replace("\"losses\": 46,", "")`, which exercises
+      // the record decoder's own strictness and says nothing about whether the
+      // field is required — so `record-becomes-optional` SURVIVED it. A
+      // counterexample has to remove the thing the claim is about.
+      Verify.check "a side with no record does not decode at all"
+          (fun (json: string) -> (Schedule.decodeSchedule json).IsOk)
+          (Fixtures.statsapiSchedule ())
+          ((Fixtures.statsapiSchedule ()).Replace(
+              "\"leagueRecord\": { \"wins\": 39, \"losses\": 46, \"ties\": 0, \"pct\": \".459\" },", ""))
+
+      // And the field inside it, which is a different claim and needs its own
+      // input: a record missing a number must not decode as a record.
+      Verify.check "a record missing one of its numbers does not decode"
+          (fun (json: string) -> (Schedule.decodeSchedule json).IsOk)
+          (Fixtures.statsapiSchedule ())
+          ((Fixtures.statsapiSchedule ()).Replace("\"losses\": 46,", ""))
+
+      // A blank name would render as a labelled row with nothing in it —
+      // indistinguishable from a real pitcher to a reader.
+      Verify.check "an empty pitcher name is refused, not rendered blank"
+          (fun (json: string) -> (Schedule.decodeSchedule json).IsOk)
+          (Fixtures.statsapiSchedule ())
+          ((Fixtures.statsapiSchedule ()).Replace("\"fullName\": \"Shane Baz\"", "\"fullName\": \"   \""))
+
+      // The join. statsapi says "Oriole Park at Camden Yards" and the slate
+      // says something else entirely; both go through the alias table.
+      Verify.check "a game is found by the venue name the OTHER payload uses"
+          (fun (venue: string) ->
+              match Schedule.decodeSchedule (Fixtures.statsapiSchedule ()) with
+              | Ok games ->
+                  match Schedule.tryFindAtVenue venue games with
+                  | Some g -> Schedule.teamOf (Schedule.homeOf g) = "Baltimore Orioles"
+                  | None -> false
+              | Error _ -> false)
+          "Camden Yards"
+          "Fenway Park"
+
+      // A bare name is production's real output for an unrated umpire, and a
+      // complete answer rather than a missing one.
+      Verify.check "an unrated umpire renders as a bare name"
+          (fun (rating: Scouting.UmpireRating option) ->
+              Stats.rowValue (Stats.UmpireRow("Márquez", rating)) = "Márquez")
+          None
+          (Scouting.tryUmpire "jimenez") ]
+
+// ---------------------------------------------------------------------------
+// The URL grammar for view state. Every MustFail here is the answer a
+// REBUILT query gives — the obvious implementation, `sprintf "?date=%s&tab=%s"`,
+// which is correct on the case you are looking at and wrong on the four you
+// are not.
+// ---------------------------------------------------------------------------
+
+let private teamTints () =
+    let tint hex = Option.get (Palette.teamTint hex)
+    // AGAINST THE CARD, not the page. Team names sit inside `.desk-card`, so
+    // `bg` is the one surface they are never on — and a suite measuring `bg`
+    // agreed with a bug a rendered check then caught at 4.35.
+    let clears (hex: string) = Palette.contrastWithCard (tint hex) >= Palette.TEAM_TINT_CONTRAST
+
+    [ // Navy on near-black is the ordinary case in American sport. 1.32 raw.
+      Verify.check "the tint clears AA ON THE CARD, which is where it renders"
+          (fun (hex, wantClear) ->
+              (Palette.contrastWithCard (tint hex) >= Palette.TEAM_TINT_CONTRAST) = wantClear)
+          ("#134a8e", true)
+          ("#134a8e", false)
+
+      Verify.check "the derived tint clears AA where the brand hex does not"
+          (fun (hex, wantClear) -> clears hex = wantClear)
+          ("#132448", true)
+          ("#132448", false)
+
+      // Black has no hue to preserve, and inventing one would be inventing data.
+      Verify.check "a black club colour becomes GREY, not an invented hue"
+          (fun (hex, wantSat) -> Palette.saturationOf (tint hex) = wantSat)
+          ("#000000", 0.0)
+          ("#000000", 0.5)
+
+      Verify.check "THE HUE SURVIVES — that is the whole justification"
+          (fun (hex, wantHue) -> abs (Palette.hueOf (tint hex) - wantHue) < 2.0)
+          ("#005A9C", 205.0)
+          ("#005A9C", 20.0)
+
+      // The cap is the least saturated CHROMATIC semantic, computed from the
+      // registry. A tint at full brand saturation would compete with colour that
+      // carries meaning, which is the larger hazard than legibility.
+      // ONE QUANTISATION STEP OF TOLERANCE, and that number is 1/255 rather than
+      // a widened guess. The cap is applied in HSL and the result is then
+      // rounded to a hex; reading the saturation back off that hex returns a
+      // value up to one 8-bit step away. #CE1141 measured 0.0013 over, which is
+      // a third of a step. A tighter tolerance would fail on rounding; a looser
+      // one would stop catching a real breach of the cap.
+      Verify.check "a fully saturated brand colour is capped, not passed through"
+          (fun (hex, wantCapped) ->
+              (Palette.saturationOf (tint hex) <= Palette.teamTintSaturationCap + (1.0 / 255.0)) = wantCapped)
+          ("#CE1141", true)
+          ("#CE1141", false)
+
+      // Already legible, so nothing to do. A derivation that moves every colour
+      // would be a filter, not a repair.
+      Verify.check "a club colour that already clears AA is left alone"
+          (fun (hex, wantSame) -> (Palette.cssValue (tint hex) = hex) = wantSame)
+          ("#5d9741", true)
+          ("#5d9741", false)
+
+      // None is a third state. A default tint would put a colour on the page
+      // that no source supplied.
+      // PAIRWISE, which is the whole reason a club no longer drops globally.
+      Verify.check "two clubs in the same white cannot be told apart"
+          (fun (a, b) -> Palette.distinguishable (tint a) (tint b))
+          ("#ffffff", "#a50044")
+          ("#ffffff", "#ffffff")
+
+      Verify.check "TWO REDS ARE AS BAD AS ONE RED — a distance, not an equality"
+          (fun (a, b) -> Palette.distinguishable (tint a) (tint b))
+          ("#007A33", "#CE1141")
+          ("#f42727", "#e31837")
+
+      // Derived from the registry: the closest pair among the five semantics is
+      // the smallest separation this page already asks anyone to distinguish.
+      // Found by looking at the rendered page, not at a number: a pale tint reads
+      // as unstyled, and its partner's colour then reads as emphasis.
+      Verify.check "A TINT TOO CLOSE TO THE TEXT COLOUR IS NOT A COLOUR"
+          (fun (hex: string) -> Palette.readsAsColour (tint hex))
+          "#005A9C"
+          "#aec7e6"
+
+      Verify.check "the separation floor comes from the palette, not from taste"
+          (fun (floor: float) -> floor > 1.0 && floor < 100.0)
+          Palette.tintSeparationFloor
+          0.0
+
+      Verify.check "a malformed colour yields NO tint, never a default one"
+          (fun (hex, wantSome) -> (Palette.teamTint hex).IsSome = wantSome)
+          ("not-a-hex", false)
+          ("not-a-hex", true)
+
+      // THE PER-CARD CHOICE. Real pairs from the frozen capture, because a
+      // synthetic one would let the rule be right about nothing in particular.
+      //
+      // LAFC and D.C. United are both #000000 and derive the identical tint, so
+      // the primaries are indistinguishable and the card rendered plain. D.C.
+      // United's own second colour is #d61018.
+      Verify.check "an alternate recovers a pair the primaries cannot"
+          (fun (a, b) -> (Palette.choosePair a b).IsSome)
+          ([ "#000000"; "#c7a36f" ], [ "#000000"; "#d61018" ])
+          ([ "#000000" ], [ "#000000" ])
+
+      // THE RULE, not the enumeration order. The first-named side keeps its
+      // primary whenever changing only the second suffices — and the
+      // counterexample is a card where the first side is the one that has to
+      // move, Spurs' white against Newcastle's black.
+      Verify.check "THE FEWEST-CHANGES COMBINATION WINS, first-named side first"
+          (fun (a, b) ->
+              match Palette.choosePair a b with
+              | Some(x, _) -> Palette.cssValue x = Palette.cssValue (tint (List.head a))
+              | None -> false)
+          ([ "#000000"; "#c7a36f" ], [ "#000000"; "#d61018" ])
+          ([ "#ffffff"; "#0b1426" ], [ "#000000" ])
+
+      // Angers and Auxerre carry the same two colours in opposite order. No
+      // combination separates them and the card must stay plain — a page that
+      // showed a difference here would be inventing one.
+      Verify.check "NO COMBINATION MEANS BOTH PLAIN, never a borrowed colour"
+          (fun (a, b) -> (Palette.choosePair a b).IsNone)
+          ([ "#1a1a1a"; "#ffffff" ], [ "#ffffff"; "#1a1a1a" ])
+          ([ "#1a1a1a"; "#ffffff" ], [ "#da0308"; "#d4d4d4" ])
+
+      // A spelling the table has never seen resolves to no colours at all, and
+      // that is not the same failure as a club whose colours do not work.
+      Verify.check "a club with no colours yields None rather than a half-tinted card"
+          (fun (a, b) -> (Palette.choosePair a b).IsNone)
+          ([], [ "#000000" ])
+          ([ "#da0308" ], [ "#000000" ]) ]
+
+let private forecast () =
+    let club name played points gf ga = Forecast.makeRow name name played points gf ga 0
+    let strong = club "Strong" 5 15 13 5
+    let weak = club "Weak" 5 2 3 11
+    let priced f = match f with | Forecast.Modelled _ -> true | _ -> false
+    let reason f = match f with | Forecast.NoForecast r -> Some r | _ -> None
+    let home f = match f with | Forecast.Modelled m -> float (Market.threeWayHome m.Market) | _ -> nan
+    let away f = match f with | Forecast.Modelled m -> float (Market.threeWayAway m.Market) | _ -> nan
+    let draw f = match f with | Forecast.Modelled m -> float (Market.threeWayDraw m.Market) | _ -> nan
+    let at (h: Forecast.TableRow) (a: Forecast.TableRow) = Forecast.forecastFor (Some 6) (Some h) (Some a)
+    let obs tag = { Forecast.Subject = "fx"; Forecast.Forecast = Forecast.unscheduled; Forecast.ObservedAt = tag }
+
+    [ // FPL's `event: null`. The counterexample is the OTHER refusal, not a
+      // number: reading an unscheduled fixture as a failed join sends a reader
+      // to the matcher when the answer is in the fixture list.
+      Verify.check "an unscheduled fixture is FixtureUnscheduled, never a failed join"
+          (fun event ->
+              let f = Forecast.forecastFor event (Some strong) (Some weak)
+              reason f = Some Forecast.FixtureUnscheduled)
+          None
+          (Some 6)
+
+      // The mirror. The abbreviation join fails on two real clubs, so this
+      // distinction decides whether a reader looks at FPL or at the matcher.
+      Verify.check "a club missing from the table is SubstrateUnreachable, not unscheduled"
+          (fun (h: Forecast.TableRow option) ->
+              let f = Forecast.forecastFor (Some 6) h (Some weak)
+              reason f = Some Forecast.SubstrateUnreachable)
+          None
+          (Some strong)
+
+      // A promoted club before a ball is kicked. Played = 0 is not strength 0.
+      Verify.check "a club that has played nothing yields no rating and no forecast"
+          (fun played -> Forecast.rating (club "New" played 0 0 0) = None)
+          0
+          5
+
+      Verify.check "a scheduled fixture with both clubs joined is priced"
+          (fun (h, a) -> priced (at h a))
+          (strong, weak)
+          (club "Nil" 0 0 0 0, weak)
+
+      // Direction. The counterexample is the same fixture REVERSED, so a model
+      // that ignored its inputs entirely would fail rather than pass twice.
+      Verify.check "the stronger club at home is favoured over the weaker visitor"
+          (fun (h, a) ->
+              let f = at h a
+              home f > away f)
+          (strong, weak)
+          (weak, strong)
+
+      // THE DRAW SHARE IS ONE NUMBER, and the pin is the point. `table-v2`'s
+      // finding is that draws were as common where `table-v1` saw a wide gap as
+      // a narrow one, so a share that falls with the gap would be a claim with
+      // nothing under it. The pairs span the widest gap the model can see and a
+      // level tie; the counterexample adds a fixture that is not priced at all
+      // (a club that has played nothing), so a model that priced only SOME
+      // fixtures at 0.27 would fail rather than pass.
+      Verify.check "every priced fixture carries the same draw share, 0.27, whatever the gap"
+          (fun (pairs: (Forecast.TableRow * Forecast.TableRow) list) ->
+              pairs |> List.forall (fun (h, a) -> abs (draw (at h a) - 0.27) < 1e-9))
+          [ (strong, weak); (weak, strong); (strong, strong); (weak, weak) ]
+          [ (strong, weak); (club "Nil" 0 0 0 0, weak) ]
+
+      // THE NUMBERS THEMSELVES, to nine decimals. The card pins below round to a
+      // whole percent, so a home edge of 0.43 for 0.42 or a scale of 1.15 for 1.14
+      // moves no printed digit: with only those pins both survived the mutation
+      // table (run 2026-11-09, before this check existed) and would have shipped
+      // as `table-v2` under a statement that no longer described them. Three
+      // fixtures: two level clubs, where the gap is the home edge alone; and the
+      // widest gap in each direction, where the scale and both rating weights
+      // move the answer. Worked in JavaScript from the method statement the fit
+      // printed, and compared with the compiled model on 21,136 inputs by
+      // outbox/forecast-table-v2-oracle-2026-11-09.mjs. The counterexample is
+      // `table-v1`'s own output for the same three fixtures.
+      Verify.check "the three-way for worked fixtures is the declared model's, to nine decimals"
+          (fun (expected: (float * float * float) list) ->
+              List.zip [ (strong, weak); (strong, strong); (weak, strong) ] expected
+              |> List.forall (fun ((h, a), (eh, ed, ea)) ->
+                  let f = at h a
+                  abs (home f - eh) < 1e-9 && abs (draw f - ed) < 1e-9 && abs (away f - ea) < 1e-9))
+          [ (0.7091419507350, 0.27, 0.02085804926502)
+            (0.4314864976619, 0.27, 0.2985135023381)
+            (0.04226382875861, 0.27, 0.6877361712414) ]
+          [ (0.9910952334403, 0.008079540949309, 0.0008252256104084)
+            (0.4981303568761, 0.2131641082751, 0.2887055348487)
+            (0.002438153852354, 0.01394037914300, 0.9836214670046) ]
+
+      // THE STATEMENT IS THE ONE THE FIT PRINTED. outbox/forecast-fit-c-2026-11-09.txt
+      // ends with it, `ModelRevised` compares methods by this string, and a drift
+      // between the tag, the constants and the record would be a different model
+      // under the same name. The counterexample is `table-v1`'s own statement.
+      Verify.check "the method statement is the one the pre-registered fit printed, byte for byte"
+          (fun (expected: string) -> Forecast.METHOD = expected)
+          "table-v2: ppg + 0.25*gdpg + 0.10*gfpg, home +0.42, scale 1.14, draw 0.27 for every match"
+          "table-v1: ppg + 0.25*gdpg + 0.10*gfpg, home +0.30"
+
+      // A deduction is carried, and the question it raises is surfaced rather
+      // than answered by guessing which reading of `points` ESPN serves.
+      Verify.check "a club carrying a points deduction is named, not silently modelled"
+          (fun d ->
+              let rows = [ Forecast.makeRow "D" "D" 5 10 8 4 d ]
+              Forecast.deductionsUnsettled rows = [ "D" ])
+          (-6)
+          0
+
+      // THE FIRST RUN IS NOT AN UNCHANGED ONE. The counterexample is a real
+      // prior, so a diff that always said NoPrior would fail here.
+      Verify.check "a first observation reports no prior, never Unchanged"
+          (fun (prior: Forecast.Observation option) ->
+              let ctx = { Forecast.ResultSince = None; Forecast.ModelNote = None }
+              Forecast.diff prior (obs "t1") ctx = Forecast.NoPrior)
+          None
+          (Some (obs "t0"))
+
+      // OUR CHANGE OUTRANKS REALITY'S. If the model moved, attributing the
+      // delta to a played match is the error ModelRevised exists to stop, so
+      // the counterexample supplies a result and no model note.
+      Verify.check "a model revision outranks a result when both are true"
+          (fun (note, result) ->
+              let ctx = { Forecast.ResultSince = result; Forecast.ModelNote = note }
+              match Forecast.diff (Some (obs "t0")) (obs "t1") ctx with
+              | Forecast.Delta (Forecast.ModelRevised _) -> true
+              | _ -> false)
+          (Some "table-v2", Some "fx-1")
+          (None, Some "fx-1") ]
+
+/// ADDED FOR THE PAGE, and the flat `all` below is now DERIVED from it rather
+/// than assembled a second time. Two lists of the same eleven bindings would be
+/// two places to forget one, and forgetting one is not a compile error — it is a
+/// suite that runs 137 rows and reports 137/137, which is the arithmetic this
+/// repo already has a scar from.
+/// FUNCTIONS, not values, all the way down — and this is not a style choice.
+///
+/// A group's rows carry their inputs, and the tennis and draw inputs are
+/// `Fixtures.tennisDraw ()` and friends. A module-level `let zone = [ ... ]`
+/// evaluates when the module is IMPORTED, and ES module imports are hoisted:
+/// under node that is before `FixturesNode.loadAll ()` in `VerifyMain`'s body,
+/// and in a browser it is before any fetch has resolved. Either way the suite
+/// would throw while building itself, naming a fixture nobody had loaded yet.
+///
+/// So nothing here is built until a caller asks, by which time a host has filled
+/// the registry.
+// ---------------------------------------------------------------------------
+// Lineups. Seven answers to one request, and the thing being asserted is that
+// they stay seven.
+//
+// Every MustFail here is a DIFFERENT CASE OF THE SAME TYPE rather than
+// malformed input, which is the only way these checks have teeth: the failure
+// mode this guards against is not a decoder that throws, it is a decoder that
+// quietly resolves a non-answer to a sheet. So "an empty sheet is not a missing
+// one" is checked by handing it the missing one and requiring the predicate to
+// refuse — not by handing it nonsense.
+// ---------------------------------------------------------------------------
+
+let private colourOrder () =
+    // ADDED HERE, not ported: swapping the two colours in `tryColours` passed every ported row. The table is documented "PRIMARY FIRST" and
+    // `Palette.choosePair` reads the list in order (`(i + j, i)`), so the order decides which colour a card leads with.
+    [ Verify.check "a club's colours come PRIMARY FIRST, then the alternate"
+          (fun (league: string, team: string, expected: string list) -> TeamColours.tryColours league team = expected)
+          ("AFL", "Adelaide Crows", [ "#002a6f"; "#ffaf25" ])
+          ("AFL", "Adelaide Crows", [ "#ffaf25"; "#002a6f" ])
+
+      Verify.check "a club with no alternate has exactly one colour, and an unknown spelling has none"
+          (fun (league: string, team: string, expected: string list) -> TeamColours.tryColours league team = expected)
+          ("AFL", "Carlton", [ "#0d0e5f" ])
+          ("AFL", "Carlton", [ "#0d0e5f"; "" ])
+
+      Verify.check "an unknown club has no colours, not a default"
+          (fun (league: string, team: string) -> List.isEmpty (TeamColours.tryColours league team))
+          ("AFL", "Not A Club")
+          ("AFL", "Adelaide Crows") ]
+
 let groups () : (string * Verify.Sealed list) list =
-    [ "Live scores", liveScore ()
+    [ "Forecasts", forecast ()
+      "Time zones", zone ()
+      "Matchups", matchup ()
+      "Grading", grading ()
+      "Units", units ()
+      "Game state", state ()
+      "Weather", weather ()
+      "Stats", stats ()
+      "Team colours", teamTints ()
+      "Team colour order", colourOrder ()
+      "Live scores", liveScore ()
       "Live feed", liveFeed ()
       "Live sources", liveSources ()
       "Twin rows", twinRows ()
