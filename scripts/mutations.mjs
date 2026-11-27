@@ -233,6 +233,7 @@ export const MUTATIONS = [
   "claim": "the kickoff witness needs two FIELD days, not one (ruling 2(b))",
   "find": "if fieldDayIsBefore (fieldDayAt kickoff) (fieldDayShift -1 (fieldDayAt now)) then",
   "replace": "if fieldDayIsBefore (fieldDayAt kickoff) (fieldDayShift 0 (fieldDayAt now)) then",
+  "caughtBy": "amnesty zone after a kickoff",
   "origin": "field-laboratory"
  },
  {

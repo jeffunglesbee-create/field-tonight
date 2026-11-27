@@ -16,9 +16,15 @@ export const applyOnce = (source, find, replace) => {
   return source.slice(0, at) + replace + source.slice(at + find.length)
 }
 
-/** The names of the failing rows in the suite's output. The harness's own self-test row `broken` is red by design and is not a failure of the suite. */
+/** The harness's own self-test rows (src/VerifyMain.fs, phase 1) are red BY DESIGN: `broken` prints FAIL and `toothless` prints NO TEETH. */
+export const HARNESS_ROWS = new Set(['broken', 'toothless'])
+
+/** The Fable compiler crashed in 1 of 400 builds in field-laboratory (a null reference inside the compiler, not an F# error in the source): a build that says so is retried once. */
+export const isCompilerCrash = output => /internal error: Object reference not set|FableError|System\.NullReferenceException/.test(String(output))
+
+/** The names of the red rows in the suite's output: FAIL (the predicate did not hold) and NO TEETH (it also held on the input that must fail). Both are red. */
 export const failingRows = output =>
-  String(output).split('\n').map(l => l.replace(/\x1b\[[0-9;]*m/g, '')).filter(l => /^FAIL\s/.test(l)).map(l => l.replace(/^FAIL\s+/, '').trim()).filter(n => n !== 'broken')
+  String(output).split('\n').map(l => l.replace(/\x1b\[[0-9;]*m/g, '')).filter(l => /^(FAIL|NO TEETH)\s/.test(l)).map(l => l.replace(/^(FAIL|NO TEETH)\s+/, '').trim()).filter(n => !HARNESS_ROWS.has(n))
 
 /** The verdict for one mutation. Pure.
  *  built:        the compile succeeded

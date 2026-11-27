@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sha, anchorCount, applyOnce, failingRows, verdictOf, GOOD, shardOf, parseShard, planHeal, coverageLine } from './mutation-lib.mjs'
+import { sha, anchorCount, applyOnce, failingRows, isCompilerCrash, HARNESS_ROWS, verdictOf, GOOD, shardOf, parseShard, planHeal, coverageLine } from './mutation-lib.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -28,6 +28,13 @@ const flag = name => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null)
 const run = (ctx, cmd) => {
   const r = spawnSync(cmd, { shell: true, cwd: ctx.root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
   return { status: r.status, out: (r.stdout ?? '') + (r.stderr ?? '') }
+}
+
+/** The build, repeated once when the compiler itself crashed (and only then): an F# error in the mutated source is a verdict, a compiler crash is noise. */
+const build = ctx => {
+  let r = run(ctx, ctx.buildCmd), retried = false
+  if (r.status !== 0 && isCompilerCrash(r.out)) { retried = true; r = run(ctx, ctx.buildCmd) }
+  return { ...r, retried }
 }
 
 const digestDir = (ctx) => {
@@ -51,7 +58,7 @@ export const runMutation = (ctx, m) => {
   const restore = () => { if (!restored) { writeFileSync(path, original); restored = true } }
   try {
     writeFileSync(path, mutated)
-    const b = run(ctx, ctx.buildCmd)
+    const b = build(ctx)
     const built = b.status === 0
     const digestChanged = built && digestDir(ctx) !== ctx.baseline
     let t = { status: null, out: '' }
@@ -59,11 +66,15 @@ export const runMutation = (ctx, m) => {
     const failing = failingRows(t.out)
     const compilerError = !built && /error (FS|FABLE)|error FSHARP/i.test(b.out)
     Object.assign(rec, { verdict: verdictOf({ built, compilerError, expectCompileError: m.expectCompileError === true, digestChanged, exitCode: t.status, failing, caughtBy: m.caughtBy }), failingRows: failing.slice(0, 5), failingCount: failing.length })
+    if (b.retried) rec.buildRetried = true
     if (!built) rec.buildNote = b.out.split('\n').filter(l => /error/i.test(l)).slice(0, 2).join(' | ').slice(0, 300)
   } finally { restore() }
-  const r = run(ctx, ctx.buildCmd)
-  const clean = r.status === 0 && digestDir(ctx) === ctx.baseline && readFileSync(path, 'utf8') === original
+  const r = build(ctx)
+  const sourceBack = readFileSync(path, 'utf8') === original
+  const digestBack = digestDir(ctx) === ctx.baseline
+  const clean = r.status === 0 && digestBack && sourceBack
   rec.restoredClean = clean
+  if (!clean) rec.notClean = { rebuilt: r.status === 0, sourceBack, digestBack, tail: r.out.split('\n').filter(l => /error/i.test(l)).slice(0, 2).join(' | ').slice(0, 300) }
   rmSync(join(ctx.stateDir, 'active.json'), { force: true })
   return rec
 }
@@ -91,6 +102,8 @@ const selfTest = () => {
     let threw = false; try { f() } catch { threw = true }
     if (!threw) bad.push(`applyOnce must refuse: ${name}`)
   }
+  eq('NO TEETH rows are red too, the harness self-test rows are not', failingRows('NO TEETH  toothless\nFAIL      broken\nNO TEETH  a real row\nPASS  x'), ['a real row'])
+  eq('a compiler crash is recognised, an F# error is not', [isCompilerCrash('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'), isCompilerCrash('error FS0001: type mismatch')], [true, false])
   eq('failing rows skip broken and colour codes', failingRows('PASS  a\nFAIL      broken\n\x1b[31mFAIL\x1b[0m      row one\nFAIL  row two\n3/5'), ['row one', 'row two'])
   const base = { built: true, digestChanged: true, exitCode: 1, failing: ['r'] }
   eq('caught', verdictOf(base), 'CAUGHT')
@@ -160,7 +173,7 @@ const main = async () => {
   else if (shard) selected = shardOf(ids, shard.i, shard.n).map(id => MUTATIONS.find(m => m.id === id))
   if (selected.length === 0) { console.error('no mutation selected'); process.exit(2) }
   // the baseline: a clean build, and a suite that is green. A red baseline makes every mutation look caught.
-  const b0 = run(ctx, ctx.buildCmd)
+  const b0 = build(ctx)
   if (b0.status !== 0) { console.error('BASELINE DOES NOT BUILD\n' + b0.out.slice(-1500)); process.exit(2) }
   ctx.baseline = digestDir(ctx)
   const t0 = run(ctx, ctx.testCmd)

@@ -4215,6 +4215,15 @@ let private forecast () =
 // refuse — not by handing it nonsense.
 // ---------------------------------------------------------------------------
 
+let private amnestyAfterKickoff () =
+    // ADDED HERE, not ported: `Desk.amnestyZoneAfterKickoff` has no caller in this repository (its only consumer, Flow, is not shipped), and the
+    // laboratory's rows for it live in the Flow group. The mutation `flow-kickoff-needs-two-days` survived until this row. The rule is a boundary
+    // for when a drama score may be shown (ADR-002's amnesty zone), so it is pinned even while nothing calls it.
+    [ Verify.check "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough"
+          (fun (kickoff: string, now: string) -> (Desk.amnestyZoneAfterKickoff (at kickoff) (at now)).IsSome)
+          ("2026-11-20T18:00:00Z", "2026-11-22T12:00:00Z")
+          ("2026-11-20T18:00:00Z", "2026-11-21T12:00:00Z") ]
+
 let private colourOrder () =
     // ADDED HERE, not ported: swapping the two colours in `tryColours` passed every ported row. The table is documented "PRIMARY FIRST" and
     // `Palette.choosePair` reads the list in order (`(i + j, i)`), so the order decides which colour a card leads with.
@@ -4244,6 +4253,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Stats", stats ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
+      "Amnesty after kickoff", amnestyAfterKickoff ()
       "Live scores", liveScore ()
       "Live feed", liveFeed ()
       "Live sources", liveSources ()
