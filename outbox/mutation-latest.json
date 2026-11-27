@@ -1,89 +1,22 @@
 {
-  "generated_at": "2026-11-27T23:03:44.958Z",
+  "generated_at": "2026-11-27T23:30:28.543Z",
   "shards": 10,
   "ok": false,
   "tally": {
-    "CAUGHT": 186,
-    "DOES-NOT-COMPILE": 1,
-    "CRASHED": 7,
-    "SURVIVED": 1
+    "CAUGHT": 204,
+    "CRASHED": 1
   },
-  "missing": [
-    "feed-float-score-is-truncated",
-    "poll-answer-told-every-league-seen-by-the-suite",
-    "feed-null-away-score-decodes-as-zero",
-    "live-halftime-read-from-a-finished-game",
-    "twin-accents-kept",
-    "twin-brief-ignored",
-    "twin-brief-twin-ignored",
-    "other-nfl-window-is-soccers",
-    "other-id-less-game-accepted",
-    "tonight-feedtext-names-unknown-word"
-  ],
+  "missing": [],
   "unknown": [],
   "notGood": [
     {
-      "id": "live-keys-ask-for-a-finalised-card",
-      "verdict": "DOES-NOT-COMPILE",
-      "restoredClean": true,
-      "note": "\u001b[39m\u001b[22m\u001b[31m./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | \u001b[39m\u001b[22m\u001b[31m./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object refer"
-    },
-    {
-      "id": "twin-day-ignored",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "live-work-ahead-for-a-finalised-card",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "live-work-ahead-for-a-start-less-row",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "live-keys-ask-before-the-kickoff",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "live-answer-told-before-the-kickoff",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "feed-empty-clock-is-a-clock",
-      "verdict": "CAUGHT",
-      "restoredClean": false,
-      "note": null
-    },
-    {
-      "id": "flow-kickoff-needs-two-days",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "live-work-ahead-counts-non-soccer",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "twin-one-club-is-enough",
+      "id": "stats-soccer-comeback-line-ungated",
       "verdict": "CRASHED",
       "restoredClean": true,
       "note": null
     }
   ],
-  "coverage": "checked 195 of 205 mutations in the table",
+  "coverage": "checked 205 of 205 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -96,7 +29,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "venue-hand-row-roof-covered",
@@ -109,7 +42,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 28
     },
     {
       "id": "tiebreak-not-distinguished",
@@ -118,11 +51,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "an illegal tiebreak on a LEGAL set score is reported as a tiebreak"
+        "an illegal tiebreak on a LEGAL set score is reported as a tiebreak",
+        "...and an illegal set score with no tiebreak stays a set-score refusal"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 28
     },
     {
       "id": "forecast-card-in-play-draws",
@@ -148,7 +82,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "forecast-standings-fraction-is-rounded",
@@ -161,7 +95,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "forecast-model-draw-share-falls-with-the-gap",
@@ -176,7 +110,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 27
     },
     {
       "id": "status-started-row-still-reads-scheduled",
@@ -185,11 +119,14 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "a Scheduled row whose start time has passed says so, and does not read as Scheduled"
+        "a Scheduled row whose start time has passed says so, and does not read as Scheduled",
+        "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte",
+        "a row with a raw start time that did not parse is 'Scheduled <raw> (UNPARSED)', byte for byte",
+        "a row with no start time at all is 'Scheduled — no start time', byte for byte"
       ],
-      "failingCount": 1,
+      "failingCount": 4,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "live-full-time-becomes-final",
@@ -203,7 +140,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 27
     },
     {
       "id": "live-sources-text-hides-an-unreadable-feed",
@@ -216,7 +153,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 32
     },
     {
       "id": "feed-decoder-swaps-home-and-away",
@@ -233,7 +170,7 @@
       ],
       "failingCount": 28,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 30
     },
     {
       "id": "feed-string-score-is-coerced",
@@ -247,19 +184,21 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 26
     },
     {
       "id": "live-keys-ask-for-a-finalised-card",
       "file": "src/LiveScore.fs",
       "claim": "a card the archive has finalised is not asked about",
       "origin": "field-laboratory",
-      "verdict": "DOES-NOT-COMPILE",
-      "failingRows": [],
-      "failingCount": 0,
-      "buildNote": "\u001b[39m\u001b[22m\u001b[31m./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | \u001b[39m\u001b[22m\u001b[31m./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object refer",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card the archive has finalised is not asked about, though it is inside its window",
+        "a slate with one finalised card and one card in play asks for the card in play's key only"
+      ],
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 26
     },
     {
       "id": "feed-away-string-score-is-coerced",
@@ -273,7 +212,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "live-halftime-folds-to-final",
@@ -286,18 +225,20 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 31
     },
     {
       "id": "twin-day-ignored",
       "file": "src/Desk.fs",
       "claim": "a stub is matched only to a row on its own day",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a stub is matched to a row of its own day"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 27
     },
     {
       "id": "twin-odds-ignored",
@@ -306,11 +247,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "a stub that has odds its twin lacks stays, so the card that is left does not read \"no odds\""
+        "a stub that has odds its twin lacks stays, so the card that is left does not read \"no odds\"",
+        "a stub whose twin has odds too is not drawn"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 27
     },
     {
       "id": "stopped-no-start-has-a-window",
@@ -323,7 +265,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 27
     },
     {
       "id": "other-name-join-flips-sides",
@@ -334,13 +276,13 @@
       "failingRows": [
         "a real NHL game in play is joined by its two club names, the feed having no ESPN id, and reads P2 02:42, 2 to 4",
         "the NHL join is home to home and away to away: the same two clubs the other way round are no game",
+        "an NHL card whose clubs are not in the feed reads that the feed has no game for it",
         "the two live NHL games of the capture are each joined to their own card, not to one another's",
-        "two feed games with no id that both match one card are an error that says so, not a guess",
-        "an NHL card with no ESPN id at all is still joined by its two club names; with names that match nothing it says it has no id to join on"
+        "two feed games with no id that both match one card are an error that says so, not a guess"
       ],
-      "failingCount": 7,
+      "failingCount": 10,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 34
     },
     {
       "id": "aflw-live-key-missing",
@@ -353,7 +295,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 31
     },
     {
       "id": "tonight-colour-order",
@@ -366,7 +308,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 27
     },
     {
       "id": "venue-hand-row-deleted",
@@ -379,7 +321,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 26
     },
     {
       "id": "indoor-arena-unrecorded",
@@ -388,11 +330,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "every venue on the 2026-10-20 slate is accounted for"
+        "every venue on the 2026-10-20 slate is accounted for",
+        "no table venue is also recorded as an indoor arena"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "forecast-card-final-draws",
@@ -401,11 +344,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "an EPL card that is Scheduled with kickoff ahead carries a forecast",
         "a Final EPL card carries no forecast, though the table is loaded"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "forecast-card-home-deduction-unchecked",
@@ -418,7 +362,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 27
     },
     {
       "id": "forecast-standings-missing-stat-is-zero",
@@ -431,7 +375,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "aflw-source-line-claims-more",
@@ -445,7 +389,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 30
     },
     {
       "id": "stats-comeback-gate-drops-baseball",
@@ -454,9 +398,10 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "a soccer match in progress has no comeback line: its words are about runs and innings",
         "a baseball game in progress keeps its comeback line"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
       "seconds": 30
     },
@@ -467,12 +412,14 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "a stopped card keeps its score and stays In progress (the archive has not finalised it)",
         "a card the archive has finalised is never taken back by any reading: none, live, half time, full time or unavailable",
-        "the archive's Final is never taken back by a reading"
+        "the archive's Final is never taken back by a reading",
+        "a score reading turns a Scheduled archive state into in progress with that score"
       ],
-      "failingCount": 2,
+      "failingCount": 4,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 26
     },
     {
       "id": "live-sources-draw-joined-by-any-tournament",
@@ -483,9 +430,10 @@
       "failingRows": [
         "a draw is live when a live match carries ITS tournament id (joined by id, not by name)",
         "a match of the draw's own tournament with an unseen status word makes the draw UNKNOWN, not not-live",
+        "the draw panel's state word is live when a match of its tournament is in play",
         "the draw panel's state word is not-live when none is, and its sentence says so"
       ],
-      "failingCount": 3,
+      "failingCount": 4,
       "restoredClean": true,
       "seconds": 31
     },
@@ -500,7 +448,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 26
     },
     {
       "id": "feed-one-bad-game-is-skipped",
@@ -517,7 +465,7 @@
       ],
       "failingCount": 16,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 27
     },
     {
       "id": "live-why-for-a-finalised-card",
@@ -530,7 +478,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 27
     },
     {
       "id": "feed-away-float-score-is-truncated",
@@ -545,7 +493,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 34
     },
     {
       "id": "live-halftime-note-says-full-time",
@@ -559,7 +507,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 29
     },
     {
       "id": "twin-orientation-dropped",
@@ -572,7 +520,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 27
     },
     {
       "id": "twin-order-reversed",
@@ -589,7 +537,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "stopped-window-end-inclusive",
@@ -603,7 +551,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 29
     },
     {
       "id": "other-soccer-says-game-over",
@@ -616,11 +564,11 @@
         "a final body with both scores is full time, home first",
         "...and is read as full time with that score",
         "the half-time flag is read from a live game only: a finished game that carries it is still full time",
-        "a soccer card keeps Full time"
+        "`final` and `post` both end a game, and soccer keeps its own words: Full time for a soccer card, Game over for any other"
       ],
-      "failingCount": 5,
+      "failingCount": 6,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 29
     },
     {
       "id": "other-window-end-uses-the-soccer-window",
@@ -633,7 +581,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "tonight-marginof-sign",
@@ -647,7 +595,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 33
     },
     {
       "id": "venue-us-bank-stadium-row-deleted",
@@ -661,7 +609,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "venue-hand-row-moved",
@@ -674,7 +622,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 30
     },
     {
       "id": "everything-a-tiebreak",
@@ -684,9 +632,10 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "a set BEFORE the last must be one a set can end on",
+        "an illegal tiebreak on a LEGAL set score is reported as a tiebreak",
         "...and an illegal set score with no tiebreak stays a set-score refusal"
       ],
-      "failingCount": 2,
+      "failingCount": 3,
       "restoredClean": true,
       "seconds": 30
     },
@@ -701,7 +650,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "forecast-card-home-unplayed-unchecked",
@@ -714,7 +663,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "forecast-standings-duplicate-allowed",
@@ -727,7 +676,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 31
     },
     {
       "id": "forecast-model-draw-share-moved",
@@ -742,7 +691,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 30
     },
     {
       "id": "status-pre-kickoff-text-moves",
@@ -755,7 +704,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 26
     },
     {
       "id": "live-unavailable-reads-as-in-progress",
@@ -768,7 +717,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "feed-join-takes-the-first-game",
@@ -777,15 +726,15 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "a card joins its game by ESPN event id, not by position",
         "a game the feed says is pre is no reading, whatever score it reports",
         "a game the feed says is final is full time, not live",
         "a card the feed has no game for says so",
-        "the half-time flag belongs to its own game: of two live games in one feed the one at the break reads half time and the other its own clock",
-        "the NHL join is home to home and away to away: the same two clubs the other way round are no game"
+        "the half-time flag belongs to its own game: of two live games in one feed the one at the break reads half time and the other its own clock"
       ],
-      "failingCount": 10,
+      "failingCount": 22,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 29
     },
     {
       "id": "feed-null-home-score-decodes-as-zero",
@@ -814,18 +763,20 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 31
     },
     {
       "id": "live-work-ahead-for-a-finalised-card",
       "file": "src/LiveScore.fs",
       "claim": "no live work is ahead when the only soccer card is finalised",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "no live work is ahead when the only soccer card is finalised"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 32
     },
     {
       "id": "feed-away-score-range-is-not-checked",
@@ -840,7 +791,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 28
     },
     {
       "id": "live-halftime-flag-from-stoppage",
@@ -853,7 +804,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "twin-sport-ignored",
@@ -862,11 +813,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "a stub is matched to a row of its own sport",
         "an AFL stub is not hidden by an AFLW row of the same two clubs on the same day: both are drawn (the twin rule is per sport)"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 29
     },
     {
       "id": "twin-initials-dropped",
@@ -875,9 +827,11 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "an abbreviation is the same club, from either side: LAFC is Los Angeles Football Club"
+        "an abbreviation is the same club, from either side: LAFC is Los Angeles Football Club",
+        "initials must be those of every word of the long name",
+        "initials of two letters are too few to identify a club"
       ],
-      "failingCount": 1,
+      "failingCount": 3,
       "restoredClean": true,
       "seconds": 30
     },
@@ -893,7 +847,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "other-name-join-guesses",
@@ -906,7 +860,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "aflw-window-is-the-afls",
@@ -919,7 +873,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 33
     },
     {
       "id": "tonight-lineups-mark-direction",
@@ -945,7 +899,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 27
     },
     {
       "id": "venue-hand-row-zone-changed",
@@ -958,7 +912,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 26
     },
     {
       "id": "lineup-cards-null-read-as-an-id",
@@ -972,7 +926,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 29
     },
     {
       "id": "forecast-card-unknown-kickoff-is-silent",
@@ -985,7 +939,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 27
     },
     {
       "id": "forecast-card-home-shows-away-share",
@@ -998,7 +952,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 28
     },
     {
       "id": "forecast-standings-empty-allowed",
@@ -1011,7 +965,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "forecast-model-home-advantage-moved",
@@ -1024,7 +978,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "status-passed-guard-reaches-in-progress-and-final",
@@ -1039,7 +993,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 27
     },
     {
       "id": "live-key-for-epl-is-wrong",
@@ -1056,7 +1010,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "feed-pre-game-reads-its-score",
@@ -1071,7 +1025,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 26
     },
     {
       "id": "feed-final-without-a-score-reads-full-time",
@@ -1085,7 +1039,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "live-work-ahead-stops-at-kickoff",
@@ -1101,18 +1055,20 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 27
     },
     {
       "id": "live-work-ahead-for-a-start-less-row",
       "file": "src/LiveScore.fs",
       "claim": "a soccer row with no start time has no live work ahead",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a soccer row with no start time has no live work ahead, as it is never in a window"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 27
     },
     {
       "id": "live-why-for-an-extra-time-final",
@@ -1125,7 +1081,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 26
     },
     {
       "id": "live-halftime-flag-read-from-any-game",
@@ -1138,7 +1094,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "twin-reused",
@@ -1151,7 +1107,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 26
     },
     {
       "id": "twin-initials-one-direction",
@@ -1164,7 +1120,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 27
     },
     {
       "id": "stopped-from-leaves-half-time",
@@ -1173,11 +1129,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "half time becomes LiveStopped too, because the break can outlast the window"
+        "half time becomes LiveStopped too, because the break can outlast the window",
+        "an unavailable feed is left as it is, with its reason"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "other-no-id-join",
@@ -1189,12 +1146,12 @@
         "a card joins its game by ESPN event id, not by position",
         "a game the feed says is pre is no reading, whatever score it reports",
         "a game the feed says is final is full time, not live",
-        "a state word the page does not read is named, not guessed",
-        "an empty clock is no clock"
+        "a card the feed has no game for says so",
+        "a card with no ESPN event id cannot be joined and says so, rather than reading nothing"
       ],
-      "failingCount": 30,
+      "failingCount": 38,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 27
     },
     {
       "id": "aflw-label-folded-into-afl",
@@ -1207,7 +1164,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 27
     },
     {
       "id": "tonight-draw-complete-needs-winner",
@@ -1220,7 +1177,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 27
     },
     {
       "id": "venue-us-bank-stadium-moved",
@@ -1233,7 +1190,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 16
     },
     {
       "id": "venue-sourced-slate-row-deleted",
@@ -1246,7 +1203,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 17
     },
     {
       "id": "lineup-cards-pinned-page-uses-the-network",
@@ -1259,7 +1216,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 16
     },
     {
       "id": "forecast-card-sport-guard-dropped",
@@ -1272,7 +1229,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 16
     },
     {
       "id": "forecast-card-draw-shows-home-share",
@@ -1285,7 +1242,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 16
     },
     {
       "id": "forecast-standings-deductions-ignored",
@@ -1298,7 +1255,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 16
     },
     {
       "id": "forecast-model-scale-moved",
@@ -1311,7 +1268,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 16
     },
     {
       "id": "start-time-passed-excludes-the-instant",
@@ -1324,7 +1281,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 16
     },
     {
       "id": "live-full-time-note-reads-final",
@@ -1339,7 +1296,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "feed-final-reads-as-live",
@@ -1356,7 +1313,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 16
     },
     {
       "id": "feed-final-with-one-side-reads-full-time",
@@ -1368,11 +1325,12 @@
         "a final game with a score on one side only is unavailable, never half a score",
         "a real CFB game that is over says `post`, which is read as the end of the game, with its score: 6 to 34, Game over",
         "`final` and `post` both end a game, and soccer keeps its own words: Full time for a soccer card, Game over for any other",
+        "a soccer card keeps Full time",
         "a real finished AFLW game (the 2026-11-21 preliminary final: Melbourne 75, Carlton 45) is game over, joined by its two club names with no ESPN id on either side"
       ],
-      "failingCount": 4,
+      "failingCount": 5,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "live-work-ahead-ends-before-the-last-instant",
@@ -1386,18 +1344,20 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 16
     },
     {
       "id": "live-keys-ask-before-the-kickoff",
       "file": "src/LiveScore.fs",
       "claim": "a card is asked about from its kickoff and not before it (the Suite)",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card is asked about from its kickoff and not a second before it"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 16
     },
     {
       "id": "live-why-for-full-time",
@@ -1410,7 +1370,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 17
     },
     {
       "id": "live-fold-lets-half-time-take-back-final",
@@ -1423,7 +1383,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 17
     },
     {
       "id": "twin-espn-row-droppable",
@@ -1439,7 +1399,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "twin-initials-two-letters",
@@ -1452,7 +1412,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 17
     },
     {
       "id": "stopped-from-stops-full-time",
@@ -1465,7 +1425,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 16
     },
     {
       "id": "other-note-drops-the-period",
@@ -1478,11 +1438,11 @@
         "a real NHL game in play is joined by its two club names, the feed having no ESPN id, and reads P2 02:42, 2 to 4",
         "the two live NHL games of the capture are each joined to their own card, not to one another's",
         "an NHL card with no ESPN id at all is still joined by its two club names; with names that match nothing it says it has no id to join on",
-        "a game with an ESPN id is joined by it even when a club name differs (the name is for games with no id only)"
+        "a clock with no period label is the clock alone: 6:17"
       ],
-      "failingCount": 8,
+      "failingCount": 9,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 16
     },
     {
       "id": "aflw-names-the-away-side-first",
@@ -1495,7 +1455,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 16
     },
     {
       "id": "tonight-compass-offset",
@@ -1508,7 +1468,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 17
     },
     {
       "id": "venue-us-bank-stadium-zone-changed",
@@ -1521,7 +1481,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 25
     },
     {
       "id": "venue-reading-serves-only-its-own-name",
@@ -1531,11 +1491,12 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "a reading for one alias fills the card that says the other",
-        "an alias is symmetric: either name serves the other's card"
+        "an alias is symmetric: either name serves the other's card",
+        "Red Bull Arena is Leipzig's, not an alias of Sports Illustrated Stadium"
       ],
-      "failingCount": 2,
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 27
     },
     {
       "id": "lineup-cards-id-goes-into-the-url-unchecked",
@@ -1544,11 +1505,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "an unpinned page asks the relay for the event's own lineups route",
         "an id that is not ASCII digits is never put in a URL"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 26
     },
     {
       "id": "forecast-card-away-club-not-named",
@@ -1561,7 +1523,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 25
     },
     {
       "id": "forecast-card-provenance-dropped",
@@ -1574,7 +1536,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 25
     },
     {
       "id": "forecast-standings-long-name-read",
@@ -1591,7 +1553,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 24
     },
     {
       "id": "forecast-model-goal-difference-weight-moved",
@@ -1604,7 +1566,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 27
     },
     {
       "id": "start-time-passed-reads-absent-as-passed",
@@ -1617,7 +1579,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 25
     },
     {
       "id": "live-tournaments-not-counted",
@@ -1630,7 +1592,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 28
     },
     {
       "id": "feed-unknown-state-reads-as-nothing",
@@ -1643,7 +1605,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 26
     },
     {
       "id": "feed-score-becomes-required",
@@ -1660,7 +1622,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 28
     },
     {
       "id": "live-key-facup-mistyped",
@@ -1673,18 +1635,20 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 28
     },
     {
       "id": "live-answer-told-before-the-kickoff",
       "file": "src/LiveScore.fs",
       "claim": "an answer is told a card from its kickoff and not before it (the Suite)",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an answer is told a card from its kickoff and not a second before it"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 27
     },
     {
       "id": "live-halftime-flag-not-read",
@@ -1694,13 +1658,14 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "a game at half time, as captured, is read as half time with its score and not as its clock",
+        "a live game in added time of a half, with the ball in play, is read as its clock and never as half time: only `situation.isHalftime` says half time",
         "the half-time flag belongs to its own game: of two live games in one feed the one at the break reads half time and the other its own clock",
         "a real NFL game at halftime (2026-11-22, after the relay fix) is a break, not a clock: HalfTime, Jets 17 at Chargers 10, joined by its ESPN id",
         "a real NBA game at halftime (2026-11-23, after the relay flag) is a break, not a clock: HalfTime, Nuggets 72 at Bulls 70, joined by its ESPN id"
       ],
-      "failingCount": 4,
+      "failingCount": 5,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 25
     },
     {
       "id": "live-fold-lets-full-time-take-back-final",
@@ -1713,7 +1678,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 27
     },
     {
       "id": "twin-golf-matched",
@@ -1726,7 +1691,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "twin-initials-prefix",
@@ -1752,7 +1717,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 24
     },
     {
       "id": "other-baseball-has-a-clock",
@@ -1765,7 +1730,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 25
     },
     {
       "id": "other-name-join-either-club",
@@ -1774,12 +1739,15 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "two feed games with no id that both match one card are an error that says so, not a guess",
         "the NHL join needs BOTH clubs: the home club alone matching is no game",
-        "...and the away club alone matching is no game either"
+        "...and the away club alone matching is no game either",
+        "a real AFLW game before kickoff (the 2026-11-27 Grand Final, `pre`, no espnEventId) is no reading, joined by its two club names",
+        "a real finished AFLW game (the 2026-11-21 preliminary final: Melbourne 75, Carlton 45) is game over, joined by its two club names with no ESPN id on either side"
       ],
-      "failingCount": 2,
+      "failingCount": 5,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 25
     },
     {
       "id": "tonight-issettled-game-over",
@@ -1792,7 +1760,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 27
     },
     {
       "id": "venue-manadon-row-deleted",
@@ -1816,11 +1784,12 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "a reading for one alias fills the card that says the other",
-        "an alias is symmetric: either name serves the other's card"
+        "an alias is symmetric: either name serves the other's card",
+        "Red Bull Arena is Leipzig's, not an alias of Sports Illustrated Stadium"
       ],
-      "failingCount": 2,
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 18
     },
     {
       "id": "lineups-unrecognised-falls-through",
@@ -1849,7 +1818,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 18
     },
     {
       "id": "forecast-card-refusal-drops-provenance",
@@ -1864,7 +1833,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 18
     },
     {
       "id": "forecast-standings-points-read-from-rank",
@@ -1890,7 +1859,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 18
+      "seconds": 16
     },
     {
       "id": "live-window-excludes-the-start",
@@ -1905,7 +1874,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 18
+      "seconds": 17
     },
     {
       "id": "draw-line-words-swapped",
@@ -1918,7 +1887,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 16
     },
     {
       "id": "feed-missing-games-is-an-empty-slate",
@@ -1950,7 +1919,7 @@
         "an absent clock is no clock, not an error",
         "a score of zero on each side decodes, so the lower bound is 0 and not 1"
       ],
-      "failingCount": 6,
+      "failingCount": 8,
       "restoredClean": true,
       "seconds": 17
     },
@@ -1965,7 +1934,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 16
     },
     {
       "id": "feed-negative-score-is-accepted",
@@ -1979,7 +1948,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 16
     },
     {
       "id": "live-halftime-flag-decoder-ignored",
@@ -1990,13 +1959,13 @@
       "failingRows": [
         "a game at half time, as captured at 19:54Z, decodes with its clock as served and the half-time flag set",
         "a game at half time, as captured, is read as half time with its score and not as its clock",
+        "a live game that is not at half time carries the flag false whether `situation` is null, has no flag, or has a null or false one",
         "a half-time flag that is not a boolean is an error naming the field, as a string score is",
-        "a `situation` that is not an object is an error naming it",
-        "the half-time flag belongs to its own game: of two live games in one feed the one at the break reads half time and the other its own clock"
+        "a `situation` that is not an object is an error naming it"
       ],
-      "failingCount": 7,
+      "failingCount": 9,
       "restoredClean": true,
-      "seconds": 16
+      "seconds": 18
     },
     {
       "id": "twin-subset-becomes-equality",
@@ -2011,9 +1980,9 @@
         "a stub is matched on both clubs, not on one",
         "the clubs match in either orientation, because writers disagree about which side is home"
       ],
-      "failingCount": 21,
+      "failingCount": 32,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 16
     },
     {
       "id": "twin-unreadable-day-matches",
@@ -2022,9 +1991,11 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "the three real pairs of 2026-11-21: each stub is not drawn and each row with an ESPN id is, in the order they came",
+        "the two real NHL matches of 2026-11-21: the lowercase row with no start time is not drawn, though a recap joins it, because its twin has a recap too",
         "a row whose day could not be read matches nothing, not even another row whose day could not be read"
       ],
-      "failingCount": 1,
+      "failingCount": 3,
       "restoredClean": true,
       "seconds": 17
     },
@@ -2036,9 +2007,11 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "the two real NHL matches of 2026-11-21: the lowercase row with no start time is not drawn, though a recap joins it, because its twin has a recap too",
-        "two rows that both carry an id are one match only when one of them has no start time"
+        "a row with an ESPN id and a start time is never dropped, whatever its twin",
+        "two rows that both carry an id are one match only when one of them has no start time",
+        "a stub that has an id needs a twin that has a start time"
       ],
-      "failingCount": 2,
+      "failingCount": 4,
       "restoredClean": true,
       "seconds": 17
     },
@@ -2053,7 +2026,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 17
+      "seconds": 16
     },
     {
       "id": "other-game-over-says-full-time",
@@ -2092,7 +2065,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 16
     },
     {
       "id": "venue-red-bull-arena-back-in-new-jersey",
@@ -2105,7 +2078,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 16
     },
     {
       "id": "lineups-empty-is-absent",
@@ -2115,11 +2088,12 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an EMPTY lineups object is served-empty, not a missing key",
+        "a MISSING lineups key is not-in-payload, not served-empty",
         "ALL SEVEN HEADLINES ARE DISTINCT"
       ],
-      "failingCount": 2,
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 17
     },
     {
       "id": "forecast-card-join-ignores-case",
@@ -2132,7 +2106,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 16
     },
     {
       "id": "forecast-card-refusal-unclipped",
@@ -2141,11 +2115,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "a failure reason longer than 80 characters is cut at 80 and the cut is marked"
+        "a failure reason longer than 80 characters is cut at 80 and the cut is marked",
+        "a failure reason of exactly 80 characters is shown whole and unmarked"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 17
     },
     {
       "id": "forecast-standings-goals-swapped",
@@ -2158,7 +2133,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 17
     },
     {
       "id": "forecast-model-statement-drifts-from-the-constants",
@@ -2171,7 +2146,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 17
     },
     {
       "id": "live-window-excludes-the-end",
@@ -2185,7 +2160,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "live-sources-tennis-unknown-word-reads-as-live",
@@ -2194,14 +2169,15 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "captured live tennis matches decode as Live, each with its tournament id (904, 215) and both names",
         "a tennis status word not seen before is a named unknown, never Live",
         "an unseen status word is NAMED in the Live now text, not only counted",
         "a match of the draw's own tournament with an unseen status word makes the draw UNKNOWN, not not-live",
         "a match with an unseen status word is not a live tournament"
       ],
-      "failingCount": 4,
+      "failingCount": 5,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 16
     },
     {
       "id": "feed-card-without-an-id-reads-nothing",
@@ -2214,7 +2190,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 17
     },
     {
       "id": "feed-state-becomes-optional",
@@ -2228,7 +2204,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 16
     },
     {
       "id": "live-key-world-cup-mistyped",
@@ -2241,7 +2217,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 17
     },
     {
       "id": "feed-score-lower-bound-is-one",
@@ -2256,9 +2232,9 @@
         "a score of zero on each side decodes, so the lower bound is 0 and not 1",
         "a game in play, as captured at 19:18Z, decodes to its id, state, scores, clock and no half time"
       ],
-      "failingCount": 18,
+      "failingCount": 20,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "live-halftime-flag-reads-anything",
@@ -2271,7 +2247,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "twin-short-words-count",
@@ -2284,7 +2260,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 20
     },
     {
       "id": "twin-scored-stub-dropped",
@@ -2293,11 +2269,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "a stub that has a score its twin lacks stays"
+        "a stub that has a score its twin lacks stays",
+        "a scored stub whose twin is also scored is not drawn"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 17
     },
     {
       "id": "twin-id-stub-twin-start-ignored",
@@ -2313,7 +2290,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 18
     },
     {
       "id": "other-nba-has-no-key",
@@ -2323,11 +2300,12 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "every sport the relay serves a contest feed for has its key, and the relay's: NBA nba, WNBA wnba, NHL nhl, MLB mlb, NFL nfl, CFB cfb, AFL afl",
+        "a sport with no relay feed (CFL, IPL, UFL, golf) has no key",
         "an NBA card has work ahead until 3.5 h after the start (the timer is kept alive for it), not 3 h"
       ],
-      "failingCount": 2,
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 17
     },
     {
       "id": "other-game-over-is-not-settled",
@@ -2340,7 +2318,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 18
     },
     {
       "id": "other-clock-without-period-dropped",
@@ -2353,7 +2331,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 18
     },
     {
       "id": "venue-manadon-moved",
@@ -2394,7 +2372,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 20
     },
     {
       "id": "forecast-card-join-trims",
@@ -2407,7 +2385,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 21
     },
     {
       "id": "forecast-card-clip-boundary",
@@ -2416,9 +2394,10 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "a failure reason longer than 80 characters is cut at 80 and the cut is marked",
         "a failure reason of exactly 80 characters is shown whole and unmarked"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
       "seconds": 20
     },
@@ -2429,11 +2408,12 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "an AFLW card's source line names the source: `Data: AFL`",
         "no sport but AFLW has a source line, the unrecognised ones included, so every other card keeps its structure"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 20
     },
     {
       "id": "forecast-model-tag-drifts-from-the-statement",
@@ -2450,7 +2430,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 20
     },
     {
       "id": "live-keys-not-distinct",
@@ -2463,7 +2443,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 21
     },
     {
       "id": "live-sources-failed-feed-reads-as-nothing-live",
@@ -2472,13 +2452,14 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "an answered empty feed is Answered [], and an unreadable one is Unavailable: never the same state",
         "an unreadable tennis feed makes the draw UNKNOWN, never not-live",
         "the Live now text names an unreadable feed as unknown with its reason, never as zero live",
         "the draw panel's state word is unknown, with the feed's reason, when the feed could not be read"
       ],
-      "failingCount": 3,
+      "failingCount": 4,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 21
     },
     {
       "id": "feed-empty-clock-is-a-clock",
@@ -2492,8 +2473,146 @@
         "a game in play with no period label and no clock has no note rather than an invented one"
       ],
       "failingCount": 3,
-      "restoredClean": false,
-      "seconds": 17
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "feed-float-score-is-truncated",
+      "file": "src/LiveFeed.fs",
+      "claim": "a score that is not a whole number is an error naming the field",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a score that is not a whole number is an error naming the field",
+        "a score outside the int32 range is an error naming the field",
+        "a negative score is an error naming the field, not a score drawn as -1"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "poll-answer-told-every-league-seen-by-the-suite",
+      "file": "src/LiveScore.fs",
+      "claim": "an answer for a key is told the cards of that key's sport and no other league's",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an answer for the epl key is told the epl cards and no other league's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 22
+    },
+    {
+      "id": "feed-null-away-score-decodes-as-zero",
+      "file": "src/LiveFeed.fs",
+      "claim": "a live game whose away score is null is unavailable, never a zero",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a final game with a score on one side only is unavailable, never half a score"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 20
+    },
+    {
+      "id": "live-halftime-read-from-a-finished-game",
+      "file": "src/LiveFeed.fs",
+      "claim": "the half-time flag is read from a live game only: a finished game that carries it is still full time",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the half-time flag is read from a live game only: a finished game that carries it is still full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "twin-accents-kept",
+      "file": "src/Desk.fs",
+      "claim": "an accent does not separate a club from itself",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an accent does not separate a club from itself"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 20
+    },
+    {
+      "id": "twin-brief-ignored",
+      "file": "src/Desk.fs",
+      "claim": "a stub a brief joins to stays drawn, because the brief would go with the card",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a stub with a brief whose twin has a brief too is not drawn: no brief is lost",
+        "a stub that a brief joins to stays, because the brief would go with the card",
+        "a brief with no text does not keep a stub",
+        "a brief that joins the twin does not keep the stub: the brief is on the card that is drawn",
+        "a brief keyed by the twin's ESPN id joins the twin, which is the key briefs really use"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 20
+    },
+    {
+      "id": "twin-brief-twin-ignored",
+      "file": "src/Desk.fs",
+      "claim": "a stub whose twin has a brief too loses no brief and is not drawn",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the two real NHL matches of 2026-11-21: the lowercase row with no start time is not drawn, though a recap joins it, because its twin has a recap too",
+        "a stub with a brief whose twin has a brief too is not drawn: no brief is lost"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "other-nfl-window-is-soccers",
+      "file": "src/LiveScore.fs",
+      "claim": "an NFL card stays in its window for four hours",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the windows: soccer 3 h, NBA, WNBA, NHL and AFL 3.5 h, NFL 4 h, MLB and CFB 4.5 h"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "other-id-less-game-accepted",
+      "file": "src/LiveFeed.fs",
+      "claim": "a feed game with neither an ESPN id nor both club names is refused",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a game with no espnEventId is an error that names it",
+        "a feed game with neither an ESPN id nor both club names is refused when the body is read"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 20
+    },
+    {
+      "id": "tonight-feedtext-names-unknown-word",
+      "file": "src/LiveSources.fs",
+      "claim": "the Live now text names an unseen status word, not only counts it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an unseen status word is NAMED in the Live now text, not only counted"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
     },
     {
       "id": "venue-manadon-zone-changed",
@@ -2506,7 +2625,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "venue-exeter-at-newcastle",
@@ -2519,16 +2638,18 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 24
     },
     {
       "id": "flow-kickoff-needs-two-days",
       "file": "src/Desk.fs",
       "claim": "the kickoff witness needs two FIELD days, not one (ruling 2(b))",
       "origin": "field-laboratory",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 25
     },
@@ -2543,7 +2664,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 27
     },
     {
       "id": "forecast-card-rounds-to-tenths",
@@ -2556,7 +2677,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 25
     },
     {
       "id": "aflw-source-line-on-the-mens-afl",
@@ -2565,22 +2686,22 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
+        "an AFLW card's source line names the source: `Data: AFL`",
         "no sport but AFLW has a source line, the unrecognised ones included, so every other card keeps its structure"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 25
     },
     {
       "id": "stats-soccer-comeback-line-ungated",
       "file": "src/Stats.fs",
       "claim": "a soccer match in progress carries no comeback line (its words are runs and innings)",
       "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a soccer match in progress has no comeback line: its words are about runs and innings"
-      ],
-      "failingCount": 1,
+      "verdict": "CRASHED",
+      "failingRows": [],
+      "failingCount": 0,
+      "buildRetried": true,
       "restoredClean": true,
       "seconds": 26
     },
@@ -2589,11 +2710,13 @@
       "file": "src/LiveScore.fs",
       "claim": "a slate with no soccer card has no live work ahead",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a slate with no card of a sport the feed is asked about has no live work ahead"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "live-sources-draw-unreadable-feed-reads-as-not-live",
@@ -2607,7 +2730,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "feed-live-without-a-score-reads-zero",
@@ -2623,7 +2746,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "feed-numeric-clock-is-accepted",
@@ -2636,7 +2759,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 24
     },
     {
       "id": "poll-deadline-shorter-than-the-period",
@@ -2649,7 +2772,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 25
     },
     {
       "id": "feed-away-score-becomes-required",
@@ -2666,7 +2789,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 25
     },
     {
       "id": "live-halftime-read-from-a-game-not-started",
@@ -2679,18 +2802,20 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "twin-one-club-is-enough",
       "file": "src/Desk.fs",
       "claim": "two rows are one fixture only when BOTH clubs match",
       "origin": "field-laboratory",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a stub is matched on both clubs, not on one"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 37
     },
     {
       "id": "twin-not-drawn-list-empty",
@@ -2704,7 +2829,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 24
     },
     {
       "id": "twin-start-is-the-parsed-one",
@@ -2713,11 +2838,13 @@
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "two rows that both carry an id are one match only when one of them has no start time"
+        "a row with an ESPN id and a start time is never dropped, whatever its twin",
+        "two rows that both carry an id are one match only when one of them has no start time",
+        "a stub that has an id needs a twin that has a start time"
       ],
-      "failingCount": 1,
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "other-post-is-not-over",
@@ -2730,7 +2857,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 24
     },
     {
       "id": "other-work-ahead-uses-the-soccer-window",
@@ -2756,7 +2883,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 27
     }
   ]
 }
