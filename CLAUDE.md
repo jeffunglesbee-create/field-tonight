@@ -48,7 +48,7 @@ which is not shipped, so it yields a named FETCH FAILED; it stays so the laborat
 `test/fixtures/`: 17 checks, each broken on purpose and caught); the `Verify` harness (`src/Verify.fs`, `src/VerifyMain.fs`: a check cannot be declared without a
 counterexample, and a phase-1 self-test shows the harness can still tell the difference); `LiveSources.fs` and its 18 suite rows against the
 real captures of 2026-11-26; "fail on any F# warning"; `scripts/proof-fs0025.mjs` (an unhandled case is `error FS0025`, with its anchor
-asserted unique and applied, and two breaks of its own that each turned it red); `scripts/check-scaffold.mjs`. **Added 2026-11-27 (all in `verify.yml`):** 428 suite rows (the laboratory's shippable groups, whole, plus rows written here where a
+asserted unique and applied, and two breaks of its own that each turned it red); `scripts/check-scaffold.mjs`. **Added 2026-11-27 (all in `verify.yml`):** 429 suite rows (the laboratory's shippable groups, whole, plus rows written here where a
 mutation survived); `scripts/mutation-check.mjs` + `mutation-lib.mjs` + `mutation-merge.mjs` + `mutations.mjs` (205 mutations, 197 copied from the laboratory and 8 written
 here; the engine's self-test and the anchors run in `verify.yml`, the 205 mutations run in `mutation-run.yml`, sharded, on request: merged result `outbox/mutation-latest.json`,
 205 of 205 CAUGHT, run 46082982975); `scripts/tonight-deployed-probe.mjs` (the live page against the relay's own feeds). **Staged, not ported:** the general
