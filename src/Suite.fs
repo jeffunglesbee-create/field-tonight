@@ -71,6 +71,16 @@ let private liveSources () =
           soccerBody
           soccerFinished
 
+      Verify.check "a soccer row the feed calls finished is Ended: not Live, not an unknown, and the line says so"
+          (fun body ->
+              match LiveSources.decodeSoccer body with
+              | Ok [ i ] ->
+                  i.Liveness = LiveSources.Ended
+                  && (LiveSources.feedText LiveSources.BsdSoccer (LiveSources.Answered [ i ])) = "BSD soccer: 0 live, 1 already finished"
+              | _ -> false)
+          soccerFinished
+          soccerBody
+
       Verify.check "a soccer body with no events list is an error, never an empty answer"
           (fun body -> LiveSources.decodeSoccer body |> Result.isError)
           """{"count":0}"""

@@ -31,6 +31,8 @@ let sourceName (s: Source) : string =
 
 type Liveness =
     | Live
+    /// The soccer feed's own word `finished` (observed 2026-11-27 on a row still in `/bsd/events/live`): over, so not live. Never counted as live.
+    | Ended
     /// A status word this decoder has not seen. Carried, not guessed.
     | UnknownWord of word: string
 
@@ -89,7 +91,7 @@ let private soccerDecoder: Decoder<LiveItem> =
           Detail = [ league; period; minute ] |> List.choose id |> String.concat " · "
           TournamentId = None
           TournamentName = None
-          Liveness = (if status = "inprogress" then Live else UnknownWord status)
+          Liveness = (match status with "inprogress" -> Live | "finished" -> Ended | other -> UnknownWord other)
           LastUpdated = get.Optional.Field "last_updated" Decode.string })
 
 /// The matches of a `/bsd/tennis/matches/live` body: a JSON array. Anything else is an error that says so.
@@ -120,7 +122,7 @@ let drawLiveness (tournamentId: int) (feed: FeedState) : DrawLiveness =
         let ofThis = items |> List.filter (fun i -> i.TournamentId = Some tournamentId)
         let live = ofThis |> List.filter (fun i -> i.Liveness = Live) |> List.length
         if live > 0 then DrawLive live
-        elif ofThis |> List.exists (fun i -> match i.Liveness with UnknownWord _ -> true | Live -> false) then
+        elif ofThis |> List.exists (fun i -> match i.Liveness with UnknownWord _ -> true | Live | Ended -> false) then
             DrawUnknown "a match of this tournament carries a status word not seen before"
         else DrawNotLive
 
@@ -130,14 +132,16 @@ let feedText (source: Source) (feed: FeedState) : string =
     | Unavailable why -> sprintf "%s: unknown (%s)" (sourceName source) why
     | Answered items ->
         let live = items |> List.filter (fun i -> i.Liveness = Live) |> List.length
-        let unknown = List.length items - live
+        let ended = items |> List.filter (fun i -> i.Liveness = Ended) |> List.length
+        let unknown = List.length items - live - ended
         let words =
             items
-            |> List.choose (fun i -> match i.Liveness with UnknownWord w -> Some w | Live -> None)
+            |> List.choose (fun i -> match i.Liveness with UnknownWord w -> Some w | Live | Ended -> None)
             |> List.distinct
             |> List.sort
-        if unknown > 0 then sprintf "%s: %d live, %d with a status word not seen before (%s)" (sourceName source) live unknown (String.concat ", " words)
-        else sprintf "%s: %d live" (sourceName source) live
+        let endedText = if ended > 0 then sprintf ", %d already finished" ended else ""
+        if unknown > 0 then sprintf "%s: %d live%s, %d with a status word not seen before (%s)" (sourceName source) live endedText unknown (String.concat ", " words)
+        else sprintf "%s: %d live%s" (sourceName source) live endedText
 
 /// The tennis tournaments with a match in play, each with its id, its name and how many of its matches are live: what the Live now line links to.
 /// An unreadable feed names none, and says nothing about whether any is live; the line's own text says the feed is unknown.
