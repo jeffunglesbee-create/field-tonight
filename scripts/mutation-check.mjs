@@ -33,7 +33,8 @@ const run = (ctx, cmd) => {
 /** The build, repeated once when the compiler itself crashed (and only then): an F# error in the mutated source is a verdict, a compiler crash is noise. */
 const build = ctx => {
   let r = run(ctx, ctx.buildCmd), retried = false
-  if (r.status !== 0 && isCompilerCrash(r.out)) { retried = true; r = run(ctx, ctx.buildCmd) }
+  // After a compiler crash the incremental output may be partial, so the retry starts from an empty output directory (a full compile) rather than trusting what is left.
+  if (r.status !== 0 && isCompilerCrash(r.out)) { retried = true; rmSync(join(ctx.root, ctx.outDir), { recursive: true, force: true }); r = run(ctx, ctx.buildCmd) }
   return { ...r, retried }
 }
 
@@ -67,6 +68,7 @@ export const runMutation = (ctx, m) => {
     const compilerError = !built && /error (FS|FABLE)|error FSHARP/i.test(b.out)
     Object.assign(rec, { verdict: verdictOf({ built, compilerError, expectCompileError: m.expectCompileError === true, digestChanged, exitCode: t.status, failing, caughtBy: m.caughtBy }), failingRows: failing.slice(0, 5), failingCount: failing.length })
     if (b.retried) rec.buildRetried = true
+    if (rec.verdict === 'CRASHED') rec.crashTail = t.out.slice(-800)
     if (!built) rec.buildNote = b.out.split('\n').filter(l => /error/i.test(l)).slice(0, 2).join(' | ').slice(0, 300)
   } finally { restore() }
   const r = build(ctx)
