@@ -181,8 +181,8 @@ const main = async () => {
   const bad = records.filter(r => !GOOD.has(r.verdict))
   const out = { generated_at: new Date().toISOString(), tally, notGood: bad.map(r => ({ id: r.id, verdict: r.verdict, note: r.note ?? r.buildNote ?? null })), coverage: coverageLine(records.length, MUTATIONS.length, flag('--shard')), records }
   const outFile = flag('--out') ?? 'outbox/mutation-latest.json'
-  mkdirSync(dirname(join(ROOT, outFile)), { recursive: true })
-  writeFileSync(join(ROOT, outFile), JSON.stringify(out, null, 2) + '\n')
+  mkdirSync(dirname(resolve(ROOT, outFile)), { recursive: true })
+  writeFileSync(resolve(ROOT, outFile), JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(tally), '\n' + out.coverage)
   process.exit(bad.length || records.length !== selected.length ? 1 : 0)
 }
