@@ -2,3 +2,7 @@ node_modules/
 public/
 .wrangler/
 build/
+bin/
+obj/
+fable_modules/
+*.proof-backup

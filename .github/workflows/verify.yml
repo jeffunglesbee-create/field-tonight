@@ -28,9 +28,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
       - name: The scaffold check's own logic, before it judges anything
         run: node scripts/check-scaffold.mjs --self-test
+      - name: Restore the F# tools
+        run: dotnet tool restore
+      # The Fable compiler crashed in 1 of 400 builds in field-laboratory (outbox/fable-crash-probe-latest.json there), which is why that repo's
+      # build repeats on a crash. This one does not yet: if verify goes red here with a compiler crash and no F# error, re-run it once, and
+      # if that recurs, port the laboratory's scripts/build-steady.mjs.
       - name: Build
-        run: node scripts/build-site.mjs
+        run: npm run build
+      # Ported from field-laboratory's verify.yml. `dotnet fable` (the build above) leaves an incomplete match as a WARNING and exits 0, by
+      # measurement (2026-11-27); `dotnet build` honours <WarningsAsErrors> in src/Tonight.fsproj. This step recompiles with `dotnet build`
+      # and fails on ANY F# or NuGet warning, so the guarantee does not depend on remembering it.
+      - name: Fail on any F# compiler warning
+        run: |
+          set -o pipefail
+          dotnet build src/Tonight.fsproj --no-restore 2>&1 | tee /tmp/build.txt
+          if grep -qE 'warning (FS|NU)[0-9]+' /tmp/build.txt; then
+            echo "::error::Build emitted warnings: see above."
+            exit 1
+          fi
       - name: The scaffold's properties
         run: node scripts/check-scaffold.mjs
+      - name: The F# suite
+        run: node build/VerifyMain.js
+      - name: Compile the violation (an unhandled case is a compile error)
+        run: |
+          node scripts/proof-fs0025.mjs --self-test
+          node scripts/proof-fs0025.mjs

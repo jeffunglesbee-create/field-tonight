@@ -36,9 +36,12 @@ What that means, from field-laboratory's CLAUDE.md:
   duplicate (BUILD-ON-A).
 - **Report a premise's refutation attempt**: an untested premise is not reported as a finding.
 
-**Ported so far:** `scripts/check-scaffold.mjs` (self-tested, five breaks each turned it red). **Staged, not ported:** the F# project and
-its `Verify` harness, the proof checker, the mutation table and harness, the gate, the outbox-pairing hook, the deployed-page probes. Each
-is a task with its own done condition, not a promise.
+**Ported so far (all in `verify.yml`):** the `Verify` harness (`src/Verify.fs`, `src/VerifyMain.fs`: a check cannot be declared without a
+counterexample, and a phase-1 self-test shows the harness can still tell the difference); `LiveSources.fs` and its 18 suite rows against the
+real captures of 2026-11-26; "fail on any F# warning"; `scripts/proof-fs0025.mjs` (an unhandled case is `error FS0025`, with its anchor
+asserted unique and applied, and two breaks of its own that each turned it red); `scripts/check-scaffold.mjs`. **Staged, not ported:** the
+general proof checker, the mutation table and harness (the laboratory's has 2,275 entries and is the main cost of its gate), the confidence
+gate, the outbox-pairing hook, the deployed-page probes, the Fable crash retry. Each is a task with its own done condition, not a promise.
 
 ## Standing instructions (owner, in force in every FIELD repo)
 
@@ -49,7 +52,7 @@ is a task with its own done condition, not a promise.
 
 ## Deploy
 
-`wrangler.toml` (assets-only Worker named for the repo), `.github/workflows/verify.yml` (the gate), `.github/workflows/deploy.yml` (after
+`wrangler.toml` (assets-only Worker named for the repo; the deploy builds the static page only (`node scripts/build-site.mjs`), because no page code is F# yet: when it is, the deploy must run `npm run build` with the .NET SDK), `.github/workflows/verify.yml` (the gate), `.github/workflows/deploy.yml` (after
 `verify` passes, plus an hourly backstop because commits made through the FIELD Handoff tools carry the CI-skip directive and suppress
 push-triggered workflows). **The deploy skips until `CLOUDFLARE_API_TOKEN` exists as a repo Actions secret**, and says so in the run
 summary. The credential route that needs no manual step is the Deploy Courier (`field-deploy`), called from a workflow in `field-relay-nba`

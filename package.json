@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-site.mjs",
-    "check": "node scripts/check-scaffold.mjs --self-test && node scripts/build-site.mjs && node scripts/check-scaffold.mjs"
+    "build": "dotnet fable src/Tonight.fsproj --outDir build && node scripts/build-site.mjs",
+    "check": "node scripts/check-scaffold.mjs --self-test && npm run build && node scripts/check-scaffold.mjs && node build/VerifyMain.js && node scripts/proof-fs0025.mjs --self-test && node scripts/proof-fs0025.mjs",
+    "check:verify": "node build/VerifyMain.js",
+    "check:proof": "node scripts/proof-fs0025.mjs --self-test && node scripts/proof-fs0025.mjs"
   }
 }
