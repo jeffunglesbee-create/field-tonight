@@ -10,17 +10,61 @@
     <WarningsAsErrors>$(WarningsAsErrors);FS0025</WarningsAsErrors>
   </PropertyGroup>
 
+  <!-- field-laboratory's compile order, minus its diagnostic surfaces (Flow, Vintage, Gridiron, Bdb, Gravity, Stamina, TacticalLock, PlayFrame,
+       LaboratorySurface, MetricsView, BriefsView, SuiteView, Fixtures) and the tab router. The page's dependency closure was computed from the
+       code (33 modules, none pulling in a diagnostic one), not guessed. -->
   <ItemGroup>
     <Compile Include="Verify.fs" />
+    <Compile Include="Units.fs" />
+    <Compile Include="Palette.fs" />
+    <Compile Include="Market.fs" />
+    <Compile Include="Forecast.fs" />
+    <Compile Include="Typography.fs" />
+    <Compile Include="Journalism.fs" />
+    <Compile Include="Scoreline.fs" />
+    <Compile Include="Tennis.fs" />
+    <Compile Include="Draw.fs" />
+    <Compile Include="Weather.fs" />
+    <Compile Include="Venues.fs" />
+    <Compile Include="Scouting.fs" />
+    <Compile Include="Schedule.fs" />
+    <Compile Include="TeamColours.fs" />
+    <Compile Include="Desk.fs" />
+    <Compile Include="LiveScore.fs" />
+    <Compile Include="LiveFeed.fs" />
     <Compile Include="LiveSources.fs" />
+    <Compile Include="Pick.fs" />
+    <Compile Include="Lineups.fs" />
+    <Compile Include="LineupsView.fs" />
+    <Compile Include="Standings.fs" />
+    <Compile Include="CardForecast.fs" />
+    <Compile Include="Scout.fs" />
+    <Compile Include="DeepCuts.fs" />
+    <Compile Include="Pickem.fs" />
+    <Compile Include="Stats.fs" />
+    <Compile Include="Scoreboard.fs" />
+    <Compile Include="PickView.fs" />
+    <Compile Include="PickemView.fs" />
+    <Compile Include="WeatherView.fs" />
+    <Compile Include="StatsView.fs" />
+    <Compile Include="DrawView.fs" />
     <Compile Include="Suite.fs" />
+    <Compile Include="Program.fs" />
     <Compile Include="VerifyMain.fs" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Thoth.Json 10.5.1 requires FSharp.Core >= 10.1.203, newer than the SDK's 10.0.110. Authoritative only because the implicit reference is
+         disabled above. -->
     <PackageReference Include="FSharp.Core" Version="10.1.203" />
     <PackageReference Include="Fable.Core" Version="5.2.0" />
+    <PackageReference Include="Fable.Browser.Dom" Version="2.20.0" />
+    <PackageReference Include="Fable.Promise" Version="3.2.0" />
+    <PackageReference Include="Fable.Fetch" Version="2.7.0" />
     <PackageReference Include="Thoth.Json" Version="10.5.1" />
+    <!-- Reactive primitives only (createSignal / createMemo): the laboratory's decision, with its measurement (docs/FABLE-SOLID.md there): the
+         package is a 2022 beta that never changed, 6 call sites in 2 files, and nothing newer exists to upgrade to. -->
+    <PackageReference Include="Fable.Solid" Version="1.0.0-beta-004" />
   </ItemGroup>
 
 </Project>

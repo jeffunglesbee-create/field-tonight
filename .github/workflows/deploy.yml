@@ -107,15 +107,28 @@ jobs:
         with:
           node-version: '22'
 
+      - uses: actions/setup-dotnet@v4
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
+        with:
+          dotnet-version: '10.0.x'
+
+      # The page is F# compiled to JavaScript by Fable, so the deploy builds it: `npm run build` is `dotnet fable ... && node scripts/build-site.mjs`.
       - name: Build
         if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
-        run: node scripts/build-site.mjs
+        run: |
+          dotnet tool restore
+          npm ci
+          npm run build
 
       - name: Verify the built site before publishing it
         if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
         run: |
           node scripts/check-scaffold.mjs
           test -s public/index.html
+          test -s public/build/Program.js
+          test -s public/vendor/solid.js
+          test -s public/fonts/dm-sans-variable.woff2
+          test ! -e public/build/Suite.js
           test "$(tr -d '[:space:]' < public/version.txt)" = "$GITHUB_SHA"
           echo "public/ looks complete: $(find public -type f | wc -l) files"
 

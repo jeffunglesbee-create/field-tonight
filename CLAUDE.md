@@ -36,7 +36,16 @@ What that means, from field-laboratory's CLAUDE.md:
   duplicate (BUILD-ON-A).
 - **Report a premise's refutation attempt**: an untested premise is not reported as a finding.
 
-**Ported so far (all in `verify.yml`):** the `Verify` harness (`src/Verify.fs`, `src/VerifyMain.fs`: a check cannot be declared without a
+**The page (ported 2026-11-27 from field-laboratory):** 33 modules (about 18,100 lines; the dependency closure was computed from the code, and none
+pulls in a diagnostic module), a new single-page `src/Program.fs`, and `site/index.html` (the laboratory's CSS with the rules for surfaces this
+page does not have removed). Changed from the laboratory ON PURPOSE: **no fallback slate** (a failed relay fetch is a named failure and nothing is
+shown in its place; the laboratory served a labelled committed capture); **no tab strip and no Metrics, Verify, Briefs or Lineups panel**; **the draw
+exists only for `?draw=<tournament id>`** (the Live now line links each tournament with a match in play; the laboratory's default was a finished
+capture). **Carried over, not removed:** `?data=<name>` pinning and the `?simulate=1` test affordances. On this site `?data=` reads `./data/<name>.json`,
+which is not shipped, so it yields a named FETCH FAILED; it stays so the laboratory's code ports without a fork, and it is not a feature.
+
+**Ported so far (all in `verify.yml`):** `scripts/render-check.mjs` (the page in a real browser against a mocked relay answered from real captures in
+`test/fixtures/`: 17 checks, each broken on purpose and caught); the `Verify` harness (`src/Verify.fs`, `src/VerifyMain.fs`: a check cannot be declared without a
 counterexample, and a phase-1 self-test shows the harness can still tell the difference); `LiveSources.fs` and its 18 suite rows against the
 real captures of 2026-11-26; "fail on any F# warning"; `scripts/proof-fs0025.mjs` (an unhandled case is `error FS0025`, with its anchor
 asserted unique and applied, and two breaks of its own that each turned it red); `scripts/check-scaffold.mjs`. **Staged, not ported:** the
@@ -52,11 +61,13 @@ gate, the outbox-pairing hook, the deployed-page probes, the Fable crash retry. 
 
 ## Deploy
 
-`wrangler.toml` (assets-only Worker named for the repo; the deploy builds the static page only (`node scripts/build-site.mjs`), because no page code is F# yet: when it is, the deploy must run `npm run build` with the .NET SDK), `.github/workflows/verify.yml` (the gate), `.github/workflows/deploy.yml` (after
+`wrangler.toml` (assets-only Worker named for the repo; the deploy runs `npm run build`, which is `dotnet fable ... && node scripts/build-site.mjs`, with the .NET SDK), `.github/workflows/verify.yml` (the gate), `.github/workflows/deploy.yml` (after
 `verify` passes, plus an hourly backstop because commits made through the FIELD Handoff tools carry the CI-skip directive and suppress
-push-triggered workflows). **The deploy skips until `CLOUDFLARE_API_TOKEN` exists as a repo Actions secret**, and says so in the run
-summary. The credential route that needs no manual step is the Deploy Courier (`field-deploy`), called from a workflow in `field-relay-nba`
-(recorded in field-laboratory `docs/DEPLOY.md`; not re-run for this repo yet).
+push-triggered workflows). **`CLOUDFLARE_API_TOKEN` was set 2026-11-27 through the Deploy Courier** (`field-deploy`), called from a one-shot workflow in
+`field-relay-nba` with the owner's approval; the Courier answered `"ok":true` (`outbox/field-tonight-secret-sync-latest.txt` there). Deploy run 46057732203
+then published the Worker and confirmed the live `version.txt` equalled the commit. The relay's `deploy.yml` also has a permanent bootstrap step for this repo
+(re-syncs on a rotated token) that has NEVER RUN: the relay's deploy job fails earlier, at an unrelated gate (see `field-relay-nba` `docs/CC-CMD-2026-11-27-field-tonight-secret-bootstrap.md`).
+If the deploy ever skips again, its run summary says why.
 
 ## Commit messages
 

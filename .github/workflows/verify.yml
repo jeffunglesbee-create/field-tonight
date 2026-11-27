@@ -35,6 +35,8 @@ jobs:
         run: node scripts/check-scaffold.mjs --self-test
       - name: Restore the F# tools
         run: dotnet tool restore
+      - name: Install the JavaScript dependencies (solid-js for the page, Playwright for the render check)
+        run: npm ci
       # The Fable compiler crashed in 1 of 400 builds in field-laboratory (outbox/fable-crash-probe-latest.json there), which is why that repo's
       # build repeats on a crash. This one does not yet: if verify goes red here with a compiler crash and no F# error, re-run it once, and
       # if that recurs, port the laboratory's scripts/build-steady.mjs.
@@ -59,3 +61,13 @@ jobs:
         run: |
           node scripts/proof-fs0025.mjs --self-test
           node scripts/proof-fs0025.mjs
+      # The page itself, in a real browser, against a mocked relay answered from real captures (test/fixtures/). A failed install ends the job red
+      # before the check runs; nothing after it is skipped that this job needs.
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The page, in a real browser
+        run: |
+          node scripts/subset-fixture.mjs --self-test
+          node scripts/render-check.mjs --self-test
+          node scripts/render-check.mjs

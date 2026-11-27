@@ -1,0 +1,141 @@
+// The page, in a real browser, against a mocked relay answered from REAL captures (test/fixtures/).
+//
+// WHAT THIS PROVES: that the built site (public/) loads, draws its slate and its sections, says what is live from the BSD feeds, names a failed relay
+// instead of showing something in its place, and shows a draw only when asked for one. WHAT IT DOES NOT: that the live relay's answers look like the
+// fixtures today (the deployed-page probe, a runner against the real site, is the other half), any browser but Chromium, any viewport but one, any
+// date but 2026-10-10. The coverage line says so in its own output (Rule 91).
+//
+// Usage: node scripts/render-check.mjs --self-test | node scripts/render-check.mjs          (run `npm run build` first)
+import { readFileSync, existsSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { join, extname, normalize, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const FIX = join(ROOT, 'test/fixtures')
+const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
+const DAY = '2026-10-10'
+export const SECTIONS = ['panel-scoreboard', 'panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-pickem', 'panel-stats', 'panel-weather']
+
+/** A section is acceptable when it shows something OR says, in its own words, why it shows nothing. A blank one is the failure shape this repo has shipped green. Pure. */
+export const sectionVerdict = ({ id, textLength, collapse }) =>
+  textLength > 0 || (collapse !== null && collapse.length > 0) ? null : `${id} is blank: no content and no stated reason`
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' }
+const serve = () => new Promise(resolve => {
+  const root = join(ROOT, 'public')
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x'); const rel = url.pathname === '/' ? '/index.html' : url.pathname
+    try { const body = await readFile(join(root, normalize(rel))); res.writeHead(200, { 'content-type': TYPES[extname(rel)] ?? 'application/octet-stream' }); res.end(body) }
+    catch { res.writeHead(404); res.end('not found') }
+  }).listen(0, () => resolve({ server, base: `http://localhost:${server.address().port}` }))
+})
+
+const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
+const fx = name => readFileSync(join(FIX, name), 'utf8')
+
+const mockRelay = async (page, { contextStatus = 200, draw = null } = {}) => {
+  const seen = []
+  page.on('request', r => seen.push(r.url()))
+  await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
+    const u = new URL(route.request().url()); const p = u.pathname
+    if (p.startsWith('/context/date/')) return contextStatus === 200 ? json(route, fx('context-2026-10-10-subset.json')) : json(route, { error: 'down' }, contextStatus)
+    if (p.startsWith('/analytics/newspaper/')) return json(route, fx('pick-2026-07-07.json'))
+    if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
+    if (p.startsWith('/v2/games')) return json(route, { games: [] })
+    if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
+    if (p === '/bsd/events/live') return json(route, fx('live-capture-bsd-events-live-20261126-2338Z.json'))
+    if (p === '/bsd/tennis/draw') return draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
+    return route.abort()   // weather, the MLB schedule: unmocked on purpose; the page must name that, not crash
+  })
+  return seen
+}
+
+const selfTest = () => {
+  const bad = []
+  const eq = (n, g, w) => { if (JSON.stringify(g) !== JSON.stringify(w)) bad.push(`${n}: got ${JSON.stringify(g)}, want ${JSON.stringify(w)}`) }
+  eq('content is fine', sectionVerdict({ id: 'a', textLength: 5, collapse: null }), null)
+  eq('a stated reason is fine', sectionVerdict({ id: 'a', textLength: 0, collapse: 'no pick section in this payload' }), null)
+  eq('blank is named', typeof sectionVerdict({ id: 'a', textLength: 0, collapse: null }), 'string')
+  eq('an empty reason is blank', typeof sectionVerdict({ id: 'a', textLength: 0, collapse: '' }), 'string')
+  const n0 = bad.length; eq('MUST-FAIL', sectionVerdict({ id: 'a', textLength: 0, collapse: null }), null)
+  if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
+  if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
+  console.log('render-check self-test: ok (the deliberately wrong expectation was refused)')
+}
+
+const main = async () => {
+  if (!existsSync(join(ROOT, 'public/index.html'))) { console.error('public/ is missing: run `npm run build` first'); process.exit(2) }
+  const { chromium } = await import('playwright')
+  const exe = existsSync('/opt/pw-browsers/chromium') && process.env.PW_USE_SYSTEM_CHROMIUM ? { executablePath: '/opt/pw-browsers/chromium' } : {}
+  const browser = await chromium.launch(exe)
+  const { server, base } = await serve()
+  let pass = 0, total = 0
+  const check = (name, ok, detail = '') => { total++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `\n      -> ${detail}`}`) }
+  const open = async (path, opts) => {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const seen = await mockRelay(page, opts)
+    await page.goto(base + path, { waitUntil: 'networkidle' })
+    return { page, errors, seen }
+  }
+  const N = JSON.parse(fx('context-2026-10-10-subset.json')).games.regular.length
+
+  // A. the slate, the sections, the live line
+  {
+    const { page, errors, seen } = await open(`/?date=${DAY}`)
+    await page.waitForFunction(() => /BSD soccer: \d/.test(document.getElementById('live-now').textContent), null, { timeout: 15000 }).catch(() => {})
+    check('the page loads with no page errors', errors.length === 0, errors.join(' | '))
+    const status = await page.$eval('#decode-status', e => ({ text: e.textContent, state: e.getAttribute('data-state') }))
+    check(`the status line says the slate decoded: ${N} games for ${DAY}`, status.state === 'ok' && status.text.startsWith(`decoded ${N} game(s) for ${DAY}`), JSON.stringify(status))
+    const cards = await page.$$eval('.desk-card', c => c.length)
+    check('every decoded game is a card on the page', cards === N, `cards ${cards}, decoded ${N}`)
+    // Scoped to the page's own tab strip. Pick'em's sport filter is a tablist too (the laboratory's tab-check records the same), so a bare [role="tab"] would count it.
+    check('it is ONE page: no tab strip and no surface tabs', (await page.$$('.tabs, [id^="tab-"], [aria-controls^="panel-"]')).length === 0)
+    const secs = await page.$$eval('[data-stack]', els => els.map(e => ({ id: e.id, hidden: e.hasAttribute('hidden') || getComputedStyle(e).display === 'none', textLength: (e.innerText || '').trim().length, collapse: e.getAttribute('data-collapse'), top: e.getBoundingClientRect().top + scrollY })))
+    const shown = secs.filter(s => s.id !== 'panel-draw')
+    check('the seven sections are all shown, in order, top to bottom',
+      shown.map(s => s.id).join() === SECTIONS.join() && shown.every(s => !s.hidden) && shown.every((s, i) => i === 0 || s.top >= shown[i - 1].top), JSON.stringify(shown.map(s => [s.id, s.hidden, Math.round(s.top)])))
+    const blanks = shown.map(sectionVerdict).filter(Boolean)
+    check('no section is blank: each shows content or says why it shows none', blanks.length === 0, blanks.join(' | '))
+    check('the draw is not on the page unless asked for: hidden, and its route never requested', secs.find(s => s.id === 'panel-draw')?.hidden === true && !seen.some(u => u.includes('/bsd/tennis/draw')), JSON.stringify(secs.find(s => s.id === 'panel-draw')))
+    const live = await page.$eval('#live-now', e => ({ text: e.textContent, kind: e.getAttribute('data-kind') }))
+    check('the Live now line names both BSD feeds with the captured counts (3 tennis, 1 soccer)', /BSD tennis: 3 live/.test(live.text) && /BSD soccer: 1 live/.test(live.text) && live.kind === 'polled', JSON.stringify(live))
+    const links = await page.$$eval('#live-now-draws a', as => as.map(a => ({ text: a.textContent, href: a.getAttribute('href') })))
+    check('it links each tournament with a match in play to its own draw (904 and 215)', links.length === 2 && links.some(l => /San Salvador/.test(l.text) && /\?draw=904$/.test(l.href)) && links.some(l => /Buenos Aires/.test(l.text) && /\?draw=215$/.test(l.href)), JSON.stringify(links))
+    check('the document is titled for this site and day', (await page.title()) === `${DAY} — FIELD Tonight`, await page.title())
+    const hosts = [...new Set(seen.map(u => new URL(u).host))]
+    check('no request went to a committed capture on this site (there is no fallback slate)', !seen.some(u => new URL(u).pathname.startsWith('/data/')), hosts.join(', '))
+    await page.close()
+  }
+
+  // B. the relay is down: a named failure, nothing in its place
+  {
+    const { page, errors, seen } = await open(`/?date=${DAY}`, { contextStatus: 500 })
+    const status = await page.$eval('#decode-status', e => ({ text: e.textContent, state: e.getAttribute('data-state') }))
+    check('a relay failure is NAMED on the page, not decoded and not blank', status.state === 'failed' && /^FETCH FAILED/.test(status.text) && /Nothing is shown in its place/.test(status.text), JSON.stringify(status))
+    check('...and no slate is shown in its place: no cards, and no request for a committed capture', (await page.$$eval('.desk-card', c => c.length)) === 0 && !seen.some(u => new URL(u).pathname.startsWith('/data/')))
+    check('...without a page error', errors.length === 0, errors.join(' | '))
+    await page.close()
+  }
+
+  // C. a draw, only when asked for
+  {
+    const draw = JSON.parse(fx('tennis-draw-finished.json')); for (const n of draw.nodes) if (n.round === 'Final') { n.winnerId = null; n.status = 'scheduled' }
+    const { page, errors, seen } = await open(`/?date=${DAY}&draw=904`, { draw })
+    await page.waitForFunction(() => document.getElementById('panel-draw').getAttribute('data-live') !== null, null, { timeout: 15000 }).catch(() => {})
+    const d = await page.$eval('#panel-draw', e => ({ hidden: e.hasAttribute('hidden'), live: e.getAttribute('data-live'), head: e.querySelector('.dv-head') !== null, line: (e.querySelector('.dv-live') || {}).textContent ?? null }))
+    check('?draw=904 shows the draw, and says a match of its tournament is in play', !d.hidden && d.head && d.live === 'live' && /^Live now: 2 matches/.test(d.line ?? ''), JSON.stringify(d))
+    check('...by asking the relay for that tournament only', seen.some(u => /\/bsd\/tennis\/draw\?tournament=904(&|$)/.test(u)), seen.filter(u => u.includes('draw')).join(' '))
+    check('...without a page error', errors.length === 0, errors.join(' | '))
+    await page.close()
+  }
+
+  console.log(`\n${pass}/${total} checks passed`)
+  console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 1 date (2026-10-10), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
+  await browser.close(); server.close()
+  process.exit(pass === total ? 0 : 1)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.argv.includes('--self-test') ? selfTest() : main().catch(e => { console.error(e); process.exit(1) })

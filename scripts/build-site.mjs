@@ -1,30 +1,135 @@
-// Assembles public/ (gitignored build output) from site/, and stamps the commit it was built from.
+// Assembles public/ (gitignored build output) from the Fable output in build/, site/index.html, the fonts and solid-js, and stamps the commit.
 //
-// public/version.txt holds the full commit SHA. The deploy workflow compares it with the live site's copy to know
-// whether the site is already on a commit, and the post-deploy step asserts the live copy equals the commit it just
-// published: a 200 alone is not proof (an assets Worker with an empty directory also answers 200).
+// Adapted from field-laboratory's scripts/build-site.mjs, with these differences, each deliberate:
+//   - the page's source is site/index.html (the laboratory's is index.html at the root);
+//   - NO data/ directory is shipped (the laboratory's is 133 MB of test captures; a public page reads the relay);
+//   - the test modules (Verify, Suite, VerifyMain) are not copied: tests do not belong on the site;
+//   - the commit stamp REFUSES anything that is not a 40-hex SHA. The laboratory writes "unknown" when git is unavailable, which would make every
+//     later "is the live site on this commit" comparison quietly meaningless.
 //
-// The SHA is GITHUB_SHA in Actions and `git rev-parse HEAD` locally. If neither answers, the build FAILS: a stamp of
-// "unknown" would make every later comparison quietly meaningless.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+// public/version.txt holds the full commit SHA. The deploy compares it with the live site's copy, and the post-deploy step asserts the live copy equals
+// the commit it just published: a 200 alone is not proof (an assets Worker with an empty directory also answers 200).
+import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
+import { dirname, join, basename } from 'node:path'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..') + '/'
 
-export const commitSha = (env = process.env, run = args => execFileSync('git', args, { cwd: root, encoding: 'utf8' })) => {
+export const commitSha = (env = process.env, run = args => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' })) => {
   const fromEnv = (env.GITHUB_SHA ?? '').trim()
   const sha = fromEnv !== '' ? fromEnv : run(['rev-parse', 'HEAD']).trim()
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`the commit SHA is not 40 hex characters: ${JSON.stringify(sha)}`)
   return sha
 }
 
+/** The Fable output files that ship. Test modules do not. Pure. */
+export const ships = file => !/^(Verify|VerifyMain|Suite)\.(js|js\.map)$/.test(basename(file))
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const out = join(root, 'public')
-  rmSync(out, { recursive: true, force: true })
-  mkdirSync(out, { recursive: true })
-  cpSync(join(root, 'site'), out, { recursive: true })
-  writeFileSync(join(out, 'version.txt'), commitSha() + '\n')
-  console.log(`build-site: public/ assembled from site/, version ${commitSha().slice(0, 8)}`)
+  const OUT = `${ROOT}public`
+  const required = [
+    ['build/Program.js', 'run `dotnet fable src/Tonight.fsproj --outDir build` first: the Fable output is missing'],
+    ['node_modules/solid-js/dist/solid.js', 'run `npm ci` first: solid-js is missing'],
+    ['site/index.html', 'the page source is missing'],
+  ]
+  for (const [path, hint] of required) {
+    if (!existsSync(`${ROOT}${path}`)) { console.error(`build-site: ${path} not found: ${hint}`); process.exit(1) }
+  }
+
+  await rm(OUT, { recursive: true, force: true })
+  await mkdir(`${OUT}/vendor`, { recursive: true })
+  await cp(`${ROOT}build`, `${OUT}/build`, { recursive: true, filter: src => ships(src) })
+  await cp(`${ROOT}fonts`, `${OUT}/fonts`, { recursive: true })
+
+  // The design tokens are GENERATED from the typed modules, not hand-written in
+  // the page: the CSS variables the desk uses ARE `Palette.tokenOf(...)` and
+  // `Typography.fontFamily(...)`, so a colour or font on screen cannot drift from
+  // the source of truth. index.html carries a `<!--DESIGN-TOKENS-->` marker; the
+  // concrete `:root` + `@font-face` block is injected here, at build time.
+  const Palette = await import(`${ROOT}build/Palette.js`)
+  const Typography = await import(`${ROOT}build/Typography.js`)
+
+  // allSemantics is stakes-descending: Must, Watch, Discovery, Caution, Quiet.
+  const [must, watch, discovery, caution, quiet] =
+    Array.from(Palette.allSemantics).map(s => Palette.cssValue(Palette.tokenOf(s)))
+  // allFonts: ChakraPetch (identity), DmSans (body).
+  const [identityFont, bodyFont] = Array.from(Typography.allFonts).map(Typography.fontFamily)
+
+  // The score's face comes from the ROLE, not from a position in allFonts. Reading
+  // it as `bodyFont` would be true today and wrong the moment either moves, and
+  // the whole claim of these tokens is that what is on screen IS what the typed
+  // modules say. Role order in `allRoles` is Label, Data, Score, ... — indexed
+  // rather than named because Fable gives union cases no stable JS name, which is
+  // the same reason scripts/typography-check.mjs identifies roles by their style.
+  const SCORE_ROLE_INDEX = 2
+  const scoreRole = Array.from(Typography.allRoles)[SCORE_ROLE_INDEX]
+  const scoreFont = Typography.fontFamily(Typography.fontOf(scoreRole))
+  if (!/DM Sans/.test(scoreFont)) {
+    console.error(`build-site: the Score role resolved to ${scoreFont}, not DM Sans — ` +
+      `allRoles order changed and SCORE_ROLE_INDEX ${SCORE_ROLE_INDEX} no longer points at Score`)
+    process.exit(1)
+  }
+
+  const fontFace = (family, weight, file) =>
+    `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};` +
+    `font-display:swap;src:url('./fonts/${file}') format('woff2');}`
+
+  // A RANGE, NOT A VALUE, and the two emitters are kept apart on purpose.
+  //
+  // `font-weight: 100 1000` in an @font-face is what tells the browser the file
+  // carries a `wght` axis over that interval. Writing a single value here against
+  // a variable file is the quiet failure: the face loads, every weight renders,
+  // and the browser synthesises them off one instance instead of interpolating —
+  // so `font-variation-settings: 'wght' 420` moves nothing and reports nothing.
+  //
+  // The bounds come from `Typography.SCORE_WGHT_MIN/MAX` rather than from two
+  // literals here, so the range the build DECLARES and the range `scoreAxisCss`
+  // CLAMPS to cannot drift apart. They were separate numbers in the first draft of
+  // this change, which is exactly the shape of defect this file exists to prevent.
+  const variableFontFace = (family, lo, hi, file) =>
+    `@font-face{font-family:'${family}';font-style:normal;font-weight:${lo} ${hi};` +
+    `font-display:swap;src:url('./fonts/${file}') format('woff2');}`
+
+  // --font-score is a THIRD token that resolves to the same string as --font-body
+  // today, because both are DM Sans. They are separate tokens because the ROLES
+  // are separate: the score was grouped with --font-identity in index.html until
+  // 2026-10-08, and reading it off --font-body instead would make a future
+  // divergence between the body voice and the score invisible.
+  //
+  // Explained HERE rather than as a CSS comment inside `:root`. The first draft
+  // put it in the emitted stylesheet, where it shipped in every page byte and sat
+  // where `tokenFrom` in design-tokens-check.mjs regexes for `--name:` — a
+  // comment mentioning other token names inside the block those names are parsed
+  // out of is a trap, even while it happens not to match.
+  const designTokens = `<style id="design-tokens">
+  ${fontFace('Chakra Petch', 600, 'chakra-petch-600.woff2')}
+  ${fontFace('Chakra Petch', 700, 'chakra-petch-700.woff2')}
+  ${variableFontFace('DM Sans', Typography.SCORE_WGHT_MIN, Typography.SCORE_WGHT_MAX, 'dm-sans-variable.woff2')}
+  :root{
+    --must:${must};--watch:${watch};--discovery:${discovery};--caution:${caution};--quiet:${quiet};
+    --bg:${Palette.cssValue(Palette.bg)};--card:${Palette.cssValue(Palette.card)};--card2:${Palette.cssValue(Palette.card2)};
+    --edge-strong:${Palette.cssValue(Palette.edgeStrong)};--text:${Palette.cssValue(Palette.text)};--dim:${Palette.cssValue(Palette.dim)};--dim-text:${Palette.cssValue(Palette.dimText)};
+    --red:${Palette.cssValue(Palette.red)};--violet:${Palette.cssValue(Palette.violet)};
+    --font-identity:${identityFont};--font-body:${bodyFont};--font-score:${scoreFont};
+  }
+  </style>`
+
+  const MARKER = '<!--DESIGN-TOKENS-->'
+  const indexSrc = await readFile(`${ROOT}site/index.html`, 'utf8')
+  if (!indexSrc.includes(MARKER)) {
+    console.error(`build-site: ${MARKER} not found in site/index.html — cannot inject the design tokens`)
+    process.exit(1)
+  }
+  await writeFile(`${OUT}/index.html`, indexSrc.replace(MARKER, designTokens))
+  // solid-js's browser build specifically. The package's `module` field points at dist/server.js (the SSR renderer); dist/solid.js is reachable
+  // only through the "browser" export condition, which a plain <script type="module"> does not apply. Copying the wrong one yields a page with no
+  // reactivity and no error.
+  await cp(`${ROOT}node_modules/solid-js/dist/solid.js`, `${OUT}/vendor/solid.js`)
+
+  const sha = commitSha()
+  await writeFile(`${OUT}/version.txt`, sha + '\n')
+  const size = (await readFile(`${OUT}/index.html`, 'utf8')).length
+  console.log(`build-site: public/ assembled (index.html ${size} bytes, version ${sha.slice(0, 8)})`)
 }
