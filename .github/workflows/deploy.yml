@@ -1,0 +1,142 @@
+# Builds the page and deploys it to Cloudflare Workers: https://field-tonight.jeffunglesbee.workers.dev
+#
+# Modelled on field-laboratory's deploy.yml (same triggers, same skip-never-fail rule), simplified to what a one-page site needs.
+#
+# SELF-COMPLETING. Until the CLOUDFLARE_API_TOKEN secret exists this workflow SKIPS cleanly and says so in the run summary; the
+# hourly schedule re-checks, so the moment the secret appears the site deploys without anyone re-running anything. Skipping is
+# deliberate: an unconfigured deploy is not a broken build, and a workflow that is red on every push until someone pastes a secret
+# trains everyone to ignore red.
+#
+# THE SCHEDULE IS NOT BELT-AND-BRACES. Commits made through the FIELD Handoff MCP tools carry the CI-skip directive automatically, and
+# that suppresses every push-triggered workflow, this one included (field-playground's deploy-playground.yml records the site going
+# stale within minutes, twice). The hourly run compares the live version.txt with HEAD and republishes only if they differ.
+name: deploy
+
+on:
+  # Only after `verify` has passed on main. Triggering on push as well would let a broken page ship while its checks still ran.
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+env:
+  SITE: https://field-tonight.jeffunglesbee.workers.dev
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is deployment configured?
+        id: token
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "configured=false" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deploy skipped: CLOUDFLARE_API_TOKEN is not visible to Actions"
+            echo
+            echo 'Set it under **Settings, Secrets and variables, Actions, Repository secrets**, named exactly'
+            echo '`CLOUDFLARE_API_TOKEN` (the Actions tab: Codespaces and Dependabot secrets do not reach a workflow).'
+            echo 'The alternative that needs no manual step is the Deploy Courier (`field-deploy`), which a workflow in'
+            echo 'field-relay-nba calls to set the secret here.'
+            echo
+            echo 'This workflow re-checks hourly; no re-run is needed once the secret is in place.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::CLOUDFLARE_API_TOKEN is not visible to Actions: deploy skipped."
+
+      # THE VERIFY GATE, for the hourly schedule only. A workflow_run trigger is already gated by the job-level `if`; a human running
+      # workflow_dispatch is overriding on purpose and the run history records it. The schedule has no verify result of its own, so it
+      # asks for main's most recent verify run and proceeds only if that concluded success. It skips, never fails: the red, if any,
+      # already exists on verify, where it belongs.
+      # SCAFFOLD GATE: field-laboratory's scripts/deploy-gate.mjs is stricter (it asks about the newest DEPLOYABLE commit, because the
+      # latest verify run can be for an older commit). Port it when this site has more than one page.
+      - name: Does verify allow this deploy?
+        id: gate
+        if: steps.token.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          LAST=$(gh run list --workflow verify.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion // "none"')
+          echo "verify's most recent run on main: $LAST"
+          if [ "$LAST" = "success" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Scheduled deploy skipped: verify's most recent run on main is '$LAST', not 'success'."
+          fi
+
+      - name: Is the live site already on this commit?
+        id: live
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true'
+        run: |
+          LIVE=$(curl -sSL --max-time 20 "$SITE/version.txt" 2>/dev/null | tr -d '[:space:]' || true)
+          echo "live=$LIVE  head=$GITHUB_SHA"
+          if [ "$LIVE" = "$GITHUB_SHA" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Live site is already on $GITHUB_SHA: nothing to deploy."
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
+        with:
+          node-version: '22'
+
+      - name: Build
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
+        run: node scripts/build-site.mjs
+
+      - name: Verify the built site before publishing it
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
+        run: |
+          node scripts/check-scaffold.mjs
+          test -s public/index.html
+          test "$(tr -d '[:space:]' < public/version.txt)" = "$GITHUB_SHA"
+          echo "public/ looks complete: $(find public -type f | wc -l) files"
+
+      - name: Deploy
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy
+
+      # A 200 is not enough: an assets Worker with an empty directory also answers 200. The deployed version.txt must equal the commit
+      # this run published.
+      - name: Confirm the deployed page actually serves this commit
+        if: steps.token.outputs.configured == 'true' && steps.gate.outputs.proceed == 'true' && steps.live.outputs.current != 'true'
+        run: |
+          for i in 1 2 3 4 5 6; do
+            LIVE=$(curl -sSL --max-time 20 "$SITE/version.txt" 2>/dev/null | tr -d '[:space:]' || true)
+            echo "attempt $i: live version is '$LIVE', expected '$GITHUB_SHA'"
+            [ "$LIVE" = "$GITHUB_SHA" ] && break
+            sleep 10
+          done
+          test "$LIVE" = "$GITHUB_SHA"
+          CODE=$(curl -sSL --max-time 20 -o /dev/null -w '%{http_code}' "$SITE/")
+          echo "GET / -> HTTP $CODE"
+          test "$CODE" = "200"

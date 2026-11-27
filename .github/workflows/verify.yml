@@ -1,0 +1,36 @@
+# The gate. Builds the page and checks what the scaffold promises (scripts/check-scaffold.mjs).
+#
+# `deploy` runs only after this concludes `success` on main (its workflow_run trigger), so a broken page cannot ship while its own
+# checks fail. paths-ignore keeps docs and outbox commits from spending a run: they cannot change the page.
+name: verify
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'outbox/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The scaffold check's own logic, before it judges anything
+        run: node scripts/check-scaffold.mjs --self-test
+      - name: Build
+        run: node scripts/build-site.mjs
+      - name: The scaffold's properties
+        run: node scripts/check-scaffold.mjs

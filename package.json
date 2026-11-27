@@ -1,0 +1,9 @@
+{
+  "name": "field-tonight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "check": "node scripts/check-scaffold.mjs --self-test && node scripts/build-site.mjs && node scripts/check-scaffold.mjs"
+  }
+}

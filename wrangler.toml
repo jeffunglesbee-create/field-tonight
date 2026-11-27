@@ -1,0 +1,25 @@
+# Cloudflare Worker serving field-tonight as static assets.
+#
+# No `main` script: an assets-only Worker, the same pattern as field-laboratory,
+# field-playground and jubilant-bassoon (one hosting pattern in this account,
+# not two). The Worker name is the repo name in every FIELD repo, so the site is
+# https://field-tonight.jeffunglesbee.workers.dev
+#
+# public/ is assembled by scripts/build-site.mjs and is gitignored build output.
+# Deploying without building first would publish an empty directory, so the
+# deploy workflow always builds.
+#
+# account_id is an identifier, not a credential (field-playground's wrangler.toml
+# says the same and keeps it in the file); the only value that must be a GitHub
+# secret is CLOUDFLARE_API_TOKEN.
+
+name = "field-tonight"
+compatibility_date = "2026-11-27"
+account_id = "b57e9af57ab46c52ca9215804e689c29"
+
+[assets]
+directory = "./public"
+# A real 404 for anything missing, not an index.html rewrite: field-laboratory
+# chose this so a missing data file is a missing file and not a confusing parse
+# error. This site has the same shape (one page and the files it fetches).
+not_found_handling = "none"
