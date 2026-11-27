@@ -131,7 +131,12 @@ let feedText (source: Source) (feed: FeedState) : string =
     | Answered items ->
         let live = items |> List.filter (fun i -> i.Liveness = Live) |> List.length
         let unknown = List.length items - live
-        if unknown > 0 then sprintf "%s: %d live, %d with a status word not seen before" (sourceName source) live unknown
+        let words =
+            items
+            |> List.choose (fun i -> match i.Liveness with UnknownWord w -> Some w | Live -> None)
+            |> List.distinct
+            |> List.sort
+        if unknown > 0 then sprintf "%s: %d live, %d with a status word not seen before (%s)" (sourceName source) live unknown (String.concat ", " words)
         else sprintf "%s: %d live" (sourceName source) live
 
 /// The tennis tournaments with a match in play, each with its id, its name and how many of its matches are live: what the Live now line links to.

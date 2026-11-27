@@ -47,6 +47,14 @@ let private liveSources () =
           tennisSuspended
           tennisTwo
 
+      Verify.check "an unseen status word is NAMED in the Live now text, not only counted"
+          (fun body ->
+              match LiveSources.decodeTennis body with
+              | Ok items -> (LiveSources.feedText LiveSources.BsdTennis (LiveSources.Answered items)).EndsWith "1 with a status word not seen before (suspended)"
+              | Error _ -> false)
+          tennisSuspended
+          tennisTwo
+
       Verify.check "a tennis body that is not an array is an error, never an empty answer"
           (fun body -> LiveSources.decodeTennis body |> Result.isError)
           """{"error":"tournament must be a numeric BSD tournament id"}"""
