@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-11-27T20:41:17.846Z",
+  "http": 200,
+  "rows": 22,
+  "words": {
+    "inprogress / 2nd_half": {
+      "n": 14,
+      "example": "Coupe de France: US Pays de Saint-Omer v Stade Malherbe Caen, minute 82, last_updated 2026-11-27T20:40:35Z"
+    },
+    "inprogress / halftime": {
+      "n": 4,
+      "example": "Ligue 1: Stade Brestois v Paris FC, minute 45, last_updated 2026-11-27T20:40:32Z"
+    },
+    "inprogress / 1st_half": {
+      "n": 4,
+      "example": "La Liga: Levante UD v Real Racing Club, minute 38, last_updated 2026-11-27T20:40:31Z"
+    }
+  },
+  "coverage": "checked 22 of 22 rows in one reading of /bsd/events/live"
+}
