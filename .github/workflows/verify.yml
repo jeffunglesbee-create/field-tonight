@@ -25,12 +25,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      # Delivery 3 of the outbox-pairing rule (scripts/staged-outbox-check.mjs): every commit in this push that touches src/, scripts/ or site/ carries an
+      # outbox/ entry, or a `[no-outbox: <reason>]` marker. Needs no install, so it holds where the git hook and the Claude hook were never set up.
+      - name: Every source commit in this push pairs with an outbox entry
+        run: |
+          node scripts/staged-outbox-check.mjs --self-test
+          if [ "${{ github.event_name }}" = "push" ]; then
+            node scripts/staged-outbox-check.mjs --range "${{ github.event.before }}..${{ github.sha }}"
+          else
+            echo "not a push: range not checked"
+          fi
       - name: The scaffold check's own logic, before it judges anything
         run: node scripts/check-scaffold.mjs --self-test
       - name: Restore the F# tools

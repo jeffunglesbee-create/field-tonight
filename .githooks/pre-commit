@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fast gate before a commit exists: no build, no network. Installed by scripts/install-hooks.mjs (npm ci).
+set -euo pipefail
+node scripts/staged-outbox-check.mjs --staged
