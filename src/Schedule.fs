@@ -192,6 +192,11 @@ let scheduleUrl (date: string) : string =
         "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=%s&hydrate=broadcasts(all),team,linescore,probablePitcher(stats),officials"
         date
 
+[<Emit("AbortSignal.timeout($0)")>]
+let private timeoutSignal (ms: int) : AbortSignal = Util.jsNative
+
+let private SCHEDULE_TIMEOUT_MS = 15000
+
 /// Fetch and decode one day's schedule.
 ///
 /// Every failure is a NAMED `Error`, never an empty list. An empty slate and an
@@ -201,7 +206,7 @@ let scheduleUrl (date: string) : string =
 let fetchSlate (date: string) : JS.Promise<Result<ScheduledGame list, string>> =
     promise {
         try
-            let! response = fetch (scheduleUrl date) []
+            let! response = fetch (scheduleUrl date) [ Signal(timeoutSignal SCHEDULE_TIMEOUT_MS) ]
             if not response.Ok then
                 return Error(sprintf "statsapi answered %d" response.Status)
             else

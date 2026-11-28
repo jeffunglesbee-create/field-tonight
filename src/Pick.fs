@@ -162,6 +162,7 @@ type PickOutcome =
     | NoPickSection
     | Passed of PassReason * PassBoard
     | Picked of PickBoard
+    | PickUnavailable of why: string
 
 // ---------------------------------------------------------------------------
 // Decoding
@@ -251,3 +252,20 @@ let decodeBundle (json: string) : Result<PickOutcome, string> =
 /// Decode a bare `pick` object, which is how the committed fixture is stored.
 let decodePick (json: string) : Result<PickOutcome, string> =
     Decode.fromString pickDecoder json
+
+/// Resolve a fetch result into a PickOutcome without collapsing network or decode
+/// failures into `NoPickSection`: an outage is `PickUnavailable`, never an empty pick day.
+let resolveFetchOutcome (result: Result<string, string>) : PickOutcome =
+    match result with
+    | Error why -> PickUnavailable why
+    | Ok body ->
+        match decodePick body with
+        | Ok NoPickSection ->
+            match decodeBundle body with
+            | Ok outcome -> outcome
+            | Error err -> PickUnavailable("unreadable — " + err)
+        | Ok outcome -> outcome
+        | Error _ ->
+            match decodeBundle body with
+            | Ok outcome -> outcome
+            | Error err -> PickUnavailable("unreadable — " + err)

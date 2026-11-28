@@ -65,6 +65,10 @@ let renderFieldPick (mount: HTMLElement) (outcome: PickOutcome) =
         // editorial one.
         child panel (el "p" "pick-empty"
                         "No pick section in this payload. The analytics bundle either has not run for this date or predates the ranked field.") |> ignore
+    | PickUnavailable why ->
+        // Outage or unreadable payload: NOT collapsed, and named explicitly.
+        let box = child panel (el "p" "pick-error" (sprintf "Field's Pick is unavailable: %s" why))
+        box.setAttribute ("role", "status")
     | Passed(reason, board) ->
         // `passReasonText`, never the relay's sentence. The live route returned
         // "top game scored 1.0 — under the 3.0 watch-bar" on 2026-08-10, and

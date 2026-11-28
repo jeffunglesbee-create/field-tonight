@@ -35,13 +35,17 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [] } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
     const u = new URL(route.request().url()); const p = u.pathname
-    if (p.startsWith('/context/date/')) return contextStatus === 200 ? json(route, contextBody ?? fx('context-2026-10-10-subset.json')) : json(route, { error: 'down' }, contextStatus)
-    if (p.startsWith('/analytics/newspaper/')) return json(route, fx('pick-2026-07-07.json'))
+    if (p.startsWith('/context/date/')) {
+      const d = p.slice('/context/date/'.length)
+      if (contextStatus !== 200 || failDates.includes(d)) return json(route, { error: 'down' }, contextStatus !== 200 ? contextStatus : 500)
+      return json(route, contextBody ?? fx('context-2026-10-10-subset.json'))
+    }
+    if (p.startsWith('/analytics/newspaper/')) return pickStatus === 200 ? json(route, fx('pick-2026-07-07.json')) : json(route, { error: 'down' }, pickStatus)
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     if (p.startsWith('/v2/games')) return json(route, { games: [] })
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
@@ -110,6 +114,9 @@ const main = async () => {
     const wxCollapse = secs.find(s => s.id === 'panel-weather')?.collapse ?? ''
     check(`a historical date (${DAY}) does not ask Open-Meteo for right-now weather and names why`,
       !seen.some(u => u.includes('open-meteo')) && wxCollapse.includes(`not ${DAY}`), JSON.stringify({ wxCollapse, meteo: seen.filter(u => u.includes('open-meteo')) }))
+    const schedText = await page.$eval('#schedule', e => e.textContent)
+    check('a slate with no MLB games does not hit statsapi.mlb.com',
+      !seen.some(u => u.includes('statsapi.mlb.com')) && /no MLB games on this slate/.test(schedText), JSON.stringify({ schedText }))
     await page.close()
   }
 
@@ -145,6 +152,45 @@ const main = async () => {
     check("today's slate asks Open-Meteo and names an unmocked failure instead of collapsing",
       seen.some(u => u.includes('api.open-meteo.com')) && wx.collapse === null && /^Weather is unavailable:/.test(wx.err ?? ''), JSON.stringify({ wx, meteoCount: seen.filter(u => u.includes('open-meteo')).length }))
     check("...without a page error on today's slate", errors.length === 0, errors.join(' | '))
+    await page.close()
+  }
+
+  // E. in-place live draw open/close + failed date navigation clears previous slate
+  {
+    const draw = JSON.parse(fx('tennis-draw-finished.json')); for (const n of draw.nodes) if (n.round === 'Final') { n.winnerId = null; n.status = 'scheduled' }
+    const { page, errors, seen } = await open(`/?date=${DAY}`, { draw, failDates: ['2026-10-11'] })
+    await page.waitForSelector('#live-now-draws a', { timeout: 15000 }).catch(() => {})
+    const contextCallsBefore = seen.filter(u => u.includes('/context/date/')).length
+    await page.click('#live-now-draws a[href*="draw=904"]')
+    await page.waitForSelector('#panel-draw .dv-head', { timeout: 15000 }).catch(() => {})
+    const opened = await page.evaluate(() => ({
+      search: location.search,
+      hidden: document.getElementById('panel-draw').hasAttribute('hidden'),
+      drawTop: document.getElementById('panel-draw').getBoundingClientRect().top,
+      boardTop: document.getElementById('panel-scoreboard').getBoundingClientRect().top,
+    }))
+    const contextCallsAfter = seen.filter(u => u.includes('/context/date/')).length
+    check('clicking a live draw opens #panel-draw in place above the scoreboard, keeping ?date= without reloading the slate',
+      !opened.hidden && opened.search === `?date=${DAY}&draw=904` && contextCallsAfter === contextCallsBefore && opened.drawTop < opened.boardTop, JSON.stringify({ opened, contextCallsBefore, contextCallsAfter }))
+    await page.click('#panel-draw .dv-close')
+    const closed = await page.evaluate(() => ({ search: location.search, hidden: document.getElementById('panel-draw').hasAttribute('hidden') }))
+    check('Close draw hides #panel-draw and strips ?draw= while preserving ?date=',
+      closed.hidden && closed.search === `?date=${DAY}`, JSON.stringify(closed))
+    await page.click('#next-day')
+    await page.waitForFunction(() => /^FETCH FAILED/.test(document.getElementById('decode-status').textContent), null, { timeout: 15000 }).catch(() => {})
+    const afterFail = await page.evaluate(() => ({ status: document.getElementById('decode-status').textContent, cards: document.querySelectorAll('.desk-card').length }))
+    check('failed date navigation clears the previous day cards instead of leaving them under FETCH FAILED',
+      /^FETCH FAILED/.test(afterFail.status) && afterFail.cards === 0 && errors.length === 0, JSON.stringify({ afterFail, errors }))
+    await page.close()
+  }
+
+  // F. Field's Pick outage is named, not collapsed as NoPickSection
+  {
+    const { page, errors } = await open(`/?date=${DAY}`, { pickStatus: 503 })
+    await page.waitForSelector('#panel-field-pick .pick-error', { timeout: 15000 }).catch(() => {})
+    const fp = await page.$eval('#panel-field-pick', e => ({ collapse: e.getAttribute('data-collapse'), err: (e.querySelector('.pick-error') || {}).textContent ?? null }))
+    check("a Field's Pick outage renders a named error instead of collapsing as NoPickSection",
+      fp.collapse === null && /^Field's Pick is unavailable:/.test(fp.err ?? '') && errors.length === 0, JSON.stringify({ fp, errors }))
     await page.close()
   }
 

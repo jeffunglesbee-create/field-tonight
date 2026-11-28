@@ -1981,3 +1981,50 @@ let sparklineBars (buckets: int) (SealedArc points) : DramaBar list =
 /// sparkline any more than it can have a printed peak.
 let barHeightStyle (_zone: AmnestyZone) (DramaBar value) : string =
     sprintf "height: %d%%" value
+
+// ---------------------------------------------------------------------------
+// URL query manipulation and slate predicates (pure, tested in Suite.fs)
+// ---------------------------------------------------------------------------
+
+let private parseQueryPairs (search: string) : (string * string) list =
+    let trimmed = if search.StartsWith "?" then search.Substring 1 else search
+    if trimmed = "" then []
+    else
+        trimmed.Split('&')
+        |> Array.toList
+        |> List.choose (fun part ->
+            if part = "" then None
+            else
+                match part.IndexOf '=' with
+                | -1 -> Some(part, "")
+                | i -> Some(part.Substring(0, i), part.Substring(i + 1)))
+
+let private formatQueryPairs (pairs: (string * string) list) : string =
+    match pairs with
+    | [] -> ""
+    | ps ->
+        "?" + (ps |> List.map (fun (k, v) -> if v = "" then k else sprintf "%s=%s" k v) |> String.concat "&")
+
+/// Exact-key query parameter lookup over a search string (`?date=...&draw=...`).
+let queryParamFrom (search: string) (name: string) : string option =
+    parseQueryPairs search
+    |> List.tryPick (fun (k, v) -> if k = name && v <> "" then Some v else None)
+
+/// Set or replace `name=value` in a search string while preserving all other query params (`?draw=`, `?season=`, `?simulate=1`).
+let withQueryParam (search: string) (name: string) (value: string) : string =
+    let pairs = parseQueryPairs search
+    let exists = pairs |> List.exists (fun (k, _) -> k = name)
+    let updated =
+        if exists then pairs |> List.map (fun (k, v) -> if k = name then (k, value) else (k, v))
+        else pairs @ [ (name, value) ]
+    formatQueryPairs updated
+
+/// Remove `name` from a search string while preserving all other query params.
+let withoutQueryParam (search: string) (name: string) : string =
+    parseQueryPairs search
+    |> List.filter (fun (k, _) -> k <> name)
+    |> formatQueryPairs
+
+/// Does this decoded slate include at least one game of `sport`? Used to gate sport-specific fetches (EPL standings, MLB schedule).
+let hasSport (sport: Sport) (games: Game list) : bool =
+    games |> List.exists (fun g -> g.Sport = sport)

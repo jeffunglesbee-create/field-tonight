@@ -196,6 +196,20 @@ let renderError (mount: HTMLElement) (message: string) =
 /// the count alone is printed whether it is zero or not, because a number that
 /// only appears when it is non-zero is a number whose absence means two
 /// different things.
+let mutable private onCloseDraw : (unit -> unit) option = None
+
+/// Register a callback invoked when the viewer clicks "Close draw".
+let setOnClose (handler: unit -> unit) =
+    onCloseDraw <- Some handler
+
+let private appendCloseButton (parent: HTMLElement) =
+    match onCloseDraw with
+    | None -> ()
+    | Some close ->
+        let btn = child parent (el "button" "dv-close" "Close draw")
+        btn.setAttribute ("type", "button")
+        btn.addEventListener ("click", fun _ -> close ())
+
 let render (mount: HTMLElement)
            (d: Draw)
            (scorelines: Map<int, string * string>)
@@ -212,7 +226,9 @@ let render (mount: HTMLElement)
     let panel = child mount (el "div" "dv-panel" "")
 
     let head = child panel (el "header" "dv-head" "")
-    child head (el "h2" "dv-head__title" (tournament d)) |> ignore
+    let topRow = child head (el "div" "dv-head__top" "")
+    child topRow (el "h2" "dv-head__title" (tournament d)) |> ignore
+    appendCloseButton topRow
     child head (el "p" "dv-head__season" (season d)) |> ignore
 
     // The line that makes this a laboratory bracket rather than a bracket.
@@ -353,12 +369,17 @@ let scorelinesOf (json: string) : Map<int, string * string> * (int * Tennis.Deco
             | Ok _ -> None)
     Map.ofList ok, refused
 
+[<Emit("AbortSignal.timeout($0)")>]
+let private timeoutSignal (ms: int) : AbortSignal = Util.jsNative
+
+let private DRAW_TIMEOUT_MS = 15000
+
 /// Fetch a payload, returning the failure as a value. A rejected promise here
 /// would take the panel down with it.
 let private fetchText (url: string) : JS.Promise<Result<string, string>> =
     promise {
         try
-            let! res = fetch url []
+            let! res = fetch url [ Signal(timeoutSignal DRAW_TIMEOUT_MS) ]
             if res.Ok then
                 let! body = res.text ()
                 return Ok body

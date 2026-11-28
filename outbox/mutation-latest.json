@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-28T21:43:23.279Z",
+  "generated_at": "2026-11-28T23:24:09.355Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 213
+    "CAUGHT": 219
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 213 of 213 mutations in the table",
+  "coverage": "checked 219 of 219 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -2984,6 +2984,84 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 47
+    },
+    {
+      "id": "tonight-query-exact-key-substring",
+      "file": "src/Desk.fs",
+      "claim": "queryParamFrom matches exact keys rather than substring suffixes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "queryParamFrom matches exact parameter keys and refuses substring collisions"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-with-query-clobbers-other-params",
+      "file": "src/Desk.fs",
+      "claim": "withQueryParam preserves other query parameters when updating one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "withQueryParam updates date while preserving draw, season, and simulate params"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-without-query-keeps-removed-param",
+      "file": "src/Desk.fs",
+      "claim": "withoutQueryParam drops the requested query key",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "withoutQueryParam removes draw while preserving date"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-has-sport-always-true",
+      "file": "src/Desk.fs",
+      "claim": "Desk.hasSport returns false when the slate has no games of that sport",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Desk.hasSport detects MLB presence to gate MLB schedule fetches"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-pick-error-collapses-to-no-section",
+      "file": "src/Pick.fs",
+      "claim": "Pick.resolveFetchOutcome reports network failures as PickUnavailable instead of NoPickSection",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Pick.resolveFetchOutcome returns PickUnavailable on network error instead of NoPickSection"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-pick-bad-json-collapses-to-no-section",
+      "file": "src/Pick.fs",
+      "claim": "Pick.resolveFetchOutcome reports unreadable JSON as PickUnavailable instead of NoPickSection",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Pick.resolveFetchOutcome returns PickUnavailable on unreadable JSON instead of NoPickSection"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
     }
   ]
 }

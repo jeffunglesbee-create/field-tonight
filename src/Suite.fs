@@ -4390,6 +4390,71 @@ let private domainUpgrades () =
           "MNMT2"
           "ESPN" ]
 
+let navigationAndFailures () : Verify.Sealed list =
+    let gameOf sport =
+        { Id = "g-1"
+          Sport = sport
+          League = (sportMeta sport).Label
+          Day = None
+          Home = "Yankees"
+          Away = "Red Sox"
+          HomeScore = None
+          AwayScore = None
+          Venue = None
+          Streams = None
+          Note = None
+          LocalNote = None
+          Crew = None
+          Tags = NotPresent
+          StartTime = None
+          RawStartTime = None
+          DramaPeak = None
+          DramaArc = NotPresent
+          OpeningOdds = NotPresent
+          ClosingOdds = NotPresent
+          Overtime = RegulationOnly
+          EspnEventId = Some "g-1"
+          BsdEventId = None
+          FinalizedAt = None }
+
+    [ Verify.check "queryParamFrom matches exact parameter keys and refuses substring collisions"
+          (fun search -> Desk.queryParamFrom search "date" = None)
+          "?update=2026-10-10&draw=904"
+          "?date=2026-10-10&draw=904"
+
+      Verify.check "withQueryParam updates date while preserving draw, season, and simulate params"
+          (fun expected ->
+              Desk.withQueryParam "?date=2026-10-10&draw=904&season=2026&simulate=1" "date" "2026-10-11" = expected)
+          "?date=2026-10-11&draw=904&season=2026&simulate=1"
+          "?date=2026-10-11"
+
+      Verify.check "withoutQueryParam removes draw while preserving date"
+          (fun expected ->
+              Desk.withoutQueryParam "?date=2026-10-10&draw=904" "draw" = expected)
+          "?date=2026-10-10"
+          "?date=2026-10-10&draw=904"
+
+      Verify.check "Desk.hasSport detects MLB presence to gate MLB schedule fetches"
+          (fun sport -> Desk.hasSport Sport.MLB [ gameOf sport ])
+          Sport.MLB
+          Sport.NBA
+
+      Verify.check "Pick.resolveFetchOutcome returns PickUnavailable on network error instead of NoPickSection"
+          (fun res ->
+              match Pick.resolveFetchOutcome res with
+              | Pick.PickUnavailable why -> why = "HTTP 503"
+              | _ -> false)
+          (Error "HTTP 503")
+          (Ok "{}")
+
+      Verify.check "Pick.resolveFetchOutcome returns PickUnavailable on unreadable JSON instead of NoPickSection"
+          (fun res ->
+              match Pick.resolveFetchOutcome res with
+              | Pick.PickUnavailable why -> why.StartsWith "unreadable"
+              | _ -> false)
+          (Ok "not-json")
+          (Ok "{}") ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4412,7 +4477,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Lineups", lineups ()
       "Lineup cards", lineupCards ()
       "Card forecasts", cardForecast ()
-      "Domain alignment", domainUpgrades () ]
+      "Domain alignment", domainUpgrades ()
+      "Navigation and honest failures", navigationAndFailures () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

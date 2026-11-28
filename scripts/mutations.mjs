@@ -1723,5 +1723,59 @@ export const MUTATIONS = [
   "replace": "      ]",
   "caughtBy": "MNMT2",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-query-exact-key-substring",
+  "file": "src/Desk.fs",
+  "claim": "queryParamFrom matches exact keys rather than substring suffixes",
+  "find": "    |> List.tryPick (fun (k, v) -> if k = name && v <> \"\" then Some v else None)",
+  "replace": "    |> List.tryPick (fun (k, v) -> if k.EndsWith name && v <> \"\" then Some v else None)",
+  "caughtBy": "queryParamFrom",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-with-query-clobbers-other-params",
+  "file": "src/Desk.fs",
+  "claim": "withQueryParam preserves other query parameters when updating one",
+  "find": "    let updated =\n        if exists then pairs |> List.map (fun (k, v) -> if k = name then (k, value) else (k, v))\n        else pairs @ [ (name, value) ]",
+  "replace": "    let updated = [ (name, value) ]",
+  "caughtBy": "withQueryParam",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-without-query-keeps-removed-param",
+  "file": "src/Desk.fs",
+  "claim": "withoutQueryParam drops the requested query key",
+  "find": "    |> List.filter (fun (k, _) -> k <> name)",
+  "replace": "    |> List.filter (fun (k, _) -> k = name)",
+  "caughtBy": "withoutQueryParam",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-has-sport-always-true",
+  "file": "src/Desk.fs",
+  "claim": "Desk.hasSport returns false when the slate has no games of that sport",
+  "find": "let hasSport (sport: Sport) (games: Game list) : bool =\n    games |> List.exists (fun g -> g.Sport = sport)",
+  "replace": "let hasSport (_sport: Sport) (_games: Game list) : bool =\n    true",
+  "caughtBy": "Desk.hasSport",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pick-error-collapses-to-no-section",
+  "file": "src/Pick.fs",
+  "claim": "Pick.resolveFetchOutcome reports network failures as PickUnavailable instead of NoPickSection",
+  "find": "    | Error why -> PickUnavailable why",
+  "replace": "    | Error _ -> NoPickSection",
+  "caughtBy": "network error",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pick-bad-json-collapses-to-no-section",
+  "file": "src/Pick.fs",
+  "claim": "Pick.resolveFetchOutcome reports unreadable JSON as PickUnavailable instead of NoPickSection",
+  "find": "        | Error _ ->\n            match decodeBundle body with\n            | Ok outcome -> outcome\n            | Error err -> PickUnavailable(\"unreadable — \" + err)",
+  "replace": "        | Error _ ->\n            match decodeBundle body with\n            | Ok outcome -> outcome\n            | Error _ -> NoPickSection",
+  "caughtBy": "unreadable JSON",
+  "origin": "field-tonight"
  }
 ]

@@ -28,17 +28,9 @@ let private RELAY_PICK = "https://field-relay-nba.jeffunglesbee.workers.dev/anal
 /// for once per slate that has an EPL card on it.
 let private RELAY_STANDINGS = "https://field-relay-nba.jeffunglesbee.workers.dev/espn-standings/soccer/eng.1/standings"
 
-/// Reads a query parameter, or None. Deliberately not URLSearchParams — this
-/// keeps the query handling in one place and identical across the params.
+/// Reads a query parameter, or None, using Desk's pure exact-key parser.
 let private queryParam (name: string) =
-    let search = window.location.search
-    let marker = name + "="
-    match search.IndexOf marker with
-    | -1 -> None
-    | i ->
-        match search.Substring(i + marker.Length).Split('&').[0] with
-        | "" -> None
-        | value -> Some value
+    Desk.queryParamFrom window.location.search name
 
 /// The date being viewed. `?date=YYYY-MM-DD` makes any day linkable and
 /// reloadable; the FIELD-zone day otherwise.
@@ -91,25 +83,32 @@ let private standingsUrl () =
     | Some _ -> "./data/standings-eng1-2026-11-08.json"
     | None -> RELAY_STANDINGS
 
-/// Fetches text, returning the failure as a value rather than throwing. A
-/// rejected promise here would take the whole render down, which is precisely
-/// the outcome the fallback exists to prevent.
-let private tryFetchText (url: string) =
-    promise {
-        try
-            let! res = fetch url []
-            if res.Ok then
-                let! body = res.text ()
-                return Ok body
-            else
-                return Error(sprintf "HTTP %d" res.Status)
-        with e ->
-            return Error e.Message
-    }
-
 /// The same `AbortSignal.timeout` the weather panel uses (WeatherView.fs `timeoutSignal`), kept private to each module.
 [<Fable.Core.Emit("AbortSignal.timeout($0)")>]
 let private timeoutSignal (ms: int) : AbortSignal = Fable.Core.Util.jsNative
+
+[<Fable.Core.Emit("new AbortController()")>]
+let private newAbortController () : obj = Fable.Core.Util.jsNative
+
+[<Fable.Core.Emit("$0.abort()")>]
+let private abortController (ctrl: obj) : unit = Fable.Core.Util.jsNative
+
+[<Fable.Core.Emit("AbortSignal.any([$0.signal, AbortSignal.timeout($1)])")>]
+let private combinedSignal (ctrl: obj) (ms: int) : AbortSignal = Fable.Core.Util.jsNative
+
+let private FETCH_TIMEOUT_MS = 15000
+
+/// Fetches text with both a navigation AbortController and a hard deadline so a
+/// superseded date click or stalled upstream connection cannot hang or overwrite the page.
+let private tryFetchTextControlled (ctrl: obj) (ms: int) (url: string) =
+    promise {
+        try
+            let! res = fetch url [ Signal(combinedSignal ctrl ms) ]
+            let! body = res.text ()
+            return Ok body
+        with e ->
+            return Error e.Message
+    }
 
 /// `tryFetchText` with a deadline: a request that has not answered in `ms` is an `Error` ("signal timed out"), not a promise that
 /// stays open for the life of the page. The live poll holds a key while its request is in flight, so without this one stalled
@@ -127,6 +126,9 @@ let private tryFetchTextWithin (ms: int) (url: string) =
             return Error e.Message
     }
 
+let mutable private navGen = 0
+let mutable private activeController : obj option = None
+
 /// Disposal handle for the currently-rendered slate's Solid root. Date
 /// navigation re-renders into the same mount, so each pass must dispose the
 /// previous one or every day viewed leaves a live set of effects behind.
@@ -136,8 +138,8 @@ let private tryFetchTextWithin (ms: int) (url: string) =
 let mutable private weatherVenues : string list = []
 let mutable private weatherLoaded = false
 
-/// Fetch the weather once, the first time the tab is shown.
-let private loadWeatherOnce () =
+/// Fetch the weather once for the current navigation generation.
+let private loadWeatherOnce (gen: int) =
     if not weatherLoaded then
         weatherLoaded <- true
         match document.getElementById "panel-weather" with
@@ -148,10 +150,11 @@ let private loadWeatherOnce () =
             WeatherView.renderIdle mount
             WeatherView.fetchSlate weatherVenues
             |> Promise.iter (fun (outcome, unlocated) ->
-                WeatherView.render mount outcome unlocated
-                // The same readings, affixed to the scoreboard cards. One fetch
-                // serves both surfaces; the panel explains, the chip glances.
-                WeatherView.fillCards outcome)
+                if gen = navGen then
+                    WeatherView.render mount outcome unlocated
+                    // The same readings, affixed to the scoreboard cards. One fetch
+                    // serves both surfaces; the panel explains, the chip glances.
+                    WeatherView.fillCards outcome)
             |> ignore
 
 /// The relay's draw route. THE PARAMETER IS `tournament`, NOT `tournament_id`: measured on the relay side 2026-09-06 with a control, `tournament`
@@ -193,17 +196,45 @@ let private drawUrl (tid: int) =
     | Some year -> sprintf "%s?tournament=%d&season=%s" RELAY_DRAW tid year
     | None -> sprintf "%s?tournament=%d" RELAY_DRAW tid
 
-let mutable private drawLoaded = false
+let mutable private loadedDrawKey : string option = None
 
-/// Show and fetch the draw once, and only when the URL asked for one. A page pinned to a capture (`?data=`) must not reach the network.
-let private loadDrawOnce () =
-    if not drawLoaded then
-        drawLoaded <- true
-        match drawTournamentId (), document.getElementById "panel-draw" with
-        | Some tid, mount when not (isNull mount) && (queryParam "data").IsNone ->
-            mount.removeAttribute "hidden"
-            DrawView.load mount (drawUrl tid) |> Promise.iter (fun () -> applyDrawLiveness ())
-        | _ -> ()
+/// Sync #panel-draw with the current URL's `?draw=` parameter. Opens and fetches when asked,
+/// closes and hides when absent (including on `popstate` Back/Forward). A pinned capture never fetches.
+let private syncDraw () =
+    match drawTournamentId (), document.getElementById "panel-draw" with
+    | Some tid, mount when not (isNull mount) && (queryParam "data").IsNone ->
+        let url = drawUrl tid
+        mount.removeAttribute "hidden"
+        if loadedDrawKey <> Some url then
+            loadedDrawKey <- Some url
+            DrawView.load mount url
+            |> Promise.iter (fun () ->
+                if drawTournamentId () = Some tid then applyDrawLiveness ())
+    | _, mount when not (isNull mount) ->
+        loadedDrawKey <- None
+        mount.setAttribute ("hidden", "")
+        mount.removeAttribute "data-collapse"
+        mount.removeAttribute "data-live"
+        mount.removeAttribute "data-finished"
+        mount.innerHTML <- ""
+    | _ -> ()
+
+/// Open a live tournament draw in place without reloading the slate, preserving `?date=` and other query params.
+let private openDraw (tid: int) =
+    let query = Desk.withQueryParam window.location.search "draw" (string tid)
+    window.history.pushState (null, "", window.location.pathname + query)
+    syncDraw ()
+    match document.getElementById "panel-draw" with
+    | null -> ()
+    | mount -> mount.scrollIntoView ()
+
+/// Close the active draw panel and remove `?draw=` / `?season=` from the URL without reloading the slate.
+let private closeDraw () =
+    let query =
+        Desk.withoutQueryParam window.location.search "draw"
+        |> fun s -> Desk.withoutQueryParam s "season"
+    window.history.pushState (null, "", window.location.pathname + query)
+    syncDraw ()
 
 // ── the `Live now` line ─────────────────────────────────────────────────
 // What the page says about anything being in play, by SOURCE (docs/CC-CMD-2026-11-26-single-page-composition.md, Task 6b). A count of the
@@ -245,6 +276,12 @@ let private showLiveDraws () =
                     let link = document.createElement "a"
                     link.setAttribute ("href", sprintf "%s?draw=%d" window.location.pathname tid)
                     link.textContent <- sprintf "%s (%d live)" name n
+                    link.addEventListener ("click", fun ev ->
+                        let modified =
+                            (unbox<bool> ev?metaKey) || (unbox<bool> ev?ctrlKey) || (unbox<bool> ev?shiftKey) || (unbox<bool> ev?altKey)
+                        if not modified then
+                            ev.preventDefault ()
+                            openDraw tid)
                     host.appendChild link |> ignore
 
 // ── live score poll: begin ──────────────────────────────────────────────
@@ -427,21 +464,66 @@ let private syncTitle () =
         if (queryParam "data").IsSome then "committed capture" else viewedDate ()
     document.title <- sprintf "%s — FIELD Tonight" where
 
+let private syncDatePicker (iso: string) =
+    match document.getElementById "date-picker" with
+    | null -> ()
+    | el -> el?value <- iso
+
+/// Clear all rendered slate mounts and stop any running poll when a date fetch or decode fails,
+/// so a failed date navigation never leaves the previous day's cards or poll alive underneath.
+let private clearSlateOnFailure () =
+    disposePrevious ()
+    for id in [ "desk"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
+        match document.getElementById id with
+        | null -> ()
+        | el ->
+            el.removeAttribute "data-collapse"
+            el.innerHTML <- ""
+    match document.getElementById "schedule" with
+    | null -> ()
+    | el -> el.textContent <- ""
+
 let private start () =
     promise {
+        navGen <- navGen + 1
+        let gen = navGen
+        match activeController with
+        | Some prev -> abortController prev
+        | None -> ()
+        let ctrl = newAbortController ()
+        activeController <- Some ctrl
+
+        if (queryParam "data").IsNone then
+            syncDatePicker (viewedDate ())
+
         let primaryUrl = dataUrl ()
-        let! primary = tryFetchText primaryUrl
+        let! primary = tryFetchTextControlled ctrl FETCH_TIMEOUT_MS primaryUrl
+        if gen <> navGen then return ()
+        else
 
         // NO FALLBACK (owner rule: no fallbacks, only fixes). The laboratory fell back to a committed capture here, labelled; this page names
         // the failure and shows nothing in its place.
         match primary with
         | Error err ->
+            clearSlateOnFailure ()
+            if (queryParam "data").IsNone then
+                report "viewed-date" (viewedDate ())
+                match document.getElementById "viewed-date" with
+                | null -> ()
+                | node -> node.setAttribute ("datetime", viewedDate ())
+            syncTitle ()
             reportFailed "decode-status" (sprintf "FETCH FAILED: the slate did not load (%s). Nothing is shown in its place." err)
+            syncDraw ()
         | Ok body ->
 
         match decodePayload body with
         | Error err ->
+            clearSlateOnFailure ()
+            if (queryParam "data").IsNone then
+                report "viewed-date" (viewedDate ())
+            syncTitle ()
             reportFailed "decode-status" (sprintf "DECODE FAILED: %s" err)
+            syncDraw ()
         | Ok payload ->
             // One match under two ids is one card. The archive holds some matches twice, a row with an ESPN event id and a stub in the provider's own
             // scheme with no start time and no score (Desk.withoutShadowedRows, owner ruling 2026-11-22: CC-CMD-2026-11-11-soccer-live-scores, Open
@@ -541,15 +623,16 @@ let private start () =
                 // made now, answered once. No timer and no retry: a failure is
                 // drawn on the card and the next date navigation asks again, which
                 // is a reader's action and not a clock's (ADR-002 Rule A).
-                if games |> List.exists (fun g -> g.Sport = Sport.EPL) then
-                    tryFetchText (standingsUrl ())
+                if Desk.hasSport Sport.EPL games then
+                    tryFetchTextControlled ctrl FETCH_TIMEOUT_MS (standingsUrl ())
                     |> Promise.iter (fun result ->
-                        match result with
-                        | Error why -> setTable (CardForecast.Unavailable why)
-                        | Ok body ->
-                            match Standings.fromString body with
-                            | Ok rows -> setTable (CardForecast.Loaded rows)
-                            | Error why -> setTable (CardForecast.Unavailable("unreadable — " + why)))
+                        if gen = navGen then
+                            match result with
+                            | Error why -> setTable (CardForecast.Unavailable why)
+                            | Ok body ->
+                                match Standings.fromString body with
+                                | Ok rows -> setTable (CardForecast.Loaded rows)
+                                | Error why -> setTable (CardForecast.Unavailable("unreadable — " + why)))
                 // ── end standings request ───────────────────────────────────────
 
             // Scout's Pick runs on the SAME payload the slate came from — its
@@ -583,31 +666,10 @@ let private start () =
                     match queryParam "data" with
                     | Some _ -> "./data/pick-2026-07-07.json"
                     | None -> RELAY_PICK + payload.Date
-                tryFetchText pickUrl
+                tryFetchTextControlled ctrl FETCH_TIMEOUT_MS pickUrl
                 |> Promise.iter (fun result ->
-                    let outcome =
-                        match result with
-                        | Error _ ->
-                            // Unreachable is not the same as "no pick", and
-                            // saying "no pick tonight" when the fetch failed is
-                            // the exact class of quiet wrongness this repo keeps
-                            // finding. NoPickSection renders as "no section in
-                            // this payload", which is true either way.
-                            Pick.NoPickSection
-                        | Ok body ->
-                            // Try the bare pick object first (the committed
-                            // fixture), then the whole bundle (the live route).
-                            match Pick.decodePick body with
-                            | Ok (Pick.NoPickSection) ->
-                                match Pick.decodeBundle body with
-                                | Ok outcome -> outcome
-                                | Error _ -> Pick.NoPickSection
-                            | Ok outcome -> outcome
-                            | Error _ ->
-                                match Pick.decodeBundle body with
-                                | Ok outcome -> outcome
-                                | Error _ -> Pick.NoPickSection
-                    PickView.renderFieldPick mount outcome)
+                    if gen = navGen then
+                        PickView.renderFieldPick mount (Pick.resolveFetchOutcome result))
 
             // Pick'em runs on the same slate, and needs the date for storage
             // keying — the viewer's picks belong to the day they were made.
@@ -658,17 +720,21 @@ let private start () =
             // `payload.Briefs` here because the desk's `briefs` binding is scoped
             // to the desk mount above.
             if (queryParam "data").IsNone && payload.Date <> "" then
-                Schedule.fetchSlate payload.Date
-                |> Promise.iter (fun outcome ->
-                    match outcome with
-                    | Ok [] -> report "schedule" "no MLB games scheduled for this date"
-                    | Ok scheduled ->
-                        report "schedule" (sprintf "%d scheduled game(s) decoded" (List.length scheduled))
-                        renderStats scheduled
-                    // Named, not swallowed. The six undefined weather functions
-                    // were invisible for three days because a try/catch ate the
-                    // error; a schedule that cannot be read says so.
-                    | Error e -> reportFailed "schedule" (sprintf "schedule unavailable — %s" e))
+                if Desk.hasSport Sport.MLB games then
+                    Schedule.fetchSlate payload.Date
+                    |> Promise.iter (fun outcome ->
+                        if gen = navGen then
+                            match outcome with
+                            | Ok [] -> report "schedule" "no MLB games scheduled for this date"
+                            | Ok scheduled ->
+                                report "schedule" (sprintf "%d scheduled game(s) decoded" (List.length scheduled))
+                                renderStats scheduled
+                            // Named, not swallowed. The six undefined weather functions
+                            // were invisible for three days because a try/catch ate the
+                            // error; a schedule that cannot be read says so.
+                            | Error e -> reportFailed "schedule" (sprintf "schedule unavailable — %s" e))
+                else
+                    report "schedule" "no MLB games on this slate"
 
             weatherVenues <- games |> List.choose (fun g -> g.Venue) |> List.distinct
             weatherLoaded <- false
@@ -694,7 +760,7 @@ let private start () =
                 // weather onto another day's games; `Weather.eligibilityFor` gates the fetch to today's FIELD day and names why otherwise.
                 let todayIso = Desk.fieldDayIso (Desk.fieldToday ())
                 match Weather.eligibilityFor todayIso payload.Date with
-                | Weather.CurrentApplies -> loadWeatherOnce ()
+                | Weather.CurrentApplies -> loadWeatherOnce gen
                 | Weather.NotTodaysSlate(slateIso, today) ->
                     match document.getElementById "panel-weather" with
                     | null -> ()
@@ -703,7 +769,7 @@ let private start () =
             // Prove the units are live, not just declared: a real probability
             // formatted through the only sanctioned conversion.
             // The draw, only when the URL asked for one.
-            loadDrawOnce ()
+            syncDraw ()
     }
 
 
@@ -711,9 +777,7 @@ let private wireDateNav () =
     let pinned = (queryParam "data").IsSome
 
     let goTo (date: string) =
-        let query =
-            if window.location.search.Contains "simulate=1" then sprintf "?date=%s&simulate=1" date
-            else sprintf "?date=%s" date
+        let query = Desk.withQueryParam window.location.search "date" date
         window.history.pushState (null, "", window.location.pathname + query)
         window.scrollTo (0.0, 0.0)
         start () |> Promise.start
@@ -728,6 +792,19 @@ let private wireDateNav () =
     bind "prev-day" (fun () -> goTo (shiftDate (viewedDate ()) -1))
     bind "next-day" (fun () -> goTo (shiftDate (viewedDate ()) 1))
     bind "today" (fun () -> goTo (Desk.fieldDayIso (Desk.fieldToday ())))
+
+    match document.getElementById "date-picker" with
+    | null -> ()
+    | picker ->
+        if pinned then
+            picker.setAttribute ("disabled", "true")
+        else
+            picker?value <- viewedDate ()
+            picker.addEventListener ("change", fun _ ->
+                let picked = string picker?value
+                if picked <> "" && picked <> viewedDate () then goTo picked)
+
+    DrawView.setOnClose closeDraw
 
     window.addEventListener ("popstate", fun _ -> start () |> Promise.start)
 

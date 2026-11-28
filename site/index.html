@@ -195,6 +195,7 @@
   .gate--qualifies .gate__name { color: var(--discovery); }
   .gate--unanswerable .gate__name { color: var(--caution); }
   .pick-empty { font-size: .88rem; opacity: .7; }
+  .pick-error { font-size: .88rem; color: var(--red); }
 
   /* Drama sparkline. 30 bars on a fixed 0-100 domain, so a bar's height in
      percent IS the drama value — no scale factor, and no series maximum
@@ -347,6 +348,15 @@
     font-variant-numeric: tabular-nums; letter-spacing: .04em;
     font-size: .9rem; opacity: .8; min-width: 10ch;
   }
+  #date-picker {
+    font: inherit; font-size: .8rem;
+    color: var(--text); background: var(--card);
+    border: 1px solid var(--edge-strong); border-radius: 8px;
+    padding: .3rem .5rem; min-height: 44px; box-sizing: border-box;
+    cursor: pointer;
+  }
+  #date-picker[disabled] { opacity: .35; cursor: not-allowed; }
+  #date-picker:focus-visible { outline: 2px solid var(--discovery); outline-offset: -2px; }
 
   /* The slate stacks sport sections vertically; the grid now lives on each
      section's own grid, not on #desk, or the section headings would be laid
@@ -751,7 +761,15 @@
      dim of a pass nor the red of a defect, which is exactly what it means. */
   .dv-panel { max-width: 100%; }
   .dv-head { margin-bottom: 1.25rem; }
+  .dv-head__top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
   .dv-head__title { margin: 0; font-size: 1rem; }
+  .dv-close {
+    font: inherit; font-size: .8rem; color: var(--text); background: var(--card);
+    border: 1px solid var(--edge-strong); border-radius: 8px;
+    padding: .3rem .7rem; min-height: 44px; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .dv-close:focus-visible { outline: 2px solid var(--discovery); outline-offset: -2px; }
   .dv-head__season { margin: .1rem 0 .8rem; font-size: .8rem; color: var(--dim-text); }
   .dv-head__facts, .dv-head__champion, .dv-head__law, .dv-head__nowhere {
     margin: .25rem 0; font-size: .8rem; color: var(--dim-text); max-width: 78ch;
@@ -931,6 +949,7 @@
     <time id="viewed-date" aria-live="polite" aria-atomic="true"></time>
     <button id="next-day" type="button" aria-label="Next day">→</button>
     <button id="today" type="button">Today</button>
+    <input id="date-picker" type="date" aria-label="Jump to date">
   </nav>
 
   <div class="meta">
@@ -946,8 +965,9 @@
 
   <!-- One page: every section is always shown. A section with nothing to show is NOT hidden: its renderer sets data-collapse to the reason, and
        it becomes one line that names itself and says why, so a quiet section and a missing one stay distinguishable. The draw is the exception:
-       it exists only for ?draw=<id> (hidden until then). -->
+       it exists only for ?draw=<id> (hidden until then), mounted at the top of <main> directly under #live-now-draws so opening a live draw is immediate. -->
   <main>
+    <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
     <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
       <div id="desk"></div>
     </section>
@@ -957,7 +977,6 @@
     <section id="panel-pickem" data-stack data-label="Pick'em" aria-label="Pick'em"></section>
     <section id="panel-stats" data-stack data-label="Stats" aria-label="Stats"></section>
     <section id="panel-weather" data-stack data-label="Weather" aria-label="Weather"></section>
-    <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
   </main>
 
   <!-- vendor/solid.js is placed by scripts/build-site.mjs, which copies solid-js's BROWSER build specifically. The package's `module` field points
