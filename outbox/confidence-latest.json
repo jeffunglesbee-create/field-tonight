@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-11-28T00:30:53.947Z",
+  "mode": "full",
+  "sha": "a66ff457cd1cccba0f7336ea340f9b82997e480f",
+  "dirty": false,
+  "total": 11,
+  "passed": 11,
+  "failed": [],
+  "notApplicable": [],
+  "percent": 100,
+  "pass": true,
+  "atOrAboveBar": true,
+  "rows": [
+    {
+      "id": "tree-not-mutated",
+      "name": "no killed mutation run left the tree mutated",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "build",
+      "name": "the page builds (dotnet fable + build-site)",
+      "outcome": "pass",
+      "seconds": 16
+    },
+    {
+      "id": "no-warnings",
+      "name": "the F# project compiles with no warning",
+      "outcome": "pass",
+      "seconds": 14
+    },
+    {
+      "id": "scaffold",
+      "name": "the scaffold's properties hold",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "suite",
+      "name": "the F# suite: every row holds",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "fs0025",
+      "name": "an unhandled case is a compile error (compile the violation)",
+      "outcome": "pass",
+      "seconds": 3
+    },
+    {
+      "id": "harness-self-tests",
+      "name": "the checkers' own logic (mutation engine, merge, outbox pairing, probes, this gate)",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "mutation-anchors",
+      "name": "every mutation anchor still occurs exactly once",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "mutation-record",
+      "name": "the latest mutation run covers every id in the current table and caught them all",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "outbox-pairing",
+      "name": "the staged change pairs source with an outbox entry",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "page-in-a-browser",
+      "name": "the page in a real browser against a mocked relay",
+      "outcome": "pass",
+      "seconds": 3
+    }
+  ]
+}
