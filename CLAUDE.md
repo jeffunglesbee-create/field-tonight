@@ -24,8 +24,10 @@ The JavaScript under `scripts/` is tooling (as in the laboratory), not product c
 
 What that means, from field-laboratory's CLAUDE.md:
 
-- **A confidence gate before any commit** (>= 95, else report verbatim and stop). Here the gate is not ported yet: until it is, the check named
-  in the commit message is the evidence, and the commit says what was NOT run.
+- **A confidence gate before any commit** (>= 95, else report verbatim and stop): `node scripts/confidence.mjs`. A CONJUNCTION, not an average: every row
+  must pass, so a row cannot be paid for with others (the laboratory's measured hole). Each row runs a real command; the score is earned from exit codes.
+  The sandbox cannot run the browser row, so its run says `NOT A PASS (rows not run)` (91% of 11); the full run is `gate-run.yml` (trigger
+  `outbox/.trigger-gate-run`), which records `outbox/confidence-latest.json`. A commit cites that run, or names the rows it did not run.
 - **An assertion is not trusted until it has failed on purpose** (Rule 90): break the thing, watch the check go red, restore. A check that
   has only ever passed has proven nothing. A mutation harness must assert its own anchor is unique and applied.
 - **Compile the violation**: a claim the type system makes is proven by injecting the violation and requiring the compiler's own error.
@@ -53,7 +55,9 @@ mutation survived); `scripts/mutation-check.mjs` + `mutation-lib.mjs` + `mutatio
 here; the engine's self-test and the anchors run in `verify.yml`, the 205 mutations run in `mutation-run.yml`, sharded, on request: merged result `outbox/mutation-latest.json`,
 205 of 205 CAUGHT, run 46082982975); `scripts/tonight-deployed-probe.mjs` (the live page against the relay's own feeds). **Staged, not ported:** the general
 proof checker, the rest of the laboratory's mutation table (2,276 entries, of which 198 target the F# suite; the remainder test the laboratory's own tooling), its
-crash-safe lock files and watch builder, the confidence gate, the outbox-pairing hook. Each is a task with its own done condition, not a promise.
+crash-safe lock files and watch builder, and the laboratory's row-confidence and confidence-record checks (the gate here has 11 rows, not the laboratory's).
+Each is a task with its own done condition, not a promise. **Also added 2026-11-28:** `scripts/confidence.mjs` and `scripts/mutation-record-check.mjs` (the gate); the
+outbox-pairing rule enforced three ways (`scripts/staged-outbox-check.mjs`: git hook, Claude hook, and a `verify.yml` step over every commit in a push).
 
 ## Standing instructions (owner, in force in every FIELD repo)
 

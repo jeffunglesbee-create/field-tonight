@@ -1,0 +1,55 @@
+# The full confidence gate (scripts/confidence.mjs), browser included, on a runner. The authoring sandbox cannot run the browser row, so its own run is "NOT A PASS (rows not run)".
+# Output: outbox/confidence-latest.json (HEAD sha, tree dirty or clean, every row's result). A commit message can cite that run instead of a figure typed by hand.
+# Triggers: a push of outbox/.trigger-gate-run, or workflow_dispatch. No schedule. The workflow's own commit removes the trigger file.
+name: gate-run
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-gate-run'
+
+permissions:
+  contents: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The gate
+        id: gate
+        continue-on-error: true
+        run: node scripts/confidence.mjs --record 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit the record
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git rm -q --ignore-unmatch outbox/.trigger-gate-run
+          git add outbox/confidence-latest.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "gate: the full confidence gate, recorded"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land"; exit 1; }
+      - name: The gate decides the job
+        if: steps.gate.outcome != 'success'
+        run: |
+          echo "the gate is not a pass (see outbox/confidence-latest.json)"
+          exit 1

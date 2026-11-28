@@ -1,0 +1,11 @@
+# Session 2026-11-28: the confidence gate
+
+**What:** `scripts/confidence.mjs`, 11 rows, each a real command scored from its exit code: tree not mutated (no killed mutation run), build, no F# warning, scaffold properties, F# suite, FS0025 proof, the checkers' own self-tests, mutation anchors, mutation record (`scripts/mutation-record-check.mjs`: the latest run covers every id of today's table and caught them all), outbox pairing of the staged change, the page in a real browser. **A conjunction, not an average**: the laboratory scored `earned/possible` until 2026-08-10 and measured the hole (ten of seventeen rows could fail and still clear 95). `--quick` skips the dotnet and browser rows; a skipped row is `n/a`, and `n/a` is never a pass. `--record` writes `outbox/confidence-latest.json` (HEAD sha, whether the tree was dirty, every row). `gate-run.yml` runs the full gate on a runner (trigger `outbox/.trigger-gate-run`).
+
+**Verified (commands run):**
+- Self-tests ok; the deliberately wrong expectation refused. Rule 90 on the scoring: an average in place of the conjunction, `n/a` counted as a pass, and `--quick` that runs browser rows each turned the self-test red; the last one SURVIVED my first self-test (the row was vacuous: `every` over an empty list is true) and was fixed to compare exact ids, then went red.
+- Sandbox run, no browser: 10 of 11 rows PASS, `confidence 91% -- NOT A PASS (rows not run)`, exit 1, tree DIRTY named. It would not pass itself off as a pass.
+- Row-level break: `Stats.marginOf` sign flipped, gate run: `suite` FAIL and `mutation-anchors` FAIL (the anchor I had just changed), `confidence 73% -- FAIL`, exit 1. Restored and rebuilt: 429/429.
+- `mutation-record-check` against the real record: 205 recorded ids vs 205 in the table, 0 problems; its own self-test broken two ways, both red.
+
+**Not verified / limits:** the full gate with the browser row (that is the gate-run workflow's job; result in `outbox/confidence-latest.json` once it runs). The mutation-record row says which table the last run covered, NOT that sources are unchanged since: the run takes 25 minutes and is on request. The laboratory's `row-confidence` and `confidence-record-check` (a commit message's cited score is checked against the log) are not ported.
