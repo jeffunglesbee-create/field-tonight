@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-28T23:29:03.887Z",
+  "generated_at": "2026-11-28T23:34:48.101Z",
   "mode": "full",
-  "sha": "aa3e9cb81baa5a011793f2829b03f4518277832d",
+  "sha": "a4e26b0af9d2d13f143a6c0db7b4981dfb14a5db",
   "dirty": false,
   "total": 11,
   "passed": 11,
@@ -27,7 +27,7 @@
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 19
+      "seconds": 20
     },
     {
       "id": "scaffold",
@@ -75,7 +75,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 9
+      "seconds": 7
     }
   ]
 }
