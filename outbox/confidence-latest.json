@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-28T21:48:13.398Z",
+  "generated_at": "2026-11-28T23:29:03.887Z",
   "mode": "full",
-  "sha": "3dfc51724de8dd830bd6440df70280cb983ca400",
+  "sha": "aa3e9cb81baa5a011793f2829b03f4518277832d",
   "dirty": false,
   "total": 11,
   "passed": 11,
@@ -21,7 +21,7 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 25
+      "seconds": 27
     },
     {
       "id": "no-warnings",
@@ -45,7 +45,7 @@
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 10
+      "seconds": 11
     },
     {
       "id": "harness-self-tests",
@@ -75,7 +75,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 6
+      "seconds": 9
     }
   ]
 }
