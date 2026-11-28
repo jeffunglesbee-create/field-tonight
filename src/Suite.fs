@@ -4391,6 +4391,7 @@ let private domainUpgrades () =
           "ESPN" ]
 
 let navigationAndFailures () : Verify.Sealed list =
+    let oneReading = "{\"current\":{\"temperature_2m\":50.0,\"wind_speed_10m\":5.0}}"
     let gameOf sport =
         { Id = "g-1"
           Sport = sport
@@ -4453,7 +4454,27 @@ let navigationAndFailures () : Verify.Sealed list =
               | Pick.PickUnavailable why -> why.StartsWith "unreadable"
               | _ -> false)
           (Ok "not-json")
-          (Ok "{}") ]
+          (Ok "{}")
+
+      Verify.check "Weather.decodeBatch reads a bare object for one coordinate and an array for several"
+          (fun (n: int, json: string) ->
+              let r = Weather.decodeBatch n json
+              List.length r = n && List.forall Result.isOk r)
+          (1, oneReading)
+          (2, oneReading)
+
+      Verify.check "Weather.decodeBatch refuses a count that disagrees with the request instead of misaligning venues"
+          (fun (n: int, json: string) ->
+              let r = Weather.decodeBatch n json
+              List.length r = n && List.forall Result.isError r)
+          (3, "[" + oneReading + "," + oneReading + "]")
+          (2, "[" + oneReading + "," + oneReading + "]")
+
+      Verify.check "Weather.forecastBatchUrl joins every latitude and longitude in request order"
+          (fun (cs: Weather.Coordinates list) ->
+              (Weather.forecastBatchUrl cs).Contains "latitude=1.0000,2.0000&longitude=3.0000,4.0000")
+          [ (Weather.coordinates 1.0 3.0).Value; (Weather.coordinates 2.0 4.0).Value ]
+          [ (Weather.coordinates 2.0 4.0).Value; (Weather.coordinates 1.0 3.0).Value ] ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()

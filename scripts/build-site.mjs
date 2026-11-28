@@ -10,6 +10,8 @@
 // public/version.txt holds the full commit SHA. The deploy compares it with the live site's copy, and the post-deploy step asserts the live copy equals
 // the commit it just published: a 200 alone is not proof (an assets Worker with an empty directory also answers 200).
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { build as esbuild } from 'esbuild'
 import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +25,23 @@ export const commitSha = (env = process.env, run = args => execFileSync('git', a
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`the commit SHA is not 40 hex characters: ${JSON.stringify(sha)}`)
   return sha
 }
+
+/** Cloudflare Assets `_headers`. The bundle and fonts are content-addressed or never change in place, so they are
+ *  immutable; the HTML and version stamp must revalidate every time or a deploy would not reach returning visitors. Pure. */
+export const headersFile = bundleName => `/app.*.js
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/version.txt
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+`
 
 /** The Fable output files that ship. Test modules do not. Pure. */
 export const ships = file => !/^(Verify|VerifyMain|Suite|Fixtures|FixturesNode)\.(js|js\.map)$/.test(basename(file))
@@ -39,8 +58,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   await rm(OUT, { recursive: true, force: true })
-  await mkdir(`${OUT}/vendor`, { recursive: true })
-  await cp(`${ROOT}build`, `${OUT}/build`, { recursive: true, filter: src => ships(src) })
+  await mkdir(OUT, { recursive: true })
   await cp(`${ROOT}fonts`, `${OUT}/fonts`, { recursive: true })
 
   // The design tokens are GENERATED from the typed modules, not hand-written in
@@ -122,11 +140,37 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`build-site: ${MARKER} not found in site/index.html — cannot inject the design tokens`)
     process.exit(1)
   }
-  await writeFile(`${OUT}/index.html`, indexSrc.replace(MARKER, designTokens))
-  // solid-js's browser build specifically. The package's `module` field points at dist/server.js (the SSR renderer); dist/solid.js is reachable
-  // only through the "browser" export condition, which a plain <script type="module"> does not apply. Copying the wrong one yields a page with no
-  // reactivity and no error.
-  await cp(`${ROOT}node_modules/solid-js/dist/solid.js`, `${OUT}/vendor/solid.js`)
+  // ONE hashed bundle instead of ~80 unbundled ES modules (45 Fable stdlib + app modules).
+  // The entry is the Fable output's Program.js; solid-js resolves through its "browser"
+  // export condition, the same build the old vendor/solid.js copy existed to select (the
+  // `module` field points at the SSR renderer, which yields a page with no reactivity and
+  // no error). Test modules are not imported by Program.js, so they cannot ship.
+  const built = await esbuild({
+    entryPoints: [`${ROOT}build/Program.js`],
+    bundle: true,
+    format: 'esm',
+    minify: true,
+    conditions: ['browser'],
+    target: 'es2022',
+    write: false,
+    logLevel: 'warning',
+    outfile: `${OUT}/app.js`,
+  })
+  const code = built.outputFiles[0].contents
+  const hash = createHash('sha256').update(code).digest('hex').slice(0, 10)
+  const bundleName = `app.${hash}.js`
+  await writeFile(`${OUT}/${bundleName}`, code)
+
+  let html = indexSrc.replace(MARKER, designTokens)
+  html = html.replace(/\s*<script type="importmap">[\s\S]*?<\/script>/, '')
+  const entryTag = '<script type="module" src="./build/Program.js"></script>'
+  if (!html.includes(entryTag)) {
+    console.error(`build-site: ${entryTag} not found in site/index.html — cannot point the page at the bundle`)
+    process.exit(1)
+  }
+  html = html.replace(entryTag, `<script type="module" src="./${bundleName}"></script>`)
+  await writeFile(`${OUT}/index.html`, html)
+  await writeFile(`${OUT}/_headers`, headersFile(bundleName))
 
   const sha = commitSha()
   await writeFile(`${OUT}/version.txt`, sha + '\n')

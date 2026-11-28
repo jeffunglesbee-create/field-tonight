@@ -125,12 +125,10 @@ jobs:
         run: |
           node scripts/check-scaffold.mjs
           test -s public/index.html
-          test -s public/build/Program.js
-          test -s public/vendor/solid.js
+          ls public/app.*.js >/dev/null && test -s public/_headers
+          test ! -e public/vendor/solid.js
           test -s public/fonts/dm-sans-variable.woff2
-          test ! -e public/build/Suite.js
-          test ! -e public/build/Fixtures.js
-          test ! -e public/build/FixturesNode.js
+          test ! -e public/build
           test "$(tr -d '[:space:]' < public/version.txt)" = "$GITHUB_SHA"
           echo "public/ looks complete: $(find public -type f | wc -l) files"
 

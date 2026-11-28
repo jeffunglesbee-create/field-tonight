@@ -404,3 +404,32 @@ let forecastUrl (c: Coordinates) : string =
     sprintf
         "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,precipitation,rain,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto"
         c.Lat c.Lon
+
+/// One request for many coordinates. Open-Meteo accepts comma-separated
+/// `latitude=a,b&longitude=x,y` and answers one `current` block per coordinate, in
+/// request order. The same unit parameters as `forecastUrl`, kept in one place per URL
+/// shape so a unit change is made twice, visibly, beside the decoder's measures.
+let forecastBatchUrl (cs: Coordinates list) : string =
+    let join (f: Coordinates -> float) =
+        cs |> List.map (fun c -> sprintf "%.4f" (f c)) |> String.concat ","
+    sprintf
+        "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current=temperature_2m,apparent_temperature,precipitation,rain,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto"
+        (join (fun c -> c.Lat))
+        (join (fun c -> c.Lon))
+
+/// Decode a batch response for `expected` coordinates. Open-Meteo answers ONE
+/// coordinate with a bare object and TWO OR MORE with an array, so both shapes are
+/// accepted. A count that disagrees with the request is a decode failure for every
+/// slot: positions cannot be trusted to line up, and guessing would put one venue's
+/// weather on another.
+let decodeBatch (expected: int) (json: string) : Result<Reading, string> list =
+    let allFail why = List.replicate expected (Error why)
+    match Decode.fromString (Decode.list (Decode.field "current" currentDecoder |> Decode.map id)) json with
+    | Ok items when List.length items = expected ->
+        items |> List.map id
+    | Ok items -> allFail (sprintf "batch answered %d readings for %d coordinates" (List.length items) expected)
+    | Error _ ->
+        match Decode.fromString (Decode.field "current" currentDecoder) json with
+        | Ok single when expected = 1 -> [ single ]
+        | Ok _ -> allFail (sprintf "batch answered 1 reading for %d coordinates" expected)
+        | Error why -> allFail why

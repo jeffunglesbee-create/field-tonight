@@ -265,57 +265,40 @@ let private whyOf =
     | Refused w
     | NeverAnswered w -> Some w
 
-let private fetchOne (deadlineAt: float) (venue: Venues.Venue) : JS.Promise<Attempt> =
+/// One request for a chunk of venues (`Weather.forecastBatchUrl`). Every venue in the
+/// chunk shares the request's fate: a status or transport failure is reported once per
+/// venue, naming it, so the panel still says which venues are missing and why.
+let private fetchBatch (deadlineAt: float) (venues: Venues.Venue list) : JS.Promise<Attempt list> =
     promise {
         let startedAt = nowMs ()
         let remaining = deadlineAt - startedAt
         let took () = int (nowMs () - startedAt)
+        let each (mk: string -> Attempt) = venues |> List.map (fun v -> mk v.Name)
         if remaining <= 0.0 then
-            // Named separately from a timeout. This request never ran; an
-            // earlier one spent the slate's budget, and "did not answer" would
-            // blame the wrong thing.
-            return NeverAnswered(sprintf "%s: not attempted, the slate's %dms budget was already spent"
-                                         venue.Name (int slateDeadlineMs))
+            return each (fun n -> NeverAnswered(sprintf "%s: not attempted, the slate's %dms budget was already spent" n (int slateDeadlineMs)))
         else
         try
             let budget = int (min requestCapMs remaining)
-            // `fetchUnsafe`, not `fetch`. Fable.Fetch's `fetch` REJECTS on a
-            // non-ok response, with `429 undefined for URL undefined` — so the
-            // status branch directly below has never once executed since it was
-            // written, and every HTTP status has been arriving in the `with`
-            // clause dressed as a network failure.
-            //
-            // That was invisible while both paths produced the same string. It
-            // stopped being invisible the moment they had to mean different
-            // things: `weather-burst-check`'s "a 429 is NOT retried" measured 84
-            // calls for 42 coordinates, because a 429 was reaching the retryable
-            // branch. The dead code was found by a check written to protect a
-            // different property.
-            let! response = fetchUnsafe (forecastUrl venue.Where) [ Signal(timeoutSignal budget) ]
+            // `fetchUnsafe`, not `fetch`: Fable.Fetch's `fetch` rejects on a non-ok
+            // response, which would file every HTTP status as a network failure and
+            // make the retryable/non-retryable split below meaningless.
+            let url = forecastBatchUrl (venues |> List.map (fun v -> v.Where))
+            let! response = fetchUnsafe url [ Signal(timeoutSignal budget) ]
             if not response.Ok then
-                return Refused(sprintf "%s: HTTP %d after %dms" venue.Name response.Status (took ()))
+                return each (fun n -> Refused(sprintf "%s: HTTP %d after %dms" n response.Status (took ())))
             else
                 let! body = response.text ()
-                match decodeReading body with
-                | Ok reading ->
-                    return Answered { Venue = venue.Name; Where = venue.Where; Roof = venue.Roof; Reading = reading }
-                | Error why -> return Refused(sprintf "%s: %s after %dms" venue.Name why (took ()))
+                let decoded = decodeBatch (List.length venues) body
+                return
+                    List.zip venues decoded
+                    |> List.map (fun (v, r) ->
+                        match r with
+                        | Ok reading -> Answered { Venue = v.Name; Where = v.Where; Roof = v.Roof; Reading = reading }
+                        | Error why -> Refused(sprintf "%s: %s after %dms" v.Name why (took ())))
         with e ->
-            // Reaching here means NOTHING CAME BACK — an abort at the budget, a
-            // DNS failure, a reset connection. The distinguishing axis is not
-            // how long it took and not what the exception says; it is whether
-            // the host answered at all. Both other cases above are the host
-            // answering: a status line, or a body that did not decode.
-            //
-            // The first version of this classified by elapsed time against the
-            // budget, with a 50ms fudge. That is a heuristic standing in for a
-            // fact, and it was wrong in the direction that matters — a
-            // connection that dies in 5ms never answered either, and it was
-            // being filed as though the host had spoken. `e.Message` is worse
-            // still: "signal timed out" is Chromium's current wording and a
-            // classifier keyed to a vendor string stops classifying, silently,
-            // the day the vendor rewords it.
-            return NeverAnswered(sprintf "%s: %s after %dms" venue.Name e.Message (took ()))
+            // Nothing came back: abort at the budget, DNS failure, reset. The host
+            // never answered, which is the only retryable case.
+            return each (fun n -> NeverAnswered(sprintf "%s: %s after %dms" n e.Message (took ())))
     }
 
 /// How many Open-Meteo requests may be in flight at once.
@@ -337,7 +320,7 @@ let private fetchOne (deadlineAt: float) (venue: Venues.Venue) : JS.Promise<Atte
 /// per-day ceilings, and neither is what twelve-at-once trips. It is chosen to
 /// keep the burst small while leaving the whole slate well inside live-check's
 /// 20s chip wait: twelve venues become three waves, not twelve.
-let private maxInFlight = 4
+let private maxInFlight = 50
 
 /// Split into bounded waves. Deliberately not a general utility — nothing else
 /// in this repo fans out to a third party, and a shared helper would invite one.
@@ -394,8 +377,8 @@ let fetchSlate (venueNames: string list) : JS.Promise<SlateWeather * string list
                 let deadlineAt = nowMs () + slateDeadlineMs
                 let mutable settledAll : Attempt list = []
                 for wave in waves maxInFlight uncachedTargets do
-                    let! settled = wave |> List.map (fetchOne deadlineAt) |> Promise.all
-                    settledAll <- settledAll @ List.ofSeq settled
+                    let! settled = fetchBatch deadlineAt wave
+                    settledAll <- settledAll @ settled
 
                 // ONE retry, for the ones that never answered, inside the same
                 // slate budget. Only `NeverAnswered`. A `Refused` is the host
@@ -406,9 +389,8 @@ let fetchSlate (venueNames: string list) : JS.Promise<SlateWeather * string list
                 let mutable recovered : (string * Attempt) list = []
                 if not (List.isEmpty retryTargets) && nowMs () < deadlineAt then
                     for wave in waves maxInFlight retryTargets do
-                        let! again = wave |> List.map (fetchOne deadlineAt) |> Promise.all
-                        recovered <- recovered @ (List.zip (wave |> List.map (fun v -> v.Name))
-                                                           (List.ofSeq again))
+                        let! again = fetchBatch deadlineAt wave
+                        recovered <- recovered @ (List.zip (wave |> List.map (fun v -> v.Name)) again)
                 // Splice by venue name: a retry that answered replaces its original,
                 // a retry that failed again leaves the FIRST failure in place, so
                 // the panel reports the original cause rather than the echo.
