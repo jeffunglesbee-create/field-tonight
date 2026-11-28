@@ -86,6 +86,16 @@ let private liveSources () =
           soccerFinished
           soccerBody
 
+      Verify.check "a soccer row the feed calls notstarted is NotStarted: not Live, not an unknown, and the line says so"
+          (fun body ->
+              match LiveSources.decodeSoccer body with
+              | Ok [ i ] ->
+                  i.Liveness = LiveSources.NotStarted
+                  && (LiveSources.feedText LiveSources.BsdSoccer (LiveSources.Answered [ i ])) = "BSD soccer: 0 live, 1 not started"
+              | _ -> false)
+          (soccerBody.Replace("\"status\":\"inprogress\"", "\"status\":\"notstarted\""))
+          (soccerBody.Replace("\"status\":\"inprogress\"", "\"status\":\"postponed\""))
+
       Verify.check "a soccer body with no events list is an error, never an empty answer"
           (fun body -> LiveSources.decodeSoccer body |> Result.isError)
           """{"count":0}"""
@@ -4242,6 +4252,144 @@ let private colourOrder () =
           ("AFL", "Not A Club")
           ("AFL", "Adelaide Crows") ]
 
+let private domainUpgrades () =
+    let baseOdds homeML awayML drawML =
+        { Source = "draftkings"
+          MoneylineHome = homeML
+          MoneylineAway = awayML
+          MoneylineDraw = drawML
+          CapturedAt = Some(at "2026-11-28T16:00:00Z")
+          RawCapturedAt = Some "2026-11-28T16:00:00Z"
+          SpreadHome = None
+          SpreadAway = None
+          SpreadHomePrice = None
+          SpreadAwayPrice = None
+          TotalOver = None
+          TotalUnder = None
+          SpreadKeyPresent = false
+          TotalKeyPresent = false }
+
+    let spreadOdds =
+        { baseOdds (Some -425) (Some 330) None with
+            SpreadHome = Some -10.5
+            SpreadAway = Some 10.5
+            SpreadHomePrice = Some -105.0
+            SpreadAwayPrice = Some -115.0
+            TotalOver = Some 37.5
+            TotalUnder = Some 37.5
+            SpreadKeyPresent = true
+            TotalKeyPresent = true }
+
+    let mkGame id sport home away start odds =
+        { Id = id
+          Sport = sport
+          League = (sportMeta sport).Label
+          Day = Some(fieldDayAt (at "2026-11-28T17:00:00Z"))
+          Home = home
+          Away = away
+          HomeScore = None
+          AwayScore = None
+          Venue = None
+          Streams = None
+          Note = None
+          LocalNote = None
+          Crew = None
+          Tags = NotPresent
+          StartTime = start
+          RawStartTime = start |> Option.map (fun s -> s.ToString("yyyy-MM-ddTHH:mm:ssZ"))
+          DramaPeak = None
+          DramaArc = NotPresent
+          OpeningOdds = odds
+          ClosingOdds = NotPresent
+          Overtime = RegulationOnly
+          EspnEventId = Some id
+          BsdEventId = None
+          FinalizedAt = None }
+
+    let cfbOdds = baseOdds (Some 1300) (Some -2800) None
+    let cfbGame = mkGame "cfb-1" Sport.CFB "Syracuse" "Notre Dame" (Some(at "2026-11-28T20:30:00Z")) (Decoded cfbOdds)
+    let eplOdds = baseOdds (Some -110) (Some 300) (Some 260)
+    let eplGame = mkGame "epl-1" Sport.EPL "Arsenal" "Chelsea" (Some(at "2026-11-28T17:30:00Z")) (Decoded eplOdds)
+
+    let sampleReading =
+        match Weather.decodeReading """{"current":{"temperature_2m":68.0,"wind_speed_10m":7.0,"precipitation":0.0,"rain":0.0}}""" with
+        | Ok r -> r
+        | Error e -> failwith ("fixture decode failed: " + e)
+
+    [ Verify.check "the moneyline pair orders through presentByMatchup: away first on @ sports, home first on v sports, none on events"
+          (fun expected ->
+              (Scoreboard.priceText Sport.CFB cfbOdds,
+               Scoreboard.priceText Sport.EPL cfbOdds,
+               Scoreboard.priceText Sport.Golf cfbOdds) = expected)
+          ("-2800 / +1300", "+1300 / -2800", "no moneyline")
+          ("+1300 / -2800", "+1300 / -2800", "no moneyline")
+
+      Verify.check "the spread pricing pair orders through presentByMatchup while keeping H explicit on a balanced handicap"
+          (fun expectedCfb ->
+              Scoreboard.linesText Sport.CFB spreadOdds = expectedCfb
+              && Scoreboard.linesText Sport.EPL spreadOdds = " · H -10.5 (-105 / -115) · O/U 37.5")
+          " · H -10.5 (-115 / -105) · O/U 37.5"
+          " · H -10.5 (-105 / -115) · O/U 37.5"
+
+      Verify.check "the win probability line orders through presentByMatchup: away first on @ sports and home first on three-way soccer"
+          (fun expectedCfb ->
+              let eplLine = Desk.winProbabilityText eplGame
+              Desk.winProbabilityText cfbGame = expectedCfb
+              && eplLine.StartsWith "win prob — Arsenal "
+              && eplLine.Contains " · draw "
+              && eplLine.Contains " · Chelsea ")
+          "win prob — Notre Dame 93% · Syracuse 7%"
+          "win prob — Syracuse 7% · Notre Dame 93%"
+
+      Verify.check "Weather.eligibilityFor permits live Open-Meteo conditions only when the slate date equals today"
+          (fun slateIso ->
+              Weather.eligibilityFor "2026-11-28" slateIso = Weather.CurrentApplies)
+          "2026-11-28"
+          "2026-10-10"
+
+      Verify.check "Weather.collapseReasonFor names both dates when another day is viewed and names an empty date distinctly"
+          (fun (slateIso, expected) ->
+              Weather.collapseReasonFor slateIso "2026-11-28" = expected)
+          ("2026-10-10", "live conditions apply to today (2026-11-28), not 2026-10-10")
+          ("", "live conditions apply to today (2026-11-28), not ")
+
+      Verify.check "WeatherView.partitionCached serves a fresh cached reading across venue aliases and misses after TTL expiry"
+          (fun askedAt ->
+              match Venues.tryFind "Minute Maid Park", Venues.tryFind "Daikin Park", Venues.tryFind "Wrigley Field" with
+              | Some maid, Some daikin, Some wrigley ->
+                  let stored =
+                      Weather.storeReadings 1000.0
+                          [ { Weather.Venue = maid.Name
+                              Weather.Where = maid.Where
+                              Weather.Roof = maid.Roof
+                              Weather.Reading = sampleReading } ]
+                          Weather.emptyCache
+                  let hits, misses = WeatherView.partitionCached askedAt stored [ daikin; wrigley ]
+                  (hits |> List.map (fun h -> h.Venue)) = [ "Daikin Park" ]
+                  && (misses |> List.map (fun m -> m.Name)) = [ "Wrigley Field" ]
+              | _ -> false)
+          2000.0
+          (1000.0 + Weather.CACHE_TTL_MS + 1.0)
+
+      Verify.check "DeepCuts distinguishes an unmodelled sport from a modelled non-contest"
+          (fun expected ->
+              let kickoff = Some(at "2026-11-28T15:00:00Z")
+              let efl = mkGame "efl-1" (Sport.Unrecognised "EFL League One") "Bolton" "Blackpool" kickoff NotPresent
+              let golf = mkGame "golf-1" Sport.Golf "BMW Championship" "R4" kickoff NotPresent
+              let b = DeepCuts.boardAt (at "2026-11-28T12:00:00Z") "2026-11-28" [ efl; golf ] 0
+              let labels = b.NotPlaced |> List.map (fun (g, why) -> g.Id, DeepCuts.notPlacedText why)
+              labels = expected)
+          [ ("efl-1", "unmodelled sport"); ("golf-1", "not a two-sided contest") ]
+          [ ("efl-1", "not a two-sided contest"); ("golf-1", "not a two-sided contest") ]
+
+      Verify.check "Scout's broadcast registry classifies MNMT2 as a local outlet with zero unmodelled outlets"
+          (fun outlet ->
+              let g = Scout.gateBroadcast (Some outlet)
+              g.Answer = Scout.Qualifies "no national-only broadcast"
+              && Scout.unmodelledOutlets (Some outlet) = [])
+          "MNMT2"
+          "ESPN" ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4263,7 +4411,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Tennis draws", draw ()
       "Lineups", lineups ()
       "Lineup cards", lineupCards ()
-      "Card forecasts", cardForecast () ]
+      "Card forecasts", cardForecast ()
+      "Domain alignment", domainUpgrades () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

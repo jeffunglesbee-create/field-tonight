@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-28T00:30:53.947Z",
+  "generated_at": "2026-11-28T21:45:59.842Z",
   "mode": "full",
-  "sha": "a66ff457cd1cccba0f7336ea340f9b82997e480f",
-  "dirty": false,
+  "sha": "4e80c234b338c7597902f58cee93c902110a1c99",
+  "dirty": true,
   "total": 11,
   "passed": 11,
   "failed": [],
@@ -21,13 +21,13 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 16
+      "seconds": 1
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 14
+      "seconds": 16
     },
     {
       "id": "scaffold",
@@ -39,19 +39,19 @@
       "id": "suite",
       "name": "the F# suite: every row holds",
       "outcome": "pass",
-      "seconds": 0
+      "seconds": 1
     },
     {
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 3
+      "seconds": 10
     },
     {
       "id": "harness-self-tests",
       "name": "the checkers' own logic (mutation engine, merge, outbox pairing, probes, this gate)",
       "outcome": "pass",
-      "seconds": 0
+      "seconds": 1
     },
     {
       "id": "mutation-anchors",
@@ -75,7 +75,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 3
+      "seconds": 6
     }
   ]
 }

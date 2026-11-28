@@ -682,14 +682,23 @@ let private start () =
             // already exists in this file for the date controls, and it is the
             // right one here: the render checks all pin a capture, so they stay
             // free of a third-party request, while a real viewer gets the chips.
-            if (queryParam "data").IsNone then loadWeatherOnce ()
-            else
+            if (queryParam "data").IsSome then
                 // Said, not left blank: the one-page view would otherwise show an empty Weather section on a pinned capture, which is
                 // indistinguishable from a broken one. Opening the Weather tab still fetches (loadWeatherOnce clears this).
                 match document.getElementById "panel-weather" with
                 | null -> ()
                 | mount when not weatherLoaded -> mount.setAttribute ("data-collapse", "not fetched on a pinned capture")
                 | _ -> ()
+            else
+                // Open-Meteo's `current=` endpoint reports conditions RIGHT NOW. Asking it on a past or future `?date=` stamps tonight's
+                // weather onto another day's games; `Weather.eligibilityFor` gates the fetch to today's FIELD day and names why otherwise.
+                let todayIso = Desk.fieldDayIso (Desk.fieldToday ())
+                match Weather.eligibilityFor todayIso payload.Date with
+                | Weather.CurrentApplies -> loadWeatherOnce ()
+                | Weather.NotTodaysSlate(slateIso, today) ->
+                    match document.getElementById "panel-weather" with
+                    | null -> ()
+                    | mount -> WeatherView.renderNotToday mount slateIso today
 
             // Prove the units are live, not just declared: a real probability
             // formatted through the only sanctioned conversion.

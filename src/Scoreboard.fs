@@ -167,15 +167,21 @@ let private dramaText (g: Game) (state: GameState) =
         | NotPresent
         | Decoded _ -> ""
 
-let private priceText (o: Odds) =
+/// The moneyline pair, ordered by `presentByMatchup` so the two unnamed prices
+/// align left-to-right with the matchup and score above them rather than printing
+/// Home / Away beneath Away @ Home.
+let priceText (sport: Sport) (o: Odds) =
     match o.MoneylineHome, o.MoneylineAway with
-    | Some h, Some a -> sprintf "%+d / %+d" h a
+    | Some h, Some a ->
+        match presentByMatchup sport h a with
+        | Contest(first, second) -> sprintf "%+d / %+d" first second
+        | Event _ -> "no moneyline"
     | _ -> "no moneyline"
 
 /// The handicap and the total, with any shape anomaly stated rather than
 /// smoothed over. Every branch here corresponds to a real modelled case; the
 /// two "should not happen" ones say so on the card if they ever do.
-let private linesText (o: Odds) =
+let linesText (sport: Sport) (o: Odds) =
     let spread =
         match spreadOf o with
         | None -> ""
@@ -184,7 +190,10 @@ let private linesText (o: Odds) =
         // them per sport, and inventing a vocabulary is how the sport registry
         // got five disagreeing copies in production.
         | Some (Balanced h) -> sprintf " · H %+.1f" h
-        | Some (Unbalanced(h, a)) -> sprintf " · SPREAD UNBALANCED (%+.1f / %+.1f)" h a
+        | Some (Unbalanced(h, a)) ->
+            match presentByMatchup sport h a with
+            | Contest(first, second) -> sprintf " · SPREAD UNBALANCED (%+.1f / %+.1f)" first second
+            | Event _ -> ""
         // PICK'EM, stated rather than printed as "H +0.0". A zero handicap
         // reads on a card as a handicap of nothing, which is not what it means.
         | Some PickEm -> " · PICK'EM"
@@ -219,7 +228,10 @@ let private linesText (o: Odds) =
         // nothing here anyway on today's data; this branch is what makes that
         // silence a decision rather than an accident of the observed shape.
         | Some EmptySpread, _ -> ""
-        | Some _, BothPriced(h, a) -> sprintf " (%+.0f / %+.0f)" h a
+        | Some _, BothPriced(h, a) ->
+            match presentByMatchup sport h a with
+            | Contest(first, second) -> sprintf " (%+.0f / %+.0f)" first second
+            | Event _ -> ""
         | Some _, NeitherPriced -> ""
         | Some _, OnlyOnePriced(_, _) -> " · SPREAD PRICED ONE SIDE"
     let agreement =
@@ -274,7 +286,7 @@ let private deskText (g: Game) =
 /// textbook case — and this renders no threshold, no tier and no
 /// recommendation, so it is nowhere near the composite-interest-score line the
 /// drama gate exists to hold.
-let private oddsText (g: Game) =
+let oddsText (g: Game) =
     match g.OpeningOdds, g.ClosingOdds with
     | Malformed err, _
     | _, Malformed err -> sprintf "ODDS MALFORMED: %s" (err.Substring(0, min 60 err.Length))
@@ -289,17 +301,17 @@ let private oddsText (g: Game) =
         // one snapshot there is no sequence to name.
         | SingleSnapshot o ->
             sprintf "%s ML %s%s (one snapshot, %s)"
-                o.Source (priceText o) (linesText o) (defaultArg o.RawCapturedAt "?")
+                o.Source (priceText g.Sport o) (linesText g.Sport o) (defaultArg o.RawCapturedAt "?")
         // Stated on the card, not swallowed. The relay labels these open and
         // close; the timestamps say they are not.
         | NotASequence(o, c) ->
             sprintf "%s ML %s%s — open/close NOT SEQUENCED (%s vs %s)"
-                o.Source (priceText c) (linesText c)
+                o.Source (priceText g.Sport c) (linesText g.Sport c)
                 (defaultArg o.RawCapturedAt "?") (defaultArg c.RawCapturedAt "?")
-        | Unmoved c -> sprintf "%s ML %s%s (line unmoved)" c.Source (priceText c) (linesText c)
+        | Unmoved c -> sprintf "%s ML %s%s (line unmoved)" c.Source (priceText g.Sport c) (linesText g.Sport c)
         | Moved(o, c, shift) ->
             sprintf "%s ML %s -> %s (home %+.1f pts implied)"
-                c.Source (priceText o) (priceText c) (float shift * 100.0)
+                c.Source (priceText g.Sport o) (priceText g.Sport c) (float shift * 100.0)
 
 /// A node whose text is a function of the game's live state. Creating it also
 /// wires the effect that keeps it current — the two cannot be separated, which

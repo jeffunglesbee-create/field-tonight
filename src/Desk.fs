@@ -1752,16 +1752,22 @@ let winProbabilityKindFor (isSoccer: bool) (homeML: int) (drawML: int) (awayML: 
 
 /// The card line. Every probability reaches the string through a `Market`
 /// accessor and `Units.toPct`, so there is no bare-number path from a market to
-/// the screen.
+/// the screen. Ordered through `presentByMatchup` so an `@` card does not print
+/// Home · Away directly beneath Away @ Home.
 let winProbabilityText (g: Game) : string =
     let pc (p: float<prob>) = float (toPct p)
     match winProbability g with
     | TwoWayWP tw ->
-        sprintf "win prob — %s %.0f%% · %s %.0f%%"
-            g.Home (pc (Market.twoWayHome tw)) g.Away (pc (Market.twoWayAway tw))
+        match presentByMatchup g.Sport (g.Home, pc (Market.twoWayHome tw)) (g.Away, pc (Market.twoWayAway tw)) with
+        | Contest((firstName, firstPct), (secondName, secondPct)) ->
+            sprintf "win prob — %s %.0f%% · %s %.0f%%" firstName firstPct secondName secondPct
+        | Event _ -> ""
     | ThreeWayWP m ->
-        sprintf "win prob — %s %.0f%% · draw %.0f%% · %s %.0f%%"
-            g.Home (pc (Market.threeWayHome m)) (pc (Market.threeWayDraw m)) g.Away (pc (Market.threeWayAway m))
+        match presentByMatchup g.Sport (g.Home, pc (Market.threeWayHome m)) (g.Away, pc (Market.threeWayAway m)) with
+        | Contest((firstName, firstPct), (secondName, secondPct)) ->
+            sprintf "win prob — %s %.0f%% · draw %.0f%% · %s %.0f%%"
+                firstName firstPct (pc (Market.threeWayDraw m)) secondName secondPct
+        | Event _ -> ""
     | ThreeWayDrawMissing -> "win prob — three-way market; no draw price served"
     | NoWinProbability -> ""
 

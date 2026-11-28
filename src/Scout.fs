@@ -156,7 +156,11 @@ let private localOutlets =
       "MyMi"; "Bucks App"; "KJZZ-TV"; "Jazz+"; "Spectrum Sports Net"; "Spectrum Sports Net +"
       "KSBI"; "Thunder App"; "ClipperVision"; "Altitude Sports"; "MSG2"; "NBC Sports Phil +"
       "CHSN+"; "KHN"; "Fox 11 Plus"; "ALT2/KTVD"; "KTLA"; "KTTV"; "KSTP"; "KING 5"
-      "KDFW 4"; "KDFI"; "WWHO"; "KUSA-TV (9NEWS)" ]
+      "KDFW 4"; "KDFI"; "WWHO"; "KUSA-TV (9NEWS)"
+      // 2026-11-28, probed on /context/date/2026-11-28: Monumental Sports Network 2,
+      // the Wizards/Capitals overflow RSN (served alongside MNMT on Capitals @ Blues
+      // "ESPN+, MNMT, MNMT2, Blues App, BN+" and solo on Magic @ Wizards "MNMT2").
+      "MNMT2" ]
 
 let private splitOutlets (raw: string) =
     raw.Split(',') |> Array.map (fun s -> s.Trim()) |> Array.filter (fun s -> s <> "") |> List.ofArray

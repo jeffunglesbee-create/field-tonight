@@ -35,12 +35,12 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, draw = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
     const u = new URL(route.request().url()); const p = u.pathname
-    if (p.startsWith('/context/date/')) return contextStatus === 200 ? json(route, fx('context-2026-10-10-subset.json')) : json(route, { error: 'down' }, contextStatus)
+    if (p.startsWith('/context/date/')) return contextStatus === 200 ? json(route, contextBody ?? fx('context-2026-10-10-subset.json')) : json(route, { error: 'down' }, contextStatus)
     if (p.startsWith('/analytics/newspaper/')) return json(route, fx('pick-2026-07-07.json'))
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     if (p.startsWith('/v2/games')) return json(route, { games: [] })
@@ -107,6 +107,9 @@ const main = async () => {
     check('the document is titled for this site and day', (await page.title()) === `${DAY} — FIELD Tonight`, await page.title())
     const hosts = [...new Set(seen.map(u => new URL(u).host))]
     check('no request went to a committed capture on this site (there is no fallback slate)', !seen.some(u => new URL(u).pathname.startsWith('/data/')), hosts.join(', '))
+    const wxCollapse = secs.find(s => s.id === 'panel-weather')?.collapse ?? ''
+    check(`a historical date (${DAY}) does not ask Open-Meteo for right-now weather and names why`,
+      !seen.some(u => u.includes('open-meteo')) && wxCollapse.includes(`not ${DAY}`), JSON.stringify({ wxCollapse, meteo: seen.filter(u => u.includes('open-meteo')) }))
     await page.close()
   }
 
@@ -132,8 +135,21 @@ const main = async () => {
     await page.close()
   }
 
+  // D. today's slate: Open-Meteo IS asked, and an unmocked outage is named on #panel-weather
+  {
+    const todayEt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+    const todayBody = { ...JSON.parse(fx('context-2026-10-10-subset.json')), date: todayEt }
+    const { page, errors, seen } = await open('/', { contextBody: todayBody })
+    await page.waitForSelector('#panel-weather .wx-error', { timeout: 18000 }).catch(() => {})
+    const wx = await page.$eval('#panel-weather', e => ({ collapse: e.getAttribute('data-collapse'), err: (e.querySelector('.wx-error') || {}).textContent ?? null }))
+    check("today's slate asks Open-Meteo and names an unmocked failure instead of collapsing",
+      seen.some(u => u.includes('api.open-meteo.com')) && wx.collapse === null && /^Weather is unavailable:/.test(wx.err ?? ''), JSON.stringify({ wx, meteoCount: seen.filter(u => u.includes('open-meteo')).length }))
+    check("...without a page error on today's slate", errors.length === 0, errors.join(' | '))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
-  console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 1 date (2026-10-10), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
+  console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()
   process.exit(pass === total ? 0 : 1)
 }

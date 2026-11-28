@@ -33,6 +33,8 @@ type Liveness =
     | Live
     /// The soccer feed's own word `finished` (observed 2026-11-27 on a row still in `/bsd/events/live`): over, so not live. Never counted as live.
     | Ended
+    /// The soccer feed's own word `notstarted` (observed 2026-11-28 on 2 MLS rows in `/bsd/events/live`, minute null): ahead, so not live. Never counted as live.
+    | NotStarted
     /// A status word this decoder has not seen. Carried, not guessed.
     | UnknownWord of word: string
 
@@ -91,7 +93,7 @@ let private soccerDecoder: Decoder<LiveItem> =
           Detail = [ league; period; minute ] |> List.choose id |> String.concat " · "
           TournamentId = None
           TournamentName = None
-          Liveness = (match status with "inprogress" -> Live | "finished" -> Ended | other -> UnknownWord other)
+          Liveness = (match status with "inprogress" -> Live | "finished" -> Ended | "notstarted" -> NotStarted | other -> UnknownWord other)
           LastUpdated = get.Optional.Field "last_updated" Decode.string })
 
 /// The matches of a `/bsd/tennis/matches/live` body: a JSON array. Anything else is an error that says so.
@@ -122,7 +124,7 @@ let drawLiveness (tournamentId: int) (feed: FeedState) : DrawLiveness =
         let ofThis = items |> List.filter (fun i -> i.TournamentId = Some tournamentId)
         let live = ofThis |> List.filter (fun i -> i.Liveness = Live) |> List.length
         if live > 0 then DrawLive live
-        elif ofThis |> List.exists (fun i -> match i.Liveness with UnknownWord _ -> true | Live | Ended -> false) then
+        elif ofThis |> List.exists (fun i -> match i.Liveness with UnknownWord _ -> true | Live | Ended | NotStarted -> false) then
             DrawUnknown "a match of this tournament carries a status word not seen before"
         else DrawNotLive
 
@@ -133,13 +135,16 @@ let feedText (source: Source) (feed: FeedState) : string =
     | Answered items ->
         let live = items |> List.filter (fun i -> i.Liveness = Live) |> List.length
         let ended = items |> List.filter (fun i -> i.Liveness = Ended) |> List.length
-        let unknown = List.length items - live - ended
+        let notStarted = items |> List.filter (fun i -> i.Liveness = NotStarted) |> List.length
+        let unknown = List.length items - live - ended - notStarted
         let words =
             items
-            |> List.choose (fun i -> match i.Liveness with UnknownWord w -> Some w | Live | Ended -> None)
+            |> List.choose (fun i -> match i.Liveness with UnknownWord w -> Some w | Live | Ended | NotStarted -> None)
             |> List.distinct
             |> List.sort
-        let endedText = if ended > 0 then sprintf ", %d already finished" ended else ""
+        let endedText =
+            (if ended > 0 then sprintf ", %d already finished" ended else "")
+            + (if notStarted > 0 then sprintf ", %d not started" notStarted else "")
         if unknown > 0 then sprintf "%s: %d live%s, %d with a status word not seen before (%s)" (sourceName source) live endedText unknown (String.concat ", " words)
         else sprintf "%s: %d live%s" (sourceName source) live endedText
 

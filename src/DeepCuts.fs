@@ -31,8 +31,10 @@ open Scout
 //
 // NOT PLACED, each counted and named rather than dropped:
 //   - no kickoff time (golf round rows carry none);
-//   - not a two-sided, modelled contest (golf's leaderboard; `PGA Tour`, which the
-//     registry marks NOT A SPORT);
+//   - unmodelled sport (EFL Championship/League One/League Two, IPL, UFL, PGA Tour —
+//     where `Modelled = false`, so the sport is outside Scout's domain regardless of shape);
+//   - not a two-sided contest (golf's leaderboard when carrying a kickoff: `Modelled = true`
+//     and `Matchup = NotAContest _`);
 //   - a kickoff on another day than its slate's (a rescheduled game keyed to its old
 //     date: field-relay-nba's date-keying note of 2026-11-15).
 
@@ -106,6 +108,7 @@ let isWeekendDate (isoDate: string) =
 
 type NotPlacedReason =
     | NoKickoff
+    | UnmodelledSport
     | NotAContestHere
     | KicksOffAnotherDay
 
@@ -121,14 +124,14 @@ type Board =
 
 let private placeable (g: Game) : Result<DateTimeOffset, NotPlacedReason> =
     let meta = sportMeta g.Sport
-    let isContest =
-        meta.Modelled
-        && (match meta.Matchup with
-            | NotAContest _ -> false
-            | AwayAtHome | HomeVersusAway | UnknownConvention -> true)
+    let isTwoSided =
+        match meta.Matchup with
+        | NotAContest _ -> false
+        | AwayAtHome | HomeVersusAway | UnknownConvention -> true
     match g.StartTime with
     | None -> Error NoKickoff
-    | Some _ when not isContest -> Error NotAContestHere
+    | Some _ when not meta.Modelled -> Error UnmodelledSport
+    | Some _ when not isTwoSided -> Error NotAContestHere
     | Some kickoff ->
         match g.Day with
         | Some day when fieldDayAt kickoff <> day -> Error KicksOffAnotherDay
@@ -167,5 +170,6 @@ let board (slateDate: string) (games: Game list) (seriesEntries: int) =
 let notPlacedText (why: NotPlacedReason) =
     match why with
     | NoKickoff -> "no kickoff time"
+    | UnmodelledSport -> "unmodelled sport"
     | NotAContestHere -> "not a two-sided contest"
     | KicksOffAnotherDay -> "kicks off on another day"

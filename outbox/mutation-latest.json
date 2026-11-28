@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-27T23:42:32.245Z",
-  "shards": 10,
+  "generated_at": "2026-11-28T21:43:23.279Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 205
+    "CAUGHT": 213
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 205 of 205 mutations in the table",
+  "coverage": "checked 213 of 213 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -2880,6 +2880,110 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 30
+    },
+    {
+      "id": "tonight-pricetext-home-first-on-away-at-home",
+      "file": "src/Scoreboard.fs",
+      "claim": "the moneyline pair orders through presentByMatchup rather than always printing home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the moneyline pair orders through presentByMatchup: away first on @ sports, home first on v sports, none on events"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 50
+    },
+    {
+      "id": "tonight-lines-pricing-home-first-on-away-at-home",
+      "file": "src/Scoreboard.fs",
+      "claim": "the spread pricing pair orders through presentByMatchup rather than always printing home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the spread pricing pair orders through presentByMatchup while keeping H explicit on a balanced handicap"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 49
+    },
+    {
+      "id": "tonight-winprob-home-first-on-away-at-home",
+      "file": "src/Desk.fs",
+      "claim": "the two-way win probability line orders through presentByMatchup rather than always printing home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the win probability line orders through presentByMatchup: away first on @ sports and home first on three-way soccer"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 48
+    },
+    {
+      "id": "tonight-weather-date-gate-allows-past-day",
+      "file": "src/Weather.fs",
+      "claim": "live Open-Meteo conditions apply only when the slate date equals today",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Weather.eligibilityFor permits live Open-Meteo conditions only when the slate date equals today"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 47
+    },
+    {
+      "id": "tonight-weather-cache-ignores-stored-readings",
+      "file": "src/WeatherView.fs",
+      "claim": "partitionCached serves a fresh reading from Weather.Cache across venue aliases",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "WeatherView.partitionCached serves a fresh cached reading across venue aliases and misses after TTL expiry"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 47
+    },
+    {
+      "id": "tonight-deepcuts-unmodelled-called-non-contest",
+      "file": "src/DeepCuts.fs",
+      "claim": "DeepCuts reports an unmodelled sport as unmodelled sport, not as a non-contest",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "DeepCuts distinguishes an unmodelled sport from a modelled non-contest"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 49
+    },
+    {
+      "id": "tonight-soccer-notstarted-is-unknown",
+      "file": "src/LiveSources.fs",
+      "claim": "a soccer row the feed calls notstarted is NotStarted, not an unknown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a soccer row the feed calls notstarted is NotStarted: not Live, not an unknown, and the line says so"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 47
+    },
+    {
+      "id": "tonight-scout-mnmt2-local",
+      "file": "src/Scout.fs",
+      "claim": "MNMT2 is classified as a local outlet in Scout's broadcast registry",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout's broadcast registry classifies MNMT2 as a local outlet with zero unmodelled outlets"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 47
     }
   ]
 }

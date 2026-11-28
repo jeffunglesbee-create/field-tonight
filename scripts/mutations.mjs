@@ -1651,5 +1651,77 @@ export const MUTATIONS = [
   "replace": "    | FullTime _ -> true",
   "caughtBy": "settled",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pricetext-home-first-on-away-at-home",
+  "file": "src/Scoreboard.fs",
+  "claim": "the moneyline pair orders through presentByMatchup rather than always printing home first",
+  "find": "    | Some h, Some a ->\n        match presentByMatchup sport h a with",
+  "replace": "    | Some h, Some a ->\n        match Contest(h, a) with",
+  "caughtBy": "moneyline pair",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lines-pricing-home-first-on-away-at-home",
+  "file": "src/Scoreboard.fs",
+  "claim": "the spread pricing pair orders through presentByMatchup rather than always printing home first",
+  "find": "        | Some _, BothPriced(h, a) ->\n            match presentByMatchup sport h a with",
+  "replace": "        | Some _, BothPriced(h, a) ->\n            match Contest(h, a) with",
+  "caughtBy": "spread pricing pair",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-winprob-home-first-on-away-at-home",
+  "file": "src/Desk.fs",
+  "claim": "the two-way win probability line orders through presentByMatchup rather than always printing home first",
+  "find": "        match presentByMatchup g.Sport (g.Home, pc (Market.twoWayHome tw)) (g.Away, pc (Market.twoWayAway tw)) with",
+  "replace": "        match Contest((g.Home, pc (Market.twoWayHome tw)), (g.Away, pc (Market.twoWayAway tw))) with",
+  "caughtBy": "win probability line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-weather-date-gate-allows-past-day",
+  "file": "src/Weather.fs",
+  "claim": "live Open-Meteo conditions apply only when the slate date equals today",
+  "find": "    if slateIso <> \"\" && slateIso = todayIso then CurrentApplies",
+  "replace": "    if slateIso <> \"\" then CurrentApplies",
+  "caughtBy": "eligibilityFor",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-weather-cache-ignores-stored-readings",
+  "file": "src/WeatherView.fs",
+  "claim": "partitionCached serves a fresh reading from Weather.Cache across venue aliases",
+  "find": "            match tryGet (coordKey v.Where) now cache with",
+  "replace": "            match None with",
+  "caughtBy": "partitionCached",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-deepcuts-unmodelled-called-non-contest",
+  "file": "src/DeepCuts.fs",
+  "claim": "DeepCuts reports an unmodelled sport as unmodelled sport, not as a non-contest",
+  "find": "    | Some _ when not meta.Modelled -> Error UnmodelledSport",
+  "replace": "    | Some _ when not meta.Modelled -> Error NotAContestHere",
+  "caughtBy": "unmodelled sport",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-notstarted-is-unknown",
+  "file": "src/LiveSources.fs",
+  "claim": "a soccer row the feed calls notstarted is NotStarted, not an unknown",
+  "find": "\"notstarted\" -> NotStarted",
+  "replace": "\"notstarted\" -> UnknownWord \"notstarted\"",
+  "caughtBy": "notstarted",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-mnmt2-local",
+  "file": "src/Scout.fs",
+  "claim": "MNMT2 is classified as a local outlet in Scout's broadcast registry",
+  "find": "      \"MNMT2\" ]",
+  "replace": "      ]",
+  "caughtBy": "MNMT2",
+  "origin": "field-tonight"
  }
 ]

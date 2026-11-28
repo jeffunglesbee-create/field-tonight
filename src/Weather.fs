@@ -333,6 +333,27 @@ let tryGet (key: CoordKey) (nowMs: float) (Cache m) : Reading option =
     | Some(storedAt, reading) when nowMs - storedAt < CACHE_TTL_MS -> Some reading
     | _ -> None
 
+/// Store a batch of answered venue readings into `cache` at `atMs`, keyed by
+/// rounded coordinates so venue aliases share a cached reading.
+let storeReadings (atMs: float) (readings: VenueWeather list) (cache: Cache) : Cache =
+    readings
+    |> List.fold (fun acc vw -> put (coordKey vw.Where) atMs vw.Reading acc) cache
+
+/// Whether Open-Meteo's `current=` endpoint applies to a slate's date.
+/// `forecastUrl` requests conditions RIGHT NOW (`current=`), which describe
+/// today's slate and would stamp tonight's weather onto a past or future day's cards.
+type SlateEligibility =
+    | CurrentApplies
+    | NotTodaysSlate of slateDate: string * todayDate: string
+
+let eligibilityFor (todayIso: string) (slateIso: string) : SlateEligibility =
+    if slateIso <> "" && slateIso = todayIso then CurrentApplies
+    else NotTodaysSlate(slateIso, todayIso)
+
+let collapseReasonFor (slateIso: string) (todayIso: string) : string =
+    if slateIso = "" then "slate carries no date"
+    else sprintf "live conditions apply to today (%s), not %s" todayIso slateIso
+
 // --- decoding ----------------------------------------------------------------
 
 /// Open-Meteo's `current` block.

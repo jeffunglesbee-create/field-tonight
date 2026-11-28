@@ -1,20 +1,24 @@
 {
-  "generated_at": "2026-11-27T20:41:17.846Z",
+  "generated_at": "2026-11-28T21:26:14.346Z",
   "http": 200,
-  "rows": 22,
+  "rows": 18,
   "words": {
-    "inprogress / 2nd_half": {
-      "n": 14,
-      "example": "Coupe de France: US Pays de Saint-Omer v Stade Malherbe Caen, minute 82, last_updated 2026-11-27T20:40:35Z"
+    "finished / FT": {
+      "n": 2,
+      "example": "2. Bundesliga: VfL Osnabrück v Hannover 96, minute null, last_updated 2026-11-28T21:24:30Z"
     },
-    "inprogress / halftime": {
-      "n": 4,
-      "example": "Ligue 1: Stade Brestois v Paris FC, minute 45, last_updated 2026-11-27T20:40:32Z"
+    "inprogress / 2nd_half": {
+      "n": 12,
+      "example": "MLS: Houston Dynamo v San Jose Earthquakes, minute 84, last_updated 2026-11-28T21:25:22Z"
     },
     "inprogress / 1st_half": {
-      "n": 4,
-      "example": "La Liga: Levante UD v Real Racing Club, minute 38, last_updated 2026-11-27T20:40:31Z"
+      "n": 2,
+      "example": "Liga Portugal Betclic: Vitória SC v CF Estrela Amadora, minute 51, last_updated 2026-11-28T21:25:22Z"
+    },
+    "notstarted / (no period)": {
+      "n": 2,
+      "example": "MLS: Philadelphia Union v New England Revolution, minute null, last_updated 2026-11-28T20:30:38Z"
     }
   },
-  "coverage": "checked 22 of 22 rows in one reading of /bsd/events/live"
+  "coverage": "checked 18 of 18 rows in one reading of /bsd/events/live"
 }

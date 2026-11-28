@@ -92,6 +92,16 @@ let renderIdle (mount: HTMLElement) =
     child panel (el "h2" "" "Weather") |> ignore
     child panel (el "p" "wx-idle" "Loading conditions…") |> ignore
 
+/// Render the collapsed explanation when viewing a past or future slate where
+/// Open-Meteo's `current=` endpoint would stamp tonight's weather onto another day's games.
+let renderNotToday (mount: HTMLElement) (slateIso: string) (todayIso: string) =
+    let reason = collapseReasonFor slateIso todayIso
+    mount.innerHTML <- ""
+    mount.setAttribute ("data-collapse", reason)
+    let panel = child mount (el "div" "wx-panel" "")
+    child panel (el "h2" "" "Weather") |> ignore
+    child panel (el "p" "wx-empty" (sprintf "Not fetched: %s." reason)) |> ignore
+
 /// Render an outcome. Total over `SlateWeather` — the three cases the union
 /// exists to keep apart.
 let render (mount: HTMLElement) (outcome: SlateWeather) (unlocated: string list) =
@@ -338,6 +348,27 @@ let private waves (size: int) (xs: 'a list) : 'a list list =
         | _ -> go (List.truncate size rest :: acc) (List.skip (min size (List.length rest)) rest)
     go [] xs
 
+/// Split distinct target venues into those already answered by `cache` at `now`
+/// and those still needing a network request. Pure, and keyed by `coordKey`
+/// rather than venue name so two aliases share a cached reading.
+let partitionCached (now: float) (cache: Cache) (targets: Venues.Venue list) : VenueWeather list * Venues.Venue list =
+    let rec loop hits misses rest =
+        match rest with
+        | [] -> List.rev hits, List.rev misses
+        | (v: Venues.Venue) :: tail ->
+            match tryGet (coordKey v.Where) now cache with
+            | Some reading ->
+                let vw = { Venue = v.Name; Where = v.Where; Roof = v.Roof; Reading = reading }
+                loop (vw :: hits) misses tail
+            | None ->
+                loop hits (v :: misses) tail
+    loop [] [] targets
+
+/// In-session coordinate cache (`Weather.Cache`, 2-hour TTL). Stepping away from
+/// today's slate and back reuses answered readings instead of re-asking Open-Meteo,
+/// and failures cannot enter `Cache` by type.
+let mutable private readingsCache : Cache = emptyCache
+
 /// Fetch the slate's weather and build the outcome.
 ///
 /// The outcome is built by `slateWeather`, which is the only constructor — so
@@ -350,63 +381,50 @@ let fetchSlate (venueNames: string list) : JS.Promise<SlateWeather * string list
         if List.isEmpty targets then
             return slateWeather [] [] [], unlocated
         else
-            // Waves run in sequence; each wave's requests run together. Order is
-            // preserved so a failure still names the venue it belongs to.
-            // One deadline for the whole slate, fixed before the first wave starts.
-            // Every request measures its own budget against this instant, so
-            // the total is bounded no matter how many waves the slate needs.
-            let deadlineAt = nowMs () + slateDeadlineMs
-            let mutable settledAll : Attempt list = []
-            for wave in waves maxInFlight targets do
-                let! settled = wave |> List.map (fetchOne deadlineAt) |> Promise.all
-                settledAll <- settledAll @ List.ofSeq settled
-
-            // ONE retry, for the ones that never answered, inside the same
-            // slate budget.
-            //
-            // This is not optimism. Across three runs the requests issued AFTER
-            // the first wave gave up have always answered, and quickly:
-            // 33076823553 measured `674+8000ms` four times over — the whole
-            // first wave aborted at its cap — and then `8675+468ms`,
-            // `8675+470ms` for the wave that started the instant they did. Same
-            // page, same connection, half a second. 33076011728 and
-            // 33034815620 have the identical shape at two other slate sizes.
-            //
-            // The repo already knew the host does this. `cc-the-runner-lost-
-            // open-meteo-2026-08-12.md` recorded api.open-meteo.com going
-            // unreachable from GitHub runners with `fetch failed` "after about
-            // ten seconds", intermittently, with nothing changed on our side.
-            // What was not known then is that it recovers WITHIN one page load,
-            // which is what makes a retry the fix rather than a fallback: it is
-            // the same request down the same path, and the measurement says the
-            // second one lands.
-            //
-            // Only `NeverAnswered`. A `Refused` is the host talking, and asking
-            // a 429 again is the burst bug wearing a different hat.
-            let retryTargets =
-                List.zip targets settledAll
-                |> List.choose (function (v, NeverAnswered _) -> Some v | _ -> None)
-            let mutable recovered : (string * Attempt) list = []
-            if not (List.isEmpty retryTargets) && nowMs () < deadlineAt then
-                for wave in waves maxInFlight retryTargets do
-                    let! again = wave |> List.map (fetchOne deadlineAt) |> Promise.all
-                    recovered <- recovered @ (List.zip (wave |> List.map (fun v -> v.Name))
-                                                       (List.ofSeq again))
-            // Splice by venue name: a retry that answered replaces its original,
-            // a retry that failed again leaves the FIRST failure in place, so
-            // the panel reports the original cause rather than the echo.
-            let results =
-                List.zip targets settledAll
-                |> List.map (fun (v, first) ->
-                    match first with
-                    | NeverAnswered _ ->
-                        match recovered |> List.tryFind (fun (n, _) -> n = v.Name) with
-                        | Some(_, Answered r) -> Answered r
-                        | _ -> first
-                    | other -> other)
-
-            let readings = results |> List.choose (function Answered r -> Some r | _ -> None)
-            let failed = results |> List.choose whyOf
+            let cachedReadings, uncachedTargets = partitionCached (nowMs ()) readingsCache targets
             let attempted = targets |> List.map (fun v -> v.Name)
-            return slateWeather attempted readings failed, unlocated
+            if List.isEmpty uncachedTargets then
+                return slateWeather attempted cachedReadings [], unlocated
+            else
+                // Waves run in sequence; each wave's requests run together. Order is
+                // preserved so a failure still names the venue it belongs to.
+                // One deadline for the whole slate, fixed before the first wave starts.
+                // Every request measures its own budget against this instant, so
+                // the total is bounded no matter how many waves the slate needs.
+                let deadlineAt = nowMs () + slateDeadlineMs
+                let mutable settledAll : Attempt list = []
+                for wave in waves maxInFlight uncachedTargets do
+                    let! settled = wave |> List.map (fetchOne deadlineAt) |> Promise.all
+                    settledAll <- settledAll @ List.ofSeq settled
+
+                // ONE retry, for the ones that never answered, inside the same
+                // slate budget. Only `NeverAnswered`. A `Refused` is the host
+                // talking, and asking a 429 again is the burst bug wearing a different hat.
+                let retryTargets =
+                    List.zip uncachedTargets settledAll
+                    |> List.choose (function (v, NeverAnswered _) -> Some v | _ -> None)
+                let mutable recovered : (string * Attempt) list = []
+                if not (List.isEmpty retryTargets) && nowMs () < deadlineAt then
+                    for wave in waves maxInFlight retryTargets do
+                        let! again = wave |> List.map (fetchOne deadlineAt) |> Promise.all
+                        recovered <- recovered @ (List.zip (wave |> List.map (fun v -> v.Name))
+                                                           (List.ofSeq again))
+                // Splice by venue name: a retry that answered replaces its original,
+                // a retry that failed again leaves the FIRST failure in place, so
+                // the panel reports the original cause rather than the echo.
+                let results =
+                    List.zip uncachedTargets settledAll
+                    |> List.map (fun (v, first) ->
+                        match first with
+                        | NeverAnswered _ ->
+                            match recovered |> List.tryFind (fun (n, _) -> n = v.Name) with
+                            | Some(_, Answered r) -> Answered r
+                            | _ -> first
+                        | other -> other)
+
+                let freshReadings = results |> List.choose (function Answered r -> Some r | _ -> None)
+                readingsCache <- storeReadings (nowMs ()) freshReadings readingsCache
+                let readings = cachedReadings @ freshReadings
+                let failed = results |> List.choose whyOf
+                return slateWeather attempted readings failed, unlocated
     }
