@@ -1,0 +1,10 @@
+# Phase 1 — Broadcast routing, Watch deep-links & "Watch Free Tonight" arbitrage
+
+- **Typed broadcast domain (`src/Broadcast.fs`):** Ported and upgraded `jubilant-bassoon`'s Pipeline B (`resolveGameBroadcast`, `buildArbitrageReport`, `SR`, `SERVICE_COST`) into closed F# discriminated unions (`Service`, `Outlet`, `Access`, `WatchTarget`, `ArbitrageReport`). Exact-match outlet parsing (FIELD Rule 50, no substring heuristics), verified carriage rules (`YouTubeTV`/`Sling`/`HuluLive`/`Fubo` vMVPD bundles, Peacock does not carry USA Net), games-covered-per-dollar best-add ranking, and safe `localStorage` persistence (`tryLoadServices` / `trySaveServices`, key `ft_services_v1`).
+- **Watch Free Tonight panel (`src/BroadcastView.fs`, `site/index.html`):** Mounted `#panel-watch-free` above `#panel-scoreboard` (collapses via `data-collapse` when a slate has no broadcast outlets). Shows Free OTA / in-your-services / uncovered counts, direct `FREE OTA` watch chips, best single service to add, and an inline collapsible `My services` checkbox selector.
+- **Reactive card watch links (`src/Scoreboard.fs`, `src/Program.fs`):** Added `userServices` SolidJS signal wired into both `#panel-watch-free` and every card's `watchNode`. Cards with streams render `FREE OTA` / `IN YOUR SERVICES` badges and direct `Watch on <Label>` links (stopping click/keydown propagation so watch clicks never flip brief cards). Cleared `#panel-watch-free` in `clearSlateOnFailure`.
+- **Verification:**
+  - `dotnet build src/Tonight.fsproj --no-restore`: 0 warnings, 0 errors (`FS0025` enforced).
+  - `node build/VerifyMain.js`: 459/459 checks held (7 new counterexample-backed checks in `Suite.fs` under `"Broadcast routing and arbitrage"`).
+  - `node scripts/render-check.mjs`: 30/30 real-Chromium checks passed (2 new checks verifying Free OTA badges, `ESPN+` best-add recommendation, and reactive Sling TV toggling updating both summary and card coverage).
+  - Full 11-row conjunction gate (`node scripts/confidence.mjs`): verified below.

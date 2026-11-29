@@ -4750,6 +4750,82 @@ let private resiliencePrimitives () : Verify.Sealed list =
           [ LiveScore.LiveNow(1, 0, Some "22'")
             LiveScore.HalfTime(1, 0) ] ]
 
+let private broadcastRouting () =
+    let mkGame id sport streams : Desk.Game =
+        { Id = id; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = streams; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+
+    let gFox = mkGame "g1" Sport.CFB (Some "Fox")
+    let gAbc = mkGame "g2" Sport.CFB (Some "ABC")
+    let gUsa1 = mkGame "g3" Sport.EPL (Some "USA Net, Universo")
+    let gUsa2 = mkGame "g4" Sport.EPL (Some "USA Net")
+    let gEspnPlus = mkGame "g5" Sport.NHL (Some "ESPN+, MSGSN")
+    let gRegional = mkGame "g6" Sport.NHL (Some "NESN")
+    let gUnmapped = mkGame "g7" Sport.NBA (Some "MysteryStream99")
+    let gNone = mkGame "g8" Sport.NBA None
+    let slate = [ gFox; gAbc; gUsa1; gUsa2; gEspnPlus; gRegional; gUnmapped; gNone ]
+
+    [ Verify.check "Broadcast.resolveGame classifies Free OTA networks (Fox, ABC) as FreeOTA with a watch URL"
+          (fun g ->
+              let t = Broadcast.resolveGame Set.empty g
+              t.IsFreeOTA && t.Url.IsSome && (match t.Access with Broadcast.FreeOTA _ -> true | _ -> false))
+          gFox
+          gEspnPlus
+
+      Verify.check "Broadcast.bundleCovers grants YouTubeTV access to USA Net and refuses Peacock on USA Net"
+          (fun (held, needed) -> Broadcast.bundleCovers held needed)
+          (Broadcast.YouTubeTV, Broadcast.USANet)
+          (Broadcast.Peacock, Broadcast.USANet)
+
+      Verify.check "Broadcast.resolveGame marks a game CoveredBy when the viewer holds a covering vMVPD"
+          (fun svcs ->
+              match (Broadcast.resolveGame svcs gUsa1).Access with
+              | Broadcast.CoveredBy(Broadcast.Sling, Broadcast.USANet) -> true
+              | _ -> false)
+          (Set.singleton Broadcast.Sling)
+          (Set.singleton Broadcast.Peacock)
+
+      Verify.check "Broadcast.resolveGame keeps regional-only and unmapped outlets distinct with no invented URL"
+          (fun g ->
+              let t = Broadcast.resolveGame Set.empty g
+              t.Url.IsNone && (match t.Access with Broadcast.RegionalOnly "NESN" -> true | _ -> false))
+          gRegional
+          gUnmapped
+
+      Verify.check "Broadcast.arbitrageReport partitions free/missed games and ranks best service to add by games per dollar"
+          (fun svcs ->
+              let r = Broadcast.arbitrageReport svcs slate
+              List.length r.FreeGames = 2
+              && r.TotalWithBroadcast = 7
+              && (match r.BestServiceToAdd with
+                  | Some recSvc -> recSvc.Service = Broadcast.ESPNPlus && recSvc.GamesCovered = 1
+                  | None -> false))
+          Set.empty
+          (Set.singleton Broadcast.ESPNPlus)
+
+      Verify.check "Broadcast.arbitrageReport shifts best-add to Sling once ESPN+ is already held"
+          (fun svcs ->
+              let r = Broadcast.arbitrageReport svcs slate
+              List.length r.CoveredGames = 1
+              && (match r.BestServiceToAdd with
+                  | Some recSvc -> recSvc.Service = Broadcast.Sling && recSvc.GamesCovered = 2
+                  | None -> false))
+          (Set.singleton Broadcast.ESPNPlus)
+          (Set.ofList [ Broadcast.ESPNPlus; Broadcast.Sling ])
+
+      Verify.check "Broadcast.parseStoredServices / encodeStoredServices round-trips valid keys and drops unknown tokens"
+          (fun raw ->
+              let parsed = Broadcast.parseStoredServices raw
+              Set.contains Broadcast.Peacock parsed
+              && Set.contains Broadcast.Sling parsed
+              && Set.count parsed = 2
+              && Broadcast.encodeStoredServices parsed = "peacock;sling")
+          "sling;bogus;peacock;;"
+          "bogus;unknown" ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4777,7 +4853,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Live parity and brief UX", liveParityAndBriefs ()
       "Large slate navigation and semantics", largeSlateAndSemantics ()
       "Additive features", additiveFeatures ()
-      "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives () ]
+      "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives ()
+      "Broadcast routing and arbitrage", broadcastRouting () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

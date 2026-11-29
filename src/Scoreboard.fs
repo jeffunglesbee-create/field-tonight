@@ -755,9 +755,49 @@ type CardHandle =
       /// The card's window has ended: a live answer it holds becomes `LiveStopped` (`LiveScore.stoppedFrom`). Any other reading, and no reading, is left alone, so calling it again changes nothing.
       MarkStopped: unit -> unit }
 
+let private watchNode (game: Game) (userServices: unit -> Set<Broadcast.Service>) : HTMLElement =
+    let wrap = el "div" "desk-card__watch" ""
+    wrap.setAttribute ("data-testid", "watch")
+    let apply () =
+        wrap.innerHTML <- ""
+        let target = Broadcast.resolveGame (userServices ()) game
+        match target.Access with
+        | Broadcast.NoBroadcast ->
+            wrap.removeAttribute "data-watch-access"
+        | _ ->
+            let accessKind =
+                match target.Access with
+                | Broadcast.FreeOTA _ -> "free-ota"
+                | Broadcast.CoveredBy _ -> "covered"
+                | Broadcast.RequiresAddOn _ -> "addon"
+                | Broadcast.RegionalOnly _ -> "regional"
+                | Broadcast.UnmappedOnly _ -> "unmapped"
+                | Broadcast.NoBroadcast -> ""
+            wrap.setAttribute ("data-watch-access", accessKind)
+            if target.IsFreeOTA then
+                wrap.appendChild (el "span" "desk-card__watch-badge desk-card__watch-badge--free" "FREE OTA") |> ignore
+            elif accessKind = "covered" then
+                wrap.appendChild (el "span" "desk-card__watch-badge desk-card__watch-badge--have" "IN YOUR SERVICES") |> ignore
+            match target.Url with
+            | Some url ->
+                let a = document.createElement "a"
+                a.className <- "desk-card__watch-link"
+                a.setAttribute ("href", url)
+                a.setAttribute ("target", "_blank")
+                a.setAttribute ("rel", "noopener noreferrer")
+                a.textContent <- sprintf "Watch on %s" target.Label
+                a.addEventListener ("click", fun e -> e.stopPropagation())
+                a.addEventListener ("keydown", fun e -> e.stopPropagation())
+                wrap.appendChild a |> ignore
+            | None ->
+                wrap.appendChild (el "span" "desk-card__watch-text" target.Label) |> ignore
+    apply ()
+    Solid.createEffect apply
+    wrap
+
 /// Builds the card and mounts it. Returns its handle so scores can be pushed
 /// reactively without re-rendering the card — the whole point of an island.
-let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: unit -> CardForecast.TableState) : CardHandle =
+let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) : CardHandle =
     let state, setState = Solid.createSignal (gameState game)
     // The feed's reading, and what the card SHOWS: the archive's state with the reading folded over it. The archive's `Final`
     // always wins and a reading never makes a game Final (LiveScore.foldReading), so the amnesty zone stays closed until the
@@ -840,6 +880,8 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
           if game.Sport = Sport.EPL then
               forecastNode game shownNow table
           staticNode "desk-card__desk" "desk" (deskText game)
+          if not (List.isEmpty (Broadcast.parseStreams game.Streams)) then
+              watchNode game userServices
           // Where an AFLW card's data came from (Desk.sourceLineFor). Only an AFLW card has the node, so every other card keeps its structure byte for byte.
           match sourceLineFor game.Sport with
           | Some line -> staticNode "desk-card__source" "source" line
@@ -1166,7 +1208,7 @@ let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
         |> List.length
     briefed, List.length games
 
-let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (table: unit -> CardForecast.TableState) =
+let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) =
     initPersonalization ()
     let handles = ResizeArray<CardHandle>()
 
@@ -1203,7 +1245,7 @@ let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (ta
 
         let grid = el "div" "sport-group__grid" ""
         for game in gs do
-            handles.Add(render grid game (Map.tryFind game.Id byGame) table)
+            handles.Add(render grid game (Map.tryFind game.Id byGame) table userServices)
         section.appendChild grid |> ignore
 
         mount.appendChild section |> ignore

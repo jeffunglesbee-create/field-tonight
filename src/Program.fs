@@ -533,7 +533,7 @@ let private clearSlateOnFailure () =
     onLivePanelsSync <- None
     triggerLiveTick <- None
     setRefreshButtonVisible false
-    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "panel-desk-note"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
+    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
         | el ->
@@ -649,13 +649,34 @@ let private start () =
                 // outside the root because a signal owns no effect: the cards'
                 // effects, made inside it, are what the root disposes.
                 let table, setTable = Solid.createSignal CardForecast.Pending
+                let initialServices, initialSvcErr =
+                    match Broadcast.tryLoadServices () with
+                    | Ok svcs -> svcs, None
+                    | Error err -> Set.empty, Some err
+                let userServices, setUserServices = Solid.createSignal initialServices
+                let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
+
+                let toggleService (svc: Broadcast.Service) =
+                    let current = userServices ()
+                    let next =
+                        if Set.contains svc current then Set.remove svc current
+                        else Set.add svc current
+                    setUserServices next
+                    match Broadcast.trySaveServices next with
+                    | Ok () -> setSvcStorageErr None
+                    | Error err -> setSvcStorageErr (Some err)
 
                 let cardHandles = ref (ResizeArray<Scoreboard.CardHandle>())
 
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    let handles = Scoreboard.renderSlate mount games briefs table
+                    let handles = Scoreboard.renderSlate mount games briefs table userServices
                     cardHandles.Value <- handles
+                    match document.getElementById "panel-watch-free" with
+                    | null -> ()
+                    | wfMount ->
+                        Solid.createEffect (fun () ->
+                            BroadcastView.render wfMount games (userServices ()) (svcStorageErr ()) toggleService)
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 

@@ -234,6 +234,32 @@
     .desk-card, .desk-note__card, .wx-row, .pk-row { break-inside: avoid; border-color: #ccc !important; background: #fff !important; color: #000 !important; }
   }
   .dv-live { margin: .1rem 0 .8rem; font-size: .85rem; color: var(--text); }
+
+  /* Watch Free Tonight arbitrage strip + inline My Services selector */
+  .watch-free { margin: .5rem 0 1rem; padding: .75rem .9rem; background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--positive, var(--discovery)); border-radius: 4px; }
+  .watch-free[data-collapse] { padding: .4rem .75rem; border-left-color: var(--border); }
+  .watch-free[data-collapse] > * { display: none; }
+  .watch-free[data-collapse]::before { content: attr(data-label) " \00b7  " attr(data-collapse); font-size: .8rem; color: var(--muted); }
+  .wf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .75rem; margin-bottom: .5rem; }
+  .wf-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; }
+  .wf-summary { font-size: .82rem; color: var(--text); }
+  .wf-free-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .55rem; }
+  .wf-free-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .28rem .55rem; min-height: 32px; background: var(--card2); border: 1px solid var(--border); border-radius: 3px; color: var(--text); text-decoration: none; font-size: .8rem; }
+  .wf-free-chip:hover { border-color: var(--edge-strong); }
+  .wf-free-badge { font-size: .68rem; font-weight: 700; letter-spacing: .04em; color: var(--positive, var(--discovery)); }
+  .wf-free-net { font-size: .75rem; color: var(--muted); }
+  .wf-best-add { font-size: .82rem; margin: .35rem 0 .5rem; }
+  .wf-best-add__link { color: var(--discovery); text-decoration: underline; }
+  .wf-services { margin-top: .4rem; font-size: .8rem; }
+  .wf-services__summary { cursor: pointer; color: var(--muted); user-select: none; padding: .15rem 0; }
+  .wf-services__grid { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin-top: .45rem; }
+  .wf-svc-opt { display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; font-size: .78rem; color: var(--text); }
+  .desk-card__watch { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .35rem; font-size: .78rem; }
+  .desk-card__watch-badge { font-size: .66rem; font-weight: 700; letter-spacing: .04em; padding: .1rem .32rem; border-radius: 2px; border: 1px solid var(--border); }
+  .desk-card__watch-badge--free { color: var(--positive, var(--discovery)); border-color: var(--positive, var(--discovery)); }
+  .desk-card__watch-badge--have { color: var(--discovery); border-color: var(--discovery); }
+  .desk-card__watch-link { color: var(--text); text-decoration: underline; }
+  .desk-card__watch-text { color: var(--muted); }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
   #panel-scoreboard { margin-top: 0; border-top: 0; padding-top: 0; }
@@ -1079,6 +1105,7 @@
   <main>
     <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
     <div id="my-slate" class="my-slate" hidden></div>
+    <section id="panel-watch-free" class="watch-free" data-label="Watch Free Tonight" aria-label="Watch Free Tonight" data-collapse="no slate loaded yet"></section>
     <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
       <div id="sb-controls" class="sb-controls"></div>
       <div id="desk"></div>

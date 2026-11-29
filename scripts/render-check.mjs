@@ -317,6 +317,33 @@ const main = async () => {
     await page.close()
   }
 
+  // I. Watch Free Tonight arbitrage panel + reactive My Services card watch links
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.waitForSelector('#panel-watch-free [data-testid="watch-free-summary"]', { timeout: 15000 }).catch(() => {})
+    const before = await page.evaluate(() => ({
+      collapse: document.getElementById('panel-watch-free')?.getAttribute('data-collapse'),
+      summary: document.querySelector('#panel-watch-free [data-testid="watch-free-summary"]')?.textContent ?? '',
+      freeChips: document.querySelectorAll('#panel-watch-free .wf-free-chip').length,
+      bestAdd: document.querySelector('#panel-watch-free [data-testid="watch-best-add"]')?.textContent ?? '',
+      freeCards: document.querySelectorAll('.desk-card [data-watch-access="free-ota"]').length,
+      coveredCards: document.querySelectorAll('.desk-card [data-watch-access="covered"]').length,
+    }))
+    check('Watch Free Tonight renders 2 Free OTA games, best-add recommendation, and card FREE OTA badges',
+      before.collapse === null && before.freeChips === 2 && before.freeCards === 2 && before.coveredCards === 0 && /ESPN\+/.test(before.bestAdd) && errors.length === 0,
+      JSON.stringify({ before, errors }))
+    await page.locator('#panel-watch-free .wf-services__summary').click()
+    await page.locator('#panel-watch-free input[data-service="sling"]').check()
+    const after = await page.evaluate(() => ({
+      summary: document.querySelector('#panel-watch-free [data-testid="watch-free-summary"]')?.textContent ?? '',
+      coveredCards: document.querySelectorAll('.desk-card [data-watch-access="covered"]').length,
+    }))
+    check('toggling Sling TV in My Services reactively updates Watch Free summary and marks USA Net cards covered',
+      /2 games in your services/.test(after.summary) && after.coveredCards === 2 && errors.length === 0,
+      JSON.stringify({ after, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()
