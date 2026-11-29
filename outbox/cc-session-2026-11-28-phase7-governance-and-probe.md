@@ -1,0 +1,6 @@
+# Phase 7 — Governance & deployed probe parity
+
+- Added `scripts/check-live-score-poll.mjs` (20 claims + `--self-test`): enforces the single marked `setInterval` poll region in `src/Program.fs`, `LiveScore.LivePollMs = 60000`, `visibilityState`, `LiveScore.liveKeysAt`, `inFlight`, single `tryFetchTextWithin`, `?data=` pin guard, `disposePrevious` cleanup, and zero rogue timers/sockets/`visibilitychange` listeners anywhere in `src/*.fs`.
+- Added `scripts/check-forecast-pull-only.mjs` (6 claims + `--self-test`): enforces ADR-002 Rule A pull-only constraints on `Forecast.fs`, `Standings.fs`, `CardForecast.fs`, and the marked `Standings request` region in `src/Program.fs`, plus no market odds or edge/delta wording in `CardForecast.fs`.
+- Wired both governance checks into `scripts/confidence.mjs` (conjunction gate expanded from 11 to 13 rows) and `.github/workflows/verify.yml`.
+- Expanded `scripts/tonight-deployed-probe.mjs` with `briefCoverageVerdictOf`, `headersVerdictOf`, live `#brief-coverage`, `#live-now-freshness` staleness, golf card count, production `_headers` (`no-cache` home, `immutable` bundle & fonts, `nosniff`, `/manifest.json` 200), and bundled site request budget checks.

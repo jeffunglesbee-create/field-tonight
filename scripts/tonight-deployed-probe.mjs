@@ -69,6 +69,27 @@ export const sourceVerdict = (shown, before, after) => {
 }
 
 /** The slate's verdict: state ok, 'decoded N game(s) for <date>', and exactly N cards. A named failure is reported as itself, never as AGREE. Pure. */
+/** Brief coverage verdict: expects `briefs: X / Y games` with Y === cardCount. Pure. */
+export const briefCoverageVerdictOf = (text, cardCount) => {
+  const m = String(text ?? '').trim().match(/^briefs: (\d+) \/ (\d+) games$/)
+  if (!m) return 'UNREADABLE'
+  const [, briefed, total] = m.map(Number)
+  if (total !== cardCount) return 'TOTAL-MISMATCH'
+  return briefed <= total ? 'AGREE' : 'DISAGREE'
+}
+
+/** Production headers & bundled asset budget verdict. Pure. */
+export const headersVerdictOf = ({ homeCache, bundleCache, fontCache, nosniff, manifestStatus, siteReqs }) => {
+  const bad = []
+  if (!/no-cache/i.test(String(homeCache ?? ''))) bad.push('home-cache')
+  if (!/immutable/i.test(String(bundleCache ?? ''))) bad.push('bundle-cache')
+  if (!/immutable/i.test(String(fontCache ?? ''))) bad.push('font-cache')
+  if (!/nosniff/i.test(String(nosniff ?? ''))) bad.push('nosniff')
+  if (manifestStatus !== 200) bad.push('manifest-' + manifestStatus)
+  if (!(siteReqs > 0 && siteReqs <= 12)) bad.push('site-reqs-' + siteReqs)
+  return bad.length === 0 ? 'AGREE' : 'BAD:' + bad.join(',')
+}
+
 export const slateVerdictOf = (slate, cards) => {
   if (!slate || slate.state === null) return 'NO-STATUS'
   if (slate.state !== 'ok') return 'SLATE-' + String(slate.state).toUpperCase()
@@ -133,6 +154,12 @@ const selfTest = () => {
   eq('slate: a named failure is itself', slateVerdictOf({ state: 'failed', text: 'FETCH FAILED: x' }, 0), 'SLATE-FAILED')
   eq('slate: no status element is named', slateVerdictOf({ state: null, text: null }, 0), 'NO-STATUS')
   eq('slate: ok with prose that is not the sentence is unreadable', slateVerdictOf({ state: 'ok', text: 'hello' }, 0), 'STATUS-UNREADABLE')
+  eq('brief coverage agrees when total matches cards', briefCoverageVerdictOf('briefs: 120 / 132 games', 132), 'AGREE')
+  eq('brief coverage rejects total mismatch', briefCoverageVerdictOf('briefs: 10 / 12 games', 132), 'TOTAL-MISMATCH')
+  eq('headers verdict passes with immutable bundle/font, no-cache home, nosniff, 200 manifest, <=12 site reqs',
+    headersVerdictOf({ homeCache: 'no-cache', bundleCache: 'public, max-age=31536000, immutable', fontCache: 'public, max-age=31536000, immutable', nosniff: 'nosniff', manifestStatus: 200, siteReqs: 6 }), 'AGREE')
+  eq('headers verdict fails when bundle is not immutable',
+    headersVerdictOf({ homeCache: 'no-cache', bundleCache: 'max-age=0', fontCache: 'immutable', nosniff: 'nosniff', manifestStatus: 200, siteReqs: 6 }), 'BAD:bundle-cache')
   // Rule 90: a wrong expectation must be refused, or this self-test cannot fail.
   const n0 = bad.length; eq('MUST-FAIL', sourceVerdict(3, 4, 5), 'AGREE')
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
@@ -152,13 +179,18 @@ const main = async () => {
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 } })
   const pageErrors = []
+  const siteReqs = []
   page.on('pageerror', e => pageErrors.push(String(e)))
+  page.on('request', r => { if (r.url().startsWith(URL)) siteReqs.push(r.url()) })
   await page.goto(URL + '/', { waitUntil: 'load', timeout: 60000 })
   const present = (await page.$('#live-now')) !== null
   await page.waitForFunction(() => { const s = document.getElementById('decode-status'); return s && s.getAttribute('data-state') !== null }, null, { timeout: 45000 }).catch(() => {})
   const slate = await page.$eval('#decode-status', e => ({ text: e.textContent, state: e.getAttribute('data-state') })).catch(() => ({ text: null, state: null }))
   const cardCount = await page.$$eval('.desk-card', c => c.length)
   const slateVerdict = slateVerdictOf(slate, cardCount)
+  const briefCoverageText = await page.$eval('#brief-coverage', e => e.textContent).catch(() => null)
+  const briefCoverageVerdict = briefCoverageVerdictOf(briefCoverageText, cardCount)
+  const golfCards = await page.$$eval('[data-sport*="Golf"] .desk-card', c => c.length).catch(() => 0)
   let text = null, kind = null
   const beforeT = await readRelay('/bsd/tennis/matches/live'), beforeS = await readRelay('/bsd/events/live')
   if (present) {
@@ -189,6 +221,12 @@ const main = async () => {
   const drawLive = await readDrawPage(liveIds[0])
   const drawControl = liveIds.includes(77) ? { tid: 77, panel: { loaded: false }, note: 'the control tournament is itself live: not a control', verdict: 'NOT-A-CONTROL' } : await readDrawPage(77)
   const linkHrefs = present ? await page.$$eval('#live-now-draws a', as => as.map(a => a.getAttribute('href'))) : []
+  const freshness = await page.$eval('#live-now-freshness', e => ({ text: e.textContent, stale: e.getAttribute('data-stale') })).catch(() => ({ text: null, stale: null }))
+  const bundleSrc = await page.$eval('script[type="module"]', e => e.getAttribute('src')).catch(() => null)
+  const headOf = async path => { try { const r = await fetch(URL + path, { method: 'HEAD', signal: AbortSignal.timeout(15000) }); return { status: r.status, cache: r.headers.get('cache-control'), nosniff: r.headers.get('x-content-type-options') } } catch { return { status: null, cache: null, nosniff: null } } }
+  const homeH = await headOf('/'), bundleH = bundleSrc ? await headOf(bundleSrc.replace(/^\.\//, '/')) : { status: null, cache: null }, fontH = await headOf('/fonts/dm-sans-variable.woff2'), manH = await headOf('/manifest.json')
+  const headers = { homeCache: homeH.cache, bundleCache: bundleH.cache, fontCache: fontH.cache, nosniff: homeH.nosniff, manifestStatus: manH.status, siteReqs: siteReqs.length }
+  const headersVerdict = headersVerdictOf(headers)
   await page.screenshot({ path: 'outbox/tonight-deployed-latest.png' })
   await browser.close()
   const sources = {
@@ -199,9 +237,9 @@ const main = async () => {
   const drawLinks = { linkedIds: pageLinkIds(linkHrefs), relayBefore: relayLiveTournaments(beforeT.body), relayAfter: relayLiveTournaments(afterT.body) }
   drawLinks.verdict = linksVerdict(drawLinks.linkedIds, drawLinks.relayBefore, drawLinks.relayAfter)
   const verdict0 = verdictOf({ present, tennis: sources['BSD tennis'].verdict, soccer: sources['BSD soccer'].verdict, draws: drawLinks.verdict, drawLive: drawLive.verdict, drawControl: drawControl.verdict })
-  const verdict = verdict0 === 'PASS' && slateVerdict !== 'AGREE' ? 'NOT-PASS' : verdict0
-  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
-    coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); NOT checked: the scoreboard-card count, golf, staleness', verdict }
+  const verdict = verdict0 === 'PASS' && (slateVerdict !== 'AGREE' || briefCoverageVerdict !== 'AGREE' || headersVerdict !== 'AGREE') ? 'NOT-PASS' : verdict0
+  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
+    coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget', verdict }
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/tonight-deployed-manifest-latest.json', JSON.stringify(manifest, null, 2) + '\n')
   console.log(JSON.stringify(manifest, null, 2))

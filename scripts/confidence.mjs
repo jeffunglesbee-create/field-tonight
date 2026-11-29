@@ -27,6 +27,8 @@ export const ROWS = [
   { id: 'build', name: 'the page builds (dotnet fable + build-site)', needs: 'dotnet', cmd: 'npm run build' },
   { id: 'no-warnings', name: 'the F# project compiles with no warning', needs: 'dotnet', cmd: "set -o pipefail; dotnet build src/Tonight.fsproj --no-restore 2>&1 | tee /tmp/gate-build.txt | tail -1; ! grep -qE 'warning (FS|NU)[0-9]+' /tmp/gate-build.txt" },
   { id: 'scaffold', name: "the scaffold's properties hold", needs: null, cmd: 'node scripts/check-scaffold.mjs --self-test && node scripts/check-scaffold.mjs' },
+  { id: 'poll-governance', name: 'the live-score poll stays the only timer and holds every 2026-11-11/26 condition', needs: null, cmd: 'node scripts/check-live-score-poll.mjs --self-test && node scripts/check-live-score-poll.mjs' },
+  { id: 'forecast-pull-only', name: 'the EPL forecast stays pull-only with no market divergence wording', needs: null, cmd: 'node scripts/check-forecast-pull-only.mjs --self-test && node scripts/check-forecast-pull-only.mjs' },
   { id: 'suite', name: 'the F# suite: every row holds', needs: 'dotnet', cmd: 'node build/VerifyMain.js' },
   { id: 'fs0025', name: 'an unhandled case is a compile error (compile the violation)', needs: 'dotnet', cmd: 'node scripts/proof-fs0025.mjs --self-test && node scripts/proof-fs0025.mjs' },
   { id: 'harness-self-tests', name: "the checkers' own logic (mutation engine, merge, outbox pairing, probes, this gate)", needs: null,

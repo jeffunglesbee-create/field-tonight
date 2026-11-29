@@ -67,6 +67,14 @@ jobs:
           fi
       - name: The scaffold's properties
         run: node scripts/check-scaffold.mjs
+      - name: Live-score poll governance
+        run: |
+          node scripts/check-live-score-poll.mjs --self-test
+          node scripts/check-live-score-poll.mjs
+      - name: Forecast pull-only governance
+        run: |
+          node scripts/check-forecast-pull-only.mjs --self-test
+          node scripts/check-forecast-pull-only.mjs
       - name: The F# suite
         run: node build/VerifyMain.js
       - name: Compile the violation (an unhandled case is a compile error)
