@@ -374,7 +374,7 @@ let scorelinesOf (json: string) : Map<int, string * string> * (int * Tennis.Deco
 [<Emit("AbortSignal.timeout($0)")>]
 let private timeoutSignal (ms: int) : AbortSignal = Util.jsNative
 
-let private DRAW_TIMEOUT_MS = 15000
+let private DRAW_TIMEOUT_MS = 35000
 
 /// Fetch a payload, returning the failure as a value. A rejected promise here
 /// would take the panel down with it.
