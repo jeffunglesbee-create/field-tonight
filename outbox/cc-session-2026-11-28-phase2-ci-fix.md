@@ -1,0 +1,2 @@
+# Phase 2 CI fix
+The verify workflow runs `check-scaffold.mjs --self-test` before `npm ci`; that script imports `build-site.mjs`, which now statically imported `esbuild`, so CI failed with ERR_MODULE_NOT_FOUND and the deploy was skipped (live site stayed on Phase 1). `esbuild` is now imported dynamically inside the build branch only. Reproduced locally by hiding `node_modules` and running the self-test: passes.

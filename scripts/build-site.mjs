@@ -11,7 +11,6 @@
 // the commit it just published: a 200 alone is not proof (an assets Worker with an empty directory also answers 200).
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { build as esbuild } from 'esbuild'
 import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -145,6 +144,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // export condition, the same build the old vendor/solid.js copy existed to select (the
   // `module` field points at the SSR renderer, which yields a page with no reactivity and
   // no error). Test modules are not imported by Program.js, so they cannot ship.
+  // Imported here, not at the top: check-scaffold imports this module for its pure exports (`commitSha`, `ships`,
+  // `headersFile`) in CI steps that run before `npm ci`, and a static import would fail them with ERR_MODULE_NOT_FOUND.
+  const { build: esbuild } = await import('esbuild')
   const built = await esbuild({
     entryPoints: [`${ROOT}build/Program.js`],
     bundle: true,
