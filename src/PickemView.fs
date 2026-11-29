@@ -71,7 +71,8 @@ let private renderRow (mount: HTMLElement) (game: Game) (status: PickStatus) (is
     let row = child mount (el "div" "pk-row" "")
     row.setAttribute ("data-game", game.Id)
 
-    child row (el "div" "pk-row__matchup" (matchupText game.Sport game.Home game.Away)) |> ignore
+    let m = child row (el "div" "pk-row__matchup" "")
+    child m (Scoreboard.gameJumpLink game.Id (matchupText game.Sport game.Home game.Away)) |> ignore
 
     let sides = child row (el "div" "pk-row__sides" "")
     // The buttons go through the SAME ordering function as the label, carrying

@@ -1,5 +1,6 @@
 module Scoreboard
 
+open Fable.Core
 open Browser
 open Browser.Types
 open Desk
@@ -82,6 +83,28 @@ let statusTextWith (startTimePassed: bool) (g: Game) (state: GameState) =
     | Final(_, _, false) -> "Final"
 
 let private statusText (g: Game) (state: GameState) = statusTextWith (startTimePassed g) g state
+
+[<Emit("new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: $0 ? undefined : 'America/New_York', timeZoneName: 'short' }).format(new Date($1))")>]
+let private formatKickoffJs (useLocal: bool) (iso: string) : string = jsNative
+
+/// Human-readable kickoff time for upcoming cards (`Scheduled 7:30 PM EST` or local time),
+/// keeping `statusTextWith` untouched for automated probes and placing the raw ISO on `<time datetime>`.
+let displayStatusText (useLocal: bool) (passed: bool) (g: Game) (state: GameState) : string =
+    match (sportMeta g.Sport).Matchup, state with
+    | NotAContest _, _ -> statusTextWith passed g state
+    | _, Scheduled when not passed ->
+        match g.RawStartTime, g.StartTime with
+        | Some raw, Some _ -> sprintf "Scheduled %s" (formatKickoffJs useLocal raw)
+        | _ -> statusTextWith passed g state
+    | _ -> statusTextWith passed g state
+
+let private tzUseLocal, setTzUseLocal = Solid.createSignal false
+
+[<Emit("(window.getSelection && window.getSelection().toString().length > 0)")>]
+let private hasTextSelection () : bool = jsNative
+
+[<Emit("Boolean($0 && $0.closest && $0.closest('button, a, details, summary, input'))")>]
+let private isInteractiveTarget (target: obj) : bool = jsNative
 
 /// A decode failure in the arc field. Reportable in any game state: this says
 /// the payload was broken, which is a fact about the data, not a drama score.
@@ -510,6 +533,101 @@ let private lineupAffordance (game: Game) : HTMLElement option =
 
 /// What the page can do to ONE card after it is drawn. The poll finds a card by what the feed says (its ESPN event id, joined to the
 /// `Game` the handle holds) and not by where it sits in a list.
+
+/// Client-side quick filters for the scoreboard toolbar.
+type ScoreFilter =
+    | FilterAll
+    | FilterLive
+    | FilterUpcoming
+    | FilterFinal
+    | FilterHasBrief
+    | FilterNationalTv
+
+let isNationalTv (g: Game) : bool =
+    match Scout.broadcastOf g.Streams with
+    | Scout.NationalOnly _ -> true
+    | _ -> false
+
+/// Pure predicate used by the scoreboard toolbar so filter counts and visible cards never disagree.
+let matchesFilter (filter: ScoreFilter) (query: string) (hasBrief: bool) (state: GameState) (g: Game) : bool =
+    let filterOk =
+        match filter with
+        | FilterAll -> true
+        | FilterLive -> match state with InProgress _ -> true | _ -> false
+        | FilterUpcoming -> match state with Scheduled -> true | _ -> false
+        | FilterFinal -> match state with Final _ -> true | _ -> false
+        | FilterHasBrief -> hasBrief
+        | FilterNationalTv -> isNationalTv g
+    if not filterOk then false
+    else
+        let q = query.Trim().ToLowerInvariant()
+        if q = "" then true
+        else
+            let hay =
+                [ g.Home; g.Away; g.League; (sportMeta g.Sport).Label; defaultArg g.Streams ""; defaultArg g.Venue "" ]
+                |> String.concat " "
+                |> fun t -> t.ToLowerInvariant()
+            hay.Contains q
+
+let private sanitizeToken (raw: string) : string =
+    raw
+    |> Seq.map (fun c -> if System.Char.IsLetterOrDigit c then System.Char.ToLowerInvariant c else '-')
+    |> Seq.toArray
+    |> System.String
+
+let safeCardDomId (gameId: string) : string = "card-" + sanitizeToken gameId
+
+let sportAnchorId (sport: Sport) : string = "sport-" + sanitizeToken ((sportMeta sport).Label)
+
+let mutable private resetActiveFilter : (unit -> unit) option = None
+
+let private highlightCard (el: HTMLElement) =
+    if el.hasAttribute "hidden" then
+        resetActiveFilter |> Option.iter (fun f -> f ())
+    el.scrollIntoView ()
+    el.classList.remove "desk-card--flash"
+    ignore el.offsetWidth
+    el.classList.add "desk-card--flash"
+    window.setTimeout ((fun () -> el.classList.remove "desk-card--flash"), 1600) |> ignore
+
+/// Jump from another panel (Field's Pick, Scout's Pick, Deep Cuts, Pick'em) directly to a scoreboard card.
+let jumpToGame (gameId: string) =
+    match document.getElementById (safeCardDomId gameId) with
+    | null -> ()
+    | el -> highlightCard el
+
+/// Jump from a Weather venue row to the first scoreboard card at that venue.
+let jumpToVenue (venueName: string) =
+    let cards = document.querySelectorAll "#desk .desk-card"
+    let mutable found : HTMLElement option = None
+    for i in 0 .. int cards.length - 1 do
+        if found.IsNone then
+            let node = cards.[i] :?> HTMLElement
+            if node.getAttribute "data-venue" = venueName then found <- Some node
+    match found with
+    | Some el -> highlightCard el
+    | None -> ()
+
+/// Cross-panel link that jumps directly to a game's scoreboard card.
+let gameJumpLink (gameId: string) (label: string) : HTMLElement =
+    let a = el "a" "game-jump" label
+    a.setAttribute ("href", "#" + safeCardDomId gameId)
+    a.setAttribute ("data-jump-game", gameId)
+    a.addEventListener ("click", fun ev ->
+        ev.preventDefault ()
+        jumpToGame gameId)
+    a
+
+/// Cross-panel link that jumps directly to the first scoreboard card at a venue.
+let venueJumpLink (venueName: string) : HTMLElement =
+    let a = el "a" "game-jump" venueName
+    a.setAttribute ("href", "#panel-scoreboard")
+    a.setAttribute ("data-jump-venue", venueName)
+    a.addEventListener ("click", fun ev ->
+        ev.preventDefault ()
+        jumpToVenue venueName)
+    a
+
 type CardHandle =
     { Game: Game
       /// The archive's answer, set from outside the page's data (the test affordance).
@@ -548,13 +666,14 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
     // Derived values that recompute reactively rather than being baked in at
     // render time.
     let display = Solid.createMemo (fun () -> scoreText game (shownNow ()))
-    let status = Solid.createMemo (fun () -> statusText game (shownNow ()))
+    let status = Solid.createMemo (fun () -> displayStatusText (tzUseLocal ()) (startTimePassed game) game (shownNow ()))
     // Drama is state-derived now, not immutable: the number is permitted only
     // once the game is final, so the slot has to appear at the moment the game
     // ends and must never be present before it.
     let drama = Solid.createMemo (fun () -> dramaText game (shownNow ()))
 
     let card = el "div" "desk-card" ""
+    card.id <- safeCardDomId game.Id
     card.setAttribute("data-game-id", game.Id)
     // The join key for weather. The card already shows the venue; this makes it
     // machine-readable so the weather fill does not have to parse the header.
@@ -568,7 +687,15 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         [ staticNode "desk-card__header" "" (defaultArg game.Venue "—")
           teamsNode game
           stateNode "desk-card__score" "score" display
-          stateNode "desk-card__status" "status" status
+          (let n = el "time" "desk-card__status" ""
+           n.setAttribute("data-slot", "status")
+           match game.RawStartTime with
+           | Some raw ->
+               n.setAttribute("datetime", raw)
+               n.setAttribute("data-raw-start", raw)
+           | None -> ()
+           Solid.createEffect (fun () -> n.textContent <- status ())
+           n)
           // The feed's clock, `Full time`, or why there is no score. Only a card of a sport the feed is asked about has the node,
           // so every other card keeps its structure byte for byte.
           if (LiveScore.liveSportKey game.Sport).IsSome then
@@ -670,9 +797,14 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         let panelId = "brief-" + safeId
 
         let front = contentHost
-        // A quiet marker on the front face so a reader knows the card turns.
-        // Not a control of its own — the whole card is the control — just a hint.
-        front.appendChild (staticNode "desk-card__flip-hint" "" "brief ›") |> ignore
+        // Real <button> disclosure trigger on the front face so the card itself carries
+        // no outer role="button" (keeping nested <details> lineups/provenance valid ARIA
+        // and letting readers select brief prose cleanly).
+        let flipBtnFront = el "button" "desk-card__flip-btn desk-card__flip-hint" "Brief ›"
+        flipBtnFront.setAttribute("type", "button")
+        flipBtnFront.setAttribute("aria-expanded", "false")
+        flipBtnFront.setAttribute("aria-controls", panelId)
+        front.appendChild flipBtnFront |> ignore
 
         let back = el "div" "desk-card__brief" ""
         back.id <- panelId
@@ -760,31 +892,33 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         provDetails.appendChild (el "div" "desk-card__brief-anchor" anchorText) |> ignore
         back.appendChild provDetails |> ignore
 
+        let flipBtnBack = el "button" "desk-card__flip-btn desk-card__flip-btn--back" "‹ Score"
+        flipBtnBack.setAttribute("type", "button")
+        flipBtnBack.setAttribute("aria-expanded", "true")
+        flipBtnBack.setAttribute("aria-controls", panelId)
+        back.appendChild flipBtnBack |> ignore
+
         let flip = el "div" "desk-card__flip" ""
         flip.appendChild front |> ignore
         flip.appendChild back |> ignore
         card.appendChild flip |> ignore
 
         card.classList.add "desk-card--flippable"
-        card.setAttribute("role", "button")
-        card.setAttribute("tabindex", "0")
-        card.setAttribute("aria-expanded", "false")
-        card.setAttribute("aria-controls", panelId)
 
         let toggle () =
             let open_ = card.classList.contains "is-flipped"
-            if open_ then card.classList.remove "is-flipped"
-            else card.classList.add "is-flipped"
-            card.setAttribute("aria-expanded", if open_ then "false" else "true")
+            let nextOpen = not open_
+            if nextOpen then card.classList.add "is-flipped"
+            else card.classList.remove "is-flipped"
+            let expanded = if nextOpen then "true" else "false"
+            flipBtnFront.setAttribute("aria-expanded", expanded)
+            flipBtnBack.setAttribute("aria-expanded", expanded)
 
-        card.addEventListener("click", fun _ -> toggle ())
-        card.addEventListener("keydown", fun (e: Event) ->
-            let ke = e :?> KeyboardEvent
-            match ke.key with
-            // Enter and Space are the button-activation keys the disclosure
-            // pattern requires; Space would otherwise scroll the page.
-            | "Enter" | " " -> e.preventDefault (); toggle ()
-            | _ -> ())
+        flipBtnFront.addEventListener("click", fun e -> e.stopPropagation (); toggle ())
+        flipBtnBack.addEventListener("click", fun e -> e.stopPropagation (); toggle ())
+        card.addEventListener("click", fun e ->
+            if not (hasTextSelection ()) && not (isInteractiveTarget e.target) then
+                toggle ())
     | _ -> ()
 
     // The lineup disclosure sits below both faces of a flippable card, so it is
@@ -870,6 +1004,7 @@ let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (ta
     for (sport, gs) in groups do
         let meta = sportMeta sport
         let section = el "section" "sport-group" ""
+        section.id <- sportAnchorId sport
         section.setAttribute("data-sport", meta.Label)
 
         // An unmodelled sport is stated on the page rather than rendered as
@@ -893,3 +1028,149 @@ let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (ta
         mount.appendChild section |> ignore
 
     handles
+
+/// Populate the sticky jump bar with links to every `[data-stack]` section and sport pills with counts.
+let renderJumpBar (mount: HTMLElement) (games: Game list) =
+    mount.innerHTML <- ""
+    let sections =
+        [ ("#panel-scoreboard", "Scoreboard")
+          ("#panel-field-pick", "Field's Pick")
+          ("#panel-scout-pick", "Scout's Pick")
+          ("#panel-deep-cuts", "Deep Cuts")
+          ("#panel-pickem", "Pick'em")
+          ("#panel-stats", "Stats")
+          ("#panel-weather", "Weather") ]
+    let secGroup = el "div" "jump-bar__group" ""
+    for (href, label) in sections do
+        let a = el "a" "jump-bar__link" label
+        a.setAttribute("href", href)
+        secGroup.appendChild a |> ignore
+    mount.appendChild secGroup |> ignore
+
+    let sportGroups =
+        games
+        |> List.groupBy (fun g -> g.Sport)
+        |> List.sortBy (fun (sp, gs) -> (-(List.length gs), (sportMeta sp).Label))
+    if not sportGroups.IsEmpty then
+        let spGroup = el "div" "jump-bar__group jump-bar__sports" ""
+        for (sp, gs) in sportGroups do
+            let label = sprintf "%s %d" (sportMeta sp).Label (List.length gs)
+            let a = el "a" "jump-bar__pill" label
+            a.setAttribute("href", "#" + sportAnchorId sp)
+            spGroup.appendChild a |> ignore
+        mount.appendChild spGroup |> ignore
+
+/// Render the scoreboard quick-filter chips, team/network search, ET/Local toggle,
+/// and Compact/Detailed density toggle. Always shows `Showing X of Y games`.
+let renderControls
+    (mount: HTMLElement)
+    (deskMount: HTMLElement)
+    (handles: ResizeArray<CardHandle>)
+    (briefs: Brief list) =
+    mount.innerHTML <- ""
+    let games = handles |> Seq.map (fun h -> h.Game) |> List.ofSeq
+    let byGame = briefsByGame games briefs
+    let briefedIds =
+        byGame
+        |> Map.filter (fun _ b -> not (System.String.IsNullOrWhiteSpace(defaultArg b.Text "")))
+        |> Map.keys
+        |> Set.ofSeq
+
+    let mutable activeFilter = FilterAll
+    let mutable searchQuery = ""
+    let mutable compact = deskMount.classList.contains "is-compact"
+
+    let countEl = el "span" "sb-count" ""
+    countEl.id <- "sb-filter-count"
+    countEl.setAttribute("role", "status")
+
+    let chipBtns = ResizeArray<ScoreFilter * HTMLElement>()
+    let searchInput = el "input" "sb-search" "" :?> HTMLInputElement
+    searchInput.id <- "sb-search"
+    searchInput.``type`` <- "search"
+    searchInput.placeholder <- "Filter teams, leagues, TV…"
+    searchInput.setAttribute("aria-label", "Filter scoreboard games")
+
+    let apply () =
+        let total = handles.Count
+        let mutable shownCount = 0
+        for h in handles do
+            let hasBrief = Set.contains h.Game.Id briefedIds
+            let keep = matchesFilter activeFilter searchQuery hasBrief (h.EffectiveState ()) h.Game
+            match document.getElementById (safeCardDomId h.Game.Id) with
+            | null -> ()
+            | card ->
+                if keep then
+                    card.removeAttribute "hidden"
+                    shownCount <- shownCount + 1
+                else
+                    card.setAttribute("hidden", "")
+        // Hide sport-group wrappers whose cards are all filtered out so empty headings don't linger.
+        let groups = deskMount.querySelectorAll ".sport-group"
+        for i in 0 .. int groups.length - 1 do
+            let sec = groups.[i] :?> HTMLElement
+            let visibleInGroup = sec.querySelectorAll ".desk-card:not([hidden])"
+            if int visibleInGroup.length = 0 then sec.setAttribute("hidden", "")
+            else sec.removeAttribute "hidden"
+        countEl.textContent <- sprintf "Showing %d of %d games" shownCount total
+        for (f, btn) in chipBtns do
+            let on = (f = activeFilter)
+            btn.setAttribute("aria-pressed", if on then "true" else "false")
+            if on then btn.classList.add "sb-chip--on" else btn.classList.remove "sb-chip--on"
+
+    resetActiveFilter <- Some (fun () ->
+        activeFilter <- FilterAll
+        searchQuery <- ""
+        searchInput.value <- ""
+        apply ())
+
+    let chipsRow = el "div" "sb-chips" ""
+    let filters =
+        [ (FilterAll, "All")
+          (FilterLive, "Live")
+          (FilterUpcoming, "Upcoming")
+          (FilterFinal, "Final")
+          (FilterHasBrief, "Has brief")
+          (FilterNationalTv, "National TV") ]
+    for (f, label) in filters do
+        let btn = el "button" "sb-chip" label
+        btn.setAttribute("type", "button")
+        btn.setAttribute("data-filter", label.ToLowerInvariant().Replace(" ", "-"))
+        btn.addEventListener("click", fun _ ->
+            activeFilter <- f
+            apply ())
+        chipBtns.Add(f, btn)
+        chipsRow.appendChild btn |> ignore
+
+    searchInput.addEventListener("input", fun _ ->
+        searchQuery <- searchInput.value
+        apply ())
+
+    let tzBtn = el "button" "sb-toggle" (if tzUseLocal () then "Times: Local" else "Times: ET")
+    tzBtn.id <- "sb-tz-toggle"
+    tzBtn.setAttribute("type", "button")
+    tzBtn.addEventListener("click", fun _ ->
+        let next = not (tzUseLocal ())
+        setTzUseLocal next
+        tzBtn.textContent <- if next then "Times: Local" else "Times: ET")
+
+    let densityBtn = el "button" "sb-toggle" (if compact then "View: Compact" else "View: Detailed")
+    densityBtn.id <- "sb-density-toggle"
+    densityBtn.setAttribute("type", "button")
+    densityBtn.setAttribute("aria-pressed", if compact then "true" else "false")
+    densityBtn.addEventListener("click", fun _ ->
+        compact <- not compact
+        if compact then deskMount.classList.add "is-compact"
+        else deskMount.classList.remove "is-compact"
+        densityBtn.textContent <- if compact then "View: Compact" else "View: Detailed"
+        densityBtn.setAttribute("aria-pressed", if compact then "true" else "false"))
+
+    let toolsRow = el "div" "sb-tools" ""
+    toolsRow.appendChild searchInput |> ignore
+    toolsRow.appendChild tzBtn |> ignore
+    toolsRow.appendChild densityBtn |> ignore
+    toolsRow.appendChild countEl |> ignore
+
+    mount.appendChild chipsRow |> ignore
+    mount.appendChild toolsRow |> ignore
+    apply ()

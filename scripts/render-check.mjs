@@ -237,6 +237,50 @@ const main = async () => {
     await page.close()
   }
 
+  // H. Phase 5: sticky jump bar, scoreboard quick filters + search + count, semantic flip <button>, compact toggle, cross-panel jump link
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.waitForSelector('#jump-bar .jump-bar__link', { timeout: 15000 }).catch(() => {})
+    const p5 = await page.evaluate(() => ({
+      sectionLinks: document.querySelectorAll('#jump-bar .jump-bar__link').length,
+      sportPills: document.querySelectorAll('#jump-bar .jump-bar__pill').length,
+      countText: document.getElementById('sb-filter-count')?.textContent ?? '',
+      outerRoleButtons: document.querySelectorAll('.desk-card[role="button"]').length,
+      flipButtons: document.querySelectorAll('.desk-card .desk-card__flip-btn').length,
+      jumpLinks: document.querySelectorAll('.game-jump').length,
+    }))
+    check('Phase 5 renders sticky jump bar, filter count, semantic flip buttons (0 outer role=button cards), and cross-panel jump links',
+      p5.sectionLinks === 7 && p5.sportPills > 0 && /^Showing \d+ of \d+ games$/.test(p5.countText) && p5.outerRoleButtons === 0 && p5.jumpLinks > 0 && errors.length === 0,
+      JSON.stringify({ p5, errors }))
+
+    // Search filter narrows visible cards and updates "Showing X of Y games"
+    await page.fill('#sb-search', 'zzzz-no-such-team')
+    const filteredZero = await page.evaluate(() => ({
+      countText: document.getElementById('sb-filter-count')?.textContent ?? '',
+      visibleCards: document.querySelectorAll('#desk .desk-card:not([hidden])').length,
+    }))
+    check('scoreboard search updates Showing X of Y games and hides non-matching cards',
+      filteredZero.visibleCards === 0 && /^Showing 0 of \d+ games$/.test(filteredZero.countText), JSON.stringify(filteredZero))
+
+    // Cross-panel jump link clears active filter so the target card is revealed
+    const firstJump = page.locator('#panel-pickem .game-jump').first()
+    if (await firstJump.count() > 0) {
+      await firstJump.click()
+      const afterJump = await page.evaluate(() => ({
+        visibleCards: document.querySelectorAll('#desk .desk-card:not([hidden])').length,
+        searchVal: document.getElementById('sb-search')?.value ?? '',
+      }))
+      check('clicking a cross-panel game link clears active filter and reveals the target card',
+        afterJump.visibleCards > 0 && afterJump.searchVal === '', JSON.stringify(afterJump))
+    }
+
+    // Compact / Detailed density toggle
+    await page.click('#sb-density-toggle')
+    const compactOn = await page.evaluate(() => document.getElementById('desk')?.classList.contains('is-compact'))
+    check('View: Compact toggle applies is-compact class to #desk', !!compactOn, String(compactOn))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

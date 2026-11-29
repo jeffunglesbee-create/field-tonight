@@ -73,7 +73,7 @@ let private tennisDecoder: Decoder<LiveItem> =
         { Source = BsdTennis
           Id = matchId
           Label = label
-          Detail = [ round; set ] |> List.choose id |> String.concat " · "
+          Detail = [ round; set ] |> List.choose id |> List.filter (fun s -> not (String.IsNullOrWhiteSpace s)) |> String.concat " · "
           TournamentId = get.Optional.At [ "tournament"; "id" ] Decode.int
           TournamentName = get.Optional.At [ "tournament"; "name" ] Decode.string
           Liveness = (if status = "live" then Live else UnknownWord status)
@@ -91,7 +91,7 @@ let private soccerDecoder: Decoder<LiveItem> =
         { Source = BsdSoccer
           Id = eventId
           Label = sprintf "%s v %s" home away
-          Detail = [ league; period; minute ] |> List.choose id |> String.concat " · "
+          Detail = [ league; period; minute ] |> List.choose id |> List.filter (fun s -> not (String.IsNullOrWhiteSpace s)) |> String.concat " · "
           TournamentId = None
           TournamentName = None
           Liveness = (match status with "inprogress" -> Live | "finished" -> Ended | "notstarted" -> NotStarted | other -> UnknownWord other)

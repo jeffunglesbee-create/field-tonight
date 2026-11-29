@@ -54,7 +54,8 @@ let private venueRow (mount: HTMLElement) (vw: VenueWeather) =
                                     | OpenAir -> "open"
                                     | Retractable -> "retractable"
                                     | Dome -> "dome"))
-    child row (el "div" "wx-row__venue" vw.Venue) |> ignore
+    let v = child row (el "div" "wx-row__venue" "")
+    child v (Scoreboard.venueJumpLink vw.Venue) |> ignore
     child row (el "div" "wx-row__conditions" (describeConditions vw.Reading)) |> ignore
     let note = child row (el "div" "wx-row__roof" (roofNote vw.Roof))
     // The honest limit, in the accessible name as well as the text. Playground

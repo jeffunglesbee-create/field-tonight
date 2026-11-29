@@ -89,7 +89,8 @@ let renderFieldPick (mount: HTMLElement) (outcome: PickOutcome) =
                 child row (el "span" "pick-chaser__reasons" (String.concat " · " entry.Reasons)) |> ignore
     | Picked board ->
         let leader = child panel (el "div" "pick-leader" "")
-        child leader (el "div" "pick-leader__matchup" (entryMatchup board.Leader)) |> ignore
+        let m = child leader (el "div" "pick-leader__matchup" "")
+        child m (Scoreboard.gameJumpLink board.Leader.GameId (entryMatchup board.Leader)) |> ignore
 
         // The tie is stated where someone will read it, not buried. Three games
         // scored identically on 2026-07-07 and production's `scored[0]` picked
@@ -152,7 +153,8 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
                          + "The pick moves on as games end, and none is left to watch.")) |> ignore
     | Chosen choice ->
         let leader = child panel (el "div" "pick-leader" "")
-        child leader (el "div" "pick-leader__matchup" (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
+        let m = child leader (el "div" "pick-leader__matchup" "")
+        child m (Scoreboard.gameJumpLink choice.Choice.Id (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
         match choice.Level with
         | [] -> ()
         | level ->
@@ -242,7 +244,8 @@ let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (
         match r.Outcome with
         | Chosen choice ->
             let leader = child section (el "div" "pick-leader" "")
-            child leader (el "div" "pick-leader__matchup" (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
+            let m = child leader (el "div" "pick-leader__matchup" "")
+            child m (Scoreboard.gameJumpLink choice.Choice.Id (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
             match choice.Level with
             | [] -> ()
             | level ->

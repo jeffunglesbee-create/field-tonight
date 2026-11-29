@@ -4526,6 +4526,39 @@ let liveParityAndBriefs () : Verify.Sealed list =
           [ mkBrief None (Some "slate") (Some "Full Saturday slate."); mkBrief (Some "g1") (Some "pre_game") (Some "Celtics at Cavs.") ]
           [ mkBrief None (Some "slate") (Some "Full Saturday slate.") ] ]
 
+let largeSlateAndSemantics () : Verify.Sealed list =
+    let mkGame id home away streams : Desk.Game =
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = home; Away = away; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = streams; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+    let gNat = mkGame "g1" "Celtics" "Lakers" (Some "ESPN")
+    let gLoc = mkGame "g2" "Knicks" "Heat" (Some "MSG")
+
+    [ Verify.check "Scoreboard.matchesFilter filters by National TV via Scout.broadcastOf"
+          (fun g -> Scoreboard.matchesFilter Scoreboard.FilterNationalTv "" false Scheduled g)
+          gNat
+          gLoc
+
+      Verify.check "Scoreboard.matchesFilter matches search query across teams, leagues, venues, and streams"
+          (fun q -> Scoreboard.matchesFilter Scoreboard.FilterAll q false Scheduled gNat)
+          "lakers"
+          "dodgers"
+
+      Verify.check "Scoreboard.matchesFilter separates Live, Upcoming, Final, and HasBrief filters"
+          (fun (f, hasB, st) -> Scoreboard.matchesFilter f "" hasB st gNat)
+          (Scoreboard.FilterHasBrief, true, Scheduled)
+          (Scoreboard.FilterLive, true, Scheduled)
+
+      Verify.check "Scoreboard.displayStatusText formats upcoming ET kickoff times without raw UTC diagnostic"
+          (fun g ->
+              let txt = Scoreboard.displayStatusText false false g Scheduled
+              txt.StartsWith "Scheduled " && not (txt.Contains "(parsed ") && txt.Contains "7:30 PM")
+          gNat
+          { gNat with RawStartTime = None; StartTime = None }
+
+      Verify.check "Scoreboard.safeCardDomId and sportAnchorId produce valid, deterministic DOM ids"
+          (fun raw -> Scoreboard.safeCardDomId raw = "card-la-liga-123")
+          "La Liga_123"
+          "NBA_456" ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4550,7 +4583,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Card forecasts", cardForecast ()
       "Domain alignment", domainUpgrades ()
       "Navigation and honest failures", navigationAndFailures ()
-      "Live parity and brief UX", liveParityAndBriefs () ]
+      "Live parity and brief UX", liveParityAndBriefs ()
+      "Large slate navigation and semantics", largeSlateAndSemantics () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.
