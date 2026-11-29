@@ -799,6 +799,11 @@ let private start () =
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
+            let savedServices =
+                match Broadcast.tryLoadServices () with
+                | Ok svcs -> svcs
+                | Error _ -> Set.empty
+
             // Scout's Pick runs on the SAME payload the slate came from — its
             // gates read game fields, not a separate endpoint.
             match document.getElementById "panel-scout-pick" with
@@ -808,7 +813,7 @@ let private start () =
                     match payload.Series with
                     | Present rows -> List.length rows
                     | Absent | EmptyOrFailed -> 0
-                PickView.renderScoutPick mount games seriesEntries
+                PickView.renderScoutPickWith mount savedServices games seriesEntries
 
             // Deep Cuts: the same payload, one Scout's choice per window of the day.
             match document.getElementById "panel-deep-cuts" with
@@ -818,7 +823,7 @@ let private start () =
                     match payload.Series with
                     | Present rows -> List.length rows
                     | Absent | EmptyOrFailed -> 0
-                PickView.renderDeepCuts mount payload.Date games seriesEntries
+                PickView.renderDeepCutsWith mount savedServices payload.Date games seriesEntries
 
             // Field's Pick comes from a DIFFERENT route — the analytics
             // newspaper bundle, not /context/date — so it is fetched separately
@@ -834,7 +839,7 @@ let private start () =
                 |> Promise.iter (fun result ->
                     Epoch.commit epoch (fun () ->
                         let textResult = result |> Result.map (fun r -> r.Body)
-                        PickView.renderFieldPick mount (Pick.resolveFetchOutcome textResult)))
+                        PickView.renderFieldPickWith mount games savedServices (Pick.resolveFetchOutcome textResult)))
 
             // Pick'em runs on the same slate, and needs the date for storage
             // keying — the viewer's picks belong to the day they were made.

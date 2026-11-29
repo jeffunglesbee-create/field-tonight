@@ -42,11 +42,73 @@ let private reasonChips (reasons: string list) =
         child row (el "span" "pick-reason" reason) |> ignore
     row
 
+/// Compact 1-line scouting & watch-action footer shared across Field's Pick,
+/// Scout's Pick, and Deep Cuts. Single-dimension factual chips only (ADR-002 clean):
+/// Stakes, Market Tilt, Park/Venue, and direct Watch link from Broadcast.resolveGame.
+let private scoutingFooter (userServices: Set<Broadcast.Service>) (g: Game) : HTMLElement option =
+    let chips = ResizeArray<HTMLElement>()
+    match Editorial.roundBadgeText g with
+    | Some badge -> chips.Add (el "span" "pick-reason pick-reason--stakes" badge)
+    | None -> ()
+    match winProbability g with
+    | TwoWayWP tw ->
+        let hp = float (Units.toPct (Market.twoWayHome tw))
+        let ap = float (Units.toPct (Market.twoWayAway tw))
+        let favPct = max hp ap
+        let favName = if hp >= ap then g.Home else g.Away
+        let txt =
+            if favPct <= 53.0 then sprintf "Coin-flip (%.0f/%.0f)" hp ap
+            elif favPct >= 70.0 then sprintf "%s %.0f%%" favName favPct
+            else sprintf "%s %.0f%%" favName favPct
+        chips.Add (el "span" "pick-reason" txt)
+    | ThreeWayWP tw ->
+        let hp = float (Units.toPct (Market.threeWayHome tw))
+        let dp = float (Units.toPct (Market.threeWayDraw tw))
+        let ap = float (Units.toPct (Market.threeWayAway tw))
+        let favPct = max hp ap
+        let favName = if hp >= ap then g.Home else g.Away
+        chips.Add (el "span" "pick-reason" (sprintf "%s %.0f%% · Draw %.0f%%" favName favPct dp))
+    | ThreeWayDrawMissing | NoWinProbability -> ()
+    match g.Venue |> Option.bind Scouting.tryParkByVenue with
+    | Some pf ->
+        let dev = Scouting.runsDeviation pf
+        let sign = if dev = 0 then "0%" else sprintf "%+d%%" dev
+        chips.Add (el "span" "pick-reason" (sprintf "%s (%s runs)" (Scouting.venueOf pf) sign))
+    | None ->
+        match g.Venue |> Option.bind Venues.tryFind with
+        | Some v ->
+            let cover =
+                match Weather.roofState v.Roof with
+                | Weather.PlayedInTheOpen -> "open air"
+                | Weather.Covered -> "fixed roof"
+                | Weather.UnknownRoofState -> "retractable"
+            chips.Add (el "span" "pick-reason" (sprintf "%s · %s" v.Name cover))
+        | None -> ()
+    let target = Broadcast.resolveGame userServices g
+    match target.Url with
+    | Some url ->
+        let a = document.createElement "a"
+        a.className <- if target.IsFreeOTA then "pick-watch-link pick-watch-link--free" else "pick-watch-link"
+        a.setAttribute ("href", url)
+        a.setAttribute ("target", "_blank")
+        a.setAttribute ("rel", "noopener noreferrer")
+        a.textContent <- if target.IsFreeOTA then sprintf "Watch free (%s)" target.Label else sprintf "Watch (%s)" target.Label
+        chips.Add a
+    | None when target.Label <> "" ->
+        chips.Add (el "span" "pick-reason" target.Label)
+    | _ -> ()
+    if chips.Count = 0 then None
+    else
+        let row = el "div" "pick-scouting" ""
+        row.setAttribute ("data-testid", "pick-scouting")
+        for c in chips do row.appendChild c |> ignore
+        Some row
+
 // ---------------------------------------------------------------------------
 // Field's Pick
 // ---------------------------------------------------------------------------
 
-let renderFieldPick (mount: HTMLElement) (outcome: PickOutcome) =
+let renderFieldPickWith (mount: HTMLElement) (games: Game list) (userServices: Set<Broadcast.Service>) (outcome: PickOutcome) =
     mount.innerHTML <- ""
     // The one-page view collapses a section with nothing to show to one line that says why (index.html, `data-collapse`). Set from the
     // outcome, never from the rendered prose.
@@ -101,6 +163,9 @@ let renderFieldPick (mount: HTMLElement) (outcome: PickOutcome) =
         | None -> ()
 
         child leader (reasonChips board.Leader.Reasons) |> ignore
+        match games |> List.tryFind (fun g -> g.Id = board.Leader.GameId) |> Option.bind (scoutingFooter userServices) with
+        | Some foot -> leader.appendChild foot |> ignore
+        | None -> ()
 
         match board.Brief with
         | Some brief -> child leader (el "p" "pick-brief" brief) |> ignore
@@ -115,6 +180,9 @@ let renderFieldPick (mount: HTMLElement) (outcome: PickOutcome) =
                 // SealedRank to a string, so this is not a discipline the
                 // renderer has to remember.
                 child row (el "span" "pick-chaser__reasons" (String.concat " · " chaser.Reasons)) |> ignore
+
+let renderFieldPick (mount: HTMLElement) (outcome: PickOutcome) =
+    renderFieldPickWith mount [] Set.empty outcome
 
 // ---------------------------------------------------------------------------
 // Scout's Pick
@@ -132,7 +200,7 @@ let private gateAnswerText (answer: GateAnswer) =
     | DoesNotQualify because -> sprintf "no — %s" because
     | Unanswerable missing -> sprintf "cannot tell — needs %s" missing
 
-let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int) =
+let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     mount.removeAttribute "data-collapse"
     let panel = child mount (el "div" "pick-panel" "")
@@ -164,6 +232,9 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
                                      (level |> List.map (fun g -> matchupText g.Sport g.Home g.Away) |> String.concat "; "))) |> ignore
         child leader (el "div" "pick-brief" (verdictSummary (Qualifying choice.Gates))) |> ignore
         child leader (el "div" "pick-chaser__reasons" (sprintf "Chosen as %s." choice.Basis)) |> ignore
+        match scoutingFooter userServices choice.Choice with
+        | Some foot -> leader.appendChild foot |> ignore
+        | None -> ()
         if choice.Finished > 0 then
             child leader (el "div" "pick-chaser__reasons"
                             (sprintf "%d qualifier%s already finished, so the pick has moved on."
@@ -214,6 +285,9 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
                             (sprintf "Broadcast outlets not in the registry: %s"
                                      (String.concat ", " unmodelled))) |> ignore
 
+let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int) =
+    renderScoutPickWith mount Set.empty games seriesEntries
+
 // ---------------------------------------------------------------------------
 // Deep Cuts
 // ---------------------------------------------------------------------------
@@ -223,7 +297,7 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
 // counted by reason at the foot, so the panel never reads as more complete than it is.
 // No gate names in this text, for the same reason as Scout's leader line.
 
-let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (seriesEntries: int) =
+let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (slateDate: string) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "pick-panel" "")
     child panel (el "h2" "" "Deep Cuts") |> ignore
@@ -255,6 +329,9 @@ let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (
                                          (level |> List.map (fun g -> matchupText g.Sport g.Home g.Away) |> String.concat "; "))) |> ignore
             child leader (el "div" "pick-brief" (verdictSummary (Qualifying choice.Gates))) |> ignore
             child leader (el "div" "pick-chaser__reasons" (sprintf "Chosen as %s." choice.Basis)) |> ignore
+            match scoutingFooter userServices choice.Choice with
+            | Some foot -> leader.appendChild foot |> ignore
+            | None -> ()
             if choice.Finished > 0 then
                 child leader (el "div" "pick-chaser__reasons"
                                 (sprintf "%d qualifier%s already finished in this window."
@@ -279,3 +356,6 @@ let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (
             |> List.map (fun (why, k) -> sprintf "%d %s" k why)
             |> String.concat ", "
         child panel (el "p" "pick-empty deep-cuts__unplaced" (sprintf "Not placed in a window: %s." counts)) |> ignore
+
+let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (seriesEntries: int) =
+    renderDeepCutsWith mount Set.empty slateDate games seriesEntries

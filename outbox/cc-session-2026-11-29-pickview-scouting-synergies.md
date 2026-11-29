@@ -1,0 +1,4 @@
+# Phase 5b — Compact Scouting & Watch-Link Synergies in PickView
+
+- **Shared 1-line scouting footer (`src/PickView.fs`, `src/Program.fs`, `site/index.html`):** Added `scoutingFooter` rendering single-dimension factual chips (ADR-002 clean) for Stakes (`Editorial.roundBadgeText`), Market Tilt (`Desk.winProbability`), Park/Venue (`Scouting.tryParkByVenue` / `Venues.tryFind`), and direct Watch action (`Broadcast.resolveGame`) under Field's Pick (`renderFieldPickWith`), Scout's Pick (`renderScoutPickWith`), and Deep Cuts (`renderDeepCutsWith`) while keeping full Scouting Reports in `#panel-stats` and Desk Briefs in `#panel-desk-note`.
+- **Verification:** Full 14-row conjunction gate (`node scripts/confidence.mjs`) + live Chromium verification against `https://field-tonight.jeffunglesbee.workers.dev/`.
