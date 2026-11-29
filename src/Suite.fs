@@ -4570,6 +4570,46 @@ let largeSlateAndSemantics () : Verify.Sealed list =
           "La Liga_123"
           "NBA_456" ]
 
+let additiveFeatures () : Verify.Sealed list =
+    let mkOdds sp tot ml : Desk.Odds =
+        { Source = "draftkings"; MoneylineHome = ml; MoneylineAway = Some 130; MoneylineDraw = None; CapturedAt = None; RawCapturedAt = None; SpreadHome = sp; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None; TotalOver = tot; TotalUnder = None; SpreadKeyPresent = sp.IsSome; TotalKeyPresent = tot.IsSome }
+    let baseGame : Desk.Game =
+        { Id = "g1"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Celtics"; Away = "Lakers"; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = Some "ESPN, ABC"; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = Decoded(mkOdds (Some -3.5) (Some 228.5) (Some -150)); ClosingOdds = Decoded(mkOdds (Some -5.0) (Some 231.0) (Some -190)); Overtime = RegulationOnly; EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
+
+    [ Verify.check "Scoreboard.lineMovementText reports Opening -> Closing deltas and returns None when unchanged"
+          (fun g ->
+              match Scoreboard.lineMovementText g with
+              | Some txt -> txt.Contains "-3.5 → -5.0" && txt.Contains "228.5 → 231.0"
+              | None -> false)
+          baseGame
+          { baseGame with ClosingOdds = baseGame.OpeningOdds }
+
+      Verify.check "Scoreboard.timeWindowOf buckets ET kickoffs into Prime Time vs Afternoon"
+          (fun g -> Scoreboard.timeWindowOf g = "Prime Time (7–9 PM ET)")
+          baseGame
+          { baseGame with RawStartTime = Some "2026-11-28T18:00Z"; StartTime = Some(System.DateTimeOffset.Parse("2026-11-28T18:00:00Z")) }
+
+      Verify.check "Scoreboard.tvNetworksOf splits multi-network stream strings cleanly"
+          (fun g -> Scoreboard.tvNetworksOf g = [ "ESPN"; "ABC" ])
+          baseGame
+          { baseGame with Streams = None }
+
+      Verify.check "Scoreboard.morningAfterSummary only counts Final games (ADR-002 amnesty) and detects OT and closing upsets"
+          (fun gs ->
+              let m = Scoreboard.morningAfterSummary gs
+              m.FinalsCount = 1 && List.length m.OvertimeGames = 1 && List.length m.ClosingUpsets = 1)
+          [ { baseGame with HomeScore = Some 100; AwayScore = Some 105; Overtime = WentToOvertime; FinalizedAt = Some "2026-11-29T03:00Z" }
+            baseGame ]
+          [ baseGame ]
+
+      Verify.check "Pickem.serializeLedger / parseLedger round-trips multi-date pick backups"
+          (fun raw ->
+              let parsed = Pickem.parseLedger raw
+              List.length parsed = 2 && Map.tryFind "g1" (snd parsed.[0]) = Some Pickem.Home)
+          "2026-11-28|g1=home;g2=away
+2026-11-27|g3=away"
+          "not-a-date|g1=home" ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4595,7 +4635,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Domain alignment", domainUpgrades ()
       "Navigation and honest failures", navigationAndFailures ()
       "Live parity and brief UX", liveParityAndBriefs ()
-      "Large slate navigation and semantics", largeSlateAndSemantics () ]
+      "Large slate navigation and semantics", largeSlateAndSemantics ()
+      "Additive features", additiveFeatures () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

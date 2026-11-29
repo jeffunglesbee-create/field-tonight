@@ -155,13 +155,25 @@ let private renderSparkline (zone: AmnestyZone) (g: Game) : HTMLElement option =
             // The chart is decorative on top of a caption that already states
             // the peak, so it is hidden from assistive tech rather than read out
             // as thirty unlabelled boxes.
-            row.setAttribute ("aria-hidden", "true")
-            for bar in bars do
+            let capEl = el "div" "spark__caption" caption
+            row.setAttribute ("role", "group")
+            row.setAttribute ("aria-label", caption)
+            let totalBars = List.length bars
+            bars |> List.iteri (fun idx bar ->
+                let style = barHeightStyle zone bar
                 let b = el "div" "spark__bar" ""
-                b.setAttribute ("style", barHeightStyle zone bar)
-                row.appendChild b |> ignore
+                b.setAttribute ("style", style)
+                b.setAttribute ("tabindex", "0")
+                let pct = style.Replace("height:", "").Replace(";", "").Trim()
+                let label = sprintf "sample %d/%d · %s" (idx + 1) totalBars pct
+                b.setAttribute ("title", label)
+                b.addEventListener("mouseenter", fun _ -> capEl.textContent <- label)
+                b.addEventListener("focus", fun _ -> capEl.textContent <- label)
+                b.addEventListener("mouseleave", fun _ -> capEl.textContent <- caption)
+                b.addEventListener("blur", fun _ -> capEl.textContent <- caption)
+                row.appendChild b |> ignore)
             wrap.appendChild row |> ignore
-            wrap.appendChild (el "div" "spark__caption" caption) |> ignore
+            wrap.appendChild capEl |> ignore
             // Named, never counted — and never silently clamped away. A sample
             // outside the stated 0-100 domain is upstream drift, and
             // `arcOutOfDomain` existed for a full day computing that answer with
@@ -535,6 +547,104 @@ let private lineupAffordance (game: Game) : HTMLElement option =
 /// `Game` the handle holds) and not by where it sits in a list.
 
 /// Client-side quick filters for the scoreboard toolbar.
+
+/// Opening -> Closing market movement delta chip, computed only when both snapshots
+/// decoded and at least one price/line actually moved.
+let lineMovementText (g: Game) : string option =
+    match g.OpeningOdds, g.ClosingOdds with
+    | Decoded o, Decoded c ->
+        let fmtSpread (v: float) = if v > 0.0 then sprintf "+%.1f" v else sprintf "%.1f" v
+        let fmtMl (v: int) = if v > 0 then sprintf "+%d" v else sprintf "%d" v
+        let parts =
+            [ match o.SpreadHome, c.SpreadHome with
+              | Some a, Some b when System.Math.Abs(a - b) >= 0.25 ->
+                  yield sprintf "Spread %s → %s" (fmtSpread a) (fmtSpread b)
+              | _ -> ()
+              match o.TotalOver, c.TotalOver with
+              | Some a, Some b when System.Math.Abs(a - b) >= 0.25 ->
+                  yield sprintf "O/U %.1f → %.1f" a b
+              | _ -> ()
+              match o.MoneylineHome, c.MoneylineHome with
+              | Some a, Some b when a <> b ->
+                  yield sprintf "ML %s → %s" (fmtMl a) (fmtMl b)
+              | _ -> () ]
+        if parts.IsEmpty then None
+        else Some("Move: " + String.concat " · " parts)
+    | _ -> None
+
+[<Emit("Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/New_York' }).format(new Date($0)))")>]
+let private etHourJs (iso: string) : int = jsNative
+
+/// Chronological ET time window for the `By Time` planning view.
+let timeWindowOf (g: Game) : string =
+    match g.RawStartTime, g.StartTime with
+    | Some raw, Some _ ->
+        let h = etHourJs raw
+        if h < 17 then "Afternoon (before 5 PM ET)"
+        elif h < 19 then "Early Evening (5–7 PM ET)"
+        elif h < 21 then "Prime Time (7–9 PM ET)"
+        else "Late Night (9 PM+ ET)"
+    | _ -> "No Kickoff Time"
+
+/// Broadcast networks on a game for the `TV Guide` planning view.
+let tvNetworksOf (g: Game) : string list =
+    match g.Streams with
+    | None -> [ "Unlisted / Local" ]
+    | Some raw ->
+        let parts =
+            raw.Split([| ','; '/' |], System.StringSplitOptions.RemoveEmptyEntries)
+            |> Array.map (fun x -> x.Trim())
+            |> Array.filter (fun x -> x <> "")
+            |> Array.distinct
+            |> Array.toList
+        if parts.IsEmpty then [ "Unlisted / Local" ] else parts
+
+let private PINS_KEY = "field_tonight_pins"
+let private FAVS_KEY = "field_tonight_favs"
+
+let private loadSetKey (key: string) : Set<string> =
+    try
+        match window.localStorage.getItem key with
+        | null | "" -> Set.empty
+        | raw -> raw.Split(';') |> Array.filter (fun x -> x <> "") |> Set.ofArray
+    with _ -> Set.empty
+
+let private saveSetKey (key: string) (values: Set<string>) =
+    try
+        window.localStorage.setItem (key, values |> Set.toSeq |> String.concat ";")
+    with _ -> ()
+
+let mutable private pinnedGames : Set<string> = Set.empty
+let mutable private favoriteTeams : Set<string> = Set.empty
+let mutable private onMySlateChanged : (unit -> unit) option = None
+let mutable private currentSlateDate : string = ""
+
+[<Emit("navigator.clipboard && navigator.clipboard.writeText($0)")>]
+let private copyToClipboardJs (_text: string) : unit = jsNative
+
+let private initPersonalization () =
+    pinnedGames <- loadSetKey PINS_KEY
+    favoriteTeams <- loadSetKey FAVS_KEY
+
+let private togglePin (gameId: string) =
+    if Set.contains gameId pinnedGames then pinnedGames <- Set.remove gameId pinnedGames
+    else pinnedGames <- Set.add gameId pinnedGames
+    saveSetKey PINS_KEY pinnedGames
+    onMySlateChanged |> Option.iter (fun f -> f ())
+
+let private addFavoriteTeam (name: string) =
+    let clean = name.Trim()
+    if clean <> "" then
+        favoriteTeams <- Set.add clean favoriteTeams
+        saveSetKey FAVS_KEY favoriteTeams
+        onMySlateChanged |> Option.iter (fun f -> f ())
+
+let private removeFavoriteTeam (name: string) =
+    favoriteTeams <- Set.remove name favoriteTeams
+    saveSetKey FAVS_KEY favoriteTeams
+    onMySlateChanged |> Option.iter (fun f -> f ())
+
+
 type ScoreFilter =
     | FilterAll
     | FilterLive
@@ -714,6 +824,9 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
           // panel is where the difference between those is stated.
           staticNode "desk-card__wx" "weather" ""
           staticNode "desk-card__odds" "odds" (oddsText game)
+          match lineMovementText game with
+          | Some mv -> staticNode "desk-card__move" "move" mv
+          | None -> ()
           // Win probability in the shape the market actually has, through
           // Market.fs — two-way for most sports, three-way for soccer, and an
           // explicit "no draw price served" rather than a two-way complement
@@ -927,6 +1040,44 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
      | Some node -> card.appendChild node |> ignore
      | None -> ())
 
+    // Compact card actions: Pin to My Slate + Copy direct ?date=&game= link + Reveal (in spoiler-free mode).
+    let actions = el "div" "desk-card__actions" ""
+    let pinBtn = el "button" "desk-card__act" (if Set.contains game.Id pinnedGames then "★ Pinned" else "☆ Pin")
+    pinBtn.setAttribute("type", "button")
+    pinBtn.setAttribute("data-pin-btn", game.Id)
+    pinBtn.addEventListener("click", fun e ->
+        e.stopPropagation ()
+        togglePin game.Id
+        let on = Set.contains game.Id pinnedGames
+        pinBtn.textContent <- if on then "★ Pinned" else "☆ Pin")
+    actions.appendChild pinBtn |> ignore
+
+    let linkBtn = el "button" "desk-card__act" "Link"
+    linkBtn.setAttribute("type", "button")
+    linkBtn.addEventListener("click", fun e ->
+        e.stopPropagation ()
+        let q =
+            Desk.withQueryParam (if currentSlateDate <> "" then "?date=" + currentSlateDate else window.location.search) "game" game.Id
+        let fullUrl = window.location.origin + window.location.pathname + q
+        copyToClipboardJs fullUrl
+        linkBtn.textContent <- "Copied"
+        window.setTimeout ((fun () -> linkBtn.textContent <- "Link"), 1400) |> ignore)
+    actions.appendChild linkBtn |> ignore
+
+    let revealBtn = el "button" "desk-card__act desk-card__reveal" "Reveal score"
+    revealBtn.setAttribute("type", "button")
+    revealBtn.addEventListener("click", fun e ->
+        e.stopPropagation ()
+        let rev = card.getAttribute "data-revealed" = "true"
+        if rev then
+            card.removeAttribute "data-revealed"
+            revealBtn.textContent <- "Reveal score"
+        else
+            card.setAttribute("data-revealed", "true")
+            revealBtn.textContent <- "Hide score")
+    actions.appendChild revealBtn |> ignore
+    card.appendChild actions |> ignore
+
     mount.appendChild card |> ignore
 
     { Game = game
@@ -1005,6 +1156,7 @@ let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
     briefed, List.length games
 
 let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (table: unit -> CardForecast.TableState) =
+    initPersonalization ()
     let handles = ResizeArray<CardHandle>()
 
     // game.Id -> its brief, resolved once for the whole slate. Empty when the
@@ -1184,12 +1336,91 @@ let renderControls
         densityBtn.textContent <- if compact then "View: Compact" else "View: Detailed"
         densityBtn.setAttribute("aria-pressed", if compact then "true" else "false"))
 
+    let mutable spoilerFree = deskMount.classList.contains "is-spoiler-free"
+    let spoilerBtn = el "button" "sb-toggle" (if spoilerFree then "Scores: Hidden" else "Hide scores")
+    spoilerBtn.id <- "sb-spoiler-toggle"
+    spoilerBtn.setAttribute("type", "button")
+    spoilerBtn.setAttribute("aria-pressed", if spoilerFree then "true" else "false")
+    spoilerBtn.addEventListener("click", fun _ ->
+        spoilerFree <- not spoilerFree
+        if spoilerFree then deskMount.classList.add "is-spoiler-free"
+        else deskMount.classList.remove "is-spoiler-free"
+        spoilerBtn.textContent <- if spoilerFree then "Scores: Hidden" else "Hide scores"
+        spoilerBtn.setAttribute("aria-pressed", if spoilerFree then "true" else "false"))
+
+    // Planning view switcher: By Sport (default #desk) | By Time | TV Guide
+    let altMount = document.getElementById "desk-alt"
+    let viewBtns = ResizeArray<string * HTMLElement>()
+    let renderAltView (mode: string) =
+        match altMount with
+        | null -> ()
+        | am ->
+            am.innerHTML <- ""
+            if mode = "sport" then
+                am.setAttribute("hidden", "")
+                deskMount.removeAttribute "hidden"
+            else
+                deskMount.setAttribute("hidden", "")
+                am.removeAttribute "hidden"
+                let buckets =
+                    if mode = "time" then
+                        let order = [ "Afternoon (before 5 PM ET)"; "Early Evening (5–7 PM ET)"; "Prime Time (7–9 PM ET)"; "Late Night (9 PM+ ET)"; "No Kickoff Time" ]
+                        games
+                        |> List.groupBy timeWindowOf
+                        |> List.sortBy (fun (k, _) -> order |> List.tryFindIndex ((=) k) |> Option.defaultValue 99)
+                    else
+                        games
+                        |> List.collect (fun g -> tvNetworksOf g |> List.map (fun net -> net, g))
+                        |> List.groupBy fst
+                        |> List.map (fun (net, pairs) -> net, pairs |> List.map snd)
+                        |> List.sortBy (fun (net, gs) -> (-(List.length gs), net))
+                for (heading, gs) in buckets do
+                    let sec = el "section" "alt-group" ""
+                    sec.appendChild (el "h3" "alt-group__title" (sprintf "%s · %d" heading (List.length gs))) |> ignore
+                    let ul = el "ul" "alt-group__list" ""
+                    for g in gs |> List.sortBy (fun x -> x.StartTime |> Option.defaultValue System.DateTimeOffset.MaxValue) do
+                        let li = el "li" "alt-group__item" ""
+                        let a = gameJumpLink g.Id (matchupText g.Sport g.Home g.Away)
+                        a.addEventListener("click", fun _ ->
+                            // Switch back to By Sport so the target card is visible when jumped to
+                            for (m, b) in viewBtns do
+                                let on = (m = "sport")
+                                b.setAttribute("aria-pressed", if on then "true" else "false")
+                                if on then b.classList.add "sb-chip--on" else b.classList.remove "sb-chip--on"
+                            am.setAttribute("hidden", "")
+                            deskMount.removeAttribute "hidden"
+                            jumpToGame g.Id)
+                        li.appendChild a |> ignore
+                        let meta =
+                            sprintf " · %s · %s" (sportMeta g.Sport).Label (displayStatusText (tzUseLocal ()) (startTimePassed g) g (gameState g))
+                        li.appendChild (el "span" "alt-group__meta" meta) |> ignore
+                        ul.appendChild li |> ignore
+                    sec.appendChild ul |> ignore
+                    am.appendChild sec |> ignore
+
+    let viewRow = el "div" "sb-views" ""
+    for (mode, label) in [ ("sport", "By Sport"); ("time", "By Time"); ("tv", "TV Guide") ] do
+        let b = el "button" (if mode = "sport" then "sb-chip sb-chip--on" else "sb-chip") label
+        b.setAttribute("type", "button")
+        b.setAttribute("data-view", mode)
+        b.setAttribute("aria-pressed", if mode = "sport" then "true" else "false")
+        b.addEventListener("click", fun _ ->
+            for (m, btn) in viewBtns do
+                let on = (m = mode)
+                btn.setAttribute("aria-pressed", if on then "true" else "false")
+                if on then btn.classList.add "sb-chip--on" else btn.classList.remove "sb-chip--on"
+            renderAltView mode)
+        viewBtns.Add(mode, b)
+        viewRow.appendChild b |> ignore
+
     let toolsRow = el "div" "sb-tools" ""
     toolsRow.appendChild searchInput |> ignore
     toolsRow.appendChild tzBtn |> ignore
     toolsRow.appendChild densityBtn |> ignore
+    toolsRow.appendChild spoilerBtn |> ignore
     toolsRow.appendChild countEl |> ignore
 
+    mount.appendChild viewRow |> ignore
     mount.appendChild chipsRow |> ignore
     mount.appendChild toolsRow |> ignore
     apply ()
@@ -1285,3 +1516,133 @@ let renderDeskBriefs (mount: HTMLElement) (games: Game list) (briefs: Brief list
 
         renderFlatGroup "bracket_delta" "Bracket Delta" groups.BracketDelta
         mount.appendChild wrap |> ignore
+
+let setSlateDate (iso: string) = currentSlateDate <- iso
+
+/// Render the My Slate / Following strip (pinned games + favorite teams) above #panel-scoreboard.
+/// Stays hidden when the viewer has neither pinned games nor favorite teams matching today's slate.
+let renderMySlate (mount: HTMLElement) (games: Game list) =
+    let draw () =
+        mount.innerHTML <- ""
+        let pinned = games |> List.filter (fun g -> Set.contains g.Id pinnedGames)
+        let favMatches =
+            if Set.isEmpty favoriteTeams then []
+            else
+                games
+                |> List.filter (fun g ->
+                    not (Set.contains g.Id pinnedGames)
+                    && favoriteTeams |> Set.exists (fun fav ->
+                        let fl = fav.ToLowerInvariant()
+                        g.Home.ToLowerInvariant().Contains fl || g.Away.ToLowerInvariant().Contains fl))
+        if pinned.IsEmpty && favMatches.IsEmpty && Set.isEmpty favoriteTeams then
+            mount.setAttribute("hidden", "")
+        else
+            mount.removeAttribute "hidden"
+            let head = el "div" "my-slate__head" ""
+            head.appendChild (el "span" "my-slate__title" (sprintf "My Slate · %d pinned · %d following" (List.length pinned) (List.length favMatches))) |> ignore
+            let form = el "span" "my-slate__form" ""
+            let inp = el "input" "my-slate__input" "" :?> HTMLInputElement
+            inp.placeholder <- "Follow team…"
+            inp.setAttribute("aria-label", "Follow a team")
+            let addBtn = el "button" "sb-toggle" "+ Follow"
+            addBtn.setAttribute("type", "button")
+            addBtn.addEventListener("click", fun _ ->
+                addFavoriteTeam inp.value
+                inp.value <- "")
+            form.appendChild inp |> ignore
+            form.appendChild addBtn |> ignore
+            head.appendChild form |> ignore
+            mount.appendChild head |> ignore
+
+            if not (Set.isEmpty favoriteTeams) then
+                let favRow = el "div" "my-slate__favs" ""
+                for fav in favoriteTeams do
+                    let chip = el "button" "sb-chip" (fav + " ×")
+                    chip.setAttribute("type", "button")
+                    chip.setAttribute("title", "Stop following " + fav)
+                    chip.addEventListener("click", fun _ -> removeFavoriteTeam fav)
+                    favRow.appendChild chip |> ignore
+                mount.appendChild favRow |> ignore
+
+            let list = el "div" "my-slate__items" ""
+            for g in pinned @ favMatches do
+                let a = gameJumpLink g.Id (sprintf "%s (%s)" (matchupText g.Sport g.Home g.Away) (sportMeta g.Sport).Label)
+                a.classList.add "my-slate__pill"
+                list.appendChild a |> ignore
+            mount.appendChild list |> ignore
+
+    onMySlateChanged <- Some draw
+    draw ()
+
+/// Strictly post-game Morning After Amnesty Digest: every game MUST produce a `Desk.amnestyZone`
+/// witness (`Final` only), so live games can never enter or leak drama peaks.
+type MorningAfterSummary =
+    { FinalsCount: int
+      OvertimeGames: Game list
+      ClosingUpsets: (Game * string) list
+      TopDrama: (Game * string) list }
+
+let morningAfterSummary (games: Game list) : MorningAfterSummary =
+    let finals =
+        games
+        |> List.choose (fun g ->
+            match amnestyZone (gameState g) with
+            | Some zone -> Some(zone, g)
+            | None -> None)
+    let ot = finals |> List.choose (fun (_, g) -> if g.Overtime = WentToOvertime then Some g else None)
+    let upsets =
+        finals
+        |> List.choose (fun (_, g) ->
+            match gameState g, g.ClosingOdds with
+            | Final(h, a, _), Decoded o ->
+                match o.MoneylineHome, o.MoneylineAway with
+                | Some mlH, Some mlA ->
+                    if h > a && mlH > 0 && mlA < 0 then Some(g, sprintf "%s +%d" g.Home mlH)
+                    elif a > h && mlA > 0 && mlH < 0 then Some(g, sprintf "%s +%d" g.Away mlA)
+                    else None
+                | _ -> None
+            | _ -> None)
+    let topDrama =
+        finals
+        |> List.choose (fun (zone, g) ->
+            match g.DramaPeak with
+            | Some(Scored peak) -> Some(g, formatDramaPeak zone peak)
+            | _ -> None)
+        |> List.sortByDescending (fun (_, p) -> match System.Double.TryParse p with true, v -> v | _ -> 0.0)
+        |> List.truncate 3
+    { FinalsCount = List.length finals
+      OvertimeGames = ot
+      ClosingUpsets = upsets
+      TopDrama = topDrama }
+
+/// Render the Morning After Amnesty Digest inside `#panel-desk-note` when there is at least 1 final game.
+let appendMorningAfter (mount: HTMLElement) (games: Game list) =
+    let summary = morningAfterSummary games
+    if summary.FinalsCount > 0 then
+        mount.removeAttribute "data-collapse"
+        let det = el "details" "morning-after" ""
+        det.appendChild (el "summary" "desk-note__sport-summary" (sprintf "Morning After Digest · %d final(s) · %d OT · %d closing upset(s)" summary.FinalsCount (List.length summary.OvertimeGames) (List.length summary.ClosingUpsets))) |> ignore
+        let body = el "div" "morning-after__body" ""
+        if not summary.OvertimeGames.IsEmpty then
+            let row = el "div" "morning-after__row" ""
+            row.appendChild (el "strong" "" "Overtime: ") |> ignore
+            for g in summary.OvertimeGames do
+                row.appendChild (gameJumpLink g.Id (matchupText g.Sport g.Home g.Away)) |> ignore
+                row.appendChild (el "span" "" "  ") |> ignore
+            body.appendChild row |> ignore
+        if not summary.ClosingUpsets.IsEmpty then
+            let row = el "div" "morning-after__row" ""
+            row.appendChild (el "strong" "" "Closing-line upsets: ") |> ignore
+            for (g, tag) in summary.ClosingUpsets |> List.truncate 6 do
+                row.appendChild (gameJumpLink g.Id (sprintf "%s (%s)" (matchupText g.Sport g.Home g.Away) tag)) |> ignore
+                row.appendChild (el "span" "" "  ") |> ignore
+            body.appendChild row |> ignore
+        if not summary.TopDrama.IsEmpty then
+            let row = el "div" "morning-after__row" ""
+            row.appendChild (el "strong" "" "Top post-game drama: ") |> ignore
+            for (g, pk) in summary.TopDrama do
+                row.appendChild (gameJumpLink g.Id (sprintf "%s (peak %s)" (matchupText g.Sport g.Home g.Away) pk)) |> ignore
+                row.appendChild (el "span" "" "  ") |> ignore
+            body.appendChild row |> ignore
+        det.appendChild body |> ignore
+        mount.appendChild det |> ignore

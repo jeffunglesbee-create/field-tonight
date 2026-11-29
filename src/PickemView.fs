@@ -264,6 +264,34 @@ let rec private renderInner
                         | Error why -> Some(sprintf "Could not save pick to browser storage (%s) — kept for this session only." why)
                     renderInner mount date games (Some sport) states saveErr)
 
+
+    // Season Ledger: aggregates all saved localStorage pick dates with export/import.
+    let ledger = child panel (el "details" "pk-ledger" "")
+    match tryLoadSeasonLedger () with
+    | Error why ->
+        child ledger (el "summary" "pk-ledger__summary" "Season ledger (storage unavailable)") |> ignore
+        child ledger (el "p" "pk-storage-err" why) |> ignore
+    | Ok entries ->
+        let totalPicks = entries |> List.sumBy (fun (_, m) -> Map.count m)
+        child ledger (el "summary" "pk-ledger__summary" (sprintf "Season ledger · %d date(s) · %d pick(s)" (List.length entries) totalPicks)) |> ignore
+        let body = child ledger (el "div" "pk-ledger__body" "")
+        for (d, m) in entries |> List.truncate 14 do
+            child body (el "div" "pk-ledger__row" (sprintf "%s — %d pick(s)" d (Map.count m))) |> ignore
+        let actions = child body (el "div" "pk-ledger__actions" "")
+        let ioArea = child body (el "textarea" "pk-ledger__io" "") :?> Browser.Types.HTMLTextAreaElement
+        ioArea.placeholder <- "Exported picks appear here; paste backup lines here to import."
+        ioArea.rows <- 3
+        let expBtn = child actions (el "button" "sb-toggle" "Export picks")
+        expBtn.setAttribute ("type", "button")
+        expBtn.addEventListener ("click", fun _ -> ioArea.value <- serializeLedger entries)
+        let impBtn = child actions (el "button" "sb-toggle" "Import picks")
+        impBtn.setAttribute ("type", "button")
+        impBtn.addEventListener ("click", fun _ ->
+            let parsed = parseLedger ioArea.value
+            for (d, m) in parsed do
+                trySavePicks d m |> ignore
+            renderInner mount date games activeSport states None)
+
 let renderWithStates (mount: HTMLElement) (date: string) (games: Game list) (activeSport: Sport option) (states: Map<string, GameState>) =
     renderInner mount date games activeSport states None
 

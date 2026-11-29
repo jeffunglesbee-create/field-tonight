@@ -1,0 +1,7 @@
+# Phase 6 — Additive UI features
+
+- **Evening planning views (`By Sport | By Time | TV Guide`):** Added `Scoreboard.timeWindowOf` and `tvNetworksOf` plus a view switcher in `#sb-controls` rendering chronological ET windows and broadcast network groups with `.game-jump` links back to the scoreboard card.
+- **Weather `Open-air only` toggle:** Added a roof-type filter button in `WeatherView.fs` (`data-roof="open-air" | "retractable" | "dome"`) showing `Open-air only (X / Y)`.
+- **Opening -> Closing Line Movement chip:** Added `Scoreboard.lineMovementText` surfacing spread, total, and moneyline moves on cards when both opening and closing snapshots decoded and changed.
+- **Morning After Amnesty Digest & interactive sparkline:** Added `Scoreboard.morningAfterSummary` / `appendMorningAfter` strictly gated on `Desk.amnestyZone` (`Final` only: OT finishes, closing-line upsets, top 3 post-game drama peaks). Made post-game `.spark__bar` elements keyboard/hover inspectable inside `AmnestyZone`.
+- **Personalization, sharing & PWA:** Added `My Slate` (`#my-slate`: pinned games + favorite team following, safe `localStorage`), Spoiler-Free mode (`#sb-spoiler-toggle` + per-card `Reveal score`), `?date=&game=` deep links (card `Link` copy button + auto-jump on load), Pick'em Season Ledger + export/import (`Pickem.tryLoadSeasonLedger`, `serializeLedger`, `parseLedger`), `public/manifest.json`, and `@media print` stylesheet.

@@ -282,6 +282,41 @@ const main = async () => {
     await page.close()
   }
 
+  // I. Phase 6: By Time / TV Guide switcher, Spoiler-Free mode, Pin to My Slate, Morning After Digest, Pick'em Season Ledger
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.waitForSelector('.sb-views [data-view="time"]', { timeout: 15000 }).catch(() => {})
+    // By Time view renders chronological buckets
+    await page.click('.sb-views [data-view="time"]')
+    const timeGroups = await page.locator('#desk-alt .alt-group').count()
+    // TV Guide view renders broadcast network buckets
+    await page.click('.sb-views [data-view="tv"]')
+    const tvGroups = await page.locator('#desk-alt .alt-group').count()
+    // Back to By Sport
+    await page.click('.sb-views [data-view="sport"]')
+    check('Phase 6 By Time and TV Guide planning views render grouped game lists',
+      timeGroups > 0 && tvGroups > 0 && errors.length === 0, JSON.stringify({ timeGroups, tvGroups, errors }))
+
+    // Spoiler-Free mode toggles is-spoiler-free on #desk
+    await page.click('#sb-spoiler-toggle')
+    const spoilerOn = await page.evaluate(() => document.getElementById('desk')?.classList.contains('is-spoiler-free'))
+    check('Hide scores toggle enables spoiler-free mode on #desk', !!spoilerOn, String(spoilerOn))
+
+    // Pinning card 0 reveals #my-slate strip
+    await page.locator('[data-pin-btn]').first().click()
+    const mySlateVisible = await page.evaluate(() => !document.getElementById('my-slate')?.hasAttribute('hidden') && document.querySelectorAll('#my-slate .my-slate__pill').length >= 1)
+    check('pinning a game reveals My Slate strip with a jump link', mySlateVisible, String(mySlateVisible))
+
+    // Morning After Digest + Pick'em Season Ledger present
+    const extras = await page.evaluate(() => ({
+      morningAfter: !!document.querySelector('#panel-desk-note .morning-after'),
+      ledger: !!document.querySelector('#panel-pickem .pk-ledger'),
+    }))
+    check('Morning After Amnesty Digest and Pickem Season Ledger render on a finalized slate',
+      extras.morningAfter && extras.ledger && errors.length === 0, JSON.stringify({ extras, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

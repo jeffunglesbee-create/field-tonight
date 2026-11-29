@@ -238,3 +238,41 @@ let summaryLine (s: Summary) =
         let drawn =
             if s.Undecided > 0 then sprintf ", %d drawn" s.Undecided else ""
         sprintf "%d right, %d wrong of %d decided%s%s." s.Correct s.Wrong settled tail drawn
+
+/// Scan all `field_lab_pickem_*` entries in localStorage safely for the Season Ledger.
+let tryLoadSeasonLedger () : Result<(string * Map<string, Side>) list, string> =
+    try
+        let len = int window.localStorage.length
+        let entries =
+            [ for i in 0 .. len - 1 do
+                let key = window.localStorage.key i
+                if not (isNull key) && key.StartsWith "field_lab_pickem_" then
+                    let date = key.Substring ("field_lab_pickem_".Length)
+                    match window.localStorage.getItem key with
+                    | null -> ()
+                    | raw ->
+                        let m = parseStoredPicks raw
+                        if not (Map.isEmpty m) then yield (date, m) ]
+            |> List.sortByDescending fst
+        Ok entries
+    with e ->
+        Error e.Message
+
+/// Pure flat text export/import format (`YYYY-MM-DD|gameId=side;...` per line)
+/// so the viewer can back up or transfer picks across browsers with zero dependencies.
+let serializeLedger (entries: (string * Map<string, Side>) list) : string =
+    entries
+    |> List.map (fun (date, picks) -> sprintf "%s|%s" date (encodeStoredPicks picks))
+    |> String.concat "\n"
+
+let parseLedger (raw: string) : (string * Map<string, Side>) list =
+    if System.String.IsNullOrWhiteSpace raw then []
+    else
+        raw.Split([| '\r'; '\n' |], System.StringSplitOptions.RemoveEmptyEntries)
+        |> Array.choose (fun line ->
+            match line.Split('|') with
+            | [| date; body |] when date.Length = 10 ->
+                let m = parseStoredPicks body
+                if Map.isEmpty m then None else Some(date, m)
+            | _ -> None)
+        |> Array.toList

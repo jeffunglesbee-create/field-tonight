@@ -555,7 +555,7 @@ let private syncDatePicker (iso: string) =
 let private clearSlateOnFailure () =
     disposePrevious ()
     onLivePanelsSync <- None
-    for id in [ "desk"; "jump-bar"; "sb-controls"; "panel-desk-note"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
+    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "panel-desk-note"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
         | el ->
@@ -695,16 +695,25 @@ let private start () =
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 
+                Scoreboard.setSlateDate payload.Date
                 match document.getElementById "panel-desk-note" with
                 | null -> ()
-                | dn -> Scoreboard.renderDeskBriefs dn games briefs
+                | dn ->
+                    Scoreboard.renderDeskBriefs dn games briefs
+                    Scoreboard.appendMorningAfter dn games
                 renderBriefCoverage games briefs
+                match document.getElementById "my-slate" with
+                | null -> ()
+                | ms -> Scoreboard.renderMySlate ms games
                 match document.getElementById "jump-bar" with
                 | null -> ()
                 | jb -> Scoreboard.renderJumpBar jb games
                 match document.getElementById "sb-controls" with
                 | null -> ()
                 | sb -> Scoreboard.renderControls sb mount cardHandles.Value briefs
+                match queryParam "game" with
+                | Some gid -> Scoreboard.jumpToGame gid
+                | None -> ()
 
                 // Keep Pick'em and Stats aligned with live CardHandle readings while preserving
                 // ADR-002 (EffectiveState folds live readings without ever promoting a game to Final).

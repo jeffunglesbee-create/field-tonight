@@ -6,6 +6,8 @@
 <title>FIELD Tonight</title>
 <!-- Suppresses the browser's automatic /favicon.ico request, which would otherwise be the only 404 a render check sees. -->
 <meta name="description" content="FIELD Tonight: today's slate across every sport, with a brief for every game.">
+<meta name="theme-color" content="#101418">
+<link rel="manifest" href="./manifest.json">
 <meta property="og:title" content="FIELD Tonight">
 <meta property="og:description" content="Today's slate across every sport, with a brief for every game.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101418'/%3E%3Cpath d='M9 8h14v4H14v3h8v4h-8v5H9z' fill='%23fff'/%3E%3C/svg%3E">
@@ -195,6 +197,42 @@
   #desk.is-compact .desk-card__score { font-size: .92rem; margin: 0; }
   #desk.is-compact .desk-card__status { font-size: .76rem; margin: 0; color: var(--muted); }
   #desk.is-compact .desk-card__flip-btn { margin-top: 0; margin-left: auto; min-height: 26px; padding: .1rem .45rem; }
+  .sb-views { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .desk-card__move { font-size: .74rem; color: var(--discovery); margin-top: .2rem; }
+  .desk-card__actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; padding-top: .35rem; border-top: 1px solid var(--border); }
+  .desk-card__act { font: inherit; font-size: .7rem; padding: .15rem .45rem; min-height: 26px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
+  .desk-card__act:hover { color: var(--text); border-color: var(--discovery); }
+  .desk-card__reveal { display: none; }
+  #desk.is-spoiler-free .desk-card:not([data-revealed="true"]) .desk-card__score,
+  #desk.is-spoiler-free .desk-card:not([data-revealed="true"]) .desk-card__drama,
+  #desk.is-spoiler-free .desk-card:not([data-revealed="true"]) .spark { filter: blur(6px); user-select: none; }
+  #desk.is-spoiler-free .desk-card__reveal { display: inline-flex; color: var(--discovery); border-color: var(--discovery); }
+  .my-slate { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--discovery); border-radius: 4px; padding: .6rem .8rem; margin: .5rem 0 1rem; display: grid; gap: .45rem; }
+  .my-slate__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+  .my-slate__title { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--discovery); font-weight: 600; }
+  .my-slate__form { display: inline-flex; gap: .3rem; align-items: center; }
+  .my-slate__input { font: inherit; font-size: .78rem; padding: .2rem .5rem; min-height: 30px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; width: 9.5rem; }
+  .my-slate__favs, .my-slate__items { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .my-slate__pill { font-size: .78rem; padding: .2rem .5rem; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; }
+  .alt-group { margin-top: 1rem; }
+  .alt-group__title { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--discovery); margin: 0 0 .4rem; }
+  .alt-group__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .alt-group__item { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: .45rem .65rem; font-size: .84rem; }
+  .alt-group__meta { color: var(--muted); font-size: .78rem; }
+  .morning-after { margin-top: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: .55rem .75rem; }
+  .morning-after__body { margin-top: .5rem; display: grid; gap: .35rem; font-size: .84rem; }
+  .wx-filter { margin: .45rem 0 .65rem; }
+  .pk-ledger { margin-top: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: .55rem .75rem; }
+  .pk-ledger__summary { cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--text); }
+  .pk-ledger__body { margin-top: .5rem; display: grid; gap: .35rem; font-size: .8rem; }
+  .pk-ledger__actions { display: flex; gap: .4rem; }
+  .pk-ledger__io { font-family: monospace; font-size: .75rem; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: .35rem; }
+  .spark__bar:focus-visible { outline: 2px solid var(--discovery); }
+  @media print {
+    .datenav, .jump-bar, .live-bar, #live-now-draws, #live-now-drawer, .sb-controls, .desk-card__flip-btn, .desk-card__actions, .my-slate__form, .pk-ledger__actions, .pk-ledger__io, .wx-filter { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .desk-card, .desk-note__card, .wx-row, .pk-row { break-inside: avoid; border-color: #ccc !important; background: #fff !important; color: #000 !important; }
+  }
   .dv-live { margin: .1rem 0 .8rem; font-size: .85rem; color: var(--text); }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
@@ -1040,9 +1078,11 @@
        it exists only for ?draw=<id> (hidden until then), mounted at the top of <main> directly under #live-now-draws so opening a live draw is immediate. -->
   <main>
     <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
+    <div id="my-slate" class="my-slate" hidden></div>
     <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
       <div id="sb-controls" class="sb-controls"></div>
       <div id="desk"></div>
+      <div id="desk-alt" class="desk-alt" hidden></div>
     </section>
     <section id="panel-field-pick" data-stack data-label="Field's Pick" aria-label="Field's Pick"></section>
     <section id="panel-scout-pick" data-stack data-label="Scout's Pick" aria-label="Scout's Pick"></section>

@@ -50,6 +50,7 @@ let private roofNote (roof: RoofType) =
 let private venueRow (mount: HTMLElement) (vw: VenueWeather) =
     let row = child mount (el "div" "wx-row" "")
     row.setAttribute ("data-venue", vw.Venue)
+    row.setAttribute ("data-roof", match vw.Roof with OpenAir -> "open-air" | Retractable -> "retractable" | Dome -> "dome")
     row.setAttribute ("data-roof", (match vw.Roof with
                                     | OpenAir -> "open"
                                     | Retractable -> "retractable"
@@ -138,9 +139,25 @@ let render (mount: HTMLElement) (outcome: SlateWeather) (unlocated: string list)
 
     | Readings(readings, failed) ->
         verdictLine panel readings
+        let openCount = readings |> List.filter (fun r -> r.Roof = OpenAir) |> List.length
+        let totalCount = List.length readings
+        let filterBar = child panel (el "div" "wx-filter" "")
+        let openBtn = child filterBar (el "button" "sb-toggle" (sprintf "Open-air only (%d / %d)" openCount totalCount))
+        openBtn.setAttribute ("type", "button")
+        openBtn.setAttribute ("aria-pressed", "false")
         let rows = child panel (el "div" "wx-rows" "")
         for vw in readings |> List.sortBy (fun v -> v.Venue) do
             venueRow rows vw
+        let mutable onlyOpen = false
+        openBtn.addEventListener ("click", fun _ ->
+            onlyOpen <- not onlyOpen
+            openBtn.setAttribute ("aria-pressed", if onlyOpen then "true" else "false")
+            if onlyOpen then openBtn.classList.add "sb-chip--on" else openBtn.classList.remove "sb-chip--on"
+            let children = rows.querySelectorAll ".wx-row"
+            for i in 0 .. int children.length - 1 do
+                let r = children.[i] :?> HTMLElement
+                if onlyOpen && r.getAttribute "data-roof" <> "open-air" then r.setAttribute ("hidden", "")
+                else r.removeAttribute "hidden")
         if not (List.isEmpty failed) then
             child panel (el "p" "wx-partial"
                             (sprintf "%d venue(s) did not answer: %s"

@@ -173,6 +173,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   html = html.replace(entryTag, `<script type="module" src="./${bundleName}"></script>`)
   await writeFile(`${OUT}/index.html`, html)
   await writeFile(`${OUT}/_headers`, headersFile(bundleName))
+  await writeFile(`${OUT}/manifest.json`, JSON.stringify({
+    name: 'FIELD Tonight',
+    short_name: 'FIELD',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#101418',
+    theme_color: '#101418',
+    description: "Today's slate across every sport, with a brief for every game.",
+  }, null, 2) + '\n')
 
   const sha = commitSha()
   await writeFile(`${OUT}/version.txt`, sha + '\n')
