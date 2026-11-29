@@ -31,6 +31,7 @@ export const ROWS = [
   { id: 'forecast-pull-only', name: 'the EPL forecast stays pull-only with no market divergence wording', needs: null, cmd: 'node scripts/check-forecast-pull-only.mjs --self-test && node scripts/check-forecast-pull-only.mjs' },
   { id: 'suite', name: 'the F# suite: every row holds', needs: 'dotnet', cmd: 'node build/VerifyMain.js' },
   { id: 'fs0025', name: 'an unhandled case is a compile error (compile the violation)', needs: 'dotnet', cmd: 'node scripts/proof-fs0025.mjs --self-test && node scripts/proof-fs0025.mjs' },
+  { id: 'fieldday', name: 'a raw string cannot be passed as FieldDay (compile the violation)', needs: 'dotnet', cmd: 'node scripts/proof-fieldday.mjs --self-test && node scripts/proof-fieldday.mjs' },
   { id: 'harness-self-tests', name: "the checkers' own logic (mutation engine, merge, outbox pairing, probes, this gate)", needs: null,
     cmd: 'node scripts/mutation-check.mjs --self-test && node scripts/mutation-merge.mjs --self-test && node scripts/staged-outbox-check.mjs --self-test && node scripts/tonight-deployed-probe.mjs --self-test && node scripts/soccer-words-probe.mjs --self-test && node scripts/subset-fixture.mjs --self-test && node scripts/confidence.mjs --self-test' },
   { id: 'mutation-anchors', name: 'every mutation anchor still occurs exactly once', needs: null, cmd: 'node scripts/mutation-check.mjs --anchors' },

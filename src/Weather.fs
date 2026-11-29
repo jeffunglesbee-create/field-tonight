@@ -346,7 +346,9 @@ type SlateEligibility =
     | CurrentApplies
     | NotTodaysSlate of slateDate: string * todayDate: string
 
-let eligibilityFor (todayIso: string) (slateIso: string) : SlateEligibility =
+let eligibilityFor (today: FieldDay.FieldDay) (slate: FieldDay.FieldDay option) : SlateEligibility =
+    let todayIso = FieldDay.iso today
+    let slateIso = slate |> Option.map FieldDay.iso |> Option.defaultValue ""
     if slateIso <> "" && slateIso = todayIso then CurrentApplies
     else NotTodaysSlate(slateIso, todayIso)
 

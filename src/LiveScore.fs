@@ -231,3 +231,69 @@ let liveWhyFor (archive: GameState) (reading: LiveReading) : string =
     | Final _, _ -> ""
     | _, LiveUnavailable why -> why
     | _ -> ""
+
+/// Monotonic phase rank for the live reading join-semilattice.
+/// Out-of-order or edge-cached poll answers cannot regress a card to an earlier phase.
+let readingRank (reading: LiveReading) : int =
+    match reading with
+    | NoReading -> 0
+    | LiveUnavailable _ -> 0
+    | LiveNow _ -> 1
+    | HalfTime _ -> 2
+    | LiveStopped _ -> 2
+    | FullTime _
+    | GameOver _ -> 3
+
+/// Pure join-semilattice merge for live readings:
+/// - Higher phase rank always wins (`FullTime`/`GameOver` never regress to `LiveNow` or `LiveUnavailable`).
+/// - Transient `LiveUnavailable` / `NoReading` never erases an already-known live score.
+/// - Within `LiveNow`, a strictly lower score total is treated as an out-of-order/stale packet and ignored
+///   unless `allowCorrection` is true (strictly newer upstream `SourceTime`).
+let mergeReadingWith (allowCorrection: bool) (current: LiveReading) (incoming: LiveReading) : LiveReading =
+    let rCur = readingRank current
+    let rInc = readingRank incoming
+    if rInc > rCur then
+        incoming
+    elif rInc < rCur then
+        current
+    else
+        match current, incoming with
+        | LiveNow(h1, a1, _), LiveNow(h2, a2, _) ->
+            if h2 + a2 < h1 + a1 && not allowCorrection then current else incoming
+        | HalfTime(h1, a1), LiveStopped(h2, a2) ->
+            LiveStopped(max h1 h2, max a1 a2)
+        | LiveStopped _, HalfTime _ -> current
+        | FullTime _, FullTime _ -> current
+        | GameOver _, GameOver _ -> current
+        | _ -> incoming
+
+/// Monotonic reading merge without timestamp override (strictly non-regressing).
+let mergeReading (current: LiveReading) (incoming: LiveReading) : LiveReading =
+    mergeReadingWith false current incoming
+
+/// Monotonic merge over `Stamped<LiveReading>`: permits genuine VAR/stat score corrections
+/// ONLY when `incoming.SourceTime` is strictly newer than `current.SourceTime`.
+let mergeStampedReading
+    (currentOpt: Freshness.Stamped<LiveReading> option)
+    (incoming: Freshness.Stamped<LiveReading>)
+    : Freshness.Stamped<LiveReading> =
+    match currentOpt with
+    | None -> incoming
+    | Some current ->
+        let newerSource =
+            match current.SourceTime, incoming.SourceTime with
+            | Some t1, Some t2 -> t2 > t1
+            | _ -> false
+        let olderSource =
+            match current.SourceTime, incoming.SourceTime with
+            | Some t1, Some t2 -> t2 < t1
+            | _ -> false
+        if olderSource then
+            current
+        else
+            let merged = mergeReadingWith newerSource current.Value incoming.Value
+            if merged = current.Value && merged <> incoming.Value then
+                current
+            else
+                { incoming with Value = merged }
+

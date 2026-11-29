@@ -88,7 +88,9 @@ let decodeFeed (text: string) : Result<FeedGame list, string> =
 
 /// The path (and query) of the relay's live pull route for one sport key and one ET field day. The relay's default date is the
 /// UTC day, which is the wrong day once the UTC date turns (19:00 Eastern in winter, 20:00 in summer), so the day is always passed.
-let feedPath (sportKey: string) (etDay: string) : string = sprintf "/v2/games?sport=%s&date=%s" sportKey etDay
+let feedPath (sportKey: string) (day: FieldDay.FieldDay) : string =
+    let etDay = FieldDay.iso day
+    sprintf "/v2/games?sport=%s&date=%s" sportKey etDay
 
 /// The words beside the score for a game in play. Soccer: the feed's clock, verbatim (`34'`, `45'+3'`). Other sports: the period and the clock, `Q2 6:17`, `P2 10:11`, because a bare `6:17` says
 /// nothing; baseball has no clock, so its note is the inning alone, `Top 5` or `Bot 7` for the relay's `T5` and `B7` (`adaptESPNMLB`). `None` when the feed carried neither. Read live for NBA and NHL (2026-11-11

@@ -17,6 +17,9 @@
     <Compile Include="Verify.fs" />
     <Compile Include="Fixtures.fs" />
     <Compile Include="Units.fs" />
+    <Compile Include="FieldDay.fs" />
+    <Compile Include="Freshness.fs" />
+    <Compile Include="Epoch.fs" />
     <Compile Include="Palette.fs" />
     <Compile Include="Market.fs" />
     <Compile Include="Forecast.fs" />
@@ -32,6 +35,7 @@
     <Compile Include="TeamColours.fs" />
     <Compile Include="Desk.fs" />
     <Compile Include="LiveScore.fs" />
+    <Compile Include="CanonicalFeed.fs" />
     <Compile Include="LiveFeed.fs" />
     <Compile Include="LiveSources.fs" />
     <Compile Include="Pick.fs" />

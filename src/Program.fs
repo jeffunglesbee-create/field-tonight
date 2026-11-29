@@ -43,26 +43,12 @@ let private queryParam (name: string) =
 /// 847 archive rows whose UTC and ET days differ, all 847 carry the ET day
 /// (measured 2026-10-20). Until 2026-10-19, 13 CFL rows carried the UTC day,
 /// from a writer since fixed.
-let private viewedDate () =
-    queryParam "date" |> Option.defaultValue (Desk.fieldDayIso (Desk.fieldToday ()))
+let private viewedDay () : FieldDay.FieldDay =
+    queryParam "date"
+    |> Option.bind FieldDay.ofIso
+    |> Option.defaultValue (FieldDay.today ())
 
-/// Shifts a YYYY-MM-DD string by whole days.
-///
-/// Built from the three integer parts rather than parsed, which sidesteps
-/// timezone interpretation entirely: a bare `DateTime.Parse` of a date-only
-/// string is read in the viewer's LOCAL zone, so stepping a day for anyone west
-/// of Greenwich could land on the wrong date. Same class of bug this repo
-/// already hit on the seconds-less timestamps. Whole-day arithmetic on a
-/// zoneless DateTime cannot drift.
-let private shiftDate (iso: string) (days: int) =
-    match iso.Split('-') with
-    | [| y; m; d |] ->
-        match System.Int32.TryParse y, System.Int32.TryParse m, System.Int32.TryParse d with
-        | (true, yy), (true, mm), (true, dd) ->
-            let shifted = System.DateTime(yy, mm, dd).AddDays(float days)
-            sprintf "%04d-%02d-%02d" shifted.Year shifted.Month shifted.Day
-        | _ -> iso
-    | _ -> iso
+let private viewedDate () : string = FieldDay.iso (viewedDay ())
 
 /// Which payload to render. The viewed date's live slate by default;
 /// `?data=<name>` pins to a committed capture in data/, which is what the
@@ -70,7 +56,7 @@ let private shiftDate (iso: string) (days: int) =
 let private dataUrl () =
     match queryParam "data" with
     | Some name -> sprintf "./data/%s.json" name
-    | None -> RELAY_DATE + viewedDate ()
+    | None -> RELAY_DATE + FieldDay.iso (viewedDay ())
 
 /// Where the table comes from. A page pinned to `?data=` renders a committed
 /// capture and must not reach the network — that is what keeps every render
@@ -83,63 +69,38 @@ let private standingsUrl () =
     | Some _ -> "./data/standings-eng1-2026-11-08.json"
     | None -> RELAY_STANDINGS
 
-/// The same `AbortSignal.timeout` the weather panel uses (WeatherView.fs `timeoutSignal`), kept private to each module.
-[<Fable.Core.Emit("AbortSignal.timeout($0)")>]
-let private timeoutSignal (ms: int) : AbortSignal = Fable.Core.Util.jsNative
-
-[<Fable.Core.Emit("new AbortController()")>]
-let private newAbortController () : obj = Fable.Core.Util.jsNative
-
-[<Fable.Core.Emit("$0.abort()")>]
-let private abortController (ctrl: obj) : unit = Fable.Core.Util.jsNative
-
-[<Fable.Core.Emit("AbortSignal.any([$0.signal, AbortSignal.timeout($1)])")>]
-let private combinedSignal (ctrl: obj) (ms: int) : AbortSignal = Fable.Core.Util.jsNative
-
 let private FETCH_TIMEOUT_MS = 15000
 
-/// Fetches text with both a navigation AbortController and a hard deadline so a
-/// superseded date click or stalled upstream connection cannot hang or overwrite the page.
-let private tryFetchTextControlled (ctrl: obj) (ms: int) (url: string) =
-    promise {
-        try
-            let! res = fetch url [ Signal(combinedSignal ctrl ms) ]
-            let! body = res.text ()
-            return Ok body
-        with e ->
-            return Error e.Message
-    }
+let mutable private slateEpoch : Epoch.Epoch option = None
+let mutable private drawEpoch : (string * Epoch.Epoch) option = None
 
-/// `tryFetchText` with a deadline: a request that has not answered in `ms` is an `Error` ("signal timed out"), not a promise that
-/// stays open for the life of the page. The live poll holds a key while its request is in flight, so without this one stalled
-/// connection would stop that key being asked for good (review 2026-11-11, poll S4 and S18).
-/// `fetch` is Fable.Fetch's CHECKED one: it rejects a non-2xx response itself, with a message that carries the status ("503 Service Unavailable for URL ..."), so a
-/// refused answer ends up in the `with` below and there is no status branch to write. (An `if res.Ok ... else Error "HTTP %d"` here could never run: fix-review 2026-11-11,
-/// poll F2 and card F15. `WeatherView.fs` records the same trap and uses `fetchUnsafe`, whose branch is live.)
-let private tryFetchTextWithin (ms: int) (url: string) =
-    promise {
-        try
-            let! res = fetch url [ Signal(timeoutSignal ms) ]
-            let! body = res.text ()
-            return Ok body
-        with e ->
-            return Error e.Message
-    }
+let private disposeSlateEpoch () =
+    match slateEpoch with
+    | Some prev ->
+        Epoch.dispose prev
+        slateEpoch <- None
+    | None -> ()
 
-let mutable private navGen = 0
-let mutable private activeController : obj option = None
+let private replaceSlateEpoch () : Epoch.Epoch =
+    disposeSlateEpoch ()
+    let next = Epoch.create ()
+    slateEpoch <- Some next
+    next
 
-/// Disposal handle for the currently-rendered slate's Solid root. Date
-/// navigation re-renders into the same mount, so each pass must dispose the
-/// previous one or every day viewed leaves a live set of effects behind.
+let private disposeDrawEpoch () =
+    match drawEpoch with
+    | Some(_, prev) ->
+        Epoch.dispose prev
+        drawEpoch <- None
+    | None -> ()
+
 /// The slate's venue names, recorded at render time and read when the Weather
-/// tab is first opened. Weather is the only surface with its own network call,
-/// so it is the only one that earns a lazy load.
+/// section loads for today's slate.
 let mutable private weatherVenues : string list = []
 let mutable private weatherLoaded = false
 
-/// Fetch the weather once for the current navigation generation.
-let private loadWeatherOnce (gen: int) =
+/// Fetch the weather once for the current slate epoch.
+let private loadWeatherOnce (epoch: Epoch.Epoch) =
     if not weatherLoaded then
         weatherLoaded <- true
         match document.getElementById "panel-weather" with
@@ -148,13 +109,13 @@ let private loadWeatherOnce (gen: int) =
             // A pinned page marked this section "not fetched" for the one-page view; opening it fetches, so the mark goes.
             mount.removeAttribute "data-collapse"
             WeatherView.renderIdle mount
-            WeatherView.fetchSlate weatherVenues
+            WeatherView.fetchSlate epoch weatherVenues
             |> Promise.iter (fun (outcome, unlocated) ->
-                if gen = navGen then
+                Epoch.commit epoch (fun () ->
                     WeatherView.render mount outcome unlocated
                     // The same readings, affixed to the scoreboard cards. One fetch
                     // serves both surfaces; the panel explains, the chip glances.
-                    WeatherView.fillCards outcome)
+                    WeatherView.fillCards outcome))
             |> ignore
 
 /// The relay's draw route. THE PARAMETER IS `tournament`, NOT `tournament_id`: measured on the relay side 2026-09-06 with a control, `tournament`
@@ -196,22 +157,25 @@ let private drawUrl (tid: int) =
     | Some year -> sprintf "%s?tournament=%d&season=%s" RELAY_DRAW tid year
     | None -> sprintf "%s?tournament=%d" RELAY_DRAW tid
 
-let mutable private loadedDrawKey : string option = None
-
-/// Sync #panel-draw with the current URL's `?draw=` parameter. Opens and fetches when asked,
-/// closes and hides when absent (including on `popstate` Back/Forward). A pinned capture never fetches.
+/// Sync #panel-draw with the current URL's `?draw=` parameter. Opens and fetches inside its own `drawEpoch`
+/// so rapid draw switching or closing aborts superseded fetches; a pinned capture never fetches.
 let private syncDraw () =
     match drawTournamentId (), document.getElementById "panel-draw" with
     | Some tid, mount when not (isNull mount) && (queryParam "data").IsNone ->
         let url = drawUrl tid
         mount.removeAttribute "hidden"
-        if loadedDrawKey <> Some url then
-            loadedDrawKey <- Some url
-            DrawView.load mount url
+        match drawEpoch with
+        | Some(existingUrl, _) when existingUrl = url -> ()
+        | _ ->
+            disposeDrawEpoch ()
+            let ep = Epoch.create ()
+            drawEpoch <- Some(url, ep)
+            DrawView.load ep mount url
             |> Promise.iter (fun () ->
-                if drawTournamentId () = Some tid then applyDrawLiveness ())
+                Epoch.commit ep (fun () ->
+                    if drawTournamentId () = Some tid then applyDrawLiveness ()))
     | _, mount when not (isNull mount) ->
-        loadedDrawKey <- None
+        disposeDrawEpoch ()
         mount.setAttribute ("hidden", "")
         mount.removeAttribute "data-collapse"
         mount.removeAttribute "data-live"
@@ -353,6 +317,13 @@ let private wireLiveRefresh () =
             | Some fn -> fn ()
             | None -> ())
 
+let private tryFetchTextWithin (epoch: Epoch.Epoch) (ms: int) (etag: string option) (url: string) =
+    Epoch.fetchConditional epoch ms etag url
+
+let private stopLivePoll () =
+    triggerLiveTick <- None
+    setRefreshButtonVisible false
+
 // ── live score poll: begin ──────────────────────────────────────────────
 // docs/CC-CMD-2026-11-11-soccer-live-scores.md, Task 6. THE LABORATORY'S ONLY TIMER, and it is here on the owner's ruling of
 // 2026-11-11 ("Auto-poll while a match is live"). Its conditions are NAMED, not implied, and `scripts/check-live-score-poll.mjs`
@@ -370,28 +341,17 @@ let private wireLiveRefresh () =
 //   - none at all on a page pinned to a capture (`?data=`), which must not reach the network;
 //   - no socket, no event source, no visibility listener: a tab that becomes visible waits for the next tick.
 // What it asks is the relay's pull route (ADR-002 Rule A: a reader's page asks; nothing is pushed). What it does with the answer is
-// `CardHandle.SetReading`; a failed or unreadable answer is said on the card ("live score unavailable", the reason as `data-why`), never a silent blank.
+// `CardHandle.MergeReading` (monotonic lattice); a failed or unreadable answer is said on the card ("live score unavailable", the reason as `data-why`), never a silent blank.
 let private RELAY_BASE = "https://field-relay-nba.jeffunglesbee.workers.dev"
-
-let mutable private livePollTimer : float option = None
 
 /// The two BSD live feeds the tick asks besides the cards' sport keys. The key is the in-flight key and cannot be a `/v2/games` sport key (it has a colon).
 let private bsdFeeds : (string * LiveSources.Source * string) list =
     [ ("bsd:tennis", LiveSources.BsdTennis, "/bsd/tennis/matches/live")
       ("bsd:soccer", LiveSources.BsdSoccer, "/bsd/events/live") ]
 
-let private stopLivePoll () =
-    triggerLiveTick <- None
-    setRefreshButtonVisible false
-    match livePollTimer with
-    | Some id ->
-        window.clearInterval id
-        livePollTimer <- None
-    | None -> ()
-
-let private startLivePoll (handles: ResizeArray<Scoreboard.CardHandle>) (etDay: string) =
-    stopLivePoll ()
+let private startLivePoll (epoch: Epoch.Epoch) (handles: ResizeArray<Scoreboard.CardHandle>) (etDay: FieldDay.FieldDay) =
     let inFlight = System.Collections.Generic.HashSet<string>()
+    let etags = System.Collections.Generic.Dictionary<string, string>()
     // The cards still worth asking about: one the feed has said is over is not (`LiveScore.isSettled`), so a slate whose live games have all finished stops its timer without waiting for the archive.
     let games () = handles |> Seq.filter (fun h -> not (h.IsSettled())) |> Seq.map (fun h -> h.Game) |> List.ofSeq
 
@@ -406,69 +366,86 @@ let private startLivePoll (handles: ResizeArray<Scoreboard.CardHandle>) (etDay: 
         | None -> ()
 
     let tick () =
-        let now = System.DateTimeOffset.UtcNow
-        // A card whose window has ended is no longer asked about and no longer told anything, so a live answer it holds is the last one it will hear: say so (CC-CMD Open question 1).
-        // Outside the visibility test on purpose: a hidden tab's timer still runs and the card must not come back to a frozen clock. Pull only: this reads the clock the tick already reads.
-        for h in handles do
-            if LiveScore.windowEndedAt now h.Game then h.MarkStopped()
-        if (string document?visibilityState) = "visible" then
-            // The cards' sport keys that have a card in their window, then the two BSD live feeds: ONE list, ONE fetch below, ONE in-flight guard.
-            let requests =
-                [ for key in LiveScore.liveKeysAt now (games ()) -> (key, RELAY_BASE + LiveFeed.feedPath key etDay)
-                  for (key, _, path) in bsdFeeds -> (key, RELAY_BASE + path) ]
-            for (key, url) in requests do
-                if inFlight.Add key then
-                    tryFetchTextWithin LiveScore.LivePollTimeoutMs url
-                    |> Promise.iter (fun result ->
-                        inFlight.Remove key |> ignore
-                        // Told at the instant the answer ARRIVES, not the instant the request left: a card whose window ended while the request was in flight has been marked stopped (above) and must not be told. A card the feed has finished is not told either: an answer for another game of the key (or a failed poll) must not
-                        // rewrite a final score that `isSettled` stopped asking about.
-                        let arrived = System.DateTimeOffset.UtcNow
-                        match bsdFeeds |> List.tryFind (fun (k, _, _) -> k = key) with
-                        | Some (_, source, _) ->
-                            let state =
+        if not (Epoch.isDisposed epoch) then
+            let now = System.DateTimeOffset.UtcNow
+            // A card whose window has ended is no longer asked about and no longer told anything, so a live answer it holds is the last one it will hear: say so (CC-CMD Open question 1).
+            // Outside the visibility test on purpose: a hidden tab's timer still runs and the card must not come back to a frozen clock. Pull only: this reads the clock the tick already reads.
+            for h in handles do
+                if LiveScore.windowEndedAt now h.Game then h.MarkStopped()
+            if (string document?visibilityState) = "visible" then
+                // The cards' sport keys that have a card in their window, then the two BSD live feeds: ONE list, ONE fetch below, ONE in-flight guard.
+                let requests =
+                    [ for key in LiveScore.liveKeysAt now (games ()) -> (key, RELAY_BASE + LiveFeed.feedPath key etDay)
+                      for (key, _, path) in bsdFeeds -> (key, RELAY_BASE + path) ]
+                for (key, url) in requests do
+                    if inFlight.Add key then
+                        let existingEtag =
+                            match etags.TryGetValue key with
+                            | true, tag -> Some tag
+                            | false, _ -> None
+                        tryFetchTextWithin epoch LiveScore.LivePollTimeoutMs existingEtag url
+                        |> Promise.iter (fun result ->
+                            inFlight.Remove key |> ignore
+                            Epoch.commit epoch (fun () ->
+                                let arrived = System.DateTimeOffset.UtcNow
                                 match result with
-                                | Error why -> LiveSources.Unavailable(sprintf "the feed did not answer: %s" why)
-                                | Ok body ->
-                                    match source with
-                                    | LiveSources.BsdTennis -> LiveSources.stateOf (LiveSources.decodeTennis body)
-                                    | LiveSources.BsdSoccer -> LiveSources.stateOf (LiveSources.decodeSoccer body)
-                            liveSourceStates <- Map.add source state liveSourceStates
-                            refreshLiveNow ()
-                        | None ->
-                            let cards =
-                                handles
-                                |> Seq.filter (fun h -> not (h.IsSettled()) && LiveScore.answersTo key arrived h.Game)
-                                |> List.ofSeq
-                            match result with
-                            | Error why ->
-                                for h in cards do
-                                    h.SetReading(LiveScore.LiveUnavailable(sprintf "the feed did not answer: %s" why))
-                            | Ok body ->
-                                match LiveFeed.decodeFeed body with
-                                | Error why ->
-                                    for h in cards do
-                                        h.SetReading(LiveScore.LiveUnavailable("unreadable — " + why))
-                                | Ok feed ->
-                                    for h in cards do
-                                        h.SetReading(LiveFeed.readingFor feed h.Game)
-                            refreshLiveNow ())
+                                | Epoch.NotModified _ ->
+                                    // 304 Not Modified confirms current state is fresh without re-decoding or churning DOM.
+                                    ()
+                                | Epoch.FetchFailed why ->
+                                    match bsdFeeds |> List.tryFind (fun (k, _, _) -> k = key) with
+                                    | Some (_, source, _) ->
+                                        liveSourceStates <- Map.add source (LiveSources.Unavailable(sprintf "the feed did not answer: %s" why)) liveSourceStates
+                                        refreshLiveNow ()
+                                    | None ->
+                                        let cards =
+                                            handles
+                                            |> Seq.filter (fun h -> not (h.IsSettled()) && LiveScore.answersTo key arrived h.Game)
+                                            |> List.ofSeq
+                                        for h in cards do
+                                            let reading = LiveScore.LiveUnavailable(sprintf "the feed did not answer: %s" why)
+                                            h.MergeReading(Freshness.stamp arrived None None reading)
+                                        refreshLiveNow ()
+                                | Epoch.Modified http ->
+                                    match http.ETag with
+                                    | Some tag -> etags.[key] <- tag
+                                    | None -> ()
+                                    match bsdFeeds |> List.tryFind (fun (k, _, _) -> k = key) with
+                                    | Some (_, source, _) ->
+                                        let state =
+                                            match source with
+                                            | LiveSources.BsdTennis -> LiveSources.stateOf (LiveSources.decodeTennis http.Body)
+                                            | LiveSources.BsdSoccer -> LiveSources.stateOf (LiveSources.decodeSoccer http.Body)
+                                        liveSourceStates <- Map.add source state liveSourceStates
+                                        refreshLiveNow ()
+                                    | None ->
+                                        let cards =
+                                            handles
+                                            |> Seq.filter (fun h -> not (h.IsSettled()) && LiveScore.answersTo key arrived h.Game)
+                                            |> List.ofSeq
+                                        match LiveFeed.decodeFeed http.Body with
+                                        | Error why ->
+                                            for h in cards do
+                                                let reading = LiveScore.LiveUnavailable("unreadable — " + why)
+                                                h.MergeReading(Freshness.stamp http.ReceivedAt http.SourceTime http.ETag reading)
+                                        | Ok feed ->
+                                            for h in cards do
+                                                let reading = LiveFeed.readingFor feed h.Game
+                                                h.MergeReading(Freshness.stamp http.ReceivedAt http.SourceTime http.ETag reading)
+                                        refreshLiveNow ()))
 
     triggerLiveTick <- Some tick
     setRefreshButtonVisible true
     tick ()
-    livePollTimer <- Some(window.setInterval ((fun () -> tick ()), LiveScore.LivePollMs))
+    let timerId = window.setInterval ((fun () -> tick ()), LiveScore.LivePollMs)
+    Epoch.onDispose epoch (fun () ->
+        window.clearInterval timerId
+        stopLivePoll ())
 // ── live score poll: end ────────────────────────────────────────────────
-
-let mutable private disposeRoot : (unit -> unit) option = None
 
 let private disposePrevious () =
     stopLivePoll ()
-    match disposeRoot with
-    | Some dispose ->
-        dispose ()
-        disposeRoot <- None
-    | None -> ()
+    disposeSlateEpoch ()
 
 /// Write a status line AND say which kind it is.
 ///
@@ -553,8 +530,9 @@ let private syncDatePicker (iso: string) =
 /// Clear all rendered slate mounts and stop any running poll when a date fetch or decode fails,
 /// so a failed date navigation never leaves the previous day's cards or poll alive underneath.
 let private clearSlateOnFailure () =
-    disposePrevious ()
     onLivePanelsSync <- None
+    triggerLiveTick <- None
+    setRefreshButtonVisible false
     for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "panel-desk-note"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
@@ -568,20 +546,14 @@ let private clearSlateOnFailure () =
 
 let private start () =
     promise {
-        navGen <- navGen + 1
-        let gen = navGen
-        match activeController with
-        | Some prev -> abortController prev
-        | None -> ()
-        let ctrl = newAbortController ()
-        activeController <- Some ctrl
+        let epoch = replaceSlateEpoch ()
 
         if (queryParam "data").IsNone then
             syncDatePicker (viewedDate ())
 
         let primaryUrl = dataUrl ()
-        let! primary = tryFetchTextControlled ctrl FETCH_TIMEOUT_MS primaryUrl
-        if gen <> navGen then return ()
+        let! primary = Epoch.fetchText epoch FETCH_TIMEOUT_MS primaryUrl
+        if Epoch.isDisposed epoch then return ()
         else
 
         // NO FALLBACK (owner rule: no fallbacks, only fixes). The laboratory fell back to a committed capture here, labelled; this page names
@@ -597,9 +569,9 @@ let private start () =
             syncTitle ()
             reportFailed "decode-status" (sprintf "FETCH FAILED: the slate did not load (%s). Nothing is shown in its place." err)
             syncDraw ()
-        | Ok body ->
+        | Ok http ->
 
-        match decodePayload body with
+        match decodePayload http.Body with
         | Error err ->
             clearSlateOnFailure ()
             if (queryParam "data").IsNone then
@@ -655,14 +627,6 @@ let private start () =
             match document.getElementById "desk" with
             | null -> ()
             | mount ->
-                // Tear the previous slate down BEFORE building the next one.
-                // Date navigation re-renders into the same mount, and leaving
-                // the old cards in place is precisely the ambient-panel skeleton
-                // failure: under fine-grained rendering nothing clears what the
-                // reactive system does not explicitly own. Disposing the Solid
-                // root first also stops the previous slate's effects, which
-                // would otherwise accumulate one dead set per date viewed.
-                disposePrevious ()
                 mount.innerHTML <- ""
 
                 // Briefs travel in the same payload the slate came from. A card
@@ -689,7 +653,7 @@ let private start () =
                 let cardHandles = ref (ResizeArray<Scoreboard.CardHandle>())
 
                 Solid.createRoot (fun dispose ->
-                    disposeRoot <- Some(fun () -> dispose.Invoke())
+                    Epoch.onDispose epoch (fun () -> dispose.Invoke())
                     let handles = Scoreboard.renderSlate mount games briefs table
                     cardHandles.Value <- handles
                     if window.location.search.Contains "simulate=1" then
@@ -721,20 +685,24 @@ let private start () =
                     cardHandles.Value
                     |> Seq.map (fun h -> h.Game.Id, h.EffectiveState ())
                     |> Map.ofSeq
+                let payloadDay = FieldDay.ofIso payload.Date
+                let pickemDay = payloadDay |> Option.defaultWith viewedDay
+
                 let syncPickemAndStats () =
                     let st = liveStates ()
                     match document.getElementById "panel-pickem" with
                     | null -> ()
-                    | pm -> PickemView.renderWithStates pm payload.Date games (PickemView.currentSport ()) st
+                    | pm -> PickemView.renderWithStates pm pickemDay games (PickemView.currentSport ()) st
                     match document.getElementById "panel-stats" with
                     | null -> ()
                     | sm -> StatsView.renderWithStates sm currentSchedule games st
                 onLivePanelsSync <- Some syncPickemAndStats
 
                 // The live score. A page pinned to a capture never polls: it must not reach the network.
-                // The day asked is the day of the cards just drawn (`payload.Date`), not the URL's: `start()` has no generation guard, so two
-                // overlapping navigations can render one day's slate under another's URL (review 2026-11-11, poll S5).
-                if (queryParam "data").IsNone && payload.Date <> "" then startLivePoll cardHandles.Value payload.Date
+                // The day asked is the day of the cards just drawn (`payloadDay`), not the URL's.
+                match queryParam "data", payloadDay with
+                | None, Some day -> startLivePoll epoch cardHandles.Value day
+                | _ -> ()
                 if (queryParam "data").IsSome then
                     setRefreshButtonVisible false
                     showLiveNow "Live now — not read on a pinned capture (a capture must not reach the network)" "pinned"
@@ -745,16 +713,19 @@ let private start () =
                 // drawn on the card and the next date navigation asks again, which
                 // is a reader's action and not a clock's (ADR-002 Rule A).
                 if Desk.hasSport Sport.EPL games then
-                    tryFetchTextControlled ctrl FETCH_TIMEOUT_MS (standingsUrl ())
+                    Epoch.fetchText epoch FETCH_TIMEOUT_MS (standingsUrl ())
                     |> Promise.iter (fun result ->
-                        if gen = navGen then
+                        Epoch.commit epoch (fun () ->
                             match result with
                             | Error why -> setTable (CardForecast.Unavailable why)
-                            | Ok body ->
-                                match Standings.fromString body with
+                            | Ok resp ->
+                                match Standings.fromString resp.Body with
                                 | Ok rows -> setTable (CardForecast.Loaded rows)
-                                | Error why -> setTable (CardForecast.Unavailable("unreadable — " + why)))
+                                | Error why -> setTable (CardForecast.Unavailable("unreadable — " + why))))
                 // ── end standings request ───────────────────────────────────────
+
+            let payloadDay = FieldDay.ofIso payload.Date
+            let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
             // Scout's Pick runs on the SAME payload the slate came from — its
             // gates read game fields, not a separate endpoint.
@@ -786,47 +757,19 @@ let private start () =
                 let pickUrl =
                     match queryParam "data" with
                     | Some _ -> "./data/pick-2026-07-07.json"
-                    | None -> RELAY_PICK + payload.Date
-                tryFetchTextControlled ctrl FETCH_TIMEOUT_MS pickUrl
+                    | None -> RELAY_PICK + (payloadDay |> Option.map FieldDay.iso |> Option.defaultValue payload.Date)
+                Epoch.fetchText epoch FETCH_TIMEOUT_MS pickUrl
                 |> Promise.iter (fun result ->
-                    if gen = navGen then
-                        PickView.renderFieldPick mount (Pick.resolveFetchOutcome result))
+                    Epoch.commit epoch (fun () ->
+                        let textResult = result |> Result.map (fun r -> r.Body)
+                        PickView.renderFieldPick mount (Pick.resolveFetchOutcome textResult)))
 
             // Pick'em runs on the same slate, and needs the date for storage
             // keying — the viewer's picks belong to the day they were made.
             match document.getElementById "panel-pickem" with
             | null -> ()
-            | mount -> PickemView.render mount payload.Date games None
+            | mount -> PickemView.render mount pickemDay games None
 
-            // Weather. Its own fetch, to Open-Meteo directly — the relay's
-            // /weather/today route 403s and is dead in production, so there is
-            // nothing to hop through. Rendered when it resolves; the panel is
-            // never left blank, because every SlateWeather case has a rendering
-            // and the union has no fourth state to fall through.
-            // Weather does NOT fetch here. It records the slate's venues and
-            // waits for the tab to be opened.
-            //
-            // The first version fetched on every render. That put an
-            // unconditional third-party request on page load, and every render
-            // check in the repo failed on "no page or console errors" —
-            // correctly, because a viewer who never opens this tab was being
-            // charged 30-odd Open-Meteo requests on every date navigation.
-            //
-            // Playground runs its own 45s interval to prove two poll loops
-            // coexist. That is a different goal; this one is the cheaper and
-            // more honest behaviour, and it is why this is not a port.
-            // Stats needs no fetch — every row it can fill comes from the slate
-            // already decoded, and every row it cannot is named rather than
-            // dropped. So it renders eagerly, unlike Weather.
-            // Stats renders EAGERLY with an empty schedule, then again when the
-            // schedule resolves. Not "wait for the fetch then render once": a
-            // slow or dead third-party call would leave the panel blank, and a
-            // blank panel is one of the three failure shapes this repo has
-            // already shipped green.
-            //
-            // Every row that comes from the slate is there immediately; the two
-            // that need the schedule appear when it lands, and never appear at
-            // all if it does not. Absent, never invented.
             let renderStats (schedule: Schedule.ScheduledGame list) =
                 currentSchedule <- schedule
                 match onLivePanelsSync with
@@ -838,62 +781,38 @@ let private start () =
 
             renderStats []
 
-            // Briefs tab: the aggregate over the same briefs the cards flip to
-            // reveal. Renders eagerly from the payload — no fetch, same source as
-            // the flip — and states "no briefs on this slate" when the payload
-            // carried none, which is the usual live case. Re-derived from
-            // `payload.Briefs` here because the desk's `briefs` binding is scoped
-            // to the desk mount above.
-            if (queryParam "data").IsNone && payload.Date <> "" then
+            match queryParam "data", payloadDay with
+            | None, Some day ->
                 if Desk.hasSport Sport.MLB games then
-                    Schedule.fetchSlate payload.Date
+                    Schedule.fetchSlate epoch day
                     |> Promise.iter (fun outcome ->
-                        if gen = navGen then
+                        Epoch.commit epoch (fun () ->
                             match outcome with
                             | Ok [] -> report "schedule" "no MLB games scheduled for this date"
                             | Ok scheduled ->
                                 report "schedule" (sprintf "%d scheduled game(s) decoded" (List.length scheduled))
                                 renderStats scheduled
-                            // Named, not swallowed. The six undefined weather functions
-                            // were invisible for three days because a try/catch ate the
-                            // error; a schedule that cannot be read says so.
-                            | Error e -> reportFailed "schedule" (sprintf "schedule unavailable — %s" e))
+                            | Error e -> reportFailed "schedule" (sprintf "schedule unavailable — %s" e)))
                 else
                     report "schedule" "no MLB games on this slate"
+            | _ -> ()
 
             weatherVenues <- games |> List.choose (fun g -> g.Venue) |> List.distinct
             weatherLoaded <- false
 
-            // Affixing weather to the CARD means loading it without waiting for
-            // the tab — otherwise the chip appears only for viewers who happen
-            // to click Weather, which is worse than not having it.
-            //
-            // But a page pinned to `?data=` is rendering a committed capture,
-            // and a fixture render must not reach the network. That distinction
-            // already exists in this file for the date controls, and it is the
-            // right one here: the render checks all pin a capture, so they stay
-            // free of a third-party request, while a real viewer gets the chips.
             if (queryParam "data").IsSome then
-                // Said, not left blank: the one-page view would otherwise show an empty Weather section on a pinned capture, which is
-                // indistinguishable from a broken one. Opening the Weather tab still fetches (loadWeatherOnce clears this).
                 match document.getElementById "panel-weather" with
                 | null -> ()
                 | mount when not weatherLoaded -> mount.setAttribute ("data-collapse", "not fetched on a pinned capture")
                 | _ -> ()
             else
-                // Open-Meteo's `current=` endpoint reports conditions RIGHT NOW. Asking it on a past or future `?date=` stamps tonight's
-                // weather onto another day's games; `Weather.eligibilityFor` gates the fetch to today's FIELD day and names why otherwise.
-                let todayIso = Desk.fieldDayIso (Desk.fieldToday ())
-                match Weather.eligibilityFor todayIso payload.Date with
-                | Weather.CurrentApplies -> loadWeatherOnce gen
+                match Weather.eligibilityFor (FieldDay.today ()) payloadDay with
+                | Weather.CurrentApplies -> loadWeatherOnce epoch
                 | Weather.NotTodaysSlate(slateIso, today) ->
                     match document.getElementById "panel-weather" with
                     | null -> ()
                     | mount -> WeatherView.renderNotToday mount slateIso today
 
-            // Prove the units are live, not just declared: a real probability
-            // formatted through the only sanctioned conversion.
-            // The draw, only when the URL asked for one.
             syncDraw ()
     }
 
@@ -901,8 +820,8 @@ let private start () =
 let private wireDateNav () =
     let pinned = (queryParam "data").IsSome
 
-    let goTo (date: string) =
-        let query = Desk.withQueryParam window.location.search "date" date
+    let goTo (day: FieldDay.FieldDay) =
+        let query = Desk.withQueryParam window.location.search "date" (FieldDay.iso day)
         window.history.pushState (null, "", window.location.pathname + query)
         window.scrollTo (0.0, 0.0)
         start () |> Promise.start
@@ -914,9 +833,9 @@ let private wireDateNav () =
             if pinned then node.setAttribute("disabled", "true")
             else node.addEventListener ("click", fun _ -> handler ())
 
-    bind "prev-day" (fun () -> goTo (shiftDate (viewedDate ()) -1))
-    bind "next-day" (fun () -> goTo (shiftDate (viewedDate ()) 1))
-    bind "today" (fun () -> goTo (Desk.fieldDayIso (Desk.fieldToday ())))
+    bind "prev-day" (fun () -> goTo (FieldDay.shift -1 (viewedDay ())))
+    bind "next-day" (fun () -> goTo (FieldDay.shift 1 (viewedDay ())))
+    bind "today" (fun () -> goTo (FieldDay.today ()))
 
     match document.getElementById "date-picker" with
     | null -> ()
@@ -927,7 +846,9 @@ let private wireDateNav () =
             picker?value <- viewedDate ()
             picker.addEventListener ("change", fun _ ->
                 let picked = string picker?value
-                if picked <> "" && picked <> viewedDate () then goTo picked)
+                match FieldDay.ofIso picked with
+                | Some day when day <> viewedDay () -> goTo day
+                | _ -> ())
 
     DrawView.setOnClose closeDraw
 

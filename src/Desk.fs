@@ -84,81 +84,26 @@ type Nested<'T> =
 /// smoke, cron, SW_VERSION and relay day-boundary are all America/New_York, so
 /// a browser-local page would disagree with the rest of the system the moment
 /// the reader travels.
-type FieldDay = private FieldDay of string
-
-/// The FIELD-zone day containing a given instant.
-///
-/// Takes the instant rather than reading the clock, so it is a pure function
-/// and can be tested at fixed points. That is not incidental: the first version
-/// read `new Date()` internally, and the only assertion that could reach it
-/// compared its output to "today" — which is identical under UTC, under a
-/// hardcoded -4, and under the correct rules for twenty hours out of every
-/// twenty-four. Both mutations passed 11/11. A guard whose one real assertion
-/// is time-dependent, in precisely the window that is hard to reach, is false
-/// confidence.
-///
-/// Via `Intl` with an IANA zone name, not a fixed offset. EST/EDT changes on
-/// the second Sunday in March and the first Sunday in November; hand-rolling
-/// that is how a date library becomes a bug, and the browser and Node both
-/// already carry the rules.
-[<Emit("""(() => {
-  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
-    year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date($0));
-  const g = t => p.find(x => x.type === t).value;
-  return `${g('year')}-${g('month')}-${g('day')}`;
-})()""")>]
-let private dayInFieldZone (epochMs: float) : string = jsNative
+type FieldDay = FieldDay.FieldDay
 
 /// The FIELD-zone day for an arbitrary instant. Pure, and therefore testable.
-let fieldDayAt (instant: DateTimeOffset) : FieldDay =
-    FieldDay(dayInFieldZone (float (instant.ToUnixTimeMilliseconds())))
+let fieldDayAt (instant: DateTimeOffset) : FieldDay = FieldDay.at instant
 
 /// Today in FIELD's zone. The only impure entry point, and a one-liner over
 /// `fieldDayAt` so there is nothing here that the fixed-instant tests miss.
-let fieldToday () : FieldDay = fieldDayAt DateTimeOffset.UtcNow
+let fieldToday () : FieldDay = FieldDay.today ()
 
 /// Lifts a relay date string into the canonical zone.
-///
-/// This ASSERTS the relay's `date` is a FIELD-zone day. Measured per row over
-/// the whole archive on 2026-10-17: true for 821 of 834 rows whose UTC and ET
-/// days differ, and FALSE for 13 — all CFL, stamped from the vendor's UTC
-/// timestamp, primary key included. Fixed and migrated on 2026-10-19 under
-/// field-relay-nba CC-CMD-2026-10-16-cfl-archive-date-keying; re-measured
-/// 2026-10-20 at 847 of 847. Before that fix this function returned a day one
-/// ahead for a CFL game kicking off after 20:00 ET.
-///
-/// The previous note here said the measurement supported this "for every sport
-/// observed with a start time", which was true of the 18-game slate it came
-/// from and not of the table.
-///
-/// Still unproven for the AFL, and the reason is not the one previously
-/// recorded. It was given as zone geometry — an Australian fixture lands in the
-/// small hours UTC either way. The real reason is that all 138 AFL rows have an
-/// EMPTY `start_time` (measured 2026-10-20), so there is nothing to compare for
-/// any fixture at any hour. Zone geometry would be the obstacle if the column
-/// were populated. Recorded rather than glossed, and corrected rather than left
-/// plausible.
-let fieldDayOfIso (iso: string) : FieldDay option =
-    if iso.Length = 10 && iso.[4] = '-' && iso.[7] = '-' then Some(FieldDay iso) else None
+let fieldDayOfIso (iso: string) : FieldDay option = FieldDay.ofIso iso
 
-let fieldDayIso (FieldDay iso) = iso
+let fieldDayIso (day: FieldDay) : string = FieldDay.iso day
 
 /// Whole-day arithmetic, built from the three integer parts rather than parsed.
-/// A bare parse of a date-only string is read in the runtime's LOCAL zone, so
-/// stepping a day could drift; integers cannot.
-let fieldDayShift (days: int) (FieldDay iso) : FieldDay =
-    match iso.Split('-') with
-    | [| y; m; d |] ->
-        match System.Int32.TryParse y, System.Int32.TryParse m, System.Int32.TryParse d with
-        | (true, yy), (true, mm), (true, dd) ->
-            let shifted = System.DateTime(yy, mm, dd).AddDays(float days)
-            FieldDay(sprintf "%04d-%02d-%02d" shifted.Year shifted.Month shifted.Day)
-        | _ -> FieldDay iso
-    | _ -> FieldDay iso
+let fieldDayShift (days: int) (day: FieldDay) : FieldDay = FieldDay.shift days day
 
 /// ISO-8601 days compare correctly as plain strings, and both sides are now
 /// known to be in the same zone — which is the whole point of the type.
-let fieldDayIsBefore (FieldDay a) (FieldDay b) = a < b
+let fieldDayIsBefore (a: FieldDay) (b: FieldDay) : bool = FieldDay.isBefore a b
 
 type Odds =
     { Source: string

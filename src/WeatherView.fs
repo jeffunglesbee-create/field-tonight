@@ -248,9 +248,6 @@ let fillCards (outcome: SlateWeather) =
 /// still unmeasured, which is why the elapsed time now rides in the failure
 /// reason. The next run that misses a chip reports how long it actually waited,
 /// and the number after this one will be an observation.
-[<Emit("AbortSignal.timeout($0)")>]
-let private timeoutSignal (ms: int) : AbortSignal = jsNative
-
 [<Emit("Date.now()")>]
 let private nowMs () : float = jsNative
 
@@ -286,13 +283,15 @@ let private whyOf =
 /// One request for a chunk of venues (`Weather.forecastBatchUrl`). Every venue in the
 /// chunk shares the request's fate: a status or transport failure is reported once per
 /// venue, naming it, so the panel still says which venues are missing and why.
-let private fetchBatch (deadlineAt: float) (venues: Venues.Venue list) : JS.Promise<Attempt list> =
+let private fetchBatch (epoch: Epoch.Epoch) (deadlineAt: float) (venues: Venues.Venue list) : JS.Promise<Attempt list> =
     promise {
         let startedAt = nowMs ()
         let remaining = deadlineAt - startedAt
         let took () = int (nowMs () - startedAt)
         let each (mk: string -> Attempt) = venues |> List.map (fun v -> mk v.Name)
-        if remaining <= 0.0 then
+        if Epoch.isDisposed epoch then
+            return each (fun n -> NeverAnswered(sprintf "%s: cancelled by navigation" n))
+        elif remaining <= 0.0 then
             return each (fun n -> NeverAnswered(sprintf "%s: not attempted, the slate's %dms budget was already spent" n (int slateDeadlineMs)))
         else
         try
@@ -301,7 +300,7 @@ let private fetchBatch (deadlineAt: float) (venues: Venues.Venue list) : JS.Prom
             // response, which would file every HTTP status as a network failure and
             // make the retryable/non-retryable split below meaningless.
             let url = forecastBatchUrl (venues |> List.map (fun v -> v.Where))
-            let! response = fetchUnsafe url [ Signal(timeoutSignal budget) ]
+            let! response = fetchUnsafe url [ Signal(Epoch.signal epoch budget) ]
             if not response.Ok then
                 return each (fun n -> Refused(sprintf "%s: HTTP %d after %dms" n response.Status (took ())))
             else
@@ -375,7 +374,7 @@ let mutable private readingsCache : Cache = emptyCache
 /// The outcome is built by `slateWeather`, which is the only constructor — so
 /// "no venues located" and "every request failed" cannot be conflated by this
 /// function any more than by the renderer.
-let fetchSlate (venueNames: string list) : JS.Promise<SlateWeather * string list> =
+let fetchSlate (epoch: Epoch.Epoch) (venueNames: string list) : JS.Promise<SlateWeather * string list> =
     promise {
         let located, unlocated = Venues.weatherEligible venueNames
         let targets = Venues.distinctLocations located |> List.map snd
@@ -395,7 +394,7 @@ let fetchSlate (venueNames: string list) : JS.Promise<SlateWeather * string list
                 let deadlineAt = nowMs () + slateDeadlineMs
                 let mutable settledAll : Attempt list = []
                 for wave in waves maxInFlight uncachedTargets do
-                    let! settled = fetchBatch deadlineAt wave
+                    let! settled = fetchBatch epoch deadlineAt wave
                     settledAll <- settledAll @ settled
 
                 // ONE retry, for the ones that never answered, inside the same
@@ -405,9 +404,9 @@ let fetchSlate (venueNames: string list) : JS.Promise<SlateWeather * string list
                     List.zip uncachedTargets settledAll
                     |> List.choose (function (v, NeverAnswered _) -> Some v | _ -> None)
                 let mutable recovered : (string * Attempt) list = []
-                if not (List.isEmpty retryTargets) && nowMs () < deadlineAt then
+                if not (List.isEmpty retryTargets) && not (Epoch.isDisposed epoch) && nowMs () < deadlineAt then
                     for wave in waves maxInFlight retryTargets do
-                        let! again = fetchBatch deadlineAt wave
+                        let! again = fetchBatch epoch deadlineAt wave
                         recovered <- recovered @ (List.zip (wave |> List.map (fun v -> v.Name)) again)
                 // Splice by venue name: a retry that answered replaces its original,
                 // a retry that failed again leaves the FIRST failure in place, so

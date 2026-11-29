@@ -187,31 +187,23 @@ open Fetch
 /// `sportId=1` is MLB. The date is a FIELD day, already resolved by the caller
 /// through `FieldDay`, so this never asks for the UTC day during the four hours
 /// when the two disagree.
-let scheduleUrl (date: string) : string =
+let scheduleUrl (day: FieldDay.FieldDay) : string =
     sprintf
         "https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=%s&hydrate=broadcasts(all),team,linescore,probablePitcher(stats),officials"
-        date
-
-[<Emit("AbortSignal.timeout($0)")>]
-let private timeoutSignal (ms: int) : AbortSignal = Util.jsNative
+        (FieldDay.iso day)
 
 let private SCHEDULE_TIMEOUT_MS = 15000
 
-/// Fetch and decode one day's schedule.
+/// Fetch and decode one day's schedule inside the active `Epoch`.
 ///
 /// Every failure is a NAMED `Error`, never an empty list. An empty slate and an
 /// unreachable endpoint are different facts, and collapsing them is the failure
 /// that let the weather feature ship behind a flag saying it worked for three
 /// days — a swallowed error read as "no data".
-let fetchSlate (date: string) : JS.Promise<Result<ScheduledGame list, string>> =
+let fetchSlate (epoch: Epoch.Epoch) (day: FieldDay.FieldDay) : JS.Promise<Result<ScheduledGame list, string>> =
     promise {
-        try
-            let! response = fetch (scheduleUrl date) [ Signal(timeoutSignal SCHEDULE_TIMEOUT_MS) ]
-            if not response.Ok then
-                return Error(sprintf "statsapi answered %d" response.Status)
-            else
-                let! body = response.text ()
-                return decodeSchedule body
-        with e ->
-            return Error(sprintf "the schedule request failed: %s" e.Message)
+        let! res = Epoch.fetchText epoch SCHEDULE_TIMEOUT_MS (scheduleUrl day)
+        match res with
+        | Error why -> return Error(sprintf "the schedule request failed: %s" why)
+        | Ok http -> return decodeSchedule http.Body
     }

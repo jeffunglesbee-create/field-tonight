@@ -693,8 +693,8 @@ let private liveFeed () =
 
       Verify.check "the path asks for the sport key and the ET day"
           (fun (key, day) -> LiveFeed.feedPath key day = "/v2/games?sport=efltrophy&date=2026-11-11")
-          ("efltrophy", "2026-11-11")
-          ("efltrophy", "2026-11-10")
+          ("efltrophy", FieldDay.ofIso "2026-11-11" |> Option.get)
+          ("efltrophy", FieldDay.ofIso "2026-11-10" |> Option.get)
 
       Verify.check "a card joins its game by ESPN event id, not by position"
           (fun espn -> LiveFeed.readingFor feed (card espn) = LiveScore.LiveNow(1, 0, Some "34'"))
@@ -4343,9 +4343,22 @@ let private domainUpgrades () =
 
       Verify.check "Weather.eligibilityFor permits live Open-Meteo conditions only when the slate date equals today"
           (fun slateIso ->
-              Weather.eligibilityFor "2026-11-28" slateIso = Weather.CurrentApplies)
+              let today = FieldDay.ofIso "2026-11-28" |> Option.get
+              Weather.eligibilityFor today (FieldDay.ofIso slateIso) = Weather.CurrentApplies)
           "2026-11-28"
           "2026-10-10"
+
+      Verify.check "FieldDay.ofIso accepts valid calendar dates and rejects invalid or malformed strings"
+          (fun raw -> (FieldDay.ofIso raw).IsSome)
+          "2026-11-28"
+          "2026-02-30"
+
+      Verify.check "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
+          (fun (utcIso, expectedEt) ->
+              let inst = System.DateTimeOffset.Parse utcIso
+              FieldDay.iso (FieldDay.at inst) = expectedEt)
+          ("2026-11-08T02:30:00Z", "2026-11-07")
+          ("2026-11-08T02:30:00Z", "2026-11-08")
 
       Verify.check "Weather.collapseReasonFor names both dates when another day is viewed and names an empty date distinctly"
           (fun (slateIso, expected) ->
@@ -4610,6 +4623,133 @@ let additiveFeatures () : Verify.Sealed list =
 2026-11-27|g3=away"
           "not-a-date|g1=home" ]
 
+let private resiliencePrimitives () : Verify.Sealed list =
+    let t0 = System.DateTimeOffset.Parse "2026-11-28T20:00:00Z"
+    let t1 = t0.AddMinutes 5.0
+    let t2 = t0.AddMinutes 12.0
+
+    let sampleCard espnId home away : Game =
+        { Id = "test-1"
+          Sport = Sport.EPL
+          League = "EPL"
+          Day = FieldDay.ofIso "2026-11-28"
+          Home = home
+          Away = away
+          HomeScore = None
+          AwayScore = None
+          Venue = None
+          Streams = None
+          Note = None
+          LocalNote = None
+          Crew = None
+          Tags = NotPresent
+          StartTime = Some t0
+          RawStartTime = None
+          DramaPeak = None
+          DramaArc = NotPresent
+          OpeningOdds = NotPresent
+          ClosingOdds = NotPresent
+          Overtime = RegulationOnly
+          EspnEventId = espnId
+          BsdEventId = None
+          FinalizedAt = None }
+
+    [ Verify.check "EpochGuard refuses stale commits from a disposed epoch after a newer epoch opens"
+          (fun commitEpochId ->
+              let g0 = Epoch.createGuard "empty"
+              let e1, g1 = Epoch.nextGuard g0
+              let e2, g2 = Epoch.nextGuard g1
+              let target = if commitEpochId = 1 then e1 else e2
+              let g3 = Epoch.commitGuard target (fun _ -> "day-2") g2
+              g3.State = "day-2")
+          2
+          1
+
+      Verify.check "Freshness.sourceTimeFromHeaders subtracts HTTP Age from HTTP Date"
+          (fun (ageHeader, expectedIso) ->
+              let dt = Freshness.sourceTimeFromHeaders (Some "Sat, 28 Nov 2026 20:05:00 GMT") ageHeader
+              dt = Some(System.DateTimeOffset.Parse expectedIso))
+          (Some "120", "2026-11-28T20:03:00Z")
+          (Some "120", "2026-11-28T20:05:00Z")
+
+      Verify.check "Freshness.evaluate classifies Fresh, Aging, and Stale honestly from SourceTime"
+          (fun (minsAgo, expectedStale) ->
+              let stamped = Freshness.stamp t2 (Some(t2.AddMinutes(float -minsAgo))) None "ok"
+              let state = Freshness.evaluate t2 (System.TimeSpan.FromMinutes 2.0) (System.TimeSpan.FromMinutes 10.0) stamped
+              match state with
+              | Freshness.Stale _ -> expectedStale
+              | Freshness.Fresh | Freshness.Aging _ -> not expectedStale)
+          (12, true)
+          (3, true)
+
+      Verify.check "LiveScore.mergeReading never regresses FullTime to LiveNow or LiveUnavailable"
+          (fun current ->
+              let afterLive = LiveScore.mergeReading current (LiveScore.LiveNow(1, 1, Some "62'"))
+              let afterErr = LiveScore.mergeReading afterLive (LiveScore.LiveUnavailable "timeout")
+              afterErr = LiveScore.FullTime(2, 1))
+          (LiveScore.FullTime(2, 1))
+          LiveScore.NoReading
+
+      Verify.check "LiveScore.mergeReading ignores an out-of-order lower score without a newer SourceTime"
+          (fun incoming ->
+              let cur = LiveScore.LiveNow(2, 1, Some "67'")
+              LiveScore.mergeReading cur incoming = cur)
+          (LiveScore.LiveNow(1, 1, Some "62'"))
+          (LiveScore.LiveNow(2, 2, Some "71'"))
+
+      Verify.check "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances"
+          (fun incomingTime ->
+              let cur = Freshness.stamp t1 (Some t1) None (LiveScore.LiveNow(2, 1, Some "67'"))
+              let inc = Freshness.stamp t2 (Some incomingTime) None (LiveScore.LiveNow(1, 1, Some "68'"))
+              let merged = LiveScore.mergeStampedReading (Some cur) inc
+              merged.Value = LiveScore.LiveNow(1, 1, Some "68'"))
+          t2
+          t0
+
+      Verify.check "CanonicalFeed.phaseOfV2 maps known words and surfaces unseen status words as Unrecognized"
+          (fun (rawWord, isUnrecognized) ->
+              let phase = CanonicalFeed.phaseOfV2 (CanonicalFeed.EspnV2 "epl") rawWord false (Some "45'")
+              match phase with
+              | CanonicalFeed.Unrecognized _ -> isUnrecognized
+              | _ -> not isUnrecognized)
+          ("mystery_state", true)
+          ("live", true)
+
+      Verify.check "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases"
+          (fun (a, b) -> CanonicalFeed.canonicalClub a = CanonicalFeed.canonicalClub b)
+          ("Man Utd", "Manchester United FC")
+          ("Man Utd", "Manchester City FC")
+
+      Verify.check "CanonicalFeed.joinCard records explicit JoinedById vs JoinedByClubPair provenance"
+          (fun espnId ->
+              let card = sampleCard espnId "Man Utd" "Atlético Madrid"
+              let candidates =
+                  [ (Some "401879240", Some("Manchester United", "Atletico Madrid"))
+                    (None, Some("Manchester United FC", "Atletico Madrid")) ]
+              match CanonicalFeed.joinCard fst snd card candidates with
+              | CanonicalFeed.JoinedById _ -> true
+              | _ -> false)
+          (Some "401879240")
+          None
+
+      Verify.check "Adversarial shuffled poll replay converges monotonically to FullTime without rank regression"
+          (fun (events: LiveScore.LiveReading list) ->
+              let finalReading, regressed =
+                  events
+                  |> List.fold (fun (acc, bad) incoming ->
+                      let next = LiveScore.mergeReading acc incoming
+                      let dropped = LiveScore.readingRank next < LiveScore.readingRank acc
+                      (next, bad || dropped)) (LiveScore.NoReading, false)
+              not regressed && finalReading = LiveScore.FullTime(2, 1))
+          [ LiveScore.LiveNow(2, 1, Some "78'")
+            LiveScore.LiveNow(1, 0, Some "22'")
+            LiveScore.LiveUnavailable "edge 502"
+            LiveScore.FullTime(2, 1)
+            LiveScore.HalfTime(1, 0)
+            LiveScore.NoReading ]
+          [ LiveScore.LiveNow(1, 0, Some "22'")
+            LiveScore.HalfTime(1, 0) ] ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4636,7 +4776,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Navigation and honest failures", navigationAndFailures ()
       "Live parity and brief UX", liveParityAndBriefs ()
       "Large slate navigation and semantics", largeSlateAndSemantics ()
-      "Additive features", additiveFeatures () ]
+      "Additive features", additiveFeatures ()
+      "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

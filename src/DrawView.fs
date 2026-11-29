@@ -371,31 +371,8 @@ let scorelinesOf (json: string) : Map<int, string * string> * (int * Tennis.Deco
             | Ok _ -> None)
     Map.ofList ok, refused
 
-[<Emit("AbortSignal.timeout($0)")>]
-let private timeoutSignal (ms: int) : AbortSignal = Util.jsNative
-
 let private DRAW_TIMEOUT_MS = 35000
 
-/// Fetch a payload, returning the failure as a value. A rejected promise here
-/// would take the panel down with it.
-let private fetchText (url: string) : JS.Promise<Result<string, string>> =
-    promise {
-        try
-            let! res = fetch url [ Signal(timeoutSignal DRAW_TIMEOUT_MS) ]
-            if res.Ok then
-                let! body = res.text ()
-                return Ok body
-            else
-                return Error(sprintf "HTTP %d from %s" res.Status url)
-        with e ->
-            return Error e.Message
-    }
-
-/// Load a draw into the panel: fetch, decode both ways, render.
-///
-/// Every branch renders something. A panel that stays on "Reading the draw…"
-/// after a failed fetch is a page claiming to be working, which is the state
-/// this repo has shipped blank three times.
 /// Say whether this draw's tournament has a match in play (docs/CC-CMD-2026-11-26-single-page-composition.md, Task 6c; owner: "always know when anything is live").
 /// `word` and `text` come from `LiveSources.drawLivenessLine`. The line goes in the head and replaces an earlier one, because `render` rewrites the whole mount:
 /// the caller applies this again after every load. A live match shows the draw even on a finished capture (the feed is the later fact); NOT live collapses an
@@ -417,16 +394,18 @@ let setLiveness (mount: HTMLElement) (word: string) (text: string) =
                 mount.setAttribute ("data-collapse", "not live now: no match of this tournament is in play")
         | _ -> ()
 
-let load (mount: HTMLElement) (url: string) : JS.Promise<unit> =
+/// Load a draw into the panel inside `epoch`: fetch, decode both ways, and commit only if `epoch` is still live.
+let load (epoch: Epoch.Epoch) (mount: HTMLElement) (url: string) : JS.Promise<unit> =
     promise {
         renderIdle mount
-        let! payload = fetchText url
-        match payload with
-        | Error e -> renderError mount (sprintf "The draw did not load. %s" e)
-        | Ok json ->
-            match decodeResponse json with
-            | Error e -> renderError mount (errorLine e)
-            | Ok d ->
-                let scorelines, refusals = scorelinesOf json
-                render mount d scorelines refusals
+        let! payload = Epoch.fetchText epoch DRAW_TIMEOUT_MS url
+        Epoch.commit epoch (fun () ->
+            match payload with
+            | Error e -> renderError mount (sprintf "The draw did not load. %s" e)
+            | Ok http ->
+                match decodeResponse http.Body with
+                | Error e -> renderError mount (errorLine e)
+                | Ok d ->
+                    let scorelines, refusals = scorelinesOf http.Body
+                    render mount d scorelines refusals)
     }

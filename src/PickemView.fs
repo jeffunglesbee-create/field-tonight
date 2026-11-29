@@ -264,7 +264,6 @@ let rec private renderInner
                         | Error why -> Some(sprintf "Could not save pick to browser storage (%s) — kept for this session only." why)
                     renderInner mount date games (Some sport) states saveErr)
 
-
     // Season Ledger: aggregates all saved localStorage pick dates with export/import.
     let ledger = child panel (el "details" "pk-ledger" "")
     match tryLoadSeasonLedger () with
@@ -292,8 +291,8 @@ let rec private renderInner
                 trySavePicks d m |> ignore
             renderInner mount date games activeSport states None)
 
-let renderWithStates (mount: HTMLElement) (date: string) (games: Game list) (activeSport: Sport option) (states: Map<string, GameState>) =
-    renderInner mount date games activeSport states None
+let renderWithStates (mount: HTMLElement) (day: FieldDay.FieldDay) (games: Game list) (activeSport: Sport option) (states: Map<string, GameState>) =
+    renderInner mount (FieldDay.iso day) games activeSport states None
 
-let render (mount: HTMLElement) (date: string) (games: Game list) (activeSport: Sport option) =
-    renderInner mount date games activeSport Map.empty None
+let render (mount: HTMLElement) (day: FieldDay.FieldDay) (games: Game list) (activeSport: Sport option) =
+    renderInner mount (FieldDay.iso day) games activeSport Map.empty None

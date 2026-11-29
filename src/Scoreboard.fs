@@ -744,6 +744,8 @@ type CardHandle =
       SetState: GameState -> unit
       /// What the live feed said about this game. `NoReading` puts the card back as the archive leaves it.
       SetReading: LiveScore.LiveReading -> unit
+      /// Monotonic live poll update: merges a stamped reading through `LiveScore.mergeStampedReading` so stale/out-of-order responses cannot regress a card.
+      MergeReading: Freshness.Stamped<LiveScore.LiveReading> -> unit
       /// Has the feed said this game is over (`FullTime`, `GameOver`)? The poll does not ask about a settled card.
       IsSettled: unit -> bool
       /// Is the feed's reading for this game in play right now (`LiveNow`, `HalfTime`)? The page's `Live now` line counts these.
@@ -1080,11 +1082,20 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
 
     mount.appendChild card |> ignore
 
+    let mutable lastStamped : Freshness.Stamped<LiveScore.LiveReading> option = None
+
     { Game = game
       SetState = setState
       SetReading =
         fun r ->
+            lastStamped <- None
             setReading r
+            setHeard (heard () + 1)
+      MergeReading =
+        fun incoming ->
+            let merged = LiveScore.mergeStampedReading lastStamped incoming
+            lastStamped <- Some merged
+            setReading merged.Value
             setHeard (heard () + 1)
       IsSettled = fun () -> LiveScore.isSettled (reading ())
       IsLive =
