@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-29T03:57:12.899Z",
+  "generated_at": "2026-11-29T04:05:01.161Z",
   "mode": "full",
-  "sha": "76cb5a13dd18cf817c8391ee7447a53bb428cdf5",
+  "sha": "544ea3033d9eb7689d645816e836c2dfb1fe7d67",
   "dirty": false,
-  "total": 11,
-  "passed": 11,
+  "total": 13,
+  "passed": 13,
   "failed": [],
   "notApplicable": [],
   "percent": 100,
@@ -21,17 +21,29 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 23
+      "seconds": 22
     },
     {
       "id": "scaffold",
       "name": "the scaffold's properties hold",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "poll-governance",
+      "name": "the live-score poll stays the only timer and holds every 2026-11-11/26 condition",
+      "outcome": "pass",
+      "seconds": 0
+    },
+    {
+      "id": "forecast-pull-only",
+      "name": "the EPL forecast stays pull-only with no market divergence wording",
       "outcome": "pass",
       "seconds": 0
     },
@@ -45,7 +57,7 @@
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 14
+      "seconds": 13
     },
     {
       "id": "harness-self-tests",
