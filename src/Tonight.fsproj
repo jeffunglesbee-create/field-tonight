@@ -35,6 +35,7 @@
     <Compile Include="TeamColours.fs" />
     <Compile Include="Desk.fs" />
     <Compile Include="Broadcast.fs" />
+    <Compile Include="Debrief.fs" />
     <Compile Include="LiveScore.fs" />
     <Compile Include="CanonicalFeed.fs" />
     <Compile Include="LiveFeed.fs" />
@@ -48,6 +49,7 @@
     <Compile Include="DeepCuts.fs" />
     <Compile Include="Pickem.fs" />
     <Compile Include="Stats.fs" />
+    <Compile Include="DebriefView.fs" />
     <Compile Include="Scoreboard.fs" />
     <Compile Include="BroadcastView.fs" />
     <Compile Include="PickView.fs" />

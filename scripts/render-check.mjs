@@ -344,6 +344,34 @@ const main = async () => {
     await page.close()
   }
 
+  // J. Phase 2: Post-game Debriefs (AmnestyZone-gated) — zero on Scheduled cards, SWEAT/DRAW + disclosure on Final cards
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.waitForSelector('.desk-card [data-testid="debrief"]', { timeout: 15000 }).catch(() => {})
+    const d = await page.evaluate(() => {
+      const mlsCards = [...document.querySelectorAll('.sport-group[data-sport="MLS"] .desk-card')]
+      const mlsDebriefs = mlsCards.filter(c => c.querySelector('[data-testid="debrief"], [data-testid="debrief-scenario"]')).length
+      const scenarios = [...document.querySelectorAll('.desk-card [data-testid="debrief-scenario"]')].map(e => e.getAttribute('data-debrief-scenario'))
+      const disclosures = document.querySelectorAll('.desk-card [data-testid="debrief"]').length
+      return { mlsCount: mlsCards.length, mlsDebriefs, scenarios, disclosures }
+    })
+    check('Post-game debrief renders zero badges/disclosures on Scheduled MLS cards and renders SWEAT/DRAW debriefs on Final EPL cards',
+      d.mlsCount === 2 && d.mlsDebriefs === 0 && d.scenarios.includes('SWEAT') && d.scenarios.includes('DRAW') && d.disclosures >= 2 && errors.length === 0,
+      JSON.stringify({ d, errors }))
+    // Opening the debrief disclosure on a finalized EPL card must show multiple layers without flipping the card
+    const firstDebrief = page.locator('.sport-group[data-sport="EPL"] .desk-card [data-testid="debrief"]').first()
+    await firstDebrief.locator('.desk-card__debrief-summary').click()
+    const opened = await firstDebrief.evaluate(el => ({
+      open: el.hasAttribute('open'),
+      layers: el.querySelectorAll('.debrief-layer').length,
+      cardFlipped: el.closest('.desk-card')?.classList.contains('is-flipped') ?? false,
+    }))
+    check('opening Post-game debrief disclosure reveals debrief layers without flipping the card',
+      opened.open && opened.layers >= 3 && !opened.cardFlipped && errors.length === 0,
+      JSON.stringify({ opened, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

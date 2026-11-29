@@ -144,7 +144,11 @@ type Odds =
       // cross-checking `scripts/odds-shape-census.mjs` (18 spread keys on that
       // slate) against `spreadOf` (17) — the disagreement WAS the finding.
       SpreadKeyPresent: bool
-      TotalKeyPresent: bool }
+      TotalKeyPresent: bool
+      /// Written by the relay's kickoffMark (`_kickoff.late_minutes`). A finite
+      /// number means this snapshot was taken AFTER kickoff, so it is not a
+      /// pre-game opening price and cannot support CHALK/UPSET or movement claims.
+      KickoffLateMinutes: float option }
 
 /// What the relay's two side-columns hold for a sport that stages an EVENT
 /// rather than a contest between two sides.
@@ -1148,7 +1152,8 @@ let oddsDecoder : Decoder<Odds> =
           // `Decode.succeed true` ignores the value and reports only that the
           // field decoded, so this is key PRESENCE and nothing else.
           SpreadKeyPresent = (get.Optional.Field "spread" (Decode.succeed true)) |> Option.isSome
-          TotalKeyPresent = (get.Optional.Field "total" (Decode.succeed true)) |> Option.isSome })
+          TotalKeyPresent = (get.Optional.Field "total" (Decode.succeed true)) |> Option.isSome
+          KickoffLateMinutes = get.Optional.At [ "_kickoff"; "late_minutes" ] Decode.float })
 
 let gameDecoder : Decoder<Game> =
     Decode.object (fun get ->
@@ -1845,6 +1850,23 @@ let formatDramaPeak (_zone: AmnestyZone) (SealedDrama peak) : string =
 /// amnesty. Live cards are coloured by state and access instead.
 let dramaSemantic (_zone: AmnestyZone) (SealedDrama peak) : Palette.Semantic =
     Palette.dramaScale peak
+
+/// Clamped 0–100 integer percentage for post-game drama bar width (amnesty-gated).
+let dramaPeakPct (_zone: AmnestyZone) (SealedDrama peak) : int =
+    max 0 (min 100 (int (System.Math.Round(float peak))))
+
+/// Post-game drama tier label (amnesty-gated): MUST >= 85, HOT >= 65, HEATING >= 45, QUIET < 45.
+let dramaTier (_zone: AmnestyZone) (SealedDrama peak) : string =
+    let v = float peak
+    if v >= 85.0 then "MUST"
+    elif v >= 65.0 then "HOT"
+    elif v >= 45.0 then "HEATING"
+    else "QUIET"
+
+/// Approximate high-tension minutes (>= 65 drama at 15s sampling) — post-game amnesty-gated.
+let highTensionMinutes (_zone: AmnestyZone) (SealedArc points) : int =
+    let high = points |> List.filter (fun p -> p >= 65) |> List.length
+    int (System.Math.Round(float high * 15.0 / 60.0))
 
 // ---------------------------------------------------------------------------
 // The drama sparkline

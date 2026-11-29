@@ -922,8 +922,14 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
     // watched a game end on this page.
     match amnestyZone (gameState game) with
     | Some zone ->
+        match DebriefView.renderFrontChip zone game with
+        | Some chip -> contentHost.appendChild chip |> ignore
+        | None -> ()
         match renderSparkline zone game with
         | Some spark -> contentHost.appendChild spark |> ignore
+        | None -> ()
+        match DebriefView.renderDebrief zone game briefOpt with
+        | Some debrief -> contentHost.appendChild debrief |> ignore
         | None -> ()
     | None -> ()
 

@@ -260,6 +260,27 @@
   .desk-card__watch-badge--have { color: var(--discovery); border-color: var(--discovery); }
   .desk-card__watch-link { color: var(--text); text-decoration: underline; }
   .desk-card__watch-text { color: var(--muted); }
+
+  /* Post-game Debrief (AmnestyZone-gated) */
+  .debrief-chip { display: inline-block; font-size: .66rem; font-weight: 700; letter-spacing: .05em; padding: .1rem .35rem; border-radius: 2px; border: 1px solid var(--border); margin-top: .3rem; margin-right: .35rem; }
+  .debrief-chip--upset { color: var(--red); border-color: var(--red); }
+  .debrief-chip--sweat, .debrief-chip--draw { color: var(--caution); border-color: var(--caution); }
+  .debrief-chip--chalk { color: var(--muted); border-color: var(--border); }
+  .debrief-chip--tier { color: var(--discovery); border-color: var(--discovery); }
+  .debrief-chip--tension { color: var(--caution); border-color: var(--border); }
+  .desk-card__debrief { margin-top: .45rem; font-size: .78rem; color: var(--text); }
+  .desk-card__debrief-summary { cursor: pointer; user-select: none; color: var(--muted); padding: .15rem 0; }
+  .desk-card__debrief-body { margin-top: .35rem; padding: .45rem .55rem; background: var(--card2); border: 1px solid var(--border); border-radius: 3px; display: grid; gap: .4rem; }
+  .debrief-drama__track { height: 5px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: .25rem; }
+  .debrief-drama__bar { height: 100%; background: var(--discovery); }
+  .debrief-drama__bar[data-tier="MUST"] { background: var(--red); }
+  .debrief-drama__bar[data-tier="HOT"] { background: var(--caution); }
+  .debrief-drama__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+  .debrief-odds { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+  .debrief-odds__line { color: var(--dim-text); font-size: .76rem; }
+  .debrief-movement { font-size: .76rem; color: var(--dim-text); }
+  .debrief-watching__label { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .debrief-watching__text { margin: .15rem 0 0; font-size: .76rem; line-height: 1.4; color: var(--dim-text); font-style: italic; }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
   #panel-scoreboard { margin-top: 0; border-top: 0; padding-top: 0; }

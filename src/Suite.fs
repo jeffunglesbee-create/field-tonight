@@ -4365,7 +4365,8 @@ let private domainUpgrades () =
           TotalOver = None
           TotalUnder = None
           SpreadKeyPresent = false
-          TotalKeyPresent = false }
+          TotalKeyPresent = false
+          KickoffLateMinutes = None }
 
     let spreadOdds =
         { baseOdds (Some -425) (Some 330) None with
@@ -4683,7 +4684,7 @@ let largeSlateAndSemantics () : Verify.Sealed list =
 
 let additiveFeatures () : Verify.Sealed list =
     let mkOdds sp tot ml : Desk.Odds =
-        { Source = "draftkings"; MoneylineHome = ml; MoneylineAway = Some 130; MoneylineDraw = None; CapturedAt = None; RawCapturedAt = None; SpreadHome = sp; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None; TotalOver = tot; TotalUnder = None; SpreadKeyPresent = sp.IsSome; TotalKeyPresent = tot.IsSome }
+        { Source = "draftkings"; MoneylineHome = ml; MoneylineAway = Some 130; MoneylineDraw = None; CapturedAt = None; RawCapturedAt = None; SpreadHome = sp; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None; TotalOver = tot; TotalUnder = None; SpreadKeyPresent = sp.IsSome; TotalKeyPresent = tot.IsSome; KickoffLateMinutes = None }
     let baseGame : Desk.Game =
         { Id = "g1"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Celtics"; Away = "Lakers"; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = Some "ESPN, ABC"; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = Decoded(mkOdds (Some -3.5) (Some 228.5) (Some -150)); ClosingOdds = Decoded(mkOdds (Some -5.0) (Some 231.0) (Some -190)); Overtime = RegulationOnly; EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
 
@@ -4924,6 +4925,86 @@ let private broadcastRouting () =
           "sling;bogus;peacock;;"
           "bogus;unknown" ]
 
+let private postGameDebriefs () =
+    let zone =
+        match Desk.amnestyZone (Final(2, 1, false)) with
+        | Some z -> z
+        | None -> failwith "unreachable: Final must yield AmnestyZone"
+
+    let mkOdds (hml: int option) (aml: int option) (capturedIso: string option) (lateMins: float option) : Desk.Odds =
+        { Source = "draftkings"
+          MoneylineHome = hml
+          MoneylineAway = aml
+          MoneylineDraw = None
+          CapturedAt = capturedIso |> Option.bind Desk.parseStartTime
+          RawCapturedAt = capturedIso
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false
+          KickoffLateMinutes = lateMins }
+
+    let mkGame (hs: int option) (as_: int option) (ot: OvertimeStatus) (openOdds: Nested<Odds>) (closeOdds: Nested<Odds>) : Desk.Game =
+        { Id = "g-debrief"; Sport = Sport.EPL; League = "EPL"; Day = None; Home = "Arsenal"; Away = "Leeds"
+          HomeScore = hs; AwayScore = as_; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = openOdds; ClosingOdds = closeOdds; Overtime = ot
+          EspnEventId = Some "g-debrief"; BsdEventId = None; FinalizedAt = Some "2026-10-10 13:30:30" }
+
+    let openValid = Decoded(mkOdds (Some -180) (Some 150) (Some "2026-10-10T10:00:00Z") None)
+    let openLate = Decoded(mkOdds (Some -180) (Some 150) (Some "2026-10-10T12:15:00Z") (Some 15.0))
+    let closeMoved = Decoded(mkOdds (Some -240) (Some 200) (Some "2026-10-10T11:55:00Z") None)
+    let closeSameTs = Decoded(mkOdds (Some -180) (Some 150) (Some "2026-10-10T10:00:00Z") None)
+    let closeUnchanged = Decoded(mkOdds (Some -180) (Some 150) (Some "2026-10-10T11:55:00Z") None)
+
+    [ Verify.check "Debrief.buildOddsStory classifies a 2-2 tie as DRAW (never UPSET or SWEAT)"
+          (fun g ->
+              match Debrief.buildOddsStory zone g with
+              | Some s -> s.Scenario = Debrief.Draw && s.ScenarioLabel = "DRAW"
+              | None -> false)
+          (mkGame (Some 2) (Some 2) RegulationOnly openValid NotPresent)
+          (mkGame (Some 2) (Some 1) RegulationOnly openValid NotPresent)
+
+      Verify.check "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT"
+          (fun g ->
+              match Debrief.buildOddsStory zone g with
+              | Some s -> s.Scenario = Debrief.Upset
+              | None -> false)
+          (mkGame (Some 0) (Some 2) RegulationOnly openValid NotPresent)
+          (mkGame (Some 2) (Some 1) RegulationOnly openValid NotPresent)
+
+      Verify.check "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+          (fun g ->
+              match Debrief.buildOddsStory zone g with
+              | Some s -> s.Scenario = Debrief.Sweat
+              | None -> false)
+          (mkGame (Some 3) (Some 0) WentToOvertime openValid NotPresent)
+          (mkGame (Some 3) (Some 0) RegulationOnly openValid NotPresent)
+
+      Verify.check "Debrief.buildOddsStory refuses late-captured openings (_kickoff.late_minutes finite)"
+          (fun g -> (Debrief.buildOddsStory zone g).IsNone)
+          (mkGame (Some 0) (Some 2) RegulationOnly openLate NotPresent)
+          (mkGame (Some 0) (Some 2) RegulationOnly openValid NotPresent)
+
+      Verify.check "Debrief.buildOddsStory refuses absent scores instead of coercing null to 0-0"
+          (fun g -> (Debrief.buildOddsStory zone g).IsNone)
+          (mkGame None None RegulationOnly openValid NotPresent)
+          (mkGame (Some 0) (Some 0) RegulationOnly openValid NotPresent)
+
+      Verify.check "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+          (fun g ->
+              match Debrief.buildOddsMovement zone g with
+              | Debrief.Shifted(-180, -240, delta, true) when delta > 1.0 -> true
+              | _ -> false)
+          (mkGame (Some 2) (Some 1) RegulationOnly openValid closeMoved)
+          (mkGame (Some 2) (Some 1) RegulationOnly openLate closeMoved)
+
+      Verify.check "Debrief.buildOddsMovement treats identical timestamps as OpenedOnly (never inventing Unchanged)"
+          (fun g ->
+              match Debrief.buildOddsMovement zone g with
+              | Debrief.OpenedOnly(-180, _) -> true
+              | _ -> false)
+          (mkGame (Some 2) (Some 1) RegulationOnly openValid closeSameTs)
+          (mkGame (Some 2) (Some 1) RegulationOnly openValid closeUnchanged) ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4952,7 +5033,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Large slate navigation and semantics", largeSlateAndSemantics ()
       "Additive features", additiveFeatures ()
       "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives ()
-      "Broadcast routing and arbitrage", broadcastRouting () ]
+      "Broadcast routing and arbitrage", broadcastRouting ()
+      "Post-game debriefs", postGameDebriefs () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.
