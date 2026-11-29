@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T04:05:01.161Z",
+  "generated_at": "2026-11-29T04:17:16.454Z",
   "mode": "full",
-  "sha": "544ea3033d9eb7689d645816e836c2dfb1fe7d67",
+  "sha": "bca17e456142db6f3dc1145de7e861780ef58b58",
   "dirty": false,
   "total": 13,
   "passed": 13,
@@ -27,7 +27,7 @@
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 22
+      "seconds": 21
     },
     {
       "id": "scaffold",
