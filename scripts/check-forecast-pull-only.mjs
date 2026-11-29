@@ -57,7 +57,12 @@ export const claimsOf = ({ pureFiles, cardForecast, program }) => {
     for (const [label, re] of PUSH_APIS) if (re.test(code)) pushHits.push(`${file}: ${label}`)
   }
   claim('ASKS ONCE: no timer, socket, or recurrence in forecast files or standings region', recHits.length === 0, recHits.join('; '))
-  claim('ASKS ONCE: standings fetch is gated on Desk.hasSport Sport.EPL', /\bDesk\.hasSport\s+Sport\.EPL\b/.test(region))
+  claim(
+    'ASKS ONCE: standings fetch is gated on CardForecast.isModelledSport (EPL + UEFA league-phase)',
+    /for\s+sport\s+in\s+games\s*\|>\s*List\.map\s*\(\s*fun\s+g\s*->\s*g\.Sport\s*\)\s*\|>\s*List\.distinct\s*\|>\s*List\.filter\s+CardForecast\.isModelledSport\s+do\s+match\s+standingsUrlFor\s+sport\s+with/.test(region)
+      && /\bSolid\.createSignal\s+Map\.empty<Sport,\s*CardForecast\.TableState>/.test(region)
+      && /\bOption\.defaultValue\s+CardForecast\.Pending\b/.test(region),
+  )
   claim('NEVER PUSHES: no push/notification/beacon API in forecast files or standings region', pushHits.length === 0, pushHits.join('; '))
 
   const cfCode = stripFsComments(cardForecast)
@@ -69,17 +74,19 @@ export const claimsOf = ({ pureFiles, cardForecast, program }) => {
 }
 
 const selfTest = () => {
-  const goodProg = `${FROM}\nif Desk.hasSport Sport.EPL games then tryFetchTextControlled ctrl 1000 (standingsUrl ())\n${TO}`
+  const goodProg = `${FROM}\nlet tables, setTables = Solid.createSignal Map.empty<Sport, CardForecast.TableState>\nlet tableFor sport = tables () |> Map.tryFind sport |> Option.defaultValue CardForecast.Pending\nfor sport in games |> List.map (fun g -> g.Sport) |> List.distinct |> List.filter CardForecast.isModelledSport do\n  match standingsUrlFor sport with\n  | None -> ()\n  | Some url -> Epoch.fetchText epoch 1000 url\n${TO}`
   const goodCf = `let lineFor (home: string) (away: string) = home + " vs " + away`
   const ok = claimsOf({ pureFiles: { 'src/Forecast.fs': 'let x = 1', 'src/Standings.fs': 'let y = 2', 'src/CardForecast.fs': goodCf }, cardForecast: goodCf, program: goodProg })
   const bad = []
   if (!ok.every(c => c.ok)) bad.push('valid sample failed: ' + JSON.stringify(ok.filter(c => !c.ok)))
 
-  // Rule 90: edge wording or setInterval MUST fail
+  // Rule 90: edge wording, setInterval, or ungated standings fetch MUST fail
   const badEdge = claimsOf({ pureFiles: { 'src/CardForecast.fs': 'let s = "big edge"' }, cardForecast: 'let s = "big edge"', program: goodProg })
   if (badEdge.every(c => c.ok)) bad.push('edge wording in CardForecast.fs was not caught')
   const badTimer = claimsOf({ pureFiles: { 'src/Forecast.fs': 'window.setInterval(f, 1000)' }, cardForecast: goodCf, program: goodProg })
   if (badTimer.every(c => c.ok)) bad.push('setInterval in Forecast.fs was not caught')
+  const badUngated = claimsOf({ pureFiles: { 'src/Forecast.fs': 'let x = 1', 'src/Standings.fs': 'let y = 2', 'src/CardForecast.fs': goodCf }, cardForecast: goodCf, program: `${FROM}\nEpoch.fetchText epoch 1000 (standingsUrl ())\n${TO}` })
+  if (badUngated.every(c => c.ok)) bad.push('ungated standings fetch was not caught')
 
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
   console.log('check-forecast-pull-only self-test: ok (forbidden patterns were refused)')

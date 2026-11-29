@@ -271,8 +271,8 @@ export const MUTATIONS = [
  {
   "id": "forecast-card-sport-guard-dropped",
   "file": "src/CardForecast.fs",
-  "claim": "only an EPL card is modelled",
-  "find": "    if game.Sport <> Sport.EPL then NoLine\n",
+  "claim": "only a modelled sport (EPL or UEFA league-phase) card is modelled",
+  "find": "    if not (isModelledSport game.Sport) then NoLine\n",
   "replace": "    if false then NoLine\n",
   "origin": "field-laboratory"
  },
@@ -328,16 +328,16 @@ export const MUTATIONS = [
   "id": "forecast-card-away-unplayed-unchecked",
   "file": "src/CardForecast.fs",
   "claim": "a club that has played nothing is named, whichever side it is on",
-  "find": "            match [ home; away ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
-  "replace": "            match [ home ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
+  "find": "                match [ home; away ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
+  "replace": "                match [ home ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
   "origin": "field-laboratory"
  },
  {
   "id": "forecast-card-home-unplayed-unchecked",
   "file": "src/CardForecast.fs",
   "claim": "a hosting club that has played nothing is named, not modelled",
-  "find": "            match [ home; away ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
-  "replace": "            match [ away ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
+  "find": "                match [ home; away ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
+  "replace": "                match [ away ] |> List.filter (fun r -> Option.isNone (rating r)) |> List.map (fun r -> r.Team) with\n",
   "origin": "field-laboratory"
  },
  {
@@ -360,7 +360,7 @@ export const MUTATIONS = [
   "id": "forecast-card-provenance-dropped",
   "file": "src/CardForecast.fs",
   "claim": "a modelled line carries the tag of the model that produced it",
-  "find": "        sprintf \"model %s — %s %.0f%% · draw %.0f%% · %s %.0f%%\"\n            METHOD_TAG\n",
+  "find": "        sprintf \"model %s — %s %.0f%% · draw %.0f%% · %s %.0f%%\"\n            tag\n",
   "replace": "        sprintf \"model %s — %s %.0f%% · draw %.0f%% · %s %.0f%%\"\n            \"\"\n",
   "origin": "field-laboratory"
  },
@@ -368,7 +368,7 @@ export const MUTATIONS = [
   "id": "forecast-card-refusal-drops-provenance",
   "file": "src/CardForecast.fs",
   "claim": "a refusal is labelled by the model it is a refusal from",
-  "find": "    | NoModelLine r -> sprintf \"model %s — %s\" METHOD_TAG (reasonText r)\n",
+  "find": "    | NoModelLine r -> sprintf \"model %s — %s\" tag (reasonText r)\n",
   "replace": "    | NoModelLine r -> reasonText r\n",
   "origin": "field-laboratory"
  },

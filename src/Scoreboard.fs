@@ -874,10 +874,10 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
           // explicit "no draw price served" rather than a two-way complement
           // when a soccer market lacks the draw.
           staticNode "desk-card__winprob" "winprob" (winProbabilityText game)
-          // The model's line, under the market's and in its layout. Only an EPL
-          // card has the node at all, so every other card keeps its old
-          // structure byte for byte.
-          if game.Sport = Sport.EPL then
+          // The model's line, under the market's and in its layout. Only modelled
+          // cards (EPL and the three UEFA league-phase competitions) carry the
+          // node, so every other card keeps its old structure byte for byte.
+          if CardForecast.isModelledSport game.Sport then
               forecastNode game shownNow table
           staticNode "desk-card__desk" "desk" (deskText game)
           if not (List.isEmpty (Broadcast.parseStreams game.Streams)) then
@@ -1208,7 +1208,7 @@ let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
         |> List.length
     briefed, List.length games
 
-let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) =
+let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (tableFor: Sport -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) =
     initPersonalization ()
     let handles = ResizeArray<CardHandle>()
 
@@ -1245,7 +1245,7 @@ let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (ta
 
         let grid = el "div" "sport-group__grid" ""
         for game in gs do
-            handles.Add(render grid game (Map.tryFind game.Id byGame) table userServices)
+            handles.Add(render grid game (Map.tryFind game.Id byGame) (fun () -> tableFor sport) userServices)
         section.appendChild grid |> ignore
 
         mount.appendChild section |> ignore
