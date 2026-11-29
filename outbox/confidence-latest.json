@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T02:10:47.674Z",
+  "generated_at": "2026-11-29T02:24:10.160Z",
   "mode": "full",
-  "sha": "db1147bb783c89d5138e298d985c4db4458b9dbf",
+  "sha": "6a005798f5e4b58d2e2294a4a7d250ba820bacb8",
   "dirty": false,
   "total": 11,
   "passed": 11,
@@ -21,13 +21,13 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 21
+      "seconds": 20
     },
     {
       "id": "scaffold",
@@ -75,7 +75,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 7
+      "seconds": 8
     }
   ]
 }
