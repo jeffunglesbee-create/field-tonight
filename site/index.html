@@ -281,6 +281,25 @@
   .debrief-movement { font-size: .76rem; color: var(--dim-text); }
   .debrief-watching__label { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
   .debrief-watching__text { margin: .15rem 0 0; font-size: .76rem; line-height: 1.4; color: var(--dim-text); font-style: italic; }
+
+  /* Compact single-line OTW + Coming Up attention strip (hidden when Quiet) */
+  .attention-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .9rem; margin: .25rem 0 .45rem; padding: .38rem .65rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; font-size: .8rem; }
+  .attention-bar[hidden] { display: none; }
+  .attention-bar[data-otw-state="fire"] { border-color: var(--red); }
+  .attn-main { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .55rem; }
+  .attn-badge { font-size: .66rem; font-weight: 700; letter-spacing: .06em; padding: .1rem .35rem; border-radius: 2px; border: 1px solid var(--border); }
+  .attn-badge--fire { color: var(--red); border-color: var(--red); }
+  .attn-badge--live { color: var(--positive, var(--discovery)); border-color: var(--positive, var(--discovery)); }
+  .attn-badge--soon { color: var(--caution); border-color: var(--caution); }
+  .attn-badge--tonight { color: var(--discovery); border-color: var(--discovery); }
+  .attn-matchup { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .attn-matchup:hover { color: var(--discovery); }
+  .attn-reason { color: var(--dim-text); font-size: .78rem; }
+  .attn-watch { color: var(--discovery); font-size: .78rem; text-decoration: underline; }
+  .attn-upcoming { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .76rem; color: var(--muted); }
+  .attn-upcoming__label { text-transform: uppercase; letter-spacing: .04em; font-size: .68rem; }
+  .attn-upcoming__item { font: inherit; font-size: .75rem; color: var(--dim-text); background: var(--card2); border: 1px solid var(--border); border-radius: 3px; padding: .1rem .4rem; cursor: pointer; }
+  .attn-upcoming__item:hover { border-color: var(--discovery); color: var(--text); }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
   #panel-scoreboard { margin-top: 0; border-top: 0; padding-top: 0; }
@@ -1119,6 +1138,7 @@
     <summary id="live-now-drawer-summary">Live feed details</summary>
     <ul id="live-now-drawer-list" class="live-drawer__list"></ul>
   </details>
+  <div id="panel-attention" class="attention-bar" role="region" aria-label="One to Watch" hidden></div>
 
   <!-- One page: every section is always shown. A section with nothing to show is NOT hidden: its renderer sets data-collapse to the reason, and
        it becomes one line that names itself and says why, so a quiet section and a missing one stay distinguishable. The draw is the exception:

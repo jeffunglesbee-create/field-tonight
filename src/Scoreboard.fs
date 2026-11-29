@@ -752,6 +752,8 @@ type CardHandle =
       IsLive: unit -> bool
       /// The game's effective state (archive state with any live reading folded over it; never promotes a game to Final).
       EffectiveState: unit -> GameState
+      /// The current live feed reading signal (for named-condition attention evaluation).
+      CurrentReading: unit -> LiveScore.LiveReading
       /// The card's window has ended: a live answer it holds becomes `LiveStopped` (`LiveScore.stoppedFrom`). Any other reading, and no reading, is left alone, so calling it again changes nothing.
       MarkStopped: unit -> unit }
 
@@ -1153,6 +1155,7 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
             | LiveScore.HalfTime _ -> true
             | _ -> false
       EffectiveState = fun () -> shown ()
+      CurrentReading = fun () -> reading ()
       MarkStopped =
         fun () ->
             match reading () with

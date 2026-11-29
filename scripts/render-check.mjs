@@ -373,6 +373,31 @@ const main = async () => {
     await page.close()
   }
 
+  // K. Phase 3: Named-condition Live Attention Strip (OTW FIRE/LIVE/SOON/TONIGHT/QUIET)
+  {
+    const { page, errors } = await open(`/?date=${DAY}&simulate=1`)
+    await page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
+    // Card 0 in DOM order is CFB (Indiana @ Nebraska): drive it to a 3-pt Q4 game
+    await page.evaluate(() => {
+      window.__labSetState && window.__labSetState(0, 'scheduled')
+      window.__labSetReading && window.__labSetReading(0, 'live', 24, 21, 'Q4 1:12')
+    })
+    const attn = await page.evaluate(() => {
+      const el = document.getElementById('panel-attention')
+      return {
+        hidden: el?.hasAttribute('hidden') ?? true,
+        state: el?.getAttribute('data-otw-state') ?? '',
+        badge: el?.querySelector('[data-testid="otw-badge"]')?.textContent ?? '',
+        reason: el?.querySelector('[data-testid="otw-reason"]')?.textContent ?? '',
+        text: el?.textContent ?? '',
+      }
+    })
+    check('live Q4 close football reading promotes #panel-attention to FIRE with named binary conditions only',
+      !attn.hidden && attn.state === 'fire' && attn.badge === 'FIRE' && /Close late/.test(attn.reason) && /Watch free \(FOX\)/.test(attn.text) && !/\b\d{2,3}%\b/.test(attn.text) && errors.length === 0,
+      JSON.stringify({ attn, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

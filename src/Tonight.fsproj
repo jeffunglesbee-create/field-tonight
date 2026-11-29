@@ -37,6 +37,7 @@
     <Compile Include="Broadcast.fs" />
     <Compile Include="Debrief.fs" />
     <Compile Include="LiveScore.fs" />
+    <Compile Include="Attention.fs" />
     <Compile Include="CanonicalFeed.fs" />
     <Compile Include="LiveFeed.fs" />
     <Compile Include="LiveSources.fs" />
@@ -52,6 +53,7 @@
     <Compile Include="DebriefView.fs" />
     <Compile Include="Scoreboard.fs" />
     <Compile Include="BroadcastView.fs" />
+    <Compile Include="AttentionView.fs" />
     <Compile Include="PickView.fs" />
     <Compile Include="PickemView.fs" />
     <Compile Include="WeatherView.fs" />

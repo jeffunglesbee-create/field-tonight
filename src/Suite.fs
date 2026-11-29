@@ -5005,6 +5005,76 @@ let private postGameDebriefs () =
           (mkGame (Some 2) (Some 1) RegulationOnly openValid closeSameTs)
           (mkGame (Some 2) (Some 1) RegulationOnly openValid closeUnchanged) ]
 
+let private namedAttention () =
+    let now = System.DateTimeOffset.Parse("2026-11-29T20:00:00Z")
+    let mkGame id sport startIso : Desk.Game =
+        { Id = id; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = Some "CBS"; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = startIso |> Option.bind Desk.parseStartTime
+          RawStartTime = startIso; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent
+          ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+
+    let nbaGame = mkGame "nba1" Sport.NBA None
+    let nflGame = mkGame "nfl1" Sport.NFL None
+    let eplGame = mkGame "epl1" Sport.EPL None
+    let soonGame = mkGame "soon1" Sport.NBA (Some "2026-11-29T20:30:00Z")
+    let laterGame = mkGame "later1" Sport.NBA (Some "2026-11-29T23:00:00Z")
+
+    let mkSnap g st r : Attention.LiveSnapshot = { Game = g; State = st; Reading = r }
+
+    [ Verify.check "Attention.conditionsFor detects CloseLate in NBA Q4 within 5 pts and refuses Q2"
+          (fun clk ->
+              let snap = mkSnap nbaGame (InProgress(98, 95)) (LiveScore.LiveNow(98, 95, Some clk))
+              Attention.conditionsFor snap |> List.contains Attention.CloseLate)
+          "Q4 1:20"
+          "Q2 1:20"
+
+      Verify.check "Attention.conditionsFor detects CloseLate in NFL Q4 within 8 pts and refuses a 10-pt margin"
+          (fun margin ->
+              let snap = mkSnap nflGame (InProgress(24, 24 - margin)) (LiveScore.LiveNow(24, 24 - margin, Some "Q4 3:10"))
+              Attention.conditionsFor snap |> List.contains Attention.CloseLate)
+          7
+          10
+
+      Verify.check "Attention.conditionsFor detects AddedTime and CloseLate in soccer 90+2' draw and refuses 60'"
+          (fun clk ->
+              let snap = mkSnap eplGame (InProgress(1, 1)) (LiveScore.LiveNow(1, 1, Some clk))
+              let conds = Attention.conditionsFor snap
+              List.contains Attention.AddedTime conds && List.contains Attention.CloseLate conds)
+          "90+2'"
+          "60'"
+
+      Verify.check "Attention.conditionsFor detects Overtime from clock and never fires on Final games"
+          (fun st ->
+              let snap = mkSnap nbaGame st (LiveScore.LiveNow(110, 108, Some "OT 2:05"))
+              Attention.conditionsFor snap |> List.contains Attention.Overtime)
+          (InProgress(110, 108))
+          (Final(110, 108, true))
+
+      Verify.check "Attention.evaluate ranks Fire over plain Live and Soon"
+          (fun snaps ->
+              match (Attention.evaluate now snaps).Banner with
+              | Attention.Fire(g, _) -> g.Id = "epl1"
+              | _ -> false)
+          [ mkSnap nbaGame (InProgress(50, 40)) (LiveScore.LiveNow(50, 40, Some "Q2 6:00"))
+            mkSnap eplGame (InProgress(1, 1)) (LiveScore.LiveNow(1, 1, Some "90+3'"))
+            mkSnap soonGame Scheduled LiveScore.NoReading ]
+          [ mkSnap nbaGame (InProgress(50, 40)) (LiveScore.LiveNow(50, 40, Some "Q2 6:00"))
+            mkSnap soonGame Scheduled LiveScore.NoReading ]
+
+      Verify.check "Attention.evaluate returns Soon within 90m and populates ComingUp excluding games > 90m away"
+          (fun snaps ->
+              let r = Attention.evaluate now snaps
+              (match r.Banner with Attention.Soon(g, 30) -> g.Id = "soon1" | _ -> false)
+              && List.length r.ComingUp = 1)
+          [ mkSnap soonGame Scheduled LiveScore.NoReading; mkSnap laterGame Scheduled LiveScore.NoReading ]
+          [ mkSnap laterGame Scheduled LiveScore.NoReading ]
+
+      Verify.check "Attention.evaluate returns Quiet when all games are Final"
+          (fun snaps -> (Attention.evaluate now snaps).Banner = Attention.Quiet)
+          [ mkSnap nbaGame (Final(102, 99, false)) LiveScore.NoReading ]
+          [ mkSnap laterGame Scheduled LiveScore.NoReading ] ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -5034,7 +5104,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Additive features", additiveFeatures ()
       "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives ()
       "Broadcast routing and arbitrage", broadcastRouting ()
-      "Post-game debriefs", postGameDebriefs () ]
+      "Post-game debriefs", postGameDebriefs ()
+      "Named-condition live attention", namedAttention () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

@@ -556,6 +556,11 @@ let private clearSlateOnFailure () =
         | el ->
             el.removeAttribute "data-collapse"
             el.innerHTML <- ""
+    match document.getElementById "panel-attention" with
+    | null -> ()
+    | el ->
+        el.innerHTML <- ""
+        el.setAttribute ("hidden", "")
     for id in [ "schedule"; "brief-coverage" ] do
         match document.getElementById id with
         | null -> ()
@@ -699,6 +704,18 @@ let private start () =
                     | wfMount ->
                         Solid.createEffect (fun () ->
                             BroadcastView.render wfMount games (userServices ()) (svcStorageErr ()) toggleService)
+                    match document.getElementById "panel-attention" with
+                    | null -> ()
+                    | attnMount ->
+                        Solid.createEffect (fun () ->
+                            let snaps : Attention.LiveSnapshot list =
+                                handles
+                                |> Seq.map (fun h ->
+                                    { Attention.Game = h.Game
+                                      Attention.State = h.EffectiveState ()
+                                      Attention.Reading = h.CurrentReading () })
+                                |> Seq.toList
+                            AttentionView.render attnMount snaps (userServices ()) Scoreboard.jumpToGame)
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 
