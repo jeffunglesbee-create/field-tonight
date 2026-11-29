@@ -182,20 +182,6 @@ let private errorLine (e: DrawError) =
                  cannot happen, and it is what a draw assembled from two \
                  editions of one tournament looks like." playerId round
 
-let renderError (mount: HTMLElement) (message: string) =
-    mount.innerHTML <- ""
-    let panel = child mount (el "div" "dv-panel" "")
-    child panel (el "h2" "" "Draw") |> ignore
-    let p = child panel (el "p" "dv-error" message)
-    p.setAttribute ("data-state", "error")
-
-/// Render a built draw.
-///
-/// `scorelines` is keyed by match id. A match absent from it either was not
-/// played or had its scoreline refused; `refusals` says which, and by name —
-/// the count alone is printed whether it is zero or not, because a number that
-/// only appears when it is non-zero is a number whose absence means two
-/// different things.
 let mutable private onCloseDraw : (unit -> unit) option = None
 
 /// Register a callback invoked when the viewer clicks "Close draw".
@@ -210,6 +196,22 @@ let private appendCloseButton (parent: HTMLElement) =
         btn.setAttribute ("type", "button")
         btn.addEventListener ("click", fun _ -> close ())
 
+let renderError (mount: HTMLElement) (message: string) =
+    mount.innerHTML <- ""
+    let panel = child mount (el "div" "dv-panel" "")
+    let topRow = child panel (el "div" "dv-head__top" "")
+    child topRow (el "h2" "" "Draw") |> ignore
+    appendCloseButton topRow
+    let p = child panel (el "p" "dv-error" message)
+    p.setAttribute ("data-state", "error")
+
+/// Render a built draw.
+///
+/// `scorelines` is keyed by match id. A match absent from it either was not
+/// played or had its scoreline refused; `refusals` says which, and by name —
+/// the count alone is printed whether it is zero or not, because a number that
+/// only appears when it is non-zero is a number whose absence means two
+/// different things.
 let render (mount: HTMLElement)
            (d: Draw)
            (scorelines: Map<int, string * string>)
