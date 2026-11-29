@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T02:24:10.160Z",
+  "generated_at": "2026-11-29T02:59:42.641Z",
   "mode": "full",
-  "sha": "6a005798f5e4b58d2e2294a4a7d250ba820bacb8",
+  "sha": "c464781b1f2c52a38f7877432180f812430c1912",
   "dirty": false,
   "total": 11,
   "passed": 11,
@@ -45,7 +45,7 @@
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 12
+      "seconds": 11
     },
     {
       "id": "harness-self-tests",
@@ -75,7 +75,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 8
+      "seconds": 9
     }
   ]
 }
