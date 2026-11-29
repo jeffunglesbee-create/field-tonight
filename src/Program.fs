@@ -325,38 +325,6 @@ let private showLiveDrawer () =
                     list.appendChild li |> ignore
     | _ -> ()
 
-/// Render Tonight's Desk Note (slate / night_owl / bracket_delta briefs) above the scoreboard,
-/// collapsing via `data-collapse` when the payload carries none.
-let private renderDeskNote (briefs: Brief list) =
-    match document.getElementById "panel-desk-note" with
-    | null -> ()
-    | mount ->
-        mount.innerHTML <- ""
-        let notes = Scoreboard.slateBriefs briefs
-        if notes.IsEmpty then
-            mount.setAttribute ("data-collapse", "no slate brief in this payload")
-        else
-            mount.removeAttribute "data-collapse"
-            let h = document.createElement "h2"
-            h.className <- "desk-note__title"
-            h.textContent <- "Tonight's Desk Note"
-            mount.appendChild h |> ignore
-            for b in notes do
-                let wrap = document.createElement "div"
-                wrap.className <- "desk-note__item"
-                match b.BriefType with
-                | Some t when not (System.String.IsNullOrWhiteSpace t) ->
-                    let kind = document.createElement "div"
-                    kind.className <- "desk-note__kind"
-                    kind.textContent <- t.Trim()
-                    wrap.appendChild kind |> ignore
-                | _ -> ()
-                let p = document.createElement "p"
-                p.className <- "desk-note__text"
-                p.textContent <- (defaultArg b.Text "").Trim()
-                wrap.appendChild p |> ignore
-                mount.appendChild wrap |> ignore
-
 /// Render `briefs: X / Y games` so brief coverage is always visible.
 let private renderBriefCoverage (games: Game list) (briefs: Brief list) =
     match document.getElementById "brief-coverage" with
@@ -727,7 +695,9 @@ let private start () =
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 
-                renderDeskNote briefs
+                match document.getElementById "panel-desk-note" with
+                | null -> ()
+                | dn -> Scoreboard.renderDeskBriefs dn games briefs
                 renderBriefCoverage games briefs
                 match document.getElementById "jump-bar" with
                 | null -> ()

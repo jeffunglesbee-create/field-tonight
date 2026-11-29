@@ -152,15 +152,19 @@
   .live-drawer__list { list-style: none; margin: .35rem 0 0; padding: .5rem .75rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; display: grid; gap: .3rem; }
   .live-drawer__item { font-size: .8rem; line-height: 1.35; }
   .brief-coverage { font-size: .82rem; color: var(--muted); }
-  .desk-note { margin: .5rem 0 1rem; padding: .75rem .9rem; background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--discovery); border-radius: 4px; }
-  .desk-note[data-collapse] { padding: .4rem .75rem; border-left-color: var(--border); }
+  .desk-note { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; scroll-margin-top: 6.5rem; }
+  .desk-note[data-collapse] { margin-top: 1rem; padding: .6rem 0; }
   .desk-note[data-collapse] > * { display: none; }
-  .desk-note[data-collapse]::before { content: attr(data-label) " \00b7  " attr(data-collapse); font-size: .8rem; color: var(--muted); }
-  .desk-note__title { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .35rem; }
-  .desk-note__item { margin: .4rem 0 0; }
-  .desk-note__item:first-of-type { margin-top: 0; }
-  .desk-note__kind { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--discovery); }
-  .desk-note__text { margin: .15rem 0 0; font-size: .88rem; line-height: 1.45; max-width: 72ch; }
+  .desk-note[data-collapse]::before { content: attr(data-label) " \00b7  " attr(data-collapse); font-size: .82rem; color: var(--muted); }
+  .desk-note__group { margin-top: 1rem; }
+  .desk-note__group-title { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--discovery); margin: 0 0 .5rem; }
+  .desk-note__list { display: grid; gap: .6rem; margin-top: .45rem; }
+  .desk-note__card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: .7rem .85rem; }
+  .desk-note__meta { font-size: .78rem; color: var(--muted); margin-bottom: .25rem; }
+  .desk-note__text { margin: 0; font-size: .88rem; line-height: 1.5; max-width: 72ch; }
+  .desk-note__sports { display: grid; gap: .5rem; }
+  .desk-note__sport { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: .5rem .75rem; }
+  .desk-note__sport-summary { cursor: pointer; font-size: .84rem; font-weight: 600; color: var(--text); }
   .desk-card__prov-details { margin-top: .55rem; font-size: .75rem; color: var(--muted); }
   .desk-card__prov-summary { cursor: pointer; user-select: none; }
   .pk-storage-err { font-size: .82rem; color: var(--caution); margin: .35rem 0; }
@@ -1036,7 +1040,6 @@
        it exists only for ?draw=<id> (hidden until then), mounted at the top of <main> directly under #live-now-draws so opening a live draw is immediate. -->
   <main>
     <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
-    <section id="panel-desk-note" class="desk-note" data-label="Tonight's Desk Note" aria-label="Tonight's Desk Note" data-collapse="no slate brief yet"></section>
     <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
       <div id="sb-controls" class="sb-controls"></div>
       <div id="desk"></div>
@@ -1044,6 +1047,7 @@
     <section id="panel-field-pick" data-stack data-label="Field's Pick" aria-label="Field's Pick"></section>
     <section id="panel-scout-pick" data-stack data-label="Scout's Pick" aria-label="Scout's Pick"></section>
     <section id="panel-deep-cuts" data-stack data-label="Deep Cuts" aria-label="Deep Cuts"></section>
+    <section id="panel-desk-note" class="desk-note" data-label="Desk Briefs" aria-label="Desk Briefs" data-collapse="no slate or night owl briefs yet"></section>
     <section id="panel-pickem" data-stack data-label="Pick'em" aria-label="Pick'em"></section>
     <section id="panel-stats" data-stack data-label="Stats" aria-label="Stats"></section>
     <section id="panel-weather" data-stack data-label="Weather" aria-label="Weather"></section>

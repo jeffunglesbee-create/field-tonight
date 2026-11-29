@@ -966,13 +966,31 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
 /// `table` is the standings, ONE accessor for the whole slate. A card reads it
 /// and never fetches: the request is made once by the caller, so thirty cards
 /// cannot become thirty requests.
-/// Slate-level briefs (`slate`, `night_owl`, `bracket_delta`) with non-empty prose,
-/// rendered in Tonight's Desk Note above the scoreboard.
+/// Slate-level briefs (`slate`, `night_owl`, `bracket_delta`) with non-empty prose.
 let slateBriefs (briefs: Brief list) : Brief list =
     briefs
     |> List.filter (fun b ->
         Journalism.isSlateLevelBrief b.BriefType
         && not (System.String.IsNullOrWhiteSpace(defaultArg b.Text "")))
+
+type SlateBriefGroups =
+    { Slate: Brief list
+      NightOwl: Brief list
+      BracketDelta: Brief list }
+
+/// Separate slate-wide briefs, Night Owl briefs, and Bracket Delta briefs into
+/// their own groups so they are never dumped together in one flat list.
+let groupSlateBriefs (briefs: Brief list) : SlateBriefGroups =
+    let valid = slateBriefs briefs
+    let ofKind target =
+        valid
+        |> List.filter (fun b ->
+            match b.BriefType |> Option.map Journalism.briefTypeOfString with
+            | Some k -> k = target
+            | None -> false)
+    { Slate = ofKind Journalism.Slate
+      NightOwl = ofKind Journalism.NightOwl
+      BracketDelta = ofKind Journalism.BracketDelta }
 
 /// Count of games on the slate that have a joined non-empty brief, out of total games.
 let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
@@ -1037,6 +1055,7 @@ let renderJumpBar (mount: HTMLElement) (games: Game list) =
           ("#panel-field-pick", "Field's Pick")
           ("#panel-scout-pick", "Scout's Pick")
           ("#panel-deep-cuts", "Deep Cuts")
+          ("#panel-desk-note", "Desk Briefs")
           ("#panel-pickem", "Pick'em")
           ("#panel-stats", "Stats")
           ("#panel-weather", "Weather") ]
@@ -1174,3 +1193,95 @@ let renderControls
     mount.appendChild chipsRow |> ignore
     mount.appendChild toolsRow |> ignore
     apply ()
+
+/// Match a brief to its game on the slate (for Night Owl sport grouping and jump links).
+let private findGameForBrief (games: Game list) (b: Brief) : Game option =
+    match b.GameId with
+    | None -> None
+    | Some rawId ->
+        let trimmed = rawId.Trim()
+        let espnStripped =
+            if trimmed.StartsWith "espn:" then trimmed.Substring 5 else trimmed
+        games
+        |> List.tryFind (fun g ->
+            g.Id = trimmed
+            || g.EspnEventId = Some trimmed
+            || g.EspnEventId = Some espnStripped)
+
+/// Render Desk Briefs in its own dedicated section, grouped into Slate Briefs,
+/// Night Owl (sub-grouped by sport with jump links to each game), and Bracket Delta.
+let renderDeskBriefs (mount: HTMLElement) (games: Game list) (briefs: Brief list) =
+    mount.innerHTML <- ""
+    let groups = groupSlateBriefs briefs
+    if groups.Slate.IsEmpty && groups.NightOwl.IsEmpty && groups.BracketDelta.IsEmpty then
+        mount.setAttribute("data-collapse", "no slate or night owl briefs in this payload")
+    else
+        mount.removeAttribute "data-collapse"
+        let wrap = el "div" "desk-note__panel" ""
+        let h2 = el "h2" "" "Desk Briefs"
+        wrap.appendChild h2 |> ignore
+        let sub = el "p" "pick-panel__what" "Slate overviews and Night Owl recaps, grouped separately from the scoreboard."
+        wrap.appendChild sub |> ignore
+
+        let renderFlatGroup (key: string) (title: string) (items: Brief list) =
+            if not items.IsEmpty then
+                let grp = el "div" "desk-note__group" ""
+                grp.setAttribute("data-brief-group", key)
+                let h3 = el "h3" "desk-note__group-title" (sprintf "%s · %d" title (List.length items))
+                grp.appendChild h3 |> ignore
+                let list = el "div" "desk-note__list" ""
+                for b in items do
+                    let card = el "article" "desk-note__card" ""
+                    match b.Id with
+                    | Some id when not (System.String.IsNullOrWhiteSpace id) ->
+                        let meta = el "div" "desk-note__meta" id
+                        card.appendChild meta |> ignore
+                    | _ -> ()
+                    let p = el "p" "desk-note__text" ((defaultArg b.Text "").Trim())
+                    card.appendChild p |> ignore
+                    list.appendChild card |> ignore
+                grp.appendChild list |> ignore
+                wrap.appendChild grp |> ignore
+
+        renderFlatGroup "slate" "Slate Briefs" groups.Slate
+
+        if not groups.NightOwl.IsEmpty then
+            let grp = el "div" "desk-note__group" ""
+            grp.setAttribute("data-brief-group", "night_owl")
+            let h3 = el "h3" "desk-note__group-title" (sprintf "Night Owl · %d" (List.length groups.NightOwl))
+            grp.appendChild h3 |> ignore
+            let bySport =
+                groups.NightOwl
+                |> List.map (fun b ->
+                    let gOpt = findGameForBrief games b
+                    let sportLabel =
+                        match gOpt with
+                        | Some g -> (sportMeta g.Sport).Label
+                        | None -> "Other"
+                    sportLabel, gOpt, b)
+                |> List.groupBy (fun (lbl, _, _) -> lbl)
+                |> List.sortBy (fun (lbl, rows) -> (-(List.length rows), lbl))
+            let spWrap = el "div" "desk-note__sports" ""
+            for (sportLabel, rows) in bySport do
+                let det = el "details" "desk-note__sport" ""
+                let sum = el "summary" "desk-note__sport-summary" (sprintf "%s · %d" sportLabel (List.length rows))
+                det.appendChild sum |> ignore
+                let list = el "div" "desk-note__list" ""
+                for (_, gOpt, b) in rows do
+                    let card = el "article" "desk-note__card" ""
+                    match gOpt with
+                    | Some g ->
+                        let head = el "div" "desk-note__meta" ""
+                        head.appendChild (gameJumpLink g.Id (matchupText g.Sport g.Home g.Away)) |> ignore
+                        card.appendChild head |> ignore
+                    | None -> ()
+                    let p = el "p" "desk-note__text" ((defaultArg b.Text "").Trim())
+                    card.appendChild p |> ignore
+                    list.appendChild card |> ignore
+                det.appendChild list |> ignore
+                spWrap.appendChild det |> ignore
+            grp.appendChild spWrap |> ignore
+            wrap.appendChild grp |> ignore
+
+        renderFlatGroup "bracket_delta" "Bracket Delta" groups.BracketDelta
+        mount.appendChild wrap |> ignore

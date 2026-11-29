@@ -4524,7 +4524,18 @@ let liveParityAndBriefs () : Verify.Sealed list =
               let briefed, total = Scoreboard.briefCoverage [ mkGame "g1"; mkGame "g2" ] briefs
               List.length notes = 1 && briefed = 1 && total = 2)
           [ mkBrief None (Some "slate") (Some "Full Saturday slate."); mkBrief (Some "g1") (Some "pre_game") (Some "Celtics at Cavs.") ]
-          [ mkBrief None (Some "slate") (Some "Full Saturday slate.") ] ]
+          [ mkBrief None (Some "slate") (Some "Full Saturday slate.") ]
+
+      Verify.check "Scoreboard.groupSlateBriefs separates Slate, NightOwl, and BracketDelta into their own groups"
+          (fun briefs ->
+              let g = Scoreboard.groupSlateBriefs briefs
+              List.length g.Slate = 1 && List.length g.NightOwl = 2 && List.length g.BracketDelta = 1)
+          [ mkBrief None (Some "slate") (Some "Slate overview.")
+            mkBrief (Some "g1") (Some "night_owl") (Some "Late recap 1.")
+            mkBrief (Some "g2") (Some "night_owl") (Some "Late recap 2.")
+            mkBrief None (Some "bracket_delta") (Some "Bracket shift.")
+            mkBrief (Some "g3") (Some "pre_game") (Some "Excluded pre-game.") ]
+          [ mkBrief None (Some "slate") (Some "Only slate.") ] ]
 
 let largeSlateAndSemantics () : Verify.Sealed list =
     let mkGame id home away streams : Desk.Game =
