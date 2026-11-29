@@ -492,3 +492,12 @@ let judge (against: BriefContext) (d: Draft) : Verdict =
         match unanchoredStatSentences (bodyOf d) with
         | [] -> Held
         | violations -> Failed(sprintf "%d stat sentence(s) with no time window" (List.length violations))
+
+/// Whether a brief's `brief_type` is a slate-level note (rendered in Tonight's Desk Note
+/// above the scoreboard rather than on an individual game card).
+let isSlateLevelBrief (briefType: string option) : bool =
+    match briefType |> Option.map briefTypeOfString with
+    | Some Slate
+    | Some NightOwl
+    | Some BracketDelta -> true
+    | _ -> false

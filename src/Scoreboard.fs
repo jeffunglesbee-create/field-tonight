@@ -520,6 +520,8 @@ type CardHandle =
       IsSettled: unit -> bool
       /// Is the feed's reading for this game in play right now (`LiveNow`, `HalfTime`)? The page's `Live now` line counts these.
       IsLive: unit -> bool
+      /// The game's effective state (archive state with any live reading folded over it; never promotes a game to Final).
+      EffectiveState: unit -> GameState
       /// The card's window has ended: a live answer it holds becomes `LiveStopped` (`LiveScore.stoppedFrom`). Any other reading, and no reading, is left alone, so calling it again changes nothing.
       MarkStopped: unit -> unit }
 
@@ -692,25 +694,48 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         // common case on a live scheduled slate — and it is NOT dressed up as a
         // pass. `verdictFor` uses the immutable final from the game row, so the
         // badge does not depend on the reactive score signal.
-        match Scoreline.verdictFor (Scoreline.final game.HomeScore game.AwayScore) text with
-        | Some verdict ->
-            let cls, label =
-                match verdict with
-                | Scoreline.Consistent -> "desk-card__verdict desk-card__verdict--ok", "scoreline checks out"
-                | Scoreline.Impossible -> "desk-card__verdict desk-card__verdict--bad", "scoreline exceeds the final"
-                | Scoreline.Unsettled -> "desk-card__verdict desk-card__verdict--wait", "scoreline — final not in yet"
-            back.appendChild (el "div" cls label) |> ignore
-        | None -> ()
+        // Hard integrity warnings stay ALWAYS visible right under the prose;
+        // routine audit metadata (model provenance, anchoring, non-failing scoreline status)
+        // is tucked into a collapsible Provenance disclosure so prose leads cleanly.
+        let scorelineVerdict = Scoreline.verdictFor (Scoreline.final game.HomeScore game.AwayScore) text
+        match scorelineVerdict with
+        | Some Scoreline.Impossible ->
+            back.appendChild (el "div" "desk-card__verdict desk-card__verdict--bad" "scoreline exceeds the final") |> ignore
+        | _ -> ()
 
-        // Stage 3: provenance and time-anchoring, per brief.
-        //
-        // PROVENANCE. A stored brief carries no `X-FIELD-Model` header — nothing
-        // in the write path reads it — so `answeredFrom` returns `ProxySilent`
-        // for every archived brief, and that is not a bug to hide: it is the
-        // finding that `AnsweringModel` is unconstructible from stored data. The
-        // card says "not recorded" rather than naming the request-body model as
-        // though it answered, which is the exact silent-substitution the J-layer
-        // types exist to refuse.
+        // Stage 4: cross-sport contamination (always visible).
+        match Journalism.crossSportTokens (sportMeta game.Sport).IsSoccer text with
+        | [] -> ()
+        | tokens ->
+            let label =
+                sprintf "cross-sport reference — this soccer brief names %s"
+                    (String.concat ", " tokens)
+            back.appendChild (el "div" "desk-card__verdict desk-card__verdict--bad" label)
+            |> ignore
+
+        // Stage 5: internal contradiction (always visible).
+        match Scoreline.contradictoryLevelClaim text with
+        | [] -> ()
+        | words ->
+            let label =
+                sprintf "contradiction — states a lead yet calls the game a %s"
+                    (String.concat ", " words)
+            back.appendChild (el "div" "desk-card__verdict desk-card__verdict--bad" label)
+            |> ignore
+
+        // Routine audit metadata in a compact disclosure; clicking it must not flip the card.
+        let provDetails = el "details" "desk-card__prov-details" ""
+        provDetails.addEventListener("click", fun e -> e.stopPropagation ())
+        provDetails.addEventListener("keydown", fun e -> e.stopPropagation ())
+        provDetails.appendChild (el "summary" "desk-card__prov-summary" "Provenance ›") |> ignore
+
+        match scorelineVerdict with
+        | Some Scoreline.Consistent ->
+            provDetails.appendChild (el "div" "desk-card__verdict desk-card__verdict--ok" "scoreline checks out") |> ignore
+        | Some Scoreline.Unsettled ->
+            provDetails.appendChild (el "div" "desk-card__verdict desk-card__verdict--wait" "scoreline — final not in yet") |> ignore
+        | Some Scoreline.Impossible | None -> ()
+
         let provenance =
             Journalism.answeredFrom
                 (Journalism.fallbackModel (defaultArg brief.Model "unknown"))
@@ -722,53 +747,18 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
             | Journalism.By m -> "answered by " + Journalism.answeringName m
             | Journalism.Unexpected(_, m) -> "answered by an unexpected model: " + Journalism.answeringName m
             | Journalism.Unusable(_, detail) -> "provenance unusable: " + detail
-        back.appendChild (el "div" "desk-card__brief-prov" provText) |> ignore
+        provDetails.appendChild (el "div" "desk-card__brief-prov" provText) |> ignore
         (match brief.Model with
          | Some m when m.Trim() <> "" ->
-             back.appendChild (el "div" "desk-card__brief-fallback" ("declared fallback: " + m.Trim())) |> ignore
+             provDetails.appendChild (el "div" "desk-card__brief-fallback" ("declared fallback: " + m.Trim())) |> ignore
          | _ -> ())
 
-        // ANCHORING. How many of the brief's stat sentences carry a time window,
-        // by the relay's own Dim 8 rule. 45.5% of the corpus's stat sentences
-        // carry none; this is that measure on the one brief in front of you.
         let stat, anchored = Journalism.anchoring text
         let anchorText =
             if stat = 0 then "no stat sentences to anchor"
             else sprintf "%d of %d stat sentence(s) carry a time window" anchored stat
-        back.appendChild (el "div" "desk-card__brief-anchor" anchorText) |> ignore
-
-        // Stage 4: cross-sport contamination.
-        //
-        // A brief for one sport that names another sport's league or a metric
-        // that only exists there is a falsehood the desk should catch, not
-        // relay. Observed on EPL: "107.7 DRTG, best in the NBA, despite playing
-        // soccer tonight" — every earlier verdict passed it because none of them
-        // asked whether the brief was about the right sport. `crossSportTokens`
-        // reads the game's own `IsSoccer` from the registry, so the check moves
-        // with the model rather than a hard-coded league list here.
-        match Journalism.crossSportTokens (sportMeta game.Sport).IsSoccer text with
-        | [] -> ()
-        | tokens ->
-            let label =
-                sprintf "cross-sport reference — this soccer brief names %s"
-                    (String.concat ", " tokens)
-            back.appendChild (el "div" "desk-card__verdict desk-card__verdict--bad" label)
-            |> ignore
-
-        // Stage 5: internal contradiction — a stated lead and a "stalemate" in
-        // one brief. Decidable from the brief alone, so it fires on a live game
-        // whose final is not in and the scoreline verdict above could only say
-        // "final not in yet". Observed on Brentford v Spurs: "leads 3-0 … remains
-        // a 0-0-0 stalemate" — where 0-0-0 is a record, not a score, and the 3-0
-        // is the only real scoreline.
-        match Scoreline.contradictoryLevelClaim text with
-        | [] -> ()
-        | words ->
-            let label =
-                sprintf "contradiction — states a lead yet calls the game a %s"
-                    (String.concat ", " words)
-            back.appendChild (el "div" "desk-card__verdict desk-card__verdict--bad" label)
-            |> ignore
+        provDetails.appendChild (el "div" "desk-card__brief-anchor" anchorText) |> ignore
+        back.appendChild provDetails |> ignore
 
         let flip = el "div" "desk-card__flip" ""
         flip.appendChild front |> ignore
@@ -818,6 +808,7 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
             | LiveScore.LiveNow _
             | LiveScore.HalfTime _ -> true
             | _ -> false
+      EffectiveState = fun () -> shown ()
       MarkStopped =
         fun () ->
             match reading () with
@@ -841,6 +832,26 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
 /// `table` is the standings, ONE accessor for the whole slate. A card reads it
 /// and never fetches: the request is made once by the caller, so thirty cards
 /// cannot become thirty requests.
+/// Slate-level briefs (`slate`, `night_owl`, `bracket_delta`) with non-empty prose,
+/// rendered in Tonight's Desk Note above the scoreboard.
+let slateBriefs (briefs: Brief list) : Brief list =
+    briefs
+    |> List.filter (fun b ->
+        Journalism.isSlateLevelBrief b.BriefType
+        && not (System.String.IsNullOrWhiteSpace(defaultArg b.Text "")))
+
+/// Count of games on the slate that have a joined non-empty brief, out of total games.
+let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
+    let byGame = briefsByGame games briefs
+    let briefed =
+        games
+        |> List.filter (fun g ->
+            match Map.tryFind g.Id byGame with
+            | Some b -> not (System.String.IsNullOrWhiteSpace(defaultArg b.Text ""))
+            | None -> false)
+        |> List.length
+    briefed, List.length games
+
 let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (table: unit -> CardForecast.TableState) =
     let handles = ResizeArray<CardHandle>()
 

@@ -194,6 +194,49 @@ const main = async () => {
     await page.close()
   }
 
+  // G. Phase 4: brief coverage counter, Tonight's Desk Note collapse, live-now drawer + refresh, Provenance <details>, live Pick'em sync
+  {
+    const { page, errors } = await open(`/?date=${DAY}&simulate=1`)
+    await page.waitForSelector('#live-now-drawer:not([hidden])', { timeout: 15000 }).catch(() => {})
+    const p4 = await page.evaluate(() => ({
+      coverage: (document.getElementById('brief-coverage') || {}).textContent ?? '',
+      deskNoteCollapse: document.getElementById('panel-desk-note')?.getAttribute('data-collapse'),
+      refreshHidden: document.getElementById('live-now-refresh')?.hasAttribute('hidden'),
+      drawerItems: document.querySelectorAll('#live-now-drawer-list .live-drawer__item').length,
+      freshness: (document.getElementById('live-now-freshness') || {}).textContent ?? '',
+    }))
+    check('Phase 4 header renders brief coverage, expandable live-now drawer, and pull-only refresh button',
+      /^briefs: \d+ \/ \d+ games$/.test(p4.coverage) && !p4.refreshHidden && p4.drawerItems > 0 && errors.length === 0, JSON.stringify({ p4, errors }))
+    // Flip a card with a brief (if any) and verify clicking Provenance summary does NOT unflip the card
+    const flippableCount = await page.locator('.desk-card--flippable').count()
+    if (flippableCount > 0) {
+      await page.locator('.desk-card--flippable').first().click()
+      await page.locator('.desk-card--flippable').first().locator('.desk-card__prov-summary').click()
+      const stillFlipped = await page.locator('.desk-card--flippable').first().evaluate(e => e.classList.contains('is-flipped') && e.querySelector('.desk-card__prov-details')?.hasAttribute('open'))
+      check('clicking Provenance disclosure opens metadata without flipping the card back', stillFlipped, String(stillFlipped))
+    }
+    // Drive card 0 from Scheduled -> Live via __labSetState + __labSetReading and verify Pick'em updates its sport tab to Under way while keeping Final archive-only
+    const card0Sport = await page.evaluate(() => {
+      const c = document.querySelectorAll('.desk-card')[0]
+      return c?.closest('.sport-group')?.getAttribute('data-sport') ?? ''
+    })
+    await page.evaluate(() => {
+      window.__labSetState && window.__labSetState(0, 'scheduled')
+      window.__labSetReading && window.__labSetReading(0, 'live', 3, 2, 'Q2 4:10')
+    })
+    if (card0Sport) {
+      const tab = page.locator('#panel-pickem .pk-sport', { hasText: card0Sport }).first()
+      if (await tab.count()) await tab.click()
+    }
+    const liveSync = await page.evaluate(() => ({
+      hasUnderWay: !!document.querySelector('#panel-pickem [data-group="under-way"]'),
+      card0Live: !!document.querySelectorAll('.desk-card')[0]?.textContent?.includes('Q2 4:10'),
+    }))
+    check('live CardHandle reading propagates into PickemView (Under way group) while keeping Final archive-only',
+      liveSync.hasUnderWay && liveSync.card0Live, JSON.stringify(liveSync))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

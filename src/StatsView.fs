@@ -76,8 +76,7 @@ let private renderReport (mount: HTMLElement) (report: ScoutingReport) (state: G
 /// permanently empty for a page pinned to a capture, which must not reach the
 /// network). An empty list yields no pitcher and no records rows — the same
 /// Rule 1 shape as everything else here: absent, never invented.
-let reportFor (schedule: Schedule.ScheduledGame list) (game: Game) : ScoutingReport =
-    let state = gameState game
+let reportForState (schedule: Schedule.ScheduledGame list) (state: GameState) (game: Game) : ScoutingReport =
     let rows =
         [ // Production's park factors, keyed on the venue NAME rather than on a
           // team abbreviation, because the venue is what this payload carries.
@@ -166,7 +165,10 @@ let reportFor (schedule: Schedule.ScheduledGame list) (game: Game) : ScoutingRep
 
     { Sport = game.Sport; Home = game.Home; Away = game.Away; Rows = rows }
 
-let render (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) =
+let reportFor (schedule: Schedule.ScheduledGame list) (game: Game) : ScoutingReport =
+    reportForState schedule (gameState game) game
+
+let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) (states: Map<string, GameState>) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "st-panel" "")
     child panel (el "h2" "" "Stats") |> ignore
@@ -180,4 +182,8 @@ let render (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: 
     | _ ->
         let reports = child panel (el "div" "st-reports" "")
         for game in games |> List.sortBy (fun g -> g.Id) do
-            renderReport reports (reportFor schedule game) (gameState game)
+            let st = Map.tryFind game.Id states |> Option.defaultWith (fun () -> gameState game)
+            renderReport reports (reportForState schedule st game) st
+
+let render (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) =
+    renderWithStates mount schedule games Map.empty

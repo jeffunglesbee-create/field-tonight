@@ -141,6 +141,29 @@
   #live-now-draws { font-size: .85rem; margin: 0 0 .25rem; color: var(--text); }
   #live-now-draws:empty { display: none; }
   #live-now-draws a { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 .6rem; color: var(--text); }
+  .live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .5rem 0 .25rem; }
+  .live-bar #live-now { margin: 0; }
+  .live-freshness { font-size: .78rem; color: var(--muted); }
+  .live-freshness[data-stale="true"] { color: var(--caution); }
+  .live-refresh { font: inherit; font-size: .78rem; padding: .2rem .55rem; min-height: 32px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
+  .live-refresh:hover { background: var(--card2); }
+  .live-drawer { font-size: .82rem; margin: 0 0 .5rem; color: var(--text); }
+  .live-drawer summary { cursor: pointer; color: var(--muted); padding: .15rem 0; }
+  .live-drawer__list { list-style: none; margin: .35rem 0 0; padding: .5rem .75rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; display: grid; gap: .3rem; }
+  .live-drawer__item { font-size: .8rem; line-height: 1.35; }
+  .brief-coverage { font-size: .82rem; color: var(--muted); }
+  .desk-note { margin: .5rem 0 1rem; padding: .75rem .9rem; background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--discovery); border-radius: 4px; }
+  .desk-note[data-collapse] { padding: .4rem .75rem; border-left-color: var(--border); }
+  .desk-note[data-collapse] > * { display: none; }
+  .desk-note[data-collapse]::before { content: attr(data-label) " \00b7  " attr(data-collapse); font-size: .8rem; color: var(--muted); }
+  .desk-note__title { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .35rem; }
+  .desk-note__item { margin: .4rem 0 0; }
+  .desk-note__item:first-of-type { margin-top: 0; }
+  .desk-note__kind { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--discovery); }
+  .desk-note__text { margin: .15rem 0 0; font-size: .88rem; line-height: 1.45; max-width: 72ch; }
+  .desk-card__prov-details { margin-top: .55rem; font-size: .75rem; color: var(--muted); }
+  .desk-card__prov-summary { cursor: pointer; user-select: none; }
+  .pk-storage-err { font-size: .82rem; color: var(--caution); margin: .35rem 0; }
   .dv-live { margin: .1rem 0 .8rem; font-size: .85rem; color: var(--text); }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
@@ -964,17 +987,27 @@
     <div id="decode-status" role="status">decoding…</div>
     <!-- What the MLB schedule fetch did. `report` writes by element id, so an id nothing renders is a silent no-op. -->
     <div id="schedule"></div>
+    <div id="brief-coverage" class="brief-coverage"></div>
   </div>
 
   <!-- LIVE NOW (owner: "we should always know when anything is live"). Written by Program.fs `showLiveNow`, above every section. -->
-  <div id="live-now" role="status" aria-live="polite" data-kind="unread">Live now — not read yet</div>
+  <div class="live-bar">
+    <div id="live-now" role="status" aria-live="polite" data-kind="unread">Live now — not read yet</div>
+    <span id="live-now-freshness" class="live-freshness"></span>
+    <button id="live-now-refresh" type="button" class="live-refresh" hidden>Refresh live now</button>
+  </div>
   <div id="live-now-draws" data-key=""></div>
+  <details id="live-now-drawer" class="live-drawer" data-key="" hidden>
+    <summary id="live-now-drawer-summary">Live feed details</summary>
+    <ul id="live-now-drawer-list" class="live-drawer__list"></ul>
+  </details>
 
   <!-- One page: every section is always shown. A section with nothing to show is NOT hidden: its renderer sets data-collapse to the reason, and
        it becomes one line that names itself and says why, so a quiet section and a missing one stay distinguishable. The draw is the exception:
        it exists only for ?draw=<id> (hidden until then), mounted at the top of <main> directly under #live-now-draws so opening a live draw is immediate. -->
   <main>
     <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
+    <section id="panel-desk-note" class="desk-note" data-label="Tonight's Desk Note" aria-label="Tonight's Desk Note" data-collapse="no slate brief yet"></section>
     <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
       <div id="desk"></div>
     </section>

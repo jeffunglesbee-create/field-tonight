@@ -129,7 +129,19 @@ let private refocusSelectedChip (mount: HTMLElement) =
 
 /// The whole panel. Re-rendered on every pick, which is cheap at slate size and
 /// keeps the banner, the chip counts and the rows from ever disagreeing.
-let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSport: Sport option) =
+let mutable private selectedSport : Sport option = None
+let mutable private memoryPicks : Map<string, Map<string, Side>> = Map.empty
+
+/// The sport tab currently selected in Pick'em, preserved across live-poll refreshes.
+let currentSport () : Sport option = selectedSport
+
+let rec private renderInner
+    (mount: HTMLElement)
+    (date: string)
+    (games: Game list)
+    (activeSport: Sport option)
+    (states: Map<string, GameState>)
+    (storageNotice: string option) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "pick-panel" "")
     child panel (el "h2" "" "Pick'em") |> ignore
@@ -137,8 +149,21 @@ let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSpo
                     ("Your own pick, one side per game. Not an editorial recommendation — "
                      + "Field's Pick and Scout's Pick are FIELD's opinions; this one is yours.")) |> ignore
 
-    let picks = loadPicks date
-    let statusFor (g: Game) = statusOf (gameState g) (Map.tryFind g.Id picks)
+    let picks, loadNotice =
+        match tryLoadPicks date with
+        | Ok m -> m, None
+        | Error why ->
+            let fallback = Map.tryFind date memoryPicks |> Option.defaultValue Map.empty
+            fallback, Some(sprintf "Browser storage unavailable (%s) — picks kept for this session only." why)
+
+    match storageNotice |> Option.orElse loadNotice with
+    | Some msg ->
+        let notice = child panel (el "p" "pk-storage-err" msg)
+        notice.setAttribute ("role", "status")
+    | None -> ()
+
+    let stateFor (g: Game) = Map.tryFind g.Id states |> Option.defaultWith (fun () -> gameState g)
+    let statusFor (g: Game) = statusOf (stateFor g) (Map.tryFind g.Id picks)
 
     // The banner counts EVERY game on the slate, not the selected sport's. The
     // production line says "your real picks" without qualification, and scoping
@@ -155,6 +180,7 @@ let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSpo
         match activeSport with
         | Some sport when bySport |> List.exists (fun (s, _) -> s = sport) -> Some sport
         | _ -> bySport |> List.tryHead |> Option.map fst
+    selectedSport <- selected
 
     // Sport chips. A count sits on each, and the banner above says what IT
     // counts, so the two numbers are never presented as the same population.
@@ -175,7 +201,7 @@ let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSpo
         let label = if meta.Modelled then meta.Label else meta.Label + " (unmodelled)"
         child chip (el "span" "" label) |> ignore
         child chip (el "span" "pk-sport__count" (string (List.length sportGames))) |> ignore
-        chip.addEventListener ("click", fun _ -> render mount date games (Some sport))
+        chip.addEventListener ("click", fun _ -> renderInner mount date games (Some sport) states None)
         // Arrow keys, like the top-level tablist. These chips carried role and
         // aria-selected from the start but responded to clicks only, which is a
         // tablist in appearance and a row of buttons in use — the exact gap
@@ -187,7 +213,7 @@ let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSpo
             let count = List.length sports
             let go target =
                 ev.preventDefault ()
-                render mount date games (Some target)
+                renderInner mount date games (Some target) states None
                 refocusSelectedChip mount
             let move delta = go sports.[((index + delta) % count + count) % count]
             match (ev :?> Browser.Types.KeyboardEvent).key with
@@ -214,14 +240,14 @@ let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSpo
             // rather than missing.
             let kickoffPassed (g: Game) = startTimePassed g
             let grouped =
-                gs |> List.groupBy (fun g -> groupOf (kickoffPassed g) (gameState g)) |> Map.ofList
+                gs |> List.groupBy (fun g -> groupOf (kickoffPassed g) (stateFor g)) |> Map.ofList
             for group in [ Open; UnderWay; Settled ] do
               let members = grouped |> Map.tryFind group |> Option.defaultValue []
               if not members.IsEmpty then
                 let heading = child rows (el "h3" "pick-panel__what pk-group" (sprintf "%s · %d" (groupLabel group) (List.length members)))
                 heading.setAttribute ("data-group", (match group with Open -> "open" | UnderWay -> "under-way" | Settled -> "settled"))
               for game in members |> List.sortBy (fun g -> g.Id) do
-                let isOpen = pickOpen (kickoffPassed game) (gameState game)
+                let isOpen = pickOpen (kickoffPassed game) (stateFor game)
                 renderRow rows game (statusFor game) isOpen (fun side ->
                     // Clicking the chosen side again clears it. Without that,
                     // a misclick is permanent, and "no pick" is a state the
@@ -230,5 +256,15 @@ let rec render (mount: HTMLElement) (date: string) (games: Game list) (activeSpo
                     let next =
                         if current = Some side then Map.remove game.Id picks
                         else Map.add game.Id side picks
-                    savePicks date next
-                    render mount date games (Some sport))
+                    memoryPicks <- Map.add date next memoryPicks
+                    let saveErr =
+                        match trySavePicks date next with
+                        | Ok () -> None
+                        | Error why -> Some(sprintf "Could not save pick to browser storage (%s) — kept for this session only." why)
+                    renderInner mount date games (Some sport) states saveErr)
+
+let renderWithStates (mount: HTMLElement) (date: string) (games: Game list) (activeSport: Sport option) (states: Map<string, GameState>) =
+    renderInner mount date games activeSport states None
+
+let render (mount: HTMLElement) (date: string) (games: Game list) (activeSport: Sport option) =
+    renderInner mount date games activeSport Map.empty None

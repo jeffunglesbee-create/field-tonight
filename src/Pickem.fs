@@ -148,11 +148,9 @@ let private storageKey (date: string) = sprintf "field_lab_pickem_%s" date
 
 /// `gameId=side` pairs. A flat encoding on purpose — a corrupt JSON blob would
 /// take every pick with it, where a malformed line here loses one.
-let loadPicks (date: string) : Map<string, Side> =
-    match window.localStorage.getItem (storageKey date) with
-    | null -> Map.empty
-    | "" -> Map.empty
-    | raw ->
+let parseStoredPicks (raw: string) : Map<string, Side> =
+    if System.String.IsNullOrEmpty raw then Map.empty
+    else
         raw.Split(';')
         |> Array.choose (fun entry ->
             match entry.Split('=') with
@@ -163,14 +161,39 @@ let loadPicks (date: string) : Map<string, Side> =
             | _ -> None)
         |> Map.ofArray
 
+let encodeStoredPicks (picks: Map<string, Side>) : string =
+    picks
+    |> Map.toSeq
+    |> Seq.map (fun (gameId, side) ->
+        sprintf "%s=%s" gameId (match side with Home -> "home" | Away -> "away"))
+    |> String.concat ";"
+
+/// Safe localStorage read: private browsing or blocked storage returns Error
+/// instead of throwing past the panel renderer.
+let tryLoadPicks (date: string) : Result<Map<string, Side>, string> =
+    try
+        match window.localStorage.getItem (storageKey date) with
+        | null -> Ok Map.empty
+        | raw -> Ok(parseStoredPicks raw)
+    with e ->
+        Error e.Message
+
+/// Safe localStorage write: quota or security errors return Error so the panel
+/// can show a named notice instead of failing silently or throwing.
+let trySavePicks (date: string) (picks: Map<string, Side>) : Result<unit, string> =
+    try
+        window.localStorage.setItem (storageKey date, encodeStoredPicks picks)
+        Ok()
+    with e ->
+        Error e.Message
+
+let loadPicks (date: string) : Map<string, Side> =
+    match tryLoadPicks date with
+    | Ok m -> m
+    | Error _ -> Map.empty
+
 let savePicks (date: string) (picks: Map<string, Side>) =
-    let encoded =
-        picks
-        |> Map.toSeq
-        |> Seq.map (fun (gameId, side) ->
-            sprintf "%s=%s" gameId (match side with Home -> "home" | Away -> "away"))
-        |> String.concat ";"
-    window.localStorage.setItem (storageKey date, encoded)
+    trySavePicks date picks |> ignore
 
 // ---------------------------------------------------------------------------
 // The summary

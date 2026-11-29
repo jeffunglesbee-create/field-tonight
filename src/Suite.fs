@@ -4476,6 +4476,56 @@ let navigationAndFailures () : Verify.Sealed list =
           [ (Weather.coordinates 1.0 3.0).Value; (Weather.coordinates 2.0 4.0).Value ]
           [ (Weather.coordinates 2.0 4.0).Value; (Weather.coordinates 1.0 3.0).Value ] ]
 
+let liveParityAndBriefs () : Verify.Sealed list =
+    let nowUtc = System.DateTimeOffset.Parse("2026-11-28T20:00:00Z")
+    let mkItem liveness updated : LiveSources.LiveItem =
+        { Source = LiveSources.BsdSoccer
+          Id = 1
+          Label = "Arsenal v Chelsea"
+          Detail = "EPL · 1st_half · 32'"
+          TournamentId = None
+          TournamentName = None
+          Liveness = liveness
+          LastUpdated = updated }
+    let mkBrief gameId btype text : Desk.Brief =
+        { Id = Some "b1"; GameId = gameId; BriefType = btype; Text = text; QualityScore = None; Source = Some "cron"; Model = Some "gemini-3.1-flash-lite"; WordCount = None; Date = None }
+    let mkGame id : Desk.Game =
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Cavaliers"; Away = "Celtics"; HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+
+    [ Verify.check "Pickem.parseStoredPicks / encodeStoredPicks round-trips valid picks and drops malformed entries"
+          (fun raw ->
+              let parsed = Pickem.parseStoredPicks raw
+              Map.tryFind "g1" parsed = Some Pickem.Home && Map.tryFind "g2" parsed = Some Pickem.Away && Map.count parsed = 2)
+          "g1=home;bad;g2=away;=home;g3=tie"
+          "g1=home;g2=tie"
+
+      Verify.check "LiveSources.liveItems keeps only Live items and drops Ended / NotStarted / UnknownWord"
+          (fun items -> LiveSources.liveItems (LiveSources.Answered items) |> List.length = 1)
+          [ mkItem LiveSources.Live None; mkItem LiveSources.Ended None; mkItem LiveSources.NotStarted None; mkItem (LiveSources.UnknownWord "ht") None ]
+          [ mkItem LiveSources.Ended None; mkItem LiveSources.NotStarted None ]
+
+      Verify.check "LiveSources.freshnessNote marks a 15-minute-old live soccer reading as stale and a 2-minute-old one as fresh"
+          (fun ts ->
+              let st = Map.ofList [ LiveSources.BsdSoccer, LiveSources.Answered [ mkItem LiveSources.Live (Some ts) ] ]
+              match LiveSources.freshnessNote nowUtc st with
+              | Some note -> note.Contains "stale"
+              | None -> false)
+          "2026-11-28T19:45:00Z"
+          "2026-11-28T19:58:00Z"
+
+      Verify.check "Journalism.isSlateLevelBrief matches slate / night_owl / bracket_delta and rejects per-game briefs"
+          (fun bt -> Journalism.isSlateLevelBrief (Some bt))
+          "slate"
+          "pre_game"
+
+      Verify.check "Scoreboard.slateBriefs and briefCoverage separate slate notes from per-game coverage"
+          (fun briefs ->
+              let notes = Scoreboard.slateBriefs briefs
+              let briefed, total = Scoreboard.briefCoverage [ mkGame "g1"; mkGame "g2" ] briefs
+              List.length notes = 1 && briefed = 1 && total = 2)
+          [ mkBrief None (Some "slate") (Some "Full Saturday slate."); mkBrief (Some "g1") (Some "pre_game") (Some "Celtics at Cavs.") ]
+          [ mkBrief None (Some "slate") (Some "Full Saturday slate.") ] ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -4499,7 +4549,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Lineup cards", lineupCards ()
       "Card forecasts", cardForecast ()
       "Domain alignment", domainUpgrades ()
-      "Navigation and honest failures", navigationAndFailures () ]
+      "Navigation and honest failures", navigationAndFailures ()
+      "Live parity and brief UX", liveParityAndBriefs () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

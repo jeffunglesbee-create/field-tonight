@@ -284,6 +284,107 @@ let private showLiveDraws () =
                             openDraw tid)
                     host.appendChild link |> ignore
 
+/// Expandable `<details>` drawer under `#live-now` listing the already-decoded live BSD
+/// tennis & soccer items, plus `LiveItem.LastUpdated` freshness. Rewritten only when `data-key`
+/// changes so an open drawer is not disturbed every 60s.
+let private showLiveDrawer () =
+    let nowUtc = System.DateTimeOffset.UtcNow
+    match document.getElementById "live-now-freshness" with
+    | null -> ()
+    | el ->
+        match LiveSources.freshnessNote nowUtc liveSourceStates with
+        | None ->
+            el.textContent <- ""
+            el.removeAttribute "data-stale"
+        | Some note ->
+            el.textContent <- note
+            el.setAttribute ("data-stale", if note.Contains "stale" then "true" else "false")
+
+    match document.getElementById "live-now-drawer", document.getElementById "live-now-drawer-summary", document.getElementById "live-now-drawer-list" with
+    | drawer, summary, list when not (isNull drawer) && not (isNull summary) && not (isNull list) ->
+        let items =
+            [ LiveSources.BsdTennis; LiveSources.BsdSoccer ]
+            |> List.collect (fun src ->
+                match Map.tryFind src liveSourceStates with
+                | Some st -> LiveSources.liveItems st
+                | None -> [])
+        if items.IsEmpty then
+            drawer.setAttribute ("hidden", "")
+            drawer.setAttribute ("data-key", "")
+        else
+            drawer.removeAttribute "hidden"
+            let key = items |> List.map (fun i -> sprintf "%s:%d:%s" (LiveSources.sourceName i.Source) i.Id (defaultArg i.LastUpdated "")) |> String.concat "|"
+            if drawer.getAttribute "data-key" <> key then
+                drawer.setAttribute ("data-key", key)
+                summary.textContent <- sprintf "Live feed details (%d live)" (List.length items)
+                list.innerHTML <- ""
+                for item in items do
+                    let li = document.createElement "li"
+                    li.className <- "live-drawer__item"
+                    li.textContent <- sprintf "[%s] %s" (LiveSources.sourceName item.Source) (LiveSources.itemLine item)
+                    list.appendChild li |> ignore
+    | _ -> ()
+
+/// Render Tonight's Desk Note (slate / night_owl / bracket_delta briefs) above the scoreboard,
+/// collapsing via `data-collapse` when the payload carries none.
+let private renderDeskNote (briefs: Brief list) =
+    match document.getElementById "panel-desk-note" with
+    | null -> ()
+    | mount ->
+        mount.innerHTML <- ""
+        let notes = Scoreboard.slateBriefs briefs
+        if notes.IsEmpty then
+            mount.setAttribute ("data-collapse", "no slate brief in this payload")
+        else
+            mount.removeAttribute "data-collapse"
+            let h = document.createElement "h2"
+            h.className <- "desk-note__title"
+            h.textContent <- "Tonight's Desk Note"
+            mount.appendChild h |> ignore
+            for b in notes do
+                let wrap = document.createElement "div"
+                wrap.className <- "desk-note__item"
+                match b.BriefType with
+                | Some t when not (System.String.IsNullOrWhiteSpace t) ->
+                    let kind = document.createElement "div"
+                    kind.className <- "desk-note__kind"
+                    kind.textContent <- t.Trim()
+                    wrap.appendChild kind |> ignore
+                | _ -> ()
+                let p = document.createElement "p"
+                p.className <- "desk-note__text"
+                p.textContent <- (defaultArg b.Text "").Trim()
+                wrap.appendChild p |> ignore
+                mount.appendChild wrap |> ignore
+
+/// Render `briefs: X / Y games` so brief coverage is always visible.
+let private renderBriefCoverage (games: Game list) (briefs: Brief list) =
+    match document.getElementById "brief-coverage" with
+    | null -> ()
+    | el ->
+        let briefed, total = Scoreboard.briefCoverage games briefs
+        el.textContent <- sprintf "briefs: %d / %d games" briefed total
+
+let mutable private triggerLiveTick : (unit -> unit) option = None
+let mutable private onLivePanelsSync : (unit -> unit) option = None
+let mutable private currentSchedule : Schedule.ScheduledGame list = []
+
+let private setRefreshButtonVisible (visible: bool) =
+    match document.getElementById "live-now-refresh" with
+    | null -> ()
+    | btn ->
+        if visible then btn.removeAttribute "hidden"
+        else btn.setAttribute ("hidden", "")
+
+let private wireLiveRefresh () =
+    match document.getElementById "live-now-refresh" with
+    | null -> ()
+    | btn ->
+        btn.addEventListener ("click", fun _ ->
+            match triggerLiveTick with
+            | Some fn -> fn ()
+            | None -> ())
+
 // ── live score poll: begin ──────────────────────────────────────────────
 // docs/CC-CMD-2026-11-11-soccer-live-scores.md, Task 6. THE LABORATORY'S ONLY TIMER, and it is here on the owner's ruling of
 // 2026-11-11 ("Auto-poll while a match is live"). Its conditions are NAMED, not implied, and `scripts/check-live-score-poll.mjs`
@@ -312,6 +413,8 @@ let private bsdFeeds : (string * LiveSources.Source * string) list =
       ("bsd:soccer", LiveSources.BsdSoccer, "/bsd/events/live") ]
 
 let private stopLivePoll () =
+    triggerLiveTick <- None
+    setRefreshButtonVisible false
     match livePollTimer with
     | Some id ->
         window.clearInterval id
@@ -328,7 +431,11 @@ let private startLivePoll (handles: ResizeArray<Scoreboard.CardHandle>) (etDay: 
         let cardsLive = handles |> Seq.filter (fun h -> h.IsLive ()) |> Seq.length
         showLiveNow (liveNowText cardsLive liveSourceStates) "polled"
         showLiveDraws ()
+        showLiveDrawer ()
         applyDrawLiveness ()
+        match onLivePanelsSync with
+        | Some sync -> sync ()
+        | None -> ()
 
     let tick () =
         let now = System.DateTimeOffset.UtcNow
@@ -379,6 +486,8 @@ let private startLivePoll (handles: ResizeArray<Scoreboard.CardHandle>) (etDay: 
                                         h.SetReading(LiveFeed.readingFor feed h.Game)
                             refreshLiveNow ())
 
+    triggerLiveTick <- Some tick
+    setRefreshButtonVisible true
     tick ()
     livePollTimer <- Some(window.setInterval ((fun () -> tick ()), LiveScore.LivePollMs))
 // ── live score poll: end ────────────────────────────────────────────────
@@ -436,7 +545,9 @@ let private exposeForTesting (handles: ResizeArray<Scoreboard.CardHandle>) =
     // the fallback case instead of the one asked for. Verified in the emitted
     // JS; System.Func emits a genuine two-parameter function.
     window?__labSetState <- System.Func<int, string, unit>(fun index name ->
-        if index >= 0 && index < handles.Count then handles.[index].SetState (named name))
+        if index >= 0 && index < handles.Count then
+            handles.[index].SetState (named name)
+            onLivePanelsSync |> Option.iter (fun f -> f ()))
 
     // The same affordance for the live feed's reading (docs/CC-CMD-2026-11-11-soccer-live-scores.md, Task 6): a render check
     // drives a card through `SetReading` without a feed. System.Func for the reason above. `kind` is live, halftime, fulltime,
@@ -449,7 +560,9 @@ let private exposeForTesting (handles: ResizeArray<Scoreboard.CardHandle>) =
             | "fulltime" -> LiveScore.FullTime(home, away)
             | "unavailable" -> LiveScore.LiveUnavailable "test"
             | _ -> LiveScore.NoReading
-        if index >= 0 && index < handles.Count then handles.[index].SetReading reading)
+        if index >= 0 && index < handles.Count then
+            handles.[index].SetReading reading
+            onLivePanelsSync |> Option.iter (fun f -> f ()))
 
 /// The tab title says which day and which surface.
 ///
@@ -473,15 +586,17 @@ let private syncDatePicker (iso: string) =
 /// so a failed date navigation never leaves the previous day's cards or poll alive underneath.
 let private clearSlateOnFailure () =
     disposePrevious ()
-    for id in [ "desk"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
+    onLivePanelsSync <- None
+    for id in [ "desk"; "panel-desk-note"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
         | el ->
             el.removeAttribute "data-collapse"
             el.innerHTML <- ""
-    match document.getElementById "schedule" with
-    | null -> ()
-    | el -> el.textContent <- ""
+    for id in [ "schedule"; "brief-coverage" ] do
+        match document.getElementById id with
+        | null -> ()
+        | el -> el.textContent <- ""
 
 let private start () =
     promise {
@@ -612,11 +727,32 @@ let private start () =
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 
+                renderDeskNote briefs
+                renderBriefCoverage games briefs
+
+                // Keep Pick'em and Stats aligned with live CardHandle readings while preserving
+                // ADR-002 (EffectiveState folds live readings without ever promoting a game to Final).
+                let liveStates () =
+                    cardHandles.Value
+                    |> Seq.map (fun h -> h.Game.Id, h.EffectiveState ())
+                    |> Map.ofSeq
+                let syncPickemAndStats () =
+                    let st = liveStates ()
+                    match document.getElementById "panel-pickem" with
+                    | null -> ()
+                    | pm -> PickemView.renderWithStates pm payload.Date games (PickemView.currentSport ()) st
+                    match document.getElementById "panel-stats" with
+                    | null -> ()
+                    | sm -> StatsView.renderWithStates sm currentSchedule games st
+                onLivePanelsSync <- Some syncPickemAndStats
+
                 // The live score. A page pinned to a capture never polls: it must not reach the network.
                 // The day asked is the day of the cards just drawn (`payload.Date`), not the URL's: `start()` has no generation guard, so two
                 // overlapping navigations can render one day's slate under another's URL (review 2026-11-11, poll S5).
                 if (queryParam "data").IsNone && payload.Date <> "" then startLivePoll cardHandles.Value payload.Date
-                if (queryParam "data").IsSome then showLiveNow "Live now — not read on a pinned capture (a capture must not reach the network)" "pinned"
+                if (queryParam "data").IsSome then
+                    setRefreshButtonVisible false
+                    showLiveNow "Live now — not read on a pinned capture (a capture must not reach the network)" "pinned"
 
                 // The model's forecast needs the table; nothing else on the page
                 // does, so a slate with no EPL card spends no request. ONE request,
@@ -707,9 +843,13 @@ let private start () =
             // that need the schedule appear when it lands, and never appear at
             // all if it does not. Absent, never invented.
             let renderStats (schedule: Schedule.ScheduledGame list) =
-                match document.getElementById "panel-stats" with
-                | null -> ()
-                | mount -> StatsView.render mount schedule games
+                currentSchedule <- schedule
+                match onLivePanelsSync with
+                | Some sync -> sync ()
+                | None ->
+                    match document.getElementById "panel-stats" with
+                    | null -> ()
+                    | mount -> StatsView.render mount schedule games
 
             renderStats []
 
@@ -814,4 +954,5 @@ let private wireDateNav () =
         report "viewed-date" (viewedDate ())
 
 wireDateNav ()
+wireLiveRefresh ()
 start () |> Promise.start

@@ -1,5 +1,6 @@
 module LiveSources
 
+open System
 open Thoth.Json
 
 // docs/CC-CMD-2026-11-26-single-page-composition.md, Task 6b. Owner requirement 2026-11-26: "we should always know when anything is live".
@@ -168,3 +169,40 @@ let drawLivenessLine (liveness: DrawLiveness) : string * string =
     | DrawLive n -> ("live", sprintf "Live now: %d match%s of this tournament in play (BSD tennis)" n (if n = 1 then "" else "es"))
     | DrawNotLive -> ("not-live", "Not live now: no match of this tournament is in play (BSD tennis)")
     | DrawUnknown why -> ("unknown", sprintf "Live status unknown: %s" why)
+
+/// Only the items currently in play from an answered feed.
+let liveItems (feed: FeedState) : LiveItem list =
+    match feed with
+    | Unavailable _ -> []
+    | Answered items -> items |> List.filter (fun i -> i.Liveness = Live)
+
+/// One readable line for a live item in the expandable drawer.
+let itemLine (item: LiveItem) : string =
+    let baseText =
+        if String.IsNullOrWhiteSpace item.Detail then item.Label
+        else sprintf "%s — %s" item.Label item.Detail
+    match item.LastUpdated with
+    | Some ts when not (String.IsNullOrWhiteSpace ts) -> sprintf "%s (updated %s)" baseText ts
+    | _ -> baseText
+
+/// Freshness summary from the newest `LastUpdated` timestamp on live items.
+/// Marks the feed stale once the newest reading is at least 10 minutes old.
+let freshnessNote (nowUtc: DateTimeOffset) (states: Map<Source, FeedState>) : string option =
+    let parsed =
+        states
+        |> Map.toList
+        |> List.collect (fun (_, st) -> liveItems st)
+        |> List.choose (fun item ->
+            match item.LastUpdated with
+            | None -> None
+            | Some raw ->
+                let ok, dt = DateTimeOffset.TryParse raw
+                if ok then Some dt else None)
+    match parsed with
+    | [] -> None
+    | dts ->
+        let newest = List.max dts
+        let mins = int (Math.Max(0.0, (nowUtc - newest).TotalMinutes))
+        if mins >= 10 then Some(sprintf "soccer feed stale (%dm ago)" mins)
+        elif mins = 0 then Some "soccer feed updated <1m ago"
+        else Some(sprintf "soccer feed updated %dm ago" mins)
