@@ -1269,7 +1269,8 @@ let renderJumpBar (mount: HTMLElement) (games: Game list) =
           ("#panel-desk-note", "Desk Briefs")
           ("#panel-pickem", "Pick'em")
           ("#panel-stats", "Stats")
-          ("#panel-weather", "Weather") ]
+          ("#panel-weather", "Weather")
+          ("#panel-watch-free", "Watch Free") ]
     let secGroup = el "div" "jump-bar__group" ""
     for (href, label) in sections do
         let a = el "a" "jump-bar__link" label

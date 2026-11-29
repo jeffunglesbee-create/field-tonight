@@ -249,9 +249,10 @@ const main = async () => {
       flipButtons: document.querySelectorAll('.desk-card .desk-card__flip-btn').length,
       jumpLinks: document.querySelectorAll('.game-jump').length,
       deskNoteBelowBoard: document.getElementById('panel-desk-note').getBoundingClientRect().top > document.getElementById('panel-scoreboard').getBoundingClientRect().top,
+      watchFreeBelowBoard: document.getElementById('panel-watch-free').getBoundingClientRect().top > document.getElementById('panel-scoreboard').getBoundingClientRect().top,
     }))
     check('Phase 5 renders sticky jump bar, filter count, semantic flip buttons (0 outer role=button cards), and cross-panel jump links',
-      p5.sectionLinks === 8 && p5.sportPills > 0 && /^Showing \d+ of \d+ games$/.test(p5.countText) && p5.outerRoleButtons === 0 && p5.jumpLinks > 0 && p5.deskNoteBelowBoard && errors.length === 0,
+      p5.sectionLinks === 9 && p5.sportPills > 0 && /^Showing \d+ of \d+ games$/.test(p5.countText) && p5.outerRoleButtons === 0 && p5.jumpLinks > 0 && p5.deskNoteBelowBoard && p5.watchFreeBelowBoard && errors.length === 0,
       JSON.stringify({ p5, errors }))
 
     // Search filter narrows visible cards and updates "Showing X of Y games"
