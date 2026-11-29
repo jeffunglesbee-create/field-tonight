@@ -64,7 +64,7 @@ let private renderReport (mount: HTMLElement) (report: ScoutingReport) (state: G
     // there is nothing to render and nothing to guard.
     match comebackMargin report.Sport state with
     | Some margin ->
-        let line = child card (el "div" "st-card__comeback" (comebackText margin))
+        let line = child card (el "div" "st-card__comeback" (comebackTextFor report.Sport margin))
         line.setAttribute ("data-comeback", "true")
     | None -> ()
 
@@ -161,7 +161,32 @@ let reportForState (schedule: Schedule.ScheduledGame list) (state: GameState) (g
           match game.Overtime with
           | RegulationOnly -> yield OvertimeRow "regulation"
           | WentToOvertime -> yield OvertimeRow "went to overtime"
-          | OvertimeUnknown -> () ]
+          | OvertimeUnknown -> ()
+
+          match Editorial.roundBadgeText game with
+          | Some badge -> yield StakesRow badge
+          | None -> ()
+
+          match winProbability game with
+          | TwoWayWP tw ->
+              let hp = float (Units.toPct (Market.twoWayHome tw))
+              let ap = float (Units.toPct (Market.twoWayAway tw))
+              let favPct = max hp ap
+              let favName = if hp >= ap then game.Home else game.Away
+              if favPct <= 53.0 then
+                  yield MarketTiltRow(sprintf "Coin-flip market (%.0f%% / %.0f%%)" hp ap)
+              elif favPct >= 70.0 then
+                  yield MarketTiltRow(sprintf "Heavy favourite: %s (%.0f%%)" favName favPct)
+              else
+                  yield MarketTiltRow(sprintf "%s favoured (%.0f%%)" favName favPct)
+          | ThreeWayWP tw ->
+              let hp = float (Units.toPct (Market.threeWayHome tw))
+              let dp = float (Units.toPct (Market.threeWayDraw tw))
+              let ap = float (Units.toPct (Market.threeWayAway tw))
+              let favPct = max hp ap
+              let favName = if hp >= ap then game.Home else game.Away
+              yield MarketTiltRow(sprintf "%s %.0f%% · Draw %.0f%%" favName favPct dp)
+          | ThreeWayDrawMissing | NoWinProbability -> () ]
 
     { Sport = game.Sport; Home = game.Home; Away = game.Away; Rows = rows }
 

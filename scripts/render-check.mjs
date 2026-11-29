@@ -398,6 +398,20 @@ const main = async () => {
     await page.close()
   }
 
+  // L. Phase 5: Editorial Skim inside #panel-desk-note + cross-sport TILT rows in #panel-stats
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.waitForSelector('#panel-desk-note [data-testid="editorial-skim"]', { timeout: 15000 }).catch(() => {})
+    const p5e = await page.evaluate(() => ({
+      skimText: document.querySelector('#panel-desk-note .editorial-skim__text')?.textContent ?? '',
+      tiltRows: document.querySelectorAll('#panel-stats [data-row="tilt"]').length,
+    }))
+    check('Phase 5 renders The Skim inside #panel-desk-note and cross-sport TILT scouting rows in #panel-stats',
+      /10 games across 5 sports/.test(p5e.skimText) && /2 free OTA/.test(p5e.skimText) && p5e.tiltRows >= 2 && errors.length === 0,
+      JSON.stringify({ p5e, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

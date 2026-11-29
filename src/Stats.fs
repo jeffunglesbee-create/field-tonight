@@ -96,6 +96,27 @@ let comebackText (m: LiveMargin) : string =
     | d when d <= 5 -> sprintf "%d-run gap" d
     | d -> sprintf "%d down — needs an inning" d
 
+/// Sport-aware comeback text so NBA/NFL/NHL never render baseball "run / inning" vocabulary.
+let comebackTextFor (sport: Sport) (m: LiveMargin) : string =
+    let d = marginOf m
+    if d = 0 then "Tied — anyone's game"
+    else
+        match sport with
+        | Sport.MLB -> comebackText m
+        | Sport.NBA | Sport.WNBA ->
+            if d <= 5 then sprintf "Within %d pts — 1-2 possessions" d
+            elif d <= 12 then sprintf "%d-pt gap" d
+            else sprintf "%d pts down — needs a run" d
+        | Sport.NFL | Sport.CFB | Sport.CFL | Sport.UFL ->
+            if d <= 8 then sprintf "%d-pt game — one possession" d
+            elif d <= 16 then sprintf "%d-pt gap — two scores" d
+            else sprintf "%d pts down — multi-score margin" d
+        | Sport.NHL ->
+            if d = 1 then "1-goal game — live"
+            elif d = 2 then "2-goal gap"
+            else sprintf "%d goals down" d
+        | _ -> sprintf "Margin of %d" d
+
 // --- rows that cannot be missing --------------------------------------------
 //
 // THE CORRECTION. The first version of this file copied production's row list
@@ -160,6 +181,10 @@ type Row =
     | BroadcastRow of summary: string
     /// Regulation or overtime, once that is settled.
     | OvertimeRow of text: string
+    /// Cup/playoff round or two-legged aggregate stakes, when present.
+    | StakesRow of label: string
+    /// Commodity market shape (coin-flip vs lean vs heavy favourite, ADR-002 Rule F clean).
+    | MarketTiltRow of summary: string
 
 let rowLabel =
     function
@@ -175,6 +200,8 @@ let rowLabel =
     | DramaRow _ -> "DRAMA"
     | BroadcastRow _ -> "BROADCAST"
     | OvertimeRow _ -> "OVERTIME"
+    | StakesRow _ -> "STAKES"
+    | MarketTiltRow _ -> "TILT"
 
 /// A signed percentage, in production's own punctuation.
 ///
@@ -230,6 +257,8 @@ let rowValue =
     | DramaRow t -> t
     | BroadcastRow s -> s
     | OvertimeRow t -> t
+    | StakesRow s -> s
+    | MarketTiltRow s -> s
 
 // --- the report --------------------------------------------------------------
 

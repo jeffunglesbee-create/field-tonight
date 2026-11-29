@@ -55,6 +55,22 @@ type xg
 [<Measure>]
 type yd
 
+/// Expected Points Added (NFL/UFL per-play value). Distinct from probability and yards.
+[<Measure>]
+type epa
+
+/// Goals Saved Above Expected (NHL goaltending). Distinct from soccer xG.
+[<Measure>]
+type gsax
+
+/// Defensive Rating (NBA/WNBA points allowed per 100 possessions).
+[<Measure>]
+type drtg
+
+/// Completion Percentage Over Expected (NFL quarterback accuracy, percentage points).
+[<Measure>]
+type cpoe
+
 /// The only sanctioned way to cross from probability to percentage.
 let toPct (p: float<prob>) : float<pct> = p * 100.0<pct/prob>
 

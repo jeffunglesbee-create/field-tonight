@@ -5075,6 +5075,66 @@ let private namedAttention () =
           [ mkSnap nbaGame (Final(102, 99, false)) LiveScore.NoReading ]
           [ mkSnap laterGame Scheduled LiveScore.NoReading ] ]
 
+let private crossSportAndEditorial () =
+    let now = System.DateTimeOffset.Parse("2026-11-30T02:00:00Z") // 21:00 ET
+    let mkGame id sport league streams note : Desk.Game =
+        { Id = id; Sport = sport; League = league; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = streams; Note = note; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(now.AddMinutes 30.0); RawStartTime = None
+          DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent
+          Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+
+    let gFree = mkGame "g1" Sport.CFB "CFB" (Some "ABC") None
+    let gCup = mkGame "g2" Sport.UEFAChampionsLeague "UEFA Champions League" (Some "Paramount+") (Some "2nd Leg · Agg: 2-1")
+    let gNba = mkGame "g3" Sport.NBA "NBA" (Some "ESPN") None
+
+    let margin4 =
+        match Stats.liveMargin (InProgress(100, 96)) with
+        | Some m -> m
+        | None -> failwith "unreachable"
+
+    [ Verify.check "Editorial.buildSkim summarizes multi-sport slate, Free OTA count, and playoff/cup stakes"
+          (fun games ->
+              let s = Editorial.buildSkim games 1
+              s.TotalGames = 2 && s.SportCount = 2 && s.FreeOtaCount = 1 && s.PlayoffCount = 1 && s.Text.Contains "1 free OTA" && s.Text.Contains "1 live now")
+          [ gFree; gCup ]
+          [ gNba ]
+
+      Verify.check "Editorial.buildStayUpSignal returns None before 19:00 ET and returns a verdict at 21:00 ET"
+          (fun hr -> (Editorial.buildStayUpSignal now hr [ { Attention.Game = gFree; State = Scheduled; Reading = LiveScore.NoReading } ]).IsSome)
+          21
+          14
+
+      Verify.check "Editorial.buildStayUpSignal returns StayUpYes on an active FIRE named condition and StayUpNo when all games are final"
+          (fun snaps ->
+              match Editorial.buildStayUpSignal now 22 snaps with
+              | Some s -> s.Verdict = Editorial.StayUpYes
+              | None -> false)
+          [ { Attention.Game = gNba; State = InProgress(98, 95); Reading = LiveScore.LiveNow(98, 95, Some "Q4 1:05") } ]
+          [ { Attention.Game = gNba; State = Final(98, 95, false); Reading = LiveScore.NoReading } ]
+
+      Verify.check "Editorial.roundBadgeText extracts two-legged round and aggregate score and returns None on regular-season games"
+          (fun g -> Editorial.roundBadgeText g = Some "2nd Leg · Agg: 2-1")
+          gCup
+          gNba
+
+      Verify.check "Stats.comebackTextFor uses basketball possessions for NBA and never baseball 'run / inning' language"
+          (fun sport ->
+              let txt = Stats.comebackTextFor sport margin4
+              txt.Contains "pts" && not (txt.Contains "run"))
+          Sport.NBA
+          Sport.MLB
+
+      Verify.check "Stats.comebackTextFor uses football one-possession vocabulary for NFL and goals for NHL"
+          (fun sport -> (Stats.comebackTextFor sport margin4).Contains "one possession")
+          Sport.NFL
+          Sport.NHL
+
+      Verify.check "Stats.rowLabel assigns distinct labels STAKES and TILT to new cross-sport rows"
+          (fun r -> Stats.rowLabel r = "STAKES" || Stats.rowLabel r = "TILT")
+          (Stats.StakesRow "2nd Leg · Agg: 2-1")
+          (Stats.OvertimeRow "regulation") ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
       "Time zones", zone ()
@@ -5105,7 +5165,8 @@ let groups () : (string * Verify.Sealed list) list =
       "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives ()
       "Broadcast routing and arbitrage", broadcastRouting ()
       "Post-game debriefs", postGameDebriefs ()
-      "Named-condition live attention", namedAttention () ]
+      "Named-condition live attention", namedAttention ()
+      "Cross-sport depth and editorial signals", crossSportAndEditorial () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

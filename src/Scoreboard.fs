@@ -1709,3 +1709,36 @@ let appendMorningAfter (mount: HTMLElement) (games: Game list) =
             body.appendChild row |> ignore
         det.appendChild body |> ignore
         mount.appendChild det |> ignore
+
+[<Fable.Core.Emit("Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }).format(new Date($0)))")>]
+let private etHourAt (epochMs: float) : int = Fable.Core.Util.jsNative
+
+/// Renders The Skim and (after 19:00 ET) the ADR-002-clean Stay Up signal inside `#panel-desk-note`.
+let appendEditorialSignals (mount: HTMLElement) (games: Game list) (snaps: Attention.LiveSnapshot list) =
+    if not (List.isEmpty games) then
+        mount.removeAttribute "data-collapse"
+        let liveCount =
+            snaps
+            |> List.filter (fun s -> match s.State with InProgress _ -> true | _ -> false)
+            |> List.length
+        let skim = Editorial.buildSkim games liveCount
+        let box = el "div" "editorial-strip" ""
+        box.setAttribute ("data-testid", "editorial-skim")
+        let skimRow = el "div" "editorial-skim" ""
+        skimRow.appendChild (el "span" "editorial-skim__label" "The Skim") |> ignore
+        skimRow.appendChild (el "span" "editorial-skim__text" skim.Text) |> ignore
+        box.appendChild skimRow |> ignore
+
+        let nowUtc = System.DateTimeOffset.UtcNow
+        let hr = etHourAt (float (nowUtc.ToUnixTimeMilliseconds()))
+        match Editorial.buildStayUpSignal nowUtc hr snaps with
+        | Some su ->
+            let suRow = el "div" "editorial-stayup" ""
+            suRow.setAttribute ("data-testid", "stay-up-signal")
+            let badge = el "span" (sprintf "editorial-stayup__badge editorial-stayup__badge--%s" (su.VerdictLabel.ToLowerInvariant())) (sprintf "Stay up: %s" su.VerdictLabel)
+            suRow.appendChild badge |> ignore
+            suRow.appendChild (el "span" "editorial-stayup__reason" su.Reason) |> ignore
+            box.appendChild suRow |> ignore
+        | None -> ()
+
+        mount.appendChild box |> ignore

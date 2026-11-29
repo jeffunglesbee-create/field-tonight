@@ -723,7 +723,15 @@ let private start () =
                 match document.getElementById "panel-desk-note" with
                 | null -> ()
                 | dn ->
+                    let initSnaps : Attention.LiveSnapshot list =
+                        cardHandles.Value
+                        |> Seq.map (fun h ->
+                            { Attention.Game = h.Game
+                              Attention.State = h.EffectiveState ()
+                              Attention.Reading = h.CurrentReading () })
+                        |> Seq.toList
                     Scoreboard.renderDeskBriefs dn games briefs
+                    Scoreboard.appendEditorialSignals dn games initSnaps
                     Scoreboard.appendMorningAfter dn games
                 renderBriefCoverage games briefs
                 match document.getElementById "my-slate" with
