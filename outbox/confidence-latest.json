@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T01:04:15.430Z",
+  "generated_at": "2026-11-29T02:10:47.674Z",
   "mode": "full",
-  "sha": "fb8871a16173925fdecfc3ce7c2a1bcb3db75dd2",
+  "sha": "db1147bb783c89d5138e298d985c4db4458b9dbf",
   "dirty": false,
   "total": 11,
   "passed": 11,
@@ -21,13 +21,13 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 26
+      "seconds": 29
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 18
+      "seconds": 21
     },
     {
       "id": "scaffold",
@@ -45,7 +45,7 @@
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 10
+      "seconds": 12
     },
     {
       "id": "harness-self-tests",
