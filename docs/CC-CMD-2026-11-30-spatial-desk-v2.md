@@ -1,6 +1,7 @@
 # CC-CMD 2026-11-30 — Spatial Desk v2 (Daylight Broadsheet + 4 lenses + Dossier)
 
 **Status: READY, NOT STARTED. Nothing in this file has been built.**
+**Owner rulings recorded 2026-11-30 (this session, via question prompt): B2 = commit to `main`; B3 = the 4-lens workspace supersedes the one-scroll contract; D1 = system Georgia stack; D2 = `[data-theme]` + custom properties; D3 = Evening Dark replaces the indigo; D4 = reuse the existing night-owl cut; D5 = darken same hue, new hexes listed for sign-off. STILL OPEN: B1 (prototypes not supplied).**
 Source: owner handoff "field-tonight Visual & Architectural Upgrade", written against `ca1bd8c`.
 This file is that handoff **re-measured against HEAD `8939f21`** (23 commits later). Where the two disagree, this file wins; the disagreements are in section 1.
 
