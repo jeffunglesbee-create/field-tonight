@@ -27,6 +27,21 @@ export const drtgAnomalies = (resultSet, threshold = DRTG_THRESHOLD) => {
 }
 
 /** Which of these keys look like special-teams or possession fields? Pure. */
+/** The first array of 25 or more objects found anywhere in a body (a league has 30 teams): the team rows, wherever a vendor nests them. Pure. */
+export const findTeamRows = (body, depth = 0) => {
+  if (depth > 6 || body === null || typeof body !== 'object') return null
+  if (Array.isArray(body)) {
+    if (body.length >= 25 && body.every(x => x && typeof x === 'object' && !Array.isArray(x))) return body
+    for (const x of body) { const r = findTeamRows(x, depth + 1); if (r) return r }
+    return null
+  }
+  for (const v of Object.values(body)) { const r = findTeamRows(v, depth + 1); if (r) return r }
+  return null
+}
+
+/** Keys of a row that name something about points ALLOWED (opponent, against, allowed, defensive). Pure. */
+export const defenceKeys = keys => (keys ?? []).filter(k => /opp|against|allow|defen|def_|drtg/i.test(k))
+
 export const specialTeamsKeys = keys => (keys ?? []).filter(k => /pp|pk|power|penalty|corsi|sat|shotshare/i.test(k))
 
 const selfTest = () => {
@@ -42,6 +57,12 @@ const selfTest = () => {
   eq('missing columns are null, not an empty list', drtgAnomalies({ headers: ['X'], rowSet: [] }), null)
   eq('a non-numeric rating is skipped, not read as zero', drtgAnomalies({ headers: rs.headers, rowSet: [['A', null], ['B', 110]] }).rows, 1)
   eq('special-teams keys are found', specialTeamsKeys(['teamName', 'powerPlayPct', 'penaltyKillPct', 'wins']), ['powerPlayPct', 'penaltyKillPct'])
+  eq('team rows are found where a vendor nests them', findTeamRows({ a: { b: [{}, ...Array.from({ length: 30 }, (_, i) => ({ t: i }))] } })?.length, 31)
+  eq('fewer than 25 objects is not a league', findTeamRows({ teams: Array.from({ length: 24 }, () => ({})) }), null)
+  eq('the 30-team array is found inside a list of groups', findTeamRows({ groups: [{ teams: Array.from({ length: 15 }, () => ({})) }, { teams: Array.from({ length: 30 }, () => ({ x: 1 })) }] })?.length, 30)
+  const deep = (n, leaf) => (n === 0 ? leaf : { x: deep(n - 1, leaf) })
+  eq('a team array 5 levels down is found, one 9 levels down is not looked for', [findTeamRows(deep(5, Array.from({ length: 30 }, () => ({})))) !== null, findTeamRows(deep(9, Array.from({ length: 30 }, () => ({}))))], [true, null])
+  eq('defence-like keys are found', defenceKeys(['PointsPG', 'OppPointsPG', 'avgPointsAgainst', 'wins']), ['OppPointsPG', 'avgPointsAgainst'])
   eq('none found is an empty list', specialTeamsKeys(['wins', 'losses']), [])
   const n0 = bad.length; eq('MUST-FAIL', drtgAnomalies(rs).anomalies.length, 1)
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
@@ -99,6 +120,15 @@ const main = async () => {
   const q = '?limit=-1&cayenneExp=' + encodeURIComponent('seasonId=20262027 and gameTypeId=2')
   out.reads.nhlDirect = []
   for (const p of ['/team/powerplay', '/team/penaltykill', '/team/shotshares', '/team/summary']) out.reads.nhlDirect.push(await nhlDirect(p + q))
+  // A DIFFERENT METRIC SOURCE FOR NBA (owner decision 2026-11-30: the team-stats route fails from cloud hosts, so look elsewhere): routes the relay ALREADY has.
+  //   the NBA CDN standings file, and ESPN standings. What is wanted is a measure of points ALLOWED per team, from a source that answers.
+  const alt = async (label, path) => { const r = await get(path, 40000); const rows = findTeamRows(r.body); const row = rows?.[0] ?? null
+    return { label, path: path.slice(0, 110), http: r.http, ms: r.ms, bytes: r.bytes, error: r.error, head: r.head, topKeys: r.body && typeof r.body === 'object' ? Object.keys(r.body) : null, teamRows: rows?.length ?? null,
+      rowKeys: row ? Object.keys(row) : null, defenceLikeKeys: row ? defenceKeys(Object.keys(row)) : null, sampleRow: row } }
+  out.reads.nbaAlternatives = [
+    await alt('NBA CDN standings', '/nba/liveData/standings/standings_v2.json'),
+    await alt('ESPN standings', '/espn-standings/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=winpercent:desc'),
+  ]
   const snap = await get('/nba-clutch/clutch_regular.json')
   out.reads.clutchSnapshot = { http: snap.http, ms: snap.ms, error: snap.error, head: snap.head, updated: snap.body?.updated ?? null, seasonType: snap.body?.seasonType ?? null, teams: snap.body?.teams ? Object.keys(snap.body.teams).length : null }
   // NHL: team special teams on the stats host (expected: refused by the relay's allow-list), and what the allowed standings rows carry.
@@ -107,7 +137,7 @@ const main = async () => {
   const st = await get('/nhl/v1/standings/now')
   const row = st.body?.standings?.[0] ?? null
   out.reads.nhlStandings = { path: st.path, http: st.http, ms: st.ms, error: st.error, rows: st.body?.standings?.length ?? null, rowKeys: row ? Object.keys(row) : null, specialTeamsLikeKeys: row ? specialTeamsKeys(Object.keys(row)) : null }
-  out.coverage = 'read 13 requests once each (plus the 4 NHL team paths read DIRECT from the runner) (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
+  out.coverage = 'read 15 requests once each (plus the NBA CDN standings and ESPN standings, through the relay, as a different metric source) (plus the 4 NHL team paths read DIRECT from the runner) (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/gate-c-probe-latest.json', JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(out, null, 2))
