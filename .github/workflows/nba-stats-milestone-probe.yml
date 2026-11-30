@@ -36,7 +36,7 @@ jobs:
           git config user.email "claude@field.dev"
           git config user.name "FIELD CI"
           git rm -q --ignore-unmatch outbox/.trigger-nba-stats-milestone-probe
-          git add outbox/nba-stats-milestone-probe-latest.json 2>/dev/null || true
+          git add outbox/nba-stats-milestone-probe-latest.json outbox/nba-stats-leaders-season-capture.json outbox/nba-stats-leaders-career-capture.json 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "probe: the nba-stats milestone probe"
           for i in 1 2 3; do

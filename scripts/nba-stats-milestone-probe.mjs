@@ -111,6 +111,9 @@ const main = async () => {
     rulesNote: "season: the client 5% rule on exact totals; career: thresholds, 98.5% and per-stat gap caps are the handoff's e.g. proposal, NOT an owner ruling",
     coverage: `read 2 of 2 calls (season ${season}, career All Time active), one read each; NOT read: other StatCategory values, other seasons, the per-player gamelog, injuries` }
   mkdirSync('outbox', { recursive: true })
+  // The raw bodies, byte for byte as the relay served them, so the F# suite can decode REAL captures (committed under test/fixtures/ by hand after reading them).
+  if (s.body) writeFileSync(`outbox/nba-stats-leaders-season-capture.json`, JSON.stringify(s.body))
+  if (c.body) writeFileSync(`outbox/nba-stats-leaders-career-capture.json`, JSON.stringify(c.body))
   writeFileSync('outbox/nba-stats-milestone-probe-latest.json', JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(out, null, 2))
 }
