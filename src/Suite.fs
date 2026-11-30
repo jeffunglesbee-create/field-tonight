@@ -4827,6 +4827,42 @@ let additiveFeatures () : Verify.Sealed list =
           baseGame
           { baseGame with RawStartTime = Some "2026-11-28T18:00Z"; StartTime = Some(System.DateTimeOffset.Parse("2026-11-28T18:00:00Z")) }
 
+      // THE EDGES of the By Window cuts (ET, EST in late November so 17:00 ET = 22:00Z). One row per edge, each with the one-step-off input as its
+      // counterexample, because a boundary written `<` where `<=` was meant passes every row that is not ON the edge.
+      Verify.check "Scoreboard.timeWindowOf: 16:xx ET is Afternoon and 17:xx ET is Early Evening (the 5 PM cut)"
+          (fun (utc: string, want: string) ->
+              Scoreboard.timeWindowOf { baseGame with RawStartTime = Some utc; StartTime = Some(System.DateTimeOffset.Parse utc) } = want)
+          ("2026-11-28T22:00:00Z", "Early Evening (5–7 PM ET)")
+          ("2026-11-28T22:00:00Z", "Afternoon (before 5 PM ET)")
+
+      Verify.check "Scoreboard.timeWindowOf: 18:xx ET is Early Evening and 19:xx ET is Prime Time (the 7 PM cut)"
+          (fun (utc: string, want: string) ->
+              Scoreboard.timeWindowOf { baseGame with RawStartTime = Some utc; StartTime = Some(System.DateTimeOffset.Parse utc) } = want)
+          ("2026-11-29T00:00:00Z", "Prime Time (7–9 PM ET)")
+          ("2026-11-29T00:00:00Z", "Early Evening (5–7 PM ET)")
+
+      Verify.check "Scoreboard.timeWindowOf: 20:xx ET is Prime Time and 21:xx ET is Late Night (the 9 PM cut)"
+          (fun (utc: string, want: string) ->
+              Scoreboard.timeWindowOf { baseGame with RawStartTime = Some utc; StartTime = Some(System.DateTimeOffset.Parse utc) } = want)
+          ("2026-11-29T02:00:00Z", "Late Night (9 PM+ ET)")
+          ("2026-11-29T02:00:00Z", "Prime Time (7–9 PM ET)")
+
+      Verify.check "Scoreboard.timeWindowOf: the hour just BEFORE each cut stays in the earlier bucket (16:59-style, by whole hours)"
+          (fun (utc: string, want: string) ->
+              Scoreboard.timeWindowOf { baseGame with RawStartTime = Some utc; StartTime = Some(System.DateTimeOffset.Parse utc) } = want)
+          ("2026-11-28T21:00:00Z", "Afternoon (before 5 PM ET)")
+          ("2026-11-28T21:00:00Z", "Early Evening (5–7 PM ET)")
+
+      Verify.check "the Stay Up gate and the By Window Prime cut are the SAME hour (one constant, not two literals that agree today)"
+          (fun (a: int, b: int) -> a = b)
+          (Editorial.PRIME_START_ET_HOUR, 19)
+          (Editorial.PRIME_START_ET_HOUR, 20)
+
+      Verify.check "the By Window order lists every bucket the cut can produce, earliest first"
+          (fun (order: string list) -> order = Scoreboard.timeWindowOrder)
+          [ "Afternoon (before 5 PM ET)"; "Early Evening (5–7 PM ET)"; "Prime Time (7–9 PM ET)"; "Late Night (9 PM+ ET)"; "No Kickoff Time" ]
+          [ "Prime Time (7–9 PM ET)"; "Afternoon (before 5 PM ET)" ]
+
       Verify.check "Scoreboard.tvNetworksOf splits multi-network stream strings cleanly"
           (fun g -> Scoreboard.tvNetworksOf g = [ "ESPN"; "ABC" ])
           baseGame

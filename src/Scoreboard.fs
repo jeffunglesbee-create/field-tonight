@@ -579,18 +579,30 @@ let lineMovementText (g: Game) : string option =
 [<Emit("Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/New_York' }).format(new Date($0)))")>]
 let private etHourJs (iso: string) : int = jsNative
 
-/// Chronological ET time window for the `By Time` planning view.
+/// The 12-hour clock number of an evening ET hour (17 -> 5). Labels are BUILT from the boundary constants so a bucket's name cannot say 7 while its cut says 8.
+let private pm (hour: int) = hour - 12
+
+let private afternoonLabel = sprintf "Afternoon (before %d PM ET)" (pm Editorial.EARLY_EVENING_ET_HOUR)
+let private earlyEveningLabel = sprintf "Early Evening (%d–%d PM ET)" (pm Editorial.EARLY_EVENING_ET_HOUR) (pm Editorial.PRIME_START_ET_HOUR)
+let private primeLabel = sprintf "Prime Time (%d–%d PM ET)" (pm Editorial.PRIME_START_ET_HOUR) (pm Editorial.NIGHT_OWL_ET_HOUR)
+let private lateNightLabel = sprintf "Late Night (%d PM+ ET)" (pm Editorial.NIGHT_OWL_ET_HOUR)
+let private noKickoffLabel = "No Kickoff Time"
+
+/// The `By Window` buckets, earliest first. The order list the view sorts by, kept beside the labels so the two cannot drift.
+let timeWindowOrder = [ afternoonLabel; earlyEveningLabel; primeLabel; lateNightLabel; noKickoffLabel ]
+
+/// Chronological ET time window for the `By Window` planning view. Hour-granular; cuts come from `Editorial` (see its boundary constants).
 let timeWindowOf (g: Game) : string =
     match g.RawStartTime, g.StartTime with
     | Some raw, Some _ ->
         let h = etHourJs raw
-        if h < 17 then "Afternoon (before 5 PM ET)"
-        elif h < 19 then "Early Evening (5–7 PM ET)"
-        elif h < 21 then "Prime Time (7–9 PM ET)"
-        else "Late Night (9 PM+ ET)"
-    | _ -> "No Kickoff Time"
+        if h < Editorial.EARLY_EVENING_ET_HOUR then afternoonLabel
+        elif h < Editorial.PRIME_START_ET_HOUR then earlyEveningLabel
+        elif h < Editorial.NIGHT_OWL_ET_HOUR then primeLabel
+        else lateNightLabel
+    | _ -> noKickoffLabel
 
-/// Broadcast networks on a game for the `TV Guide` planning view.
+/// Broadcast networks on a game for the `By Network` planning view (mode key `"tv"`).
 let tvNetworksOf (g: Game) : string list =
     match g.Streams with
     | None -> [ "Unlisted / Local" ]
@@ -1470,7 +1482,7 @@ let renderControls
         spoilerBtn.textContent <- if spoilerFree then "Scores: Hidden" else "Hide scores"
         spoilerBtn.setAttribute("aria-pressed", if spoilerFree then "true" else "false"))
 
-    // Planning view switcher: By Sport (default #desk) | By Time | TV Guide
+    // Planning view switcher: By Sport (default #desk) | By Window (time of day) | By Network (broadcast outlet). Labels only changed 2026-11-30 (owner, Option 1): the mode keys "time" and "tv" and both groupings are as they were.
     let altMount = document.getElementById "desk-alt"
     let viewBtns = ResizeArray<string * HTMLElement>()
     let renderAltView (mode: string) =
@@ -1486,10 +1498,9 @@ let renderControls
                 am.removeAttribute "hidden"
                 let buckets =
                     if mode = "time" then
-                        let order = [ "Afternoon (before 5 PM ET)"; "Early Evening (5–7 PM ET)"; "Prime Time (7–9 PM ET)"; "Late Night (9 PM+ ET)"; "No Kickoff Time" ]
                         games
                         |> List.groupBy timeWindowOf
-                        |> List.sortBy (fun (k, _) -> order |> List.tryFindIndex ((=) k) |> Option.defaultValue 99)
+                        |> List.sortBy (fun (k, _) -> timeWindowOrder |> List.tryFindIndex ((=) k) |> Option.defaultValue 99)
                     else
                         games
                         |> List.collect (fun g -> tvNetworksOf g |> List.map (fun net -> net, g))
@@ -1546,7 +1557,7 @@ let renderControls
         btn.addEventListener("click", fun _ -> syncMoreSummary ())
 
     let viewRow = el "div" "sb-views" ""
-    for (mode, label) in [ ("sport", "By Sport"); ("time", "By Time"); ("tv", "TV Guide") ] do
+    for (mode, label) in [ ("sport", "By Sport"); ("time", "By Window"); ("tv", "By Network") ] do
         let b = el "button" (if mode = "sport" then "sb-chip sb-chip--on" else "sb-chip") label
         b.setAttribute("type", "button")
         b.setAttribute("data-view", mode)

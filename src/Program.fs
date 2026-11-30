@@ -237,6 +237,19 @@ let private liveNowText (cardsLive: int) (states: Map<LiveSources.Source, LiveSo
 let private syncStatusPill () =
     let drawer = document.getElementById "status-drawer"
     let pill = document.getElementById "status-pill-text"
+    // THE LOUD COPY. `#decode-status` sits in the quiet footer; a failed or warned slate is mirrored in the banner directly beneath the header
+    // (first in visual and tab order), and a healthy page empties and hides it. The footer line stays the source: the banner only repeats it.
+    match document.getElementById "failure-banner", document.getElementById "decode-status" with
+    | null, _ | _, null -> ()
+    | banner, status ->
+        if statusDecodeState = "failed" || statusDecodeState = "warn" then
+            banner.textContent <- status.textContent
+            banner.setAttribute ("data-state", statusDecodeState)
+            banner.removeAttribute "hidden"
+        else
+            banner.textContent <- ""
+            banner.removeAttribute "data-state"
+            banner.setAttribute ("hidden", "")
     if not (isNull drawer) then
         if statusDecodeState = "failed" || statusDecodeState = "warn" then
             drawer.setAttribute ("data-state", statusDecodeState)
@@ -258,6 +271,10 @@ let private syncStatusPill () =
                 | Some st -> List.length (LiveSources.liveTournaments st)
                 | None -> 0
             let totalLive = statusLiveCards + bsdLive
+            // The ticker's dot pulses only while something is live (CSS guards the animation with prefers-reduced-motion).
+            match document.getElementById "live-ticker" with
+            | null -> ()
+            | ticker -> ticker.setAttribute ("data-live", if totalLive > 0 then "true" else "false")
             let parts =
                 [ if totalLive > 0 then yield sprintf "%d live" totalLive
                   match statusGameCount with

@@ -104,13 +104,24 @@ let private formatMatchup (g: Game) : string =
     | SingleLine text -> text
     | TwoSides(first, sep, second) -> first + sep + second
 
-/// Evening/late-night "Stay Up" signal (`etHour >= 19 || etHour < 4`).
+// ET HOUR BOUNDARIES, ONE SOURCE (owner ruling 2026-11-30, `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md` 3e).
+// They were literals in two places that meant the same evening: `Scoreboard.timeWindowOf` (the `By Window` buckets) and the Stay Up gate below. Hour-granular:
+// the prototype's "9:30 PM ET" is not representable here and is not adopted. The Stay Up upper bound (4 AM) is not a window boundary and stays a literal.
+
+/// First hour of "Early Evening" (5 PM ET); the Afternoon bucket ends here.
+let [<Literal>] EARLY_EVENING_ET_HOUR = 17
+/// First hour of Prime Time (7 PM ET), and the hour the Stay Up gate opens.
+let [<Literal>] PRIME_START_ET_HOUR = 19
+/// First hour of the Night Owl / Late Night bucket (9 PM ET).
+let [<Literal>] NIGHT_OWL_ET_HOUR = 21
+
+/// Evening/late-night "Stay Up" signal (`etHour >= PRIME_START_ET_HOUR || etHour < 4`).
 /// Pure function of `nowUtc` and `etHour` (America/New_York hour 0..23) so it
 /// is 100% testable at fixed instants. Driven strictly by named binary
 /// conditions (`Attention.conditionsFor`) and coin-flip market shape — zero
 /// composite watch-value scores.
 let buildStayUpSignal (nowUtc: DateTimeOffset) (etHour: int) (snaps: LiveSnapshot list) : StayUpSignal option =
-    if etHour < 19 && etHour >= 4 then None
+    if etHour < PRIME_START_ET_HOUR && etHour >= 4 then None
     elif List.isEmpty snaps then
         Some { Verdict = StayUpNo; VerdictLabel = "NO"; Reason = "Nothing left tonight." }
     else

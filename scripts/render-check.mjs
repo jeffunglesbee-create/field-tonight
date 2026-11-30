@@ -355,16 +355,22 @@ const main = async () => {
     const { page, errors } = await open(`/?date=${DAY}`)
     await page.waitForSelector('#sb-more-controls-summary', { timeout: 15000 }).catch(() => {})
     await page.click('#sb-more-controls-summary')
-    // By Time view renders chronological buckets
+    // the three planning views and their labels (owner 2026-11-30: By Window and By Network replace By Time and the retired trademark name)
+    const viewLabels = await page.$$eval('.sb-views [data-view]', els => els.map(e => e.textContent.trim()))
+    // By Window view renders chronological buckets
     await page.click('.sb-views [data-view="time"]')
     const timeGroups = await page.locator('#desk-alt .alt-group').count()
-    // TV Guide view renders broadcast network buckets
+    // By Network view renders broadcast network buckets
     await page.click('.sb-views [data-view="tv"]')
     const tvGroups = await page.locator('#desk-alt .alt-group').count()
     // Back to By Sport
     await page.click('.sb-views [data-view="sport"]')
-    check('Phase 6 By Time and TV Guide planning views render grouped game lists',
+    check('Phase 6 By Window and By Network planning views render grouped game lists',
       timeGroups > 0 && tvGroups > 0 && errors.length === 0, JSON.stringify({ timeGroups, tvGroups, errors }))
+    // The retired name is assembled here so this file is not itself a match for the grep that proves it is gone from src, site and scripts.
+    const retired = new RegExp(['tv', 'guide'].join(' '), 'i')
+    check('the planning views are labelled By Sport, By Window, By Network, and the page says the retired trademark name nowhere (a name we do not own)',
+      JSON.stringify(viewLabels) === JSON.stringify(['By Sport', 'By Window', 'By Network']) && !retired.test(await page.evaluate(() => document.body.innerText)), JSON.stringify(viewLabels))
 
     // Spoiler-Free mode toggles is-spoiler-free on #desk
     await page.click('#sb-spoiler-toggle')
@@ -698,6 +704,61 @@ const main = async () => {
         scan.measured > 100 && scan.failures.length === 0, JSON.stringify({ measured: scan.measured, failures: scan.failures.slice(0, 6), n: scan.failures.length }))
       await X.page.close()
     }
+  }
+
+  // T. Phase B: the masthead is evolved in place, the live line is a one-line ticker directly beneath it, healthy telemetry is a quiet footer, and a failure is LOUD at the top
+  // (owner D4 ruling 2026-11-30; CC-CMD 3c). Height budget: the first card sits at <= 322 px at 1280 and no lower than 445 px at 390 (the measured baseline before Phase B).
+  {
+    const firstCardTop = async (w, h) => { const X = await open(`/?date=${DAY}`); await X.page.setViewportSize({ width: w, height: h }); await X.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); const t = await X.page.evaluate(() => Math.round(document.querySelector('.desk-card')?.getBoundingClientRect().top ?? 9999)); await X.page.close(); return t }
+    const t1280 = await firstCardTop(1280, 900), t390 = await firstCardTop(390, 844)
+    check(`the first card is within the chrome budget: ${t1280} px at 1280 (<= 322) and ${t390} px at 390 (<= 445)`, t1280 <= 322 && t390 <= 445, JSON.stringify({ t1280, t390 }))
+
+    const H = await open(`/?date=${DAY}`); await H.page.waitForFunction(() => /BSD soccer: \d/.test(document.getElementById('live-now').textContent), null, { timeout: 15000 }).catch(() => {})
+    await H.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
+    const h = await H.page.evaluate(() => {
+      const ticker = document.getElementById('live-ticker'), header = document.querySelector('header.masthead'), foot = document.getElementById('telemetry'), banner = document.getElementById('failure-banner')
+      const ids = ['live-now', 'live-now-freshness', 'live-now-refresh', 'live-now-draws']
+      return {
+        tickerAfterBannerAfterHeader: !!(ticker && banner && header && header.nextElementSibling === banner && banner.nextElementSibling === ticker),
+        liveIdsInTicker: ids.every(i => ticker?.contains(document.getElementById(i))),
+        liveIdsInDrawer: ids.some(i => document.getElementById('status-drawer')?.contains(document.getElementById(i))),
+        telemetryInFooter: ['decode-status', 'schedule', 'brief-coverage'].every(i => foot?.contains(document.getElementById(i))),
+        telemetryInHeader: ['decode-status', 'schedule', 'brief-coverage'].some(i => header?.contains(document.getElementById(i))),
+        bannerHidden: banner?.hasAttribute('hidden') && getComputedStyle(banner).display === 'none',
+        tickerHeight: Math.round(ticker?.getBoundingClientRect().height ?? 0), tickerOverflowX: getComputedStyle(ticker).overflowX, live: ticker?.getAttribute('data-live'),
+        status: document.getElementById('decode-status')?.getAttribute('data-state'),
+        pulse: getComputedStyle(document.querySelector('.live-ticker__dot')).animationName,
+      }
+    })
+    check('the live line is a ONE-LINE ticker directly beneath the masthead (after the empty banner slot), with every live id inside it and none left in the drawer',
+      h.tickerAfterBannerAfterHeader && h.liveIdsInTicker && !h.liveIdsInDrawer && h.tickerHeight <= 40 && h.tickerOverflowX === 'auto', JSON.stringify(h))
+    check('healthy telemetry (#decode-status, #schedule, #brief-coverage) is in the quiet footer, not the header, and the failure banner is hidden', h.telemetryInFooter && !h.telemetryInHeader && h.bannerHidden && h.status === 'ok', JSON.stringify(h))
+    check('the live dot pulses while something is live', h.live === 'true' && h.pulse !== 'none', JSON.stringify({ live: h.live, pulse: h.pulse }))
+    await H.page.emulateMedia({ reducedMotion: 'reduce' })
+    const still = await H.page.evaluate(() => getComputedStyle(document.querySelector('.live-ticker__dot')).animationName)
+    check('...and does not pulse when the viewer asks for reduced motion', still === 'none', still)
+    await H.page.close()
+
+    // the failure: a 500 from the relay. The banner is first beneath the header, loud, names the failure, and the cards are gone.
+    const F = await open(`/?date=${DAY}`, { contextStatus: 500 })
+    const f = await F.page.evaluate(() => {
+      const banner = document.getElementById('failure-banner'), header = document.querySelector('header.masthead'), main = document.querySelector('main')
+      const cs = getComputedStyle(banner)
+      const focusable = [...document.querySelectorAll('a[href], button, input, summary, [tabindex]')].filter(e => !e.closest('[hidden]') && !e.disabled)
+      return {
+        visible: !banner.hasAttribute('hidden') && cs.display !== 'none' && banner.getBoundingClientRect().height > 20,
+        text: banner.textContent, state: banner.getAttribute('data-state'), role: banner.getAttribute('role'),
+        directlyAfterHeader: header.nextElementSibling === banner, beforeMain: !!(banner.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING),
+        border: cs.borderTopColor, red: getComputedStyle(document.documentElement).getPropertyValue('--red').trim(),
+        cards: document.querySelectorAll('.desk-card').length,
+        footerStatus: document.getElementById('decode-status')?.textContent ?? '',
+      }
+    })
+    const hexRgbT = hx => { const n = parseInt(hx.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})` }
+    check('a relay failure is LOUD at the top: the banner is directly beneath the header, before <main>, an alert, in the red, and names FETCH FAILED',
+      f.visible && /^FETCH FAILED/.test(f.text) && f.state === 'failed' && f.role === 'alert' && f.directlyAfterHeader && f.beforeMain && f.border === hexRgbT(f.red), JSON.stringify(f))
+    check('...with the cards cleared and the same words kept in the footer line', f.cards === 0 && /^FETCH FAILED/.test(f.footerStatus), JSON.stringify({ cards: f.cards, footer: f.footerStatus }))
+    await F.page.close()
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

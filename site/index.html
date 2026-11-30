@@ -44,14 +44,17 @@
        clamp keeps 2rem from 640px up, so nothing on desktop moves. */
     margin: 0; padding: clamp(1rem, 5vw, 2rem); background: var(--bg); color: var(--text);
   }
+  /* `hidden` MUST win over every `display:` below. Measured 2026-11-30: `#my-slate` carries `hidden` while empty and still painted as a blank 19px bar with an accent edge
+     above the scoreboard on every load, because `.my-slate { display: ... }` outranks the attribute's default `display: none`. */
+  [hidden] { display: none !important; }
   /* Unified sticky masthead: title + date nav + collapsible status/draws pill */
   .masthead {
     position: sticky; top: 0; z-index: 20;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: .45rem .85rem;
+    gap: .3rem .85rem;
     min-height: var(--nav-h);
-    padding: .35rem 0;
-    margin: 0 0 .5rem;
+    padding: .25rem 0;
+    margin: 0 0 .35rem;
     background: var(--bg);
     border-bottom: 1px solid var(--edge-strong);
   }
@@ -198,8 +201,25 @@
   #live-now-draws { font-size: .85rem; margin: 0 0 .25rem; color: var(--text); }
   #live-now-draws:empty { display: none; }
   #live-now-draws a { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 .6rem; color: var(--text); }
-  .live-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .5rem 0 .25rem; }
-  .live-bar #live-now { margin: 0; }
+  /* The live ticker: ONE line under the masthead. Uses defined tokens only (--muted and --border, used elsewhere in this sheet, are not defined anywhere: see the Phase B outbox). */
+  .live-ticker { display: flex; flex-wrap: nowrap; align-items: center; gap: .75rem; margin: 0 0 .25rem; padding: 0 .65rem; height: 32px; overflow-x: auto; scrollbar-width: none;
+    background: var(--card); border: 1px solid var(--rule); border-radius: 6px; font-size: .82rem; white-space: nowrap; }
+  .live-ticker::-webkit-scrollbar { display: none; }
+  .live-ticker > * { flex: none; }
+  .live-ticker #live-now { margin: 0; font-size: .82rem; }
+  .live-ticker #live-now-draws { margin: 0; display: flex; gap: .25rem; }
+  .live-ticker #live-now-draws a { min-height: 24px; line-height: 24px; padding: 0 .4rem; }
+  .live-ticker__dot { width: .55rem; height: .55rem; border-radius: 50%; flex: none; background: var(--dim); }
+  .live-ticker[data-live="true"] .live-ticker__dot { background: var(--red); animation: live-pulse 1.6s ease-in-out infinite; }
+  @keyframes live-pulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .live-ticker__dot { animation: none !important; } }
+  /* The loud failure banner: first beneath the header. --red for a failed slate, --caution for a warning; 2px frame so it cannot be mistaken for a card. */
+  .failure-banner { margin: 0 0 .5rem; padding: .6rem .85rem; border: 2px solid var(--red); border-radius: 6px; background: var(--card); color: var(--red); font-size: .9rem; font-weight: 600; }
+  .failure-banner[data-state="warn"] { border-color: var(--caution); color: var(--caution); }
+  .failure-banner[hidden] { display: none !important; }
+  /* The quiet telemetry footer. The body face with tabular numerals, not a monospace: Typography.Font is a closed union of two faces and a third would be a compile change, not a CSS line. */
+  .telemetry { margin: 1.5rem 0 .5rem; padding-top: .6rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; font-size: .72rem; font-variant-numeric: tabular-nums; }
+  .telemetry div:empty { display: none; }
   .live-freshness { font-size: .78rem; color: var(--muted); }
   .live-freshness[data-stale="true"] { color: var(--caution); }
   .live-refresh { font: inherit; font-size: .78rem; padding: .2rem .55rem; min-height: 32px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
@@ -306,7 +326,7 @@
   .pk-ledger__io { font-family: monospace; font-size: .75rem; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: .35rem; }
   .spark__bar:focus-visible { outline: 2px solid var(--discovery); }
   @media print {
-    .datenav, .jump-bar, .live-bar, #live-now-draws, #live-now-drawer, .sb-controls, .desk-card__flip-btn, .desk-card__actions, .my-slate__form, .pk-ledger__actions, .pk-ledger__io, .wx-filter { display: none !important; }
+    .datenav, .jump-bar, .live-ticker, #live-now-draws, #live-now-drawer, .sb-controls, .desk-card__flip-btn, .desk-card__actions, .my-slate__form, .pk-ledger__actions, .pk-ledger__io, .wx-filter { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .desk-card, .desk-note__card, .wx-row, .pk-row { break-inside: avoid; border-color: #ccc !important; background: #fff !important; color: #000 !important; }
   }
@@ -1248,6 +1268,7 @@
   <header class="masthead">
     <div class="masthead__brand">
       <h1>FIELD Tonight</h1>
+      <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch theme">☾ Dark</button>
     </div>
 
     <nav class="datenav" aria-label="Slate date">
@@ -1260,29 +1281,12 @@
       <input id="date-picker" type="date" aria-label="Jump to date">
     </nav>
 
-    <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch theme">☾ Dark</button>
-
     <details id="status-drawer" class="status-drawer">
       <summary id="status-drawer-summary" class="status-drawer__summary">
         <span class="status-drawer__dot" aria-hidden="true"></span>
         <span id="status-pill-text">Status &amp; Draws</span>
       </summary>
       <div class="status-drawer__body">
-        <div class="meta">
-          <!-- role=status: this line is the answer to "does the page have data at all". A fetch failure that is only visible is half a fix. -->
-          <div id="decode-status" role="status">decoding…</div>
-          <!-- What the MLB schedule fetch did. `report` writes by element id, so an id nothing renders is a silent no-op. -->
-          <div id="schedule"></div>
-          <div id="brief-coverage" class="brief-coverage"></div>
-        </div>
-
-        <!-- LIVE NOW (owner: "we should always know when anything is live"). Written by Program.fs `showLiveNow`, above every section. -->
-        <div class="live-bar">
-          <div id="live-now" role="status" aria-live="polite" data-kind="unread">Live now — not read yet</div>
-          <span id="live-now-freshness" class="live-freshness"></span>
-          <button id="live-now-refresh" type="button" class="live-refresh" hidden>Refresh live now</button>
-        </div>
-        <div id="live-now-draws" data-key=""></div>
         <details id="tennis-draw-picker" class="draw-picker" data-key="" hidden>
           <summary id="tennis-draw-picker-summary">Browse tennis draws</summary>
           <div id="tennis-draw-picker-list" class="draw-picker__list"></div>
@@ -1294,6 +1298,19 @@
       </div>
     </details>
   </header>
+
+  <!-- A FAILED OR WARNED slate is the first thing beneath the header, in visual and tab order: Program.fs mirrors #decode-status here (loud, --red / --caution)
+       and clears the cards on `failed`. Empty and hidden while the page is healthy; the healthy line lives in the quiet footer at the bottom. -->
+  <div id="failure-banner" class="failure-banner" role="alert" hidden></div>
+
+  <!-- LIVE NOW (owner: "we should always know when anything is live"). One line, always visible; Program.fs `showLiveNow` writes the text, `#live-now-draws` the open-draw links. -->
+  <div id="live-ticker" class="live-ticker" aria-label="Live now">
+    <span class="live-ticker__dot" aria-hidden="true"></span>
+    <div id="live-now" role="status" aria-live="polite" data-kind="unread">Live now — not read yet</div>
+    <span id="live-now-freshness" class="live-freshness"></span>
+    <button id="live-now-refresh" type="button" class="live-refresh" hidden>Refresh live now</button>
+    <div id="live-now-draws" data-key=""></div>
+  </div>
 
   <nav id="jump-bar" class="jump-bar" aria-label="Jump to section or sport"></nav>
   <div id="panel-attention" class="attention-bar" role="region" aria-label="One to Watch" hidden></div>
@@ -1321,6 +1338,14 @@
     </main>
     <aside id="ambient-rail" class="ambient-rail" aria-label="Tonight at a glance"></aside>
   </div>
+
+  <!-- QUIET TELEMETRY. What the decode did, what the MLB schedule fetch did, brief coverage: one line at the bottom while healthy (data-state="ok"). Anything
+       else is ALSO mirrored loudly in #failure-banner at the top. Same ids as before: Program.fs `report` writes by element id. -->
+  <footer id="telemetry" class="meta telemetry" aria-label="Page telemetry">
+    <div id="decode-status" role="status">decoding…</div>
+    <div id="schedule"></div>
+    <div id="brief-coverage" class="brief-coverage"></div>
+  </footer>
 
   <!-- vendor/solid.js is placed by scripts/build-site.mjs, which copies solid-js's BROWSER build specifically. The package's `module` field points
        at dist/server.js, the SSR renderer; dist/solid.js is reachable only through the "browser" export condition, which a plain <script
