@@ -69,8 +69,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const Typography = await import(`${ROOT}build/Typography.js`)
 
   // allSemantics is stakes-descending: Must, Watch, Discovery, Caution, Quiet.
-  const [must, watch, discovery, caution, quiet] =
-    Array.from(Palette.allSemantics).map(s => Palette.cssValue(Palette.tokenOf(s)))
+  // Each theme's variables come from `Palette.tokenIn` / `Palette.groundOf`; the
+  // page defines them once per theme and never names a hex.
+  const themes = Array.from(Palette.allThemes)
+  const DAYLIGHT = themes.find(t => Palette.themeAttr(t) === 'light')
+  const EVENING = themes.find(t => Palette.themeAttr(t) === 'dark')
+  const themeVars = theme => {
+    const [must, watch, discovery, caution, quiet] =
+      Array.from(Palette.allSemantics).map(s => Palette.cssValue(Palette.tokenIn(theme, s)))
+    const g = Palette.groundOf(theme)
+    const v = t => Palette.cssValue(t)
+    return `--must:${must};--watch:${watch};--discovery:${discovery};--caution:${caution};--quiet:${quiet};` +
+      `--bg:${v(g.Bg)};--card:${v(g.Card)};--card2:${v(g.Card2)};--rule:${v(g.Rule)};` +
+      `--edge-strong:${v(g.EdgeStrong)};--text:${v(g.Text)};--dim:${v(g.Dim)};--dim-text:${v(g.DimText)};` +
+      `--red:${v(g.Red)};--violet:${v(g.Violet)};`
+  }
   // allFonts: ChakraPetch (identity), DmSans (body).
   const [identityFont, bodyFont] = Array.from(Typography.allFonts).map(Typography.fontFamily)
 
@@ -120,16 +133,32 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // where `tokenFrom` in design-tokens-check.mjs regexes for `--name:` — a
   // comment mentioning other token names inside the block those names are parsed
   // out of is a trap, even while it happens not to match.
-  const designTokens = `<style id="design-tokens">
+  // The stored theme is applied before first paint by a one-line inline script. The key and the two values come from Palette
+  // (themeStorageKey, themeAttr), so this script and the toggle in Program.fs cannot disagree about either.
+  const themeBoot = `<script>try{var t=localStorage.getItem(${JSON.stringify(Palette.themeStorageKey)});` +
+    `if(t===${JSON.stringify(Palette.themeAttr(DAYLIGHT))}||t===${JSON.stringify(Palette.themeAttr(EVENING))})document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>`
+  // One <meta name=theme-color> per scheme, from the same tokens, so the browser chrome matches the page.
+  const themeColorMeta =
+    `<meta name="theme-color" content="${Palette.cssValue(Palette.groundOf(DAYLIGHT).Bg)}" media="(prefers-color-scheme: light)">\n` +
+    `<meta name="theme-color" content="${Palette.cssValue(Palette.groundOf(EVENING).Bg)}" media="(prefers-color-scheme: dark)">`
+  const designTokens = `${themeBoot}<style id="design-tokens">
   ${fontFace('Chakra Petch', 600, 'chakra-petch-600.woff2')}
   ${fontFace('Chakra Petch', 700, 'chakra-petch-700.woff2')}
   ${variableFontFace('DM Sans', Typography.SCORE_WGHT_MIN, Typography.SCORE_WGHT_MAX, 'dm-sans-variable.woff2')}
   :root{
-    --must:${must};--watch:${watch};--discovery:${discovery};--caution:${caution};--quiet:${quiet};
-    --bg:${Palette.cssValue(Palette.bg)};--card:${Palette.cssValue(Palette.card)};--card2:${Palette.cssValue(Palette.card2)};
-    --edge-strong:${Palette.cssValue(Palette.edgeStrong)};--text:${Palette.cssValue(Palette.text)};--dim:${Palette.cssValue(Palette.dim)};--dim-text:${Palette.cssValue(Palette.dimText)};
-    --red:${Palette.cssValue(Palette.red)};--violet:${Palette.cssValue(Palette.violet)};
+    color-scheme:light;
+    ${themeVars(DAYLIGHT)}
     --font-identity:${identityFont};--font-body:${bodyFont};--font-score:${scoreFont};
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      ${themeVars(EVENING)}
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    ${themeVars(EVENING)}
   }
   </style>`
 
@@ -163,7 +192,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const bundleName = `app.${hash}.js`
   await writeFile(`${OUT}/${bundleName}`, code)
 
-  let html = indexSrc.replace(MARKER, designTokens)
+  const THEME_MARKER = '<!--THEME-COLOR-->'
+  if (!indexSrc.includes(THEME_MARKER)) {
+    console.error(`build-site: ${THEME_MARKER} not found in site/index.html — the browser chrome colour would not follow the theme`)
+    process.exit(1)
+  }
+  let html = indexSrc.replace(MARKER, designTokens).replace(THEME_MARKER, themeColorMeta)
   html = html.replace(/\s*<script type="importmap">[\s\S]*?<\/script>/, '')
   const entryTag = '<script type="module" src="./build/Program.js"></script>'
   if (!html.includes(entryTag)) {

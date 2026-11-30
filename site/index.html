@@ -6,7 +6,7 @@
 <title>FIELD Tonight</title>
 <!-- Suppresses the browser's automatic /favicon.ico request, which would otherwise be the only 404 a render check sees. -->
 <meta name="description" content="FIELD Tonight: today's slate across every sport, with a brief for every game.">
-<meta name="theme-color" content="#101418">
+<!--THEME-COLOR-->
 <link rel="manifest" href="./manifest.json">
 <meta property="og:title" content="FIELD Tonight">
 <meta property="og:description" content="Today's slate across every sport, with a brief for every game.">
@@ -20,7 +20,6 @@
   /* Carried over from field-laboratory's index.html on 2026-11-27. The rules for surfaces this page does not have (the tab strip, Metrics, Verify,
      Briefs) were removed; a comment that still names one of them is the laboratory's own prose about a rule that stayed. */
   :root {
-    color-scheme: dark;
     /* The sport headings stick directly beneath the date bar, so the two
        offsets must agree exactly. Derived from one variable rather than
        eyeballed: a hand-tuned `top` that is 3px short of the bar's real height
@@ -63,6 +62,10 @@
     font-family: var(--font-identity); font-weight: 700;
     font-size: 1rem; letter-spacing: .22em; text-transform: uppercase;
     opacity: .9; margin: 0; color: var(--text); white-space: nowrap;
+  }
+  .theme-toggle {
+    font: inherit; font-size: .78rem; min-height: 32px; padding: .25rem .65rem; cursor: pointer;
+    color: var(--text); background: var(--card2); border: 1px solid var(--edge-strong); border-radius: 999px;
   }
   .status-drawer {
     position: relative;
@@ -477,7 +480,7 @@
     display: flex; justify-content: space-between; gap: 1rem;
     padding: .5rem 0; font-size: .86rem;
   }
-  .pick-chaser__reasons { font-size: .74rem; opacity: .6; text-align: right; }
+  .pick-chaser__reasons { font-size: .74rem; color: var(--dim-text); text-align: right; }
   .gate { padding: .5rem 0; font-size: .84rem; }
   .gate__name { color: var(--text); }
   .gate__answer { font-size: .78rem; opacity: .7; }
@@ -502,7 +505,7 @@
     border-radius: 1px 1px 0 0;
   }
   .spark__caption {
-    font-size: .7rem; opacity: .55; margin-top: .3rem;
+    font-size: .7rem; color: var(--dim-text); margin-top: .3rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -517,7 +520,7 @@
   .pk-sport {
     font: inherit; font-size: .78rem;
     display: inline-flex; align-items: center; gap: .4rem;
-    color: var(--dim); background: var(--card2);
+    color: var(--dim-text); background: var(--card2);
     border: 1px solid var(--edge-strong); border-radius: 8px;
     padding: .3rem .6rem; cursor: pointer;
     /* 44px floor, same as the date nav. Measured 30px tall before. */
@@ -531,8 +534,8 @@
      idea. */
   .pk-sport--on { color: var(--text); border-color: var(--must); }
   .pk-sport:focus-visible { outline: 2px solid var(--discovery); outline-offset: -2px; }
-  .pk-sport__count { opacity: .6; font-variant-numeric: tabular-nums; }
-  .pk-legend { font-size: .74rem; opacity: .5; margin: 0 0 1rem; }
+  .pk-sport__count { color: var(--dim-text); font-variant-numeric: tabular-nums; }
+  .pk-legend { font-size: .74rem; color: var(--dim-text); margin: 0 0 1rem; }
 
   /* Fixed tracks, not flex. On the production screen a row with two long team
      names ("Rockies @ Diamondbacks") pushed its status chip onto a second line
@@ -550,7 +553,7 @@
   .pk-row__sides { display: flex; gap: .4rem; }
   .pk-side {
     font: inherit; font-size: .82rem;
-    color: var(--dim); background: var(--card2);
+    color: var(--dim-text); background: var(--card2);
     border: 1px solid var(--edge-strong); border-radius: 8px;
     padding: .35rem .7rem; cursor: pointer; white-space: nowrap;
     /* 44px floor. Measured 33px tall before -- and these are the pick'em
@@ -572,15 +575,15 @@
      disabled button: a greyed-out control still draws the contest this case
      exists to deny, and the field-playground probe recorded exactly that
      failure mode -- both pick buttons greyed with no explanation. */
-  .pk-side--none { font-size: .78rem; color: var(--dim); font-style: italic; white-space: nowrap; }
+  .pk-side--none { font-size: .78rem; color: var(--dim-text); font-style: italic; white-space: nowrap; }
   .pk-chip {
     font-size: .68rem; letter-spacing: .06em; text-align: center;
     padding: .25rem .4rem; border-radius: 6px; white-space: nowrap;
   }
-  .pk-chip--none { color: var(--quiet); background: var(--card2); }
+  .pk-chip--none { color: var(--dim-text); background: var(--card2); }
   .pk-chip--pending { color: var(--caution); background: var(--card2); }
   .pk-chip--live { color: var(--watch); background: var(--card2); }
-  .pk-chip--drawn { color: var(--quiet); background: var(--card2); }
+  .pk-chip--drawn { color: var(--dim-text); background: var(--card2); }
   .pk-chip--right { color: var(--discovery); background: var(--card2); }
   .pk-chip--wrong { color: var(--red); background: var(--card2); }
 
@@ -748,9 +751,13 @@
      border: with no border, no overflow clip and a 1.03:1 fill, a 10px corner
      had nothing to round. */
   .desk-card {
-    padding: 1rem 1.1rem; background: var(--card);
+    padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--rule);
   }
-  .desk-card__header { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; opacity: .5; }
+  /* A team name carries BOTH themes' tints as custom properties (Scoreboard.fs), and the theme picks one here: no re-render when the toggle is pressed. */
+  .desk-card__team { color: var(--team-light); }
+  :root[data-theme="dark"] .desk-card__team { color: var(--team-dark); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .desk-card__team { color: var(--team-dark); } }
+  .desk-card__header { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim-text); }
   .desk-card__teams { font-weight: 600; margin: .4rem 0 .1rem; }
   /* `font-weight: 700` was a literal here. It is now the AXIS DEFAULT, set
      through font-variation-settings so that the one declaration the score's
@@ -770,8 +777,8 @@
   .desk-card__live { font-size: .8rem; opacity: .75; font-variant-numeric: tabular-nums; }
   .desk-card__live:empty { display: none; }
   /* The source line an AFLW card carries (Desk.sourceLineFor): small and muted, below the card's other lines. */
-  .desk-card__source { font-size: .7rem; opacity: .5; margin-top: .3rem; }
-  .desk-card__drama, .desk-card__odds, .desk-card__winprob, .desk-card__forecast { font-size: .75rem; opacity: .55; margin-top: .3rem; }
+  .desk-card__source { font-size: .7rem; color: var(--dim-text); margin-top: .3rem; }
+  .desk-card__drama, .desk-card__odds, .desk-card__winprob, .desk-card__forecast { font-size: .75rem; color: var(--dim-text); margin-top: .3rem; }
   .desk-card__winprob, .desk-card__forecast { font-variant-numeric: tabular-nums; }
   /* The model's line, under the market's and in the same type: two numbers read
      as two numbers, with neither louder. An EPL card that has no line to draw
@@ -856,11 +863,11 @@
   .desk-card.is-flipped .desk-card__brief { display: block; }
   .desk-card__flip-hint {
     font-size: .7rem; letter-spacing: .04em; text-transform: uppercase;
-    opacity: .5; margin-top: .5rem;
+    color: var(--dim-text); margin-top: .5rem;
   }
   .desk-card__brief-kind {
     font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
-    opacity: .5; margin-bottom: .4rem;
+    color: var(--dim-text); margin-bottom: .4rem;
   }
   .desk-card__brief-text { margin: 0; font-size: .85rem; line-height: 1.45; }
 
@@ -878,7 +885,7 @@
      brief is the content, these are footnotes about where it came from and how
      well it anchors its numbers in time. */
   .desk-card__brief-prov, .desk-card__brief-fallback, .desk-card__brief-anchor {
-    font-size: .7rem; opacity: .55; margin-top: .35rem; line-height: 1.35;
+    font-size: .7rem; color: var(--dim-text); margin-top: .35rem; line-height: 1.35;
   }
   .desk-card__brief-prov { margin-top: .6rem; opacity: .65; }
 
@@ -913,12 +920,12 @@
     font-weight: 600; font-size: 1rem; margin-bottom: .15rem;
   }
   .st-card__title {
-    font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; opacity: .45;
+    font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim-text);
     margin-bottom: .6rem;
   }
   .st-rows { display: grid; gap: .3rem; }
   .st-row { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: .6rem; align-items: baseline; }
-  .st-row__label { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; opacity: .45; }
+  .st-row__label { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim-text); }
   .st-row__value { font-size: .85rem; }
   /* `.st-row--gap` and `.st-row__flag` lived here and were removed 2026-08-26:
      nothing in src/ has ever emitted either, and nothing rendered them on any
@@ -942,15 +949,15 @@
      than marking it. These rules were not waiting for a feature; they outlived a
      design that was deliberately replaced. */
   .st-card__comeback { margin-top: .15rem; font-size: .8rem; opacity: .75; }
-  .st-panel__what, .wx-panel__what { font-size: .8rem; opacity: .6; max-width: 60ch; }
+  .st-panel__what, .wx-panel__what { font-size: .8rem; color: var(--dim-text); max-width: 60ch; }
 
   .wx-row { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; }
   .wx-row__venue { font-weight: 600; font-size: .9rem; }
   .wx-row__conditions { font-size: .85rem; text-align: right; }
-  .wx-row__roof { grid-column: 1 / -1; font-size: .7rem; opacity: .5; }
+  .wx-row__roof { grid-column: 1 / -1; font-size: .7rem; color: var(--dim-text); }
   .wx-verdict { font-size: .85rem; margin: .6rem 0 1rem; }
   .wx-error { color: var(--caution); }
-  .wx-partial, .wx-unlocated, .wx-error__why { font-size: .7rem; opacity: .5; margin-top: .8rem; }
+  .wx-partial, .wx-unlocated, .wx-error__why { font-size: .7rem; color: var(--dim-text); margin-top: .8rem; }
 
 
   /* The Lineups panel. A starting XI, and the mark that says what kind it is.
@@ -1039,7 +1046,7 @@
      onto "there is nothing" asks for a click to say so. The sentence is quiet
      (the same opacity as the card's other secondary lines) and has no control. */
   .desk-card__lineup { margin-top: .6rem; font-size: .75rem; }
-  .desk-card__lineup--none { margin-bottom: 0; opacity: .55; }
+  .desk-card__lineup--none { margin-bottom: 0; color: var(--dim-text); }
   .desk-card__lineup-summary { cursor: pointer; opacity: .75; }
   .desk-card__lineup-summary:focus-visible { outline: 2px solid var(--discovery); outline-offset: 2px; }
   .desk-card__lineup-body { margin-top: .5rem; cursor: default; }
@@ -1120,8 +1127,8 @@
   }
   .dv-side--won { color: var(--text); font-weight: 600; }
   .dv-side__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dv-side__name--none { color: var(--dim); }
-  .dv-side__cc { font-size: .62rem; letter-spacing: .06em; color: var(--dim); }
+  .dv-side__name--none { color: var(--dim-text); }
+  .dv-side__cc { font-size: .62rem; letter-spacing: .06em; color: var(--dim-text); }
   .dv-side__score { font-family: var(--font-identity); font-variant-numeric: tabular-nums; font-size: .72rem; }
 
 
@@ -1252,6 +1259,8 @@
       <button id="today" type="button">Today</button>
       <input id="date-picker" type="date" aria-label="Jump to date">
     </nav>
+
+    <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch theme">☾ Dark</button>
 
     <details id="status-drawer" class="status-drawer">
       <summary id="status-drawer-summary" class="status-drawer__summary">

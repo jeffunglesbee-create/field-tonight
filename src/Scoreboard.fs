@@ -395,19 +395,23 @@ let private teamsNode (game: Game) =
         if game.League <> "" && game.League <> null then game.League
         else (sportMeta game.Sport).Label
     let plain (t: string) = node.appendChild (document.createTextNode t) |> ignore
-    let side (name: string) (tint: Palette.Token option) =
+    let side (name: string) (tint: Palette.TeamTint option) =
         match tint with
         | None -> plain name
         | Some t ->
             let span = document.createElement "span"
             span.className <- "desk-card__team"
             span.textContent <- name
-            // The tint escapes as a CSS value and nowhere else — the seal on
-            // Palette.Token means this is the only shape a colour can take here.
-            span.setAttribute ("style", sprintf "color:%s" (Palette.cssValue t))
-            // The hex is on the node so a check can read what actually rendered
-            // rather than trust that it did.
-            span.setAttribute ("data-tint", Palette.cssValue t)
+            // BOTH themes' tints ride on the node as custom properties and the
+            // stylesheet picks one by `[data-theme]` (`.desk-card__team` in
+            // site/index.html), so the toggle needs no re-render. They escape as
+            // CSS values and nowhere else: the seal on Palette.Token means this
+            // is the only shape a colour can take here.
+            span.setAttribute ("style", sprintf "--team-light:%s;--team-dark:%s" (Palette.cssValue t.Light) (Palette.cssValue t.Dark))
+            // The hexes are on the node so a check can read what actually
+            // rendered rather than trust that it did.
+            span.setAttribute ("data-tint-light", Palette.cssValue t.Light)
+            span.setAttribute ("data-tint-dark", Palette.cssValue t.Dark)
             node.appendChild span |> ignore
     match matchupParts game.Sport game.Home game.Away with
     | SingleLine text -> plain text

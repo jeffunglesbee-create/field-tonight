@@ -17,7 +17,7 @@ open Units
 // the desk already made for sports, drama, dates and odds: turn each prose rule
 // into an invariant the compiler and `verify` enforce.
 //
-//   "gold = MUST everywhere"        -> one union, one `tokenOf` registry,
+//   "gold = MUST everywhere"        -> one union, one `tokenIn` registry,
 //                                       exhaustive. Not five maps that can
 //                                       disagree — one function.
 //   "no raw hex in component code"  -> `Token` seals the hex. A component holds a
@@ -53,7 +53,7 @@ type Semantic =
 
 /// All five, stakes-descending, for exhaustive iteration in checks. Adding a
 /// sixth case without adding it here is caught by the same run that checks
-/// `tokenOf` — the count must match the registry.
+/// `tokenIn` — the count must match the registry.
 let allSemantics = [ Semantic.Must; Semantic.Watch; Semantic.Discovery; Semantic.Caution; Semantic.Quiet ]
 
 /// A color token. The hex is sealed: the constructor is private, so component
@@ -67,111 +67,121 @@ type Token = private Token of hex: string
 /// bar out only as a CSS length.
 let cssValue (Token hex) = hex
 
-/// THE registry. One exhaustive match, so "gold = MUST everywhere" is true by
-/// construction rather than by five maps agreeing. Adding a `Semantic` case
-/// without a token here does not compile (FS0025 is an error in this project).
-/// Values are the canonical v2 tokens.
-let tokenOf (s: Semantic) : Token =
+/// The two themes (owner ruling 2026-11-30, `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md`
+/// 3a): DAYLIGHT BROADSHEET, the default (warm paper, white cards, charcoal ink),
+/// and EVENING, a warm obsidian that REPLACES the indigo the laboratory gave this
+/// page. A closed union, so a third theme is a compile change that reaches every
+/// match, not a CSS block nobody proves.
+type Theme =
+    | Daylight
+    | Evening
+
+let allThemes = [ Daylight; Evening ]
+
+/// The value `[data-theme]` carries for a theme. The page says "light" and
+/// "dark" because that is what `prefers-color-scheme` calls them.
+let themeAttr (t: Theme) =
+    match t with
+    | Daylight -> "light"
+    | Evening -> "dark"
+
+/// THE registry, per theme. One exhaustive match each, so "gold = MUST everywhere"
+/// is true by construction. Adding a `Semantic` case without a token here does
+/// not compile (FS0025 is an error in this project).
+///
+/// DERIVED, NOT PICKED, where a floor applies. The owner's Daylight hexes for
+/// must / caution / discovery measured 3.88 / 4.00 / 4.36 against `card2` as
+/// TEXT (floor 4.5); each was darkened along its own hue, measured on the
+/// QUANTISED hex, to the first step that clears 4.5 on all three surfaces:
+///   must      #9a6700 -> #8b5d00   5.04 / 5.73 / 4.57
+///   caution   #b45309 -> #a54c08   5.07 / 5.77 / 4.60
+///   discovery #0f766e -> #0e716a   5.14 / 5.85 / 4.66
+/// `quiet` is the owner's brief's one gap (the handoff names no smoke colour); it
+/// is a warm grey measured >= 3.0 on every surface of its theme (see `Suite`).
+let tokenIn (theme: Theme) (s: Semantic) : Token =
+    match theme, s with
+    | Daylight, Semantic.Must -> Token "#8b5d00"
+    | Daylight, Semantic.Watch -> Token "#1d4ed8"
+    | Daylight, Semantic.Discovery -> Token "#0e716a"
+    | Daylight, Semantic.Caution -> Token "#a54c08"
+    | Daylight, Semantic.Quiet -> Token "#7d776c"
+    | Evening, Semantic.Must -> Token "#d4b054"
+    | Evening, Semantic.Watch -> Token "#60a5fa"
+    | Evening, Semantic.Discovery -> Token "#2dd4bf"
+    | Evening, Semantic.Caution -> Token "#fbbf24"
+    | Evening, Semantic.Quiet -> Token "#857f73"
+
+/// The CSS custom property that carries a semantic's colour, as a `var(...)`
+/// reference. Component code that must colour something by meaning asks for THIS,
+/// not for a hex: the page defines each variable once per theme, so the same
+/// element is right in both. The name is the semantic's own word, which
+/// `scripts/build-site.mjs` uses to emit the definition, so the two cannot drift.
+let cssVarName (s: Semantic) =
     match s with
-    | Semantic.Must -> Token "#c9a84c"      // gold   — CRUNCH TIME / MUST
-    | Semantic.Watch -> Token "#4a9eff"     // blue   — worth your time
-    | Semantic.Discovery -> Token "#2dd4bf" // teal   — OTA free / discovery
-    | Semantic.Caution -> Token "#f59e0b"   // amber  — bracket trap / injury
-    | Semantic.Quiet -> Token "#6a6a8a"     // smoke  — low stakes
+    | Semantic.Must -> "must"
+    | Semantic.Watch -> "watch"
+    | Semantic.Discovery -> "discovery"
+    | Semantic.Caution -> "caution"
+    | Semantic.Quiet -> "quiet"
 
-/// Foundation tokens. Sealed for the same reason the accents are: the background
-/// a contrast check measures against must be one named value, not a hex repeated
-/// wherever a surface is painted.
-let bg = Token "#060514"
-let card = Token "#0b0920"
-let card2 = Token "#0e0c24"
-// `edge = Token "rgba(180,160,255,0.07)"` lived here and was DELETED 2026-08-26.
-//
-// It rendered at 1.08:1 against every surface it was painted on, and it had
-// seventeen uses. Each one was measured and each one resolved:
-//
-//   3 control outlines        -> edgeStrong (WCAG 1.4.11, a component's edge)
-//   4 same-fill boundaries    -> edgeStrong (the sticky bars, the reason pill)
-//   2 single boxes            -> edgeStrong (.pick-leader, .pk-banner — their
-//                                outline IS their definition, so it must be seen)
-//   3 container outlines      -> DELETED; a 1rem grid gap and a landmark region
-//                                per card already carried the grouping
-//   4 row separators          -> DELETED; the rows' own padding separates them by
-//                                16.0 / 16.0 / 19.2 / 22.4 px, measured on the
-//                                rendered page, all above the 4px bar
-//                                separation-check accepts for the cards
-//   1 dead rule (.st-badge)   -> DELETED; nothing had ever emitted it
-//
-// Nothing needed a hairline that cannot be seen. The token is gone rather than
-// left available, because a name meaning "an edge" that measures 1.08:1 is the
-// defect this session kept finding, and leaving it in the palette is leaving it
-// there to be reached for.
+let cssVar (s: Semantic) = "var(--" + cssVarName s + ")"
 
-/// An edge that must actually be SEEN. The only edge token there is, since
-/// the 1.08:1 `edge` it was introduced beside was deleted the same day.
+/// A theme's surfaces and ink. Sealed for the same reason the accents are: the
+/// surface a contrast check measures against must be one named value, not a hex
+/// repeated wherever a surface is painted.
 ///
-/// RENAMED from `controlEdge` 2026-08-26. It was introduced for three buttons,
-/// and a rendered check then found four more elements needing exactly the same
-/// thing and none of them a control: the sticky tab bar, the sticky date nav,
-/// the sticky sport heading — each sharing the page fill with only an invisible
-/// hairline marking where it ends and scrolling content begins — and the reason
-/// pills, which sit on a panel of their own colour. A token called `controlEdge`
-/// on a heading is a name that disagrees with its measurement.
+/// `Rule` is the subtle frame (card borders, row dividers) and is DECORATIVE: it
+/// is not asked to clear 3.0, which is why `EdgeStrong` exists beside it. Same
+/// split the laboratory made on 2026-08-26, when a 1.08:1 "edge" with seventeen
+/// uses was found to hide every boundary it was meant to draw.
 ///
-/// WHY A SECOND TOKEN AND NOT A BRIGHTER `edge`. Measured 2026-08-26: `edge`
-/// renders at 1.09:1 against `card` and 1.10:1 against `card2` — every boundary
-/// in the system, container and control alike, roughly thirty times short of the
-/// 3.0:1 WCAG 1.4.11 sets for "visual information required to identify user
-/// interface components and states". A button whose edge is invisible is not a
-/// button you can find.
+/// `EdgeStrong` is DERIVED against 3.0 (WCAG 1.4.11, a component's edge) on
+/// `Bg`, `Card` and `Card2`: the least loud point on the same-hue line that
+/// clears it, measured on the quantised hex. The owner's table values measured
+/// 1.73 and 1.96 on `Card2`, below the floor in both themes:
+///   Daylight  #b9af9c -> #908266   3.31 / 3.77 / 3.00   (darkened)
+///   Evening   #545047 -> #716c60   3.59 / 3.33 / 3.01   (lightened)
 ///
-/// Raising `edge` itself would brighten seventeen uses to fix three, and the
-/// three have an external standard behind them while the rest are a taste call.
-/// So the token splits by ROLE, the same way `Semantic` does for meaning.
-///
-/// THE VALUE IS DERIVED, NOT PICKED. It is the darkest point on the existing
-/// `dim` -> `quiet` line that clears 3.0 on all three surfaces, so it is the
-/// least loud option that passes rather than the first one that looked right:
-///
-///   #5a5878 (dim)     2.83 / 2.89 / 2.98   fails on card2
-///   #646383            3.32 / 3.39 / 3.50   <- this
-///   #6a6a8a (quiet)    3.68 / 3.76 / 3.89   passes, and louder than needed
-///
-/// NOT `quiet`, which also passes: `quiet` is a SEMANTIC — "low stakes" — and
-/// borrowing it for chrome is the role conflation this token exists to end.
-let edgeStrong = Token "#646383"
-let text = Token "#ece8f8"
-let dim = Token "#5a5878"
+/// `DimText` is TEXT, so 4.5 on all three surfaces: the owner's values hold
+/// (Daylight #6b665d 5.01 / 5.70 / 4.54; Evening #968f83 5.85 / 5.43 / 4.91).
+/// `Dim` is the older quiet text colour; it is held to 3.0 here (it was 2.83 on
+/// card2 in the indigo palette, a known weak spot), derived the same way.
+type Ground =
+    { Bg: Token
+      Card: Token
+      Card2: Token
+      Rule: Token
+      EdgeStrong: Token
+      Text: Token
+      Dim: Token
+      DimText: Token
+      Red: Token
+      Violet: Token }
 
-/// `dim`, at the ratio TEXT needs rather than the one a border needs.
-///
-/// `edgeStrong` above splits `dim` by role for chrome and derives its value
-/// against 3.0. That threshold is WCAG 1.4.11 -- NON-text contrast, for UI
-/// components and graphical boundaries. It is the right bar for a rule and a
-/// hairline, and the wrong one for a word.
-///
-/// Measured 2026-08-29 on the rendered page at 1440x900: seventeen elements draw
-/// TEXT in `dim` at 2.98:1 -- the six tab labels at 12.8px and eleven
-/// `.sport-group__title` headings at 12.48px. Both are far below the 18.66px-bold
-/// / 24px line where WCAG 1.4.3 relaxes to 3.0, so both need 4.5. `edgeStrong` at
-/// 3.52 would not have cleared it either; the token was never aimed at this.
-///
-/// THE VALUE IS DERIVED THE SAME WAY `edgeStrong` WAS: the darkest point on the
-/// existing `dim` -> `quiet` line clearing 4.5 on all three surfaces, so it is
-/// the quietest option that passes rather than the first that looked right:
-///
-///   #5a5878 (dim)     2.98 / 2.89 / 2.83   fails on all three
-///   #646383 (edge)    3.52 / 3.40 / 3.33   clears 3.0, not 4.5
-///   #6a6a8a (quiet)   3.89 / 3.76 / 3.68   still short
-///   #7977a2            4.78 / 4.63 / 4.53   <- this
-///
-/// NOT a replacement for `dim`. Raising `dim` itself would lift every quiet
-/// value on the desk to fix seventeen text nodes, and the rest of those uses are
-/// a taste call with no external standard behind them. Same reasoning, and the
-/// same split, as `edgeStrong`.
-let dimText = Token "#7977a2"
-let red = Token "#ef4444"      // live dot / elimination
-let violet = Token "#a78bfa"   // rivalry / intelligence
+let groundOf (theme: Theme) : Ground =
+    match theme with
+    | Daylight ->
+        { Bg = Token "#f4f0e6"
+          Card = Token "#ffffff"
+          Card2 = Token "#ebe5d8"
+          Rule = Token "#d8d0c1"
+          EdgeStrong = Token "#908266"
+          Text = Token "#171614"
+          Dim = Token "#867d6a"
+          DimText = Token "#6b665d"
+          Red = Token "#c81e1e"
+          Violet = Token "#6d28d9" }
+    | Evening ->
+        { Bg = Token "#121210"
+          Card = Token "#1b1a17"
+          Card2 = Token "#24231f"
+          Rule = Token "#2e2c27"
+          EdgeStrong = Token "#716c60"
+          Text = Token "#f2efe9"
+          Dim = Token "#767166"
+          DimText = Token "#968f83"
+          Red = Token "#f87171"
+          Violet = Token "#a78bfa" }
 
 /// The left-border accent for a semantic — FIELD's primary editorial accent.
 /// QUIET has NONE: "silence is honest" is a real case here, not `Some smoke` and
@@ -181,10 +191,10 @@ type Accent =
     | Accent of Token
     | NoAccent
 
-let accentOf (s: Semantic) : Accent =
+let accentOf (theme: Theme) (s: Semantic) : Accent =
     match s with
     | Semantic.Quiet -> NoAccent
-    | other -> Accent(tokenOf other)
+    | other -> Accent(tokenIn theme other)
 
 /// The accent as an optional CSS value — Some hex, or None for QUIET's silence.
 let accentCss (a: Accent) : string option =
@@ -307,18 +317,52 @@ let private toHex (r: float, g: float, b: float) =
 let [<Literal>] TEAM_TINT_CONTRAST = 4.5
 
 /// The saturation ceiling, taken from the registry rather than picked: the least
-/// saturated CHROMATIC semantic. QUIET smoke (0.13) is excluded because it is the
+/// saturated CHROMATIC semantic ACROSS BOTH THEMES, so a tint is never louder than
+/// a colour that carries meaning in either. QUIET smoke is excluded because it is the
 /// absence of an accent, not one — capping team tints below IT would make every
 /// club grey and defeat the point.
 let teamTintSaturationCap =
-    [ Semantic.Must; Semantic.Watch; Semantic.Discovery; Semantic.Caution ]
-    |> List.map (fun s -> let (_, sat, _) = toHsl (Option.get (hexToRgb (cssValue (tokenOf s)))) in sat)
+    [ for theme in allThemes do
+        for sem in [ Semantic.Must; Semantic.Watch; Semantic.Discovery; Semantic.Caution ] ->
+            let (_, sat, _) = toHsl (Option.get (hexToRgb (cssValue (tokenIn theme sem))))
+            sat ]
     |> List.min
 
-/// A token's contrast against the LIGHTEST card surface — the one a team name
-/// actually sits on, and the one `teamTint` targets.
-let contrastWithCard (t: Token) =
-    contrastOf (Option.get (hexToRgb (cssValue t))) (Option.get (hexToRgb (cssValue card2)))
+/// A token's contrast against the card surface a team name sits on: `Card2`, the
+/// one furthest from the page ink in each theme (the LIGHTEST of Evening's three,
+/// the DARKEST of Daylight's), so clearing it clears all three.
+let contrastWithCard (theme: Theme) (t: Token) =
+    contrastOf (Option.get (hexToRgb (cssValue t))) (Option.get (hexToRgb (cssValue (groundOf theme).Card2)))
+
+/// The `localStorage` key the viewer's choice lives under, shared with the inline
+/// script `scripts/build-site.mjs` writes into `<head>` so the stored theme is
+/// applied BEFORE first paint (a script that waited for the module would flash the
+/// wrong theme at everyone who overrode their OS).
+let themeStorageKey = "field-tonight-theme"
+
+/// What a stored value means. Anything unrecognised is NOT a theme (it is `None`,
+/// the OS default), never a guess.
+let parseStoredTheme (raw: string) : Theme option =
+    match raw with
+    | "light" -> Some Daylight
+    | "dark" -> Some Evening
+    | _ -> None
+
+/// WCAG 2.1 contrast between two tokens, so a check can measure what a theme
+/// declares instead of trusting a comment that says it clears.
+let contrast (a: Token) (b: Token) =
+    contrastOf (Option.get (hexToRgb (cssValue a))) (Option.get (hexToRgb (cssValue b)))
+
+/// The contrast the tint WOULD have if it were one lightness step (0.01) closer to
+/// the surface than it is: lighter on Daylight's paper, darker on Evening's
+/// obsidian — the way `teamTintIn` came from. "Only moved as far as it must be"
+/// is the whole claim of the derivation, so it has to be checkable: for a tint
+/// that was moved, this is below `TEAM_TINT_CONTRAST`.
+let contrastOneStepBack (theme: Theme) (t: Token) =
+    let (h, s0, l) = toHsl (Option.get (hexToRgb (cssValue t)))
+    let back = match theme with | Daylight -> l + 0.01 | Evening -> l - 0.01
+    let q = Option.get (hexToRgb (toHex (fromHsl (h, s0, back))))
+    contrastOf q (Option.get (hexToRgb (cssValue (groundOf theme).Card2)))
 
 /// The hue a token sits at, 0-360. Public for the same reason: "the hue is
 /// preserved" is the entire justification for showing a derived colour at all,
@@ -333,40 +377,67 @@ let saturationOf (t: Token) =
     let (_, s, _) = toHsl (Option.get (hexToRgb (cssValue t)))
     s
 
-/// A club's colour as a legible tint, or None if the input is not a hex.
+/// A club's colour as a legible tint ON ONE THEME, or None if the input is not a hex.
 ///
 /// `None` is a THIRD STATE and not a fallback: a missing or malformed club
 /// colour must render as the ordinary text colour, never as an invented one.
 /// Returning a default tint here would put a colour on the page that no source
 /// ever supplied, which is the fabrication this project refuses.
-let teamTint (brandHex: string) : Token option =
+///
+/// THE DIRECTION FOLLOWS THE SURFACE. On Evening the tint is LIFTED until it
+/// clears 4.5 against `Card2` (navy on near-black is the ordinary case in
+/// American sport). On Daylight lifting is exactly wrong: the real dark club
+/// colours (Yankees #132448, Dodgers #005A9C, Lakers #552583, Storm #2C5234) are
+/// already legible on paper and stay closer to their clubs, so the tint is
+/// DARKENED, from `min l0 0.65`, only as far as it needs to clear 4.5 (and a
+/// pale brand colour, which cannot clear it where it is, is darkened to do so).
+/// Saturation is the same cap in both themes, so the pair differs in lightness
+/// only and the hue is the club's in both.
+let teamTintIn (theme: Theme) (brandHex: string) : Token option =
     match hexToRgb brandHex with
     | None -> None
     | Some rgb ->
         let (h, s0, l0) = toHsl rgb
         let s = min s0 teamTintSaturationCap
-        // AGAINST THE LIGHTEST SURFACE A TINT CAN LAND ON, not against `bg`.
-        //
-        // Team names render inside a card — `.desk-card` paints `card`, and a
-        // flipped card paints `card2` — so `bg` is the one surface they are
-        // never on. Measured 2026-09-01 by a rendered check, which is the only
-        // thing that could have caught it: the F# suite measures against `bg`
-        // by construction, so it agreed with the bug. Blue Jays derived to
-        // #3b78c4, scoring 4.49 on bg and 4.35 on the card it actually sat on.
-        //
-        // `card2` is the lightest of the three, so clearing it clears all three.
-        let surface = Option.get (hexToRgb (cssValue card2))
-        // MEASURED AFTER QUANTISATION. The loop used to test the float triple
-        // and then round to hex, so a candidate that just cleared 4.5 could land
-        // at 4.49 once it became a colour. What renders is the hex, so the hex
-        // is what has to clear.
-        let rec lift l =
-            let hex = toHex (fromHsl (h, s, l))
-            match hexToRgb hex with
-            | Some q when contrastOf q surface >= TEAM_TINT_CONTRAST -> hex
-            | _ when l >= 0.97 -> hex
-            | _ -> lift (l + 0.01)
-        Some(Token(lift (max l0 0.35)))
+        // AGAINST THE SURFACE A TINT CAN LAND ON, not against `bg`: team names
+        // render inside a card, so `Bg` is the one surface they are never on.
+        // Measured 2026-09-01 by a rendered check: Blue Jays derived to #3b78c4,
+        // 4.49 on bg and 4.35 on the card it actually sat on.
+        let surface = Option.get (hexToRgb (cssValue (groundOf theme).Card2))
+        // MEASURED AFTER QUANTISATION. What renders is the hex, so the hex is what
+        // has to clear; testing the float triple let 4.49 through as "4.5".
+        match theme with
+        | Evening ->
+            let rec lift l =
+                let hex = toHex (fromHsl (h, s, l))
+                match hexToRgb hex with
+                | Some q when contrastOf q surface >= TEAM_TINT_CONTRAST -> hex
+                | _ when l >= 0.97 -> hex
+                | _ -> lift (l + 0.01)
+            Some(Token(lift (max l0 0.35)))
+        | Daylight ->
+            let rec darken l =
+                let hex = toHex (fromHsl (h, s, l))
+                match hexToRgb hex with
+                | Some q when contrastOf q surface >= TEAM_TINT_CONTRAST -> hex
+                | _ when l <= 0.08 -> hex
+                | _ -> darken (l - 0.01)
+            Some(Token(darken (min l0 0.65)))
+
+/// A club's tint on BOTH themes. Held together so a card cannot carry one and not
+/// the other, which would be a page that is right in the default theme and wrong
+/// the moment the toggle is pressed.
+type TeamTint = { Light: Token; Dark: Token }
+
+let teamTint (brandHex: string) : TeamTint option =
+    match teamTintIn Daylight brandHex, teamTintIn Evening brandHex with
+    | Some l, Some d -> Some { Light = l; Dark = d }
+    | _ -> None
+
+let tintIn (theme: Theme) (t: TeamTint) : Token =
+    match theme with
+    | Daylight -> t.Light
+    | Evening -> t.Dark
 
 /// Perceptual distance between two tints (CIE76 on sRGB->Lab).
 ///
@@ -399,9 +470,10 @@ let distance (a: Token) (b: Token) =
 /// two team tints closer than that are closer than anything the page currently
 /// expects anyone to distinguish.
 let tintSeparationFloor =
-    let toks = allSemantics |> List.map tokenOf
-    [ for i in 0 .. toks.Length - 1 do
-        for j in i + 1 .. toks.Length - 1 -> distance toks.[i] toks.[j] ]
+    [ for theme in allThemes do
+        let toks = allSemantics |> List.map (tokenIn theme)
+        for i in 0 .. toks.Length - 1 do
+            for j in i + 1 .. toks.Length - 1 -> distance toks.[i] toks.[j] ]
     |> List.min
 
 /// Can these two tints be told apart on one card?
@@ -426,7 +498,7 @@ let distinguishable (a: Token) (b: Token) = distance a b >= tintSeparationFloor
 /// Same floor, because the question is the same one — can a reader tell these
 /// two colours apart — and inventing a second threshold for it would be picking
 /// a number to fit an impression.
-let readsAsColour (t: Token) = distance t text >= tintSeparationFloor
+let readsAsColour (theme: Theme) (t: Token) = distance t (groundOf theme).Text >= tintSeparationFloor
 
 /// The pair of tints to render for one card, or None if no combination works.
 ///
@@ -454,14 +526,20 @@ let readsAsColour (t: Token) = distance t text >= tintSeparationFloor
 /// The three conditions are unchanged and all three still bind: each side must
 /// derive a legible tint, each must read as a colour rather than as the text it
 /// replaces, and the two must be tellable apart.
-let choosePair (a: string list) (b: string list) : (Token * Token) option =
+let choosePair (a: string list) (b: string list) : (TeamTint * TeamTint) option =
     let ta = a |> List.map teamTint
     let tb = b |> List.map teamTint
+    // ALL THEMES, NOT ONE. A pair that is fine on paper and collides on obsidian
+    // would be a page that breaks when the toggle is pressed.
+    let holds (x: TeamTint) (y: TeamTint) =
+        allThemes
+        |> List.forall (fun th ->
+            let tx, ty = tintIn th x, tintIn th y
+            readsAsColour th tx && readsAsColour th ty && distinguishable tx ty)
     [ for i in 0 .. List.length ta - 1 do
         for j in 0 .. List.length tb - 1 -> (i, j) ]
     |> List.sortBy (fun (i, j) -> (i + j, i))
     |> List.tryPick (fun (i, j) ->
         match List.item i ta, List.item j tb with
-        | Some x, Some y when readsAsColour x && readsAsColour y && distinguishable x y ->
-            Some(x, y)
+        | Some x, Some y when holds x y -> Some(x, y)
         | _ -> None)

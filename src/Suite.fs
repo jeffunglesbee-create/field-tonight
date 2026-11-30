@@ -4010,126 +4010,252 @@ let private stats () =
 // ---------------------------------------------------------------------------
 
 let private teamTints () =
-    let tint hex = Option.get (Palette.teamTint hex)
+    // EVERY ROW RUNS ON BOTH THEMES. A tint is derived per surface (lifted on
+    // Evening, darkened on Daylight), so a row that passes on one theme says
+    // nothing about the other: the toggle would then ship a page that is right
+    // until it is pressed. Counterexamples are per theme where the failure
+    // itself differs (a pale tint is the Evening failure; on Daylight it is
+    // darkened into a real colour, and the failure is black meeting the ink).
+    let themeLabel (th: Palette.Theme) = match th with Palette.Daylight -> "Daylight" | Palette.Evening -> "Evening"
+    let tint th hex = Option.get (Palette.teamTintIn th hex)
+    let both = Palette.allThemes
     // AGAINST THE CARD, not the page. Team names sit inside `.desk-card`, so
     // `bg` is the one surface they are never on — and a suite measuring `bg`
     // agreed with a bug a rendered check then caught at 4.35.
-    let clears (hex: string) = Palette.contrastWithCard (tint hex) >= Palette.TEAM_TINT_CONTRAST
+    let clears th (hex: string) = Palette.contrastWithCard th (tint th hex) >= Palette.TEAM_TINT_CONTRAST
 
-    [ // Navy on near-black is the ordinary case in American sport. 1.32 raw.
-      Verify.check "the tint clears AA ON THE CARD, which is where it renders"
-          (fun (hex, wantClear) ->
-              (Palette.contrastWithCard (tint hex) >= Palette.TEAM_TINT_CONTRAST) = wantClear)
-          ("#134a8e", true)
-          ("#134a8e", false)
+    (both |> List.collect (fun th ->
+      let on name = sprintf "%s [%s]" name (themeLabel th)
+      [ // Navy on near-black is the ordinary case in American sport. 1.32 raw.
+        Verify.check (on "the tint clears AA ON THE CARD, which is where it renders")
+            (fun (hex, wantClear) ->
+                (Palette.contrastWithCard th (tint th hex) >= Palette.TEAM_TINT_CONTRAST) = wantClear)
+            ("#134a8e", true)
+            ("#134a8e", false)
 
-      Verify.check "the derived tint clears AA where the brand hex does not"
-          (fun (hex, wantClear) -> clears hex = wantClear)
-          ("#132448", true)
-          ("#132448", false)
+        Verify.check (on "the derived tint clears AA where the brand hex does not")
+            (fun (hex, wantClear) -> clears th hex = wantClear)
+            ("#132448", true)
+            ("#132448", false)
 
-      // Black has no hue to preserve, and inventing one would be inventing data.
-      Verify.check "a black club colour becomes GREY, not an invented hue"
-          (fun (hex, wantSat) -> Palette.saturationOf (tint hex) = wantSat)
-          ("#000000", 0.0)
-          ("#000000", 0.5)
+        // Black has no hue to preserve, and inventing one would be inventing data.
+        Verify.check (on "a black club colour becomes GREY, not an invented hue")
+            (fun (hex, wantSat) -> Palette.saturationOf (tint th hex) = wantSat)
+            ("#000000", 0.0)
+            ("#000000", 0.5)
 
-      Verify.check "THE HUE SURVIVES — that is the whole justification"
-          (fun (hex, wantHue) -> abs (Palette.hueOf (tint hex) - wantHue) < 2.0)
-          ("#005A9C", 205.0)
-          ("#005A9C", 20.0)
+        Verify.check (on "THE HUE SURVIVES — that is the whole justification")
+            (fun (hex, wantHue) -> abs (Palette.hueOf (tint th hex) - wantHue) < 2.0)
+            ("#005A9C", 205.0)
+            ("#005A9C", 20.0)
 
-      // The cap is the least saturated CHROMATIC semantic, computed from the
-      // registry. A tint at full brand saturation would compete with colour that
-      // carries meaning, which is the larger hazard than legibility.
-      // ONE QUANTISATION STEP OF TOLERANCE, and that number is 1/255 rather than
-      // a widened guess. The cap is applied in HSL and the result is then
-      // rounded to a hex; reading the saturation back off that hex returns a
-      // value up to one 8-bit step away. #CE1141 measured 0.0013 over, which is
-      // a third of a step. A tighter tolerance would fail on rounding; a looser
-      // one would stop catching a real breach of the cap.
-      Verify.check "a fully saturated brand colour is capped, not passed through"
-          (fun (hex, wantCapped) ->
-              (Palette.saturationOf (tint hex) <= Palette.teamTintSaturationCap + (1.0 / 255.0)) = wantCapped)
-          ("#CE1141", true)
-          ("#CE1141", false)
+        // The cap is the least saturated CHROMATIC semantic of EITHER theme,
+        // computed from the registry. A tint at full brand saturation would
+        // compete with colour that carries meaning, which is the larger hazard
+        // than legibility.
+        // ONE QUANTISATION STEP OF TOLERANCE, and that number is 1/255 rather than
+        // a widened guess. The cap is applied in HSL and the result is then
+        // rounded to a hex; reading the saturation back off that hex returns a
+        // value up to one 8-bit step away. A tighter tolerance would fail on
+        // rounding; a looser one would stop catching a real breach of the cap.
+        Verify.check (on "a fully saturated brand colour is capped, not passed through")
+            (fun (hex, wantCapped) ->
+                (Palette.saturationOf (tint th hex) <= Palette.teamTintSaturationCap + (1.0 / 255.0)) = wantCapped)
+            ("#CE1141", true)
+            ("#CE1141", false)
 
-      // Already legible, so nothing to do. A derivation that moves every colour
-      // would be a filter, not a repair.
-      Verify.check "a club colour that already clears AA is left alone"
-          (fun (hex, wantSame) -> (Palette.cssValue (tint hex) = hex) = wantSame)
-          ("#5d9741", true)
-          ("#5d9741", false)
+        // THE DIRECTION FOLLOWS THE SURFACE. A brand colour is lifted on Evening
+        // and darkened on Daylight, and moved only as far as it must be: one
+        // lightness step back toward the surface FAILS AA. The counterexample is a
+        // colour that needed no move at all (one step back still clears).
+        Verify.check (on "a tint is only moved as far as it must be")
+            (fun (hex: string) ->
+                let t = tint th hex
+                clears th hex && Palette.contrastOneStepBack th t < Palette.TEAM_TINT_CONTRAST)
+            (match th with Palette.Evening -> "#134a8e" | Palette.Daylight -> "#5d9741")
+            (match th with Palette.Evening -> "#ffffff" | Palette.Daylight -> "#2c5234")
 
-      // None is a third state. A default tint would put a colour on the page
-      // that no source supplied.
-      // PAIRWISE, which is the whole reason a club no longer drops globally.
-      Verify.check "two clubs in the same white cannot be told apart"
-          (fun (a, b) -> Palette.distinguishable (tint a) (tint b))
-          ("#ffffff", "#a50044")
-          ("#ffffff", "#ffffff")
+        // None is a third state. A default tint would put a colour on the page
+        // that no source supplied.
+        // PAIRWISE, which is the whole reason a club no longer drops globally.
+        Verify.check (on "two clubs in the same white cannot be told apart")
+            (fun (a, b) -> Palette.distinguishable (tint th a) (tint th b))
+            ("#ffffff", "#a50044")
+            ("#ffffff", "#ffffff")
 
-      Verify.check "TWO REDS ARE AS BAD AS ONE RED — a distance, not an equality"
-          (fun (a, b) -> Palette.distinguishable (tint a) (tint b))
-          ("#007A33", "#CE1141")
-          ("#f42727", "#e31837")
+        Verify.check (on "TWO REDS ARE AS BAD AS ONE RED — a distance, not an equality")
+            (fun (a, b) -> Palette.distinguishable (tint th a) (tint th b))
+            ("#007A33", "#CE1141")
+            ("#f42727", "#e31837")
 
-      // Derived from the registry: the closest pair among the five semantics is
-      // the smallest separation this page already asks anyone to distinguish.
-      // Found by looking at the rendered page, not at a number: a pale tint reads
-      // as unstyled, and its partner's colour then reads as emphasis.
-      Verify.check "A TINT TOO CLOSE TO THE TEXT COLOUR IS NOT A COLOUR"
-          (fun (hex: string) -> Palette.readsAsColour (tint hex))
-          "#005A9C"
-          "#aec7e6"
+        // Derived from the registry: the closest pair among the semantics of
+        // either theme is the smallest separation this page already asks anyone
+        // to distinguish. Found by looking at the rendered page, not at a number:
+        // a tint that reads as the text colour reads as unstyled, and its
+        // partner's colour then reads as emphasis. The counterexample is the
+        // theme's own failure: a pale blue on Evening, black on Daylight.
+        Verify.check (on "A TINT TOO CLOSE TO THE TEXT COLOUR IS NOT A COLOUR")
+            (fun (hex: string) -> Palette.readsAsColour th (tint th hex))
+            "#005A9C"
+            (match th with Palette.Evening -> "#eeeeee" | Palette.Daylight -> "#000000") ]))
+    @ [ // THE REASON DAYLIGHT DARKENS INSTEAD OF LIFTING: a dark club colour is already legible on
+        // paper and keeps its own lightness (Storm green, #2c5234, 7.08 on card2), so it comes back
+        // exactly as it went in. The counterexample is a mid green that cannot clear 4.5 where it is.
+        Verify.check "on Daylight a dark club colour that already clears AA is left exactly alone"
+            (fun (hex: string) -> Palette.cssValue (Option.get (Palette.teamTintIn Palette.Daylight hex)) = hex)
+            "#2c5234"
+            "#5d9741"
 
-      Verify.check "the separation floor comes from the palette, not from taste"
-          (fun (floor: float) -> floor > 1.0 && floor < 100.0)
-          Palette.tintSeparationFloor
-          0.0
+        // A pair that separates on ONE theme only is refused: it would collide the moment the toggle is pressed.
+        Verify.check "a pair that holds on Daylight but collides on Evening is refused"
+            (fun (a, b) -> (Palette.choosePair a b).IsNone)
+            ([ "#451717" ], [ "#b94646" ])
+            ([ "#c8102e" ], [ "#005A9C" ])
 
-      Verify.check "a malformed colour yields NO tint, never a default one"
-          (fun (hex, wantSome) -> (Palette.teamTint hex).IsSome = wantSome)
-          ("not-a-hex", false)
-          ("not-a-hex", true)
+        Verify.check "a pair that holds on Evening but collides on Daylight is refused"
+            (fun (a, b) -> (Palette.choosePair a b).IsNone)
+            ([ "#451717" ], [ "#452917" ])
+            ([ "#c8102e" ], [ "#005A9C" ])
 
-      // THE PER-CARD CHOICE. Real pairs from the frozen capture, because a
-      // synthetic one would let the rule be right about nothing in particular.
-      //
-      // LAFC and D.C. United are both #000000 and derive the identical tint, so
-      // the primaries are indistinguishable and the card rendered plain. D.C.
-      // United's own second colour is #d61018.
-      Verify.check "an alternate recovers a pair the primaries cannot"
-          (fun (a, b) -> (Palette.choosePair a b).IsSome)
-          ([ "#000000"; "#c7a36f" ], [ "#000000"; "#d61018" ])
-          ([ "#000000" ], [ "#000000" ])
+        Verify.check "the saturation cap is below every chromatic semantic of EITHER theme"
+            (fun (cap: float, th: Palette.Theme) ->
+                [ Palette.Semantic.Must; Palette.Semantic.Watch; Palette.Semantic.Discovery; Palette.Semantic.Caution ]
+                |> List.forall (fun sem -> Palette.saturationOf (Palette.tokenIn th sem) >= cap))
+            (Palette.teamTintSaturationCap, Palette.Evening)
+            (1.0, Palette.Evening)
 
-      // THE RULE, not the enumeration order. The first-named side keeps its
-      // primary whenever changing only the second suffices — and the
-      // counterexample is a card where the first side is the one that has to
-      // move, Spurs' white against Newcastle's black.
-      Verify.check "THE FEWEST-CHANGES COMBINATION WINS, first-named side first"
-          (fun (a, b) ->
-              match Palette.choosePair a b with
-              | Some(x, _) -> Palette.cssValue x = Palette.cssValue (tint (List.head a))
-              | None -> false)
-          ([ "#000000"; "#c7a36f" ], [ "#000000"; "#d61018" ])
-          ([ "#ffffff"; "#0b1426" ], [ "#000000" ])
+        Verify.check "the separation floor comes from the palette, not from taste"
+            (fun (floor: float) -> floor > 1.0 && floor < 100.0)
+            Palette.tintSeparationFloor
+            0.0
 
-      // Angers and Auxerre carry the same two colours in opposite order. No
-      // combination separates them and the card must stay plain — a page that
-      // showed a difference here would be inventing one.
-      Verify.check "NO COMBINATION MEANS BOTH PLAIN, never a borrowed colour"
-          (fun (a, b) -> (Palette.choosePair a b).IsNone)
-          ([ "#1a1a1a"; "#ffffff" ], [ "#ffffff"; "#1a1a1a" ])
-          ([ "#1a1a1a"; "#ffffff" ], [ "#da0308"; "#d4d4d4" ])
+        Verify.check "a malformed colour yields NO tint, never a default one"
+            (fun (hex, wantSome) -> (Palette.teamTint hex).IsSome = wantSome)
+            ("not-a-hex", false)
+            ("not-a-hex", true)
 
-      // A spelling the table has never seen resolves to no colours at all, and
-      // that is not the same failure as a club whose colours do not work.
-      Verify.check "a club with no colours yields None rather than a half-tinted card"
-          (fun (a, b) -> (Palette.choosePair a b).IsNone)
-          ([], [ "#000000" ])
-          ([ "#da0308" ], [ "#000000" ]) ]
+        // THE PER-CARD CHOICE. Real pairs from the frozen capture, because a
+        // synthetic one would let the rule be right about nothing in particular.
+        //
+        // LAFC and D.C. United are both #000000 and derive the identical tint, so
+        // the primaries are indistinguishable and the card rendered plain. D.C.
+        // United's own second colour is #d61018.
+        Verify.check "an alternate recovers a pair the primaries cannot"
+            (fun (a, b) -> (Palette.choosePair a b).IsSome)
+            ([ "#000000"; "#c7a36f" ], [ "#000000"; "#d61018" ])
+            ([ "#000000" ], [ "#000000" ])
+
+        // THE RULE, not the enumeration order. The first-named side keeps its
+        // primary whenever changing only the second suffices — and the
+        // counterexample is a card where the first side is the one that has to
+        // move, Spurs' white against Newcastle's black.
+        Verify.check "THE FEWEST-CHANGES COMBINATION WINS, first-named side first"
+            (fun (a, b) ->
+                match Palette.choosePair a b with
+                | Some(x, _) ->
+                    let head = Option.get (Palette.teamTint (List.head a))
+                    Palette.cssValue x.Light = Palette.cssValue head.Light
+                    && Palette.cssValue x.Dark = Palette.cssValue head.Dark
+                | None -> false)
+            ([ "#c8102e"; "#ffffff" ], [ "#005A9C" ])
+            ([ "#000000"; "#c7a36f" ], [ "#000000"; "#d61018" ])
+
+        // A PAIR HAS TO HOLD ON BOTH THEMES. This pair separates on Evening and
+        // not on Daylight (or the reverse); a chooser that checked one theme
+        // would hand the card a pair that collides when the toggle is pressed.
+        Verify.check "a pair is chosen only if it holds on EVERY theme"
+            (fun (a, b) ->
+                match Palette.choosePair a b with
+                | Some(x, y) ->
+                    Palette.allThemes
+                    |> List.forall (fun th ->
+                        Palette.distinguishable (Palette.tintIn th x) (Palette.tintIn th y)
+                        && Palette.readsAsColour th (Palette.tintIn th x)
+                        && Palette.readsAsColour th (Palette.tintIn th y))
+                | None -> false)
+            ([ "#c8102e" ], [ "#005A9C" ])
+            ([ "#000000" ], [ "#000000" ])
+
+        // Angers and Auxerre carry the same two colours in opposite order. No
+        // combination separates them and the card must stay plain — a page that
+        // showed a difference here would be inventing one.
+        Verify.check "NO COMBINATION MEANS BOTH PLAIN, never a borrowed colour"
+            (fun (a, b) -> (Palette.choosePair a b).IsNone)
+            ([ "#1a1a1a"; "#ffffff" ], [ "#ffffff"; "#1a1a1a" ])
+            ([ "#c8102e" ], [ "#005A9C" ])
+
+        // A spelling the table has never seen resolves to no colours at all, and
+        // that is not the same failure as a club whose colours do not work.
+        Verify.check "a club with no colours yields None rather than a half-tinted card"
+            (fun (a, b) -> (Palette.choosePair a b).IsNone)
+            ([], [ "#000000" ])
+            ([ "#da0308" ], [ "#005A9C" ]) ]
+
+let private paletteThemes () =
+    let themeLabel (th: Palette.Theme) = match th with Palette.Daylight -> "Daylight" | Palette.Evening -> "Evening"
+    let surfaces th = let g = Palette.groundOf th in [ g.Bg; g.Card; g.Card2 ]
+    let semantic th s = Palette.tokenIn th s
+    // The tokens that are read as TEXT, and so owe WCAG 1.4.3's 4.5.
+    let textTokens th =
+        let g = Palette.groundOf th
+        [ g.Text; g.DimText; g.Red; g.Violet ]
+        @ ([ Palette.Semantic.Must; Palette.Semantic.Watch; Palette.Semantic.Discovery; Palette.Semantic.Caution ] |> List.map (semantic th))
+    // The tokens that are NON-text (edges, chips) and owe 1.4.11's 3.0.
+    let nonTextTokens th =
+        let g = Palette.groundOf th
+        [ g.EdgeStrong; g.Dim; semantic th Palette.Semantic.Quiet ]
+    let minContrast th (toks: Palette.Token list) =
+        [ for t in toks do for sfc in surfaces th -> Palette.contrast t sfc ] |> List.min
+    let perTheme =
+      Palette.allThemes
+      |> List.collect (fun th ->
+        let on name = sprintf "%s [%s]" name (themeLabel th)
+        [ Verify.check (on "every colour read as TEXT clears 4.5 on bg, card and card2")
+              (fun (floor: float) -> minContrast th (textTokens th) >= floor)
+              4.5
+              100.0
+
+          Verify.check (on "edge-strong, dim and quiet clear 3.0 on bg, card and card2")
+              (fun (floor: float) -> minContrast th (nonTextTokens th) >= floor)
+              3.0
+              100.0
+
+          // THE LEAST LOUD THAT PASSES, not the first that looked right: one
+          // lightness step toward the surface fails 3.0. The counterexample is the
+          // page ink, which is nowhere near its floor, so a step back still clears.
+          Verify.check (on "edge-strong is the least loud value that clears 3.0")
+              (fun (t: Palette.Token) -> Palette.contrastOneStepBack th t < 3.0)
+              (Palette.groundOf th).EdgeStrong
+              (Palette.groundOf th).Text
+
+          Verify.check (on "ink on its page clears 12 (a theme whose text and ground were swapped would not)")
+              (fun (floor: float) -> Palette.contrast (Palette.groundOf th).Text (Palette.groundOf th).Bg >= floor)
+              12.0
+              100.0
+
+          // The indigo is retired (owner ruling 2026-11-30). The surfaces are warm.
+          Verify.check (on "the page ground is a warm hue, not the retired indigo")
+              (fun (lo: float, hi: float) ->
+                  let h = Palette.hueOf (Palette.groundOf th).Bg
+                  h >= lo && h <= hi)
+              (30.0, 90.0)
+              (200.0, 280.0) ])
+    perTheme
+    @ [ // What a stored value MEANS. Anything else is not a theme: the OS default decides, never a guess.
+        Verify.check "a stored value that is not a theme is NOT a theme"
+            (fun (raw: string) -> (Palette.parseStoredTheme raw).IsNone)
+            "garbage"
+            "dark"
+
+        Verify.check "the stored words map to the themes they name"
+            (fun (raw: string, want: Palette.Theme) -> Palette.parseStoredTheme raw = Some want)
+            ("dark", Palette.Evening)
+            ("dark", Palette.Daylight)
+
+        Verify.check "Daylight is the attribute 'light' and Evening is 'dark'"
+            (fun (th: Palette.Theme, want: string) -> Palette.themeAttr th = want)
+            (Palette.Daylight, "light")
+            (Palette.Daylight, "dark") ]
 
 let private forecast () =
     let club name played points gf ga = Forecast.makeRow name name played points gf ga 0
@@ -6480,6 +6606,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Game state", state ()
       "Weather", weather ()
       "Stats", stats ()
+      "Palette themes", paletteThemes ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()

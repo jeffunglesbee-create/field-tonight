@@ -5589,7 +5589,7 @@ let tryColours (league: string) (team: string) : string list =
 
 /// The legible tint, or None. The two Nones differ and both are correct: no
 /// entry for this spelling, or an entry whose hex will not parse.
-let tryTint (league: string) (team: string) : Palette.Token option =
+let tryTint (league: string) (team: string) : Palette.TeamTint option =
     tryBrand league team |> Option.bind Palette.teamTint
 
 /// Everything the table holds, for checks that must count it rather than trust it.

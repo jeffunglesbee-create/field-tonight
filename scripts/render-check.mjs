@@ -31,6 +31,45 @@ export const overflowVerdict = ({ vw, sw, dateRowRights }) => {
   return problems
 }
 
+/** WCAG 2.1 contrast between two `rgb(r, g, b)` / `rgba(...)` strings, or null when either does not parse. Pure. */
+export const contrastRatio = (a, b) => {
+  const rgb = v => { const m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(v ?? ''); return m ? [+m[1], +m[2], +m[3]] : null }
+  const lum = ([r, g, bl]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl) }
+  const x = rgb(a), y = rgb(b)
+  if (!x || !y) return null
+  const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** Which rendered team names fall below the floor against the surface they sit on. `rows`: [{ name, color, surface }]. A row that does not parse is named too (a contrast nobody measured is not a pass). Pure. */
+export const lowContrastTeams = (rows, floor) =>
+  rows.flatMap(r => { const c = contrastRatio(r.color, r.surface); return c === null ? [`${r.name}: unmeasurable (${r.color} on ${r.surface})`] : c < floor ? [`${r.name}: ${c.toFixed(2)} < ${floor}`] : [] })
+
+
+/** In-page: every visible text node's contrast against the background it is composited on (ancestor opacity and translucent backgrounds included, which is how `opacity: .5` text
+ *  used to pass every token check and fail on the page). Large text (>= 24px, or >= 18.66px bold) owes 3.0, the rest 4.5. Returns the failures. Run through page.evaluate. */
+export const scanTextContrast = () => {
+  const parse = c => { const m = /rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null }
+  const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
+  const blend = (fg, bg, a) => [0, 1, 2].map(i => fg[i] * a + bg[i] * (1 - a))
+  const bgOf = el => { const layers = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break } } let base = [255, 255, 255]; for (const c of layers.reverse()) base = blend(c, base, c[3]); return base }
+  const op = el => { let o = 1; for (let e = el; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o }
+  const out = [], seen = new Set(), walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  let measured = 0
+  while (walker.nextNode()) {
+    const n = walker.currentNode; if (!n.textContent.trim()) continue
+    const el = n.parentElement; if (seen.has(el)) continue; seen.add(el)
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') continue
+    const r = el.getBoundingClientRect(); if (!r.width) continue
+    const bg = bgOf(el), fgc = parse(cs.color); if (!fgc) { out.push({ t: n.textContent.trim().slice(0, 28), c: null, sel: String(el.className || el.tagName) }); continue }
+    const fg = blend(fgc, bg, fgc[3] * op(el)), L1 = lum(fg), L2 = lum(bg), c = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)
+    const size = parseFloat(cs.fontSize), large = size >= 24 || (size >= 18.66 && +cs.fontWeight >= 700)
+    measured++
+    if (c < (large ? 3 : 4.5)) out.push({ t: n.textContent.trim().slice(0, 28), c: +c.toFixed(2), sel: String(el.className || el.tagName) })
+  }
+  return { failures: out, measured }
+}
+
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' }
 const serve = () => new Promise(resolve => {
   const root = join(ROOT, 'public')
@@ -78,6 +117,11 @@ const selfTest = () => {
   eq('a page wider than the viewport is named', overflowVerdict({ vw: 390, sw: 417, dateRowRights: [60] }).length, 1)
   eq('a date-row control past the edge is named even when the page does not scroll', overflowVerdict({ vw: 390, sw: 390, dateRowRights: [60, 418] }).length, 1)
   eq('both problems are both named', overflowVerdict({ vw: 390, sw: 417, dateRowRights: [418] }).length, 2)
+  eq('black on white is 21', Math.round(contrastRatio('rgb(0, 0, 0)', 'rgb(255, 255, 255)')), 21)
+  eq('an unparseable colour is null, not a pass', contrastRatio('transparent', 'rgb(255, 255, 255)'), null)
+  eq('a team name that clears is not named', lowContrastTeams([{ name: 'A', color: 'rgb(0, 0, 0)', surface: 'rgb(255, 255, 255)' }], 4.5), [])
+  eq('a team name below the floor is named', lowContrastTeams([{ name: 'A', color: 'rgb(200, 200, 200)', surface: 'rgb(255, 255, 255)' }], 4.5).length, 1)
+  eq('an unmeasurable team name is named', lowContrastTeams([{ name: 'A', color: '', surface: 'rgb(255, 255, 255)' }], 4.5).length, 1)
   const n0 = bad.length; eq('MUST-FAIL', sectionVerdict({ id: 'a', textLength: 0, collapse: null }), null)
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
@@ -93,10 +137,12 @@ const main = async () => {
   const { server, base } = await serve()
   let pass = 0, total = 0
   const check = (name, ok, detail = '') => { total++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `\n      -> ${detail}`}`) }
-  const open = async (path, opts) => {
-    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+  const open = async (path, opts = {}) => {
+    // colorScheme: what the OS asks for (the page follows it until the viewer chooses). Every section but S runs on the default, light.
+    const { colorScheme = 'light', ...relayOpts } = opts
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 }, colorScheme })
     const errors = []; page.on('pageerror', e => errors.push(String(e)))
-    const seen = await mockRelay(page, opts)
+    const seen = await mockRelay(page, relayOpts)
     await page.goto(base + path, { waitUntil: 'networkidle' })
     return { page, errors, seen }
   }
@@ -587,6 +633,71 @@ const main = async () => {
       !desktop.drawerOpen && /\d+ games/.test(desktop.pillText) && desktop.firstCardTop < 340 && desktop.overflowPx <= 0 && errors.length === 0,
       JSON.stringify({ desktop, errors }))
     await page.close()
+  }
+
+  // S. Phase A: two themes. Daylight is the default; the OS can ask for Evening; the toggle flips and remembers; a team name carries the tint for the theme it is in and clears 4.5
+  // against the card, in BOTH. (Measured by the browser, because the F# suite proved the tokens and only a render can show the stylesheet using them.)
+  {
+    const probe = page => page.evaluate(() => {
+      const root = document.documentElement
+      const cs = n => getComputedStyle(root).getPropertyValue(n).trim()
+      const card = document.querySelector('.desk-card')
+      const teams = [...document.querySelectorAll('.desk-card__team')]
+      return {
+        attr: root.getAttribute('data-theme'), bgVar: cs('--bg'), textVar: cs('--text'),
+        bodyBg: getComputedStyle(document.body).backgroundColor, label: document.getElementById('theme-toggle')?.textContent ?? '',
+        cardBg: card ? getComputedStyle(card).backgroundColor : '', cardBorder: card ? getComputedStyle(card).borderTopColor : '', cardBorderW: card ? getComputedStyle(card).borderTopWidth : '', cardBorderS: card ? getComputedStyle(card).borderTopStyle : '',
+        teams: teams.map(t => ({ name: t.textContent, color: getComputedStyle(t).color, surface: getComputedStyle(t.closest('.desk-card')).backgroundColor, light: t.getAttribute('data-tint-light'), dark: t.getAttribute('data-tint-dark') })),
+      }
+    })
+    const shots = process.env.RENDER_CHECK_SCREENSHOTS
+    const hexRgb = h => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})` }
+
+    // S1: light OS, nothing stored -> Daylight
+    const L = await open(`/?date=${DAY}`, { colorScheme: 'light' }); await L.page.waitForSelector('.desk-card__team', { timeout: 15000 }).catch(() => {})
+    const l = await probe(L.page)
+    check('Daylight is the default: a light OS, nothing stored, paints the warm paper ground and offers the dark theme',
+      l.attr === null && l.bgVar === '#f4f0e6' && l.bodyBg === hexRgb('#f4f0e6') && /Dark/.test(l.label) && L.errors.length === 0, JSON.stringify({ attr: l.attr, bgVar: l.bgVar, bodyBg: l.bodyBg, label: l.label, errors: L.errors }))
+    check('a card is a white surface with a visible frame on the paper, not a borderless fill', l.cardBg === 'rgb(255, 255, 255)' && l.cardBorderS === 'solid' && l.cardBorderW === '1px' && l.cardBorder !== l.cardBg, JSON.stringify({ cardBg: l.cardBg, cardBorder: l.cardBorder, w: l.cardBorderW, style: l.cardBorderS }))
+    check('on Daylight every team name carries its LIGHT tint and clears 4.5 against the card',
+      l.teams.length > 0 && l.teams.every(t => t.color === hexRgb(t.light)) && lowContrastTeams(l.teams, 4.5).length === 0, JSON.stringify({ n: l.teams.length, low: lowContrastTeams(l.teams, 4.5), sample: l.teams[0] }))
+    if (shots) { await L.page.setViewportSize({ width: 1280, height: 900 }); await L.page.screenshot({ path: join(shots, 'theme-daylight-1280.png') }); await L.page.setViewportSize({ width: 390, height: 844 }); await L.page.screenshot({ path: join(shots, 'theme-daylight-390.png') }) }
+
+    // S2 -> S3: the toggle flips, stores, and survives a reload (the stored value is applied before the module runs: the attribute is on <html> at DOMContentLoaded)
+    await L.page.setViewportSize({ width: 1000, height: 1400 })
+    await L.page.click('#theme-toggle')
+    const flipped = await probe(L.page); const stored = await L.page.evaluate(() => localStorage.getItem('field-tonight-theme'))
+    check('the toggle flips Daylight to Evening, repaints the ground and its own label, and stores the choice',
+      flipped.attr === 'dark' && flipped.bgVar === '#121210' && flipped.bodyBg === hexRgb('#121210') && /Light/.test(flipped.label) && stored === 'dark', JSON.stringify({ flipped: { attr: flipped.attr, bgVar: flipped.bgVar, label: flipped.label }, stored }))
+    check('on Evening every team name carries its DARK tint and clears 4.5 against the card',
+      flipped.teams.length > 0 && flipped.teams.every(t => t.color === hexRgb(t.dark)) && lowContrastTeams(flipped.teams, 4.5).length === 0, JSON.stringify({ low: lowContrastTeams(flipped.teams, 4.5), sample: flipped.teams[0] }))
+    if (shots) { await L.page.setViewportSize({ width: 1280, height: 900 }); await L.page.screenshot({ path: join(shots, 'theme-evening-1280.png') }); await L.page.setViewportSize({ width: 390, height: 844 }); await L.page.screenshot({ path: join(shots, 'theme-evening-390.png') }) }
+    await L.page.goto(base + `/?date=${DAY}`, { waitUntil: 'domcontentloaded' })
+    const early = await L.page.evaluate(() => document.documentElement.getAttribute('data-theme'))
+    await L.page.waitForSelector('.desk-card__team', { timeout: 15000 }).catch(() => {})
+    const reloaded = await probe(L.page)
+    check('the stored theme is on <html> at DOMContentLoaded (no flash of the other theme) and survives a reload', early === 'dark' && reloaded.attr === 'dark' && reloaded.bgVar === '#121210', JSON.stringify({ early, reloaded: reloaded.attr, bgVar: reloaded.bgVar }))
+    await L.page.close()
+
+    // S4: a dark OS with nothing stored -> Evening, with no script involved (CSS only), and the toggle offers the light theme
+    const D = await open(`/?date=${DAY}`, { colorScheme: 'dark' }); await D.page.waitForSelector('.desk-card__team', { timeout: 15000 }).catch(() => {})
+    const d = await probe(D.page)
+    check('a dark OS with nothing stored paints Evening, tints the team names for it, and offers the light theme',
+      d.attr === null && d.bgVar === '#121210' && /Light/.test(d.label) && d.teams.length > 0 && d.teams.every(t => t.color === hexRgb(t.dark)) && lowContrastTeams(d.teams, 4.5).length === 0, JSON.stringify({ attr: d.attr, bgVar: d.bgVar, label: d.label, low: lowContrastTeams(d.teams, 4.5) }))
+    // an explicit light choice beats a dark OS
+    await D.page.evaluate(() => localStorage.setItem('field-tonight-theme', 'light')); await D.page.reload({ waitUntil: 'networkidle' }); await D.page.waitForSelector('.desk-card__team', { timeout: 15000 }).catch(() => {})
+    const dl = await probe(D.page)
+    check('a stored light choice beats a dark OS', dl.attr === 'light' && dl.bgVar === '#f4f0e6' && dl.bodyBg === hexRgb('#f4f0e6'), JSON.stringify({ attr: dl.attr, bgVar: dl.bgVar, bodyBg: dl.bodyBg }))
+    await D.page.close()
+
+    // S5: the rendered AA scan, both themes. Token checks cannot see `opacity`, translucent backgrounds, or a rule that picks the wrong token; this measures what was painted.
+    for (const scheme of ['light', 'dark']) {
+      const X = await open(`/?date=${DAY}`, { colorScheme: scheme }); await X.page.waitForSelector('.desk-card__team', { timeout: 15000 }).catch(() => {})
+      const scan = await X.page.evaluate(scanTextContrast)
+      check(`no visible text on the ${scheme === 'light' ? 'Daylight' : 'Evening'} page is below AA against what it is painted on (${scan.measured} text nodes measured, the 2026-10-10 slate at 1000 px, disclosures closed)`,
+        scan.measured > 100 && scan.failures.length === 0, JSON.stringify({ measured: scan.measured, failures: scan.failures.slice(0, 6), n: scan.failures.length }))
+      await X.page.close()
+    }
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

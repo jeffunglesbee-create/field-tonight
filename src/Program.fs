@@ -1059,6 +1059,38 @@ let private wireDateNav () =
     else
         report "viewed-date" (viewedDate ())
 
+/// The theme toggle (masthead `#theme-toggle`). The first paint is already right: CSS follows `prefers-color-scheme`, and an
+/// inline script from `scripts/build-site.mjs` applies a stored choice before the page paints. This only flips and stores the
+/// choice; storage that refuses (private mode, blocked) leaves the toggle working for the session and is not an error.
+let private wireThemeToggle () =
+    let root = document.documentElement
+    let effective () : Palette.Theme =
+        match Palette.parseStoredTheme (root.getAttribute "data-theme") with
+        | Some t -> t
+        | None ->
+            if unbox<bool> (window?matchMedia("(prefers-color-scheme: dark)")?matches) then Palette.Evening
+            else Palette.Daylight
+    match document.getElementById "theme-toggle" with
+    | null -> ()
+    | btn ->
+        let paint () =
+            match effective () with
+            | Palette.Daylight ->
+                btn.textContent <- "☾ Dark"
+                btn.setAttribute ("aria-label", "Switch to the dark theme")
+            | Palette.Evening ->
+                btn.textContent <- "☀ Light"
+                btn.setAttribute ("aria-label", "Switch to the light theme")
+        paint ()
+        // The OS can change while the page is open; the label must not go on offering the theme the page is already in.
+        window?matchMedia("(prefers-color-scheme: dark)")?addEventListener("change", fun _ -> paint ()) |> ignore
+        btn.addEventListener ("click", fun _ ->
+            let next = match effective () with | Palette.Daylight -> Palette.Evening | Palette.Evening -> Palette.Daylight
+            root.setAttribute ("data-theme", Palette.themeAttr next)
+            (try window.localStorage.setItem (Palette.themeStorageKey, Palette.themeAttr next) with _ -> ())
+            paint ())
+
 wireDateNav ()
+wireThemeToggle ()
 wireLiveRefresh ()
 start () |> Promise.start

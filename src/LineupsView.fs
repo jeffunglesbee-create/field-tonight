@@ -62,7 +62,7 @@ let private playerRow (mount: HTMLElement) (mark: RowMark) (p: Player) =
     // The word, every row. See the header for why this is not once per card.
     let word = child node (el "div" "lu-row__mark" (markWord mark))
     word.setAttribute
-        ("style", sprintf "color:%s" (Palette.cssValue (Palette.tokenOf (markSemantic mark))))
+        ("style", sprintf "color:%s" (Palette.cssVar (markSemantic mark)))
 
 /// One side's sheet.
 ///
@@ -154,7 +154,7 @@ let render (mount: HTMLElement) (reply: Reply) =
     match markFor reply.Answer with
     | Some mark ->
         said.setAttribute
-            ("style", sprintf "color:%s" (Palette.cssValue (Palette.tokenOf (markSemantic mark))))
+            ("style", sprintf "color:%s" (Palette.cssVar (markSemantic mark)))
     | None -> ()
 
     // The failure's own words, in a diagnostic line rather than in prose. See
