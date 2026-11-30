@@ -60,6 +60,18 @@ const main = async () => {
   const out = { generated_at: new Date().toISOString(), reads: {} }
   // NBA: team defensive rating. Advanced measure type; the other parameters stats.nba.com expects are sent empty.
   const nbaQs = 'MeasureType=Advanced&PerMode=PerGame&PlusMinus=N&PaceAdjust=N&Rank=N&Season=2026-27&SeasonType=Regular+Season&LeagueID=00&Outcome=&Location=&Month=0&SeasonSegment=&DateFrom=&DateTo=&OpponentTeamID=0&VsConference=&VsDivision=&GameSegment=&Period=0&LastNGames=0&GameScope=&PlayerExperience=&PlayerPosition=&StarterBench=&TwoWay=0&ShotClockRange='
+  // Three reads, so a failure is not just my parameter set: the full set for 2026-27 (the main read), a MINIMAL set, and the full set for last season (is it the season or the route?).
+  const variants = [
+    ['full 2026-27', nbaQs],
+    ['minimal 2026-27', 'MeasureType=Advanced&PerMode=PerGame&Season=2026-27&SeasonType=Regular+Season&LeagueID=00'],
+    ['full 2025-26', nbaQs.replace('Season=2026-27', 'Season=2025-26')],
+  ]
+  out.reads.nbaVariants = []
+  for (const [label, qs] of variants.slice(1)) {
+    const v = await get(`/nba-stats/leaguedashteamstats?${qs}`, 45000)
+    const vrs = v.body?.resultSets?.[0] ?? v.body?.resultSet ?? null
+    out.reads.nbaVariants.push({ label, http: v.http, ms: v.ms, bytes: v.bytes, error: v.error, head: v.head, rows: vrs?.rowSet?.length ?? null, hasDefRating: vrs?.headers?.includes('DEF_RATING') ?? null })
+  }
   const nba = await get(`/nba-stats/leaguedashteamstats?${nbaQs}`)
   const rs = nba.body?.resultSets?.[0] ?? nba.body?.resultSet ?? null
   out.reads.nbaTeamStats = { path: nba.path.slice(0, 120) + '...', http: nba.http, ms: nba.ms, bytes: nba.bytes, error: nba.error, head: nba.head, topKeys: nba.body && typeof nba.body === 'object' ? Object.keys(nba.body) : null,
@@ -70,7 +82,7 @@ const main = async () => {
   const st = await get('/nhl/v1/standings/now')
   const row = st.body?.standings?.[0] ?? null
   out.reads.nhlStandings = { path: st.path, http: st.http, ms: st.ms, error: st.error, rows: st.body?.standings?.length ?? null, rowKeys: row ? Object.keys(row) : null, specialTeamsLikeKeys: row ? specialTeamsKeys(Object.keys(row)) : null }
-  out.coverage = 'read 3 routes once each (NBA leaguedashteamstats season 2026-27 Advanced PerGame; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
+  out.coverage = 'read 5 requests once each (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/gate-c-probe-latest.json', JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(out, null, 2))
