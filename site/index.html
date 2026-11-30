@@ -45,10 +45,62 @@
        clamp keeps 2rem from 640px up, so nothing on desktop moves. */
     margin: 0; padding: clamp(1rem, 5vw, 2rem); background: var(--bg); color: var(--text);
   }
+  /* Unified sticky masthead: title + date nav + collapsible status/draws pill */
+  .masthead {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .45rem .85rem;
+    min-height: var(--nav-h);
+    padding: .35rem 0;
+    margin: 0 0 .5rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--edge-strong);
+  }
+  .masthead__brand {
+    display: flex; align-items: center; gap: .75rem; min-width: 0;
+  }
   h1 {
     font-family: var(--font-identity); font-weight: 700;
-    font-size: 1.1rem; letter-spacing: .26em; text-transform: uppercase;
-    opacity: .8; margin: 0 0 1.5rem; color: var(--text);
+    font-size: 1rem; letter-spacing: .22em; text-transform: uppercase;
+    opacity: .9; margin: 0; color: var(--text); white-space: nowrap;
+  }
+  .status-drawer {
+    position: relative;
+    font-size: .78rem;
+    max-width: 100%;
+  }
+  .status-drawer__summary {
+    list-style: none;
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .25rem .65rem; min-height: 32px;
+    background: var(--card); color: var(--muted);
+    border: 1px solid var(--edge-strong); border-radius: 999px;
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .status-drawer__summary::-webkit-details-marker { display: none; }
+  .status-drawer__summary::after { content: "▾"; font-size: .7rem; opacity: .7; }
+  .status-drawer[open] .status-drawer__summary::after { content: "▴"; }
+  .status-drawer__summary:hover { background: var(--card2); color: var(--text); }
+  .status-drawer__summary:focus-visible { outline: 2px solid var(--discovery); outline-offset: 2px; }
+  .status-drawer[data-state="failed"] .status-drawer__summary { border-color: var(--red); color: var(--red); }
+  .status-drawer[data-state="warn"] .status-drawer__summary { border-color: var(--caution); color: var(--caution); }
+  .status-drawer__dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--discovery); flex: 0 0 auto;
+  }
+  .status-drawer[data-state="failed"] .status-drawer__dot { background: var(--red); }
+  .status-drawer[data-state="warn"] .status-drawer__dot { background: var(--caution); }
+  .status-drawer[open] { flex-basis: 100%; }
+  .status-drawer__body {
+    margin-top: .45rem;
+    padding: .65rem .8rem;
+    background: var(--card);
+    border: 1px solid var(--edge-strong);
+    border-radius: 6px;
+    display: grid; gap: .35rem;
+  }
+  @media (max-width: 640px) {
+    .masthead { position: static; }
   }
   /* THE DIMMING MOVED FROM `opacity` TO `color`, and that is the whole fix.
      `opacity` on the container composites the entire subtree, so a child CANNOT
@@ -56,8 +108,8 @@
      would still have rendered at 65%, looking like every other status. The
      container was the reason an error could not be made to look like an error.
      Per-line colour has no such ceiling. */
-  .meta { font-size: .85rem; margin-bottom: 1.5rem; }
-  .meta div { margin-bottom: .25rem; color: var(--dim-text); }
+  .meta { font-size: .8rem; margin: 0; display: grid; gap: .2rem; }
+  .meta div { margin: 0; color: var(--dim-text); }
   /* Set by reportAs in Program.fs on EVERY write, so a line that recovers loses
      its marker instead of staying red for the rest of the session. */
   .meta [data-state="warn"] { color: var(--caution); }
@@ -171,18 +223,40 @@
   .desk-card__prov-summary { cursor: pointer; user-select: none; }
   .pk-storage-err { font-size: .82rem; color: var(--caution); margin: .35rem 0; }
   [data-stack], .sport-group, .desk-card { scroll-margin-top: 6.5rem; }
-  .jump-bar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); padding: .4rem 0; margin: .25rem 0 .5rem; display: flex; flex-direction: column; gap: .3rem; }
+  .jump-bar { padding: .35rem 0; margin: 0 0 .5rem; display: flex; flex-wrap: nowrap; align-items: center; gap: .35rem; overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--border); }
   .jump-bar:empty { display: none; }
-  .jump-bar__group { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: .35rem; scrollbar-width: thin; padding-bottom: 2px; }
-  .jump-bar__link, .jump-bar__pill { flex: 0 0 auto; font-size: .76rem; color: var(--text); text-decoration: none; padding: .22rem .55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); white-space: nowrap; }
+  .jump-bar__group { display: flex; flex-wrap: nowrap; align-items: center; gap: .3rem; flex: 0 0 auto; }
+  .jump-bar__sports { padding-left: .45rem; border-left: 1px solid var(--edge-strong); }
+  .jump-bar__link, .jump-bar__pill { flex: 0 0 auto; font-size: .74rem; color: var(--text); text-decoration: none; padding: .2rem .5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); white-space: nowrap; }
   .jump-bar__link:hover, .jump-bar__pill:hover { background: var(--card2); border-color: var(--discovery); }
   .jump-bar__pill { color: var(--muted); }
-  .sb-controls { display: flex; flex-direction: column; gap: .45rem; margin: 0 0 .85rem; }
+  .sb-controls { display: flex; flex-direction: column; gap: .4rem; margin: 0 0 .75rem; }
   .sb-chips, .sb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
   .sb-chip, .sb-toggle { font: inherit; font-size: .78rem; padding: .25rem .6rem; min-height: 32px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
   .sb-chip--on { border-color: var(--discovery); background: var(--card2); color: var(--text); }
-  .sb-search { font: inherit; font-size: .8rem; padding: .25rem .6rem; min-height: 32px; min-width: 11rem; flex: 1 1 12rem; max-width: 22rem; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
-  .sb-count { font-size: .78rem; color: var(--muted); margin-left: auto; }
+  .sb-search { font: inherit; font-size: .8rem; padding: .25rem .6rem; min-height: 32px; min-width: 9rem; flex: 1 1 11rem; max-width: 20rem; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; }
+  .sb-count { font-size: .76rem; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .sb-more { font-size: .78rem; }
+  .sb-more[open] { flex-basis: 100%; }
+  .sb-more__summary {
+    list-style: none; display: inline-flex; align-items: center; gap: .3rem;
+    font: inherit; font-size: .78rem; padding: .25rem .65rem; min-height: 32px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    cursor: pointer; user-select: none; white-space: nowrap; box-sizing: border-box;
+  }
+  .sb-more__summary::-webkit-details-marker { display: none; }
+  .sb-more__summary::after { content: "▾"; font-size: .7rem; opacity: .7; }
+  .sb-more[open] .sb-more__summary::after { content: "▴"; }
+  .sb-more__summary:hover { background: var(--card2); border-color: var(--discovery); }
+  .sb-more__summary:focus-visible { outline: 2px solid var(--discovery); outline-offset: 2px; }
+  .sb-more[data-active="true"] .sb-more__summary { border-color: var(--discovery); }
+  .sb-more__body {
+    margin-top: .4rem; padding: .55rem .65rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    display: flex; flex-direction: column; gap: .45rem;
+  }
+  .sb-more__row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
   .desk-card__flip-btn { display: inline-flex; align-items: center; font: inherit; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; background: transparent; color: var(--discovery); border: 1px solid var(--border); border-radius: 3px; padding: .2rem .5rem; min-height: 30px; cursor: pointer; margin-top: .4rem; }
   .desk-card__flip-btn:hover { background: var(--card2); border-color: var(--discovery); }
   .desk-card__flip-btn:focus-visible { outline: 2px solid var(--discovery); outline-offset: 2px; }
@@ -328,7 +402,7 @@
   .ambient-rail { display: none; }
   @media (min-width: 1160px) {
     .page-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.5rem; align-items: start; }
-    .ambient-rail { display: grid; gap: .75rem; position: sticky; top: 4.25rem; }
+    .ambient-rail { display: grid; gap: .75rem; position: sticky; top: calc(var(--nav-h) + .85rem); }
   }
   .amb-card { padding: .65rem .8rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; font-size: .78rem; }
   .amb-card--live { border-left: 3px solid var(--positive, var(--discovery)); }
@@ -347,6 +421,9 @@
   .amb-all:hover { text-decoration: underline; }
   .amb-skim-text { margin: 0; color: var(--text); line-height: 1.4; }
   .amb-stayup { margin-top: .35rem; font-size: .74rem; color: var(--dim-text); }
+  .amb-jumps { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .amb-jump-pill { font-size: .72rem; color: var(--dim-text); text-decoration: none; padding: .18rem .45rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card2); }
+  .amb-jump-pill:hover { color: var(--text); border-color: var(--discovery); }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
   #panel-scoreboard { margin-top: 0; border-top: 0; padding-top: 0; }
@@ -516,15 +593,12 @@
 
 
 
-  /* Date navigation. Sticky because a full multi-sport slate is long and the
-     controls are useless if you have to scroll back to the top to reach them. */
+  /* Date navigation. Lives inside the sticky .masthead so the controls stay
+     reachable while scrolling without stacking a second sticky bar. */
   .datenav {
-    position: sticky; top: var(--tab-h); z-index: 2;
-    display: flex; align-items: center; gap: .6rem;
-    height: var(--nav-h); box-sizing: border-box;
-    margin: 0 0 1.5rem;
-    background: var(--bg);
-    border-bottom: 1px solid var(--edge-strong);
+    display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+    min-height: var(--nav-h); box-sizing: border-box;
+    margin: 0; max-width: 100%;
   }
   .datenav button {
     font: inherit; font-size: .8rem;
@@ -558,14 +632,14 @@
   .datenav button:focus-visible { outline: 2px solid var(--discovery); outline-offset: -2px; }
   #viewed-date {
     font-variant-numeric: tabular-nums; letter-spacing: .04em;
-    font-size: .9rem; opacity: .8; min-width: 10ch;
+    font-size: .86rem; opacity: .85; min-width: 9ch;
   }
   #date-picker {
     font: inherit; font-size: .8rem;
     color: var(--text); background: var(--card);
     border: 1px solid var(--edge-strong); border-radius: 8px;
-    padding: .3rem .5rem; min-height: 44px; box-sizing: border-box;
-    cursor: pointer;
+    padding: .3rem .45rem; min-height: 44px; box-sizing: border-box;
+    cursor: pointer; max-width: 100%;
   }
   #date-picker[disabled] { opacity: .35; cursor: not-allowed; }
   /* Narrow screens (measured 2026-11-30 with a real browser, outbox/cc-session-2026-11-30-date-row-overflow.md): the five controls of this row need about
@@ -595,6 +669,9 @@
     font-weight: 600; color: var(--dim-text); margin: 0 0 .75rem;
     padding: .55rem 0; background: var(--bg);
     box-shadow: 0 -1px 0 var(--bg), 0 1px 0 var(--edge-strong);
+  }
+  @media (max-width: 640px) {
+    .sport-group__title { top: 0; }
   }
   /* THE GRID FLOOR IS 400px, CLAMPED TO THE CONTAINER.
      Raised from 260px on 2026-08-30, deliberately, as a trade rather than a
@@ -1161,43 +1238,55 @@
 </style>
 </head>
 <body>
-  <h1>FIELD Tonight</h1>
+  <header class="masthead">
+    <div class="masthead__brand">
+      <h1>FIELD Tonight</h1>
+    </div>
 
-  <nav class="datenav" aria-label="Slate date">
-    <button id="prev-day" type="button" aria-label="Previous day">←</button>
-    <!-- LIVE. Program.fs `report "viewed-date"` writes here, and pressing an arrow re-renders the whole slate below without moving focus: the one
-         case on this page where content changes and nothing tells a screen reader. aria-atomic because the date is one fact, not a stream of edits. -->
-    <time id="viewed-date" aria-live="polite" aria-atomic="true"></time>
-    <button id="next-day" type="button" aria-label="Next day">→</button>
-    <button id="today" type="button">Today</button>
-    <input id="date-picker" type="date" aria-label="Jump to date">
-  </nav>
+    <nav class="datenav" aria-label="Slate date">
+      <button id="prev-day" type="button" aria-label="Previous day">←</button>
+      <!-- LIVE. Program.fs `report "viewed-date"` writes here, and pressing an arrow re-renders the whole slate below without moving focus: the one
+           case on this page where content changes and nothing tells a screen reader. aria-atomic because the date is one fact, not a stream of edits. -->
+      <time id="viewed-date" aria-live="polite" aria-atomic="true"></time>
+      <button id="next-day" type="button" aria-label="Next day">→</button>
+      <button id="today" type="button">Today</button>
+      <input id="date-picker" type="date" aria-label="Jump to date">
+    </nav>
+
+    <details id="status-drawer" class="status-drawer">
+      <summary id="status-drawer-summary" class="status-drawer__summary">
+        <span class="status-drawer__dot" aria-hidden="true"></span>
+        <span id="status-pill-text">Status &amp; Draws</span>
+      </summary>
+      <div class="status-drawer__body">
+        <div class="meta">
+          <!-- role=status: this line is the answer to "does the page have data at all". A fetch failure that is only visible is half a fix. -->
+          <div id="decode-status" role="status">decoding…</div>
+          <!-- What the MLB schedule fetch did. `report` writes by element id, so an id nothing renders is a silent no-op. -->
+          <div id="schedule"></div>
+          <div id="brief-coverage" class="brief-coverage"></div>
+        </div>
+
+        <!-- LIVE NOW (owner: "we should always know when anything is live"). Written by Program.fs `showLiveNow`, above every section. -->
+        <div class="live-bar">
+          <div id="live-now" role="status" aria-live="polite" data-kind="unread">Live now — not read yet</div>
+          <span id="live-now-freshness" class="live-freshness"></span>
+          <button id="live-now-refresh" type="button" class="live-refresh" hidden>Refresh live now</button>
+        </div>
+        <div id="live-now-draws" data-key=""></div>
+        <details id="tennis-draw-picker" class="draw-picker" data-key="" hidden>
+          <summary id="tennis-draw-picker-summary">Browse tennis draws</summary>
+          <div id="tennis-draw-picker-list" class="draw-picker__list"></div>
+        </details>
+        <details id="live-now-drawer" class="live-drawer" data-key="" hidden>
+          <summary id="live-now-drawer-summary">Live feed details</summary>
+          <ul id="live-now-drawer-list" class="live-drawer__list"></ul>
+        </details>
+      </div>
+    </details>
+  </header>
 
   <nav id="jump-bar" class="jump-bar" aria-label="Jump to section or sport"></nav>
-
-  <div class="meta">
-    <!-- role=status: this line is the answer to "does the page have data at all". A fetch failure that is only visible is half a fix. -->
-    <div id="decode-status" role="status">decoding…</div>
-    <!-- What the MLB schedule fetch did. `report` writes by element id, so an id nothing renders is a silent no-op. -->
-    <div id="schedule"></div>
-    <div id="brief-coverage" class="brief-coverage"></div>
-  </div>
-
-  <!-- LIVE NOW (owner: "we should always know when anything is live"). Written by Program.fs `showLiveNow`, above every section. -->
-  <div class="live-bar">
-    <div id="live-now" role="status" aria-live="polite" data-kind="unread">Live now — not read yet</div>
-    <span id="live-now-freshness" class="live-freshness"></span>
-    <button id="live-now-refresh" type="button" class="live-refresh" hidden>Refresh live now</button>
-  </div>
-  <div id="live-now-draws" data-key=""></div>
-  <details id="tennis-draw-picker" class="draw-picker" data-key="" hidden>
-    <summary id="tennis-draw-picker-summary">Browse tennis draws</summary>
-    <div id="tennis-draw-picker-list" class="draw-picker__list"></div>
-  </details>
-  <details id="live-now-drawer" class="live-drawer" data-key="" hidden>
-    <summary id="live-now-drawer-summary">Live feed details</summary>
-    <ul id="live-now-drawer-list" class="live-drawer__list"></ul>
-  </details>
   <div id="panel-attention" class="attention-bar" role="region" aria-label="One to Watch" hidden></div>
 
   <!-- One page: every section is always shown. A section with nothing to show is NOT hidden: its renderer sets data-collapse to the reason, and

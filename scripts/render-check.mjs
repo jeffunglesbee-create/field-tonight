@@ -138,7 +138,10 @@ const main = async () => {
   {
     const { page, errors, seen } = await open(`/?date=${DAY}`, { contextStatus: 500 })
     const status = await page.$eval('#decode-status', e => ({ text: e.textContent, state: e.getAttribute('data-state') }))
-    check('a relay failure is NAMED on the page, not decoded and not blank', status.state === 'failed' && /^FETCH FAILED/.test(status.text) && /Nothing is shown in its place/.test(status.text), JSON.stringify(status))
+    const drawer = await page.$eval('#status-drawer', e => ({ open: e.hasAttribute('open'), state: e.getAttribute('data-state') }))
+    check('a relay failure is NAMED on the page, auto-opens #status-drawer, not decoded and not blank',
+      status.state === 'failed' && /^FETCH FAILED/.test(status.text) && /Nothing is shown in its place/.test(status.text) && drawer.open && drawer.state === 'failed',
+      JSON.stringify({ status, drawer }))
     check('...and no slate is shown in its place: no cards, and no request for a committed capture', (await page.$$eval('.desk-card', c => c.length)) === 0 && !seen.some(u => new URL(u).pathname.startsWith('/data/')))
     check('...without a page error', errors.length === 0, errors.join(' | '))
     await page.close()
@@ -173,8 +176,9 @@ const main = async () => {
   {
     const draw = JSON.parse(fx('tennis-draw-finished.json')); for (const n of draw.nodes) if (n.round === 'Final') { n.winnerId = null; n.status = 'scheduled' }
     const { page, errors, seen } = await open(`/?date=${DAY}`, { draw, failDates: ['2026-10-11'] })
-    await page.waitForSelector('#live-now-draws a', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#live-now-draws a', { state: 'attached', timeout: 15000 }).catch(() => {})
     const contextCallsBefore = seen.filter(u => u.includes('/context/date/')).length
+    await page.click('#status-drawer-summary')
     await page.click('#live-now-draws a[href*="draw=904"]')
     await page.waitForSelector('#panel-draw .dv-head', { timeout: 15000 }).catch(() => {})
     const opened = await page.evaluate(() => ({
@@ -211,7 +215,7 @@ const main = async () => {
   // G. Phase 4: brief coverage counter, Tonight's Desk Note collapse, live-now drawer + refresh, Provenance <details>, live Pick'em sync
   {
     const { page, errors } = await open(`/?date=${DAY}&simulate=1`)
-    await page.waitForSelector('#live-now-drawer:not([hidden])', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#live-now-drawer:not([hidden])', { state: 'attached', timeout: 15000 }).catch(() => {})
     const p4 = await page.evaluate(() => ({
       coverage: (document.getElementById('brief-coverage') || {}).textContent ?? '',
       deskNoteCollapse: document.getElementById('panel-desk-note')?.getAttribute('data-collapse'),
@@ -290,7 +294,8 @@ const main = async () => {
         afterJump.visibleCards > 0 && afterJump.searchVal === '', JSON.stringify(afterJump))
     }
 
-    // Compact / Detailed density toggle
+    // Compact / Detailed density toggle (inside #sb-more-controls)
+    await page.click('#sb-more-controls-summary')
     await page.click('#sb-density-toggle')
     const compactOn = await page.evaluate(() => document.getElementById('desk')?.classList.contains('is-compact'))
     check('View: Compact toggle applies is-compact class to #desk', !!compactOn, String(compactOn))
@@ -300,7 +305,8 @@ const main = async () => {
   // I. Phase 6: By Time / TV Guide switcher, Spoiler-Free mode, Pin to My Slate, Morning After Digest, Pick'em Season Ledger
   {
     const { page, errors } = await open(`/?date=${DAY}`)
-    await page.waitForSelector('.sb-views [data-view="time"]', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#sb-more-controls-summary', { timeout: 15000 }).catch(() => {})
+    await page.click('#sb-more-controls-summary')
     // By Time view renders chronological buckets
     await page.click('.sb-views [data-view="time"]')
     const timeGroups = await page.locator('#desk-alt .alt-group').count()
@@ -429,7 +435,7 @@ const main = async () => {
   // M. Phase 6: CSS Grid Desktop Ambient Rail (>= 1160px) + Tennis Tournament Picker
   {
     const { page, errors } = await open(`/?date=${DAY}`)
-    await page.waitForSelector('#tennis-draw-picker:not([hidden])', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#tennis-draw-picker:not([hidden])', { state: 'attached', timeout: 15000 }).catch(() => {})
     const narrow = await page.evaluate(() => ({
       railDisplay: getComputedStyle(document.getElementById('ambient-rail')).display,
       pickerCount: document.querySelectorAll('#tennis-draw-picker .draw-picker__btn').length,
@@ -441,9 +447,10 @@ const main = async () => {
       railCards: document.querySelectorAll('#ambient-rail .amb-card').length,
       hasWatchFreeCard: !!document.querySelector('#ambient-rail [data-testid="ambient-free"]'),
       hasSkimCard: !!document.querySelector('#ambient-rail [data-testid="ambient-skim"]'),
+      hasJumpsCard: !!document.querySelector('#ambient-rail [data-testid="ambient-jumps"]'),
     }))
     check('Phase 6 Ambient Rail is hidden at 1000px, switches to CSS Grid at 1280px with glanceable cards, and Tennis Tournament Picker lists tournaments',
-      narrow.railDisplay === 'none' && narrow.pickerCount >= 2 && wide.layoutDisplay === 'grid' && wide.railDisplay === 'grid' && wide.railCards >= 3 && wide.hasWatchFreeCard && wide.hasSkimCard && errors.length === 0,
+      narrow.railDisplay === 'none' && narrow.pickerCount >= 2 && wide.layoutDisplay === 'grid' && wide.railDisplay === 'grid' && wide.railCards >= 4 && wide.hasWatchFreeCard && wide.hasSkimCard && wide.hasJumpsCard && errors.length === 0,
       JSON.stringify({ narrow, wide, errors }))
     await page.close()
   }
@@ -560,6 +567,23 @@ const main = async () => {
     check('Field\'s Pick follows too: its watch link reads "Watch (USA Network)" before and "USA Network via ..." after Sling is on',
       before.field.length === 1 && before.field[0] === 'Watch (USA Network)' && after.field.length === 1 && /USA Network via /.test(after.field[0]) && back.field[0] === 'Watch (USA Network)', JSON.stringify({ before: before.field, after: after.field, back: back.field }))
     check('switching it off again takes the label back', back.scout[0] === 'Watch (USA Network)' && back.deep[0] === 'Watch (USA Network)', JSON.stringify(back))
+    await page.close()
+  }
+
+  // R. Cleaner homepage consolidation: compact masthead height on desktop + collapsed #status-drawer on healthy load
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
+    const desktop = await page.evaluate(() => ({
+      drawerOpen: document.getElementById('status-drawer')?.hasAttribute('open') ?? true,
+      pillText: document.getElementById('status-pill-text')?.textContent ?? '',
+      firstCardTop: Math.round(document.querySelector('.desk-card')?.getBoundingClientRect().top ?? 9999),
+      overflowPx: document.documentElement.scrollWidth - window.innerWidth,
+    }))
+    check('Cleaner homepage keeps #status-drawer collapsed on healthy load, brings first card above 340px on desktop, and has 0px overflow',
+      !desktop.drawerOpen && /\d+ games/.test(desktop.pillText) && desktop.firstCardTop < 340 && desktop.overflowPx <= 0 && errors.length === 0,
+      JSON.stringify({ desktop, errors }))
     await page.close()
   }
 

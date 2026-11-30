@@ -1516,6 +1516,31 @@ let renderControls
                     sec.appendChild ul |> ignore
                     am.appendChild sec |> ignore
 
+    let mutable activeViewMode = "sport"
+    let moreDetails = el "details" "sb-more" ""
+    moreDetails.id <- "sb-more-controls"
+    let moreSummary = el "summary" "sb-more__summary" "Filters & View"
+    moreSummary.id <- "sb-more-controls-summary"
+    let syncMoreSummary () =
+        let activeCount =
+            (if activeFilter <> FilterAll then 1 else 0)
+            + (if activeViewMode <> "sport" then 1 else 0)
+            + (if compact then 1 else 0)
+            + (if spoilerFree then 1 else 0)
+            + (if tzUseLocal () then 1 else 0)
+        if activeCount > 0 then
+            moreSummary.textContent <- sprintf "Filters & View (%d)" activeCount
+            moreDetails.setAttribute("data-active", "true")
+        else
+            moreSummary.textContent <- "Filters & View"
+            moreDetails.removeAttribute "data-active"
+
+    tzBtn.addEventListener("click", fun _ -> syncMoreSummary ())
+    densityBtn.addEventListener("click", fun _ -> syncMoreSummary ())
+    spoilerBtn.addEventListener("click", fun _ -> syncMoreSummary ())
+    for (_, btn) in chipBtns do
+        btn.addEventListener("click", fun _ -> syncMoreSummary ())
+
     let viewRow = el "div" "sb-views" ""
     for (mode, label) in [ ("sport", "By Sport"); ("time", "By Time"); ("tv", "TV Guide") ] do
         let b = el "button" (if mode = "sport" then "sb-chip sb-chip--on" else "sb-chip") label
@@ -1523,25 +1548,36 @@ let renderControls
         b.setAttribute("data-view", mode)
         b.setAttribute("aria-pressed", if mode = "sport" then "true" else "false")
         b.addEventListener("click", fun _ ->
+            activeViewMode <- mode
             for (m, btn) in viewBtns do
                 let on = (m = mode)
                 btn.setAttribute("aria-pressed", if on then "true" else "false")
                 if on then btn.classList.add "sb-chip--on" else btn.classList.remove "sb-chip--on"
-            renderAltView mode)
+            renderAltView mode
+            syncMoreSummary ())
         viewBtns.Add(mode, b)
         viewRow.appendChild b |> ignore
+
+    let togglesRow = el "div" "sb-more__row" ""
+    togglesRow.appendChild tzBtn |> ignore
+    togglesRow.appendChild densityBtn |> ignore
+    togglesRow.appendChild spoilerBtn |> ignore
+
+    let moreBody = el "div" "sb-more__body" ""
+    moreBody.appendChild viewRow |> ignore
+    moreBody.appendChild chipsRow |> ignore
+    moreBody.appendChild togglesRow |> ignore
+    moreDetails.appendChild moreSummary |> ignore
+    moreDetails.appendChild moreBody |> ignore
 
     let toolsRow = el "div" "sb-tools" ""
     toolsRow.appendChild searchInput |> ignore
     toolsRow.appendChild sportSelect |> ignore
-    toolsRow.appendChild tzBtn |> ignore
-    toolsRow.appendChild densityBtn |> ignore
-    toolsRow.appendChild spoilerBtn |> ignore
+    toolsRow.appendChild moreDetails |> ignore
     toolsRow.appendChild countEl |> ignore
 
-    mount.appendChild viewRow |> ignore
-    mount.appendChild chipsRow |> ignore
     mount.appendChild toolsRow |> ignore
+    syncMoreSummary ()
     apply ()
 
 /// Match a brief to its game on the slate (for Night Owl sport grouping and jump links).

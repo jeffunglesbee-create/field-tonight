@@ -141,6 +141,28 @@ let renderAt
         | None -> ()
         mount.appendChild edCard |> ignore
 
+        // Card 5: Quick Jump (desktop rail navigation)
+        let navCard = el "nav" "amb-card amb-card--jumps" ""
+        navCard.setAttribute ("aria-label", "Quick jump")
+        navCard.setAttribute ("data-testid", "ambient-jumps")
+        navCard.appendChild (el "h3" "amb-card__title" "Jump To") |> ignore
+        let jumps = el "div" "amb-jumps" ""
+        for (href, label) in
+            [ ("#panel-scoreboard", "Scoreboard")
+              ("#panel-field-pick", "Field's Pick")
+              ("#panel-scout-pick", "Scout's Pick")
+              ("#panel-deep-cuts", "Deep Cuts")
+              ("#panel-desk-note", "Desk Briefs")
+              ("#panel-pickem", "Pick'em")
+              ("#panel-stats", "Stats")
+              ("#panel-weather", "Weather")
+              ("#panel-watch-free", "Watch Free") ] do
+            let a = el "a" "amb-jump-pill" label
+            a.setAttribute ("href", href)
+            jumps.appendChild a |> ignore
+        navCard.appendChild jumps |> ignore
+        mount.appendChild navCard |> ignore
+
 let render
     (mount: HTMLElement)
     (games: Game list)

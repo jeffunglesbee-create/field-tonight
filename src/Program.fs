@@ -217,15 +217,57 @@ let private closeDraw () =
     window.history.pushState (null, "", window.location.pathname + query)
     syncDraw ()
 
+let mutable private statusGameCount : int option = None
+let mutable private statusLiveCards : int = 0
+let mutable private statusDecodeState : string = "ok"
+
 // ── the `Live now` line ─────────────────────────────────────────────────
 // What the page says about anything being in play, by SOURCE (docs/CC-CMD-2026-11-26-single-page-composition.md, Task 6b). A count of the
 // scoreboard cards whose reading is live, and each BSD live feed's own state. Nothing here fetches; the poll below fills `liveSourceStates`.
 let private liveNowText (cardsLive: int) (states: Map<LiveSources.Source, LiveSources.FeedState>) : string =
+    statusLiveCards <- cardsLive
     let part (source: LiveSources.Source) =
         match Map.tryFind source states with
         | None -> sprintf "%s: not read yet" (LiveSources.sourceName source)
         | Some state -> LiveSources.feedText source state
     "Live now — " + String.concat " · " [ sprintf "scoreboard cards: %d live" cardsLive; part LiveSources.BsdTennis; part LiveSources.BsdSoccer ]
+
+/// Keep the compact masthead `#status-drawer` pill aligned with current slate count, live feeds,
+/// and draw links. Any `failed` or `warn` decode state auto-opens the drawer so failures are never hidden.
+let private syncStatusPill () =
+    let drawer = document.getElementById "status-drawer"
+    let pill = document.getElementById "status-pill-text"
+    if not (isNull drawer) then
+        if statusDecodeState = "failed" || statusDecodeState = "warn" then
+            drawer.setAttribute ("data-state", statusDecodeState)
+            drawer.setAttribute ("open", "")
+        else
+            drawer.removeAttribute "data-state"
+    if not (isNull pill) then
+        if statusDecodeState = "failed" then
+            pill.textContent <- "Status: Fetch failed"
+        else
+            let bsdLive =
+                [ LiveSources.BsdTennis; LiveSources.BsdSoccer ]
+                |> List.sumBy (fun src ->
+                    match Map.tryFind src liveSourceStates with
+                    | Some st -> List.length (LiveSources.liveItems st)
+                    | None -> 0)
+            let drawCount =
+                match Map.tryFind LiveSources.BsdTennis liveSourceStates with
+                | Some st -> List.length (LiveSources.liveTournaments st)
+                | None -> 0
+            let totalLive = statusLiveCards + bsdLive
+            let parts =
+                [ if totalLive > 0 then yield sprintf "%d live" totalLive
+                  match statusGameCount with
+                  | Some n -> yield sprintf "%d games" n
+                  | None -> ()
+                  if drawCount > 0 then
+                      yield sprintf "%d draw%s" drawCount (if drawCount = 1 then "" else "s") ]
+            pill.textContent <-
+                if parts.IsEmpty then "Status & Draws"
+                else String.concat " · " parts
 
 /// Write the line, only when it changed: the element is a polite live region, and re-writing the same words every minute would be announced every minute.
 let private showLiveNow (text: string) (kind: string) =
@@ -234,6 +276,7 @@ let private showLiveNow (text: string) (kind: string) =
     | el ->
         if el.textContent <> text then el.textContent <- text
         el.setAttribute ("data-kind", kind)
+    syncStatusPill ()
 
 /// The tennis tournaments with a match in play, as links to their own draw, under the Live now line. Rewritten only when the set changed: a link being
 /// read or focused is not replaced every minute. Names come from the vendor feed and are set as text, never as markup.
@@ -508,6 +551,9 @@ let private reportAs (state: string) (id: string) (text: string) =
     | node ->
         node.textContent <- text
         node.setAttribute ("data-state", state)
+    if id = "decode-status" then
+        statusDecodeState <- state
+        syncStatusPill ()
 
 let private report (id: string) (text: string) = reportAs "ok" id text
 let private reportWarn (id: string) (text: string) = reportAs "warn" id text
@@ -576,6 +622,8 @@ let private syncDatePicker (iso: string) =
 let private clearSlateOnFailure () =
     onLivePanelsSync <- None
     triggerLiveTick <- None
+    statusGameCount <- None
+    statusLiveCards <- 0
     setRefreshButtonVisible false
     for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
@@ -660,6 +708,7 @@ let private start () =
             // instead. Same sentence, same game count, entirely different
             // claim about what the page is showing — so it gets its own state
             // rather than the same weight as a normal load.
+            statusGameCount <- Some (List.length games)
             report
                 "decode-status"
                 (sprintf "decoded %d game(s) for %s%s%s" (List.length games) payload.Date unnamed twinsNote)
