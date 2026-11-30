@@ -2433,5 +2433,1760 @@ export const MUTATIONS = [
   "find": "                [ for part in [ season; career ] do",
   "replace": "                [ for part in [ season ] do",
   "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-is-the-field-zone-not-utc",
+  "file": "src/FieldDay.fs",
+  "claim": "a FIELD day is the New York day: a late-evening UTC instant belongs to the day before",
+  "find": "timeZone: 'America/New_York',",
+  "replace": "timeZone: 'UTC',",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-names-the-zone-not-an-offset",
+  "file": "src/FieldDay.fs",
+  "claim": "the zone is named, so the same wall-clock hour is a different UTC hour in summer and in winter",
+  "find": "timeZone: 'America/New_York',",
+  "replace": "timeZone: 'Etc/GMT+5',",
+  "caughtBy": "FieldDay.at follows daylight saving",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-reads-the-instant-it-is-given",
+  "file": "src/FieldDay.fs",
+  "claim": "at is a function of the instant it is given, not of the clock",
+  "find": ".formatToParts(new Date($0));",
+  "replace": ".formatToParts(new Date());",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-orders-year-month-day",
+  "file": "src/FieldDay.fs",
+  "claim": "a day is written year, month, day",
+  "find": "${g('year')}-${g('month')}-${g('day')}",
+  "replace": "${g('year')}-${g('day')}-${g('month')}",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-today-is-the-day-of-now",
+  "file": "src/FieldDay.fs",
+  "claim": "today is the FIELD day of the instant it is called",
+  "find": "let today () : FieldDay = at DateTimeOffset.UtcNow",
+  "replace": "let today () : FieldDay = at (DateTimeOffset.Parse \"2000-01-01T00:00:00Z\")",
+  "caughtBy": "FieldDay.today",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-is-ten-characters",
+  "file": "src/FieldDay.fs",
+  "claim": "a string with anything after the day is not a day",
+  "find": "iso.Length = 10",
+  "replace": "iso.Length >= 10",
+  "caughtBy": "FieldDay.ofIso refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-year-separator-is-a-hyphen",
+  "file": "src/FieldDay.fs",
+  "claim": "the year is followed by a hyphen",
+  "find": "iso.[4] = '-'",
+  "replace": "iso.Length > 4",
+  "caughtBy": "FieldDay.ofIso refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-month-separator-is-a-hyphen",
+  "file": "src/FieldDay.fs",
+  "claim": "the month is followed by a hyphen",
+  "find": "iso.[7] = '-'",
+  "replace": "iso.Length > 7",
+  "caughtBy": "FieldDay.ofIso refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-checks-the-calendar",
+  "file": "src/FieldDay.fs",
+  "claim": "a date that does not exist (February 30) is not a day",
+  "find": "if dt.Year = y && dt.Month = m && dt.Day = d then Some(FieldDay iso) else None",
+  "replace": "Some(FieldDay iso)",
+  "caughtBy": "FieldDay.ofIso accepts valid calendar dates",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-shift-direction",
+  "file": "src/FieldDay.fs",
+  "claim": "shifting by +1 is the next day",
+  "find": ".AddDays(float days)",
+  "replace": ".AddDays(float (-days))",
+  "caughtBy": "FieldDay.shift",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-shift-pads-month-and-day",
+  "file": "src/FieldDay.fs",
+  "claim": "a shifted day keeps two-digit months and days",
+  "find": "sprintf \"%04d-%02d-%02d\" shifted.Year shifted.Month shifted.Day",
+  "replace": "sprintf \"%04d-%d-%d\" shifted.Year shifted.Month shifted.Day",
+  "caughtBy": "FieldDay.shift",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-shift-orders-month-and-day",
+  "file": "src/FieldDay.fs",
+  "claim": "a shifted day is written year, month, day",
+  "find": "shifted.Year shifted.Month shifted.Day",
+  "replace": "shifted.Year shifted.Day shifted.Month",
+  "caughtBy": "FieldDay.shift",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-isbefore-is-strict",
+  "file": "src/FieldDay.fs",
+  "claim": "a day is not before itself",
+  "find": "let isBefore (FieldDay a) (FieldDay b) : bool = a < b",
+  "replace": "let isBefore (FieldDay a) (FieldDay b) : bool = a <= b",
+  "caughtBy": "FieldDay.isBefore",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-isbefore-direction",
+  "file": "src/FieldDay.fs",
+  "claim": "the earlier day is before the later one",
+  "find": "let isBefore (FieldDay a) (FieldDay b) : bool = a < b",
+  "replace": "let isBefore (FieldDay a) (FieldDay b) : bool = a > b",
+  "caughtBy": "FieldDay.isBefore",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-commit-needs-the-active-epoch",
+  "file": "src/Epoch.fs",
+  "claim": "an epoch id that is not the active one cannot commit",
+  "find": "    if epochId = g.CurrentId && not (Set.contains epochId g.Disposed) then",
+  "replace": "    if not (Set.contains epochId g.Disposed) then",
+  "caughtBy": "EpochGuard commits only",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-commit-refuses-a-disposed-epoch",
+  "file": "src/Epoch.fs",
+  "claim": "the active epoch cannot commit once it has been disposed",
+  "find": "    if epochId = g.CurrentId && not (Set.contains epochId g.Disposed) then",
+  "replace": "    if epochId = g.CurrentId then",
+  "caughtBy": "EpochGuard commits only",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-commit-accepts-any-epoch",
+  "file": "src/Epoch.fs",
+  "claim": "a stale epoch cannot commit",
+  "find": "    if epochId = g.CurrentId && not (Set.contains epochId g.Disposed) then",
+  "replace": "    if true then",
+  "caughtBy": "EpochGuard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-next-records-the-previous-as-disposed",
+  "file": "src/Epoch.fs",
+  "claim": "opening an epoch marks the previous one disposed",
+  "find": "        if g.CurrentId > 0 then Set.add g.CurrentId g.Disposed\n        else g.Disposed",
+  "replace": "        g.Disposed",
+  "caughtBy": "EpochGuard.nextGuard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-next-opens-a-new-id",
+  "file": "src/Epoch.fs",
+  "claim": "opening an epoch gives it an id the previous one did not have",
+  "find": "    let nextId = g.CurrentId + 1",
+  "replace": "    let nextId = g.CurrentId",
+  "caughtBy": "EpochGuard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-dispose-records-the-id",
+  "file": "src/Epoch.fs",
+  "claim": "disposing an epoch id records it",
+  "find": "    { g with Disposed = Set.add epochId g.Disposed }",
+  "replace": "    g",
+  "caughtBy": "EpochGuard commits only",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-commit-applies-the-update",
+  "file": "src/Epoch.fs",
+  "claim": "a commit by the active epoch changes the state",
+  "find": "        { g with State = update g.State }",
+  "replace": "        g",
+  "caughtBy": "EpochGuard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-dispose-runs-cleanups-last-in-first-out",
+  "file": "src/Epoch.fs",
+  "claim": "disposing an epoch runs its cleanups in reverse order of registration",
+  "find": "        for i = e.Cleanups.Count - 1 downto 0 do\n            e.Cleanups.[i] ()",
+  "replace": "        for i = 0 to e.Cleanups.Count - 1 do\n            e.Cleanups.[i] ()",
+  "caughtBy": "Epoch.dispose runs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-dispose-runs-the-cleanups",
+  "file": "src/Epoch.fs",
+  "claim": "disposing an epoch runs every registered cleanup",
+  "find": "            e.Cleanups.[i] ()",
+  "replace": "            ignore i",
+  "caughtBy": "Epoch.dispose runs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-dispose-aborts-the-controller",
+  "file": "src/Epoch.fs",
+  "claim": "disposing an epoch aborts its signal",
+  "find": "        abortController e.Controller",
+  "replace": "        ()",
+  "caughtBy": "Epoch.dispose marks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-dispose-marks-the-epoch-disposed",
+  "file": "src/Epoch.fs",
+  "claim": "a disposed epoch says so",
+  "find": "        e.DisposedRef.Value <- true",
+  "replace": "        ()",
+  "caughtBy": "Epoch.dispose marks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-dispose-runs-the-cleanups-once",
+  "file": "src/Epoch.fs",
+  "claim": "disposing an epoch twice runs each cleanup once",
+  "find": "    if not e.DisposedRef.Value then\n        e.DisposedRef.Value <- true\n        abortController e.Controller\n        for i = e.Cleanups.Count - 1 downto 0 do\n            e.Cleanups.[i] ()\n        e.Cleanups.Clear ()",
+  "replace": "    if true then\n        e.DisposedRef.Value <- true\n        abortController e.Controller\n        for i = e.Cleanups.Count - 1 downto 0 do\n            e.Cleanups.[i] ()",
+  "caughtBy": "Epoch.dispose runs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-ondispose-after-dispose-runs-at-once",
+  "file": "src/Epoch.fs",
+  "claim": "a cleanup registered on a disposed epoch runs immediately",
+  "find": "        cleanup ()\n    else\n        e.Cleanups.Add cleanup",
+  "replace": "        ()\n    else\n        e.Cleanups.Add cleanup",
+  "caughtBy": "Epoch.onDispose",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-ondispose-registers-the-cleanup",
+  "file": "src/Epoch.fs",
+  "claim": "a cleanup registered on a live epoch is kept for its disposal",
+  "find": "        e.Cleanups.Add cleanup",
+  "replace": "        ()",
+  "caughtBy": "Epoch.dispose runs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-commit-skips-a-disposed-epoch",
+  "file": "src/Epoch.fs",
+  "claim": "a disposed epoch commits nothing",
+  "find": "    if not e.DisposedRef.Value then action ()",
+  "replace": "    action ()",
+  "caughtBy": "Epoch.dispose marks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-signal-is-the-epochs-own",
+  "file": "src/Epoch.fs",
+  "claim": "the signal of an epoch aborts when that epoch is disposed",
+  "find": "AbortSignal.any([$0.signal, AbortSignal.timeout($1)])",
+  "replace": "AbortSignal.any([new AbortController().signal, AbortSignal.timeout($1)])",
+  "caughtBy": "Epoch.dispose marks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-isdisposed-reads-the-flag",
+  "file": "src/Epoch.fs",
+  "claim": "isDisposed reports whether the epoch was disposed",
+  "find": "let isDisposed (e: Epoch) : bool = e.DisposedRef.Value",
+  "replace": "let isDisposed (e: Epoch) : bool = false",
+  "caughtBy": "Epoch.dispose marks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-age-is-subtracted",
+  "file": "src/Freshness.fs",
+  "claim": "the source time is the Date header minus the Age header",
+  "find": "Some(dt.AddSeconds(-ageSecs))",
+  "replace": "Some(dt.AddSeconds(ageSecs))",
+  "caughtBy": "Freshness.sourceTimeFromHeaders",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-negative-age-is-ignored",
+  "file": "src/Freshness.fs",
+  "claim": "a negative Age header does not move the source time",
+  "find": "if okAge && secs >= 0.0 then secs else 0.0",
+  "replace": "if okAge then secs else 0.0",
+  "caughtBy": "Freshness.sourceTimeFromHeaders",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-unparseable-date-is-none",
+  "file": "src/Freshness.fs",
+  "claim": "a Date header that does not parse gives no source time",
+  "find": "        if not ok then\n            None",
+  "replace": "        if false then\n            None",
+  "caughtBy": "Freshness.sourceTimeFromHeaders",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-missing-date-is-none",
+  "file": "src/Freshness.fs",
+  "claim": "no Date header gives no source time",
+  "find": "    match dateHeader with\n    | None -> None",
+  "replace": "    match dateHeader with\n    | None -> Some(DateTimeOffset.Parse \"2000-01-01T00:00:00Z\")",
+  "caughtBy": "Freshness.sourceTimeFromHeaders",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-effective-time-prefers-the-source",
+  "file": "src/Freshness.fs",
+  "claim": "a reading is as old as its source says, not as old as its arrival",
+  "find": "    s.SourceTime |> Option.defaultValue s.ReceivedAt",
+  "replace": "    s.ReceivedAt",
+  "caughtBy": "Freshness.evaluate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-effective-time-falls-back-to-receipt",
+  "file": "src/Freshness.fs",
+  "claim": "with no source time a reading is as old as its arrival",
+  "find": "Option.defaultValue s.ReceivedAt",
+  "replace": "Option.defaultValue (DateTimeOffset.Parse \"2000-01-01T00:00:00Z\")",
+  "caughtBy": "Freshness.evaluate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-age-is-never-negative",
+  "file": "src/Freshness.fs",
+  "claim": "a source time ahead of the clock reads as age zero",
+  "find": "    if diff < TimeSpan.Zero then TimeSpan.Zero else diff",
+  "replace": "    diff",
+  "caughtBy": "Freshness.ageAt",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-stale-boundary-is-inclusive",
+  "file": "src/Freshness.fs",
+  "claim": "a reading exactly as old as the stale threshold is stale",
+  "find": "    if age >= staleAfter then Stale age",
+  "replace": "    if age > staleAfter then Stale age",
+  "caughtBy": "Freshness.evaluate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-aging-boundary-is-inclusive",
+  "file": "src/Freshness.fs",
+  "claim": "a reading exactly as old as the aging threshold is aging",
+  "find": "    elif age >= agingAfter then Aging age",
+  "replace": "    elif age > agingAfter then Aging age",
+  "caughtBy": "Freshness.evaluate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-aging-is-not-fresh",
+  "file": "src/Freshness.fs",
+  "claim": "a reading between the thresholds is aging",
+  "find": "    elif age >= agingAfter then Aging age",
+  "replace": "    elif age >= agingAfter then Fresh",
+  "caughtBy": "Freshness.evaluate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-stamp-keeps-the-etag",
+  "file": "src/Freshness.fs",
+  "claim": "a stamped reading keeps the ETag it was given",
+  "find": "      ETag = etag }",
+  "replace": "      ETag = None }",
+  "caughtBy": "Freshness.stamp",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-stamp-keeps-the-source-time",
+  "file": "src/Freshness.fs",
+  "claim": "a stamped reading keeps the source time it was given",
+  "find": "    { Value = value\n      SourceTime = sourceTime",
+  "replace": "    { Value = value\n      SourceTime = None",
+  "caughtBy": "Freshness.stamp",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-stamp-keeps-the-receipt-time",
+  "file": "src/Freshness.fs",
+  "claim": "a stamped reading keeps the receipt time it was given",
+  "find": "      ReceivedAt = receivedAt\n      ETag = etag }",
+  "replace": "      ReceivedAt = DateTimeOffset.Parse \"2000-01-01T00:00:00Z\"\n      ETag = etag }",
+  "caughtBy": "Freshness.stamp",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-unavailable-ranks-with-no-reading",
+  "file": "src/LiveScore.fs",
+  "claim": "a feed failure is no higher than no reading",
+  "find": "    | LiveUnavailable _ -> 0",
+  "replace": "    | LiveUnavailable _ -> 1",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-no-reading-ranks-lowest",
+  "file": "src/LiveScore.fs",
+  "claim": "no reading is the lowest rank",
+  "find": "    | NoReading -> 0",
+  "replace": "    | NoReading -> 1",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-half-time-outranks-live",
+  "file": "src/LiveScore.fs",
+  "claim": "half time ranks above a live clock",
+  "find": "    | HalfTime _ -> 2",
+  "replace": "    | HalfTime _ -> 1",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stopped-ranks-with-half-time",
+  "file": "src/LiveScore.fs",
+  "claim": "stopped updates rank with half time, below full time",
+  "find": "    | LiveStopped _ -> 2",
+  "replace": "    | LiveStopped _ -> 3",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stopped-outranks-live",
+  "file": "src/LiveScore.fs",
+  "claim": "stopped updates rank above a live clock",
+  "find": "    | LiveStopped _ -> 2",
+  "replace": "    | LiveStopped _ -> 1",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-full-time-is-the-top",
+  "file": "src/LiveScore.fs",
+  "claim": "full time and game over rank above every other phase",
+  "find": "    | FullTime _\n    | GameOver _ -> 3",
+  "replace": "    | FullTime _\n    | GameOver _ -> 2",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-higher-rank-wins",
+  "file": "src/LiveScore.fs",
+  "claim": "a reading of a higher phase replaces the current one",
+  "find": "    if rInc > rCur then\n        incoming",
+  "replace": "    if rInc < rCur then\n        incoming",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-lower-rank-is-ignored",
+  "file": "src/LiveScore.fs",
+  "claim": "a reading of a lower phase never replaces the current one",
+  "find": "    elif rInc < rCur then\n        current",
+  "replace": "    elif rInc < rCur then\n        incoming",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-lower-score-is-ignored",
+  "file": "src/LiveScore.fs",
+  "claim": "a live reading with a lower score total is an out-of-order packet and is ignored",
+  "find": "if h2 + a2 < h1 + a1 && not allowCorrection then current else incoming",
+  "replace": "incoming",
+  "caughtBy": "LiveScore.mergeReading ignores",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-equal-score-takes-the-newer-clock",
+  "file": "src/LiveScore.fs",
+  "claim": "a live reading with the same score total and a later clock replaces the current one",
+  "find": "if h2 + a2 < h1 + a1 && not allowCorrection then",
+  "replace": "if h2 + a2 <= h1 + a1 && not allowCorrection then",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-correction-lets-a-lower-score-through",
+  "file": "src/LiveScore.fs",
+  "claim": "a lower score is accepted when the source time says it is newer",
+  "find": "if h2 + a2 < h1 + a1 && not allowCorrection then",
+  "replace": "if h2 + a2 < h1 + a1 then",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-half-time-to-stopped-keeps-the-larger-score",
+  "file": "src/LiveScore.fs",
+  "claim": "half time followed by a stop keeps the larger of the two scores",
+  "find": "LiveStopped(max h1 h2, max a1 a2)",
+  "replace": "LiveStopped(min h1 h2, min a1 a2)",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stopped-does-not-return-to-half-time",
+  "file": "src/LiveScore.fs",
+  "claim": "a stop is not undone by a later half-time reading",
+  "find": "    | LiveStopped _, HalfTime _ -> current",
+  "replace": "    | LiveStopped _, HalfTime _ -> incoming",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-first-full-time-stands",
+  "file": "src/LiveScore.fs",
+  "claim": "a second full-time reading does not replace the first",
+  "find": "    | FullTime _, FullTime _ -> current",
+  "replace": "    | FullTime _, FullTime _ -> incoming",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-first-game-over-stands",
+  "file": "src/LiveScore.fs",
+  "claim": "a second game-over reading does not replace the first",
+  "find": "    | GameOver _, GameOver _ -> current",
+  "replace": "    | GameOver _, GameOver _ -> incoming",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-plain-merge-allows-no-correction",
+  "file": "src/LiveScore.fs",
+  "claim": "the plain merge never lets a lower score through",
+  "find": "    mergeReadingWith false current incoming",
+  "replace": "    mergeReadingWith true current incoming",
+  "caughtBy": "LiveScore.mergeReading ignores",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-newer-source-allows-correction",
+  "file": "src/LiveScore.fs",
+  "claim": "a newer source time lets a corrected score through",
+  "find": "let merged = mergeReadingWith newerSource current.Value incoming.Value",
+  "replace": "let merged = mergeReadingWith false current.Value incoming.Value",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-equal-source-is-not-newer",
+  "file": "src/LiveScore.fs",
+  "claim": "an equal source time is not newer",
+  "find": "            | Some t1, Some t2 -> t2 > t1",
+  "replace": "            | Some t1, Some t2 -> t2 >= t1",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-older-source-is-ignored",
+  "file": "src/LiveScore.fs",
+  "claim": "a reading from an older source time never replaces the current one",
+  "find": "        if olderSource then\n            current\n        else",
+  "replace": "        if false then\n            current\n        else",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-first-reading-stands",
+  "file": "src/LiveScore.fs",
+  "claim": "the first stamped reading is taken as it is",
+  "find": "    match currentOpt with\n    | None -> incoming",
+  "replace": "    match currentOpt with\n    | None -> { incoming with Value = NoReading }",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-keeps-the-current-stamp-when-nothing-changes",
+  "file": "src/LiveScore.fs",
+  "claim": "when the merge keeps the current reading it keeps the current stamp",
+  "find": "            if merged = current.Value && merged <> incoming.Value then\n                current",
+  "replace": "            if merged = current.Value && merged <> incoming.Value then\n                incoming",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-merged-value-carries-the-incoming-stamp",
+  "file": "src/LiveScore.fs",
+  "claim": "a merged reading carries the stamp of the packet it came from",
+  "find": "                { incoming with Value = merged }",
+  "replace": "                { current with Value = merged }",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-pre",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the v2 word pre is Pre",
+  "find": "    | \"pre\" -> Pre",
+  "replace": "    | \"pre\" -> Postponed",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-live-keeps-the-clock",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a live v2 game keeps its clock",
+  "find": "        else InPlay clock",
+  "replace": "        else InPlay None",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-live-halftime",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a live v2 game flagged halftime is a Halftime break",
+  "find": "        if isHalftime then Break Halftime",
+  "replace": "        if isHalftime then Break Intermission",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-post-is-final",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the v2 word post is a finished game",
+  "find": "    | \"final\"\n    | \"post\" -> Finished Regulation",
+  "replace": "    | \"final\" -> Finished Regulation",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-delayed",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the v2 word delayed is a weather delay",
+  "find": "    | \"delayed\" -> Break WeatherDelay",
+  "replace": "    | \"delayed\" -> Break Suspended",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-suspended",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the v2 word suspended is a suspension",
+  "find": "    | \"suspended\" -> Break Suspended\n    | \"postponed\" -> Postponed",
+  "replace": "    | \"suspended\" -> Break WeatherDelay\n    | \"postponed\" -> Postponed",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-postponed",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the v2 word postponed is Postponed",
+  "find": "    | \"suspended\" -> Break Suspended\n    | \"postponed\" -> Postponed",
+  "replace": "    | \"suspended\" -> Break Suspended\n    | \"postponed\" -> Cancelled",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-canceled-spelling",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "both spellings of cancelled are Cancelled",
+  "find": "    | \"cancelled\"\n    | \"canceled\" -> Cancelled\n    | other -> Unrecognized(source, other)",
+  "replace": "    | \"cancelled\" -> Cancelled\n    | other -> Unrecognized(source, other)",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-unseen-word-is-not-coerced",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an unseen v2 word is Unrecognized, never coerced to a phase",
+  "find": "    | other -> Unrecognized(source, other)",
+  "replace": "    | other -> Pre",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-live",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD tennis word live is in play",
+  "find": "    | \"live\" -> InPlay None",
+  "replace": "    | \"live\" -> Pre",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-notstarted",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD tennis word notstarted is Pre",
+  "find": "    | \"notstarted\" -> Pre\n    | \"retired\" -> Finished Retired",
+  "replace": "    | \"notstarted\" -> Postponed\n    | \"retired\" -> Finished Retired",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-retired",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a retirement is a Retired finish",
+  "find": "    | \"retired\" -> Finished Retired",
+  "replace": "    | \"retired\" -> Finished Regulation",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-walkover",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a walkover is a Walkover finish",
+  "find": "    | \"walkover\" -> Finished Walkover",
+  "replace": "    | \"walkover\" -> Finished Retired",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-unseen-word-is-not-coerced",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an unseen BSD tennis word is Unrecognized",
+  "find": "    | other -> Unrecognized(BsdTennis, other)",
+  "replace": "    | other -> Pre",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-halftime",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "BSD soccer in progress with the halftime period is a Halftime break",
+  "find": "        | Some \"halftime\" -> Break Halftime",
+  "replace": "        | Some \"halftime\" -> InPlay None",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-inprogress",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "BSD soccer in progress in any other period is in play",
+  "find": "        | _ -> InPlay None",
+  "replace": "        | _ -> Pre",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-interrupted",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD soccer word interrupted is a suspension",
+  "find": "    | \"interrupted\"\n    | \"suspended\" -> Break Suspended",
+  "replace": "    | \"suspended\" -> Break Suspended",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-canceled-spelling",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "both spellings of cancelled are Cancelled for BSD soccer",
+  "find": "    | \"canceled\" -> Cancelled\n    | \"interrupted\"",
+  "replace": "    | \"canceled\" -> Postponed\n    | \"interrupted\"",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-unseen-word-is-not-coerced",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an unseen BSD soccer word is Unrecognized",
+  "find": "    | other -> Unrecognized(BsdSoccer, other)",
+  "replace": "    | other -> Pre",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-pre-is-no-reading",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a game that has not started has no reading",
+  "find": "    | Pre -> NoReading",
+  "replace": "    | Pre -> LiveUnavailable \"pre\"",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-live-keeps-the-score-order",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a live reading is home score first",
+  "find": "        | Some h, Some a -> LiveNow(h, a, clock)",
+  "replace": "        | Some h, Some a -> LiveNow(a, h, clock)",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-live-without-a-score",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a live game with no score is unavailable, not empty",
+  "find": "        | _ -> LiveUnavailable \"the feed says live and carries no score\"",
+  "replace": "        | _ -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-halftime",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a halftime break reads as half time with the score home first",
+  "find": "        | Some h, Some a -> HalfTime(h, a)",
+  "replace": "        | Some h, Some a -> HalfTime(a, h)",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-intermission-is-live",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an intermission reads as live with the word Intermission",
+  "find": "LiveNow(h, a, Some \"Intermission\")",
+  "replace": "LiveNow(h, a, None)",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-delay-is-live",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a weather delay reads as live with the word Delayed",
+  "find": "LiveNow(h, a, Some \"Delayed\")",
+  "replace": "HalfTime(h, a)",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-suspended-is-stopped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a suspension reads as live updates stopped",
+  "find": "        | Some h, Some a -> LiveStopped(h, a)",
+  "replace": "        | Some h, Some a -> LiveNow(h, a, None)",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-soccer-final-is-full-time",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a finished soccer game is full time and any other sport is game over",
+  "find": "if (sportMeta sport).IsSoccer then FullTime(h, a) else GameOver(h, a)",
+  "replace": "if (sportMeta sport).IsSoccer then GameOver(h, a) else FullTime(h, a)",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-postponed",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a postponed game is unavailable with its reason",
+  "find": "    | Postponed -> LiveUnavailable \"the feed says postponed\"",
+  "replace": "    | Postponed -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-cancelled-says-cancelled",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a cancelled game says cancelled",
+  "find": "\"the feed says cancelled\"",
+  "replace": "\"the feed says postponed\"",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-unrecognised-names-the-word",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an unrecognised word is named in the reason",
+  "find": "LiveUnavailable(sprintf \"the feed says %s, a state this page does not read\" rawWord)",
+  "replace": "LiveUnavailable \"the feed says something, a state this page does not read\"",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-unrecognized-words-are-distinct",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "each unseen word is listed once",
+  "find": "    |> List.distinct",
+  "replace": "    |> id",
+  "caughtBy": "CanonicalFeed.unrecognizedWords",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-unrecognized-words-keep-the-word",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an unseen word is listed with its source and its text",
+  "find": "        | Unrecognized(src, word) -> Some(src, word)",
+  "replace": "        | Unrecognized(src, word) -> Some(src, \"\")",
+  "caughtBy": "CanonicalFeed.unrecognizedWords",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-unrecognized-words-skip-known-phases",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a known phase is not listed",
+  "find": "        | Pre | InPlay _ | Break _ | Finished _ | Postponed | Cancelled -> None)",
+  "replace": "        | Pre | InPlay _ | Break _ | Finished _ | Postponed | Cancelled -> Some(NhleV2, \"known\"))",
+  "caughtBy": "CanonicalFeed.unrecognizedWords",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-ignores-case",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "club names compare without case",
+  "find": "        |> fun s -> s.ToLowerInvariant()",
+  "replace": "        |> fun s -> s",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-keeps-digits",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "digits are part of a club name",
+  "find": "Char.IsLetterOrDigit c then c else",
+  "replace": "Char.IsLetter c then c else",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-drops-suffixes",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a club suffix is dropped",
+  "find": "        |> Array.filter (fun t -> not (Set.contains t droppedSuffixes))",
+  "replace": "        |> Array.filter (fun _ -> true)",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-resolves-aliases",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a short name resolves to the full name",
+  "find": "    let resolved = Map.tryFind joined clubAliases |> Option.defaultValue joined",
+  "replace": "    let resolved = joined",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-strips-accents",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "accents do not distinguish clubs",
+  "find": "[<Fable.Core.Emit(\"$0.normalize('NFD').replace(/[\\\\u0300-\\\\u036f]/g, '')\")>]",
+  "replace": "[<Fable.Core.Emit(\"$0\")>]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-man-utd",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"man utd\" resolves to \"manchester united\"",
+  "find": "(\"man utd\", \"manchester united\")",
+  "replace": "(\"man utd\", \"manchester united x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-man-united",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"man united\" resolves to \"manchester united\"",
+  "find": "(\"man united\", \"manchester united\")",
+  "replace": "(\"man united\", \"manchester united x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-man-city",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"man city\" resolves to \"manchester city\"",
+  "find": "(\"man city\", \"manchester city\")",
+  "replace": "(\"man city\", \"manchester city x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-wolves",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"wolves\" resolves to \"wolverhampton wanderers\"",
+  "find": "(\"wolves\", \"wolverhampton wanderers\")",
+  "replace": "(\"wolves\", \"wolverhampton wanderers x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-spurs",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"spurs\" resolves to \"tottenham hotspur\"",
+  "find": "(\"spurs\", \"tottenham hotspur\")",
+  "replace": "(\"spurs\", \"tottenham hotspur x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-psg",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"psg\" resolves to \"paris saint germain\"",
+  "find": "(\"psg\", \"paris saint germain\")",
+  "replace": "(\"psg\", \"paris saint germain x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-lafc",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"lafc\" resolves to \"los angeles\"",
+  "find": "(\"lafc\", \"los angeles\")",
+  "replace": "(\"lafc\", \"los angeles x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-nycfc",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"nycfc\" resolves to \"new york city\"",
+  "find": "(\"nycfc\", \"new york city\")",
+  "replace": "(\"nycfc\", \"new york city x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-nyc",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"nyc\" resolves to \"new york city\"",
+  "find": "(\"nyc\", \"new york city\")",
+  "replace": "(\"nyc\", \"new york city x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-nottm-forest",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"nottm forest\" resolves to \"nottingham forest\"",
+  "find": "(\"nottm forest\", \"nottingham forest\")",
+  "replace": "(\"nottm forest\", \"nottingham forest x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-alias-brighton",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the short name \"brighton\" resolves to \"brighton hove albion\"",
+  "find": "(\"brighton\", \"brighton hove albion\")",
+  "replace": "(\"brighton\", \"brighton hove albion x\")",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-fc-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"fc\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-sc-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"sc\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-afc-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"afc\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-cf-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"cf\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-ac-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"ac\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-bc-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"bc\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-fk-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"fk\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"sk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-sk-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"sk\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sv\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-suffix-sv-is-dropped",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the club suffix \"sv\" is dropped",
+  "find": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\"; \"sv\" ]",
+  "replace": "let private droppedSuffixes = set [ \"fc\"; \"sc\"; \"afc\"; \"cf\"; \"ac\"; \"bc\"; \"fk\"; \"sk\" ]",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-by-id",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a card whose ESPN id is in the feed joins by id",
+  "find": "        | Some hit -> JoinedById hit",
+  "replace": "        | Some hit -> JoinedByClubPair hit",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-unknown-id-is-unmatched",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a card whose ESPN id is not in the feed is unmatched, never guessed by name",
+  "find": "        | None -> Unmatched \"the feed has no game for this card\"",
+  "replace": "        | None -> Ambiguous 0",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-by-pair-skips-entries-with-an-id",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a club-pair join only considers feed entries that carry no ESPN id",
+  "find": "                (espnIdOf c).IsNone\n                && (match namesOf c with",
+  "replace": "                true\n                && (match namesOf c with",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-needs-both-clubs",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a club-pair join needs the home and the away club to match",
+  "find": "(canonicalClub h = wantHome && canonicalClub a = wantAway)",
+  "replace": "(canonicalClub h = wantHome || canonicalClub a = wantAway)",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-keeps-the-orientation",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a club-pair join keeps home as home",
+  "find": "        let wantHome = canonicalClub card.Home\n        let wantAway = canonicalClub card.Away",
+  "replace": "        let wantHome = canonicalClub card.Away\n        let wantAway = canonicalClub card.Home",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-falls-back-to-same-team",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a club-pair join also accepts names that are the same team by word",
+  "find": "\n                        || (sameTeam card.Home h && sameTeam card.Away a)",
+  "replace": "",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-by-pair",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "one club-pair match joins by club pair",
+  "find": "        | [ single ] -> JoinedByClubPair single",
+  "replace": "        | [ single ] -> JoinedById single",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-ambiguous",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "several club-pair matches are ambiguous, never picked",
+  "find": "        | many when many.Length > 1 -> Ambiguous many.Length",
+  "replace": "        | many when many.Length > 1 -> Ambiguous 0",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-no-id-no-match-is-unmatched",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "no club-pair match is unmatched",
+  "find": "        | _ -> Unmatched \"the card carries no ESPN event id to join the feed on\"",
+  "replace": "        | _ -> Ambiguous 0",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-pads-the-month",
+  "file": "src/FieldDay.fs",
+  "claim": "a one-digit month keeps its leading zero",
+  "find": "month: '2-digit'",
+  "replace": "month: 'numeric'",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-pads-the-day",
+  "file": "src/FieldDay.fs",
+  "claim": "a one-digit day keeps its leading zero",
+  "find": "day: '2-digit'",
+  "replace": "day: 'numeric'",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-year-is-four-digits",
+  "file": "src/FieldDay.fs",
+  "claim": "the year is written in four digits",
+  "find": "year: 'numeric'",
+  "replace": "year: '2-digit'",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-at-reads-milliseconds",
+  "file": "src/FieldDay.fs",
+  "claim": "the instant is handed to Intl in milliseconds",
+  "find": "float (instant.ToUnixTimeMilliseconds())",
+  "replace": "float (instant.ToUnixTimeMilliseconds() / 1000L)",
+  "caughtBy": "FieldDay.at",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-iso-unwraps-the-day",
+  "file": "src/FieldDay.fs",
+  "claim": "iso gives back the day it was made from",
+  "find": "let iso (FieldDay s) : string = s",
+  "replace": "let iso (FieldDay s) : string = \"\"",
+  "caughtBy": "FieldDay.shift",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-starts-with-no-active-epoch",
+  "file": "src/Epoch.fs",
+  "claim": "a new guard has no active epoch: the first one opened is number 1",
+  "find": "    { CurrentId = 0",
+  "replace": "    { CurrentId = 1",
+  "caughtBy": "EpochGuard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-guard-first-epoch-has-no-predecessor",
+  "file": "src/Epoch.fs",
+  "claim": "opening the first epoch disposes nothing",
+  "find": "        if g.CurrentId > 0 then Set.add g.CurrentId g.Disposed",
+  "replace": "        if g.CurrentId >= 0 then Set.add g.CurrentId g.Disposed",
+  "caughtBy": "EpochGuard.nextGuard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-map-keeps-the-source-time",
+  "file": "src/Freshness.fs",
+  "claim": "mapping the value keeps the source time",
+  "find": "    { Value = f s.Value\n      SourceTime = s.SourceTime",
+  "replace": "    { Value = f s.Value\n      SourceTime = None",
+  "caughtBy": "Freshness.map",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-map-keeps-the-receipt-time",
+  "file": "src/Freshness.fs",
+  "claim": "mapping the value keeps the arrival time",
+  "find": "      ReceivedAt = s.ReceivedAt\n      ETag = s.ETag }",
+  "replace": "      ReceivedAt = DateTimeOffset.Parse \"2000-01-01T00:00:00Z\"\n      ETag = s.ETag }",
+  "caughtBy": "Freshness.map",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-map-keeps-the-etag",
+  "file": "src/Freshness.fs",
+  "claim": "mapping the value keeps the ETag",
+  "find": "      ETag = s.ETag }",
+  "replace": "      ETag = None }",
+  "caughtBy": "Freshness.map",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-touch-sets-the-receipt-time",
+  "file": "src/Freshness.fs",
+  "claim": "touching a reading gives it the new arrival time",
+  "find": "    { s with ReceivedAt = receivedAt }",
+  "replace": "    { s with ReceivedAt = s.ReceivedAt }",
+  "caughtBy": "Freshness.touch",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-touch-keeps-the-source-time",
+  "file": "src/Freshness.fs",
+  "claim": "touching a reading changes nothing but the arrival time",
+  "find": "    { s with ReceivedAt = receivedAt }",
+  "replace": "    { s with ReceivedAt = receivedAt; SourceTime = None }",
+  "caughtBy": "Freshness.touch",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-fresh-text",
+  "file": "src/Freshness.fs",
+  "claim": "a fresh reading says it was updated less than a minute ago",
+  "find": "    | Fresh -> sprintf \"%s updated <1m ago\" label",
+  "replace": "    | Fresh -> sprintf \"%s updated just now\" label",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-aging-text",
+  "file": "src/Freshness.fs",
+  "claim": "an aging reading says how many minutes ago it was updated",
+  "find": "        sprintf \"%s updated %dm ago\" label mins",
+  "replace": "        sprintf \"%s updated %d minutes ago\" label mins",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-stale-text",
+  "file": "src/Freshness.fs",
+  "claim": "a stale reading says it is stale and how many minutes ago it was updated",
+  "find": "        sprintf \"%s stale (%dm ago)\" label mins",
+  "replace": "        sprintf \"%s is stale (%dm ago)\" label mins",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-aging-minutes-are-whole",
+  "file": "src/Freshness.fs",
+  "claim": "the minutes of an aging note are whole minutes",
+  "find": "        let mins = max 1 (int age.TotalMinutes)\n        sprintf \"%s updated %dm ago\" label mins",
+  "replace": "        let mins = max 1 (int age.TotalSeconds)\n        sprintf \"%s updated %dm ago\" label mins",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-stale-minutes-are-whole",
+  "file": "src/Freshness.fs",
+  "claim": "the minutes of a stale note are whole minutes",
+  "find": "        let mins = max 1 (int age.TotalMinutes)\n        sprintf \"%s stale (%dm ago)\" label mins",
+  "replace": "        let mins = max 1 (int age.TotalSeconds)\n        sprintf \"%s stale (%dm ago)\" label mins",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-aging-has-a-one-minute-floor",
+  "file": "src/Freshness.fs",
+  "claim": "an aging note never says less than one minute",
+  "find": "        let mins = max 1 (int age.TotalMinutes)\n        sprintf \"%s updated %dm ago\" label mins",
+  "replace": "        let mins = int age.TotalMinutes\n        sprintf \"%s updated %dm ago\" label mins",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-note-stale-has-a-one-minute-floor",
+  "file": "src/Freshness.fs",
+  "claim": "a stale note never says less than one minute",
+  "find": "        let mins = max 1 (int age.TotalMinutes)\n        sprintf \"%s stale (%dm ago)\" label mins",
+  "replace": "        let mins = int age.TotalMinutes\n        sprintf \"%s stale (%dm ago)\" label mins",
+  "caughtBy": "Freshness.formatNote",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-older-source-direction",
+  "file": "src/LiveScore.fs",
+  "claim": "a reading is older when its source time is earlier than the current one",
+  "find": "            | Some t1, Some t2 -> t2 < t1",
+  "replace": "            | Some t1, Some t2 -> t2 > t1",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-newer-source-direction",
+  "file": "src/LiveScore.fs",
+  "claim": "a reading is newer when its source time is later than the current one",
+  "find": "            | Some t1, Some t2 -> t2 > t1",
+  "replace": "            | Some t1, Some t2 -> t2 < t1",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-missing-source-time-is-not-newer",
+  "file": "src/LiveScore.fs",
+  "claim": "with no source time on a side a reading is not known to be newer, so no correction is let through",
+  "find": "            | Some t1, Some t2 -> t2 > t1\n            | _ -> false",
+  "replace": "            | Some t1, Some t2 -> t2 > t1\n            | _ -> true",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-stamped-missing-source-time-is-not-older",
+  "file": "src/LiveScore.fs",
+  "claim": "with no source time on a side a reading is not known to be older, so it is merged and not dropped",
+  "find": "            | Some t1, Some t2 -> t2 < t1\n            | _ -> false",
+  "replace": "            | Some t1, Some t2 -> t2 < t1\n            | _ -> true",
+  "caughtBy": "LiveScore.mergeStampedReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-same-phase-takes-the-newer-reading",
+  "file": "src/LiveScore.fs",
+  "claim": "two readings of the same phase that no other rule names: the newer one stands",
+  "find": "        | GameOver _, GameOver _ -> current\n        | _ -> incoming",
+  "replace": "        | GameOver _, GameOver _ -> current\n        | _ -> current",
+  "caughtBy": "LiveScore.mergeReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-source-name-espn",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the ESPN feed is quoted with its route and sport key",
+  "find": "    | EspnV2 key -> sprintf \"ESPN /v2/games (%s)\" key",
+  "replace": "    | EspnV2 key -> sprintf \"ESPN (%s)\" key",
+  "caughtBy": "CanonicalFeed.feedSourceName",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-source-name-nhle",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the NHLE feed is quoted with its route",
+  "find": "    | NhleV2 -> \"NHLE /v2/games (nhl)\"",
+  "replace": "    | NhleV2 -> \"NHLE\"",
+  "caughtBy": "CanonicalFeed.feedSourceName",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-source-name-aflw",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the AFLW feed is quoted with its route",
+  "find": "    | AflwV2 -> \"AFLW /v2/games (aflw)\"",
+  "replace": "    | AflwV2 -> \"AFLW\"",
+  "caughtBy": "CanonicalFeed.feedSourceName",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-source-name-bsd-tennis",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD tennis feed is named as tennis",
+  "find": "    | BsdTennis -> \"BSD tennis\"",
+  "replace": "    | BsdTennis -> \"BSD\"",
+  "caughtBy": "CanonicalFeed.feedSourceName",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-source-name-bsd-soccer",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD soccer feed is named as soccer",
+  "find": "    | BsdSoccer -> \"BSD soccer\"",
+  "replace": "    | BsdSoccer -> \"BSD\"",
+  "caughtBy": "CanonicalFeed.feedSourceName",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-value-is-the-canonical-name",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "canonicalClubValue gives back the name a club is compared by",
+  "find": "let canonicalClubValue (CanonicalClub s) : string = s",
+  "replace": "let canonicalClubValue (CanonicalClub s) : string = \"\"",
+  "caughtBy": "CanonicalFeed.canonicalClubValue",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-ambiguous-from-two",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "two club-pair matches are already ambiguous",
+  "find": "        | many when many.Length > 1 -> Ambiguous many.Length",
+  "replace": "        | many when many.Length > 2 -> Ambiguous many.Length",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-halftime-without-a-score",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a halftime break with no score is unavailable, never a reading",
+  "find": "        | _ -> LiveUnavailable \"the feed says halftime and carries no score\"",
+  "replace": "        | _ -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-intermission-without-a-score",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "an intermission with no score is unavailable, never a reading",
+  "find": "        | _ -> LiveUnavailable \"the feed says intermission and carries no score\"",
+  "replace": "        | _ -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-delay-without-a-score",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a delayed game with no score is unavailable, never a reading",
+  "find": "        | _ -> LiveUnavailable \"the game is delayed\"",
+  "replace": "        | _ -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-suspension-without-a-score",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a suspended game with no score is unavailable, never a reading",
+  "find": "        | _ -> LiveUnavailable \"the game is suspended\"",
+  "replace": "        | _ -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-reading-final-without-a-score",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a finished game with no score is unavailable, never a reading",
+  "find": "        | _ -> LiveUnavailable \"the feed says final and carries no score\"",
+  "replace": "        | _ -> NoReading",
+  "caughtBy": "CanonicalFeed.toLiveReading",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-finished",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD tennis word finished is a regulation finish",
+  "find": "    | \"finished\" -> Finished Regulation\n    | \"notstarted\" -> Pre\n    | \"retired\" -> Finished Retired",
+  "replace": "    | \"finished\" -> Finished Retired\n    | \"notstarted\" -> Pre\n    | \"retired\" -> Finished Retired",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-postponed",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD tennis word postponed is Postponed",
+  "find": "    | \"walkover\" -> Finished Walkover\n    | \"postponed\" -> Postponed",
+  "replace": "    | \"walkover\" -> Finished Walkover\n    | \"postponed\" -> Cancelled",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-cancelled-spelling",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the spelling cancelled is Cancelled for BSD tennis",
+  "find": "    | \"cancelled\"\n    | \"canceled\" -> Cancelled\n    | other -> Unrecognized(BsdTennis, other)",
+  "replace": "    | \"canceled\" -> Cancelled\n    | other -> Unrecognized(BsdTennis, other)",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-tennis-canceled-spelling",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the spelling canceled is Cancelled for BSD tennis",
+  "find": "    | \"cancelled\"\n    | \"canceled\" -> Cancelled\n    | other -> Unrecognized(BsdTennis, other)",
+  "replace": "    | \"cancelled\" -> Cancelled\n    | other -> Unrecognized(BsdTennis, other)",
+  "caughtBy": "CanonicalFeed.phaseOfBsdTennis",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-finished",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD soccer word finished is a regulation finish",
+  "find": "    | \"finished\" -> Finished Regulation\n    | \"notstarted\" -> Pre\n    | \"postponed\" -> Postponed",
+  "replace": "    | \"finished\" -> Pre\n    | \"notstarted\" -> Pre\n    | \"postponed\" -> Postponed",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-notstarted",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD soccer word notstarted is Pre",
+  "find": "    | \"finished\" -> Finished Regulation\n    | \"notstarted\" -> Pre\n    | \"postponed\" -> Postponed",
+  "replace": "    | \"finished\" -> Finished Regulation\n    | \"notstarted\" -> InPlay None\n    | \"postponed\" -> Postponed",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-postponed",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD soccer word postponed is Postponed",
+  "find": "    | \"finished\" -> Finished Regulation\n    | \"notstarted\" -> Pre\n    | \"postponed\" -> Postponed",
+  "replace": "    | \"finished\" -> Finished Regulation\n    | \"notstarted\" -> Pre\n    | \"postponed\" -> Cancelled",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-cancelled-spelling",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the spelling cancelled is Cancelled for BSD soccer",
+  "find": "    | \"cancelled\"\n    | \"canceled\" -> Cancelled\n    | \"interrupted\"",
+  "replace": "    | \"canceled\" -> Cancelled\n    | \"interrupted\"",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-soccer-suspended",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the BSD soccer word suspended is a suspension",
+  "find": "    | \"interrupted\"\n    | \"suspended\" -> Break Suspended\n    | other -> Unrecognized(BsdSoccer, other)",
+  "replace": "    | \"interrupted\" -> Break Suspended\n    | other -> Unrecognized(BsdSoccer, other)",
+  "caughtBy": "CanonicalFeed.phaseOfBsdSoccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-cancelled-spelling",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the spelling cancelled is Cancelled for the v2 feeds",
+  "find": "    | \"cancelled\"\n    | \"canceled\" -> Cancelled\n    | other -> Unrecognized(source, other)",
+  "replace": "    | \"canceled\" -> Cancelled\n    | other -> Unrecognized(source, other)",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-final-is-final",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the v2 word final is a finished game",
+  "find": "    | \"final\"\n    | \"post\" -> Finished Regulation",
+  "replace": "    | \"post\" -> Finished Regulation",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-v2-halftime-flag-is-honoured",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a live v2 game is at halftime when the flag says so and not when it does not",
+  "find": "        if isHalftime then Break Halftime",
+  "replace": "        if not isHalftime then Break Halftime",
+  "caughtBy": "CanonicalFeed.phaseOfV2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-ignores-punctuation-gaps",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "runs of spaces and punctuation collapse: empty tokens are dropped",
+  "find": "        cleaned.Split([| ' ' |], StringSplitOptions.RemoveEmptyEntries)",
+  "replace": "        cleaned.Split([| ' ' |], StringSplitOptions.None)",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-joins-tokens-with-a-space",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the tokens of a club name are joined with one space",
+  "find": "    let joined = String.concat \" \" tokens",
+  "replace": "    let joined = String.concat \"\" tokens",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-club-punctuation-is-a-space",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "punctuation inside a club name separates words like a space",
+  "find": "Char.IsLetterOrDigit c then c else ' '",
+  "replace": "Char.IsLetterOrDigit c then c else c",
+  "caughtBy": "CanonicalFeed.canonicalClub",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-by-id-matches-the-id",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "a card joins the feed entry whose ESPN id equals its own",
+  "find": "candidates |> List.tryFind (fun c -> espnIdOf c = Some id)",
+  "replace": "candidates |> List.tryFind (fun c -> espnIdOf c <> Some id)",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-same-team-needs-both-clubs",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the same-team fallback needs the home and the away club to be the same team",
+  "find": "(sameTeam card.Home h && sameTeam card.Away a)",
+  "replace": "(sameTeam card.Home h || sameTeam card.Away a)",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "canonical-join-same-team-keeps-the-orientation",
+  "file": "src/CanonicalFeed.fs",
+  "claim": "the same-team fallback keeps home as home",
+  "find": "(sameTeam card.Home h && sameTeam card.Away a)",
+  "replace": "(sameTeam card.Home a && sameTeam card.Away h)",
+  "caughtBy": "CanonicalFeed.joinCard",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-no-age-is-zero-age",
+  "file": "src/Freshness.fs",
+  "claim": "with no Age header the source time is the Date header itself",
+  "find": "                | None -> 0.0",
+  "replace": "                | None -> 60.0",
+  "caughtBy": "Freshness.sourceTimeFromHeaders",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "freshness-below-aging-is-fresh",
+  "file": "src/Freshness.fs",
+  "claim": "a reading younger than the aging threshold is fresh",
+  "find": "    else Fresh",
+  "replace": "    else Aging age",
+  "caughtBy": "Freshness.evaluate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-create-starts-undisposed",
+  "file": "src/Epoch.fs",
+  "claim": "a new epoch is not disposed",
+  "find": "      DisposedRef = ref false",
+  "replace": "      DisposedRef = ref true",
+  "caughtBy": "Epoch.",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "epoch-ondispose-checks-the-flag",
+  "file": "src/Epoch.fs",
+  "claim": "a cleanup is run at once only on an epoch that is already disposed, and kept otherwise",
+  "find": "    if e.DisposedRef.Value then\n        cleanup ()",
+  "replace": "    if not e.DisposedRef.Value then\n        cleanup ()",
+  "caughtBy": "Epoch.",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "lattice-live-ranks-between-unavailable-and-half-time",
+  "file": "src/LiveScore.fs",
+  "claim": "a live reading ranks above a feed failure and below half time",
+  "find": "    | LiveNow _ -> 1",
+  "replace": "    | LiveNow _ -> 2",
+  "caughtBy": "LiveScore.readingRank",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-year-is-four-digits",
+  "file": "src/FieldDay.fs",
+  "claim": "the year is four characters, not three",
+  "find": "Int32.TryParse(iso.Substring(0, 4))",
+  "replace": "Int32.TryParse(iso.Substring(0, 3))",
+  "caughtBy": "FieldDay.ofIso",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-month-is-two-digits",
+  "file": "src/FieldDay.fs",
+  "claim": "the month is two characters, not one",
+  "find": "Int32.TryParse(iso.Substring(5, 2))",
+  "replace": "Int32.TryParse(iso.Substring(5, 1))",
+  "caughtBy": "FieldDay.ofIso",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "fieldday-ofiso-day-is-two-digits",
+  "file": "src/FieldDay.fs",
+  "claim": "the day is two characters, not one",
+  "find": "Int32.TryParse(iso.Substring(8, 2))",
+  "replace": "Int32.TryParse(iso.Substring(8, 1))",
+  "caughtBy": "FieldDay.ofIso",
+  "origin": "field-tonight"
  }
 ]
