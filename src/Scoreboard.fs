@@ -1769,7 +1769,7 @@ let appendMorningAfter (mount: HTMLElement) (games: Game list) =
 [<Fable.Core.Emit("Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hour12: false }).format(new Date($0)))")>]
 let private etHourAt (epochMs: float) : int = Fable.Core.Util.jsNative
 
-/// Renders The Skim and (after 19:00 ET) the ADR-002-clean Stay Up signal inside `#panel-desk-note`.
+/// Renders The Skim and (after 19:00 ET) the ADR-002-clean Stay Up signal inside `#panel-desk-note`. Idempotent: an existing `.editorial-strip` is replaced in place.
 let appendEditorialSignals (mount: HTMLElement) (games: Game list) (snaps: Attention.LiveSnapshot list) =
     if not (List.isEmpty games) then
         mount.removeAttribute "data-collapse"
@@ -1797,4 +1797,8 @@ let appendEditorialSignals (mount: HTMLElement) (games: Game list) (snaps: Atten
             box.appendChild suRow |> ignore
         | None -> ()
 
-        mount.appendChild box |> ignore
+        // Called again on every live tick (Program.fs drives it from an effect, as it does the ambient rail), so the strip is REPLACED where it stands, not stacked:
+        // the Stay Up verdict here and the one in the rail come from the same snapshots and must not drift apart.
+        match mount.querySelector ".editorial-strip" with
+        | null -> mount.appendChild box |> ignore
+        | old -> mount.replaceChild (box, old) |> ignore

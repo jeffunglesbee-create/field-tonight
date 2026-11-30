@@ -487,6 +487,36 @@ const main = async () => {
     await page.close()
   }
 
+  // P. Stay Up: the desk note and the ambient rail show the SAME signal while a game is live (measured 2026-11-30 as a defect: the rail updated on live ticks, the desk note was
+  // drawn once, so a close late game read "Stay up: YES" in the rail and "MAYBE" in the desk note). The clock is fixed to 23:30 ET so the evening window (19:00-04:00 ET) is open.
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    await mockRelay(page)
+    await page.clock.setFixedTime(new Date('2026-10-11T03:30:00Z'))   // 23:30 ET on 2026-10-10
+    await page.goto(base + `/?date=${DAY}&simulate=1`, { waitUntil: 'networkidle' })
+    await page.waitForSelector('#panel-desk-note .editorial-strip', { timeout: 15000 }).catch(() => {})
+    const read = () => page.evaluate(() => ({
+      desk: (document.querySelector('#panel-desk-note .editorial-stayup__badge') || {}).textContent || '',
+      deskReason: (document.querySelector('#panel-desk-note .editorial-stayup__reason') || {}).textContent || '',
+      rail: (document.querySelector('#ambient-rail .amb-stayup') || {}).textContent || '',
+      strips: document.querySelectorAll('#panel-desk-note .editorial-strip').length,
+    }))
+    const before = await read()
+    await page.evaluate(() => {
+      window.__labSetState && window.__labSetState(0, 'scheduled')
+      window.__labSetReading && window.__labSetReading(0, 'live', 24, 21, 'Q4 1:12')
+    })
+    await page.waitForTimeout(400)
+    const after = await read()
+    const label = t => (/Stay up: (\w+)/.exec(t) || [])[1] || ''
+    check('the desk note shows a Stay Up signal at 23:30 ET', /^Stay up: \w+/.test(before.desk) && label(before.rail) !== '', JSON.stringify(before))
+    check('after a close late game goes live, the desk note and the ambient rail say the SAME Stay Up verdict, and it changed',
+      label(after.desk) !== '' && label(after.desk) === label(after.rail) && label(after.desk) !== label(before.desk), JSON.stringify({ before, after }))
+    check('the desk note keeps exactly one editorial strip through the update (it is replaced, not stacked)', after.strips === 1 && errors.length === 0, JSON.stringify({ strips: after.strips, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

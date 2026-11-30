@@ -762,15 +762,20 @@ let private start () =
                 match document.getElementById "panel-desk-note" with
                 | null -> ()
                 | dn ->
-                    let initSnaps : Attention.LiveSnapshot list =
-                        cardHandles.Value
-                        |> Seq.map (fun h ->
-                            { Attention.Game = h.Game
-                              Attention.State = h.EffectiveState ()
-                              Attention.Reading = h.CurrentReading () })
-                        |> Seq.toList
                     Scoreboard.renderDeskBriefs dn games briefs
-                    Scoreboard.appendEditorialSignals dn games initSnaps
+                    // The Skim and Stay Up follow the cards' live readings the way the ambient rail does: an effect over the same handles, so a close late game
+                    // that flips the rail to "Stay up: YES" flips this strip too. Its own root, disposed with the epoch, because the briefs above are drawn once.
+                    Solid.createRoot (fun dispose ->
+                        Epoch.onDispose epoch (fun () -> dispose.Invoke())
+                        Solid.createEffect (fun () ->
+                            let snaps : Attention.LiveSnapshot list =
+                                cardHandles.Value
+                                |> Seq.map (fun h ->
+                                    { Attention.Game = h.Game
+                                      Attention.State = h.EffectiveState ()
+                                      Attention.Reading = h.CurrentReading () })
+                                |> Seq.toList
+                            Scoreboard.appendEditorialSignals dn games snaps))
                     Scoreboard.appendMorningAfter dn games
                 renderBriefCoverage games briefs
                 match document.getElementById "my-slate" with
