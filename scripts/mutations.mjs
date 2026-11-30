@@ -2297,5 +2297,141 @@ export const MUTATIONS = [
   "find": "Some { Verdict = StayUpNo; VerdictLabel = \"NO\"; Reason = \"All games are final. Get some sleep.\" }",
   "replace": "Some { Verdict = StayUpNo; VerdictLabel = \"MAYBE\"; Reason = \"All games are final. Get some sleep.\" }",
   "origin": "field-tonight"
+ },
+ {
+  "id": "ms-season-edge",
+  "file": "src/Milestones.fs",
+  "claim": "a season total counts from 95% of the next threshold",
+  "find": "let SEASON_PERMILLE = 950",
+  "replace": "let SEASON_PERMILLE = 900",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-career-edge",
+  "file": "src/Milestones.fs",
+  "claim": "a career total counts from 98.5% of the next threshold",
+  "find": "let CAREER_PERMILLE = 985",
+  "replace": "let CAREER_PERMILLE = 950",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-career-assist-cap",
+  "file": "src/Milestones.fs",
+  "claim": "a career assist milestone must be within 18 assists",
+  "find": "    | Assists -> 18",
+  "replace": "    | Assists -> 40",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-career-points-cap",
+  "file": "src/Milestones.fs",
+  "claim": "a career points milestone must be within 60 points",
+  "find": "    | Points -> 60",
+  "replace": "    | Points -> 120",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-career-rebound-cap",
+  "file": "src/Milestones.fs",
+  "claim": "a career rebound milestone must be within 22 rebounds",
+  "find": "    | Rebounds -> 22",
+  "replace": "    | Rebounds -> 60",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-edge-is-inclusive",
+  "file": "src/Milestones.fs",
+  "claim": "a total exactly on the edge counts",
+  "find": "if total * 1000 >= next * permille then Some(next, next - total) else None",
+  "replace": "if total * 1000 > next * permille then Some(next, next - total) else None",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-no-rows-is-an-error",
+  "file": "src/Milestones.fs",
+  "claim": "an answer with no rows is an error, not an empty list",
+  "find": "if List.isEmpty rs.Rows then Error \"the feed answered with no rows\" else Ok rs",
+  "replace": "Ok rs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-empty-join-is-an-error",
+  "file": "src/Milestones.fs",
+  "claim": "a join that matches nobody is an error",
+  "find": "        if List.isEmpty joined then\n            Error \"no season player matched a career row on PLAYER_ID\"",
+  "replace": "        if false then\n            Error \"no season player matched a career row on PLAYER_ID\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-team-matches-the-end",
+  "file": "src/Milestones.fs",
+  "claim": "a team name matches by the whole nickname at its end",
+  "find": "n = k || n.EndsWith(\" \" + k)",
+  "replace": "n = k || n.EndsWith k",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-october-starts-the-season",
+  "file": "src/Milestones.fs",
+  "claim": "October starts the new NBA season",
+  "find": "let start = if month >= 10 then year else year - 1",
+  "replace": "let start = if month >= 11 then year else year - 1",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-career-speaks-first",
+  "file": "src/Milestones.fs",
+  "claim": "a career milestone speaks before a season one",
+  "find": "(match m.Scope with CareerTotal -> 0 | SeasonTotal -> 1), m.Gap, m.Player",
+  "replace": "(match m.Scope with CareerTotal -> 1 | SeasonTotal -> 0), m.Gap, m.Player",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-season-sentence",
+  "file": "src/Milestones.fs",
+  "claim": "a season sentence says this season",
+  "find": "from %s %s this season (NBA.com)",
+  "replace": "from %s %s (NBA.com)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-away-team-counts",
+  "file": "src/Milestones.fs",
+  "claim": "the away team's players count too",
+  "find": "ms |> List.filter (fun m -> teamMatches m.Team home || teamMatches m.Team away)",
+  "replace": "ms |> List.filter (fun m -> teamMatches m.Team home)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ms-join-on-player-id",
+  "file": "src/Milestones.fs",
+  "claim": "career rows join season rows on PLAYER_ID",
+  "find": "let careerById =\n            career.Rows\n            |> List.choose (fun r -> numAt r c.[\"PLAYER_ID\"] |> Option.map (fun id -> id, r))",
+  "replace": "let careerById =\n            career.Rows\n            |> List.choose (fun r -> numAt r c.[\"PLAYER_ID\"] |> Option.map (fun id -> id + 1, r))",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gate-b-nba-only",
+  "file": "src/Scout.fs",
+  "claim": "Gate B asks about NBA games only",
+  "find": "    if game.Sport <> Sport.NBA then",
+  "replace": "    if false then",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gate-b-failed-scope-is-not-a-no",
+  "file": "src/Scout.fs",
+  "claim": "a scope that could not be read is not a no",
+  "find": "                | Milestones.Loaded _, Milestones.Loaded _ ->\n                    { Name = name; Answer = DoesNotQualify \"no player of either team",
+  "replace": "                | _ ->\n                    { Name = name; Answer = DoesNotQualify \"no player of either team",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gate-b-reads-both-scopes",
+  "file": "src/Scout.fs",
+  "claim": "Gate B reads the career scope as well as the season",
+  "find": "                [ for part in [ season; career ] do",
+  "replace": "                [ for part in [ season ] do",
+  "origin": "field-tonight"
  }
 ]
