@@ -51,11 +51,11 @@ which is not shipped, so it yields a named FETCH FAILED; it stays so the laborat
 counterexample, and a phase-1 self-test shows the harness can still tell the difference); `LiveSources.fs` and its 18 suite rows against the
 real captures of 2026-11-26; "fail on any F# warning"; `scripts/proof-fs0025.mjs` (an unhandled case is `error FS0025`, with its anchor
 asserted unique and applied, and two breaks of its own that each turned it red); `scripts/check-scaffold.mjs`. **Added 2026-11-27 (all in `verify.yml`):** 575 suite rows (the laboratory's shippable groups, whole, plus rows written here where a
-mutation survived); `scripts/mutation-check.mjs` + `mutation-lib.mjs` + `mutation-merge.mjs` + `mutations.mjs` (284 mutations, 197 copied from the laboratory and 8 written
+mutation survived); `scripts/mutation-check.mjs` + `mutation-lib.mjs` + `mutation-merge.mjs` + `mutations.mjs` (284 mutations, 197 copied from the laboratory and 87 written
 here; the engine's self-test and the anchors run in `verify.yml`, the 284 mutations run in `mutation-run.yml`, sharded, on request: merged result `outbox/mutation-latest.json`,
 284 of 284 CAUGHT, run 46351717294); `scripts/tonight-deployed-probe.mjs` (the live page against the relay's own feeds). **Staged, not ported:** the general
 proof checker, the rest of the laboratory's mutation table (2,276 entries, of which 198 target the F# suite; the remainder test the laboratory's own tooling), its
-crash-safe lock files and watch builder, and the laboratory's row-confidence and confidence-record checks (the gate here has 11 rows, not the laboratory's).
+crash-safe lock files and watch builder, and the laboratory's row-confidence and confidence-record checks (the gate here has 14 rows, not the laboratory's).
 Each is a task with its own done condition, not a promise. **Also added 2026-11-28:** `scripts/confidence.mjs` and `scripts/mutation-record-check.mjs` (the gate); the
 outbox-pairing rule enforced three ways (`scripts/staged-outbox-check.mjs`: git hook, Claude hook, and a `verify.yml` step over every commit in a push).
 
