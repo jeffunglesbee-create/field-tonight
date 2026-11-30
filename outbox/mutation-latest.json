@@ -1,316 +1,14 @@
 {
-  "generated_at": "2026-11-30T03:37:06.895Z",
+  "generated_at": "2026-11-30T04:30:39.404Z",
   "shards": 10,
-  "ok": false,
+  "ok": true,
   "tally": {
-    "CAUGHT": 237,
-    "SURVIVED": 50
+    "CAUGHT": 284
   },
   "missing": [],
   "unknown": [],
-  "notGood": [
-    {
-      "id": "bc-peacock-carries-nbc",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-best-add-needs-a-price",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-no-start-no-file",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-soon-window",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-game-seven-tag",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-skim-one-sport",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-best-add-skips-held",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-fold-continuation-length",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-sweat-margin",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-hidden-movement-layer",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-skim-moderate",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-sling-has-no-nbc",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-nba-close-margin",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-fire-most-conditions-first",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-first-leg-is-stakes",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-outlet-is-trimmed",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-stored-key-trimmed",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-final-crlf",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-brief-limit",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-nfl-close-margin",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-scheduled-must-be-future",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-blank-venue-no-location",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-brief-ellipsis",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-nhl-close-margin",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-coming-up-boundary",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-finalized-is-not-a-final",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-empty-outlets-dropped",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-soccer-block",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-times-are-utc",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-soccer-late-minute",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-minutes-round-up",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-aggregate-cut",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-uid-from-game-id",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-soccer-close-margin",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-stayup-evening-start",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-aggregate-case",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-covered-label-names-the-bundle",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-backslash-escaped",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-american-plus",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-mlb-late-inning",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-stayup-morning-end",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-all-final-label",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "bc-cheapest-first",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "cal-fold-at-75",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-late-capture-finite",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-mlb-close-margin",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-coin-flip-window",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "db-high-tension-needs-a-minute",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "at-overtime-clock-words",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    },
-    {
-      "id": "ed-skim-high",
-      "verdict": "SURVIVED",
-      "restoredClean": true,
-      "note": null
-    }
-  ],
-  "coverage": "checked 287 of 287 mutations in the table",
+  "notGood": [],
+  "coverage": "checked 284 of 284 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -323,7 +21,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 19
     },
     {
       "id": "venue-hand-row-roof-covered",
@@ -336,7 +34,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 23
     },
     {
       "id": "tiebreak-not-distinguished",
@@ -350,7 +48,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 21
     },
     {
       "id": "forecast-card-in-play-draws",
@@ -363,7 +61,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 20
     },
     {
       "id": "forecast-card-away-unplayed-unchecked",
@@ -376,7 +74,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 21
     },
     {
       "id": "forecast-standings-fraction-is-rounded",
@@ -389,7 +87,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 24
     },
     {
       "id": "forecast-model-draw-share-falls-with-the-gap",
@@ -404,7 +102,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 20
     },
     {
       "id": "status-started-row-still-reads-scheduled",
@@ -420,7 +118,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 22
     },
     {
       "id": "live-full-time-becomes-final",
@@ -434,7 +132,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 21
     },
     {
       "id": "live-sources-text-hides-an-unreadable-feed",
@@ -447,7 +145,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 21
     },
     {
       "id": "feed-decoder-swaps-home-and-away",
@@ -464,7 +162,7 @@
       ],
       "failingCount": 28,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 22
     },
     {
       "id": "feed-string-score-is-coerced",
@@ -477,9 +175,8 @@
         "a negative score is an error naming the field, not a score drawn as -1"
       ],
       "failingCount": 2,
-      "buildRetried": true,
       "restoredClean": true,
-      "seconds": 58
+      "seconds": 21
     },
     {
       "id": "live-keys-ask-for-a-finalised-card",
@@ -493,7 +190,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 21
     },
     {
       "id": "feed-away-string-score-is-coerced",
@@ -507,7 +204,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "live-halftime-folds-to-final",
@@ -520,7 +217,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 21
     },
     {
       "id": "twin-day-ignored",
@@ -533,7 +230,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "twin-odds-ignored",
@@ -547,7 +244,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 21
     },
     {
       "id": "stopped-no-start-has-a-window",
@@ -560,7 +257,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 22
     },
     {
       "id": "other-name-join-flips-sides",
@@ -577,7 +274,7 @@
       ],
       "failingCount": 10,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 22
     },
     {
       "id": "aflw-live-key-missing",
@@ -590,7 +287,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 21
     },
     {
       "id": "tonight-colour-order",
@@ -603,7 +300,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 21
     },
     {
       "id": "tonight-deepcuts-unmodelled-called-non-contest",
@@ -616,86 +313,98 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 22
     },
     {
       "id": "bc-peacock-carries-nbc",
       "file": "src/Broadcast.fs",
       "claim": "Peacock carries NBC simulcasts",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 38
-    },
-    {
-      "id": "bc-best-add-needs-a-price",
-      "file": "src/Broadcast.fs",
-      "claim": "a free service is never recommended as an add",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 35
-    },
-    {
-      "id": "cal-no-start-no-file",
-      "file": "src/Calendar.fs",
-      "claim": "a game with no parsed kickoff yields no calendar event (nothing is fabricated)",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 34
-    },
-    {
-      "id": "db-sweat-overtime",
-      "file": "src/Debrief.fs",
-      "claim": "a favourite win in overtime is a sweat",
-      "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+        "Broadcast: holding Peacock covers NBC"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 21
     },
     {
-      "id": "at-soon-window",
-      "file": "src/Attention.fs",
-      "claim": "the Coming Up window is 90 minutes",
+      "id": "bc-stored-key-trimmed",
+      "file": "src/Broadcast.fs",
+      "claim": "a stored service token is matched after trimming",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Broadcast: a stored service token is matched after trimming"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 21
     },
     {
-      "id": "at-game-seven-tag",
-      "file": "src/Attention.fs",
-      "claim": "a game-7 tag is an elimination",
+      "id": "cal-final-crlf",
+      "file": "src/Calendar.fs",
+      "claim": "the calendar ends with a CRLF",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: the calendar text ends with a CRLF"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 21
     },
     {
-      "id": "ed-skim-one-sport",
+      "id": "db-brief-ellipsis",
+      "file": "src/Debrief.fs",
+      "claim": "a cut brief ends with an ellipsis",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a brief longer than 300 characters is cut to 297 plus an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 23
+    },
+    {
+      "id": "at-nhl-close-margin",
+      "file": "src/Attention.fs",
+      "claim": "a close NHL game is within 1 in the third or overtime",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a close NHL game is within 1 in the third period and 2 is not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "at-coming-up-boundary",
+      "file": "src/Attention.fs",
+      "claim": "a game exactly at the window edge is in Coming Up",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: Coming Up covers a game exactly 90 minutes away and not one 91 minutes away"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "ed-finalized-is-not-a-final",
       "file": "src/Editorial.fs",
-      "claim": "a one-sport slate names the sport",
+      "claim": "\"finalized\" in a note is not a final",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: 'finalized' in a note is not a Final round badge, but 'Final' is"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "venue-hand-row-deleted",
@@ -708,7 +417,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 21
     },
     {
       "id": "indoor-arena-unrecorded",
@@ -722,7 +431,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 21
     },
     {
       "id": "forecast-card-final-draws",
@@ -736,7 +445,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 20
     },
     {
       "id": "forecast-card-home-deduction-unchecked",
@@ -749,7 +458,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "forecast-standings-missing-stat-is-zero",
@@ -762,7 +471,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 21
     },
     {
       "id": "aflw-source-line-claims-more",
@@ -776,7 +485,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 23
     },
     {
       "id": "stats-comeback-gate-drops-baseball",
@@ -790,7 +499,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 22
     },
     {
       "id": "live-reading-beats-archive-final",
@@ -806,7 +515,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 21
     },
     {
       "id": "live-sources-draw-joined-by-any-tournament",
@@ -822,7 +531,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 24
     },
     {
       "id": "feed-path-drops-the-day",
@@ -835,7 +544,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 22
     },
     {
       "id": "feed-one-bad-game-is-skipped",
@@ -852,7 +561,7 @@
       ],
       "failingCount": 16,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 22
     },
     {
       "id": "live-why-for-a-finalised-card",
@@ -865,7 +574,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 21
     },
     {
       "id": "feed-away-float-score-is-truncated",
@@ -880,7 +589,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 21
     },
     {
       "id": "live-halftime-note-says-full-time",
@@ -894,7 +603,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "twin-orientation-dropped",
@@ -907,7 +616,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 20
     },
     {
       "id": "twin-order-reversed",
@@ -924,7 +633,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "stopped-window-end-inclusive",
@@ -938,7 +647,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 20
     },
     {
       "id": "other-soccer-says-game-over",
@@ -955,7 +664,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 22
     },
     {
       "id": "other-window-end-uses-the-soccer-window",
@@ -968,7 +677,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 19
     },
     {
       "id": "tonight-marginof-sign",
@@ -982,7 +691,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 20
     },
     {
       "id": "tonight-weather-cache-ignores-stored-readings",
@@ -995,7 +704,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 19
     },
     {
       "id": "bc-bundle-covers-itself",
@@ -1009,75 +718,87 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 19
     },
     {
-      "id": "bc-best-add-skips-held",
+      "id": "bc-total-counts-broadcast-games",
       "file": "src/Broadcast.fs",
-      "claim": "the best service to add is never one already held",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 39
-    },
-    {
-      "id": "cal-fold-continuation-length",
-      "file": "src/Calendar.fs",
-      "claim": "a continuation line carries 74 characters plus its space",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "db-sweat-margin",
-      "file": "src/Debrief.fs",
-      "claim": "a favourite win by one point or less is a sweat",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "db-hidden-movement-layer",
-      "file": "src/Debrief.fs",
-      "claim": "a movement with no text is not a layer",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 35
-    },
-    {
-      "id": "at-added-time-plus",
-      "file": "src/Attention.fs",
-      "claim": "a soccer clock with a plus is added time",
+      "claim": "the total counts games with a broadcast, not all games",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Attention.conditionsFor detects AddedTime and CloseLate in soccer 90+2' draw and refuses 60'"
+        "Broadcast.arbitrageReport partitions free/missed games and ranks best service to add by games per dollar"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 20
     },
     {
-      "id": "ed-skim-moderate",
-      "file": "src/Editorial.fs",
-      "claim": "six games make the slate moderate urgency",
+      "id": "cal-end-is-not-start",
+      "file": "src/Calendar.fs",
+      "claim": "DTEND is the start plus the sport block",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar.toIcsEvent generates RFC 5545 VCALENDAR with DTSTART/DTEND/SUMMARY and refuses games with no StartTime"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 20
+    },
+    {
+      "id": "db-brief-limit",
+      "file": "src/Debrief.fs",
+      "claim": "a brief longer than 300 characters is cut",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a brief longer than 300 characters is cut to 297 plus an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 19
+    },
+    {
+      "id": "at-nfl-close-margin",
+      "file": "src/Attention.fs",
+      "claim": "a close football game is within 8",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a close football game is within 8 and 9 is not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "at-scheduled-must-be-future",
+      "file": "src/Attention.fs",
+      "claim": "a game starting this instant is not future",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a game starting this very instant is Tonight, not Soon"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 21
+    },
+    {
+      "id": "ed-second-leg-label",
+      "file": "src/Editorial.fs",
+      "claim": "a second-leg game is labelled 2nd Leg",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: an aggregate note is cut at the next separator",
+        "Editorial: the aggregate marker is found in any letter case",
+        "Editorial.roundBadgeText extracts two-legged round and aggregate score and returns None on regular-season games"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 18
     },
     {
       "id": "venue-us-bank-stadium-row-deleted",
@@ -1091,7 +812,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 31
     },
     {
       "id": "venue-hand-row-moved",
@@ -1104,7 +825,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 31
     },
     {
       "id": "everything-a-tiebreak",
@@ -1119,7 +840,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 38
     },
     {
       "id": "forecast-card-kickoff-guard-dropped",
@@ -1132,7 +853,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 40
     },
     {
       "id": "forecast-card-home-unplayed-unchecked",
@@ -1145,7 +866,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 38
     },
     {
       "id": "forecast-standings-duplicate-allowed",
@@ -1158,7 +879,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 33
     },
     {
       "id": "forecast-model-draw-share-moved",
@@ -1173,7 +894,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 34
     },
     {
       "id": "status-pre-kickoff-text-moves",
@@ -1186,7 +907,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 31
     },
     {
       "id": "live-unavailable-reads-as-in-progress",
@@ -1199,7 +920,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 35
     },
     {
       "id": "feed-join-takes-the-first-game",
@@ -1216,7 +937,7 @@
       ],
       "failingCount": 22,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 38
     },
     {
       "id": "feed-null-home-score-decodes-as-zero",
@@ -1229,7 +950,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 33
     },
     {
       "id": "feed-score-range-is-not-checked",
@@ -1245,7 +966,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 33
     },
     {
       "id": "live-work-ahead-for-a-finalised-card",
@@ -1258,7 +979,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 38
     },
     {
       "id": "feed-away-score-range-is-not-checked",
@@ -1273,7 +994,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 32
     },
     {
       "id": "live-halftime-flag-from-stoppage",
@@ -1286,7 +1007,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 35
     },
     {
       "id": "twin-sport-ignored",
@@ -1300,7 +1021,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 35
     },
     {
       "id": "twin-initials-dropped",
@@ -1315,7 +1036,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 37
     },
     {
       "id": "stopped-from-drops-the-score",
@@ -1329,7 +1050,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 38
     },
     {
       "id": "other-name-join-guesses",
@@ -1342,7 +1063,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 33
     },
     {
       "id": "aflw-window-is-the-afls",
@@ -1355,7 +1076,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 31
     },
     {
       "id": "tonight-lineups-mark-direction",
@@ -1368,7 +1089,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 30
     },
     {
       "id": "tonight-soccer-notstarted-is-unknown",
@@ -1381,36 +1102,25 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 33
     },
     {
       "id": "bc-sling-has-no-nbc",
       "file": "src/Broadcast.fs",
       "claim": "Sling does not carry NBC (exact carriage rules, no conflation)",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 22
-    },
-    {
-      "id": "bc-total-counts-broadcast-games",
-      "file": "src/Broadcast.fs",
-      "claim": "the total counts games with a broadcast, not all games",
-      "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Broadcast.arbitrageReport partitions free/missed games and ranks best service to add by games per dollar"
+        "Broadcast: holding Sling does NOT cover NBC (the carriage rules are exact)"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 35
     },
     {
-      "id": "cal-end-is-not-start",
+      "id": "cal-nfl-block-is-longer",
       "file": "src/Calendar.fs",
-      "claim": "DTEND is the start plus the sport block",
+      "claim": "a football block is 210 minutes",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -1418,53 +1128,72 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 37
     },
     {
-      "id": "db-draw-is-draw",
-      "file": "src/Debrief.fs",
-      "claim": "level scores are a draw",
+      "id": "cal-blank-venue-no-location",
+      "file": "src/Calendar.fs",
+      "claim": "a blank venue produces no LOCATION line",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsStory classifies a 2-2 tie as DRAW (never UPSET or SWEAT)"
+        "Calendar: a blank venue produces no LOCATION line and a real one produces it"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 33
     },
     {
-      "id": "at-nba-close-margin",
-      "file": "src/Attention.fs",
-      "claim": "a close NBA game is within 5 in Q4 or overtime",
+      "id": "db-movement-direction",
+      "file": "src/Debrief.fs",
+      "claim": "a line that shortened for the home side moved toward home",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 32
     },
     {
-      "id": "at-fire-most-conditions-first",
+      "id": "at-soccer-late-minute",
       "file": "src/Attention.fs",
-      "claim": "the game with the most named conditions leads the banner",
+      "claim": "a close soccer game is late from the 75th minute",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a close soccer game is late from the 75th minute and not at the 74th"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 36
     },
     {
-      "id": "ed-first-leg-is-stakes",
+      "id": "at-minutes-round-up",
+      "file": "src/Attention.fs",
+      "claim": "minutes until a game round up",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: the minutes until a game round UP"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "ed-aggregate-cut",
       "file": "src/Editorial.fs",
-      "claim": "a first-leg game counts as cup stakes",
+      "claim": "an aggregate note is cut at the next separator",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: an aggregate note is cut at the next separator"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 36
     },
     {
       "id": "venue-us-bank-stadium-roof-open",
@@ -1477,7 +1206,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 36
     },
     {
       "id": "venue-hand-row-zone-changed",
@@ -1490,7 +1219,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 35
     },
     {
       "id": "lineup-cards-null-read-as-an-id",
@@ -1504,7 +1233,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 36
     },
     {
       "id": "forecast-card-unknown-kickoff-is-silent",
@@ -1517,7 +1246,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 34
     },
     {
       "id": "forecast-card-home-shows-away-share",
@@ -1530,7 +1259,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 37
     },
     {
       "id": "forecast-standings-empty-allowed",
@@ -1543,7 +1272,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 40
     },
     {
       "id": "forecast-model-home-advantage-moved",
@@ -1556,7 +1285,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 37
     },
     {
       "id": "status-passed-guard-reaches-in-progress-and-final",
@@ -1571,7 +1300,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 36
     },
     {
       "id": "live-key-for-epl-is-wrong",
@@ -1588,7 +1317,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 38
     },
     {
       "id": "feed-pre-game-reads-its-score",
@@ -1603,7 +1332,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 39
     },
     {
       "id": "feed-final-without-a-score-reads-full-time",
@@ -1617,7 +1346,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 37
     },
     {
       "id": "live-work-ahead-stops-at-kickoff",
@@ -1633,7 +1362,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 38
     },
     {
       "id": "live-work-ahead-for-a-start-less-row",
@@ -1646,7 +1375,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 37
     },
     {
       "id": "live-why-for-an-extra-time-final",
@@ -1659,7 +1388,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 37
     },
     {
       "id": "live-halftime-flag-read-from-any-game",
@@ -1672,7 +1401,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 40
     },
     {
       "id": "twin-reused",
@@ -1685,7 +1414,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 33
     },
     {
       "id": "twin-initials-one-direction",
@@ -1698,7 +1427,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 32
     },
     {
       "id": "stopped-from-leaves-half-time",
@@ -1712,7 +1441,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 34
     },
     {
       "id": "other-no-id-join",
@@ -1729,7 +1458,7 @@
       ],
       "failingCount": 38,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 36
     },
     {
       "id": "aflw-label-folded-into-afl",
@@ -1742,7 +1471,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 37
     },
     {
       "id": "tonight-draw-complete-needs-winner",
@@ -1755,7 +1484,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 38
     },
     {
       "id": "tonight-scout-mnmt2-local",
@@ -1768,86 +1497,98 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 36
     },
     {
       "id": "bc-outlet-is-trimmed",
       "file": "src/Broadcast.fs",
       "claim": "an outlet is matched after trimming",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 26
-    },
-    {
-      "id": "bc-stored-key-trimmed",
-      "file": "src/Broadcast.fs",
-      "claim": "a stored service token is matched after trimming",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 25
-    },
-    {
-      "id": "cal-final-crlf",
-      "file": "src/Calendar.fs",
-      "claim": "the calendar ends with a CRLF",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 27
-    },
-    {
-      "id": "db-brief-limit",
-      "file": "src/Debrief.fs",
-      "claim": "a brief longer than 300 characters is cut",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 27
-    },
-    {
-      "id": "at-nfl-close-margin",
-      "file": "src/Attention.fs",
-      "claim": "a close football game is within 8",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 27
-    },
-    {
-      "id": "at-scheduled-must-be-future",
-      "file": "src/Attention.fs",
-      "claim": "a game starting this instant is not future",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 27
-    },
-    {
-      "id": "ed-second-leg-label",
-      "file": "src/Editorial.fs",
-      "claim": "a second-leg game is labelled 2nd Leg",
-      "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Editorial.roundBadgeText extracts two-legged round and aggregate score and returns None on regular-season games"
+        "Broadcast: an outlet name is matched after trimming its spaces"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 40
+    },
+    {
+      "id": "cal-soccer-block",
+      "file": "src/Calendar.fs",
+      "claim": "a soccer block is 120 minutes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: a soccer game blocks 120 minutes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "cal-uid-from-game-id",
+      "file": "src/Calendar.fs",
+      "claim": "the UID comes from the game id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: the UID comes from the game id"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 34
+    },
+    {
+      "id": "db-movement-points",
+      "file": "src/Debrief.fs",
+      "claim": "the shift is reported in percentage points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 33
+    },
+    {
+      "id": "at-soccer-close-margin",
+      "file": "src/Attention.fs",
+      "claim": "a close soccer game is within one goal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a soccer game two goals apart is not close even at 80 minutes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "ed-stayup-evening-start",
+      "file": "src/Editorial.fs",
+      "claim": "Stay Up opens at 19:00 ET",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: Stay Up opens at 19:00 ET and not at 18:00"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "ed-aggregate-case",
+      "file": "src/Editorial.fs",
+      "claim": "the aggregate marker is found in any case",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: the aggregate marker is found in any letter case"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
     },
     {
       "id": "venue-us-bank-stadium-moved",
@@ -1860,7 +1601,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 38
     },
     {
       "id": "venue-sourced-slate-row-deleted",
@@ -1873,7 +1614,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 34
     },
     {
       "id": "lineup-cards-pinned-page-uses-the-network",
@@ -1886,7 +1627,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "forecast-card-sport-guard-dropped",
@@ -1900,7 +1641,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 40
     },
     {
       "id": "forecast-card-draw-shows-home-share",
@@ -1913,7 +1654,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 36
     },
     {
       "id": "forecast-standings-deductions-ignored",
@@ -1939,7 +1680,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 36
     },
     {
       "id": "start-time-passed-excludes-the-instant",
@@ -1967,7 +1708,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 37
     },
     {
       "id": "feed-final-reads-as-live",
@@ -1984,7 +1725,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 39
     },
     {
       "id": "feed-final-with-one-side-reads-full-time",
@@ -2001,7 +1742,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 41
     },
     {
       "id": "live-work-ahead-ends-before-the-last-instant",
@@ -2015,7 +1756,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "live-keys-ask-before-the-kickoff",
@@ -2028,7 +1769,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 40
     },
     {
       "id": "live-why-for-full-time",
@@ -2041,7 +1782,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "live-fold-lets-half-time-take-back-final",
@@ -2054,7 +1795,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 34
     },
     {
       "id": "twin-espn-row-droppable",
@@ -2070,7 +1811,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 39
     },
     {
       "id": "twin-initials-two-letters",
@@ -2083,7 +1824,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 37
     },
     {
       "id": "stopped-from-stops-full-time",
@@ -2096,7 +1837,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "other-note-drops-the-period",
@@ -2113,7 +1854,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 40
     },
     {
       "id": "aflw-names-the-away-side-first",
@@ -2139,7 +1880,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 37
     },
     {
       "id": "tonight-query-exact-key-substring",
@@ -2152,7 +1893,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 32
     },
     {
       "id": "bc-regional-stays-regional",
@@ -2168,72 +1909,83 @@
       "seconds": 35
     },
     {
-      "id": "cal-nfl-block-is-longer",
+      "id": "cal-comma-escaped",
       "file": "src/Calendar.fs",
-      "claim": "a football block is 210 minutes",
+      "claim": "a comma in a TEXT value is escaped",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Calendar.toIcsEvent generates RFC 5545 VCALENDAR with DTSTART/DTEND/SUMMARY and refuses games with no StartTime"
+        "Calendar.escapeIcsText escapes RFC 5545 commas, semicolons, and newlines"
       ],
       "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 34
-    },
-    {
-      "id": "cal-blank-venue-no-location",
-      "file": "src/Calendar.fs",
-      "claim": "a blank venue produces no LOCATION line",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 35
-    },
-    {
-      "id": "db-brief-ellipsis",
-      "file": "src/Debrief.fs",
-      "claim": "a cut brief ends with an ellipsis",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 35
-    },
-    {
-      "id": "at-nhl-close-margin",
-      "file": "src/Attention.fs",
-      "claim": "a close NHL game is within 1 in the third or overtime",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 36
-    },
-    {
-      "id": "at-coming-up-boundary",
-      "file": "src/Attention.fs",
-      "claim": "a game exactly at the window edge is in Coming Up",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
       "restoredClean": true,
       "seconds": 37
     },
     {
-      "id": "ed-finalized-is-not-a-final",
-      "file": "src/Editorial.fs",
-      "claim": "\"finalized\" in a note is not a final",
+      "id": "db-late-capture-no-story",
+      "file": "src/Debrief.fs",
+      "claim": "an opening captured late tells no odds story",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: an opening captured late tells no odds story",
+        "Debrief.buildOddsStory refuses late-captured openings (_kickoff.late_minutes finite)"
+      ],
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 35
+    },
+    {
+      "id": "db-american-plus",
+      "file": "src/Debrief.fs",
+      "claim": "a positive moneyline prints with a plus sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a positive moneyline prints with a plus sign"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "at-mlb-late-inning",
+      "file": "src/Attention.fs",
+      "claim": "a close baseball game is late from the 8th inning",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a close baseball game is late from the 8th inning and not in the 7th"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "ed-stayup-morning-end",
+      "file": "src/Editorial.fs",
+      "claim": "Stay Up closes at 04:00 ET",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: Stay Up closes at 04:00 ET and still shows at 03:00"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "ed-all-final-label",
+      "file": "src/Editorial.fs",
+      "claim": "all games final reads NO",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: when every game is final the verdict reads NO"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 38
     },
     {
       "id": "venue-us-bank-stadium-zone-changed",
@@ -2246,7 +1998,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 24
     },
     {
       "id": "venue-reading-serves-only-its-own-name",
@@ -2261,7 +2013,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 24
     },
     {
       "id": "lineup-cards-id-goes-into-the-url-unchecked",
@@ -2275,7 +2027,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 26
     },
     {
       "id": "forecast-card-away-club-not-named",
@@ -2288,7 +2040,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 25
     },
     {
       "id": "forecast-card-provenance-dropped",
@@ -2302,7 +2054,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 24
     },
     {
       "id": "forecast-standings-long-name-read",
@@ -2319,7 +2071,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 24
     },
     {
       "id": "forecast-model-goal-difference-weight-moved",
@@ -2333,7 +2085,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 25
     },
     {
       "id": "start-time-passed-reads-absent-as-passed",
@@ -2346,7 +2098,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 25
     },
     {
       "id": "live-tournaments-not-counted",
@@ -2359,7 +2111,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 24
     },
     {
       "id": "feed-unknown-state-reads-as-nothing",
@@ -2372,7 +2124,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 23
     },
     {
       "id": "feed-score-becomes-required",
@@ -2389,7 +2141,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 23
     },
     {
       "id": "live-key-facup-mistyped",
@@ -2402,7 +2154,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 26
     },
     {
       "id": "live-answer-told-before-the-kickoff",
@@ -2415,7 +2167,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 25
     },
     {
       "id": "live-halftime-flag-not-read",
@@ -2432,7 +2184,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 23
     },
     {
       "id": "live-fold-lets-full-time-take-back-final",
@@ -2445,7 +2197,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 23
     },
     {
       "id": "twin-golf-matched",
@@ -2458,7 +2210,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 24
     },
     {
       "id": "twin-initials-prefix",
@@ -2471,7 +2223,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 24
     },
     {
       "id": "stopped-fold-not-in-progress",
@@ -2484,7 +2236,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 24
     },
     {
       "id": "other-baseball-has-a-clock",
@@ -2497,7 +2249,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 25
     },
     {
       "id": "other-name-join-either-club",
@@ -2514,7 +2266,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 27
     },
     {
       "id": "tonight-issettled-game-over",
@@ -2527,7 +2279,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 25
     },
     {
       "id": "tonight-with-query-clobbers-other-params",
@@ -2540,86 +2292,90 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 24
     },
     {
       "id": "bc-empty-outlets-dropped",
       "file": "src/Broadcast.fs",
       "claim": "empty entries of the streams column are dropped",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 35
-    },
-    {
-      "id": "cal-soccer-block",
-      "file": "src/Calendar.fs",
-      "claim": "a soccer block is 120 minutes",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 32
-    },
-    {
-      "id": "cal-times-are-utc",
-      "file": "src/Calendar.fs",
-      "claim": "times are written in UTC",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "db-movement-direction",
-      "file": "src/Debrief.fs",
-      "claim": "a line that shortened for the home side moved toward home",
-      "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+        "Broadcast: empty entries of the streams column are dropped, not parsed as outlets"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 25
     },
     {
-      "id": "at-soccer-late-minute",
-      "file": "src/Attention.fs",
-      "claim": "a close soccer game is late from the 75th minute",
+      "id": "cal-backslash-escaped",
+      "file": "src/Calendar.fs",
+      "claim": "a backslash in a TEXT value is escaped",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: a backslash in a TEXT value is escaped"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 24
     },
     {
-      "id": "at-minutes-round-up",
-      "file": "src/Attention.fs",
-      "claim": "minutes until a game round up",
+      "id": "db-favourite-is-lower-moneyline",
+      "file": "src/Debrief.fs",
+      "claim": "the favourite is the side with the lower moneyline",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
+        "Debrief: a favourite who wins by one is a SWEAT",
+        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
+        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
+        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+      ],
+      "failingCount": 5,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 25
     },
     {
-      "id": "ed-aggregate-cut",
+      "id": "db-late-capture-finite",
+      "file": "src/Debrief.fs",
+      "claim": "a non-finite lateness is not a late capture",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a non-finite lateness is not a late capture"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "at-mlb-close-margin",
+      "file": "src/Attention.fs",
+      "claim": "a close baseball game is within 2 runs",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a baseball game three runs apart is not close even in the 9th"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 24
+    },
+    {
+      "id": "ed-coin-flip-window",
       "file": "src/Editorial.fs",
-      "claim": "an aggregate note is cut at the next separator",
+      "claim": "a scheduled coin-flip game counts within 3 hours of its start",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: a scheduled coin-flip game counts within 3 hours of its start and not at 3.5",
+        "Editorial: a scheduled coin-flip game 3.5 hours away is not yet a reason to stay up"
+      ],
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 55
+      "seconds": 24
     },
     {
       "id": "venue-manadon-row-deleted",
@@ -2648,7 +2404,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "lineups-unrecognised-falls-through",
@@ -2663,7 +2419,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "forecast-card-home-club-not-named",
@@ -2677,7 +2433,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "forecast-card-refusal-drops-provenance",
@@ -2693,7 +2449,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "forecast-standings-points-read-from-rank",
@@ -2735,7 +2491,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 24
     },
     {
       "id": "draw-line-words-swapped",
@@ -2748,7 +2504,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 24
     },
     {
       "id": "feed-missing-games-is-an-empty-slate",
@@ -2765,7 +2521,7 @@
       ],
       "failingCount": 17,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 26
     },
     {
       "id": "feed-clock-becomes-required",
@@ -2809,7 +2565,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 24
     },
     {
       "id": "live-halftime-flag-decoder-ignored",
@@ -2826,7 +2582,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "twin-subset-becomes-equality",
@@ -2843,7 +2599,7 @@
       ],
       "failingCount": 32,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 26
     },
     {
       "id": "twin-unreadable-day-matches",
@@ -2887,7 +2643,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 25
     },
     {
       "id": "other-game-over-says-full-time",
@@ -2900,7 +2656,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "other-period-without-clock-dropped",
@@ -2913,7 +2669,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 24
     },
     {
       "id": "tonight-pricetext-home-first-on-away-at-home",
@@ -2926,7 +2682,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "tonight-without-query-keeps-removed-param",
@@ -2939,7 +2695,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 27
     },
     {
       "id": "bc-free-pass-first",
@@ -2948,84 +2704,84 @@
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
+        "Broadcast: an outlet a bundle covers reads 'X via Y'",
+        "Broadcast: with two paid outlets the add-on offered is the cheaper one",
         "Broadcast.resolveGame classifies Free OTA networks (Fox, ABC) as FreeOTA with a watch URL",
         "Broadcast.resolveGame marks a game CoveredBy when the viewer holds a covering vMVPD",
-        "Broadcast.arbitrageReport partitions free/missed games and ranks best service to add by games per dollar",
-        "Broadcast.arbitrageReport shifts best-add to Sling once ESPN+ is already held"
+        "Broadcast.arbitrageReport partitions free/missed games and ranks best service to add by games per dollar"
       ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 26
-    },
-    {
-      "id": "cal-comma-escaped",
-      "file": "src/Calendar.fs",
-      "claim": "a comma in a TEXT value is escaped",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Calendar.escapeIcsText escapes RFC 5545 commas, semicolons, and newlines"
-      ],
-      "failingCount": 1,
+      "failingCount": 6,
       "restoredClean": true,
       "seconds": 27
     },
     {
-      "id": "cal-uid-from-game-id",
+      "id": "cal-fold-at-75",
       "file": "src/Calendar.fs",
-      "claim": "the UID comes from the game id",
+      "claim": "a line of exactly 75 characters is not folded",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: a line of 76 characters is folded and one of 75 is not"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 26
     },
     {
-      "id": "db-movement-points",
+      "id": "db-upset-is-the-underdog-winning",
       "file": "src/Debrief.fs",
-      "claim": "the shift is reported in percentage points",
+      "claim": "an upset is the underdog winning",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
+        "Debrief: a favourite who wins by one is a SWEAT",
+        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
+        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
+        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "db-high-tension-needs-a-minute",
+      "file": "src/Debrief.fs",
+      "claim": "high-tension minutes are shown only from one minute",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: high-tension minutes are shown only from one whole minute of 65-or-higher drama"
       ],
       "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "at-soccer-close-margin",
-      "file": "src/Attention.fs",
-      "claim": "a close soccer game is within one goal",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "ed-stayup-evening-start",
-      "file": "src/Editorial.fs",
-      "claim": "Stay Up opens at 19:00 ET",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
       "restoredClean": true,
       "seconds": 25
     },
     {
-      "id": "ed-aggregate-case",
-      "file": "src/Editorial.fs",
-      "claim": "the aggregate marker is found in any case",
+      "id": "at-overtime-clock-words",
+      "file": "src/Attention.fs",
+      "claim": "ET (extra time) and SO (shootout) clocks are overtime",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: extra time (ET) and a shootout (SO) clocks are overtime"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
+    },
+    {
+      "id": "ed-skim-high",
+      "file": "src/Editorial.fs",
+      "claim": "three live games make the slate high urgency",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: three live games make the slate High urgency and two make it Moderate"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
     },
     {
       "id": "venue-manadon-roof-covered",
@@ -3038,7 +2794,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 32
     },
     {
       "id": "venue-red-bull-arena-back-in-new-jersey",
@@ -3051,7 +2807,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 32
     },
     {
       "id": "lineups-empty-is-absent",
@@ -3066,7 +2822,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 33
     },
     {
       "id": "forecast-card-join-ignores-case",
@@ -3079,7 +2835,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 32
     },
     {
       "id": "forecast-card-refusal-unclipped",
@@ -3093,7 +2849,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 32
     },
     {
       "id": "forecast-standings-goals-swapped",
@@ -3106,7 +2862,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 33
     },
     {
       "id": "forecast-model-statement-drifts-from-the-constants",
@@ -3119,7 +2875,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 32
     },
     {
       "id": "live-window-excludes-the-end",
@@ -3133,7 +2889,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 32
     },
     {
       "id": "live-sources-tennis-unknown-word-reads-as-live",
@@ -3150,7 +2906,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 32
     },
     {
       "id": "feed-card-without-an-id-reads-nothing",
@@ -3163,7 +2919,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 32
     },
     {
       "id": "feed-state-becomes-optional",
@@ -3177,7 +2933,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 32
     },
     {
       "id": "live-key-world-cup-mistyped",
@@ -3190,7 +2946,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 34
     },
     {
       "id": "feed-score-lower-bound-is-one",
@@ -3207,7 +2963,7 @@
       ],
       "failingCount": 20,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 34
     },
     {
       "id": "live-halftime-flag-reads-anything",
@@ -3220,7 +2976,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 32
     },
     {
       "id": "twin-short-words-count",
@@ -3233,7 +2989,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 32
     },
     {
       "id": "twin-scored-stub-dropped",
@@ -3247,7 +3003,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 31
     },
     {
       "id": "twin-id-stub-twin-start-ignored",
@@ -3263,7 +3019,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 32
     },
     {
       "id": "other-nba-has-no-key",
@@ -3278,7 +3034,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 52
     },
     {
       "id": "other-game-over-is-not-settled",
@@ -3291,7 +3047,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 31
     },
     {
       "id": "other-clock-without-period-dropped",
@@ -3304,7 +3060,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 33
     },
     {
       "id": "tonight-lines-pricing-home-first-on-away-at-home",
@@ -3317,7 +3073,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 32
     },
     {
       "id": "tonight-has-sport-always-true",
@@ -3330,86 +3086,87 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 31
     },
     {
       "id": "bc-covered-label-names-the-bundle",
       "file": "src/Broadcast.fs",
       "claim": "a bundle-covered outlet reads \"X via Y\", a directly held one just \"X\"",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Broadcast: an outlet a bundle covers reads 'X via Y'",
+        "Broadcast: an outlet held directly reads just its own name"
+      ],
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 32
     },
     {
-      "id": "cal-backslash-escaped",
+      "id": "cal-fold-continuation-space",
       "file": "src/Calendar.fs",
-      "claim": "a backslash in a TEXT value is escaped",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 20
-    },
-    {
-      "id": "db-late-capture-no-story",
-      "file": "src/Debrief.fs",
-      "claim": "an opening captured late tells no odds story",
+      "claim": "a folded continuation line begins with one space",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsStory refuses late-captured openings (_kickoff.late_minutes finite)"
+        "Calendar.foldLine folds lines longer than 75 chars with CRLF + space and leaves short lines untouched"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 33
     },
     {
-      "id": "db-american-plus",
+      "id": "db-sweat-margin",
       "file": "src/Debrief.fs",
-      "claim": "a positive moneyline prints with a plus sign",
+      "claim": "a favourite win by one point or less is a sweat",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 31
     },
     {
-      "id": "at-mlb-late-inning",
+      "id": "db-hidden-movement-layer",
+      "file": "src/Debrief.fs",
+      "claim": "a movement with no text is not a layer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a movement with no text is not a layer, and an opening-only line is"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 32
+    },
+    {
+      "id": "at-added-time-plus",
       "file": "src/Attention.fs",
-      "claim": "a close baseball game is late from the 8th inning",
+      "claim": "a soccer clock with a plus is added time",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a soccer clock with a plus sign is added time",
+        "Attention.conditionsFor detects AddedTime and CloseLate in soccer 90+2' draw and refuses 60'"
+      ],
+      "failingCount": 2,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 33
     },
     {
-      "id": "ed-stayup-morning-end",
+      "id": "ed-skim-moderate",
       "file": "src/Editorial.fs",
-      "claim": "Stay Up closes at 04:00 ET",
+      "claim": "six games make the slate moderate urgency",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: six games make the slate Moderate urgency and five make it Quiet"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
-    },
-    {
-      "id": "ed-all-final-label",
-      "file": "src/Editorial.fs",
-      "claim": "all games final reads NO",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 23
+      "seconds": 32
     },
     {
       "id": "venue-manadon-moved",
@@ -3422,7 +3179,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "venue-cfb-slate-row-deleted",
@@ -3435,7 +3192,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "lineups-mark-says-one-thing",
@@ -3463,7 +3220,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "forecast-card-clip-boundary",
@@ -3477,7 +3234,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 27
     },
     {
       "id": "aflw-source-line-on-every-sport",
@@ -3491,7 +3248,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "forecast-model-tag-drifts-from-the-statement",
@@ -3508,7 +3265,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 26
     },
     {
       "id": "live-keys-not-distinct",
@@ -3521,7 +3278,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "live-sources-failed-feed-reads-as-nothing-live",
@@ -3537,7 +3294,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 25
     },
     {
       "id": "feed-empty-clock-is-a-clock",
@@ -3552,7 +3309,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 27
     },
     {
       "id": "feed-float-score-is-truncated",
@@ -3567,7 +3324,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "poll-answer-told-every-league-seen-by-the-suite",
@@ -3580,7 +3337,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 24
     },
     {
       "id": "feed-null-away-score-decodes-as-zero",
@@ -3593,7 +3350,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "live-halftime-read-from-a-finished-game",
@@ -3606,7 +3363,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 27
     },
     {
       "id": "twin-accents-kept",
@@ -3619,7 +3376,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 25
     },
     {
       "id": "twin-brief-ignored",
@@ -3636,7 +3393,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 24
     },
     {
       "id": "twin-brief-twin-ignored",
@@ -3650,7 +3407,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 26
     },
     {
       "id": "other-nfl-window-is-soccers",
@@ -3663,7 +3420,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 27
     },
     {
       "id": "other-id-less-game-accepted",
@@ -3703,7 +3460,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 26
     },
     {
       "id": "tonight-pick-error-collapses-to-no-section",
@@ -3723,69 +3480,80 @@
       "file": "src/Broadcast.fs",
       "claim": "the add-on offered for a game is the cheapest known service",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 27
-    },
-    {
-      "id": "cal-fold-at-75",
-      "file": "src/Calendar.fs",
-      "claim": "a line of exactly 75 characters is not folded",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 24
-    },
-    {
-      "id": "db-favourite-is-lower-moneyline",
-      "file": "src/Debrief.fs",
-      "claim": "the favourite is the side with the lower moneyline",
-      "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+        "Broadcast: with two paid outlets the add-on offered is the cheaper one"
       ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 24
-    },
-    {
-      "id": "db-late-capture-finite",
-      "file": "src/Debrief.fs",
-      "claim": "a non-finite lateness is not a late capture",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 24
-    },
-    {
-      "id": "at-mlb-close-margin",
-      "file": "src/Attention.fs",
-      "claim": "a close baseball game is within 2 runs",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 25
     },
     {
-      "id": "ed-coin-flip-window",
-      "file": "src/Editorial.fs",
-      "claim": "a scheduled coin-flip game counts within 3 hours of its start",
+      "id": "cal-fold-continuation-length",
+      "file": "src/Calendar.fs",
+      "claim": "a continuation line carries 74 characters plus its space",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: no physical line of a folded value is longer than 75 characters"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 23
+    },
+    {
+      "id": "db-sweat-overtime",
+      "file": "src/Debrief.fs",
+      "claim": "a favourite win in overtime is a sweat",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
+        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "at-soon-window",
+      "file": "src/Attention.fs",
+      "claim": "the Coming Up window is 90 minutes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: Coming Up covers a game exactly 90 minutes away and not one 91 minutes away",
+        "Attention: a game 75 minutes away is in Coming Up"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "at-game-seven-tag",
+      "file": "src/Attention.fs",
+      "claim": "a game-7 tag is an elimination",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a game-7 tag is an elimination and a game-8 tag is not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "ed-skim-one-sport",
+      "file": "src/Editorial.fs",
+      "claim": "a one-sport slate names the sport",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: a slate of two sports says 'across 2 sports' and one sport names the sport"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
     },
     {
       "id": "venue-manadon-zone-changed",
@@ -3798,7 +3566,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 27
     },
     {
       "id": "venue-exeter-at-newcastle",
@@ -3811,7 +3579,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 26
     },
     {
       "id": "flow-kickoff-needs-two-days",
@@ -3824,7 +3592,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "forecast-card-away-deduction-unchecked",
@@ -3837,7 +3605,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "forecast-card-rounds-to-tenths",
@@ -3850,7 +3618,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "aflw-source-line-on-the-mens-afl",
@@ -3864,7 +3632,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 27
     },
     {
       "id": "stats-soccer-comeback-line-ungated",
@@ -3878,7 +3646,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "live-work-ahead-counts-non-soccer",
@@ -3891,7 +3659,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 23
     },
     {
       "id": "live-sources-draw-unreadable-feed-reads-as-not-live",
@@ -3905,7 +3673,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 23
     },
     {
       "id": "feed-live-without-a-score-reads-zero",
@@ -3921,7 +3689,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 25
     },
     {
       "id": "feed-numeric-clock-is-accepted",
@@ -3934,7 +3702,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 25
     },
     {
       "id": "poll-deadline-shorter-than-the-period",
@@ -3947,7 +3715,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 23
     },
     {
       "id": "feed-away-score-becomes-required",
@@ -3964,7 +3732,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 24
     },
     {
       "id": "live-halftime-read-from-a-game-not-started",
@@ -3977,7 +3745,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 25
     },
     {
       "id": "twin-one-club-is-enough",
@@ -4004,7 +3772,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 24
     },
     {
       "id": "twin-start-is-the-parsed-one",
@@ -4019,7 +3787,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 25
     },
     {
       "id": "other-post-is-not-over",
@@ -4032,7 +3800,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 24
     },
     {
       "id": "other-work-ahead-uses-the-soccer-window",
@@ -4045,7 +3813,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 29
     },
     {
       "id": "tonight-soccer-finished-is-ended",
@@ -4071,7 +3839,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "tonight-pick-bad-json-collapses-to-no-section",
@@ -4084,7 +3852,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 25
     },
     {
       "id": "bc-best-add-per-dollar",
@@ -4098,67 +3866,73 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 25
     },
     {
-      "id": "cal-fold-continuation-space",
+      "id": "cal-no-start-no-file",
       "file": "src/Calendar.fs",
-      "claim": "a folded continuation line begins with one space",
+      "claim": "a game with no parsed kickoff yields no calendar event (nothing is fabricated)",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Calendar.foldLine folds lines longer than 75 chars with CRLF + space and leaves short lines untouched"
+        "Calendar: a game with no parsed kickoff yields no calendar event at all"
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
-      "id": "db-upset-is-the-underdog-winning",
+      "id": "db-draw-is-draw",
       "file": "src/Debrief.fs",
-      "claim": "an upset is the underdog winning",
+      "claim": "level scores are a draw",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+        "Debrief.buildOddsStory classifies a 2-2 tie as DRAW (never UPSET or SWEAT)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "at-nba-close-margin",
+      "file": "src/Attention.fs",
+      "claim": "a close NBA game is within 5 in Q4 or overtime",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: a close NBA game is within 5 in the fourth quarter and not within 6",
+        "Attention: a game 6 points apart in the fourth quarter is not close"
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "db-high-tension-needs-a-minute",
-      "file": "src/Debrief.fs",
-      "claim": "high-tension minutes are shown only from one minute",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
       "seconds": 27
     },
     {
-      "id": "at-overtime-clock-words",
+      "id": "at-fire-most-conditions-first",
       "file": "src/Attention.fs",
-      "claim": "ET (extra time) and SO (shootout) clocks are overtime",
+      "claim": "the game with the most named conditions leads the banner",
       "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
-      "restoredClean": true,
-      "seconds": 27
-    },
-    {
-      "id": "ed-skim-high",
-      "file": "src/Editorial.fs",
-      "claim": "three live games make the slate high urgency",
-      "origin": "field-tonight",
-      "verdict": "SURVIVED",
-      "failingRows": [],
-      "failingCount": 0,
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Attention: the game with the most named conditions leads the banner"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 26
+    },
+    {
+      "id": "ed-first-leg-is-stakes",
+      "file": "src/Editorial.fs",
+      "claim": "a first-leg game counts as cup stakes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Editorial: a first-leg note counts as cup stakes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
     }
   ]
 }
