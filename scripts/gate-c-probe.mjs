@@ -76,13 +76,31 @@ const main = async () => {
   const rs = nba.body?.resultSets?.[0] ?? nba.body?.resultSet ?? null
   out.reads.nbaTeamStats = { path: nba.path.slice(0, 120) + '...', http: nba.http, ms: nba.ms, bytes: nba.bytes, error: nba.error, head: nba.head, topKeys: nba.body && typeof nba.body === 'object' ? Object.keys(nba.body) : null,
     headers: rs?.headers ?? null, rows: rs?.rowSet?.length ?? null, drtg: rs ? drtgAnomalies(rs) : null, sampleRow: rs?.rowSet?.[0] ?? null }
+  // CONTROLS (2026-11-30, after the relay's own src/nba-clutch-r2.js turned out to fetch stats.nba.com directly on a cron and to say a 520 was a header or parameter artefact):
+  //   1. the EXACT clutch call, through the relay's /nba-stats (a call known to have worked in June): does it work today?
+  //   2. team stats with the clutch call's FULL parameter list (it also sends Conference and Division, which my first three variants did not)
+  //   3. the same team-stats call made DIRECTLY from this runner to stats.nba.com with the relay's header set (is a runner a viable builder of a snapshot?)
+  //   4. the relay's stored clutch snapshot (/nba-clutch/clutch_regular.json): how fresh, which season?
+  const FULL = { LeagueID: '00', Season: '2026-27', SeasonType: 'Regular Season', PerMode: 'PerGame', MeasureType: 'Advanced', PlusMinus: 'N', PaceAdjust: 'N', Rank: 'N', Outcome: '', Location: '', Month: '0', SeasonSegment: '', DateFrom: '', DateTo: '', OpponentTeamID: '0', VsConference: '', VsDivision: '', GameSegment: '', Period: '0', ShotClockRange: '', LastNGames: '0', GameScope: '', PlayerExperience: '', PlayerPosition: '', StarterBench: '', TwoWay: '0', Conference: '', Division: '' }
+  const qs = o => new URLSearchParams(o).toString()
+  const NBA_HEADERS = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', Referer: 'https://www.nba.com/stats/', Origin: 'https://www.nba.com', Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+  const summarize = (r, extra = {}) => { const set = r.body?.resultSets?.[0] ?? r.body?.resultSet ?? null; return { http: r.http, ms: r.ms, bytes: r.bytes, error: r.error, head: r.head, rows: set?.rowSet?.length ?? null, hasDefRating: set?.headers?.includes('DEF_RATING') ?? null, ...extra } }
+  const direct = async (url, timeoutMs = 45000) => { const t = Date.now(); try { const r = await fetch(url, { headers: NBA_HEADERS, signal: AbortSignal.timeout(timeoutMs) }); const text = await r.text(); let body = null; try { body = JSON.parse(text) } catch {} return { http: r.status, ms: Date.now() - t, bytes: text.length, body, head: body === null ? text.slice(0, 200) : undefined } } catch (e) { return { http: null, ms: Date.now() - t, error: String(e?.name ?? '') + ': ' + String(e?.message ?? e) } } }
+  out.reads.controls = {
+    relayClutchExact: summarize(await get(`/nba-stats/leaguedashteamclutch?${qs({ ...FULL, Season: '2025-26', ClutchTime: 'Last 5 Minutes', AheadBehind: 'Ahead or Behind', PointDiff: '5' })}`)),
+    relayTeamStatsFullParams: summarize(await get(`/nba-stats/leaguedashteamstats?${qs(FULL)}`)),
+    runnerDirectTeamStats: summarize(await direct(`https://stats.nba.com/stats/leaguedashteamstats?${qs(FULL)}`)),
+    runnerDirectLeagueLeaders: summarize(await direct(`https://stats.nba.com/stats/leagueLeaders?${qs({ LeagueID: '00', PerMode: 'Totals', Scope: 'S', Season: '2026-27', SeasonType: 'Regular Season', StatCategory: 'PTS' })}`)),
+  }
+  const snap = await get('/nba-clutch/clutch_regular.json')
+  out.reads.clutchSnapshot = { http: snap.http, ms: snap.ms, error: snap.error, head: snap.head, updated: snap.body?.updated ?? null, seasonType: snap.body?.seasonType ?? null, teams: snap.body?.teams ? Object.keys(snap.body.teams).length : null }
   // NHL: team special teams on the stats host (expected: refused by the relay's allow-list), and what the allowed standings rows carry.
   const pp = await get('/nhl-stats/team/powerplay?cayenneExp=seasonId=20262027%20and%20gameTypeId=2')
   out.reads.nhlStatsPowerplay = { path: pp.path, http: pp.http, ms: pp.ms, error: pp.error, body: pp.body ?? undefined, head: pp.head }
   const st = await get('/nhl/v1/standings/now')
   const row = st.body?.standings?.[0] ?? null
   out.reads.nhlStandings = { path: st.path, http: st.http, ms: st.ms, error: st.error, rows: st.body?.standings?.length ?? null, rowKeys: row ? Object.keys(row) : null, specialTeamsLikeKeys: row ? specialTeamsKeys(Object.keys(row)) : null }
-  out.coverage = 'read 5 requests once each (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
+  out.coverage = 'read 9 requests once each (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/gate-c-probe-latest.json', JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(out, null, 2))
