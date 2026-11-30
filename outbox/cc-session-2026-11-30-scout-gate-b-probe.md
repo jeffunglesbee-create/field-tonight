@@ -1,0 +1,15 @@
+# Session 2026-11-30: Scout's Gate B (milestone proximity) probed before any code (handoff task 6, first item)
+
+**Claim under test:** jubilant-bassoon's Scout Gate B ("a player within 5% of a milestone") could be ported here if the relay serves its input. The client reads `GET /bdl/nba/v1/season_averages?season=2025&per_page=100` (BallDontLie, key injected by the relay), multiplies each player's `pts`/`ast`/`reb` average by `games_played`, and asks whether that SEASON TOTAL is within 5% of the next of [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]. (Read from `src/legacy/field.js` `fetchBDLMilestones`/`nearestMilestone`, 2026-11-30.)
+
+**Measured (Rule 73: date 2026-11-30, a GitHub runner against the live relay, `scripts/bdl-milestone-probe.mjs`, NBA in season; `outbox/bdl-milestone-probe-latest.json`):**
+- `season=2025&per_page=100`: HTTP 200, `{ "data": [], "meta": { "tier_required": "GOAT", "upstream_status": 401, "note": "BDL subscription tier required for this endpoint" } }`.
+- `season=2026&per_page=100`: the same answer.
+So the upstream refuses the key's tier (401) and the relay turns that into **HTTP 200 with an empty list**. Candidates found: 0, because there are 0 rows, not because no player is near a milestone.
+
+**What follows:**
+1. **Gate B has no input.** Not here, and not in the client either: `fetchBDLSeasonAverages` takes `d.data || []`, an empty list becomes `_bdlMilestonesCache[game] = null`, and `hasMilestone` is false for every game. The client's Gate B has been silently dead for as long as the tier has been refused (how long is NOT known; only today was measured). This is the failure `Scout.fs` was written to avoid ("a gate that cannot answer must say so, not return false"), and the reason `gateMilestone` here stays `Unanswerable`. **Nothing was built**: building a gate on an empty route would have shipped a gate that never fires.
+2. **A relay contract finding (Rule 60, the relay owns the contract):** a refused upstream tier is served as 200 with `data: []`, which a consumer cannot tell from "no players". The `meta` says why, but this client does not read `meta`. Not changed here (field-relay-nba is the owner's and out of this task); recorded for the owner. A GOAT-tier BDL subscription is the owner's decision (a spend); the probe can be re-run after it with the same trigger file.
+3. **Even with data, the rule is a SEASON-total milestone** (e.g. 500 points this season), not a career milestone, despite the Gate's name in the architecture note ("career milestone"). Whether that is what the owner wants is a question for the owner, not a thing to port silently.
+
+**Not verified / not read:** Gates C (stat anomaly) and D (World Cup stakes): not probed in this step. For D, the 2026 World Cup is over (no fixtures this month), so nothing to test until one is scheduled. For C, the client's `getStatOfDay` reads NHL PK%, NBA DRTG and MLB park factor from other caches; their routes were not measured. Other BDL routes (a lower tier may serve `players` or `games`) were not read. How long the tier has been refused.
