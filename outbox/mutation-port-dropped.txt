@@ -1,1 +1,3 @@
 live-sources-soccer-unknown-word-reads-as-live (anchor occurs 0 times here)
+bc-best-add-skips-held (EQUIVALENT: a service already held cannot cover a missed game (if it covered one of its outlets the game would resolve CoveredBy, not RequiresAddOn), so removing the filter never changes the recommendation)
+bc-best-add-needs-a-price (EQUIVALENT: no service in Broadcast.serviceInfo has MonthlyUsd = Some 0.0 (every price is None or above zero), so usd > 0.0 and usd >= 0.0 select the same services)

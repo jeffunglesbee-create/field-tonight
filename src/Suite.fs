@@ -5166,8 +5166,421 @@ let private crossSportAndEditorial () =
           (System.String('x', 90))
           "short line" ]
 
+// ---------------------------------------------------------------------------
+// Boundary rows for Broadcast, Calendar, Debrief, Attention and Editorial (2026-11-30). The first mutation run over those five modules (outbox/cc-session-2026-11-30-
+// mutations-for-the-new-modules.md) found 50 of 68 mutations SURVIVING: the rows written with the modules checked the happy path and not the edge. Each row below holds on the
+// edge and FAILS on the input a one-step-off version would give (Verify.fs requires the counterexample), so moving the edge turns it red.
+// ---------------------------------------------------------------------------
+
+let private boundaryRows () =
+    let g0 (id: string) (sport: Sport) : Desk.Game =
+        { Id = id; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+    let at (iso: string) = DateTimeOffset.Parse(iso, Globalization.CultureInfo.InvariantCulture)
+    let zone =
+        match Desk.amnestyZone (Final(2, 1, false)) with
+        | Some z -> z
+        | None -> failwith "unreachable: Final must yield AmnestyZone"
+    let mkOdds (hml: int option) (aml: int option) (lateMins: float option) : Desk.Odds =
+        { Source = "draftkings"; MoneylineHome = hml; MoneylineAway = aml; MoneylineDraw = None
+          CapturedAt = None; RawCapturedAt = None
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false
+          KickoffLateMinutes = lateMins }
+    let snap g st r : Attention.LiveSnapshot = { Game = g; State = st; Reading = r }
+    let now = at "2026-11-29T20:00:00Z"
+    let briefOf : Desk.Brief = { Id = None; BriefType = None; Text = None; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = None; Date = None }
+
+    // ---- Broadcast ---------------------------------------------------------
+    let streamsGame (streams: string) = { g0 "bc" Sport.NHL with Streams = Some streams }
+    let accessOf (svcs: Set<Broadcast.Service>) (streams: string) = (Broadcast.resolveGame svcs (streamsGame streams)).Access
+    let labelOf (svcs: Set<Broadcast.Service>) (sport: Sport) (streams: string) =
+        (Broadcast.resolveGame svcs { g0 "bc" sport with Streams = Some streams }).Label
+
+    [ Verify.check "Broadcast: holding Peacock covers NBC"
+          (fun (held, needed) -> Broadcast.bundleCovers held needed)
+          (Broadcast.Peacock, Broadcast.NBC)
+          (Broadcast.Peacock, Broadcast.USANet)
+
+      Verify.check "Broadcast: holding Sling does NOT cover NBC (the carriage rules are exact)"
+          (fun (held, needed) -> not (Broadcast.bundleCovers held needed))
+          (Broadcast.Sling, Broadcast.NBC)
+          (Broadcast.Sling, Broadcast.USANet)
+
+      Verify.check "Broadcast: an outlet name is matched after trimming its spaces"
+          (fun raw -> match Broadcast.parseOutlet raw with Broadcast.Known _ -> true | _ -> false)
+          "  Fox  "
+          "Foxx"
+
+      Verify.check "Broadcast: a stored service token is matched after trimming"
+          (fun raw -> Set.count (Broadcast.parseStoredServices raw) = 2)
+          " peacock ; sling "
+          "bogus;unknown"
+
+      Verify.check "Broadcast: empty entries of the streams column are dropped, not parsed as outlets"
+          (fun streams -> List.length (Broadcast.parseStreams (Some streams)) = 2)
+          "Fox,, ,ABC"
+          "Fox,ABC,CBS"
+
+      Verify.check "Broadcast: an outlet a bundle covers reads 'X via Y'"
+          (fun (svcs, expected: string) -> labelOf svcs Sport.EPL "USA Net" = expected)
+          (Set.singleton Broadcast.Sling, "USA Network via Sling TV")
+          (Set.singleton Broadcast.Sling, "USA Network")
+
+      Verify.check "Broadcast: an outlet held directly reads just its own name"
+          (fun (svcs, expected: string) -> labelOf svcs Sport.NHL "ESPN+" = expected)
+          (Set.singleton Broadcast.ESPNPlus, "ESPN+")
+          (Set.singleton Broadcast.ESPNPlus, "ESPN+ via ESPN+")
+
+      Verify.check "Broadcast: with two paid outlets the add-on offered is the cheaper one"
+          (fun (streams, expected) -> accessOf Set.empty streams = expected)
+          ("Peacock, DAZN", Broadcast.RequiresAddOn Broadcast.Peacock)
+          ("Peacock, DAZN", Broadcast.RequiresAddOn Broadcast.DAZN)
+
+      // ---- Calendar --------------------------------------------------------
+      Verify.check "Calendar: a soccer game blocks 120 minutes"
+          (fun (sport, minutes) -> Calendar.durationMinutes sport = minutes)
+          (Sport.EPL, 120)
+          (Sport.EPL, 150)
+
+      Verify.check "Calendar: a backslash in a TEXT value is escaped"
+          (fun (raw: string, expected: string) -> Calendar.escapeIcsText raw = expected)
+          ("a\\b", "a\\\\b")
+          ("a\\b", "a\\b")
+
+      Verify.check "Calendar: a line of 76 characters is folded and one of 75 is not"
+          (fun (len, expectFolded) -> (Calendar.foldLine (String('x', len))).Contains "\r\n" = expectFolded)
+          (76, true)
+          (75, true)
+
+      Verify.check "Calendar: no physical line of a folded value is longer than 75 characters"
+          (fun (maxLen: int) -> (Calendar.foldLine (String('x', 200))).Split([| "\r\n" |], StringSplitOptions.None) |> Array.forall (fun l -> l.Length <= maxLen))
+          75
+          74
+
+      Verify.check "Calendar: a game with no parsed kickoff yields no calendar event at all"
+          (fun (g: Desk.Game) -> (Calendar.toIcsEvent Set.empty g).IsNone)
+          (g0 "cal-none" Sport.NBA)
+          { g0 "cal-some" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") }
+
+      Verify.check "Calendar: the calendar text ends with a CRLF"
+          (fun (suffix: string) ->
+              match Calendar.toIcsEvent Set.empty { g0 "cal-end" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") } with
+              | Some body -> body.EndsWith suffix
+              | None -> false)
+          "END:VCALENDAR\r\n"
+          "END:VCALENDAR\n\n"
+
+      Verify.check "Calendar: a blank venue produces no LOCATION line and a real one produces it"
+          (fun (venue: string option, expectLocation: bool) ->
+              match Calendar.toIcsEvent Set.empty { g0 "cal-venue" Sport.NBA with Venue = venue; StartTime = Some(at "2026-10-10T20:00:00Z") } with
+              | Some body -> body.Contains "LOCATION:" = expectLocation
+              | None -> false)
+          (Some "  ", false)
+          (Some "  ", true)
+
+      Verify.check "Calendar: a real venue produces a LOCATION line"
+          (fun (venue: string option, expectLocation: bool) ->
+              match Calendar.toIcsEvent Set.empty { g0 "cal-venue2" Sport.NBA with Venue = venue; StartTime = Some(at "2026-10-10T20:00:00Z") } with
+              | Some body -> body.Contains "LOCATION:" = expectLocation
+              | None -> false)
+          (Some "Prudential Center", true)
+          (Some "Prudential Center", false)
+
+      Verify.check "Calendar: a kickoff given with an offset is written in UTC"
+          (fun (expected: string) ->
+              match Calendar.toIcsEvent Set.empty { g0 "cal-utc" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00-04:00") } with
+              | Some body -> body.Contains expected
+              | None -> false)
+          "DTSTART:20261011T000000Z"
+          "DTSTART:20261010T200000Z"
+
+      Verify.check "Calendar: the UID comes from the game id"
+          (fun (expected: string) ->
+              match Calendar.toIcsEvent Set.empty { g0 "game-uid-77" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") } with
+              | Some body -> body.Contains expected
+              | None -> false)
+          "UID:game-uid-77@field-tonight"
+          "UID:home@field-tonight"
+
+      // ---- Debrief ---------------------------------------------------------
+      Verify.check "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT"
+          (fun (hs: int, as_: int, expected: Debrief.OddsScenario) ->
+              let g = { g0 "db" Sport.NBA with HomeScore = Some hs; AwayScore = Some as_; OpeningOdds = Decoded(mkOdds (Some -150) (Some 130) None) }
+              match Debrief.buildOddsStory zone g with
+              | Some s -> s.Scenario = expected
+              | None -> false)
+          (3, 1, Debrief.Chalk)
+          (3, 1, Debrief.Sweat)
+
+      Verify.check "Debrief: a favourite who wins by one is a SWEAT"
+          (fun (hs: int, as_: int, expected: Debrief.OddsScenario) ->
+              let g = { g0 "db" Sport.NBA with HomeScore = Some hs; AwayScore = Some as_; OpeningOdds = Decoded(mkOdds (Some -150) (Some 130) None) }
+              match Debrief.buildOddsStory zone g with
+              | Some s -> s.Scenario = expected
+              | None -> false)
+          (2, 1, Debrief.Sweat)
+          (2, 1, Debrief.Chalk)
+
+      Verify.check "Debrief: an overtime win by the favourite is a SWEAT even by several points"
+          (fun (ot: OvertimeStatus, expected: Debrief.OddsScenario) ->
+              let g = { g0 "db" Sport.NBA with HomeScore = Some 110; AwayScore = Some 104; Overtime = ot; OpeningOdds = Decoded(mkOdds (Some -150) (Some 130) None) }
+              match Debrief.buildOddsStory zone g with
+              | Some s -> s.Scenario = expected
+              | None -> false)
+          (WentToOvertime, Debrief.Sweat)
+          (RegulationOnly, Debrief.Sweat)
+
+      Verify.check "Debrief: an opening captured late tells no odds story"
+          (fun (late: float option) ->
+              let g = { g0 "db" Sport.NBA with HomeScore = Some 3; AwayScore = Some 1; OpeningOdds = Decoded(mkOdds (Some -150) (Some 130) late) }
+              (Debrief.buildOddsStory zone g).IsNone)
+          (Some 12.0)
+          None
+
+      Verify.check "Debrief: a non-finite lateness is not a late capture"
+          (fun (late: float) -> not (Debrief.openingCapturedLate (mkOdds (Some -150) (Some 130) (Some late))))
+          nan
+          12.0
+
+      Verify.check "Debrief: a positive moneyline prints with a plus sign"
+          (fun (n: int, expected: string) -> Debrief.fmtAmerican n = expected)
+          (150, "+150")
+          (150, "150")
+
+      Verify.check "Debrief: a brief longer than 300 characters is cut to 297 plus an ellipsis"
+          (fun (len: int, expectedLen: int) ->
+              match Debrief.buildFieldWasWatching zone (Some { briefOf with Text = Some(String('b', len)) }) with
+              | Some t -> t.Length = expectedLen
+              | None -> false)
+          (350, 298)
+          (350, 350)
+
+      Verify.check "Debrief: a brief of exactly 300 characters is kept whole"
+          (fun (len: int, expectedLen: int) ->
+              match Debrief.buildFieldWasWatching zone (Some { briefOf with Text = Some(String('b', len)) }) with
+              | Some t -> t.Length = expectedLen
+              | None -> false)
+          (300, 300)
+          (300, 298)
+
+      Verify.check "Debrief: high-tension minutes are shown only from one whole minute of 65-or-higher drama"
+          (fun (arc: string) ->
+              // a game decoded from the relay's JSON, because the sealed drama values cannot be built by hand
+              let json = sprintf "{\"id\":\"dbh\",\"sport\":\"EPL\",\"league\":\"EPL\",\"date\":\"2026-10-10\",\"home\":\"Arsenal\",\"away\":\"Leeds\",\"home_score\":2,\"away_score\":1,\"drama_peak\":70,\"drama_arc\":\"%s\",\"finalized_at\":\"2026-10-10 13:30:30\"}" arc
+              match Thoth.Json.Decode.fromString Desk.gameDecoder json with
+              | Ok g ->
+                  match Debrief.buildDramaUnsealed zone g with
+                  | Some d -> d.HighTensionMins.IsNone
+                  | None -> false
+              | Error _ -> false)
+          "[10,20,30]"
+          "[70,80,90,95]"
+
+      // ---- Attention -------------------------------------------------------
+      Verify.check "Attention: a close NBA game is within 5 in the fourth quarter and not within 6"
+          (fun (margin: int, expected: bool) ->
+              let s = snap (g0 "a" Sport.NBA) (InProgress(100 + margin, 100)) (LiveScore.LiveNow(100 + margin, 100, Some "Q4 1:00"))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          (5, true)
+          (6, true)
+
+      Verify.check "Attention: a game 6 points apart in the fourth quarter is not close"
+          (fun (margin: int, expected: bool) ->
+              let s = snap (g0 "a" Sport.NBA) (InProgress(100 + margin, 100)) (LiveScore.LiveNow(100 + margin, 100, Some "Q4 1:00"))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          (6, false)
+          (6, true)
+
+      Verify.check "Attention: a close football game is within 8 and 9 is not"
+          (fun (margin: int, expected: bool) ->
+              let s = snap (g0 "a" Sport.NFL) (InProgress(20 + margin, 20)) (LiveScore.LiveNow(20 + margin, 20, Some "Q4 2:00"))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          (9, false)
+          (9, true)
+
+      Verify.check "Attention: a close NHL game is within 1 in the third period and 2 is not"
+          (fun (margin: int, expected: bool) ->
+              let s = snap (g0 "a" Sport.NHL) (InProgress(3 + margin, 3)) (LiveScore.LiveNow(3 + margin, 3, Some "P3 4:00"))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          (2, false)
+          (2, true)
+
+      Verify.check "Attention: a close soccer game is late from the 75th minute and not at the 74th"
+          (fun (clk: string, expected: bool) ->
+              let s = snap (g0 "a" Sport.EPL) (InProgress(1, 1)) (LiveScore.LiveNow(1, 1, Some clk))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          ("74'", false)
+          ("74'", true)
+
+      Verify.check "Attention: a soccer game two goals apart is not close even at 80 minutes"
+          (fun (margin: int, expected: bool) ->
+              let s = snap (g0 "a" Sport.EPL) (InProgress(1 + margin, 1)) (LiveScore.LiveNow(1 + margin, 1, Some "80'"))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          (2, false)
+          (2, true)
+
+      Verify.check "Attention: a close baseball game is late from the 8th inning and not in the 7th"
+          (fun (clk: string, expected: bool) ->
+              let s = snap (g0 "a" Sport.MLB) (InProgress(3, 3)) (LiveScore.LiveNow(3, 3, Some clk))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          ("Top 7th", false)
+          ("Top 7th", true)
+
+      Verify.check "Attention: a baseball game three runs apart is not close even in the 9th"
+          (fun (margin: int, expected: bool) ->
+              let s = snap (g0 "a" Sport.MLB) (InProgress(3 + margin, 3)) (LiveScore.LiveNow(3 + margin, 3, Some "Bot 9th"))
+              (Attention.conditionsFor s |> List.contains Attention.CloseLate) = expected)
+          (3, false)
+          (3, true)
+
+      Verify.check "Attention: extra time (ET) and a shootout (SO) clocks are overtime"
+          (fun (clk: string, expected: bool) ->
+              let s = snap (g0 "a" Sport.EPL) (InProgress(1, 1)) (LiveScore.LiveNow(1, 1, Some clk))
+              (Attention.conditionsFor s |> List.contains Attention.Overtime) = expected)
+          ("ET 5'", true)
+          ("ET 5'", false)
+
+      Verify.check "Attention: a shootout clock is overtime"
+          (fun (clk: string, expected: bool) ->
+              let s = snap (g0 "a" Sport.EPL) (InProgress(1, 1)) (LiveScore.LiveNow(1, 1, Some clk))
+              (Attention.conditionsFor s |> List.contains Attention.Overtime) = expected)
+          ("SO 2", true)
+          ("SO 2", false)
+
+      Verify.check "Attention: a soccer clock with a plus sign is added time"
+          (fun (clk: string, expected: bool) ->
+              let s = snap (g0 "a" Sport.EPL) (InProgress(1, 0)) (LiveScore.LiveNow(1, 0, Some clk))
+              (Attention.conditionsFor s |> List.contains Attention.AddedTime) = expected)
+          ("90+2'", true)
+          ("90+2'", false)
+
+      Verify.check "Attention: a game-7 tag is an elimination and a game-8 tag is not"
+          (fun (tag: string, expected: bool) ->
+              let g = { g0 "a" Sport.NBA with Tags = Decoded [ tag ] }
+              let s = snap g (InProgress(50, 50)) (LiveScore.LiveNow(50, 50, Some "Q2 5:00"))
+              (Attention.conditionsFor s |> List.contains Attention.PlayoffElimination) = expected)
+          ("game 7", true)
+          ("game 8", true)
+
+      Verify.check "Attention: the game with the most named conditions leads the banner"
+          (fun (expectedId: string) ->
+              let one = snap (g0 "a-one" Sport.NBA) (InProgress(100, 98)) (LiveScore.LiveNow(100, 98, Some "Q4 1:00"))
+              let two = snap { g0 "b-two" Sport.NBA with Tags = Decoded [ "elimination" ] } (InProgress(100, 98)) (LiveScore.LiveNow(100, 98, Some "Q4 1:00"))
+              match (Attention.evaluate now [ one; two ]).Banner with
+              | Attention.Fire(g, _) -> g.Id = expectedId
+              | _ -> false)
+          "b-two"
+          "a-one"
+
+      Verify.check "Attention: a game starting this very instant is Tonight, not Soon"
+          (fun (expectedTag: string) ->
+              let sched = snap { g0 "a" Sport.NBA with StartTime = Some now } Scheduled LiveScore.NoReading
+              Attention.bannerTag (Attention.evaluate now [ sched ]).Banner = expectedTag)
+          "TONIGHT"
+          "SOON"
+
+      Verify.check "Attention: Coming Up covers a game exactly 90 minutes away and not one 91 minutes away"
+          (fun (mins: float, expectedIn: bool) ->
+              let sched = snap { g0 "a" Sport.NBA with StartTime = Some(now.AddMinutes mins) } Scheduled LiveScore.NoReading
+              (not (List.isEmpty (Attention.evaluate now [ sched ]).ComingUp)) = expectedIn)
+          (90.0, true)
+          (91.0, true)
+
+      Verify.check "Attention: a game 75 minutes away is in Coming Up"
+          (fun (mins: float, expectedIn: bool) ->
+              let sched = snap { g0 "a" Sport.NBA with StartTime = Some(now.AddMinutes mins) } Scheduled LiveScore.NoReading
+              (not (List.isEmpty (Attention.evaluate now [ sched ]).ComingUp)) = expectedIn)
+          (75.0, true)
+          (75.0, false)
+
+      Verify.check "Attention: the minutes until a game round UP"
+          (fun (expected: int) ->
+              let sched = snap { g0 "a" Sport.NBA with StartTime = Some(now.AddMinutes 30.5) } Scheduled LiveScore.NoReading
+              match (Attention.evaluate now [ sched ]).Banner with
+              | Attention.Soon(_, m) -> m = expected
+              | _ -> false)
+          31
+          30
+
+      // ---- Editorial -------------------------------------------------------
+      Verify.check "Editorial: Stay Up opens at 19:00 ET and not at 18:00"
+          (fun (hr: int) -> (Editorial.buildStayUpSignal now hr [ snap (g0 "e" Sport.NBA) Scheduled LiveScore.NoReading ]).IsSome)
+          19
+          18
+
+      Verify.check "Editorial: Stay Up closes at 04:00 ET and still shows at 03:00"
+          (fun (hr: int) -> (Editorial.buildStayUpSignal now hr [ snap (g0 "e" Sport.NBA) Scheduled LiveScore.NoReading ]).IsSome)
+          3
+          4
+
+      Verify.check "Editorial: a scheduled coin-flip game counts within 3 hours of its start and not at 3.5"
+          (fun (hoursAhead: float, expectCoin: bool) ->
+              let g = { g0 "e" Sport.NBA with StartTime = Some(now.AddHours hoursAhead); OpeningOdds = Decoded(mkOdds (Some -110) (Some -110) None) }
+              match Editorial.buildStayUpSignal now 22 [ snap g Scheduled LiveScore.NoReading ] with
+              | Some su -> su.Reason.Contains "Coin-flip" = expectCoin
+              | None -> false)
+          (2.5, true)
+          (3.5, true)
+
+      Verify.check "Editorial: a scheduled coin-flip game 3.5 hours away is not yet a reason to stay up"
+          (fun (hoursAhead: float, expectCoin: bool) ->
+              let g = { g0 "e" Sport.NBA with StartTime = Some(now.AddHours hoursAhead); OpeningOdds = Decoded(mkOdds (Some -110) (Some -110) None) }
+              match Editorial.buildStayUpSignal now 22 [ snap g Scheduled LiveScore.NoReading ] with
+              | Some su -> su.Reason.Contains "Coin-flip" = expectCoin
+              | None -> false)
+          (3.5, false)
+          (3.5, true)
+
+      Verify.check "Editorial: when every game is final the verdict reads NO"
+          (fun (expected: string) ->
+              match Editorial.buildStayUpSignal now 22 [ snap (g0 "e" Sport.NBA) (Final(100, 90, false)) LiveScore.NoReading ] with
+              | Some su -> su.VerdictLabel = expected
+              | None -> false)
+          "NO"
+          "MAYBE"
+
+      Verify.check "Editorial: three live games make the slate High urgency and two make it Moderate"
+          (fun (live: int, expected: Editorial.SkimUrgency) -> (Editorial.buildSkim [ g0 "e1" Sport.NBA ] live).Urgency = expected)
+          (3, Editorial.High)
+          (2, Editorial.High)
+
+      Verify.check "Editorial: six games make the slate Moderate urgency and five make it Quiet"
+          (fun (n: int, expected: Editorial.SkimUrgency) -> (Editorial.buildSkim [ for i in 1 .. n -> g0 (sprintf "e%d" i) Sport.NBA ] 0).Urgency = expected)
+          (6, Editorial.Moderate)
+          (5, Editorial.Moderate)
+
+      Verify.check "Editorial: a slate of two sports says 'across 2 sports' and one sport names the sport"
+          (fun (games: Desk.Game list, fragment: string) -> (Editorial.buildSkim games 0).Text.Contains fragment)
+          ([ g0 "e1" Sport.NBA; g0 "e2" Sport.NHL ], "across 2 sports")
+          ([ g0 "e1" Sport.NBA; g0 "e2" Sport.NHL ], "slate")
+
+      Verify.check "Editorial: a first-leg note counts as cup stakes"
+          (fun (note: string option) -> (Editorial.buildSkim [ { g0 "e1" Sport.EPL with Note = note } ] 0).PlayoffCount = 1)
+          (Some "1st Leg")
+          None
+
+      Verify.check "Editorial: 'finalized' in a note is not a Final round badge, but 'Final' is"
+          (fun (note: string) -> (Editorial.roundBadgeText { g0 "e1" Sport.EPL with Note = Some note }).IsNone)
+          "Recap finalized at 22:00"
+          "Final"
+
+      Verify.check "Editorial: an aggregate note is cut at the next separator"
+          (fun (expected: string option) -> Editorial.roundBadgeText { g0 "e1" Sport.EPL with Note = Some "2nd Leg · Agg: 2-1 · extra" } = expected)
+          (Some "2nd Leg · Agg: 2-1")
+          (Some "2nd Leg · Agg: 2-1 · extra")
+
+      Verify.check "Editorial: the aggregate marker is found in any letter case"
+          (fun (expected: string option) -> Editorial.roundBadgeText { g0 "e1" Sport.EPL with Note = Some "2nd Leg · agg: 2-1" } = expected)
+          (Some "2nd Leg · agg: 2-1")
+          (Some "2nd Leg") ]
+
 let groups () : (string * Verify.Sealed list) list =
-    [ "Forecasts", forecast ()
+    [ "Boundaries of the five new modules", boundaryRows ()
+      "Forecasts", forecast ()
       "Time zones", zone ()
       "Matchups", matchup ()
       "Grading", grading ()

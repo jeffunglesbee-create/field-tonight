@@ -1859,22 +1859,6 @@ export const MUTATIONS = [
   "origin": "field-tonight"
  },
  {
-  "id": "bc-best-add-skips-held",
-  "file": "src/Broadcast.fs",
-  "claim": "the best service to add is never one already held",
-  "find": "|> List.filter (fun s -> not (Set.contains s userServices))",
-  "replace": "|> List.filter (fun s -> true)",
-  "origin": "field-tonight"
- },
- {
-  "id": "bc-best-add-needs-a-price",
-  "file": "src/Broadcast.fs",
-  "claim": "a free service is never recommended as an add",
-  "find": "| Some usd when usd > 0.0 ->",
-  "replace": "| Some usd when usd >= 0.0 ->",
-  "origin": "field-tonight"
- },
- {
   "id": "bc-total-counts-broadcast-games",
   "file": "src/Broadcast.fs",
   "claim": "the total counts games with a broadcast, not all games",
