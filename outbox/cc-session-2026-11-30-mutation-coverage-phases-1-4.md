@@ -67,7 +67,7 @@ Time: 74 s a mutation on average locally (4 builds at once on 4 cores). On the r
 
 **BUILD-ON-A.** The only CC-CMD in `docs/` is `CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md` (READY, nothing built). Its rulings bind phases A-E; none bars adding entries for modules those phases do not touch, and its cadence ruling (one run per phase, not per commit) is kept: this change triggers one run. I did not add the Phase E decoders' entries (3j): that is that phase's done condition, assigned there.
 
-**One premise refuted.** `CLAUDE.md` says the sandbox cannot run the browser row. In this container it ran: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs` passed `page-in-a-browser` in 34 s on the rows commit and 25 s on this one (the script adds `--no-sandbox` on that branch). Not tried: the row without that variable.
+**One premise refuted.** `CLAUDE.md` says the sandbox cannot run the browser row. In this container it ran: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs` passed `page-in-a-browser` in 34 s on the rows commit and 25 s on this one (the script adds `--no-sandbox` on that branch). Tried afterwards, same day, `scripts/render-check.mjs` alone against the built page: the default launch FAILS (`browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1255/...`: the repo's Playwright wants revision 1255, the container ships 1243); `PW_USE_SYSTEM_CHROMIUM=1` passes (64/64 checks); `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium` passes (64/64). With `GATE_NO_BROWSER=1` the gate prints `confidence 93% (13 of 14 rows) - NOT A PASS (rows not run)`. `CLAUDE.md`'s sentence was corrected to say exactly that.
 
 ## 7. Verified, and not verified
 
