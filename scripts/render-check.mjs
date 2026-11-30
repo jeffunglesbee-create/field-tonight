@@ -44,7 +44,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [] } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
@@ -60,6 +60,8 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
     if (p === '/bsd/events/live') return json(route, fx('live-capture-bsd-events-live-20261126-2338Z.json'))
     if (p === '/bsd/tennis/draw') return draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
+    // stats.nba.com leagueLeaders through the relay (Scout's Gate B), answered from the real captures of 2026-11-30 only when asked: every other section runs with it unmocked (aborted).
+    if (nbaStats && p === '/nba-stats/leagueLeaders') return json(route, fx(u.searchParams.get('Season') === 'All Time' ? 'nba-stats-leaders-career-20261130.json' : 'nba-stats-leaders-season-2026-27-20261130.json'))
     return route.abort()   // weather, the MLB schedule: unmocked on purpose; the page must name that, not crash
   })
   return seen
@@ -584,6 +586,28 @@ const main = async () => {
     check('Cleaner homepage keeps #status-drawer collapsed on healthy load, brings first card above 340px on desktop, and has 0px overflow',
       !desktop.drawerOpen && /\d+ games/.test(desktop.pillText) && desktop.firstCardTop < 340 && desktop.overflowPx <= 0 && errors.length === 0,
       JSON.stringify({ desktop, errors }))
+    await page.close()
+  }
+
+  // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
+  // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
+  // assists in the capture of 2026-11-30.
+  for (const answered of [true, false]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const nba = body.games.regular.find(x => x.sport === 'NBA')
+    Object.assign(nba, { home: 'Cavaliers', away: 'Hawks', streams: 'MSG', home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null,
+      opening_odds: null, closing_odds: null, start_time: '2026-10-10T23:00:00.000Z' })
+    await mockRelay(page, { contextBody: JSON.stringify(body), nbaStats: answered })
+    await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
+    await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(400)
+    const t = await page.evaluate(() => ({ scout: (document.getElementById('panel-scout-pick') || {}).innerText || '', collapse: (document.getElementById('panel-scout-pick') || {}).getAttribute('data-collapse') }))
+    if (answered) check('Scout\'s Pick names the milestone and credits NBA.com when the leaders feed answers',
+      /James Harden is 8 assists from 9,000 career assists \(NBA\.com\)/.test(t.scout) && /Cavaliers/.test(t.scout) && errors.length === 0, JSON.stringify({ t, errors }))
+    else check('when the leaders feed cannot be read the game does not qualify, and nothing is invented in its place',
+      !/Harden|NBA\.com/.test(t.scout) && t.collapse !== null && errors.length === 0, JSON.stringify({ t, errors }))
     await page.close()
   }
 

@@ -40,7 +40,9 @@ let mutable private loaded : Map<string, string> = Map.empty
 /// here rather than at each call site means a host cannot fill three of four and
 /// discover the fourth only when a row throws.
 let paths =
-    [ "data/statsapi-schedule-2026-06-29.json"
+    [ "fixtures/nba-stats-leaders-season-2026-27-20261130.json"
+      "fixtures/nba-stats-leaders-career-20261130.json"
+      "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
       "data/tennis-draw.json"
       "data/standings-eng1-2026-11-08.json" ]
@@ -96,6 +98,11 @@ let statsapiNested () : string = nestGames (statsapiSchedule ())
 /// same thing" has an input for which it is false.
 let statsapiNestedAltered () : string =
     nestGames ((statsapiSchedule ()).Replace("\"wins\": 39", "\"wins\": 40"))
+
+/// stats.nba.com `leagueLeaders` through the relay, as the runner of 2026-11-30 read it (outbox/nba-stats-milestone-probe-latest.json): season 2026-27 totals (484 rows,
+/// 30 teams) and career totals of the active players (566 rows), byte for byte.
+let nbaLeadersSeason () : string = read "fixtures/nba-stats-leaders-season-2026-27-20261130.json"
+let nbaLeadersCareer () : string = read "fixtures/nba-stats-leaders-career-20261130.json"
 
 /// A real live tennis payload, captured 2026-09-06 from
 /// `/bsd/tennis/matches/live` by `scripts/capture-tennis-fixture.mjs`.

@@ -139,7 +139,7 @@ let private placeable (g: Game) : Result<DateTimeOffset, NotPlacedReason> =
 
 /// The whole board for a slate, at `now`. Every window of the day is listed, empty or
 /// not; every game is either in exactly one window or named in `NotPlaced`.
-let boardAt (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
+let boardAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
     let weekend = isWeekendDate slateDate
     let placed, notPlaced =
         games
@@ -159,13 +159,19 @@ let boardAt (now: DateTimeOffset) (slateDate: string) (games: Game list) (series
         windowsFor weekend
         |> List.map (fun w ->
             let gs = byWindow |> List.filter (fun (id, _) -> id = w.Id) |> List.map snd
-            { Window = w; Games = gs; Outcome = chooseScoutAt now gs seriesEntries })
+            { Window = w; Games = gs; Outcome = chooseScoutAtWith milestones now gs seriesEntries })
       NotPlaced =
         notPlaced
         |> List.choose (fun (g, r) -> match r with Error why -> Some(g, why) | Ok _ -> None) }
 
+let boardAt (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
+    boardAtWith Milestones.NotRead now slateDate games seriesEntries
+
+let boardWith (milestones: Milestones.Feed) (slateDate: string) (games: Game list) (seriesEntries: int) =
+    boardAtWith milestones DateTimeOffset.UtcNow slateDate games seriesEntries
+
 let board (slateDate: string) (games: Game list) (seriesEntries: int) =
-    boardAt DateTimeOffset.UtcNow slateDate games seriesEntries
+    boardWith Milestones.NotRead slateDate games seriesEntries
 
 let notPlacedText (why: NotPlacedReason) =
     match why with

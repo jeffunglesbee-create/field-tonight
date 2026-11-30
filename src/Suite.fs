@@ -5583,8 +5583,222 @@ let private boundaryRows () =
           (Some "2nd Leg · agg: 2-1")
           (Some "2nd Leg") ]
 
+// ---------------------------------------------------------------------------
+// Scout's Gate B (src/Milestones.fs): stats.nba.com leagueLeaders, season and career totals. Decoded from the REAL captures of 2026-11-30 (test/fixtures/), so the rows
+// hold today's actual players, and from the exact shape that killed the client's BDL gate (200 with an empty list).
+// ---------------------------------------------------------------------------
+
+let private milestoneRows () =
+    let seasonBody () = Fixtures.nbaLeadersSeason ()
+    let careerBody () = Fixtures.nbaLeadersCareer ()
+    let bdlShape = """{"data":[],"meta":{"tier_required":"GOAT","upstream_status":401,"note":"BDL subscription tier required for this endpoint"}}"""
+    let nbaGame (home: string) (away: string) : Desk.Game =
+        { Id = "ms"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "ms"; BsdEventId = None; FinalizedAt = None }
+    let real () = Milestones.ofBodies (Ok(seasonBody ())) (Ok(careerBody ()))
+    let namesOf (feed: Milestones.Feed) (pick: Milestones.Part * Milestones.Part -> Milestones.Part) =
+        match feed with
+        | Milestones.Answered(s, c) ->
+            match pick (s, c) with
+            | Milestones.Loaded ms -> ms |> List.map (fun m -> m.Player, m.Total, m.Gap) |> List.sort
+            | Milestones.Failed why -> [ ("FAILED: " + why, 0, 0) ]
+        | Milestones.NotRead -> [ ("NOT READ", 0, 0) ]
+
+    [ Verify.check "Milestones: the real season capture decodes to 484 rows with the columns the gate reads"
+          (fun body ->
+              match Milestones.decodeResultSet body with
+              | Ok rs -> List.length rs.Rows = 484 && List.contains "PLAYER_ID" rs.Headers && List.contains "TEAM" rs.Headers && List.contains "PTS" rs.Headers
+              | Error _ -> false)
+          (seasonBody ())
+          (careerBody ())
+
+      Verify.check "Milestones: an answer with no rows is an ERROR with its own sentence, never an empty list"
+          (fun body -> Milestones.decodeResultSet body = Error "the feed answered with no rows")
+          """{"resultSet":{"headers":["PLAYER"],"rowSet":[]}}"""
+          (seasonBody ())
+
+      Verify.check "Milestones: the BDL refusal shape (200, data [], upstream 401) is a Failed feed, not 'nobody is near a milestone'"
+          (fun body ->
+              match Milestones.ofBodies (Ok body) (Ok body) with
+              | Milestones.Answered(Milestones.Failed _, Milestones.Failed _) -> true
+              | _ -> false)
+          bdlShape
+          (seasonBody ())
+
+      Verify.check "Milestones: today's season candidates are exactly Maxey 498/500, Tatum 480/500 and Mitchell 477/500 points"
+          (fun feed -> namesOf feed fst = [ ("Donovan Mitchell", 477, 23); ("Jayson Tatum", 480, 20); ("Tyrese Maxey", 498, 2) ])
+          (real ())
+          (Milestones.ofBodies (Ok(careerBody ())) (Ok(careerBody ())))
+
+      Verify.check "Milestones: today's career candidates include Harden 8,992 of 9,000 assists and Washington 997 of 1,000, and number eight in all"
+          (fun feed ->
+              let c = namesOf feed snd
+              List.length c = 8 && List.contains ("James Harden", 8992, 8) c && List.contains ("P.J. Washington", 997, 3) c)
+          (real ())
+          (Milestones.ofBodies (Ok(seasonBody ())) (Ok bdlShape))
+
+      Verify.check "Milestones: the career rows join the season rows on PLAYER_ID, and a join that matches nobody is an error"
+          (fun (career: string) ->
+              match Milestones.decodeResultSet (seasonBody ()), Milestones.decodeResultSet career with
+              | Ok s, Ok c -> (Milestones.careerMilestones s c |> Result.isOk)
+              | _ -> false)
+          (careerBody ())
+          """{"resultSet":{"headers":["PLAYER_ID","PTS","AST","REB"],"rowSet":[[1,5,5,5]]}}"""
+
+      Verify.check "Milestones: when the season rows are unreadable the career part says it needs them (the career rows carry no team)"
+          (fun feed ->
+              match feed with
+              | Milestones.Answered(Milestones.Failed _, Milestones.Failed why) -> why.Contains "need the season rows"
+              | _ -> false)
+          (Milestones.ofBodies (Ok bdlShape) (Ok(careerBody ())))
+          (real ())
+
+      Verify.check "Milestones: all 30 team abbreviations of the real capture are in the team table"
+          (fun body ->
+              match Milestones.decodeResultSet body with
+              | Ok rs ->
+                  let ix = rs.Headers |> List.findIndex (fun h -> h = "TEAM")
+                  let abbrs = rs.Rows |> List.choose (fun r -> match List.item ix r with Milestones.Str s -> Some s | _ -> None) |> List.distinct
+                  List.length abbrs = 30 && abbrs |> List.forall (fun a -> Milestones.teams |> List.exists (fun (t, _) -> t = a))
+              | Error _ -> false)
+          (seasonBody ())
+          """{"resultSet":{"headers":["TEAM"],"rowSet":[["XXX"]]}}"""
+
+      Verify.check "Milestones: a game's team name matches its team by the nickname at the end, and nothing looser"
+          (fun (abbr: string, name: string) -> Milestones.teamMatches abbr name)
+          ("TOR", "Toronto Raptors")
+          ("TOR", "Raptors Jr")
+
+      Verify.check "Milestones: a bare nickname and a city-and-nickname both match, the abbreviation of another team does not"
+          (fun (abbr: string, name: string) -> Milestones.teamMatches abbr name)
+          ("LAC", "Clippers")
+          ("LAL", "Clippers")
+
+      Verify.check "Milestones: the season edge is 95% of the next threshold and is exact (475 of 500 yes, 474 no)"
+          (fun total -> (Milestones.nearest Milestones.SEASON_THRESHOLDS Milestones.SEASON_PERMILLE total).IsSome)
+          475
+          474
+
+      Verify.check "Milestones: the career edge is 98.5% (985 of 1,000 yes, 984 no)"
+          (fun total -> (Milestones.nearest Milestones.CAREER_AST_REB Milestones.CAREER_PERMILLE total).IsSome)
+          985
+          984
+
+      Verify.check "Milestones: a career assist milestone must also be inside the gap cap (8,992 of 9,000 yes; 983 of 1,000 is 98.3% so no)"
+          (fun (total: int) -> (Milestones.nearest Milestones.CAREER_AST_REB Milestones.CAREER_PERMILLE total |> Option.exists (fun (_, gap) -> gap <= Milestones.careerGapCap Milestones.Assists)))
+          8992
+          983
+
+      Verify.check "Milestones: the NBA season of a slate date (October to December start it, January to September belong to the one before)"
+          (fun (date: string, expected: string option) -> Milestones.seasonOf date = expected)
+          ("2026-11-30", Some "2026-27")
+          ("2026-11-30", Some "2025-26")
+
+      Verify.check "Milestones: January is still the season that began the autumn before"
+          (fun (date: string, expected: string option) -> Milestones.seasonOf date = expected)
+          ("2027-01-15", Some "2026-27")
+          ("2027-01-15", Some "2027-28")
+
+      Verify.check "Milestones: September belongs to the season before, October starts the new one, and a non-date is None"
+          (fun (date: string, expected: string option) -> Milestones.seasonOf date = expected)
+          ("2026-10-01", Some "2026-27")
+          ("2026-09-30", Some "2026-27")
+
+      Verify.check "Milestones: a September date is the earlier season, and garbage has no season"
+          (fun (date: string, expected: string option) -> Milestones.seasonOf date = expected)
+          ("2026-09-30", Some "2025-26")
+          ("not-a-date", Some "2025-26")
+
+      Verify.check "Milestones: the sentence names the player, the gap, the milestone and NBA.com (career, plural)"
+          (fun (m: Milestones.Milestone) -> Milestones.describe m = "James Harden is 8 assists from 9,000 career assists (NBA.com)")
+          { Player = "James Harden"; Team = "CLE"; Stat = Milestones.Assists; Scope = Milestones.CareerTotal; Total = 8992; Next = 9000; Gap = 8 }
+          { Player = "James Harden"; Team = "CLE"; Stat = Milestones.Assists; Scope = Milestones.SeasonTotal; Total = 8992; Next = 9000; Gap = 8 }
+
+      Verify.check "Milestones: a season sentence says this season, and one unit is singular"
+          (fun (m: Milestones.Milestone) -> Milestones.describe m = "Tyrese Maxey is 1 point from 500 points this season (NBA.com)")
+          { Player = "Tyrese Maxey"; Team = "PHI"; Stat = Milestones.Points; Scope = Milestones.SeasonTotal; Total = 499; Next = 500; Gap = 1 }
+          { Player = "Tyrese Maxey"; Team = "PHI"; Stat = Milestones.Points; Scope = Milestones.SeasonTotal; Total = 499; Next = 500; Gap = 2 }
+
+      Verify.check "Milestones: a career milestone speaks before a season one, then the smaller gap"
+          (fun (ms: Milestones.Milestone list) -> (Milestones.best ms |> Option.map (fun m -> m.Player)) = Some "Career Guy")
+          [ { Player = "Season Guy"; Team = "PHI"; Stat = Milestones.Points; Scope = Milestones.SeasonTotal; Total = 499; Next = 500; Gap = 1 }
+            { Player = "Career Guy"; Team = "PHI"; Stat = Milestones.Assists; Scope = Milestones.CareerTotal; Total = 8990; Next = 9000; Gap = 10 } ]
+          [ { Player = "Season Guy"; Team = "PHI"; Stat = Milestones.Points; Scope = Milestones.SeasonTotal; Total = 499; Next = 500; Gap = 1 } ]
+
+      Verify.check "Milestones: a career points milestone must be inside its gap cap (19,950 of 20,000 yes; 19,930 is 70 away so no)"
+          (fun (careerPts: int) ->
+              let season = sprintf "{\"resultSet\":{\"headers\":[\"PLAYER_ID\",\"PLAYER\",\"TEAM\"],\"rowSet\":[[7,\"Test Player\",\"CLE\"]]}}"
+              let career = sprintf "{\"resultSet\":{\"headers\":[\"PLAYER_ID\",\"PTS\",\"AST\",\"REB\"],\"rowSet\":[[7,%d,0,0]]}}" careerPts
+              match Milestones.decodeResultSet season, Milestones.decodeResultSet career with
+              | Ok s, Ok c ->
+                  match Milestones.careerMilestones s c with
+                  | Ok ms -> ms |> List.exists (fun m -> m.Stat = Milestones.Points && m.Scope = Milestones.CareerTotal)
+                  | Error _ -> false
+              | _ -> false)
+          19950
+          19930
+
+      Verify.check "Milestones: a name that merely ends in a nickname's letters is not that team"
+          (fun (name: string) -> not (Milestones.teamMatches "TOR" name))
+          "Fraptors"
+          "Toronto Raptors"
+
+      Verify.check "Gate B: a milestone on the AWAY side qualifies the game too"
+          (fun (g: Desk.Game) -> match (Scout.gateMilestoneFor (real ()) g).Answer with Scout.Qualifies why -> why.Contains "James Harden" | _ -> false)
+          (nbaGame "Atlanta Hawks" "Cleveland Cavaliers")
+          (nbaGame "Atlanta Hawks" "San Antonio Spurs")
+
+      // ---- the gate -------------------------------------------------------
+      Verify.check "Gate B: before the feed is read, an NBA game's gate is Unanswerable and says why"
+          (fun (g: Desk.Game) -> match (Scout.gateMilestoneFor Milestones.NotRead g).Answer with Scout.Unanswerable why -> why.Contains "not read yet" | _ -> false)
+          (nbaGame "Cavaliers" "Hawks")
+          { nbaGame "Cavaliers" "Hawks" with Sport = Sport.NHL }
+
+      Verify.check "Gate B: a game of a player near a milestone qualifies, and the reason carries NBA.com"
+          (fun (g: Desk.Game) -> match (Scout.gateMilestoneFor (real ()) g).Answer with Scout.Qualifies why -> why.Contains "James Harden" && why.Contains "(NBA.com)" | _ -> false)
+          (nbaGame "Cleveland Cavaliers" "Atlanta Hawks")
+          (nbaGame "Spurs" "Thunder")
+
+      Verify.check "Gate B: a game where nobody is near a milestone is a defined NO, once both scopes were read"
+          (fun (g: Desk.Game) -> match (Scout.gateMilestoneFor (real ()) g).Answer with Scout.DoesNotQualify _ -> true | _ -> false)
+          (nbaGame "Spurs" "Thunder")
+          (nbaGame "Cavaliers" "Hawks")
+
+      Verify.check "Gate B: when one scope could not be read, 'nobody' cannot be said: Unanswerable, not NO"
+          (fun (g: Desk.Game) ->
+              match (Scout.gateMilestoneFor (Milestones.ofBodies (Ok(seasonBody ())) (Ok bdlShape)) g).Answer with
+              | Scout.Unanswerable why -> why.Contains "career totals"
+              | _ -> false)
+          (nbaGame "Spurs" "Thunder")
+          (nbaGame "Cavaliers" "Hawks")
+
+      Verify.check "Gate B: a milestone found in the scope that WAS read still qualifies when the other failed"
+          (fun (g: Desk.Game) -> match (Scout.gateMilestoneFor (Milestones.ofBodies (Ok(seasonBody ())) (Ok bdlShape)) g).Answer with Scout.Qualifies why -> why.Contains "Donovan Mitchell" | _ -> false)
+          (nbaGame "Cavaliers" "Hawks")
+          (nbaGame "Spurs" "Thunder")
+
+      Verify.check "Gate B: a game of another sport is a defined NO, milestones are measured for NBA players only"
+          (fun (g: Desk.Game) -> match (Scout.gateMilestoneFor (real ()) g).Answer with Scout.DoesNotQualify why -> why.Contains "NBA players only" | _ -> false)
+          { nbaGame "Cavaliers" "Hawks" with Sport = Sport.NHL }
+          (nbaGame "Cavaliers" "Hawks")
+
+      // The game carries a listed local outlet (MSG): with none, Scout holds a game back as BroadcastUnknown whatever else it has (owner ruling 2026-11-17).
+      Verify.check "Gate B: Scout's verdict for a milestone game is Qualifying once the feed is read, and not before"
+          (fun feed -> match Scout.scoutVerdictWith feed { nbaGame "Cleveland Cavaliers" "Atlanta Hawks" with Streams = Some "MSG" } 0 with Scout.Qualifying _ -> true | _ -> false)
+          (real ())
+          Milestones.NotRead
+
+      Verify.check "Gate B: with no outlet listed, a milestone game is still held back as BroadcastUnknown (Gate 0's ruling is not overridden)"
+          (fun feed -> match Scout.scoutVerdictWith feed (nbaGame "Cleveland Cavaliers" "Atlanta Hawks") 0 with Scout.BroadcastUnknown _ -> true | _ -> false)
+          (real ())
+          Milestones.NotRead ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
+      "Gate B milestones", milestoneRows ()
       "Forecasts", forecast ()
       "Time zones", zone ()
       "Matchups", matchup ()

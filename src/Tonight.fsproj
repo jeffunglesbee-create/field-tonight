@@ -47,6 +47,7 @@
     <Compile Include="LineupsView.fs" />
     <Compile Include="Standings.fs" />
     <Compile Include="CardForecast.fs" />
+    <Compile Include="Milestones.fs" />
     <Compile Include="Scout.fs" />
     <Compile Include="Editorial.fs" />
     <Compile Include="DeepCuts.fs" />

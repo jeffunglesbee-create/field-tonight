@@ -200,7 +200,7 @@ let private gateAnswerText (answer: GateAnswer) =
     | DoesNotQualify because -> sprintf "no — %s" because
     | Unanswerable missing -> sprintf "cannot tell — needs %s" missing
 
-let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (games: Game list) (seriesEntries: int) =
+let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (milestones: Milestones.Feed) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     mount.removeAttribute "data-collapse"
     let panel = child mount (el "div" "pick-panel" "")
@@ -212,7 +212,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
     // `chooseScout`, not the first qualifier in slate order: precedence by gate,
     // then nearest to even, and whatever is still level is named, not hidden.
     // No gate names in this text: tab-check reads gate lines by splitting on them.
-    match chooseScout games seriesEntries with
+    match chooseScoutWith milestones games seriesEntries with
     | AllFinished qualified ->
         mount.setAttribute ("data-collapse", "every qualifying game has finished")
         child panel (el "p" "pick-empty"
@@ -261,7 +261,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
     | first :: _ ->
         child panel (el "h3" "pick-panel__what"
                         (sprintf "Gates — %s" (matchupText first.Sport first.Home first.Away))) |> ignore
-        for gate in gatesFor first seriesEntries do
+        for gate in gatesWith milestones first seriesEntries do
             let row = child panel (el "div" (gateClass gate.Answer) "")
             child row (el "div" "gate__name" gate.Name) |> ignore
             child row (el "div" "gate__answer" (gateAnswerText gate.Answer)) |> ignore
@@ -286,7 +286,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
                                      (String.concat ", " unmodelled))) |> ignore
 
 let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int) =
-    renderScoutPickWith mount Set.empty games seriesEntries
+    renderScoutPickWith mount Set.empty Milestones.NotRead games seriesEntries
 
 // ---------------------------------------------------------------------------
 // Deep Cuts
@@ -297,7 +297,7 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
 // counted by reason at the foot, so the panel never reads as more complete than it is.
 // No gate names in this text, for the same reason as Scout's leader line.
 
-let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (slateDate: string) (games: Game list) (seriesEntries: int) =
+let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (milestones: Milestones.Feed) (slateDate: string) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "pick-panel" "")
     child panel (el "h2" "" "Deep Cuts") |> ignore
@@ -305,7 +305,7 @@ let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service
                     ("One hidden game for each part of the day, chosen by Scout's Pick's rules. "
                      + "A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, "
                      + "Scout's Pick and Pick'em are unchanged.")) |> ignore
-    let b = DeepCuts.board slateDate games seriesEntries
+    let b = DeepCuts.boardWith milestones slateDate games seriesEntries
     mount.removeAttribute "data-collapse"
     if not (b.Windows |> List.exists (fun r -> match r.Outcome with Chosen _ -> true | _ -> false)) then
         mount.setAttribute ("data-collapse", "no deep cut on this slate")
@@ -358,4 +358,4 @@ let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service
         child panel (el "p" "pick-empty deep-cuts__unplaced" (sprintf "Not placed in a window: %s." counts)) |> ignore
 
 let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (seriesEntries: int) =
-    renderDeepCutsWith mount Set.empty slateDate games seriesEntries
+    renderDeepCutsWith mount Set.empty Milestones.NotRead slateDate games seriesEntries

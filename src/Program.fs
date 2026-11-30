@@ -729,6 +729,8 @@ let private start () =
                 | Ok svcs -> svcs, None
                 | Error err -> Set.empty, Some err
             let userServices, setUserServices = Solid.createSignal initialServices
+            // Scout's Gate B input (stats.nba.com leagueLeaders through the relay): read ONCE per slate load, below, and held here so the Scout panels redraw when it lands.
+            let milestoneFeed, setMilestoneFeed = Solid.createSignal Milestones.NotRead
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
 
             let toggleService (svc: Broadcast.Service) =
@@ -892,6 +894,28 @@ let private start () =
                                     | Error why -> setTableFor sport (CardForecast.Unavailable("unreadable — " + why))))
                 // ── end standings request ───────────────────────────────────────
 
+            // Scout's Gate B: the NBA's season totals and career totals (stats.nba.com via the relay, ADR-003), two pulls, once per slate load, only when the slate has an
+            // NBA game. A pinned capture reads nothing and says so. A failure is a named `Failed`, never an empty list.
+            if games |> List.exists (fun g -> g.Sport = Sport.NBA) then
+                match queryParam "data", Milestones.seasonOf payload.Date with
+                | Some _, _ ->
+                    let pinned = Milestones.Failed "not fetched on a pinned capture"
+                    setMilestoneFeed (Milestones.Answered(pinned, pinned))
+                | None, None ->
+                    let bad = Milestones.Failed(sprintf "the slate date %s is not an ISO date, so the season is unknown" payload.Date)
+                    setMilestoneFeed (Milestones.Answered(bad, bad))
+                | None, Some season ->
+                    let leaders = RELAY_BASE + "/nba-stats/leagueLeaders?LeagueID=00&PerMode=Totals&Scope=S&SeasonType=Regular+Season&StatCategory=PTS"
+                    Epoch.fetchText epoch FETCH_TIMEOUT_MS (leaders + "&Season=" + season)
+                    |> Promise.iter (fun seasonResult ->
+                        Epoch.fetchText epoch FETCH_TIMEOUT_MS (leaders + "&Season=All+Time&ActiveFlag=Yes")
+                        |> Promise.iter (fun careerResult ->
+                            Epoch.commit epoch (fun () ->
+                                setMilestoneFeed (
+                                    Milestones.ofBodies
+                                        (seasonResult |> Result.map (fun r -> r.Body))
+                                        (careerResult |> Result.map (fun r -> r.Body))))))
+
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
@@ -907,7 +931,7 @@ let private start () =
                 // The watch links follow `My services` the way the cards and the ambient rail do: an effect over the same signal, its own root disposed with the epoch.
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) games seriesEntries))
+                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) (milestoneFeed ()) games seriesEntries))
 
             // Deep Cuts: the same payload, one Scout's choice per window of the day.
             match document.getElementById "panel-deep-cuts" with
@@ -919,7 +943,7 @@ let private start () =
                     | Absent | EmptyOrFailed -> 0
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    Solid.createEffect (fun () -> PickView.renderDeepCutsWith mount (userServices ()) payload.Date games seriesEntries))
+                    Solid.createEffect (fun () -> PickView.renderDeepCutsWith mount (userServices ()) (milestoneFeed ()) payload.Date games seriesEntries))
 
             // Field's Pick comes from a DIFFERENT route — the analytics
             // newspaper bundle, not /context/date — so it is fetched separately

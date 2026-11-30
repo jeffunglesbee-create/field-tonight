@@ -239,9 +239,32 @@ let gateSeries (league: string option) (seriesEntries: int) : Gate =
 // like a gate that passed; a gate that reports what it needs is a to-do with an
 // address on it.
 
-let gateMilestone : Gate =
-    { Name = "Gate B — milestone within 5%"
-      Answer = Unanswerable "player milestone data (production reads BDL; not in /context/date)" }
+/// Gate B, answered from stats.nba.com `leagueLeaders` (see `Milestones.fs`: season totals and career totals, both scopes, the thresholds a PROPOSAL not a ruling).
+/// BallDontLie, the client's old source, has answered 200-and-empty since its tier was refused, so a feed that was not read or could not be read is `Unanswerable`
+/// with its reason, never a "no".
+let gateMilestoneFor (feed: Milestones.Feed) (game: Game) : Gate =
+    let name = "Gate B — a player near a milestone"
+    if game.Sport <> Sport.NBA then
+        // A defined "no", as the coin-flip band is for a three-way market: milestones are measured for NBA players only.
+        { Name = name; Answer = DoesNotQualify "milestones are measured for NBA players only" }
+    else
+        match feed with
+        | Milestones.NotRead -> { Name = name; Answer = Unanswerable "NBA milestone data (stats.nba.com via the relay; not read yet)" }
+        | Milestones.Answered(season, career) ->
+            let found =
+                [ for part in [ season; career ] do
+                    match part with
+                    | Milestones.Loaded ms -> yield! Milestones.forGame ms game.Home game.Away
+                    | Milestones.Failed _ -> () ]
+            match Milestones.best found with
+            | Some m -> { Name = name; Answer = Qualifies(Milestones.describe m) }
+            | None ->
+                match season, career with
+                | Milestones.Loaded _, Milestones.Loaded _ ->
+                    { Name = name; Answer = DoesNotQualify "no player of either team is near a season or career milestone (NBA.com)" }
+                | Milestones.Failed why, _ | _, Milestones.Failed why ->
+                    // One scope could not be read, so "no" cannot be said for it.
+                    { Name = name; Answer = Unanswerable(sprintf "NBA milestone data (%s)" why) }
 
 let gateStatAnomaly : Gate =
     { Name = "Gate C — stat anomaly >= 0.25"
@@ -361,15 +384,20 @@ let verdictOf (gates: Gate list) : ScoutVerdict =
             if unanswered.IsEmpty then NotQualifying gates else Indeterminate(unanswered, List.length gates)
 
 /// Every gate for one game, in the architecture doc's order.
-let gatesFor (game: Game) (seriesEntries: int) : Gate list =
+/// The gates for a game, Gate B read from `milestones`.
+let gatesWith (milestones: Milestones.Feed) (game: Game) (seriesEntries: int) : Gate list =
     [ gateBroadcast game.Streams
       gateSeries (Some game.League) seriesEntries
-      gateMilestone
+      gateMilestoneFor milestones game
       gateStatAnomaly
       gateWorldCup
       gateCoinFlip game ]
 
-let scoutVerdict (game: Game) (seriesEntries: int) = verdictOf (gatesFor game seriesEntries)
+/// With no milestone feed read (every caller that predates Gate B, and the suite).
+let gatesFor (game: Game) (seriesEntries: int) : Gate list = gatesWith Milestones.NotRead game seriesEntries
+
+let scoutVerdictWith (milestones: Milestones.Feed) (game: Game) (seriesEntries: int) = verdictOf (gatesWith milestones game seriesEntries)
+let scoutVerdict (game: Game) (seriesEntries: int) = scoutVerdictWith Milestones.NotRead game seriesEntries
 
 // ---------------------------------------------------------------------------
 // Choosing among qualifiers
@@ -438,7 +466,7 @@ type ScoutOutcome =
 /// the best game still to watch, so it rolls forward through the day as games
 /// end. A game under way stays in: it can still be watched. One pick at a time;
 /// a pick per daypart is filed separately (docs/CC-CMD-2026-11-15-scout-daypart-picks.md).
-let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+let chooseScoutAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
     let isFinished (g: Game) =
         match gameStateAt now g with
         | Final _ -> true
@@ -446,9 +474,9 @@ let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) 
     let allQualifiers =
         games
         |> List.choose (fun g ->
-            match scoutVerdict g seriesEntries with
+            match scoutVerdictWith milestones g seriesEntries with
             | Qualifying gates ->
-                let order = gatesFor g seriesEntries
+                let order = gatesWith milestones g seriesEntries
                 let best = gates |> List.map (precedenceOf order) |> List.min
                 let bestIsCoinFlip = (List.item best order).Name = (gateCoinFlip g).Name
                 Some(g, gates, best, (if bestIsCoinFlip then distanceFromEven g else None))
@@ -459,7 +487,7 @@ let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) 
         games
         |> List.filter (fun g ->
             not (isFinished g)
-            && (match scoutVerdict g seriesEntries with
+            && (match scoutVerdictWith milestones g seriesEntries with
                 | BroadcastUnknown _ -> true
                 | Qualifying _ | Disqualified _ | NotQualifying _ | Indeterminate _ -> false))
         |> List.length
@@ -491,9 +519,15 @@ let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) 
               Basis = basis
               Finished = finished }
 
-/// At the wall clock. The view's entry point; tests use `chooseScoutAt`.
+let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+    chooseScoutAtWith Milestones.NotRead now games seriesEntries
+
+/// At the wall clock. The view's entry point; tests use `chooseScoutAtWith`.
+let chooseScoutWith (milestones: Milestones.Feed) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+    chooseScoutAtWith milestones DateTimeOffset.UtcNow games seriesEntries
+
 let chooseScout (games: Game list) (seriesEntries: int) : ScoutOutcome =
-    chooseScoutAt DateTimeOffset.UtcNow games seriesEntries
+    chooseScoutWith Milestones.NotRead games seriesEntries
 
 /// One line naming what the verdict rests on.
 let verdictSummary (verdict: ScoutVerdict) =
