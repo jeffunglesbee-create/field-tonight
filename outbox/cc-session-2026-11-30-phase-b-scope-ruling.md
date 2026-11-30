@@ -13,3 +13,5 @@ Open: what `By Window` should be (see the question put to the owner).
 **Update 3:** owner rulings for Phases A, C, D, E and the cross-phase rules recorded in CC-CMD 3f, with the checks run (ADR-002 Defense 4 present; Standings.fs present; espn-standings referenced for eng.1 only in Program.fs:29; My Slate persistence not read). Still not building.
 
 **Update 4:** handoff reread end to end; findings in CC-CMD 3g. Main new fact: the matchup-splits stats have no live source (Gate C probe, 520 and 403), so that Phase E component is blocked pending an owner decision. Still not building.
+
+**Update 5:** handoff addendum (section 7) verified against the repo and relay source; CC-CMD 3h. Relay deploy state of `/nhl-stats/team/summary` unverified (sandbox cannot reach the relay). Still not building.

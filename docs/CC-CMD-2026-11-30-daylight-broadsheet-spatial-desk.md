@@ -123,6 +123,14 @@ Probed at HEAD: no named night-owl constant exists. The ET hour cuts live as lit
 5. **Win probability bar is buildable:** `Desk.winProbabilityFrom` (`Desk.fs` ~1656) already returns a three-way shape for soccer from moneylines; `CardForecast.fs` reads it. Passive market data, consistent with the Patent Defense record the handoff cites.
 6. **Cited but not read here:** Drive doc `1wc2J1c3WwpLRG0H2H_tGU0t9r1jkPYiHoiJI0A7s5zk` (Patent Defense Decision Record) and every legal claim in 4.2-4.3. Per Rule 45 no legal judgement is made; they are inherited and need a human.
 
+## 3h. Handoff addendum (section 7, `e76f09c`) checked; correction to 3g item 1
+
+Read in full and checked against the repo and the relay source (2026-11-30):
+- CONFIRMED: `e76f09c` is on `origin/main`. `outbox/gate-c-probe-latest.json` has `gateRuleReach` with NBA `avgPointsAgainst` maxDeviation 0.0852 and `avgPointsFor` 0.0981 over 30 teams, reaching the 0.25 gate 0 times, and ESPN NBA standings read HTTP 200 through the relay (165,094 bytes). `Scout.fs` `gateStatAnomaly` (line 269) and `gateWorldCup` (273) exist as described. `Game.Note` exists (`Desk.fs` 792, decoded from `"note"` at 1176). `Desk.Sport` has `FACup`, `EFLCup`, `EFLTrophy`, the six UEFA cases, `FIFAWorldCup`, `NBA`.
+- CONFIRMED IN SOURCE, NOT IN DEPLOY: `field-relay-nba/src/index.js:488` has `/team/summary` in the `/nhl-stats` allow-list on `origin/main`. This sandbox cannot reach the relay (curl returned 000), so "deployed and HTTP 200 through the relay" for `/nhl-stats/team/summary` is **unverified here**; the committed probe read the NHL paths DIRECT from a runner, not through the relay. First task of any Gate C build: one runner read of the relay route, artifact committed.
+- **Correction to 3g item 1:** NHL special-teams data is no longer "no live source" (the relay now allow-lists `/team/summary`; probe shows 32 rows from the NHL host). Still no source for: NBA Off/Def Rating (stats.nba.com 520; ESPN points for/against are a different measure and must be labelled PPG, not rating), and 5v5 xGF%. So Phase E's matchup-splits can include NHL PP%/PK% and NBA PPG for/against, with their rank copy from section 7.2, and must NOT include Off/Def Rtg or xGF%.
+- Gate C and D (section 7.2, 7.3) are separate work from Phases A-E (touch `Scout.fs`, `Program.fs`, `Suite.fs`, `mutations.mjs`). Not built; each needs its own session doc. Gate D's NBA branch stays `Unanswerable` until field-relay-nba populates `note` from ESPN (not done; relay change, own CC-CMD per BUILD-ON-A after searching existing ones).
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:
