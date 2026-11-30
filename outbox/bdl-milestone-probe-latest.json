@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-11-30T15:59:55.463Z",
+  "reads": [
+    {
+      "season": 2025,
+      "per_page": 100,
+      "http": 200,
+      "shape": {
+        "topKeys": [
+          "data",
+          "meta"
+        ],
+        "dataIsArray": true,
+        "rows": 0,
+        "firstRowKeys": null,
+        "meta": {
+          "tier_required": "GOAT",
+          "upstream_status": 401,
+          "note": "BDL subscription tier required for this endpoint"
+        }
+      },
+      "unreadableStatCells": 0,
+      "candidates": 0,
+      "topCandidates": [],
+      "sampleRow": null
+    },
+    {
+      "season": 2026,
+      "per_page": 100,
+      "http": 200,
+      "shape": {
+        "topKeys": [
+          "data",
+          "meta"
+        ],
+        "dataIsArray": true,
+        "rows": 0,
+        "firstRowKeys": null,
+        "meta": {
+          "tier_required": "GOAT",
+          "upstream_status": 401,
+          "note": "BDL subscription tier required for this endpoint"
+        }
+      },
+      "unreadableStatCells": 0,
+      "candidates": 0,
+      "topCandidates": [],
+      "sampleRow": null
+    }
+  ],
+  "coverage": "read 2 of 2 seasons (2025, 2026) at per_page=100, one page each; NOT read: further pages, other stats routes, player ids, the other sports (Gates C and D)"
+}
