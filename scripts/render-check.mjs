@@ -549,9 +549,12 @@ const main = async () => {
     check('switching Sling on changes the label in Scout\'s Pick AND Deep Cuts to the covered one, the same moment the card says it is covered',
       after.card.includes('covered') && after.scout.length === 1 && after.deep.length === 1 && /USA Network via /.test(after.scout[0]) && /USA Network via /.test(after.deep[0]) && errors.length === 0,
       JSON.stringify({ before, after, errors }))
-    // The services card collapses after each toggle (the watch panel redraws; measured 2026-11-30 on the code before this change too, recorded as its own finding), so it is opened again.
-    await page.locator('#panel-watch-free .wf-services__summary').click()
-    await page.locator('#panel-watch-free input[data-service="sling"]').uncheck()
+    // The services section must still be open after a toggle, with the keyboard focus still on the checkbox that was toggled (the panel redraws its whole mount;
+    // measured 2026-11-30 that it used to close and drop focus after every toggle). The second toggle below is made WITHOUT reopening it.
+    const kept = await page.evaluate(() => ({ open: !!document.querySelector('#panel-watch-free details.wf-services')?.open,
+      focus: (document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-service')) || null }))
+    check('after a toggle the My services section is still open and the focus is still on the toggled checkbox', kept.open === true && kept.focus === 'sling', JSON.stringify(kept))
+    await page.locator('#panel-watch-free input[data-service="sling"]').uncheck({ timeout: 3000 }).catch(() => {})
     await page.waitForTimeout(300)
     const back = await read()
     check('Field\'s Pick follows too: its watch link reads "Watch (USA Network)" before and "USA Network via ..." after Sling is on',

@@ -36,6 +36,21 @@ let render
     (onToggle: Service -> unit) =
 
     let report = arbitrageReport userServices games
+    // This panel is redrawn whole on every toggle. Read what the viewer was in the middle of BEFORE the mount is cleared, and put it back after: whether
+    // `My services` was open (switching on a second service must not mean opening it again) and which checkbox had the keyboard focus (a redraw drops it).
+    let wasOpen =
+        match mount.querySelector "details.wf-services" with
+        | null -> false
+        | d -> d.hasAttribute "open"
+    let focusedService =
+        match document.activeElement with
+        | null -> None
+        | a ->
+            if mount.contains a then
+                match a.getAttribute "data-service" with
+                | null -> None
+                | key -> Some key
+            else None
     mount.innerHTML <- ""
 
     if report.TotalWithBroadcast = 0 then
@@ -143,4 +158,11 @@ let render
             grid.appendChild lbl |> ignore
 
         details.appendChild grid |> ignore
+        if wasOpen then details.setAttribute ("open", "")
         mount.appendChild details |> ignore
+        match focusedService with
+        | Some key ->
+            match mount.querySelector (sprintf "input[data-service=\"%s\"]" key) with
+            | null -> ()
+            | input -> (input :?> HTMLElement).focus ()
+        | None -> ()
