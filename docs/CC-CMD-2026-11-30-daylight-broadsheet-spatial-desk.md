@@ -1,0 +1,81 @@
+# Claude Code Command — Daylight Broadsheet and the Spatial Desk (READY, NOTHING BUILT)
+
+**Branch:** main, direct commits, no feature branch, no PR
+**Repo:** field-tonight
+**Filed:** 2026-11-30, from the Antigravity handoff `outbox/` (commit 56445dc) and the prototypes in `docs/prototypes/` (731f6cf), checked against HEAD
+**Confidence gate:** `node scripts/confidence.mjs` >= 95 before every commit; `outbox/.trigger-gate-run` for the browser row
+**Status: READY, NOTHING BUILT.** The owner's instruction was "get this fully ready without building anything". No source file was changed to produce this document. Building starts when the owner says go, from Phase A, after the decisions in section 3 are made.
+
+## 1. The handoff against HEAD (it inspected `ca1bd8c`; HEAD is 31 commits later)
+
+Every row below was measured or read at HEAD on 2026-11-30, not carried over (Rule 72, Rule 79).
+
+| handoff says | HEAD says | consequence |
+|---|---|---|
+| "9+ stacked horizontal bars, ~600px, above the first card" | First card top is **322px at 1280, 314px at 1000, 445px at 390** (real Chromium, fixtures, `scratchpad/chrome-probe.mjs`). Above it: `header.masthead` 64px, `#jump-bar` 35px, `#panel-attention` 31px, `#my-slate` 19px. | A unified masthead ALREADY landed: `de8f2c7`, by the owner, "Consolidate homepage chrome into unified masthead while preserving original palette" (it also changed `render-check.mjs`, `AmbientView.fs`, `Program.fs`, `Scoreboard.fs`). **Phase B is partly done.** What remains of it is the 1-line live ticker, moving telemetry to a quiet footer with the loud failure banner, and the By Window rename. |
+| "lines 99-103 of render-check assert no tab strip and 7 stacked sections" | Now line 115 (`it is ONE page: no tab strip and no surface tabs`) and lines 118-119 (`the seven sections are all shown, in order, top to bottom`). | Phase C must change exactly these, with a recorded ruling (section 3, D3). |
+| "palette is `#060514 / #0b0920 / #0e0c24`" | Confirmed: `Palette.fs` lines 85-87 (`bg`, `card`, `card2`). `de8f2c7` kept it on purpose ("preserving original palette"). | Phase A is the first palette change; nothing has started it. |
+| "`teamTint` lifts lightness against a dark card2" | Confirmed: `Palette.fs` `teamTint` derives against `card2` (`lift (l + 0.01)` up to 0.97, from `max l0 0.35`), measured against the hex after quantisation. | The change is a surface parameter (`teamTintOn`), as the handoff says; the existing rows (Suite ~4017-4060, "clears AA ON THE CARD") must run on both surfaces. |
+| "Typography: closed 2-font union; build-site asserts /DM Sans/" | Confirmed: `Typography.fs` `ChakraPetch \| DmSans`, `allFonts`; `build-site.mjs` line ~86 `if (!/DM Sans/.test(scoreFont))`. `fonts/` holds `chakra-petch-600.woff2`, `-700.woff2`, `dm-sans-variable.woff2`. | An editorial serif is a THIRD font: the union, `allFonts`, `fontFamily`, the build assertion and (if self-hosted) `fonts/` change together. |
+| "Spoiler Shield: new" | A spoiler mode EXISTS: `Scoreboard.fs` ~1457 `is-spoiler-free`, `#sb-spoiler-toggle` ("Hide scores"), per-card Reveal. | Phase C upgrades it (ribbon, masks in rail/slate/dossier, debrief and sparkline hiding); it is not new. |
+| "`?game=` deep link" | `Program.fs` ~844 already reads `queryParam "game"`; the cards already copy `?date=&game=` links. | The dossier reuses it. |
+| "TV Guide appears in Scoreboard.fs and site/index.html" | `Scoreboard.fs` lines 589, 1469, 1545 and **`render-check.mjs` 307, 315, 320** (not `site/index.html`). | The rename touches the F# and the browser check together. |
+| legal claims (trademark owner, patent numbers and expiry, EPG prior art) | NOT verifiable here and not verified. | Per Rule 45 no legal assessment is made: the rename is the owner's ruling and is built; the legal text is recorded as inherited and for human review. |
+
+## 2. Two defects in the handoff's own token table (found by computing WCAG, `node` over the hex values)
+
+The handoff requires text >= 4.5:1 and `--edge-strong` >= 3.0:1 on every surface it lands on. The table as written fails both:
+
+- **Daylight text colours on `card2` (#ebe5d8) and `bg`:** `--must #9a6700` 4.28 on bg / 3.88 on card2; `--caution #b45309` 4.41 / 4.00; `--discovery #0f766e` 4.36 on card2. `--text`, `--dim-text` (5.01 / 5.70 / 4.54), `--watch`, `--red`, `--violet` pass. The whole Evening Dark text set passes.
+- **`--edge-strong`:** Daylight `#b9af9c` is 1.91 / 2.17 / 1.73 on bg / card / card2; Evening Dark `#545047` is 2.34 / 2.17 / 1.96. Both fail 3.0.
+
+Smallest same-hue corrections found (proposals, each needs the owner's yes; D1): must `#8b5d00` (5.04 / 5.73 / 4.57), caution `#a54c08` (5.07 / 5.77 / 4.60), discovery `#0e716a` (5.14 / 5.85 / 4.66), light edge-strong `#908266` (3.31 / 3.77 / 3.00), dark edge-strong `#716c60` (3.59 / 3.33 / 3.01). The repo ALREADY derives `edgeStrong` by rule (`Palette.fs` ~142-160, "the darkest point on the ... "), so the real fix is to derive both themes' edge from the same rule rather than hand-pick a hex.
+
+## 3. Decisions the owner makes before Phase A (answer in the order asked)
+
+- **D1.** Accept the section-2 corrections (derive edge-strong by the existing rule; darken must, caution, discovery minimally)? Or give different values.
+- **D2.** Editorial serif: system Georgia (no file, but a third `Font` case) or a self-hosted serif (a `fonts/` file and a build assertion). Chakra Petch: keep for labels, or drop (the handoff offers "swap Chakra Petch for the editorial face").
+- **D3.** `CLAUDE.md` records the 2026-11-27 owner ruling "one page, no tab strip". The handoff replaces it with four lenses. Confirm in writing that the 4-lens desk SUPERSEDES it (this becomes the recorded ruling in the Phase C session doc and in `CLAUDE.md`; `render-check.mjs` lines 115 and 118-119 change with it, with a deliberate break for each new check).
+- **D4.** Scope of Phase B now that the masthead exists: do only the remainder (ticker, telemetry footer with the loud failure banner, By Window), or also re-do the masthead as the handoff's Left/Center/Right layout?
+- **D5.** Phase F (Couch Mode, Morning-After auto-mode, print stylesheet): deferred as the handoff says, confirm.
+
+## 4. The contract surface the redesign must not break silently
+
+`render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:
+
+ids: `#decode-status` (state `ok` / `failed` / `warn`; FETCH FAILED must clear cards and stay loud), `#live-now`, `#live-now-draws`, `#live-now-drawer(-list)`, `#status-drawer(-summary)`, `#desk`, `#desk-alt`, `#my-slate`, `#jump-bar`, `#panel-attention`, `#panel-watch-free`, `#panel-desk-note`, `#panel-field-pick` / `-scout-pick` / `-deep-cuts`, `#panel-pickem`, `#panel-stats`, `#panel-weather`, `#panel-draw`, `#ambient-rail`, `#tennis-draw-picker`, `#sb-search`, `#sb-sport-select`, `#sb-spoiler-toggle`, `#sb-density-toggle`, `#sb-more-controls(-summary)`, `#next-day`; classes `.desk-card` (+ `--flippable`, `__flip-btn`, `__debrief-summary`, `__prov-*`), `.amb-card`, `.editorial-strip/-skim/-stayup`, `.wf-free-chip`, `.wf-services(__summary)`, `.pick-watch-link`, `.pk-ledger`, `.pk-sport`, `.sb-views`.
+F# and governance that read layout: the live poll region markers (`check-live-score-poll.mjs`), the pull-only region (`check-forecast-pull-only.mjs`), `check-scaffold.mjs` (6 properties, none about layout), `scripts/build-site.mjs` token injection.
+
+## 5. Phases (each: files, done condition as an ARTIFACT, proof it can fail, estimate)
+
+Every phase ends with: `node scripts/confidence.mjs` >= 95, an `outbox/cc-session-*` doc pairing the commit, `gate-run.yml` triggered, and (if it adds mutation-table entries) `mutation-run.yml` with `outbox/mutation-latest.json` `ok: true`. Probe first: each phase re-runs section 6 against its own HEAD before editing.
+
+- **A. Light-first palette and dual theme (about 3 h).** `Palette.fs` (two sealed token sets; `teamTintOn surface`), `build-site.mjs` (emit `:root` + `[data-theme="dark"]`, assertions for both), `site/index.html` (toggle in the masthead, `prefers-color-scheme` default, localStorage with try/catch), `Suite.fs`. Done: the suite proves, for BOTH themes, text >= 4.5 and edge >= 3.0 on every surface the token lands on, and every club tint >= 4.5, saturation-capped, `readsAsColour`, pairwise CIE76 distinguishable, on light and dark card2; a render-check section screenshots both themes at 1280 and 390 and asserts the computed `--bg` per theme; no raw `#` colour left outside tokens. Proof: break one token below 4.5 and one tint's lift direction; each turns a named row red.
+- **B. Remainder of the masthead (about 1.5 h; larger if D4 says redo).** `site/index.html`, `Program.fs`, `Scoreboard.fs`, `render-check.mjs` (sections B and E keep passing). Done: first-card top <= the measured 322 px at 1280 and no worse at 390; healthy `#decode-status` is in the quiet footer; `data-state` `failed` or `warn` renders a banner ABOVE `<main>` and clears the cards; zero occurrences of "TV Guide" in `src/`, `site/`, `scripts/` (grep as the artifact); view modes By Sport, By Time, By Window. Proof: force a 500 and assert the banner is first in tab order; revert the rename and watch the grep check go red.
+- **C. Four lenses, keyboard 1-4, command palette (about 4 h).** `Program.fs`, `site/index.html`, `Scoreboard.fs`, `BroadcastView.fs`, `render-check.mjs` lines 115-119 (D3). Done: one lens visible at a time; keys 1-4 switch and are ignored while typing or while the drawer is open; `?lens=` round-trips; the global My TV control updates badges in all four lenses; the Spoiler upgrade masks scores in cards, My Slate, rail and (later) dossier; Cmd/Ctrl-K finds a game by team, sport, network and `OTA`. Proof: a deliberate break for each new browser check (Rule 90), and the old two checks are replaced, not silenced, with the D3 ruling cited in the session doc.
+- **D. Zero-reflow inspector and slide-over dossier (about 5 h).** `AmbientView.fs`, new `Dossier.fs` / `DossierView.fs`, `site/index.html`, `Calendar.fs` reuse. Done: opening a dossier does not change any `.desk-card` bounding box (measured before and after); `[` and `]` step games; the four sub-tabs render from existing modules (`Debrief`, `CardForecast`, `LineupsView`, `Calendar`); live and upcoming games show the sealed-drama note and never a drama number (a DOM scan asserts no composite score outside the Amnesty zone); Escape and backdrop close and return focus. Proof: render a number into a live card on purpose and require the scan to go red.
+- **E. Expanded Edition, Stats and tables (about 5 h).** `Editorial.fs`, `DebriefView.fs`, `StatsView.fs`, `Standings.fs`. Done: no placeholder copy anywhere (grep for `check back` and `opens Tuesday` as the artifact); league tables show cutlines and `Tonight` links from REAL standings captures; the Edition omits diagnostic eyebrows and the "Post-game debrief (Amnesty):" prefix (DOM assertions); the lead story is chosen by factual state and broadcast, never a score.
+- **F. Deferred (not scheduled).** Couch Mode, Morning-After auto-mode, print stylesheet.
+
+## 6. Probe block (run first in the session; expected values at HEAD `731f6cf`)
+
+```
+git log --oneline -1                                   # 731f6cf docs: add interactive visual redesign prototypes (or a later commit; re-measure everything below)
+grep -n "060514\|0b0920\|0e0c24" src/Palette.fs        # lines 85-87
+grep -n "let teamTint\|TEAM_TINT_CONTRAST" src/Palette.fs
+grep -n "DM Sans" scripts/build-site.mjs               # the font assertion
+grep -n "ONE page\|top to bottom" scripts/render-check.mjs   # lines ~115, ~118
+grep -rn -i "tv guide" src site scripts                # Scoreboard.fs 589,1469,1545; render-check 307,315,320
+node build/VerifyMain.js | tail -1                     # 626/626 or higher, all green
+node scripts/mutation-record-check.mjs                # 0 problems
+PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome node scripts/render-check.mjs | tail -2   # 64/64
+```
+and the first-card-top measurement of section 1 (a scratch Playwright script; sandbox browser path as above).
+
+## 7. Done condition for the whole command
+
+`outbox/cc-session-*` docs for A-E each name the commit, the gate run id, and the artifact of its done condition; `outbox/confidence-latest.json` is 14 of 14 at the final HEAD; `outbox/mutation-latest.json` is `ok: true` over the table including the new entries; the deployed page passes `tonight-deployed-probe` plus one new probe that asserts the four lenses and the dossier on the live URL. "Deploy succeeded" is not a done condition.
+
+## 8. Not verified (said here so nobody reads this as a claim)
+
+The prototypes' behaviour in a browser beyond their presence in `docs/prototypes/`; that the owner approved this design (the handoff says so; D3 asks for it in writing); every legal statement in the handoff; browser support for `light-dark()` (use the `[data-theme]` custom properties as the primary path); whether Chromium's tab order and the dossier's focus return pass a screen reader.
