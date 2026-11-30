@@ -673,6 +673,25 @@ let private start () =
                 | node -> node.setAttribute ("datetime", viewedDate ())
             syncTitle ()
 
+            // `My services` is ONE signal for the whole page, created here (outside the desk arm and outside every root: a signal owns no effect) so the watch panel, the cards,
+            // the attention strip, the ambient rail and the pick panels all read the same value and follow a toggle together.
+            let initialServices, initialSvcErr =
+                match Broadcast.tryLoadServices () with
+                | Ok svcs -> svcs, None
+                | Error err -> Set.empty, Some err
+            let userServices, setUserServices = Solid.createSignal initialServices
+            let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
+
+            let toggleService (svc: Broadcast.Service) =
+                let current = userServices ()
+                let next =
+                    if Set.contains svc current then Set.remove svc current
+                    else Set.add svc current
+                setUserServices next
+                match Broadcast.trySaveServices next with
+                | Ok () -> setSvcStorageErr None
+                | Error err -> setSvcStorageErr (Some err)
+
             match document.getElementById "desk" with
             | null -> ()
             | mount ->
@@ -703,22 +722,6 @@ let private start () =
                     tables () |> Map.tryFind sport |> Option.defaultValue CardForecast.Pending
                 let setTableFor (sport: Sport) (state: CardForecast.TableState) =
                     setTables (Map.add sport state (tables ()))
-                let initialServices, initialSvcErr =
-                    match Broadcast.tryLoadServices () with
-                    | Ok svcs -> svcs, None
-                    | Error err -> Set.empty, Some err
-                let userServices, setUserServices = Solid.createSignal initialServices
-                let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
-
-                let toggleService (svc: Broadcast.Service) =
-                    let current = userServices ()
-                    let next =
-                        if Set.contains svc current then Set.remove svc current
-                        else Set.add svc current
-                    setUserServices next
-                    match Broadcast.trySaveServices next with
-                    | Ok () -> setSvcStorageErr None
-                    | Error err -> setSvcStorageErr (Some err)
 
                 let cardHandles = ref (ResizeArray<Scoreboard.CardHandle>())
 
@@ -843,11 +846,6 @@ let private start () =
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
-            let savedServices =
-                match Broadcast.tryLoadServices () with
-                | Ok svcs -> svcs
-                | Error _ -> Set.empty
-
             // Scout's Pick runs on the SAME payload the slate came from — its
             // gates read game fields, not a separate endpoint.
             match document.getElementById "panel-scout-pick" with
@@ -857,7 +855,10 @@ let private start () =
                     match payload.Series with
                     | Present rows -> List.length rows
                     | Absent | EmptyOrFailed -> 0
-                PickView.renderScoutPickWith mount savedServices games seriesEntries
+                // The watch links follow `My services` the way the cards and the ambient rail do: an effect over the same signal, its own root disposed with the epoch.
+                Solid.createRoot (fun dispose ->
+                    Epoch.onDispose epoch (fun () -> dispose.Invoke())
+                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) games seriesEntries))
 
             // Deep Cuts: the same payload, one Scout's choice per window of the day.
             match document.getElementById "panel-deep-cuts" with
@@ -867,7 +868,9 @@ let private start () =
                     match payload.Series with
                     | Present rows -> List.length rows
                     | Absent | EmptyOrFailed -> 0
-                PickView.renderDeepCutsWith mount savedServices payload.Date games seriesEntries
+                Solid.createRoot (fun dispose ->
+                    Epoch.onDispose epoch (fun () -> dispose.Invoke())
+                    Solid.createEffect (fun () -> PickView.renderDeepCutsWith mount (userServices ()) payload.Date games seriesEntries))
 
             // Field's Pick comes from a DIFFERENT route — the analytics
             // newspaper bundle, not /context/date — so it is fetched separately
@@ -883,7 +886,10 @@ let private start () =
                 |> Promise.iter (fun result ->
                     Epoch.commit epoch (fun () ->
                         let textResult = result |> Result.map (fun r -> r.Body)
-                        PickView.renderFieldPickWith mount games savedServices (Pick.resolveFetchOutcome textResult)))
+                        let outcome = Pick.resolveFetchOutcome textResult
+                        Solid.createRoot (fun dispose ->
+                            Epoch.onDispose epoch (fun () -> dispose.Invoke())
+                            Solid.createEffect (fun () -> PickView.renderFieldPickWith mount games (userServices ()) outcome))))
 
             // Pick'em runs on the same slate, and needs the date for storage
             // keying — the viewer's picks belong to the day they were made.

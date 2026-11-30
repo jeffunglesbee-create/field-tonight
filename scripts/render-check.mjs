@@ -517,6 +517,49 @@ const main = async () => {
     await page.close()
   }
 
+  // Q. My services reaches the pick panels: a watch label in Scout's Pick and Deep Cuts changes the moment a service that covers the outlet is switched on (measured 2026-11-30: the card
+  // went "IN YOUR SERVICES" while both panels kept the label drawn at load, from a one-time snapshot of the saved services). The crafted game: Canucks @ Devils, a level two-way
+  // market, still scheduled at the fixed clock, on "USA Net, MSGSN" (a local outlet keeps it a Scout candidate; USA Net is covered by a Sling bundle).
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const g = body.games.regular.find(x => x.id === 'NHL_2026-10-10_e401892470')
+    Object.assign(g, { streams: 'USA Net, MSGSN', home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null, closing_odds: null,
+      start_time: '2026-10-10T23:00:00.000Z', opening_odds: JSON.stringify({ source: 'render-check', moneyline: { home: -110, away: -110 }, captured_at: '2026-10-10T10:00:00.000Z' }) })
+    // Field's Pick's fixture names MLB_2026-07-07_reds_phillies as its leader; the same crafted row under that id puts the leader on this slate so its footer exists.
+    body.games.regular.push({ ...g, id: 'MLB_2026-07-07_reds_phillies', sport: 'MLB', league: null, home: 'Reds', away: 'Phillies', espn_event_id: null, bsd_event_id: null })
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
+    await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.waitForSelector('#panel-scout-pick .pick-watch-link', { timeout: 15000 }).catch(() => {})
+    const read = () => page.evaluate(() => ({
+      scout: [...document.querySelectorAll('#panel-scout-pick .pick-watch-link')].map(a => a.textContent),
+      deep: [...document.querySelectorAll('#panel-deep-cuts .pick-watch-link')].map(a => a.textContent),
+      field: [...document.querySelectorAll('#panel-field-pick .pick-watch-link')].map(a => a.textContent),
+      card: [...document.querySelectorAll('.desk-card')].filter(c => /Canucks|Devils/.test(c.innerText)).map(c => (c.querySelector('[data-watch-access]') || {}).getAttribute?.('data-watch-access')),
+    }))
+    const before = await read()
+    check('before any service is on, Scout\'s Pick and Deep Cuts offer "Watch (USA Network)" for the crafted game',
+      before.scout.length === 1 && before.deep.length === 1 && before.scout[0] === 'Watch (USA Network)' && before.deep[0] === 'Watch (USA Network)', JSON.stringify(before))
+    await page.locator('#panel-watch-free .wf-services__summary').click()
+    await page.locator('#panel-watch-free input[data-service="sling"]').check()
+    await page.waitForTimeout(300)
+    const after = await read()
+    check('switching Sling on changes the label in Scout\'s Pick AND Deep Cuts to the covered one, the same moment the card says it is covered',
+      after.card.includes('covered') && after.scout.length === 1 && after.deep.length === 1 && /USA Network via /.test(after.scout[0]) && /USA Network via /.test(after.deep[0]) && errors.length === 0,
+      JSON.stringify({ before, after, errors }))
+    // The services card collapses after each toggle (the watch panel redraws; measured 2026-11-30 on the code before this change too, recorded as its own finding), so it is opened again.
+    await page.locator('#panel-watch-free .wf-services__summary').click()
+    await page.locator('#panel-watch-free input[data-service="sling"]').uncheck()
+    await page.waitForTimeout(300)
+    const back = await read()
+    check('Field\'s Pick follows too: its watch link reads "Watch (USA Network)" before and "USA Network via ..." after Sling is on',
+      before.field.length === 1 && before.field[0] === 'Watch (USA Network)' && after.field.length === 1 && /USA Network via /.test(after.field[0]) && back.field[0] === 'Watch (USA Network)', JSON.stringify({ before: before.field, after: after.field, back: back.field }))
+    check('switching it off again takes the label back', back.scout[0] === 'Watch (USA Network)' && back.deep[0] === 'Watch (USA Network)', JSON.stringify(back))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()
