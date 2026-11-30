@@ -26,8 +26,11 @@ What that means, from field-laboratory's CLAUDE.md:
 
 - **A confidence gate before any commit** (>= 95, else report verbatim and stop): `node scripts/confidence.mjs`. A CONJUNCTION, not an average: every row
   must pass, so a row cannot be paid for with others (the laboratory's measured hole). Each row runs a real command; the score is earned from exit codes.
-  The sandbox cannot run the browser row, so its run says `NOT A PASS (rows not run)` (91% of 11); the full run is `gate-run.yml` (trigger
-  `outbox/.trigger-gate-run`), which records `outbox/confidence-latest.json`. A commit cites that run, or names the rows it did not run.
+  The browser row needs a Chromium. A sandbox that has one runs all 14 rows: in a Claude Code cloud container (measured 2026-11-30) `PW_USE_SYSTEM_CHROMIUM=1 node scripts/confidence.mjs`
+  and `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs` both passed 14 of 14, and the default launch failed with `Executable doesn't exist`
+  (the repo's Playwright wants revision 1255, that container ships 1243). A sandbox with no Chromium sets `GATE_NO_BROWSER=1`, and its run says `NOT A PASS (rows not run)`
+  (13 of 14, 93%). The full run on a runner is `gate-run.yml` (trigger `outbox/.trigger-gate-run`, or workflow_dispatch), which records `outbox/confidence-latest.json`. A commit
+  cites that run, or names the rows it did not run.
 - **An assertion is not trusted until it has failed on purpose** (Rule 90): break the thing, watch the check go red, restore. A check that
   has only ever passed has proven nothing. A mutation harness must assert its own anchor is unique and applied.
 - **Compile the violation**: a claim the type system makes is proven by injecting the violation and requiring the compiler's own error.

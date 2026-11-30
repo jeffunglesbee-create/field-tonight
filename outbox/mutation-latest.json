@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-30T17:18:00.909Z",
+  "generated_at": "2026-11-30T20:59:04.866Z",
   "shards": 10,
   "ok": true,
   "tally": {
-    "CAUGHT": 301
+    "CAUGHT": 496
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 301 of 301 mutations in the table",
+  "coverage": "checked 496 of 496 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -21,7 +21,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 27
     },
     {
       "id": "venue-hand-row-roof-covered",
@@ -34,7 +34,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 28
     },
     {
       "id": "tiebreak-not-distinguished",
@@ -48,7 +48,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 31
     },
     {
       "id": "forecast-card-in-play-draws",
@@ -74,7 +74,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 29
     },
     {
       "id": "forecast-standings-fraction-is-rounded",
@@ -87,7 +87,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 30
     },
     {
       "id": "forecast-model-draw-share-falls-with-the-gap",
@@ -102,7 +102,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 30
     },
     {
       "id": "status-started-row-still-reads-scheduled",
@@ -118,7 +118,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 30
     },
     {
       "id": "live-full-time-becomes-final",
@@ -132,7 +132,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 29
     },
     {
       "id": "live-sources-text-hides-an-unreadable-feed",
@@ -145,7 +145,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 29
     },
     {
       "id": "feed-decoder-swaps-home-and-away",
@@ -162,7 +162,7 @@
       ],
       "failingCount": 28,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 29
     },
     {
       "id": "feed-string-score-is-coerced",
@@ -176,7 +176,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 30
     },
     {
       "id": "live-keys-ask-for-a-finalised-card",
@@ -190,7 +190,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 28
     },
     {
       "id": "feed-away-string-score-is-coerced",
@@ -204,7 +204,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 31
     },
     {
       "id": "live-halftime-folds-to-final",
@@ -217,7 +217,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 29
     },
     {
       "id": "twin-day-ignored",
@@ -230,7 +230,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 29
     },
     {
       "id": "twin-odds-ignored",
@@ -244,7 +244,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 29
     },
     {
       "id": "stopped-no-start-has-a-window",
@@ -257,7 +257,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 30
     },
     {
       "id": "other-name-join-flips-sides",
@@ -274,7 +274,7 @@
       ],
       "failingCount": 10,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 28
     },
     {
       "id": "aflw-live-key-missing",
@@ -287,7 +287,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 29
     },
     {
       "id": "tonight-colour-order",
@@ -300,7 +300,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 27
     },
     {
       "id": "tonight-deepcuts-unmodelled-called-non-contest",
@@ -313,7 +313,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 29
     },
     {
       "id": "bc-peacock-carries-nbc",
@@ -326,7 +326,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 30
     },
     {
       "id": "bc-stored-key-trimmed",
@@ -339,7 +339,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 30
     },
     {
       "id": "cal-final-crlf",
@@ -352,7 +352,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 29
     },
     {
       "id": "db-brief-ellipsis",
@@ -365,7 +365,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 29
     },
     {
       "id": "at-nhl-close-margin",
@@ -378,7 +378,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 30
     },
     {
       "id": "at-coming-up-boundary",
@@ -391,7 +391,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 31
     },
     {
       "id": "ed-finalized-is-not-a-final",
@@ -404,7 +404,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 29
     },
     {
       "id": "ms-no-rows-is-an-error",
@@ -417,7 +417,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 29
     },
     {
       "id": "gate-b-reads-both-scopes",
@@ -431,7 +431,262 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 30
+    },
+    {
+      "id": "fieldday-shift-direction",
+      "file": "src/FieldDay.fs",
+      "claim": "shifting by +1 is the next day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "epoch-guard-dispose-records-the-id",
+      "file": "src/Epoch.fs",
+      "claim": "disposing an epoch id records it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard commits only for the active epoch that has not been disposed"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "epoch-signal-is-the-epochs-own",
+      "file": "src/Epoch.fs",
+      "claim": "the signal of an epoch aborts when that epoch is disposed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "freshness-aging-boundary-is-inclusive",
+      "file": "src/Freshness.fs",
+      "claim": "a reading exactly as old as the aging threshold is aging",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "lattice-full-time-is-the-top",
+      "file": "src/LiveScore.fs",
+      "claim": "full time and game over rank above every other phase",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Adversarial shuffled poll replay converges monotonically to FullTime without rank regression",
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "lattice-plain-merge-allows-no-correction",
+      "file": "src/LiveScore.fs",
+      "claim": "the plain merge never lets a lower score through",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading ignores an out-of-order lower score without a newer SourceTime"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-v2-post-is-final",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word post is a finished game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-tennis-unseen-word-is-not-coerced",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an unseen BSD tennis word is Unrecognized",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-reading-intermission-is-live",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an intermission reads as live with the word Intermission",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 32
+    },
+    {
+      "id": "canonical-club-ignores-case",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "club names compare without case",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "canonical-alias-psg",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"psg\" resolves to \"paris saint germain\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-suffix-ac-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"ac\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-join-falls-back-to-same-team",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a club-pair join also accepts names that are the same team by word",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "epoch-guard-first-epoch-has-no-predecessor",
+      "file": "src/Epoch.fs",
+      "claim": "opening the first epoch disposes nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard.nextGuard makes the new epoch active and records every earlier one as disposed"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "freshness-note-stale-minutes-are-whole",
+      "file": "src/Freshness.fs",
+      "claim": "the minutes of a stale note are whole minutes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-source-name-aflw",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the AFLW feed is quoted with its route",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.feedSourceName names each upstream feed exactly as a diagnostic quotes it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-tennis-finished",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD tennis word finished is a regulation finish",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "canonical-v2-final-is-final",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word final is a finished game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "epoch-create-starts-undisposed",
+      "file": "src/Epoch.fs",
+      "claim": "a new epoch is not disposed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called",
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 31
     },
     {
       "id": "venue-hand-row-deleted",
@@ -444,7 +699,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 34
     },
     {
       "id": "indoor-arena-unrecorded",
@@ -458,7 +713,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 29
     },
     {
       "id": "forecast-card-final-draws",
@@ -472,7 +727,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 37
     },
     {
       "id": "forecast-card-home-deduction-unchecked",
@@ -485,7 +740,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 30
     },
     {
       "id": "forecast-standings-missing-stat-is-zero",
@@ -498,7 +753,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "aflw-source-line-claims-more",
@@ -512,7 +767,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 33
     },
     {
       "id": "stats-comeback-gate-drops-baseball",
@@ -542,7 +797,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 33
     },
     {
       "id": "live-sources-draw-joined-by-any-tournament",
@@ -558,7 +813,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 33
     },
     {
       "id": "feed-path-drops-the-day",
@@ -571,7 +826,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "feed-one-bad-game-is-skipped",
@@ -588,7 +843,7 @@
       ],
       "failingCount": 16,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "live-why-for-a-finalised-card",
@@ -601,7 +856,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 30
     },
     {
       "id": "feed-away-float-score-is-truncated",
@@ -616,7 +871,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 31
     },
     {
       "id": "live-halftime-note-says-full-time",
@@ -630,7 +885,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "twin-orientation-dropped",
@@ -643,7 +898,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 32
     },
     {
       "id": "twin-order-reversed",
@@ -660,7 +915,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "stopped-window-end-inclusive",
@@ -674,7 +929,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 33
     },
     {
       "id": "other-soccer-says-game-over",
@@ -691,7 +946,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 29
     },
     {
       "id": "other-window-end-uses-the-soccer-window",
@@ -704,7 +959,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 34
     },
     {
       "id": "tonight-marginof-sign",
@@ -718,7 +973,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 29
     },
     {
       "id": "tonight-weather-cache-ignores-stored-readings",
@@ -731,7 +986,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 34
     },
     {
       "id": "bc-bundle-covers-itself",
@@ -745,7 +1000,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 30
     },
     {
       "id": "bc-total-counts-broadcast-games",
@@ -758,7 +1013,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 34
     },
     {
       "id": "cal-end-is-not-start",
@@ -771,7 +1026,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 38
     },
     {
       "id": "db-brief-limit",
@@ -784,7 +1039,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 34
     },
     {
       "id": "at-nfl-close-margin",
@@ -797,7 +1052,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 31
     },
     {
       "id": "at-scheduled-must-be-future",
@@ -810,7 +1065,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 34
     },
     {
       "id": "ed-second-leg-label",
@@ -825,7 +1080,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 34
     },
     {
       "id": "ms-edge-is-inclusive",
@@ -839,7 +1094,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 29
     },
     {
       "id": "gate-b-failed-scope-is-not-a-no",
@@ -852,7 +1107,261 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 32
+    },
+    {
+      "id": "fieldday-ofiso-checks-the-calendar",
+      "file": "src/FieldDay.fs",
+      "claim": "a date that does not exist (February 30) is not a day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso accepts valid calendar dates and rejects invalid or malformed strings",
+        "FieldDay.ofIso reads the year, the month and the day from the right places: it takes every real date, leap days included, and refuses the ones the calendar does not have"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "epoch-guard-next-opens-a-new-id",
+      "file": "src/Epoch.fs",
+      "claim": "opening an epoch gives it an id the previous one did not have",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard refuses stale commits from a disposed epoch after a newer epoch opens",
+        "EpochGuard commits only for the active epoch that has not been disposed",
+        "EpochGuard.nextGuard makes the new epoch active and records every earlier one as disposed"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 33
+    },
+    {
+      "id": "epoch-commit-skips-a-disposed-epoch",
+      "file": "src/Epoch.fs",
+      "claim": "a disposed epoch commits nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "freshness-stale-boundary-is-inclusive",
+      "file": "src/Freshness.fs",
+      "claim": "a reading exactly as old as the stale threshold is stale",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "lattice-stopped-outranks-live",
+      "file": "src/LiveScore.fs",
+      "claim": "stopped updates rank above a live clock",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "lattice-first-game-over-stands",
+      "file": "src/LiveScore.fs",
+      "claim": "a second game-over reading does not replace the first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-v2-live-halftime",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a live v2 game flagged halftime is a Halftime break",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 32
+    },
+    {
+      "id": "canonical-tennis-walkover",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a walkover is a Walkover finish",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 33
+    },
+    {
+      "id": "canonical-reading-halftime",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a halftime break reads as half time with the score home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 33
+    },
+    {
+      "id": "canonical-unrecognized-words-skip-known-phases",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a known phase is not listed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.unrecognizedWords lists each unseen (source, word) pair once and none of the known phases"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 35
+    },
+    {
+      "id": "canonical-alias-spurs",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"spurs\" resolves to \"tottenham hotspur\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "canonical-suffix-cf-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"cf\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "canonical-join-keeps-the-orientation",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a club-pair join keeps home as home",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 34
+    },
+    {
+      "id": "epoch-guard-starts-with-no-active-epoch",
+      "file": "src/Epoch.fs",
+      "claim": "a new guard has no active epoch: the first one opened is number 1",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard commits only for the active epoch that has not been disposed",
+        "EpochGuard.nextGuard makes the new epoch active and records every earlier one as disposed"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 33
+    },
+    {
+      "id": "freshness-note-aging-minutes-are-whole",
+      "file": "src/Freshness.fs",
+      "claim": "the minutes of an aging note are whole minutes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 34
+    },
+    {
+      "id": "canonical-source-name-nhle",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the NHLE feed is quoted with its route",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.feedSourceName names each upstream feed exactly as a diagnostic quotes it"
+      ],
+      "failingCount": 1,
+      "buildRetried": true,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "canonical-reading-final-without-a-score",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a finished game with no score is unavailable, never a reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-v2-cancelled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the spelling cancelled is Cancelled for the v2 feeds",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "freshness-below-aging-is-fresh",
+      "file": "src/Freshness.fs",
+      "claim": "a reading younger than the aging threshold is fresh",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive",
+        "Freshness.evaluate reads the source time when there is one and the arrival time when there is not"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 30
     },
     {
       "id": "venue-us-bank-stadium-row-deleted",
@@ -866,7 +1375,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 26
     },
     {
       "id": "venue-hand-row-moved",
@@ -894,7 +1403,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "forecast-card-kickoff-guard-dropped",
@@ -907,7 +1416,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "forecast-card-home-unplayed-unchecked",
@@ -920,7 +1429,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "forecast-standings-duplicate-allowed",
@@ -933,7 +1442,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 25
     },
     {
       "id": "forecast-model-draw-share-moved",
@@ -948,7 +1457,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "status-pre-kickoff-text-moves",
@@ -961,7 +1470,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 26
     },
     {
       "id": "live-unavailable-reads-as-in-progress",
@@ -991,7 +1500,7 @@
       ],
       "failingCount": 22,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 32
     },
     {
       "id": "feed-null-home-score-decodes-as-zero",
@@ -1004,7 +1513,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 24
     },
     {
       "id": "feed-score-range-is-not-checked",
@@ -1020,7 +1529,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 26
     },
     {
       "id": "live-work-ahead-for-a-finalised-card",
@@ -1033,7 +1542,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "feed-away-score-range-is-not-checked",
@@ -1061,7 +1570,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 24
     },
     {
       "id": "twin-sport-ignored",
@@ -1075,7 +1584,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 29
     },
     {
       "id": "twin-initials-dropped",
@@ -1090,7 +1599,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 26
     },
     {
       "id": "stopped-from-drops-the-score",
@@ -1104,7 +1613,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 27
     },
     {
       "id": "other-name-join-guesses",
@@ -1117,7 +1626,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 27
     },
     {
       "id": "aflw-window-is-the-afls",
@@ -1130,7 +1639,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 24
     },
     {
       "id": "tonight-lineups-mark-direction",
@@ -1143,7 +1652,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 25
     },
     {
       "id": "tonight-soccer-notstarted-is-unknown",
@@ -1156,7 +1665,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 25
     },
     {
       "id": "bc-sling-has-no-nbc",
@@ -1169,7 +1678,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 24
     },
     {
       "id": "cal-nfl-block-is-longer",
@@ -1182,7 +1691,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 24
     },
     {
       "id": "cal-blank-venue-no-location",
@@ -1195,7 +1704,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 26
     },
     {
       "id": "db-movement-direction",
@@ -1208,7 +1717,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 25
     },
     {
       "id": "at-soccer-late-minute",
@@ -1221,7 +1730,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "at-minutes-round-up",
@@ -1234,7 +1743,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 24
     },
     {
       "id": "ed-aggregate-cut",
@@ -1247,7 +1756,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 26
     },
     {
       "id": "ms-empty-join-is-an-error",
@@ -1263,6 +1772,278 @@
       "seconds": 27
     },
     {
+      "id": "fieldday-at-is-the-field-zone-not-utc",
+      "file": "src/FieldDay.fs",
+      "claim": "a FIELD day is the New York day: a late-evening UTC instant belongs to the day before",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "an absent start time is not read as 'has not started'",
+        "a started game without finalized_at is In Progress, not Final",
+        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "fieldday-shift-pads-month-and-day",
+      "file": "src/FieldDay.fs",
+      "claim": "a shifted day keeps two-digit months and days",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "epoch-guard-commit-applies-the-update",
+      "file": "src/Epoch.fs",
+      "claim": "a commit by the active epoch changes the state",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard refuses stale commits from a disposed epoch after a newer epoch opens",
+        "EpochGuard commits only for the active epoch that has not been disposed"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "epoch-isdisposed-reads-the-flag",
+      "file": "src/Epoch.fs",
+      "claim": "isDisposed reports whether the epoch was disposed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "freshness-aging-is-not-fresh",
+      "file": "src/Freshness.fs",
+      "claim": "a reading between the thresholds is aging",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "lattice-higher-rank-wins",
+      "file": "src/LiveScore.fs",
+      "claim": "a reading of a higher phase replaces the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never regresses FullTime to LiveNow or LiveUnavailable",
+        "Adversarial shuffled poll replay converges monotonically to FullTime without rank regression",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock",
+        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "lattice-stamped-newer-source-allows-correction",
+      "file": "src/LiveScore.fs",
+      "claim": "a newer source time lets a corrected score through",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "canonical-v2-delayed",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word delayed is a weather delay",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-soccer-halftime",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "BSD soccer in progress with the halftime period is a Halftime break",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "canonical-reading-delay-is-live",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a weather delay reads as live with the word Delayed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 24
+    },
+    {
+      "id": "canonical-club-keeps-digits",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "digits are part of a club name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-alias-lafc",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"lafc\" resolves to \"los angeles\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "canonical-suffix-bc-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"bc\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 24
+    },
+    {
+      "id": "canonical-join-by-pair",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "one club-pair match joins by club pair",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard records explicit JoinedById vs JoinedByClubPair provenance",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "freshness-map-keeps-the-source-time",
+      "file": "src/Freshness.fs",
+      "claim": "mapping the value keeps the source time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.map changes only the value: the source time, the arrival time and the ETag come through"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "freshness-note-aging-has-a-one-minute-floor",
+      "file": "src/Freshness.fs",
+      "claim": "an aging note never says less than one minute",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-source-name-bsd-tennis",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD tennis feed is named as tennis",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.feedSourceName names each upstream feed exactly as a diagnostic quotes it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 24
+    },
+    {
+      "id": "canonical-tennis-postponed",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD tennis word postponed is Postponed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 24
+    },
+    {
+      "id": "canonical-v2-halftime-flag-is-honoured",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a live v2 game is at halftime when the flag says so and not when it does not",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "epoch-ondispose-checks-the-flag",
+      "file": "src/Epoch.fs",
+      "claim": "a cleanup is run at once only on an epoch that is already disposed, and kept otherwise",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called",
+        "Epoch.onDispose on an already-disposed epoch runs the cleanup at once and keeps nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
       "id": "venue-us-bank-stadium-roof-open",
       "file": "src/Venues.fs",
       "claim": "U.S. Bank Stadium is a fixed-roof row",
@@ -1273,7 +2054,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 26
     },
     {
       "id": "venue-hand-row-zone-changed",
@@ -1286,7 +2067,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 27
     },
     {
       "id": "lineup-cards-null-read-as-an-id",
@@ -1300,7 +2081,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 27
     },
     {
       "id": "forecast-card-unknown-kickoff-is-silent",
@@ -1313,7 +2094,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 25
     },
     {
       "id": "forecast-card-home-shows-away-share",
@@ -1326,7 +2107,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 29
     },
     {
       "id": "forecast-standings-empty-allowed",
@@ -1339,7 +2120,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 25
     },
     {
       "id": "forecast-model-home-advantage-moved",
@@ -1352,7 +2133,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 27
     },
     {
       "id": "status-passed-guard-reaches-in-progress-and-final",
@@ -1367,7 +2148,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 28
     },
     {
       "id": "live-key-for-epl-is-wrong",
@@ -1399,7 +2180,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 28
     },
     {
       "id": "feed-final-without-a-score-reads-full-time",
@@ -1413,7 +2194,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 26
     },
     {
       "id": "live-work-ahead-stops-at-kickoff",
@@ -1429,7 +2210,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 26
     },
     {
       "id": "live-work-ahead-for-a-start-less-row",
@@ -1442,7 +2223,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 27
     },
     {
       "id": "live-why-for-an-extra-time-final",
@@ -1455,7 +2236,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 25
     },
     {
       "id": "live-halftime-flag-read-from-any-game",
@@ -1468,7 +2249,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 26
     },
     {
       "id": "twin-reused",
@@ -1481,7 +2262,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 25
     },
     {
       "id": "twin-initials-one-direction",
@@ -1494,7 +2275,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 27
     },
     {
       "id": "stopped-from-leaves-half-time",
@@ -1508,7 +2289,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 25
     },
     {
       "id": "other-no-id-join",
@@ -1525,7 +2306,7 @@
       ],
       "failingCount": 38,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 26
     },
     {
       "id": "aflw-label-folded-into-afl",
@@ -1538,7 +2319,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 26
     },
     {
       "id": "tonight-draw-complete-needs-winner",
@@ -1551,7 +2332,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 25
     },
     {
       "id": "tonight-scout-mnmt2-local",
@@ -1564,7 +2345,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 25
     },
     {
       "id": "bc-outlet-is-trimmed",
@@ -1577,7 +2358,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 25
     },
     {
       "id": "cal-soccer-block",
@@ -1590,7 +2371,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 26
     },
     {
       "id": "cal-uid-from-game-id",
@@ -1603,7 +2384,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 26
     },
     {
       "id": "db-movement-points",
@@ -1616,7 +2397,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 27
     },
     {
       "id": "at-soccer-close-margin",
@@ -1629,7 +2410,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 26
     },
     {
       "id": "ed-stayup-evening-start",
@@ -1642,7 +2423,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 32
     },
     {
       "id": "ed-aggregate-case",
@@ -1655,7 +2436,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 30
     },
     {
       "id": "ms-team-matches-the-end",
@@ -1668,7 +2449,278 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 27
+    },
+    {
+      "id": "fieldday-at-names-the-zone-not-an-offset",
+      "file": "src/FieldDay.fs",
+      "claim": "the zone is named, so the same wall-clock hour is a different UTC hour in summer and in winter",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "fieldday-shift-orders-month-and-day",
+      "file": "src/FieldDay.fs",
+      "claim": "a shifted day is written year, month, day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "epoch-dispose-runs-cleanups-last-in-first-out",
+      "file": "src/Epoch.fs",
+      "claim": "disposing an epoch runs its cleanups in reverse order of registration",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "freshness-age-is-subtracted",
+      "file": "src/Freshness.fs",
+      "claim": "the source time is the Date header minus the Age header",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.sourceTimeFromHeaders subtracts HTTP Age from HTTP Date"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "freshness-stamp-keeps-the-etag",
+      "file": "src/Freshness.fs",
+      "claim": "a stamped reading keeps the ETag it was given",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.stamp keeps the source time, the arrival time, the ETag and the value it was given",
+        "Freshness.map changes only the value: the source time, the arrival time and the ETag come through",
+        "Freshness.touch moves only the arrival time: the value, the source time and the ETag stay"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "lattice-lower-rank-is-ignored",
+      "file": "src/LiveScore.fs",
+      "claim": "a reading of a lower phase never replaces the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never regresses FullTime to LiveNow or LiveUnavailable",
+        "Adversarial shuffled poll replay converges monotonically to FullTime without rank regression",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock",
+        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "lattice-stamped-equal-source-is-not-newer",
+      "file": "src/LiveScore.fs",
+      "claim": "an equal source time is not newer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "canonical-v2-suspended",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word suspended is a suspension",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-soccer-inprogress",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "BSD soccer in progress in any other period is in play",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-reading-suspended-is-stopped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a suspension reads as live updates stopped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-club-drops-suffixes",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a club suffix is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-alias-nycfc",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"nycfc\" resolves to \"new york city\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-suffix-fk-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"fk\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-join-ambiguous",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "several club-pair matches are ambiguous, never picked",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "freshness-map-keeps-the-receipt-time",
+      "file": "src/Freshness.fs",
+      "claim": "mapping the value keeps the arrival time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.map changes only the value: the source time, the arrival time and the ETag come through"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "freshness-note-stale-has-a-one-minute-floor",
+      "file": "src/Freshness.fs",
+      "claim": "a stale note never says less than one minute",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "canonical-source-name-bsd-soccer",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer feed is named as soccer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.feedSourceName names each upstream feed exactly as a diagnostic quotes it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-tennis-cancelled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the spelling cancelled is Cancelled for BSD tennis",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 26
+    },
+    {
+      "id": "canonical-club-ignores-punctuation-gaps",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "runs of spaces and punctuation collapse: empty tokens are dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 25
+    },
+    {
+      "id": "lattice-live-ranks-between-unavailable-and-half-time",
+      "file": "src/LiveScore.fs",
+      "claim": "a live reading ranks above a feed failure and below half time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 26
     },
     {
       "id": "venue-us-bank-stadium-moved",
@@ -1681,7 +2733,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 41
     },
     {
       "id": "venue-sourced-slate-row-deleted",
@@ -1694,7 +2746,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 35
     },
     {
       "id": "lineup-cards-pinned-page-uses-the-network",
@@ -1707,7 +2759,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 36
     },
     {
       "id": "forecast-card-sport-guard-dropped",
@@ -1734,7 +2786,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 37
     },
     {
       "id": "forecast-standings-deductions-ignored",
@@ -1773,7 +2825,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 37
     },
     {
       "id": "live-full-time-note-reads-final",
@@ -1788,7 +2840,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 38
     },
     {
       "id": "feed-final-reads-as-live",
@@ -1805,7 +2857,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 36
     },
     {
       "id": "feed-final-with-one-side-reads-full-time",
@@ -1836,7 +2888,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 37
     },
     {
       "id": "live-keys-ask-before-the-kickoff",
@@ -1875,7 +2927,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 37
     },
     {
       "id": "twin-espn-row-droppable",
@@ -1904,7 +2956,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 36
     },
     {
       "id": "stopped-from-stops-full-time",
@@ -1917,7 +2969,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 35
     },
     {
       "id": "other-note-drops-the-period",
@@ -1934,7 +2986,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 38
     },
     {
       "id": "aflw-names-the-away-side-first",
@@ -1960,7 +3012,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 35
     },
     {
       "id": "tonight-query-exact-key-substring",
@@ -1973,7 +3025,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 38
     },
     {
       "id": "bc-regional-stays-regional",
@@ -1986,7 +3038,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 39
     },
     {
       "id": "cal-comma-escaped",
@@ -1999,7 +3051,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 41
     },
     {
       "id": "db-late-capture-no-story",
@@ -2013,7 +3065,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 38
     },
     {
       "id": "db-american-plus",
@@ -2026,7 +3078,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "at-mlb-late-inning",
@@ -2039,7 +3091,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 35
     },
     {
       "id": "ed-stayup-morning-end",
@@ -2052,7 +3104,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 38
     },
     {
       "id": "ed-all-final-label",
@@ -2065,7 +3117,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 42
     },
     {
       "id": "ms-october-starts-the-season",
@@ -2078,7 +3130,291 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "fieldday-at-reads-the-instant-it-is-given",
+      "file": "src/FieldDay.fs",
+      "claim": "at is a function of the instant it is given, not of the clock",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "midday UTC is the same calendar day in ET",
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "fieldday-isbefore-is-strict",
+      "file": "src/FieldDay.fs",
+      "claim": "a day is not before itself",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a game before kickoff is Scheduled, whatever scores exist",
+        "an absent start time is not read as 'has not started'",
+        "a started game without finalized_at is In Progress, not Final",
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "the archive's Final is never taken back by a reading"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 34
+    },
+    {
+      "id": "epoch-dispose-runs-the-cleanups",
+      "file": "src/Epoch.fs",
+      "claim": "disposing an epoch runs every registered cleanup",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "freshness-negative-age-is-ignored",
+      "file": "src/Freshness.fs",
+      "claim": "a negative Age header does not move the source time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.sourceTimeFromHeaders ignores a negative or unreadable Age and gives nothing for a missing or unreadable Date"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
       "seconds": 37
+    },
+    {
+      "id": "freshness-stamp-keeps-the-source-time",
+      "file": "src/Freshness.fs",
+      "claim": "a stamped reading keeps the source time it was given",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate classifies Fresh, Aging, and Stale honestly from SourceTime",
+        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
+        "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive",
+        "Freshness.evaluate reads the source time when there is one and the arrival time when there is not",
+        "Freshness.stamp keeps the source time, the arrival time, the ETag and the value it was given"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "lattice-lower-score-is-ignored",
+      "file": "src/LiveScore.fs",
+      "claim": "a live reading with a lower score total is an out-of-order packet and is ignored",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading ignores an out-of-order lower score without a newer SourceTime",
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one",
+        "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 34
+    },
+    {
+      "id": "lattice-stamped-older-source-is-ignored",
+      "file": "src/LiveScore.fs",
+      "claim": "a reading from an older source time never replaces the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "canonical-v2-postponed",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word postponed is Postponed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "canonical-soccer-interrupted",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer word interrupted is a suspension",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 34
+    },
+    {
+      "id": "canonical-reading-soccer-final-is-full-time",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a finished soccer game is full time and any other sport is game over",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "canonical-club-resolves-aliases",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a short name resolves to the full name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "canonical-alias-nyc",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"nyc\" resolves to \"new york city\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-suffix-sk-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"sk\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 35
+    },
+    {
+      "id": "canonical-join-no-id-no-match-is-unmatched",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "no club-pair match is unmatched",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "freshness-map-keeps-the-etag",
+      "file": "src/Freshness.fs",
+      "claim": "mapping the value keeps the ETag",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.map changes only the value: the source time, the arrival time and the ETag come through"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "lattice-stamped-older-source-direction",
+      "file": "src/LiveScore.fs",
+      "claim": "a reading is older when its source time is earlier than the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one",
+        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-club-value-is-the-canonical-name",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "canonicalClubValue gives back the name a club is compared by",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "canonical-tennis-canceled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the spelling canceled is Cancelled for BSD tennis",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "canonical-club-joins-tokens-with-a-space",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the tokens of a club name are joined with one space",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "fieldday-ofiso-year-is-four-digits",
+      "file": "src/FieldDay.fs",
+      "claim": "the year is four characters, not three",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso reads the year, the month and the day from the right places: it takes every real date, leap days included, and refuses the ones the calendar does not have"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
     },
     {
       "id": "venue-us-bank-stadium-zone-changed",
@@ -2091,7 +3427,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 31
     },
     {
       "id": "venue-reading-serves-only-its-own-name",
@@ -2106,7 +3442,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "lineup-cards-id-goes-into-the-url-unchecked",
@@ -2120,7 +3456,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 26
     },
     {
       "id": "forecast-card-away-club-not-named",
@@ -2133,7 +3469,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "forecast-card-provenance-dropped",
@@ -2147,7 +3483,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "forecast-standings-long-name-read",
@@ -2164,7 +3500,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "forecast-model-goal-difference-weight-moved",
@@ -2178,7 +3514,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "start-time-passed-reads-absent-as-passed",
@@ -2204,7 +3540,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "feed-unknown-state-reads-as-nothing",
@@ -2217,7 +3553,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "feed-score-becomes-required",
@@ -2234,7 +3570,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "live-key-facup-mistyped",
@@ -2247,7 +3583,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 27
     },
     {
       "id": "live-answer-told-before-the-kickoff",
@@ -2277,7 +3613,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "live-fold-lets-full-time-take-back-final",
@@ -2290,7 +3626,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "twin-golf-matched",
@@ -2303,7 +3639,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 28
     },
     {
       "id": "twin-initials-prefix",
@@ -2316,7 +3652,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "stopped-fold-not-in-progress",
@@ -2329,7 +3665,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 27
     },
     {
       "id": "other-baseball-has-a-clock",
@@ -2385,7 +3721,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 28
     },
     {
       "id": "bc-empty-outlets-dropped",
@@ -2398,7 +3734,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "cal-backslash-escaped",
@@ -2411,7 +3747,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "db-favourite-is-lower-moneyline",
@@ -2441,7 +3777,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 27
     },
     {
       "id": "at-mlb-close-margin",
@@ -2454,7 +3790,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "ed-coin-flip-window",
@@ -2482,7 +3818,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "ms-career-speaks-first",
@@ -2497,7 +3833,284 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "fieldday-at-orders-year-month-day",
+      "file": "src/FieldDay.fs",
+      "claim": "a day is written year, month, day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "midday UTC is the same calendar day in ET",
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
       "seconds": 29
+    },
+    {
+      "id": "fieldday-isbefore-direction",
+      "file": "src/FieldDay.fs",
+      "claim": "the earlier day is before the later one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.isBefore orders days across a month and a year, and a day is not before itself"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "epoch-dispose-aborts-the-controller",
+      "file": "src/Epoch.fs",
+      "claim": "disposing an epoch aborts its signal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "freshness-unparseable-date-is-none",
+      "file": "src/Freshness.fs",
+      "claim": "a Date header that does not parse gives no source time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.sourceTimeFromHeaders ignores a negative or unreadable Age and gives nothing for a missing or unreadable Date"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "freshness-stamp-keeps-the-receipt-time",
+      "file": "src/Freshness.fs",
+      "claim": "a stamped reading keeps the receipt time it was given",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate reads the source time when there is one and the arrival time when there is not",
+        "Freshness.stamp keeps the source time, the arrival time, the ETag and the value it was given",
+        "Freshness.map changes only the value: the source time, the arrival time and the ETag come through",
+        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "lattice-equal-score-takes-the-newer-clock",
+      "file": "src/LiveScore.fs",
+      "claim": "a live reading with the same score total and a later clock replaces the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "lattice-stamped-first-reading-stands",
+      "file": "src/LiveScore.fs",
+      "claim": "the first stamped reading is taken as it is",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading takes the first reading as it is"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-v2-canceled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "both spellings of cancelled are Cancelled",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-soccer-canceled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "both spellings of cancelled are Cancelled for BSD soccer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-reading-postponed",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a postponed game is unavailable with its reason",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-club-strips-accents",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "accents do not distinguish clubs",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-alias-nottm-forest",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"nottm forest\" resolves to \"nottingham forest\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-suffix-sv-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"sv\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "fieldday-at-pads-the-month",
+      "file": "src/FieldDay.fs",
+      "claim": "a one-digit month keeps its leading zero",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "midday UTC is the same calendar day in ET",
+        "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 27
+    },
+    {
+      "id": "freshness-touch-sets-the-receipt-time",
+      "file": "src/Freshness.fs",
+      "claim": "touching a reading gives it the new arrival time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.touch moves only the arrival time: the value, the source time and the ETag stay"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "lattice-stamped-newer-source-direction",
+      "file": "src/LiveScore.fs",
+      "claim": "a reading is newer when its source time is later than the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "canonical-join-ambiguous-from-two",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "two club-pair matches are already ambiguous",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 32
+    },
+    {
+      "id": "canonical-soccer-finished",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer word finished is a regulation finish",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-club-punctuation-is-a-space",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "punctuation inside a club name separates words like a space",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 28
+    },
+    {
+      "id": "fieldday-ofiso-month-is-two-digits",
+      "file": "src/FieldDay.fs",
+      "claim": "the month is two characters, not one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso reads the year, the month and the day from the right places: it takes every real date, leap days included, and refuses the ones the calendar does not have",
+        "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days",
+        "FieldDay.isBefore orders days across a month and a year, and a day is not before itself"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 30
     },
     {
       "id": "venue-manadon-row-deleted",
@@ -2511,7 +4124,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 42
     },
     {
       "id": "venue-names-at-ignores-coordinate",
@@ -2526,7 +4139,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 45
     },
     {
       "id": "lineups-unrecognised-falls-through",
@@ -2541,7 +4154,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "forecast-card-home-club-not-named",
@@ -2555,7 +4168,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 44
     },
     {
       "id": "forecast-card-refusal-drops-provenance",
@@ -2571,7 +4184,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 41
     },
     {
       "id": "forecast-standings-points-read-from-rank",
@@ -2584,7 +4197,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 39
     },
     {
       "id": "forecast-model-goals-for-weight-moved",
@@ -2598,7 +4211,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 43
     },
     {
       "id": "live-window-excludes-the-start",
@@ -2613,7 +4226,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 39
     },
     {
       "id": "draw-line-words-swapped",
@@ -2626,7 +4239,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 44
     },
     {
       "id": "feed-missing-games-is-an-empty-slate",
@@ -2643,7 +4256,7 @@
       ],
       "failingCount": 17,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 42
     },
     {
       "id": "feed-clock-becomes-required",
@@ -2660,7 +4273,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 40
     },
     {
       "id": "live-key-uefa-qualifying-mistyped",
@@ -2673,7 +4286,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 40
     },
     {
       "id": "feed-negative-score-is-accepted",
@@ -2687,7 +4300,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 42
     },
     {
       "id": "live-halftime-flag-decoder-ignored",
@@ -2704,7 +4317,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 40
     },
     {
       "id": "twin-subset-becomes-equality",
@@ -2719,9 +4332,9 @@
         "a stub is matched on both clubs, not on one",
         "the clubs match in either orientation, because writers disagree about which side is home"
       ],
-      "failingCount": 32,
+      "failingCount": 33,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 35
     },
     {
       "id": "twin-unreadable-day-matches",
@@ -2736,7 +4349,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 36
     },
     {
       "id": "twin-no-start-not-a-stub",
@@ -2752,7 +4365,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 36
     },
     {
       "id": "stopped-note-wording",
@@ -2765,7 +4378,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 42
     },
     {
       "id": "other-game-over-says-full-time",
@@ -2778,7 +4391,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 37
     },
     {
       "id": "other-period-without-clock-dropped",
@@ -2791,7 +4404,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 43
     },
     {
       "id": "tonight-pricetext-home-first-on-away-at-home",
@@ -2804,7 +4417,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 41
     },
     {
       "id": "tonight-without-query-keeps-removed-param",
@@ -2817,7 +4430,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 39
     },
     {
       "id": "bc-free-pass-first",
@@ -2834,7 +4447,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 38
     },
     {
       "id": "cal-fold-at-75",
@@ -2847,7 +4460,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 39
     },
     {
       "id": "db-upset-is-the-underdog-winning",
@@ -2864,7 +4477,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 40
     },
     {
       "id": "db-high-tension-needs-a-minute",
@@ -2877,7 +4490,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 44
     },
     {
       "id": "at-overtime-clock-words",
@@ -2890,7 +4503,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 41
     },
     {
       "id": "ed-skim-high",
@@ -2903,7 +4516,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 40
     },
     {
       "id": "ms-career-edge",
@@ -2918,7 +4531,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 42
     },
     {
       "id": "ms-season-sentence",
@@ -2931,7 +4544,284 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 36
+    },
+    {
+      "id": "fieldday-today-is-the-day-of-now",
+      "file": "src/FieldDay.fs",
+      "claim": "today is the FIELD day of the instant it is called",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.today is the FIELD day of the instant it is called"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "epoch-guard-commit-needs-the-active-epoch",
+      "file": "src/Epoch.fs",
+      "claim": "an epoch id that is not the active one cannot commit",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard commits only for the active epoch that has not been disposed"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "epoch-dispose-marks-the-epoch-disposed",
+      "file": "src/Epoch.fs",
+      "claim": "a disposed epoch says so",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 43
+    },
+    {
+      "id": "freshness-missing-date-is-none",
+      "file": "src/Freshness.fs",
+      "claim": "no Date header gives no source time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.sourceTimeFromHeaders ignores a negative or unreadable Age and gives nothing for a missing or unreadable Date"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "lattice-unavailable-ranks-with-no-reading",
+      "file": "src/LiveScore.fs",
+      "claim": "a feed failure is no higher than no reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "lattice-correction-lets-a-lower-score-through",
+      "file": "src/LiveScore.fs",
+      "claim": "a lower score is accepted when the source time says it is newer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "lattice-stamped-keeps-the-current-stamp-when-nothing-changes",
+      "file": "src/LiveScore.fs",
+      "claim": "when the merge keeps the current reading it keeps the current stamp",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one",
+        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not",
+        "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "canonical-v2-unseen-word-is-not-coerced",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an unseen v2 word is Unrecognized, never coerced to a phase",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps known words and surfaces unseen status words as Unrecognized",
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "canonical-soccer-unseen-word-is-not-coerced",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an unseen BSD soccer word is Unrecognized",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "canonical-reading-cancelled-says-cancelled",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a cancelled game says cancelled",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "canonical-alias-man-utd",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"man utd\" resolves to \"manchester united\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "canonical-alias-brighton",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"brighton\" resolves to \"brighton hove albion\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "canonical-join-by-id",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a card whose ESPN id is in the feed joins by id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard records explicit JoinedById vs JoinedByClubPair provenance",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "fieldday-at-pads-the-day",
+      "file": "src/FieldDay.fs",
+      "claim": "a one-digit day keeps its leading zero",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)",
+        "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "freshness-touch-keeps-the-source-time",
+      "file": "src/Freshness.fs",
+      "claim": "touching a reading changes nothing but the arrival time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.touch moves only the arrival time: the value, the source time and the ETag stay"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "lattice-stamped-missing-source-time-is-not-newer",
+      "file": "src/LiveScore.fs",
+      "claim": "with no source time on a side a reading is not known to be newer, so no correction is let through",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-reading-halftime-without-a-score",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a halftime break with no score is unavailable, never a reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "canonical-soccer-notstarted",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer word notstarted is Pre",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "canonical-join-by-id-matches-the-id",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a card joins the feed entry whose ESPN id equals its own",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "fieldday-ofiso-day-is-two-digits",
+      "file": "src/FieldDay.fs",
+      "claim": "the day is two characters, not one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso accepts valid calendar dates and rejects invalid or malformed strings",
+        "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens",
+        "FieldDay.ofIso reads the year, the month and the day from the right places: it takes every real date, leap days included, and refuses the ones the calendar does not have",
+        "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days",
+        "FieldDay.isBefore orders days across a month and a year, and a day is not before itself"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 40
     },
     {
       "id": "venue-manadon-roof-covered",
@@ -2944,7 +4834,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 39
     },
     {
       "id": "venue-red-bull-arena-back-in-new-jersey",
@@ -2957,7 +4847,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "lineups-empty-is-absent",
@@ -2972,7 +4862,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 39
     },
     {
       "id": "forecast-card-join-ignores-case",
@@ -2985,7 +4875,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "forecast-card-refusal-unclipped",
@@ -2999,7 +4889,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 42
     },
     {
       "id": "forecast-standings-goals-swapped",
@@ -3012,7 +4902,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 40
     },
     {
       "id": "forecast-model-statement-drifts-from-the-constants",
@@ -3025,7 +4915,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 40
     },
     {
       "id": "live-window-excludes-the-end",
@@ -3039,7 +4929,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 44
     },
     {
       "id": "live-sources-tennis-unknown-word-reads-as-live",
@@ -3056,7 +4946,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 40
     },
     {
       "id": "feed-card-without-an-id-reads-nothing",
@@ -3069,7 +4959,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 40
     },
     {
       "id": "feed-state-becomes-optional",
@@ -3083,7 +4973,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 37
     },
     {
       "id": "live-key-world-cup-mistyped",
@@ -3096,7 +4986,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 40
     },
     {
       "id": "feed-score-lower-bound-is-one",
@@ -3113,7 +5003,7 @@
       ],
       "failingCount": 20,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 38
     },
     {
       "id": "live-halftime-flag-reads-anything",
@@ -3126,7 +5016,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 37
     },
     {
       "id": "twin-short-words-count",
@@ -3139,7 +5029,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 42
     },
     {
       "id": "twin-scored-stub-dropped",
@@ -3153,7 +5043,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 41
     },
     {
       "id": "twin-id-stub-twin-start-ignored",
@@ -3169,7 +5059,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 39
     },
     {
       "id": "other-nba-has-no-key",
@@ -3184,7 +5074,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 39
     },
     {
       "id": "other-game-over-is-not-settled",
@@ -3197,7 +5087,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 40
     },
     {
       "id": "other-clock-without-period-dropped",
@@ -3210,7 +5100,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 42
     },
     {
       "id": "tonight-lines-pricing-home-first-on-away-at-home",
@@ -3223,7 +5113,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 37
     },
     {
       "id": "tonight-has-sport-always-true",
@@ -3236,7 +5126,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 41
     },
     {
       "id": "bc-covered-label-names-the-bundle",
@@ -3250,7 +5140,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 19
+      "seconds": 43
     },
     {
       "id": "cal-fold-continuation-space",
@@ -3263,7 +5153,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 41
     },
     {
       "id": "db-sweat-margin",
@@ -3276,7 +5166,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 42
     },
     {
       "id": "db-hidden-movement-layer",
@@ -3289,7 +5179,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 42
     },
     {
       "id": "at-added-time-plus",
@@ -3303,7 +5193,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 40
     },
     {
       "id": "ed-skim-moderate",
@@ -3316,7 +5206,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 44
     },
     {
       "id": "ms-career-assist-cap",
@@ -3329,7 +5219,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 42
     },
     {
       "id": "ms-away-team-counts",
@@ -3342,7 +5232,264 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 20
+      "seconds": 40
+    },
+    {
+      "id": "fieldday-ofiso-is-ten-characters",
+      "file": "src/FieldDay.fs",
+      "claim": "a string with anything after the day is not a day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "epoch-guard-commit-refuses-a-disposed-epoch",
+      "file": "src/Epoch.fs",
+      "claim": "the active epoch cannot commit once it has been disposed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard commits only for the active epoch that has not been disposed"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "epoch-dispose-runs-the-cleanups-once",
+      "file": "src/Epoch.fs",
+      "claim": "disposing an epoch twice runs each cleanup once",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "freshness-effective-time-prefers-the-source",
+      "file": "src/Freshness.fs",
+      "claim": "a reading is as old as its source says, not as old as its arrival",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate classifies Fresh, Aging, and Stale honestly from SourceTime",
+        "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive",
+        "Freshness.evaluate reads the source time when there is one and the arrival time when there is not"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "lattice-no-reading-ranks-lowest",
+      "file": "src/LiveScore.fs",
+      "claim": "no reading is the lowest rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "lattice-half-time-to-stopped-keeps-the-larger-score",
+      "file": "src/LiveScore.fs",
+      "claim": "half time followed by a stop keeps the larger of the two scores",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "lattice-stamped-merged-value-carries-the-incoming-stamp",
+      "file": "src/LiveScore.fs",
+      "claim": "a merged reading carries the stamp of the packet it came from",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "canonical-tennis-live",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD tennis word live is in play",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-reading-pre-is-no-reading",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a game that has not started has no reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-reading-unrecognised-names-the-word",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an unrecognised word is named in the reason",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "canonical-alias-man-united",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"man united\" resolves to \"manchester united\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "canonical-suffix-fc-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"fc\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 43
+    },
+    {
+      "id": "canonical-join-unknown-id-is-unmatched",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a card whose ESPN id is not in the feed is unmatched, never guessed by name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "fieldday-at-year-is-four-digits",
+      "file": "src/FieldDay.fs",
+      "claim": "the year is written in four digits",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "midday UTC is the same calendar day in ET",
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "freshness-note-fresh-text",
+      "file": "src/Freshness.fs",
+      "claim": "a fresh reading says it was updated less than a minute ago",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "lattice-stamped-missing-source-time-is-not-older",
+      "file": "src/LiveScore.fs",
+      "claim": "with no source time on a side a reading is not known to be older, so it is merged and not dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "canonical-reading-intermission-without-a-score",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an intermission with no score is unavailable, never a reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "canonical-soccer-postponed",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer word postponed is Postponed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "canonical-join-same-team-needs-both-clubs",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the same-team fallback needs the home and the away club to be the same team",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
     },
     {
       "id": "venue-manadon-moved",
@@ -3355,7 +5502,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 31
     },
     {
       "id": "venue-cfb-slate-row-deleted",
@@ -3368,7 +5515,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 31
     },
     {
       "id": "lineups-mark-says-one-thing",
@@ -3383,7 +5530,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 32
     },
     {
       "id": "forecast-card-join-trims",
@@ -3396,7 +5543,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 28
     },
     {
       "id": "forecast-card-clip-boundary",
@@ -3410,7 +5557,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "aflw-source-line-on-every-sport",
@@ -3424,7 +5571,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 28
     },
     {
       "id": "forecast-model-tag-drifts-from-the-statement",
@@ -3441,7 +5588,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 29
     },
     {
       "id": "live-keys-not-distinct",
@@ -3454,7 +5601,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 27
     },
     {
       "id": "live-sources-failed-feed-reads-as-nothing-live",
@@ -3470,7 +5617,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 28
     },
     {
       "id": "feed-empty-clock-is-a-clock",
@@ -3500,7 +5647,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 30
     },
     {
       "id": "poll-answer-told-every-league-seen-by-the-suite",
@@ -3513,7 +5660,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "feed-null-away-score-decodes-as-zero",
@@ -3526,7 +5673,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 29
     },
     {
       "id": "live-halftime-read-from-a-finished-game",
@@ -3539,7 +5686,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 29
     },
     {
       "id": "twin-accents-kept",
@@ -3552,7 +5699,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 32
     },
     {
       "id": "twin-brief-ignored",
@@ -3569,7 +5716,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 29
     },
     {
       "id": "twin-brief-twin-ignored",
@@ -3583,7 +5730,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 32
     },
     {
       "id": "other-nfl-window-is-soccers",
@@ -3596,7 +5743,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 30
     },
     {
       "id": "other-id-less-game-accepted",
@@ -3610,7 +5757,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 31
     },
     {
       "id": "tonight-feedtext-names-unknown-word",
@@ -3623,7 +5770,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 31
     },
     {
       "id": "tonight-winprob-home-first-on-away-at-home",
@@ -3636,7 +5783,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 31
     },
     {
       "id": "tonight-pick-error-collapses-to-no-section",
@@ -3649,7 +5796,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 31
     },
     {
       "id": "bc-cheapest-first",
@@ -3662,7 +5809,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 32
     },
     {
       "id": "cal-fold-continuation-length",
@@ -3675,7 +5822,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 33
     },
     {
       "id": "db-sweat-overtime",
@@ -3689,7 +5836,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 30
     },
     {
       "id": "at-soon-window",
@@ -3703,7 +5850,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 29
     },
     {
       "id": "at-game-seven-tag",
@@ -3716,7 +5863,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 30
     },
     {
       "id": "ed-skim-one-sport",
@@ -3729,7 +5876,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 29
     },
     {
       "id": "ms-career-points-cap",
@@ -3742,7 +5889,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 29
     },
     {
       "id": "ms-join-on-player-id",
@@ -3759,7 +5906,261 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 30
+    },
+    {
+      "id": "fieldday-ofiso-year-separator-is-a-hyphen",
+      "file": "src/FieldDay.fs",
+      "claim": "the year is followed by a hyphen",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "epoch-guard-commit-accepts-any-epoch",
+      "file": "src/Epoch.fs",
+      "claim": "a stale epoch cannot commit",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard refuses stale commits from a disposed epoch after a newer epoch opens",
+        "EpochGuard commits only for the active epoch that has not been disposed"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "epoch-ondispose-after-dispose-runs-at-once",
+      "file": "src/Epoch.fs",
+      "claim": "a cleanup registered on a disposed epoch runs immediately",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.onDispose on an already-disposed epoch runs the cleanup at once and keeps nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "freshness-effective-time-falls-back-to-receipt",
+      "file": "src/Freshness.fs",
+      "claim": "with no source time a reading is as old as its arrival",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.evaluate reads the source time when there is one and the arrival time when there is not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "lattice-half-time-outranks-live",
+      "file": "src/LiveScore.fs",
+      "claim": "half time ranks above a live clock",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "lattice-stopped-does-not-return-to-half-time",
+      "file": "src/LiveScore.fs",
+      "claim": "a stop is not undone by a later half-time reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 1,
+      "buildRetried": true,
+      "restoredClean": true,
+      "seconds": 66
+    },
+    {
+      "id": "canonical-v2-pre",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word pre is Pre",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 31
+    },
+    {
+      "id": "canonical-tennis-notstarted",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD tennis word notstarted is Pre",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-reading-live-keeps-the-score-order",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a live reading is home score first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-unrecognized-words-are-distinct",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "each unseen word is listed once",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.unrecognizedWords lists each unseen (source, word) pair once and none of the known phases"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-alias-man-city",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"man city\" resolves to \"manchester city\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-suffix-sc-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"sc\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-join-by-pair-skips-entries-with-an-id",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a club-pair join only considers feed entries that carry no ESPN id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 32
+    },
+    {
+      "id": "fieldday-at-reads-milliseconds",
+      "file": "src/FieldDay.fs",
+      "claim": "the instant is handed to Intl in milliseconds",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "midday UTC is the same calendar day in ET",
+        "the amnesty zone after a kickoff needs two FIELD days: one whole Eastern day later is not enough",
+        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 32
+    },
+    {
+      "id": "freshness-note-aging-text",
+      "file": "src/Freshness.fs",
+      "claim": "an aging reading says how many minutes ago it was updated",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "lattice-same-phase-takes-the-newer-reading",
+      "file": "src/LiveScore.fs",
+      "claim": "two readings of the same phase that no other rule names: the newer one stands",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 30
+    },
+    {
+      "id": "canonical-reading-delay-without-a-score",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a delayed game with no score is unavailable, never a reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-soccer-cancelled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the spelling cancelled is Cancelled for BSD soccer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
+    },
+    {
+      "id": "canonical-join-same-team-keeps-the-orientation",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the same-team fallback keeps home as home",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 29
     },
     {
       "id": "venue-manadon-zone-changed",
@@ -3772,7 +6173,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "venue-exeter-at-newcastle",
@@ -3785,7 +6186,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "flow-kickoff-needs-two-days",
@@ -3798,7 +6199,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "forecast-card-away-deduction-unchecked",
@@ -3811,7 +6212,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 39
     },
     {
       "id": "forecast-card-rounds-to-tenths",
@@ -3824,7 +6225,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 38
     },
     {
       "id": "aflw-source-line-on-the-mens-afl",
@@ -3838,7 +6239,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "stats-soccer-comeback-line-ungated",
@@ -3852,7 +6253,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "live-work-ahead-counts-non-soccer",
@@ -3865,7 +6266,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 35
     },
     {
       "id": "live-sources-draw-unreadable-feed-reads-as-not-live",
@@ -3879,7 +6280,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "feed-live-without-a-score-reads-zero",
@@ -3895,7 +6296,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 34
     },
     {
       "id": "feed-numeric-clock-is-accepted",
@@ -3908,7 +6309,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "poll-deadline-shorter-than-the-period",
@@ -3921,7 +6322,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 39
     },
     {
       "id": "feed-away-score-becomes-required",
@@ -3938,7 +6339,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 39
     },
     {
       "id": "live-halftime-read-from-a-game-not-started",
@@ -3951,7 +6352,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 39
     },
     {
       "id": "twin-one-club-is-enough",
@@ -3964,7 +6365,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 43
     },
     {
       "id": "twin-not-drawn-list-empty",
@@ -3978,7 +6379,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 42
     },
     {
       "id": "twin-start-is-the-parsed-one",
@@ -3993,7 +6394,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 42
     },
     {
       "id": "other-post-is-not-over",
@@ -4006,7 +6407,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 39
     },
     {
       "id": "other-work-ahead-uses-the-soccer-window",
@@ -4019,7 +6420,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 42
     },
     {
       "id": "tonight-soccer-finished-is-ended",
@@ -4032,7 +6433,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "tonight-weather-date-gate-allows-past-day",
@@ -4045,7 +6446,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 39
     },
     {
       "id": "tonight-pick-bad-json-collapses-to-no-section",
@@ -4058,7 +6459,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 37
     },
     {
       "id": "bc-best-add-per-dollar",
@@ -4072,7 +6473,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 35
     },
     {
       "id": "cal-no-start-no-file",
@@ -4085,7 +6486,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 38
     },
     {
       "id": "db-draw-is-draw",
@@ -4098,7 +6499,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 36
     },
     {
       "id": "at-nba-close-margin",
@@ -4112,7 +6513,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "at-fire-most-conditions-first",
@@ -4125,7 +6526,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 43
     },
     {
       "id": "ed-first-leg-is-stakes",
@@ -4138,7 +6539,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "ms-career-rebound-cap",
@@ -4152,7 +6553,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "gate-b-nba-only",
@@ -4166,7 +6567,259 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
+    },
+    {
+      "id": "fieldday-ofiso-month-separator-is-a-hyphen",
+      "file": "src/FieldDay.fs",
+      "claim": "the month is followed by a hyphen",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 35
+    },
+    {
+      "id": "epoch-guard-next-records-the-previous-as-disposed",
+      "file": "src/Epoch.fs",
+      "claim": "opening an epoch marks the previous one disposed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EpochGuard.nextGuard makes the new epoch active and records every earlier one as disposed"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 33
+    },
+    {
+      "id": "epoch-ondispose-registers-the-cleanup",
+      "file": "src/Epoch.fs",
+      "claim": "a cleanup registered on a live epoch is kept for its disposal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 35
+    },
+    {
+      "id": "freshness-age-is-never-negative",
+      "file": "src/Freshness.fs",
+      "claim": "a source time ahead of the clock reads as age zero",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.ageAt is never negative: a source time ahead of the clock reads as zero"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "lattice-stopped-ranks-with-half-time",
+      "file": "src/LiveScore.fs",
+      "claim": "stopped updates rank with half time, below full time",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "lattice-first-full-time-stands",
+      "file": "src/LiveScore.fs",
+      "claim": "a second full-time reading does not replace the first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 43
+    },
+    {
+      "id": "canonical-v2-live-keeps-the-clock",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a live v2 game keeps its clock",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 43
+    },
+    {
+      "id": "canonical-tennis-retired",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a retirement is a Retired finish",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 43
+    },
+    {
+      "id": "canonical-reading-live-without-a-score",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a live game with no score is unavailable, not empty",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "canonical-unrecognized-words-keep-the-word",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "an unseen word is listed with its source and its text",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.unrecognizedWords lists each unseen (source, word) pair once and none of the known phases"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 43
+    },
+    {
+      "id": "canonical-alias-wolves",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"wolves\" resolves to \"wolverhampton wanderers\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 36
+    },
+    {
+      "id": "canonical-suffix-afc-is-dropped",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the club suffix \"afc\" is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-join-needs-both-clubs",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a club-pair join needs the home and the away club to match",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "fieldday-iso-unwraps-the-day",
+      "file": "src/FieldDay.fs",
+      "claim": "iso gives back the day it was made from",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an instant in US prime time is the ET day, not the UTC day",
+        "the offset is not a constant — January is UTC-5",
+        "midday UTC is the same calendar day in ET",
+        "the path asks for the sport key and the ET day",
+        "Weather.eligibilityFor permits live Open-Meteo conditions only when the slate date equals today"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "freshness-note-stale-text",
+      "file": "src/Freshness.fs",
+      "claim": "a stale reading says it is stale and how many minutes ago it was updated",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "canonical-source-name-espn",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the ESPN feed is quoted with its route and sport key",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.feedSourceName names each upstream feed exactly as a diagnostic quotes it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 35
+    },
+    {
+      "id": "canonical-reading-suspension-without-a-score",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a suspended game with no score is unavailable, never a reading",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 39
+    },
+    {
+      "id": "canonical-soccer-suspended",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer word suspended is a suspension",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "freshness-no-age-is-zero-age",
+      "file": "src/Freshness.fs",
+      "claim": "with no Age header the source time is the Date header itself",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Freshness.sourceTimeFromHeaders ignores a negative or unreadable Age and gives nothing for a missing or unreadable Date"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 43
     }
   ]
 }

@@ -4902,6 +4902,25 @@ let private resiliencePinned () : Verify.Sealed list =
           [ "2026-11-28T00:00:00Z"; "2026/11/28"; "2026/11-28"; "2026-11/28"; "20261128"; "2026-1-28"; " 2026-11-28"; "2026-11-2x"; "" ]
           [ "2026-11-28" ]
 
+      Verify.check "FieldDay.ofIso reads the year, the month and the day from the right places: it takes every real date, leap days included, and refuses the ones the calendar does not have"
+          (fun (cases: (string * bool) list) ->
+              cases |> List.forall (fun (raw, expected) -> (FieldDay.ofIso raw).IsSome = expected))
+          [ ("2028-02-29", true)
+            ("2000-02-29", true)
+            ("2026-12-31", true)
+            ("2026-01-01", true)
+            ("2026-10-10", true)
+            ("2027-02-29", false)
+            ("1900-02-29", false)
+            ("2026-04-31", false)
+            ("2026-11-31", false)
+            ("2026-02-30", false)
+            ("2026-13-01", false)
+            ("2026-00-10", false)
+            ("2026-11-00", false)
+            ("2026-11-32", false) ]
+          [ ("2027-02-29", true) ]
+
       Verify.check "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days"
           (fun (cases: (string * int * string) list) ->
               cases
@@ -5242,7 +5261,15 @@ let private resiliencePinned () : Verify.Sealed list =
             (Sport.NBA, CanonicalFeed.Finished CanonicalFeed.Regulation, Some 110, Some 100, LiveScore.GameOver(110, 100))
             (Sport.EPL, CanonicalFeed.Postponed, None, None, LiveScore.LiveUnavailable "the feed says postponed")
             (Sport.EPL, CanonicalFeed.Cancelled, None, None, LiveScore.LiveUnavailable "the feed says cancelled")
-            (Sport.EPL, CanonicalFeed.Unrecognized(CanonicalFeed.BsdSoccer, "walkover"), None, None, LiveScore.LiveUnavailable "the feed says walkover, a state this page does not read") ]
+            (Sport.EPL, CanonicalFeed.Unrecognized(CanonicalFeed.BsdSoccer, "walkover"), None, None, LiveScore.LiveUnavailable "the feed says walkover, a state this page does not read")
+            // a phase whose score is missing, or half missing, is unavailable and says why, never a reading with a made-up score
+            (Sport.EPL, CanonicalFeed.Break CanonicalFeed.Halftime, None, None, LiveScore.LiveUnavailable "the feed says halftime and carries no score")
+            (Sport.NBA, CanonicalFeed.Break CanonicalFeed.Intermission, None, None, LiveScore.LiveUnavailable "the feed says intermission and carries no score")
+            (Sport.NBA, CanonicalFeed.Break CanonicalFeed.WeatherDelay, None, None, LiveScore.LiveUnavailable "the game is delayed")
+            (Sport.EPL, CanonicalFeed.Break CanonicalFeed.Suspended, None, None, LiveScore.LiveUnavailable "the game is suspended")
+            (Sport.EPL, CanonicalFeed.Finished CanonicalFeed.Regulation, None, None, LiveScore.LiveUnavailable "the feed says final and carries no score")
+            (Sport.NBA, CanonicalFeed.Finished CanonicalFeed.Regulation, Some 100, None, LiveScore.LiveUnavailable "the feed says final and carries no score")
+            (Sport.EPL, CanonicalFeed.InPlay(Some "45'"), Some 1, None, LiveScore.LiveUnavailable "the feed says live and carries no score") ]
           [ (Sport.EPL, CanonicalFeed.Finished CanonicalFeed.Regulation, Some 2, Some 1, LiveScore.GameOver(2, 1)) ]
 
       Verify.check "CanonicalFeed.unrecognizedWords lists each unseen (source, word) pair once and none of the known phases"
@@ -5335,7 +5362,10 @@ let private resiliencePinned () : Verify.Sealed list =
             // home and away are not interchangeable
             (None, "Man Utd", "Atlético Madrid", [ (None, Some("Atletico Madrid", "Manchester United")) ], "unmatched")
             // names that are the same team by word but not by canonical name still join
-            (None, "Tottenham", "Newcastle", [ (None, Some("Tottenham Hotspur", "Newcastle United")) ], "pair:Tottenham Hotspur") ]
+            (None, "Tottenham", "Newcastle", [ (None, Some("Tottenham Hotspur", "Newcastle United")) ], "pair:Tottenham Hotspur")
+            // ...but only when both clubs are the same team, and home stays home
+            (None, "Tottenham", "Newcastle", [ (None, Some("Tottenham Hotspur", "Chelsea")) ], "unmatched")
+            (None, "Tottenham", "Newcastle", [ (None, Some("Newcastle United", "Tottenham Hotspur")) ], "unmatched") ]
           [ (Some "401879240", "Man Utd", "Atlético Madrid", [ (Some "401879240", Some("Manchester United", "Atletico Madrid")) ], "pair:Manchester United") ]
     ]
 
