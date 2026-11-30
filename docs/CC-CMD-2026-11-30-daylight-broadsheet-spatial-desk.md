@@ -77,6 +77,20 @@ Smallest same-hue corrections found (proposals, each needs the owner's yes; D1):
 - **CONFLICT: `By Window` already exists as `By Time`.** `timeWindowOf` already buckets chronologically (Afternoon, Early Evening, Prime Time, Late Night). What `TV Guide` actually renders is games grouped by **network** (`tvNetworksOf`, sorted by count), not by time. So the rename as written replaces a network grouping with a time grouping that `By Time` already provides, and the network grouping disappears (Lens 4's `BroadcastView` buckets cover access, not network names). Suite row `Scoreboard.tvNetworksOf splits multi-network stream strings cleanly` (Suite.fs ~4704) exists and would have to move or go.
 - NOT SPECIFIED: the "Live / NOW" bucket needs a game-state test; `Earlier` has no counterpart among the current labels.
 
+## 3d. By Window resolution (owner, 2026-11-30, after reading `Scoreboard.fs`): Option 1
+
+Backend: zero extra calls. All three views regroup the same decoded `games: Game list` from one `/context/date/<date>` pull (verified by reading `renderAltView`, `Scoreboard.fs` ~1472-1520; no fetch in it).
+
+| Mode key | Label | Grouping (existing code, unchanged) |
+|---|---|---|
+| `"sport"` | By Sport | `g.Sport` into `#desk` |
+| `"time"` | **By Window** (was By Time) | `timeWindowOf`: Afternoon / Early Evening / Prime Time / Late Night / No Kickoff Time |
+| `"tv"` | **By Network** (was TV Guide) | `tvNetworksOf`, by game count descending |
+
+Consequences: three label strings change (`Scoreboard.fs` 1545 plus the comments at 589 and 1469) and the `render-check.mjs` references at 307, 315, 320. **No grouping logic changes**, so the `tvNetworksOf` Suite row stays. This **supersedes** the earlier 3c item 3 wording: the Live/NOW bucket, the "Earlier" bucket and the "reuse the Night Owl constant" instruction are dropped (that constant does not exist; see 3c). If the owner later wants a NOW bucket or a named hour constant replacing the `h < 17/19/21` literals, that is a separate change. Artifact unchanged: `grep -rn -i "tv guide" src site scripts` returns 0. Option 2 (flat chronological By Time plus a separate By Window) was considered and not chosen.
+
+Status: recorded from the owner's recommendation; building has NOT started ("no building yet").
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:
