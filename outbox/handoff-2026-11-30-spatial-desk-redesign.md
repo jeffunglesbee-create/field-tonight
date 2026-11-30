@@ -3,6 +3,9 @@
 **Repo:** `jeffunglesbee-create/field-tonight` (updated through commit `8ab2e27`, including `src/Milestones.fs` and `cc-session-2026-11-29-cleaner-homepage.md`)  
 **Target:** https://field-tonight.jeffunglesbee.workers.dev  
 **Date:** 2026-11-30  
+**Committed Interactive Prototypes:**
+- `docs/prototypes/field_tonight_preview.html` — single-scroll light/dark theme comparison
+- `docs/prototypes/field_tonight_desk_prototype.html` — approved Spatial Desk v2 prototype (4 lenses, Slide-Over Game Dossier, expanded `The Edition`, expanded `Stats & Table Intel`, `By Window`, Spoiler Shield, `⌘K`)
 
 ---
 

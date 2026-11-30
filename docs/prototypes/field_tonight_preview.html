@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIELD Tonight — Visual Upgrade Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Theme tokens scoped to .ft-app so we never override host :root tokens */
+    .ft-app {
+      --ft-bg: #f5f1e8;
+      --ft-surface: #ffffff;
+      --ft-surface-2: #ede7db;
+      --ft-ink: #171614;
+      --ft-ink-soft: #4e4b45;
+      --ft-ink-muted: #6c675e;
+      --ft-rule: #d9d1c3;
+      --ft-rule-strong: #bdb3a1;
+      --ft-live: #c81e1e;
+      --ft-live-bg: #fee2e2;
+      --ft-must: #9a6700;
+      --ft-must-bg: #fef3c7;
+      --ft-watch: #1d4ed8;
+      --ft-discovery: #0f766e;
+      --ft-discovery-bg: #ccfbf1;
+      --ft-caution: #b45309;
+      --ft-caution-bg: #ffedd5;
+      --ft-shadow: 0 1px 2px rgba(23, 22, 20, 0.05);
+      --ft-shadow-hover: 0 4px 12px rgba(23, 22, 20, 0.08);
+      --ft-font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ft-font-serif: Georgia, "Times New Roman", serif;
+      --ft-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      /* Club colours on light paper stay closer to their real brand hues */
+      --team-tor: #003e7e;
+      --team-bos: #6e4e00;
+      --team-cgy: #b91c1c;
+      --team-njd: #991b1b;
+      --team-uta: #1e40af;
+      --team-nsh: #854d0e;
+      --team-dal: #046c4e;
+      --team-stl: #1d4ed8;
+      --team-ott: #b91c1c;
+      --team-tbl: #002868;
+      --team-van: #003875;
+      --team-phi: #c2410c;
+      background: var(--ft-bg);
+      color: var(--ft-ink);
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .ft-app[data-theme="press"] {
+      --ft-bg: #f6f8fa;
+      --ft-surface: #ffffff;
+      --ft-surface-2: #eaeef2;
+      --ft-ink: #0f172a;
+      --ft-ink-soft: #334155;
+      --ft-ink-muted: #526071;
+      --ft-rule: #d8dee4;
+      --ft-rule-strong: #94a3b8;
+      --ft-live: #dc2626;
+      --ft-live-bg: #fee2e2;
+      --ft-must: #a16207;
+      --ft-must-bg: #fef9c3;
+      --ft-watch: #1d4ed8;
+      --ft-discovery: #0d9488;
+      --ft-discovery-bg: #ccfbf1;
+      --ft-caution: #c2410c;
+      --ft-caution-bg: #ffedd5;
+    }
+
+    .ft-app[data-theme="evening"] {
+      --ft-bg: #121210;
+      --ft-surface: #1b1a17;
+      --ft-surface-2: #24231f;
+      --ft-ink: #f2efe9;
+      --ft-ink-soft: #c5bfb4;
+      --ft-ink-muted: #989185;
+      --ft-rule: #2e2c27;
+      --ft-rule-strong: #57534a;
+      --ft-live: #f87171;
+      --ft-live-bg: rgba(239, 68, 68, 0.16);
+      --ft-must: #d4b054;
+      --ft-must-bg: rgba(212, 176, 84, 0.15);
+      --ft-watch: #60a5fa;
+      --ft-discovery: #2dd4bf;
+      --ft-discovery-bg: rgba(45, 212, 191, 0.14);
+      --ft-caution: #fbbf24;
+      --ft-caution-bg: rgba(245, 158, 11, 0.16);
+      --ft-shadow: none;
+      --ft-shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.35);
+      /* Lifted tints for dark surface (>= 4.5:1) */
+      --team-tor: #6ba5e7;
+      --team-bos: #e0b85c;
+      --team-cgy: #e87979;
+      --team-njd: #d4a3a3;
+      --team-uta: #8cb4e8;
+      --team-nsh: #e5c158;
+      --team-dal: #52c997;
+      --team-stl: #6ba0e6;
+      --team-ott: #e57c7c;
+      --team-tbl: #6aa2e8;
+      --team-van: #68a4e3;
+      --team-phi: #e6915c;
+    }
+
+    .ft-app[data-theme="lab"] {
+      --ft-bg: #060514;
+      --ft-surface: #0b0920;
+      --ft-surface-2: #0e0c24;
+      --ft-ink: #ece8f8;
+      --ft-ink-soft: #b8b3d1;
+      --ft-ink-muted: #7977a2;
+      --ft-rule: #1d1a38;
+      --ft-rule-strong: #646383;
+      --ft-live: #ef4444;
+      --ft-live-bg: rgba(239, 68, 68, 0.15);
+      --ft-must: #c9a84c;
+      --ft-must-bg: rgba(201, 168, 76, 0.14);
+      --ft-watch: #4a9eff;
+      --ft-discovery: #2dd4bf;
+      --ft-discovery-bg: rgba(45, 212, 191, 0.14);
+      --ft-caution: #f59e0b;
+      --ft-caution-bg: rgba(245, 158, 11, 0.14);
+      --ft-shadow: none;
+      --ft-shadow-hover: none;
+      --team-tor: #6ba5e7;
+      --team-bos: #c5b699;
+      --team-cgy: #e57a84;
+      --team-njd: #a49cb2;
+      --team-uta: #9c9fb8;
+      --team-nsh: #d8b55d;
+      --team-dal: #4eb889;
+      --team-stl: #689be0;
+      --team-ott: #d96b75;
+      --team-tbl: #669ce0;
+      --team-van: #679ede;
+      --team-phi: #df8d5b;
+    }
+
+    .ft-surface { background: var(--ft-surface); border: 1px solid var(--ft-rule); box-shadow: var(--ft-shadow); }
+    .ft-surface-2 { background: var(--ft-surface-2); border: 1px solid var(--ft-rule); }
+    .ft-card {
+      background: var(--ft-surface);
+      border: 1px solid var(--ft-rule);
+      box-shadow: var(--ft-shadow);
+      transition: transform 100ms ease-out, box-shadow 140ms ease, border-color 140ms ease;
+    }
+    .ft-card:hover {
+      border-color: var(--ft-rule-strong);
+      box-shadow: var(--ft-shadow-hover);
+    }
+    .ft-card:active {
+      transform: scale(0.985);
+    }
+    .ft-card--live {
+      border-top: 2px solid var(--ft-live);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ft-card:active { transform: none; }
+      .ft-pulse { animation: none !important; }
+    }
+    @keyframes ftPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .ft-pulse { animation: ftPulse 1.8s ease-in-out infinite; }
+    .tnum { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Mockup Controls Bar (not part of the site — lets you A/B test themes & states) -->
+  <div class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="font-semibold text-[var(--muted-foreground)] mr-1">Theme preview:</span>
+      <button type="button" data-pick-theme="broadsheet" class="theme-btn px-2.5 py-1 rounded font-medium border border-[var(--border)] cursor-pointer">
+        Daylight Broadsheet
+      </button>
+      <button type="button" data-pick-theme="press" class="theme-btn px-2.5 py-1 rounded font-medium border border-[var(--border)] cursor-pointer">
+        Crisp Press
+      </button>
+      <button type="button" data-pick-theme="evening" class="theme-btn px-2.5 py-1 rounded font-medium border border-[var(--border)] cursor-pointer">
+        Evening Dark
+      </button>
+      <button type="button" data-pick-theme="lab" class="theme-btn px-2.5 py-1 rounded font-medium border border-[var(--border)] cursor-pointer">
+        Current Lab (Before)
+      </button>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" id="toggle-error" class="px-2.5 py-1 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+        Simulate relay outage
+      </button>
+    </div>
+  </div>
+
+  <!-- Simulated FIELD Tonight App -->
+  <div id="ft-app" class="ft-app min-h-screen" data-theme="broadsheet">
+
+    <!-- Unified Masthead + Date Nav -->
+    <header style="background: var(--ft-bg); border-bottom: 2px solid var(--ft-ink);" class="sticky top-[44px] z-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-baseline gap-3">
+          <h1 style="font-family: var(--ft-font-serif); color: var(--ft-ink);" class="text-xl sm:text-2xl font-bold tracking-tight m-0">
+            FIELD <span class="font-normal italic">Tonight</span>
+          </h1>
+          <span style="color: var(--ft-ink-muted); font-family: var(--ft-font-mono);" class="text-xs uppercase tracking-widest hidden sm:inline">
+            Late Edition
+          </span>
+        </div>
+
+        <nav aria-label="Slate date" class="flex items-center gap-1.5">
+          <button type="button" id="prev-day" style="background: var(--ft-surface); border: 1px solid var(--ft-rule-strong); color: var(--ft-ink);" class="h-9 w-9 rounded flex items-center justify-center text-sm font-medium cursor-pointer" aria-label="Previous day">←</button>
+          <time id="viewed-date" style="color: var(--ft-ink); font-family: var(--ft-font-mono);" class="tnum text-sm font-semibold px-2.5">2026-11-27</time>
+          <button type="button" id="next-day" style="background: var(--ft-surface); border: 1px solid var(--ft-rule-strong); color: var(--ft-ink);" class="h-9 w-9 rounded flex items-center justify-center text-sm font-medium cursor-pointer" aria-label="Next day">→</button>
+          <button type="button" id="today-btn" style="background: var(--ft-surface); border: 1px solid var(--ft-rule-strong); color: var(--ft-ink);" class="h-9 px-3 rounded text-xs font-semibold uppercase tracking-wider cursor-pointer">Today</button>
+          <button type="button" id="quick-mode" title="Toggle light / dark" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);" class="h-9 px-2.5 rounded text-xs font-medium cursor-pointer ml-1">
+            ☾ Dark
+          </button>
+        </nav>
+      </div>
+
+      <!-- One-page section jump strip (non-tabbed anchors — preserves single-page rule) -->
+      <div style="border-top: 1px solid var(--ft-rule); background: var(--ft-surface-2);" class="px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4 overflow-x-auto whitespace-nowrap py-1.5 text-xs">
+          <div class="flex items-center gap-4">
+            <a href="#sec-scoreboard" style="color: var(--ft-ink);" class="font-semibold hover:underline">Scoreboard</a>
+            <a href="#sec-pick" style="color: var(--ft-ink-soft);" class="hover:underline">Field's Pick</a>
+            <a href="#sec-pickem" style="color: var(--ft-ink-soft);" class="hover:underline">Pick'em</a>
+            <a href="#sec-weather" style="color: var(--ft-ink-soft);" class="hover:underline">Weather</a>
+          </div>
+          <div style="color: var(--ft-ink-muted); font-family: var(--ft-font-mono);" class="hidden md:flex items-center gap-2 text-xs">
+            <span>NHL 15</span>
+            <span>·</span>
+            <span>NBA 11</span>
+            <span>·</span>
+            <span>EPL 6</span>
+            <span>·</span>
+            <span>49 games</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+      <!-- Simulated Relay Outage Banner (hidden by default; only surfaces on error) -->
+      <div id="error-banner" hidden style="background: var(--ft-live-bg); border: 1px solid var(--ft-live); color: var(--ft-live);" class="rounded-md px-4 py-3 text-sm font-medium">
+        FETCH FAILED (HTTP 500) for 2026-11-27 — Nothing is shown in its place.
+      </div>
+
+      <!-- Live Now Strip -->
+      <section aria-label="Live now" class="ft-surface rounded-md px-4 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2.5 text-sm">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider" style="background: var(--ft-live-bg); color: var(--ft-live);">
+              <span class="w-2 h-2 rounded-full ft-pulse" style="background: var(--ft-live);"></span>
+              Live Now
+            </span>
+            <span class="tnum font-medium" style="color: var(--ft-ink);">
+              16 scoreboard · 7 BSD tennis · 21 BSD soccer
+            </span>
+            <span class="text-xs" style="color: var(--ft-ink-muted);">updated 12s ago</span>
+          </div>
+          <button type="button" id="refresh-live" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);" class="px-2.5 py-1 rounded text-xs font-medium cursor-pointer">
+            Refresh live
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span style="color: var(--ft-ink-muted);" class="font-medium mr-1">Live tennis draws:</span>
+          <button type="button" data-draw="Davis Cup" class="draw-pill px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);">
+            Davis Cup <span class="tnum" style="color: var(--ft-live);">(2)</span>
+          </button>
+          <button type="button" data-draw="Buenos Aires, Argentina" class="draw-pill px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);">
+            Buenos Aires <span class="tnum" style="color: var(--ft-live);">(2)</span>
+          </button>
+          <button type="button" data-draw="Florianopolis, Brazil" class="draw-pill px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);">
+            Florianopolis <span class="tnum" style="color: var(--ft-live);">(2)</span>
+          </button>
+          <button type="button" data-draw="San Salvador, El Salvador" class="draw-pill px-2.5 py-1 rounded-full font-medium cursor-pointer" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);">
+            San Salvador <span class="tnum" style="color: var(--ft-live);">(1)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- On-demand Draw Panel (opens in place when clicking a live tennis draw pill) -->
+      <section id="panel-draw" hidden class="ft-surface rounded-md p-4 space-y-3" style="border-left: 3px solid var(--ft-discovery);">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--ft-discovery);">Live Tennis Draw</div>
+            <h2 id="draw-title" style="font-family: var(--ft-font-serif);" class="text-lg font-bold m-0">Davis Cup</h2>
+          </div>
+          <button type="button" id="close-draw" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule-strong); color: var(--ft-ink);" class="px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+            Close draw
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="ft-surface-2 rounded p-2.5 space-y-1">
+            <div class="flex justify-between font-semibold"><span>Sinner (ITA)</span><span class="tnum">6 4 3*</span></div>
+            <div class="flex justify-between" style="color: var(--ft-ink-muted);"><span>de Minaur (AUS)</span><span class="tnum">3 6 2</span></div>
+          </div>
+          <div class="ft-surface-2 rounded p-2.5 space-y-1">
+            <div class="flex justify-between font-semibold"><span>Berrettini (ITA)</span><span class="tnum">7 5*</span></div>
+            <div class="flex justify-between" style="color: var(--ft-ink-muted);"><span>Kokkinakis (AUS)</span><span class="tnum">6 4</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tonight's Desk Note (Editorial Lead) -->
+      <section aria-label="Tonight's Desk Note" class="ft-surface rounded-md p-4 sm:p-5" style="border-left: 3px solid var(--ft-must);">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--ft-must); font-family: var(--ft-font-mono);">Tonight's Desk Note</span>
+          <span class="text-xs" style="color: var(--ft-ink-muted);">· 2026-11-27 Slate</span>
+        </div>
+        <p style="font-family: var(--ft-font-serif); color: var(--ft-ink);" class="text-base leading-relaxed max-w-[65ch] m-0">
+          Heavy Black Friday matinee-to-late-night NHL card with 15 games on the board. Two games are live in the second half right now—Utah and Nashville are headed to a shootout after a wild 5–5 regulation, while Dallas and St. Louis are level midway through the second.
+        </p>
+      </section>
+
+      <!-- Scoreboard Section -->
+      <section id="sec-scoreboard" class="space-y-4">
+        <div class="flex items-baseline justify-between pb-2" style="border-bottom: 1px solid var(--ft-rule-strong);">
+          <h2 style="font-family: var(--ft-font-mono); color: var(--ft-ink);" class="text-xs font-bold uppercase tracking-widest m-0">
+            NHL <span style="color: var(--ft-ink-muted);" class="font-normal">· 15 GAMES (2 LIVE)</span>
+          </h2>
+          <span class="text-xs" style="color: var(--ft-ink-muted);">Click any card to read its brief</span>
+        </div>
+
+        <div id="card-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Cards populated by JS so flipping & provenance work cleanly -->
+        </div>
+      </section>
+
+      <!-- Field's Pick Section (Editorial Hierarchy, no nested card box) -->
+      <section id="sec-pick" class="pt-6 space-y-4" style="border-top: 2px solid var(--ft-rule-strong);">
+        <div class="max-w-3xl space-y-3">
+          <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--ft-must); font-family: var(--ft-font-mono);">Field's Pick</div>
+          <h2 style="font-family: var(--ft-font-serif); color: var(--ft-ink);" class="text-2xl font-bold tracking-tight m-0">
+            Stars @ Blues
+          </h2>
+          <p class="text-sm leading-relaxed max-w-[65ch] m-0" style="color: var(--ft-ink-soft);">
+            Deadlocked at 2–2 in the second period with the market leaning slightly toward St. Louis (+110 / -130) and win probability nearly a coin flip (Blues 46% · Stars 54%). Best live two-way tension on the late afternoon slate.
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium" style="background: var(--ft-must-bg); color: var(--ft-must);">One-goal margin</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink-soft);">Division rival</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium" style="background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink-soft);">Line moved toward STL</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pick'em Section -->
+      <section id="sec-pickem" class="pt-6 space-y-3" style="border-top: 1px solid var(--ft-rule-strong);">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 style="font-family: var(--ft-font-mono); color: var(--ft-ink);" class="text-xs font-bold uppercase tracking-widest m-0">Pick'em</h2>
+          <span id="pickem-summary" class="text-xs tnum" style="color: var(--ft-ink-muted);">0 picked · 2 open · 2 under way</span>
+        </div>
+
+        <div id="pickem-list" class="ft-surface rounded-md divide-y" style="border-color: var(--ft-rule);">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Weather (Collapsed honest non-answer for historical/indoor slate) -->
+      <section id="sec-weather" class="pt-4 pb-2" style="border-top: 1px solid var(--ft-rule);">
+        <div class="text-xs" style="color: var(--ft-ink-muted); font-family: var(--ft-font-mono);">
+          Weather · indoor venues only on this slate
+        </div>
+      </section>
+
+      <!-- Demoted Lab Telemetry Footer (quiet when healthy; errors surface in top banner) -->
+      <footer class="pt-4 pb-8 flex flex-wrap items-center justify-between gap-2 text-xs" style="border-top: 1px solid var(--ft-rule); color: var(--ft-ink-muted); font-family: var(--ft-font-mono);">
+        <span>decoded 49 game(s) for 2026-11-27 · briefs: 49 / 49 games</span>
+        <span>no MLB games scheduled for this date · pull-only relay</span>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    const GAMES = [
+      {
+        id: 'uta-nsh',
+        venue: 'Bridgestone Arena',
+        away: 'Mammoth', awayVar: '--team-uta',
+        home: 'Predators', homeVar: '--team-nsh',
+        score: '6–5',
+        live: true,
+        status: 'In progress',
+        clock: 'SO 00:00',
+        odds: 'DraftKings ML -102 / -118 · O/U 6.5 (unmoved)',
+        wp: 'Predators 48% · Mammoth 52%',
+        brief: 'Utah and Nashville traded leads three times in the third before settling into a shootout. Neither side blinked on the power play, and both goaltenders faced 35+ shots.',
+        prov: 'brief-v4 · anchored 2026-11-27T23:38Z · ESPN + DraftKings'
+      },
+      {
+        id: 'dal-stl',
+        venue: 'Enterprise Center',
+        away: 'Stars', awayVar: '--team-dal',
+        home: 'Blues', homeVar: '--team-stl',
+        score: '2–2',
+        live: true,
+        status: 'In progress',
+        clock: 'P2 04:38',
+        odds: 'DraftKings ML +120 / -142 → +110 / -130 (STL -2.2 implied)',
+        wp: 'Blues 46% · Stars 54%',
+        brief: 'Dallas erased an early 2–0 deficit on back-to-back rush goals in the second period. Shot share has tilted heavily toward the Stars since the first intermission.',
+        prov: 'brief-v4 · anchored 2026-11-27T23:36Z · ESPN + DraftKings'
+      },
+      {
+        id: 'tor-bos',
+        venue: 'TD Garden',
+        away: 'Maple Leafs', awayVar: '--team-tor',
+        home: 'Bruins', homeVar: '--team-bos',
+        score: '3–1',
+        live: false,
+        status: 'Final',
+        clock: '',
+        odds: 'DraftKings ML -155 / +130 · O/U 6.5 (unmoved)',
+        wp: 'Bruins 58% · Maple Leafs 42%',
+        brief: 'Toronto controlled the neutral zone for all sixty minutes, sealing a 3–1 road win with an empty-netter after holding Boston to just 19 shots on goal.',
+        prov: 'brief-v4 · post-game verified · ESPN + DraftKings'
+      },
+      {
+        id: 'cgy-njd',
+        venue: 'Prudential Center',
+        away: 'Flames', awayVar: '--team-cgy',
+        home: 'Devils', homeVar: '--team-njd',
+        score: '3–5',
+        live: false,
+        status: 'Final',
+        clock: '',
+        odds: 'DraftKings ML -285 / +230 → -238 / +195 (NJD -3.6 implied)',
+        wp: 'Devils 68% · Flames 32%',
+        brief: 'New Jersey pulled away with three unanswered goals in the middle frame. Calgary pushed late with the extra attacker but ran out of runway.',
+        prov: 'brief-v4 · post-game verified · ESPN + DraftKings'
+      },
+      {
+        id: 'ott-tbl',
+        venue: 'Amalie Arena',
+        away: 'Senators', awayVar: '--team-ott',
+        home: 'Lightning', homeVar: '--team-tbl',
+        score: '—',
+        live: false,
+        status: '7:00 PM ET',
+        clock: '',
+        odds: 'DraftKings ML +135 / -160 · O/U 6.5',
+        wp: 'Lightning 59% · Senators 41%',
+        brief: 'Tampa Bay returns home looking to extend a four-game point streak against an Ottawa squad playing the second half of a Florida back-to-back.',
+        prov: 'brief-v4 · pre-game · ESPN + DraftKings'
+      },
+      {
+        id: 'van-phi',
+        venue: 'Wells Fargo Center',
+        away: 'Canucks', awayVar: '--team-van',
+        home: 'Flyers', homeVar: '--team-phi',
+        score: '—',
+        live: false,
+        status: '7:30 PM ET',
+        clock: '',
+        odds: 'DraftKings ML -115 / -105 · O/U 6.0',
+        wp: 'Canucks 51% · Flyers 49%',
+        brief: 'A near pick-em in Philadelphia where special teams could decide it: Vancouver enters with a top-five road penalty kill against a surging Flyers power play.',
+        prov: 'brief-v4 · pre-game · ESPN + DraftKings'
+      }
+    ];
+
+    const PICKEM = [
+      { id: 'ott-tbl', matchup: 'Senators @ Lightning', a: 'Senators', aLine: '+135', b: 'Lightning', bLine: '-160', locked: false },
+      { id: 'van-phi', matchup: 'Canucks @ Flyers', a: 'Canucks', aLine: '-115', b: 'Flyers', bLine: '-105', locked: false },
+      { id: 'dal-stl', matchup: 'Stars @ Blues', a: 'Stars', aLine: '+110', b: 'Blues', bLine: '-130', locked: true, picked: 'Stars' },
+      { id: 'uta-nsh', matchup: 'Mammoth @ Predators', a: 'Mammoth', aLine: '-102', b: 'Predators', bLine: '-118', locked: true, picked: null }
+    ];
+
+    const flipped = new Set();
+    const picks = { 'dal-stl': 'Stars' };
+
+    function renderCards() {
+      const grid = document.getElementById('card-grid');
+      grid.innerHTML = GAMES.map(g => {
+        const isFlipped = flipped.has(g.id);
+        const statusBadge = g.live
+          ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-bold tnum" style="background: var(--ft-live-bg); color: var(--ft-live); font-family: var(--ft-font-mono);">
+               <span class="w-1.5 h-1.5 rounded-full ft-pulse" style="background: var(--ft-live);"></span>${g.clock}
+             </span>`
+          : `<span class="text-xs font-semibold uppercase tracking-wider tnum" style="color: var(--ft-ink-muted); font-family: var(--ft-font-mono);">${g.status}</span>`;
+
+        if (isFlipped) {
+          return `
+            <article data-card="${g.id}" tabindex="0" role="button" aria-expanded="true"
+              class="ft-card ${g.live ? 'ft-card--live' : ''} rounded-md p-4 cursor-pointer flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--ft-must); font-family: var(--ft-font-mono);">Game Brief · ${g.away} @ ${g.home}</span>
+                  <span class="text-xs font-semibold" style="color: var(--ft-ink-muted);">← Score</span>
+                </div>
+                <p class="text-sm leading-relaxed m-0" style="color: var(--ft-ink);">${g.brief}</p>
+              </div>
+              <details class="prov-details text-xs" style="color: var(--ft-ink-muted);">
+                <summary class="cursor-pointer select-none font-medium">Provenance</summary>
+                <div class="mt-1 pt-1" style="border-top: 1px solid var(--ft-rule); font-family: var(--ft-font-mono);">${g.prov}</div>
+              </details>
+            </article>
+          `;
+        }
+
+        return `
+          <article data-card="${g.id}" tabindex="0" role="button" aria-expanded="false"
+            class="ft-card ${g.live ? 'ft-card--live' : ''} rounded-md p-4 cursor-pointer flex flex-col justify-between gap-3">
+            <!-- Band 1: Venue + Status/Clock -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs uppercase tracking-wider font-medium truncate" style="color: var(--ft-ink-muted); font-family: var(--ft-font-mono);">${g.venue}</span>
+              ${statusBadge}
+            </div>
+
+            <!-- Band 2: Matchup + Score -->
+            <div class="flex items-baseline justify-between gap-3 py-1">
+              <div class="text-base sm:text-lg font-bold leading-snug">
+                <span style="color: var(${g.awayVar});">${g.away}</span>
+                <span class="font-normal mx-1" style="color: var(--ft-ink-muted);">@</span>
+                <span style="color: var(${g.homeVar});">${g.home}</span>
+              </div>
+              <div class="text-2xl sm:text-3xl font-bold tnum tracking-tight shrink-0" style="color: var(--ft-ink);">
+                ${g.score}
+              </div>
+            </div>
+
+            <!-- Band 3: Structured Metadata Footer -->
+            <div class="pt-2.5 flex flex-wrap items-end justify-between gap-2 text-xs" style="border-top: 1px solid var(--ft-rule); color: var(--ft-ink-muted);">
+              <div class="space-y-0.5 min-w-0">
+                <div class="truncate tnum">${g.odds}</div>
+                <div class="tnum">${g.wp}</div>
+              </div>
+              <span class="font-bold uppercase tracking-wider shrink-0" style="color: var(--ft-ink-soft); font-family: var(--ft-font-mono);">Brief ›</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-card]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('details')) return; // Keep Provenance click from flipping back
+          const id = el.getAttribute('data-card');
+          if (flipped.has(id)) flipped.delete(id); else flipped.add(id);
+          renderCards();
+        });
+      });
+    }
+
+    function renderPickem() {
+      const list = document.getElementById('pickem-list');
+      const openCount = PICKEM.filter(p => !p.locked).length;
+      const liveCount = PICKEM.filter(p => p.locked).length;
+      const pickedCount = Object.values(picks).filter(Boolean).length;
+      document.getElementById('pickem-summary').textContent = `${pickedCount} picked · ${openCount} open · ${liveCount} under way`;
+
+      list.innerHTML = PICKEM.map(p => {
+        const chosen = picks[p.id];
+        const btnStyle = (side) => {
+          const isChosen = chosen === side;
+          return isChosen
+            ? `background: var(--ft-discovery-bg); border: 1px solid var(--ft-discovery); color: var(--ft-discovery); font-weight: 700;`
+            : `background: var(--ft-surface-2); border: 1px solid var(--ft-rule); color: var(--ft-ink);`;
+        };
+        const chip = p.locked
+          ? `<span class="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider" style="background: var(--ft-live-bg); color: var(--ft-live);">Live</span>`
+          : chosen
+            ? `<span class="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider" style="background: var(--ft-must-bg); color: var(--ft-must);">Picked</span>`
+            : `<span class="px-2 py-0.5 rounded text-xs font-medium uppercase tracking-wider" style="background: var(--ft-surface-2); color: var(--ft-ink-muted);">Open</span>`;
+
+        return `
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--ft-rule);">
+            <div class="font-semibold text-sm min-w-[160px]" style="color: var(--ft-ink);">${p.matchup}</div>
+            <div class="flex items-center gap-2">
+              <button type="button" ${p.locked ? 'disabled' : ''} data-pick-id="${p.id}" data-side="${p.a}"
+                style="${btnStyle(p.a)}" class="px-3 py-1.5 rounded text-xs tnum ${p.locked ? 'opacity-75 cursor-default' : 'cursor-pointer'}">
+                ${p.a} <span style="opacity:.75;">${p.aLine}</span>
+              </button>
+              <button type="button" ${p.locked ? 'disabled' : ''} data-pick-id="${p.id}" data-side="${p.b}"
+                style="${btnStyle(p.b)}" class="px-3 py-1.5 rounded text-xs tnum ${p.locked ? 'opacity-75 cursor-default' : 'cursor-pointer'}">
+                ${p.b} <span style="opacity:.75;">${p.bLine}</span>
+              </button>
+              <div class="w-16 text-right">${chip}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-pick-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-pick-id');
+          const side = btn.getAttribute('data-side');
+          picks[id] = picks[id] === side ? null : side;
+          renderPickem();
+        });
+      });
+    }
+
+    // Theme switching
+    const app = document.getElementById('ft-app');
+    const quickMode = document.getElementById('quick-mode');
+    function setTheme(theme) {
+      app.setAttribute('data-theme', theme);
+      const isDark = theme === 'evening' || theme === 'lab';
+      quickMode.textContent = isDark ? '☀ Light' : '☾ Dark';
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        const active = b.getAttribute('data-pick-theme') === theme;
+        b.style.background = active ? 'var(--primary)' : 'transparent';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--foreground)';
+        b.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+      });
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(b => {
+      b.addEventListener('click', () => setTheme(b.getAttribute('data-pick-theme')));
+    });
+
+    quickMode.addEventListener('click', () => {
+      const cur = app.getAttribute('data-theme');
+      setTheme(cur === 'evening' || cur === 'lab' ? 'broadsheet' : 'evening');
+    });
+
+    // Live draw pills
+    document.querySelectorAll('.draw-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.getElementById('draw-title').textContent = pill.getAttribute('data-draw');
+        document.getElementById('panel-draw').hidden = false;
+      });
+    });
+    document.getElementById('close-draw').addEventListener('click', () => {
+      document.getElementById('panel-draw').hidden = true;
+    });
+
+    // Simulate relay outage
+    const errBtn = document.getElementById('toggle-error');
+    const errBanner = document.getElementById('error-banner');
+    errBtn.addEventListener('click', () => {
+      errBanner.hidden = !errBanner.hidden;
+      errBtn.textContent = errBanner.hidden ? 'Simulate relay outage' : 'Clear relay outage';
+    });
+
+    // Simple date stepping
+    let day = 27;
+    const dateEl = document.getElementById('viewed-date');
+    document.getElementById('prev-day').addEventListener('click', () => { day = Math.max(20, day - 1); dateEl.textContent = `2026-11-${day}`; });
+    document.getElementById('next-day').addEventListener('click', () => { day = Math.min(30, day + 1); dateEl.textContent = `2026-11-${day}`; });
+    document.getElementById('today-btn').addEventListener('click', () => { day = 27; dateEl.textContent = '2026-11-27'; });
+
+    setTheme('broadsheet');
+    renderCards();
+    renderPickem();
+  </script>
+</body>
+</html>

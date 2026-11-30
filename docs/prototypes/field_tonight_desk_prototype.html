@@ -1,0 +1,1698 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIELD Tonight — Spatial Desk Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Scoped theme tokens on .ft-desk (preserves host :root) */
+    .ft-desk {
+      --d-bg: #f4f0e6;
+      --d-surface: #ffffff;
+      --d-surface-2: #ebe5d8;
+      --d-surface-3: #e1d9c8;
+      --d-ink: #171614;
+      --d-ink-soft: #4a4741;
+      --d-ink-muted: #6b665d;
+      --d-rule: #d8d0c1;
+      --d-rule-strong: #b9af9c;
+      --d-live: #c81e1e;
+      --d-live-bg: #fee2e2;
+      --d-must: #9a6700;
+      --d-must-bg: #fef3c7;
+      --d-watch: #1d4ed8;
+      --d-watch-bg: #dbeafe;
+      --d-discovery: #0f766e;
+      --d-discovery-bg: #ccfbf1;
+      --d-caution: #b45309;
+      --d-caution-bg: #ffedd5;
+      --d-violet: #6d28d9;
+      --d-violet-bg: #ede9fe;
+      --d-shadow: 0 1px 2px rgba(23, 22, 20, 0.05);
+      --d-shadow-lg: 0 10px 30px rgba(23, 22, 20, 0.12);
+      --d-serif: Georgia, "Times New Roman", serif;
+      --d-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      /* Club colours on paper */
+      --t-tor: #003e7e; --t-bos: #785500;
+      --t-uta: #1e40af; --t-nsh: #854d0e;
+      --t-dal: #046c4e; --t-stl: #1d4ed8;
+      --t-lafc: #171614; --t-stlsc: #b91c1c;
+      --t-por: #14532d; --t-fcd: #be123c;
+      --t-lal: #581c87; --t-gsw: #1d4ed8;
+      --t-cgy: #b91c1c; --t-njd: #991b1b;
+      background: var(--d-bg);
+      color: var(--d-ink);
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .ft-desk[data-theme="evening"] {
+      --d-bg: #121210;
+      --d-surface: #1b1a17;
+      --d-surface-2: #24231f;
+      --d-surface-3: #2e2c27;
+      --d-ink: #f2efe9;
+      --d-ink-soft: #c7c1b6;
+      --d-ink-muted: #968f83;
+      --d-rule: #2e2c27;
+      --d-rule-strong: #545047;
+      --d-live: #f87171;
+      --d-live-bg: rgba(239, 68, 68, 0.16);
+      --d-must: #d4b054;
+      --d-must-bg: rgba(212, 176, 84, 0.16);
+      --d-watch: #60a5fa;
+      --d-watch-bg: rgba(96, 165, 250, 0.16);
+      --d-discovery: #2dd4bf;
+      --d-discovery-bg: rgba(45, 212, 191, 0.15);
+      --d-caution: #fbbf24;
+      --d-caution-bg: rgba(251, 191, 36, 0.16);
+      --d-violet: #a78bfa;
+      --d-violet-bg: rgba(167, 139, 250, 0.16);
+      --d-shadow: none;
+      --d-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --t-tor: #6ba5e7; --t-bos: #e0b85c;
+      --t-uta: #8cb4e8; --t-nsh: #e5c158;
+      --t-dal: #52c997; --t-stl: #6ba0e6;
+      --t-lafc: #e5c158; --t-stlsc: #f08080;
+      --t-por: #5ec28a; --t-fcd: #f08080;
+      --t-lal: #c084fc; --t-gsw: #60a5fa;
+      --t-cgy: #e87979; --t-njd: #d4a3a3;
+    }
+
+    .d-card {
+      background: var(--d-surface);
+      border: 1px solid var(--d-rule);
+      box-shadow: var(--d-shadow);
+      transition: border-color 120ms ease, transform 100ms ease-out, box-shadow 140ms ease;
+    }
+    .d-card:hover { border-color: var(--d-rule-strong); }
+    .d-card--active { border-color: var(--d-ink) !important; box-shadow: 0 0 0 1px var(--d-ink); }
+    .d-card--live { border-top: 2px solid var(--d-live); }
+    .d-surface { background: var(--d-surface); border: 1px solid var(--d-rule); }
+    .d-surface-2 { background: var(--d-surface-2); border: 1px solid var(--d-rule); }
+    .tnum { font-variant-numeric: tabular-nums; }
+    [hidden] { display: none !important; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .d-pulse { animation: pulseDot 1.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .d-pulse { animation: none; } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+<div id="ft-desk" class="ft-desk min-h-screen flex flex-col" data-theme="broadsheet">
+
+  <!-- TOP COMMAND MASTHEAD (Replaces 9 stacked bars of chrome with 1 clean, dense masthead) -->
+  <header style="background: var(--d-surface); border-bottom: 1px solid var(--d-rule-strong);" class="sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Date -->
+      <div class="flex items-center gap-4">
+        <div class="flex items-baseline gap-2">
+          <span style="font-family: var(--d-serif); color: var(--d-ink);" class="text-xl font-bold tracking-tight">
+            FIELD <span class="font-normal italic">Tonight</span>
+          </span>
+          <span style="color: var(--d-ink-muted); font-family: var(--d-mono);" class="text-xs hidden lg:inline">DESK v2</span>
+        </div>
+
+        <div class="flex items-center gap-1 rounded px-1 py-0.5" style="background: var(--d-surface-2); border: 1px solid var(--d-rule);">
+          <button type="button" id="prev-day" class="w-7 h-7 rounded text-xs font-bold cursor-pointer hover:opacity-75" aria-label="Previous day">←</button>
+          <time id="date-label" style="font-family: var(--d-mono);" class="tnum text-xs font-semibold px-1.5">2026-11-29</time>
+          <button type="button" id="next-day" class="w-7 h-7 rounded text-xs font-bold cursor-pointer hover:opacity-75" aria-label="Next day">→</button>
+        </div>
+      </div>
+
+      <!-- 4 Focused Desk Lenses (Replaces 6,000px vertical scroll) -->
+      <nav aria-label="Desk views" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+        <button type="button" data-lens="board" class="lens-btn px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+          1 · Tonight's Board
+        </button>
+        <button type="button" data-lens="edition" class="lens-btn px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+          2 · The Edition
+        </button>
+        <button type="button" data-lens="pickem" class="lens-btn px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+          3 · Pick'em &amp; Intel
+        </button>
+        <button type="button" data-lens="watch" class="lens-btn px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+          4 · Watch Free &amp; TV
+        </button>
+      </nav>
+
+      <!-- Global Utility Controls: Command Palette, My Services, Spoiler Shield, Theme -->
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="open-cmd" title="Quick jump (⌘K or /)" style="background: var(--d-surface-2); border: 1px solid var(--d-rule); color: var(--d-ink-soft); font-family: var(--d-mono);" class="px-2.5 py-1.5 rounded text-xs cursor-pointer flex items-center gap-1.5">
+          <span>Search…</span>
+          <kbd class="px-1 rounded text-[11px]" style="background: var(--d-surface); border: 1px solid var(--d-rule);">⌘K</kbd>
+        </button>
+
+        <button type="button" id="toggle-services-pop" style="background: var(--d-discovery-bg); border: 1px solid var(--d-discovery); color: var(--d-discovery);" class="px-2.5 py-1.5 rounded text-xs font-semibold cursor-pointer">
+          My TV (<span id="svc-count" class="tnum">2</span>)
+        </button>
+
+        <button type="button" id="toggle-spoiler" style="background: var(--d-surface-2); border: 1px solid var(--d-rule); color: var(--d-ink);" class="px-2.5 py-1.5 rounded text-xs font-medium cursor-pointer">
+          Spoiler Shield: Off
+        </button>
+
+        <button type="button" id="toggle-theme" style="background: var(--d-surface-2); border: 1px solid var(--d-rule); color: var(--d-ink);" class="px-2.5 py-1.5 rounded text-xs font-medium cursor-pointer">
+          ☾ Dark
+        </button>
+      </div>
+    </div>
+
+    <!-- Spoiler Shield Active Ribbon (hidden unless active) -->
+    <div id="spoiler-banner" hidden style="background: var(--d-caution-bg); border-top: 1px solid var(--d-caution); color: var(--d-caution);" class="px-4 py-1 text-xs font-medium text-center">
+      Spoiler Shield active — live &amp; final scores and post-game debriefs are masked so you can pick a replay blind.
+    </div>
+
+    <!-- Compact Live Ticker + My Services Popover -->
+    <div style="background: var(--d-surface-2); border-top: 1px solid var(--d-rule);" class="px-4 py-1.5">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider" style="color: var(--d-live); font-family: var(--d-mono);">
+            <span class="w-2 h-2 rounded-full d-pulse" style="background: var(--d-live);"></span>
+            Live
+          </span>
+          <span class="tnum" style="color: var(--d-ink);">2 scoreboard · 1 BSD tennis · 4 BSD soccer</span>
+          <span style="color: var(--d-ink-muted);">·</span>
+          <button type="button" id="open-draw-pill" class="underline cursor-pointer font-medium" style="color: var(--d-discovery);">
+            UTR PTT Melbourne Men 05 (1 live)
+          </button>
+        </div>
+        <div class="flex items-center gap-3" style="color: var(--d-ink-muted); font-family: var(--d-mono);">
+          <span>My Slate: <strong id="pinned-count" style="color: var(--d-ink);">1</strong> pinned</span>
+          <button type="button" id="export-ics" class="underline cursor-pointer" style="color: var(--d-ink-soft);">Export .ics</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating My Services Tuner Panel (toggled from "My TV" button) -->
+  <div id="services-popover" hidden class="max-w-[1440px] w-full mx-auto px-4 pt-3">
+    <div class="d-surface rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid var(--d-discovery);">
+      <div class="space-y-1">
+        <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--d-discovery); font-family: var(--d-mono);">Broadcast Arbitrage — My Services</div>
+        <div class="text-xs" style="color: var(--d-ink-soft);">Toggle what you already pay for. Every card on the board updates its access badge live.</div>
+      </div>
+      <div id="services-checks" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      <button type="button" id="close-services-pop" class="text-xs font-semibold underline cursor-pointer" style="color: var(--d-ink-muted);">Done</button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE: Center Canvas + Right Persistent Inspector / Ambient Pulse -->
+  <div class="max-w-[1440px] w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- CENTER STAGE (8 cols on desktop) -->
+    <main class="lg:col-span-8 space-y-5 min-w-0">
+
+      <!-- On-demand Tennis Draw (opens in place when clicked) -->
+      <section id="draw-panel" hidden class="d-surface rounded-md p-4 space-y-3" style="border-left: 3px solid var(--d-discovery);">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--d-discovery); font-family: var(--d-mono);">Live Tennis Draw · BSD</span>
+            <h2 style="font-family: var(--d-serif);" class="text-lg font-bold m-0">UTR PTT Melbourne Men 05</h2>
+          </div>
+          <button type="button" id="close-draw" class="d-surface-2 px-3 py-1 rounded text-xs font-semibold cursor-pointer">Close draw</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="d-surface-2 rounded p-2.5 space-y-1">
+            <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--d-live);">Semifinal · Live</div>
+            <div class="flex justify-between font-semibold"><span>M. Bouzige (AUS)</span><span class="tnum">6 4 3*</span></div>
+            <div class="flex justify-between" style="color: var(--d-ink-muted);"><span>J. Bradshaw (AUS)</span><span class="tnum">4 6 2</span></div>
+          </div>
+          <div class="d-surface-2 rounded p-2.5 space-y-1">
+            <div class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--d-ink-muted);">Semifinal · Completed</div>
+            <div class="flex justify-between font-semibold"><span>E. Cook (AUS)</span><span class="tnum">7 6</span></div>
+            <div class="flex justify-between" style="color: var(--d-ink-muted);"><span>T. Sach (AUS)</span><span class="tnum">5 3</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LENS 1: TONIGHT'S BOARD ================= -->
+      <div id="lens-board" class="space-y-5">
+        <!-- Named Attention: One to Watch Hero -->
+        <section class="d-surface rounded-md p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid var(--d-must);">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold uppercase tracking-widest" style="color: var(--d-must); font-family: var(--d-mono);">One to Watch · Worth Staying Up For</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold" style="background: var(--d-discovery-bg); color: var(--d-discovery);">Included on ESPN+</span>
+            </div>
+            <div style="font-family: var(--d-serif);" class="text-lg font-bold">
+              Stars @ Blues — 2–2 in P2, division tiebreaker on the line
+            </div>
+          </div>
+          <button type="button" data-inspect="dal-stl" class="inspect-trigger d-surface-2 px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+            Inspect game →
+          </button>
+        </section>
+
+        <!-- Clean Single-Row Board Controls (Replaces 3 stacked filter bars) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2" style="border-bottom: 1px solid var(--d-rule-strong);">
+          <div class="flex items-center gap-1 rounded p-0.5" style="background: var(--d-surface-2); border: 1px solid var(--d-rule);">
+            <button type="button" data-viewmode="sport" class="vm-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">By Sport</button>
+            <button type="button" data-viewmode="time" class="vm-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">By Time</button>
+            <button type="button" data-viewmode="windows" class="vm-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">By Window</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" data-filter="all" class="flt-btn px-2.5 py-1 rounded-full font-medium cursor-pointer">All (7)</button>
+            <button type="button" data-filter="live" class="flt-btn px-2.5 py-1 rounded-full font-medium cursor-pointer">Live (2)</button>
+            <button type="button" data-filter="free" class="flt-btn px-2.5 py-1 rounded-full font-medium cursor-pointer">Watchable on My TV</button>
+            <button type="button" data-filter="pinned" class="flt-btn px-2.5 py-1 rounded-full font-medium cursor-pointer">My Slate</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Board Container (By Sport / By Time / By Window) -->
+        <div id="board-content" class="space-y-5"></div>
+      </div>
+
+      <!-- ================= LENS 2: THE EDITION (Expanded Journalism Broadsheet) ================= -->
+      <div id="lens-edition" hidden class="space-y-6">
+        <!-- Broadsheet Masthead + Section Filter -->
+        <div class="pb-3 flex flex-wrap items-center justify-between gap-3" style="border-bottom: 2px solid var(--d-ink);">
+          <h2 style="font-family: var(--d-serif);" class="text-2xl sm:text-3xl font-bold m-0">The Edition</h2>
+          <div id="ed-section-tabs" class="flex flex-wrap items-center gap-1 text-xs">
+            <button type="button" data-edsec="all" class="edsec-btn px-2.5 py-1 rounded font-semibold cursor-pointer">Full Edition</button>
+            <button type="button" data-edsec="picks" class="edsec-btn px-2.5 py-1 rounded font-semibold cursor-pointer">Lead &amp; Picks</button>
+            <button type="button" data-edsec="desk" class="edsec-btn px-2.5 py-1 rounded font-semibold cursor-pointer">Desk &amp; Night Owl</button>
+            <button type="button" data-edsec="briefs" class="edsec-btn px-2.5 py-1 rounded font-semibold cursor-pointer">All Game Briefs (7)</button>
+            <button type="button" data-edsec="debriefs" class="edsec-btn px-2.5 py-1 rounded font-semibold cursor-pointer">Post-Game Debriefs</button>
+          </div>
+        </div>
+
+        <!-- 1. LEAD STORY HERO (Desktop Front Page Spec) -->
+        <section data-ed-block="picks" class="d-surface rounded-md p-5 sm:p-6 space-y-3" style="border-top: 3px solid var(--d-ink);">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold uppercase tracking-widest" style="color: var(--d-must); font-family: var(--d-mono);">
+              Lead Story · St. Louis · Enterprise Center · 7:00 PM ET
+            </span>
+            <span class="px-2 py-0.5 rounded font-bold" style="background: var(--d-live-bg); color: var(--d-live); font-family: var(--d-mono);">LIVE · P2 04:38</span>
+          </div>
+          <h3 style="font-family: var(--d-serif);" class="text-2xl sm:text-3xl font-bold leading-tight m-0">
+            Stars Erase Early Two-Goal Hole as Central Division Race Tightens in St. Louis
+          </h3>
+          <p class="text-sm font-medium m-0" style="color: var(--d-ink-soft);">
+            Dallas owns 14 high-danger chances since the first intermission while the live market still prices St. Louis as a slight favorite.
+          </p>
+          <p style="font-family: var(--d-serif);" class="text-base leading-relaxed max-w-[64ch] m-0 pt-1">
+            After spotting St. Louis two quick goals in the opening twelve minutes, Dallas flipped the ice through neutral-zone forechecking and back-to-back rush finishes. With the Stars holding a three-point cushion and a game in hand atop the Central, the final twenty-five minutes carry genuine four-point division weight—and Oettinger has stopped twelve straight since the first break.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs" style="border-top: 1px solid var(--d-rule);">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded font-semibold" style="background: var(--d-surface-2); color: var(--d-ink-soft);">✓ ESPN+</span>
+              <span style="color: var(--d-ink-muted); font-family: var(--d-mono);">Enterprise Center · Central Division</span>
+            </div>
+            <button type="button" data-expand="dal-stl" class="px-3 py-1.5 rounded font-semibold cursor-pointer" style="background: var(--d-ink); color: var(--d-surface);">
+              Inspect Lead Game ⤢
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. CURATED COLUMNS: Field's Pick · Scout's Pick · Deep Cuts -->
+        <section data-ed-block="picks" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="d-surface rounded-md p-4 flex flex-col justify-between gap-3" style="border-top: 3px solid var(--d-must);">
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-must); font-family: var(--d-mono);">Field's Pick</div>
+              <h4 style="font-family: var(--d-serif);" class="text-lg font-bold m-0">Stars @ Blues</h4>
+              <p class="text-xs leading-relaxed m-0" style="color: var(--d-ink-soft);">
+                Deadlocked at 2–2 in P2 with shot share swinging heavily toward Dallas. Market moved toward St. Louis (-130), keeping win probability near a coin flip.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-2 text-xs" style="border-top: 1px solid var(--d-rule);">
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background: var(--d-must-bg); color: var(--d-must);">Division rival</span>
+              <button type="button" data-expand="dal-stl" class="font-semibold underline cursor-pointer" style="color: var(--d-ink);">Inspect ⤢</button>
+            </div>
+          </article>
+
+          <article class="d-surface rounded-md p-4 flex flex-col justify-between gap-3" style="border-top: 3px solid var(--d-watch);">
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-watch); font-family: var(--d-mono);">Scout's Pick</div>
+              <h4 style="font-family: var(--d-serif);" class="text-lg font-bold m-0">LAFC v St. Louis CITY SC</h4>
+              <p class="text-xs leading-relaxed m-0" style="color: var(--d-ink-soft);">
+                High-press clash at BMO Stadium under 58°F clear skies. St. Louis's counter-press traps (8.6 PPDA) will test LAFC's transition spacing on free OTA television.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-2 text-xs" style="border-top: 1px solid var(--d-rule);">
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background: var(--d-discovery-bg); color: var(--d-discovery);">Free OTA · FOX</span>
+              <button type="button" data-expand="lafc-stl" class="font-semibold underline cursor-pointer" style="color: var(--d-ink);">Inspect ⤢</button>
+            </div>
+          </article>
+
+          <article class="d-surface rounded-md p-4 flex flex-col justify-between gap-3" style="border-top: 3px solid var(--d-violet);">
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-violet); font-family: var(--d-mono);">Deep Cuts</div>
+              <h4 style="font-family: var(--d-serif);" class="text-lg font-bold m-0">Timbers v FC Dallas</h4>
+              <p class="text-xs leading-relaxed m-0" style="color: var(--d-ink-soft);">
+                45°F rain on Providence Park turf flying under the radar—both clubs rank top-5 in expected goals conceded on set pieces, creating a volatile tactical edge.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-2 text-xs" style="border-top: 1px solid var(--d-rule);">
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background: var(--d-violet-bg); color: var(--d-violet);">Set-piece angle</span>
+              <button type="button" data-expand="por-fcd" class="font-semibold underline cursor-pointer" style="color: var(--d-ink);">Inspect ⤢</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. DESK BRIEFS: Slate Brief + Night Owl Brief -->
+        <section data-ed-block="desk" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <article class="d-surface rounded-md p-5 space-y-2" style="border-left: 3px solid var(--d-discovery);">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-discovery); font-family: var(--d-mono);">Desk Brief · Tonight's Slate</div>
+            <p style="font-family: var(--d-serif);" class="text-sm sm:text-base leading-relaxed m-0">
+              A clean three-wave evening across four leagues: early NHL finals gave way to two live Central Division battles, followed by two Western Conference MLS kickoffs at 8:30 PM ET (with LAFC–St. Louis free over the air on FOX) before the late NBA Pacific headliner in San Francisco.
+            </p>
+          </article>
+          <article class="d-surface rounded-md p-5 space-y-2" style="border-left: 3px solid var(--d-watch);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-watch); font-family: var(--d-mono);">Night Owl · After 9:30 PM ET</span>
+              <button type="button" data-expand="lal-gsw" class="text-xs font-semibold underline cursor-pointer" style="color: var(--d-watch);">Lakers @ Warriors ⤢</button>
+            </div>
+            <p style="font-family: var(--d-serif);" class="text-sm sm:text-base leading-relaxed m-0">
+              Worth staying up for at 10:00 PM ET: Golden State's #2 three-point volume (15.8 3PM) meets Los Angeles's #3 paint attack (54.2 PITP), with both teams on equal rest and only two games separating them in the Pacific.
+            </p>
+          </article>
+        </section>
+
+        <!-- 4. INTERACTIVE "EVERY GAME BRIEF" NEWSPAPER READER -->
+        <section data-ed-block="briefs" class="d-surface rounded-md p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2" style="border-bottom: 1px solid var(--d-rule-strong);">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Every Game Brief · Continuous Reader</div>
+              <div class="text-xs mt-0.5" style="color: var(--d-ink-soft);">Read tonight's full slate dispatches in one column, with temporal anchoring &amp; verification status.</div>
+            </div>
+            <div class="flex items-center gap-1 text-xs">
+              <button type="button" data-edsport="ALL" class="edsport-btn px-2.5 py-1 rounded font-semibold cursor-pointer">All</button>
+              <button type="button" data-edsport="NHL" class="edsport-btn px-2.5 py-1 rounded font-semibold cursor-pointer">NHL</button>
+              <button type="button" data-edsport="MLS" class="edsport-btn px-2.5 py-1 rounded font-semibold cursor-pointer">MLS</button>
+              <button type="button" data-edsport="NBA" class="edsport-btn px-2.5 py-1 rounded font-semibold cursor-pointer">NBA</button>
+            </div>
+          </div>
+          <div id="edition-all-briefs" class="divide-y" style="border-color: var(--d-rule);"></div>
+        </section>
+
+        <!-- 5. POST-GAME DEBRIEFS (Amnesty Zone + Drama Arc Sparklines) -->
+        <section data-ed-block="debriefs" class="d-surface rounded-md p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Post-Game Debriefs · Amnesty Zone</span>
+            <span class="text-xs" style="color: var(--d-ink-muted);">Final games only · Drama arc unlocked</span>
+          </div>
+          <div id="edition-debriefs" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm"></div>
+        </section>
+      </div>
+
+      <!-- ================= LENS 3: PICK'EM & INTEL ================= -->
+      <div id="lens-pickem" hidden class="space-y-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-2" style="border-bottom: 1px solid var(--d-rule-strong);">
+          <h2 style="font-family: var(--d-serif);" class="text-xl font-bold m-0">Pick'em — Live Synced</h2>
+          <span id="pk-summary" class="text-xs tnum" style="color: var(--d-ink-muted); font-family: var(--d-mono);"></span>
+        </div>
+        <div id="pk-rows" class="d-surface rounded-md divide-y" style="border-color: var(--d-rule);"></div>
+
+        <!-- EXPANDED STATS & TABLE INTEL -->
+        <section class="d-surface rounded-md p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2" style="border-bottom: 1px solid var(--d-rule-strong);">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-must); font-family: var(--d-mono);">Stats &amp; Table Intel</div>
+              <h3 style="font-family: var(--d-serif);" class="text-lg font-bold m-0 mt-0.5">Live Standings, Cutlines &amp; Matchup Splits</h3>
+            </div>
+            <div id="table-tabs" class="flex flex-wrap items-center gap-1 text-xs">
+              <button type="button" data-tbl="nhl" class="tbl-btn px-2.5 py-1 rounded font-semibold cursor-pointer">NHL Central</button>
+              <button type="button" data-tbl="mls" class="tbl-btn px-2.5 py-1 rounded font-semibold cursor-pointer">MLS West</button>
+              <button type="button" data-tbl="nba" class="tbl-btn px-2.5 py-1 rounded font-semibold cursor-pointer">NBA Pacific</button>
+              <button type="button" data-tbl="uefa" class="tbl-btn px-2.5 py-1 rounded font-semibold cursor-pointer">UEFA Table v1</button>
+            </div>
+          </div>
+
+          <!-- Interactive Standings Table -->
+          <div id="standings-wrap" class="overflow-x-auto"></div>
+
+          <!-- Tonight's Matchup Stat Cards -->
+          <div class="pt-3 space-y-2.5" style="border-top: 1px solid var(--d-rule);">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Tonight's Matchup Splits</div>
+            <div id="matchup-stats" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- Outdoor Weather · Batched Open-Meteo -->
+        <section class="d-surface rounded-md p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Outdoor Weather · Batched Open-Meteo</span>
+            <span class="text-xs" style="color: var(--d-ink-muted);">2 outdoor venues on tonight's slate</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="d-surface-2 rounded p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold">BMO Stadium · LAFC v St. Louis</div>
+                <div style="color: var(--d-ink-muted);">Open Air · Grass · Wind 6 mph W</div>
+              </div>
+              <span class="font-bold text-sm tnum">58°F Clear</span>
+            </div>
+            <div class="d-surface-2 rounded p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold">Providence Park · Timbers v FC Dallas</div>
+                <div style="color: var(--d-ink-muted);">Open Air · Turf · Wind 9 mph SW</div>
+              </div>
+              <span class="font-bold text-sm tnum" style="color: var(--d-watch);">45°F Rain</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= LENS 4: WATCH FREE & TV ARBITRAGE ================= -->
+      <div id="lens-watch" hidden class="space-y-5">
+        <div class="d-surface rounded-md p-4 flex flex-wrap items-center justify-between gap-3" style="border-left: 3px solid var(--d-discovery);">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-discovery); font-family: var(--d-mono);">Broadcast Arbitrage</div>
+            <h2 style="font-family: var(--d-serif);" class="text-xl font-bold m-0 mt-0.5">What You Can Watch Tonight Without Paying Extra</h2>
+          </div>
+          <button type="button" id="open-svc-from-watch" class="d-surface-2 px-3 py-1.5 rounded text-xs font-semibold cursor-pointer">
+            Edit My Services
+          </button>
+        </div>
+        <div id="watch-buckets" class="space-y-4"></div>
+      </div>
+
+    </main>
+
+    <!-- RIGHT RAIL (4 cols on desktop): ZERO-REFLOW GAME INSPECTOR + AMBIENT PULSE -->
+    <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-[110px]">
+      <!-- Selected Game Inspector (Replaces in-grid card flip reflow!) -->
+      <section id="inspector" class="d-surface rounded-md p-4 space-y-3" style="box-shadow: var(--d-shadow-lg);">
+        <!-- Populated dynamically when any game card is clicked -->
+      </section>
+
+      <!-- Ambient Rail: Tonight at a Glance + My Slate -->
+      <section class="d-surface rounded-md p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">My Slate · Pinned</span>
+          <button type="button" id="rail-ics" class="text-xs underline cursor-pointer" style="color: var(--d-discovery);">Download .ics</button>
+        </div>
+        <div id="my-slate-list" class="space-y-2 text-xs"></div>
+      </section>
+
+      <!-- Quiet Pull-Only Provenance Footer -->
+      <div class="px-1 text-[11px] flex flex-wrap justify-between gap-1" style="color: var(--d-ink-muted); font-family: var(--d-mono);">
+        <span>decoded 7 games · pull-only relay</span>
+        <span>0 errors</span>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ⌘K COMMAND PALETTE MODAL -->
+  <div id="cmd-modal" hidden class="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4" style="background: rgba(0,0,0,0.45); backdrop-filter: blur(2px);">
+    <div class="w-full max-w-lg rounded-lg overflow-hidden" style="background: var(--d-surface); border: 1px solid var(--d-rule-strong); box-shadow: var(--d-shadow-lg); color: var(--d-ink);">
+      <div class="p-3 flex items-center gap-2" style="border-bottom: 1px solid var(--d-rule);">
+        <input id="cmd-input" type="text" placeholder="Jump to team, league, 'OTA', 'Pick'em', 'Draw'..." class="w-full bg-transparent outline-none text-sm" style="color: var(--d-ink);" />
+        <button type="button" id="close-cmd" class="text-xs px-2 py-1 rounded cursor-pointer" style="background: var(--d-surface-2); color: var(--d-ink-muted);">ESC</button>
+      </div>
+      <div id="cmd-results" class="max-h-72 overflow-y-auto divide-y text-xs" style="border-color: var(--d-rule);"></div>
+    </div>
+  </div>
+
+  <!-- EXPANDED GAME DOSSIER SLIDE-OVER DRAWER -->
+  <div id="inspector-drawer" hidden class="fixed inset-0 z-40 flex justify-end" style="background: rgba(0,0,0,0.42); backdrop-filter: blur(2px);">
+    <div id="inspector-sheet" class="w-full max-w-2xl h-full overflow-y-auto flex flex-col" style="background: var(--d-surface); border-left: 1px solid var(--d-rule-strong); box-shadow: var(--d-shadow-lg); color: var(--d-ink);">
+      <!-- Populated dynamically by renderExpandedInspector() -->
+    </div>
+  </div>
+</div>
+
+<script>
+  const SERVICES = [
+    { id: 'ota', label: 'Free OTA Antenna', defaultOn: true },
+    { id: 'espn', label: 'ESPN+', defaultOn: true },
+    { id: 'apple', label: 'MLS Season Pass', defaultOn: false },
+    { id: 'tnt', label: 'TNT / Max', defaultOn: false },
+    { id: 'prime', label: 'Prime Video', defaultOn: false }
+  ];
+
+  const GAMES = [
+    {
+      id: 'dal-stl', sport: 'NHL', timeSlot: '19:00', timeLabel: '7:00 PM ET',
+      venue: 'Enterprise Center', city: 'St. Louis, MO', roof: 'Indoor Arena',
+      away: 'Stars', awayCol: '--t-dal', home: 'Blues', homeCol: '--t-stl',
+      score: '2–2', state: 'live', clock: 'P2 04:38',
+      network: 'ESPN+', service: 'espn', isFree: false,
+      channels: [
+        { name: 'ESPN+ (Out-of-Market)', service: 'espn', free: false },
+        { name: 'Victory+ (Local DAL)', service: 'other', free: false }
+      ],
+      odds: 'DK ML +110 / -130 · O/U 6.0',
+      lineMove: 'Open +120 / -142 → Live +110 / -130 (STL -2.2 implied)',
+      awayPct: 54, homePct: 46, drawPct: 0,
+      modelForecast: 'Model: Stars 56% · Blues 44% (+2% Stars vs DK)',
+      wp: 'Stars 54% · Blues 46%', wx: 'Indoor · 68°F controlled',
+      brief: 'Dallas erased an early 2–0 deficit on back-to-back rush goals in the second period. Shot share has tilted heavily toward the Stars since the first intermission, with Dallas generating 14 high-danger chances to St. Louis’s 6.',
+      debrief: null, dramaSeries: null,
+      lineup: [
+        { slot: '29 G', name: 'J. Oettinger (DAL)', mark: 'Confirmed', caution: false },
+        { slot: '50 G', name: 'J. Binnington (STL)', mark: 'Confirmed', caution: false }
+      ],
+      injuries: [
+        { who: 'T. Seguin (DAL)', why: 'Lower body · Out' },
+        { who: 'P. Broberg (STL)', why: 'Day-to-day · Questionable' }
+      ],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T23:36Z', verdict: 'Live feed synced', verdictKind: 'ok' }
+    },
+    {
+      id: 'uta-nsh', sport: 'NHL', timeSlot: '19:00', timeLabel: '7:00 PM ET',
+      venue: 'Bridgestone Arena', city: 'Nashville, TN', roof: 'Indoor Arena',
+      away: 'Mammoth', awayCol: '--t-uta', home: 'Predators', homeCol: '--t-nsh',
+      score: '6–5', state: 'live', clock: 'SO 00:00',
+      network: 'ESPN+', service: 'espn', isFree: false,
+      channels: [
+        { name: 'ESPN+ (National Stream)', service: 'espn', free: false },
+        { name: 'FanDuel Sports South', service: 'other', free: false }
+      ],
+      odds: 'DK ML -102 / -118 · O/U 6.5',
+      lineMove: 'Open -102 / -118 → Unmoved before puck drop',
+      awayPct: 52, homePct: 48, drawPct: 0,
+      modelForecast: 'Model: Coin flip 50% / 50% in shootout',
+      wp: 'Mammoth 52% · Predators 48%', wx: 'Indoor · 68°F controlled',
+      brief: 'Utah and Nashville traded leads three times in the third before heading to a shootout. Both goaltenders faced 35+ shots and neither penalty kill held in the final ten minutes.',
+      debrief: null, dramaSeries: null,
+      lineup: [
+        { slot: '39 G', name: 'C. Ingram (UTA)', mark: 'Confirmed', caution: false },
+        { slot: '74 G', name: 'J. Saros (NSH)', mark: 'Confirmed', caution: false }
+      ],
+      injuries: [
+        { who: 'S. Durzi (UTA)', why: 'Upper body · IR' }
+      ],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T23:38Z', verdict: 'Live feed synced', verdictKind: 'ok' }
+    },
+    {
+      id: 'lafc-stl', sport: 'MLS', timeSlot: '20:30', timeLabel: '8:30 PM ET',
+      venue: 'BMO Stadium', city: 'Los Angeles, CA', roof: 'Open Air · Grass',
+      away: 'LAFC', awayCol: '--t-lafc', home: 'St. Louis CITY SC', homeCol: '--t-stlsc',
+      score: '—', state: 'upcoming', clock: '8:30 PM ET',
+      network: 'FOX (OTA Free)', service: 'ota', isFree: true,
+      channels: [
+        { name: 'FOX (Free Over-the-Air Antenna)', service: 'ota', free: true },
+        { name: 'MLS Season Pass (Apple TV)', service: 'apple', free: false }
+      ],
+      odds: 'DK ML -145 / +340 · Draw +290',
+      lineMove: 'Open -135 → -145 (LAFC steamed 10¢)',
+      awayPct: 55, homePct: 21, drawPct: 24,
+      modelForecast: 'Model: LAFC 52% · Draw 25% · STL 23%',
+      wp: 'LAFC 55% · Draw 24% · STL 21%', wx: '58°F · Clear · Wind 6 mph W',
+      brief: 'High-press Western Conference clash at BMO Stadium. LAFC looks to break St. Louis counter-press traps early on national free-to-air TV. Official starting XIs lock 60 minutes before kickoff.',
+      debrief: null, dramaSeries: null,
+      lineup: [
+        { slot: '1 GK', name: 'H. Lloris (LAFC)', mark: 'Unannounced', caution: true },
+        { slot: '99 FW', name: 'D. Bouanga (LAFC)', mark: 'Unannounced', caution: true },
+        { slot: '11 MF', name: 'T. Tillman (LAFC)', mark: 'Unannounced', caution: true },
+        { slot: '1 GK', name: 'R. Bürki (STL)', mark: 'Unannounced', caution: true },
+        { slot: '9 FW', name: 'Klauss (STL)', mark: 'Unannounced', caution: true }
+      ],
+      injuries: [
+        { who: 'E. Löwen (STL)', why: 'Hamstring · Questionable' }
+      ],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T21:00Z', verdict: 'Pre-game anchored', verdictKind: 'wait' }
+    },
+    {
+      id: 'por-fcd', sport: 'MLS', timeSlot: '20:30', timeLabel: '8:30 PM ET',
+      venue: 'Providence Park', city: 'Portland, OR', roof: 'Open Air · Turf',
+      away: 'Timbers', awayCol: '--t-por', home: 'FC Dallas', homeCol: '--t-fcd',
+      score: '—', state: 'upcoming', clock: '8:30 PM ET',
+      network: 'MLS Season Pass', service: 'apple', isFree: false,
+      channels: [
+        { name: 'MLS Season Pass (Apple TV)', service: 'apple', free: false }
+      ],
+      odds: 'DK ML -110 / +260 · Draw +265',
+      lineMove: 'Open -115 → -110 (slight FCD money)',
+      awayPct: 48, homePct: 26, drawPct: 26,
+      modelForecast: 'Model: POR 46% · Draw 27% · FCD 27%',
+      wp: 'POR 48% · Draw 26% · FCD 26%', wx: '45°F · Light Rain · Wind 9 mph SW',
+      brief: 'Cold, wet turf match in Portland where set-piece defending will be decisive for both clubs. Expect slick ball speed and heavier midfield duels.',
+      debrief: null, dramaSeries: null,
+      lineup: [
+        { slot: '16 GK', name: 'M. Crépeau (POR)', mark: 'Unannounced', caution: true },
+        { slot: '10 MF', name: 'Evander (POR)', mark: 'Unannounced', caution: true },
+        { slot: '10 FW', name: 'J. Ferreira (FCD)', mark: 'Unannounced', caution: true }
+      ],
+      injuries: [
+        { who: 'G. Pomykal (FCD)', why: 'Knee · Out' }
+      ],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T21:00Z', verdict: 'Pre-game anchored', verdictKind: 'wait' }
+    },
+    {
+      id: 'lal-gsw', sport: 'NBA', timeSlot: '22:00', timeLabel: '10:00 PM ET',
+      venue: 'Chase Center', city: 'San Francisco, CA', roof: 'Indoor Arena',
+      away: 'Lakers', awayCol: '--t-lal', home: 'Warriors', homeCol: '--t-gsw',
+      score: '—', state: 'upcoming', clock: '10:00 PM ET',
+      network: 'TNT / Max', service: 'tnt', isFree: false,
+      channels: [
+        { name: 'TNT (Cable)', service: 'tnt', free: false },
+        { name: 'Max B/R Sports', service: 'tnt', free: false }
+      ],
+      odds: 'DK ML +135 / -160 · O/U 229.5',
+      lineMove: 'Open -145 → -160 (GSW -3.5 implied)',
+      awayPct: 41, homePct: 59, drawPct: 0,
+      modelForecast: 'Model: Warriors 57% · Lakers 43% (aligned)',
+      wp: 'Warriors 59% · Lakers 41%', wx: 'Indoor · 70°F controlled',
+      brief: 'Night Owl headliner in San Francisco. Golden State leads the league in transition defense while LA attacks the paint at a top-3 rate. Half-court spacing in the fourth quarter will decide it.',
+      debrief: null, dramaSeries: null,
+      lineup: [
+        { slot: 'PG', name: 'S. Curry (GSW)', mark: 'Projected', caution: false },
+        { slot: 'PF', name: 'L. James (LAL)', mark: 'Projected', caution: false },
+        { slot: 'C', name: 'A. Davis (LAL)', mark: 'Projected', caution: false }
+      ],
+      injuries: [
+        { who: 'J. Vanderbilt (LAL)', why: 'Foot · Out' },
+        { who: 'D. Melton (GSW)', why: 'Back · Questionable' }
+      ],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T22:15Z', verdict: 'Pre-game anchored', verdictKind: 'wait' }
+    },
+    {
+      id: 'tor-bos', sport: 'NHL', timeSlot: '17:00', timeLabel: '5:00 PM ET',
+      venue: 'TD Garden', city: 'Boston, MA', roof: 'Indoor Arena',
+      away: 'Maple Leafs', awayCol: '--t-tor', home: 'Bruins', homeCol: '--t-bos',
+      score: '3–1', state: 'final', clock: 'Final',
+      network: 'ABC (OTA Free)', service: 'ota', isFree: true,
+      channels: [
+        { name: 'ABC (Free Over-the-Air)', service: 'ota', free: true },
+        { name: 'ESPN+ Replay', service: 'espn', free: false }
+      ],
+      odds: 'Closed ML -155 / +130 · O/U 6.5',
+      lineMove: 'Closed unmoved at BOS -155 / TOR +130',
+      awayPct: 42, homePct: 58, drawPct: 0,
+      modelForecast: 'Pre-game Model: BOS 55% · TOR 45% (Underdog won)',
+      wp: 'Pre-game BOS 58% · TOR 42%', wx: 'Indoor · 68°F controlled',
+      brief: 'Toronto controlled the neutral zone for sixty minutes, sealing a 3–1 road win with an empty-netter after holding Boston to just 19 shots on goal.',
+      debrief: 'Peak tension hit late in P3 at 2–1 with Boston on a 6-on-5 push before an empty-netter sealed Toronto’s road upset against the pre-game favorite.',
+      dramaSeries: [22, 31, 35, 48, 44, 52, 60, 58, 66, 72, 81, 86, 62, 30],
+      lineup: null,
+      injuries: [],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T20:14Z', verdict: 'Scoreline verified (3–1)', verdictKind: 'ok' }
+    },
+    {
+      id: 'cgy-njd', sport: 'NHL', timeSlot: '17:00', timeLabel: '5:00 PM ET',
+      venue: 'Prudential Center', city: 'Newark, NJ', roof: 'Indoor Arena',
+      away: 'Flames', awayCol: '--t-cgy', home: 'Devils', homeCol: '--t-njd',
+      score: '3–5', state: 'final', clock: 'Final',
+      network: 'ESPN+', service: 'espn', isFree: false,
+      channels: [
+        { name: 'ESPN+ Replay', service: 'espn', free: false }
+      ],
+      odds: 'Closed ML -238 / +195 · O/U 6.5',
+      lineMove: 'Open -285 / +230 → Closed -238 / +195 (NJD -3.6 implied)',
+      awayPct: 32, homePct: 68, drawPct: 0,
+      modelForecast: 'Pre-game Model: NJD 66% · CGY 34% (Favorite held)',
+      wp: 'Pre-game NJD 68% · CGY 32%', wx: 'Indoor · 68°F controlled',
+      brief: 'New Jersey pulled away with three unanswered goals in the second period. Calgary pushed late with the extra attacker but ran out of runway.',
+      debrief: 'Controlled wire-to-wire by New Jersey after the middle frame; Calgary’s late 6-on-5 surge narrowed the margin but never flipped win probability.',
+      dramaSeries: [28, 34, 42, 38, 25, 22, 18, 20, 26, 35, 48, 54, 40, 20],
+      lineup: null,
+      injuries: [],
+      prov: { model: 'brief-v4 · pull-only', anchored: '2026-11-29T20:22Z', verdict: 'Scoreline verified (3–5)', verdictKind: 'ok' }
+    }
+  ];
+
+  // State
+  let activeLens = 'board';
+  let viewMode = 'sport';
+  let activeFilter = 'all';
+  let selectedId = 'dal-stl';
+  let inspectorTab = 'overview';
+  let drawerOpen = false;
+  let spoilerShield = false;
+  const myServices = new Set(SERVICES.filter(s => s.defaultOn).map(s => s.id));
+  const pinned = new Set(['dal-stl']);
+  const picks = { 'dal-stl': 'Stars', 'lafc-stl': 'LAFC' };
+
+  const $ = id => document.getElementById(id);
+
+  function canWatch(g) {
+    return g.isFree || myServices.has(g.service);
+  }
+
+  function accessBadge(g) {
+    if (g.isFree) return `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold" style="background: var(--d-discovery-bg); color: var(--d-discovery);">FREE OTA</span>`;
+    if (myServices.has(g.service)) return `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold" style="background: var(--d-surface-2); color: var(--d-ink-soft); border: 1px solid var(--d-rule);">✓ ${g.network}</span>`;
+    return `<span class="px-1.5 py-0.5 rounded text-[11px]" style="color: var(--d-ink-muted);">${g.network}</span>`;
+  }
+
+  function displayScore(g) {
+    if (g.state === 'upcoming') return '—';
+    return spoilerShield ? '•••' : g.score;
+  }
+
+  function downloadIcsFile(gameList, filename) {
+    const events = gameList.map(g => [
+      'BEGIN:VEVENT',
+      `SUMMARY:${g.away} ${g.sport === 'MLS' ? 'v' : '@'} ${g.home} (${g.sport})`,
+      `LOCATION:${g.venue}`,
+      `DESCRIPTION:Watch on ${g.network} — FIELD Tonight`,
+      'DTSTART:20261130T000000Z',
+      'DTEND:20261130T030000Z',
+      'END:VEVENT'
+    ].join('\r\n')).join('\r\n');
+    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FIELD Tonight//EN\r\n${events}\r\nEND:VCALENDAR`;
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderGameCard(g) {
+    const isSel = g.id === selectedId;
+    const isPin = pinned.has(g.id);
+    const statusPill = g.state === 'live'
+      ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold tnum" style="background: var(--d-live-bg); color: var(--d-live); font-family: var(--d-mono);"><span class="w-1.5 h-1.5 rounded-full d-pulse" style="background: var(--d-live);"></span>${g.clock}</span>`
+      : `<span class="text-[11px] font-semibold uppercase tracking-wider tnum" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.clock}</span>`;
+
+    return `
+      <article data-select="${g.id}" class="d-card ${g.state === 'live' ? 'd-card--live' : ''} ${isSel ? 'd-card--active' : ''} rounded-md p-3.5 cursor-pointer flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-[11px] font-bold uppercase" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.sport}</span>
+            <span class="text-[11px] truncate" style="color: var(--d-ink-muted);">· ${g.venue}</span>
+          </div>
+          ${statusPill}
+        </div>
+
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="text-base font-bold leading-snug">
+            <span style="color: var(${g.awayCol});">${g.away}</span>
+            <span class="font-normal mx-1" style="color: var(--d-ink-muted);">${g.sport === 'MLS' ? 'v' : '@'}</span>
+            <span style="color: var(${g.homeCol});">${g.home}</span>
+          </div>
+          <div class="text-2xl font-bold tnum tracking-tight shrink-0">${displayScore(g)}</div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2 text-xs" style="border-top: 1px solid var(--d-rule);">
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${accessBadge(g)}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-pin="${g.id}" class="text-xs font-medium cursor-pointer" style="color: ${isPin ? 'var(--d-must)' : 'var(--d-ink-muted)'};">
+              ${isPin ? '★ Pinned' : '☆ Pin'}
+            </button>
+            <button type="button" data-expand="${g.id}" class="text-[11px] font-bold uppercase cursor-pointer px-1.5 py-0.5 rounded" style="background: var(--d-surface-2); color: var(--d-ink); font-family: var(--d-mono);">Inspect ⤢</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function filteredGames() {
+    return GAMES.filter(g => {
+      if (activeFilter === 'live') return g.state === 'live';
+      if (activeFilter === 'free') return canWatch(g);
+      if (activeFilter === 'pinned') return pinned.has(g.id);
+      return true;
+    });
+  }
+
+  function renderBoard() {
+    const games = filteredGames();
+    const wrap = $('board-content');
+
+    if (games.length === 0) {
+      wrap.innerHTML = `<div class="d-surface rounded-md p-6 text-center text-sm" style="color: var(--d-ink-muted);">No games match this filter. Try switching to All or adding a service in My TV.</div>`;
+      return;
+    }
+
+    if (viewMode === 'windows') {
+      const slots = ['17:00', '19:00', '20:30', '22:00'];
+      const slotNames = { '17:00': '5:00 PM ET · Earlier', '19:00': '7:00 PM ET · NOW', '20:30': '8:30 PM ET · Prime', '22:00': '10:00 PM ET · Night Owl' };
+      wrap.innerHTML = `
+        <div class="d-surface rounded-md overflow-hidden">
+          <div class="px-4 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-between" style="background: var(--d-surface-2); border-bottom: 1px solid var(--d-rule); font-family: var(--d-mono);">
+            <span>Tonight's Windows</span>
+            <span style="color: var(--d-live);">● Live Window: 7:00 PM ET</span>
+          </div>
+          <div class="divide-y" style="border-color: var(--d-rule);">
+            ${slots.map(slot => {
+              const sg = games.filter(g => g.timeSlot === slot);
+              if (!sg.length) return '';
+              const isNow = slot === '19:00';
+              return `
+                <div class="p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-start" style="${isNow ? 'background: var(--d-live-bg);' : ''}">
+                  <div class="text-xs font-bold tnum pt-1" style="font-family: var(--d-mono); color: ${isNow ? 'var(--d-live)' : 'var(--d-ink-muted)'};">
+                    ${slotNames[slot]}
+                  </div>
+                  <div class="sm:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    ${sg.map(g => `
+                      <div data-expand="${g.id}" class="d-card ${g.id === selectedId ? 'd-card--active' : ''} rounded p-2.5 cursor-pointer flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                          <div class="font-bold truncate">${g.away} ${g.sport === 'MLS' ? 'v' : '@'} ${g.home}</div>
+                          <div class="mt-0.5">${accessBadge(g)}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="font-bold text-sm tnum">${displayScore(g)}</div>
+                          <div style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.clock}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else if (viewMode === 'time') {
+      const order = { live: 0, upcoming: 1, final: 2 };
+      const sorted = [...games].sort((a, b) => order[a.state] - order[b.state]);
+      wrap.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${sorted.map(renderGameCard).join('')}</div>`;
+    } else {
+      const sports = [...new Set(games.map(g => g.sport))];
+      wrap.innerHTML = sports.map(sp => {
+        const sg = games.filter(g => g.sport === sp);
+        return `
+          <section class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-widest flex items-center justify-between" style="color: var(--d-ink-muted); font-family: var(--d-mono);">
+              <span>${sp} · ${sg.length}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${sg.map(renderGameCard).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    bindCardClicks(wrap);
+  }
+
+  function openDossier(id) {
+    selectedId = id;
+    drawerOpen = true;
+    renderAll();
+  }
+
+  function closeDossier() {
+    drawerOpen = false;
+    $('inspector-drawer').hidden = true;
+  }
+
+  function bindCardClicks(root) {
+    root.querySelectorAll('[data-pin]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-pin');
+        if (pinned.has(id)) pinned.delete(id); else pinned.add(id);
+        renderAll();
+      });
+    });
+    root.querySelectorAll('[data-expand]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDossier(btn.getAttribute('data-expand'));
+      });
+    });
+    root.querySelectorAll('[data-select]').forEach(card => {
+      card.addEventListener('click', () => {
+        selectedId = card.getAttribute('data-select');
+        // On narrow screens (<1024px) where right rail stacks below, open the slide-over dossier directly
+        if (window.innerWidth < 1024) drawerOpen = true;
+        renderAll();
+      });
+    });
+  }
+
+  function winProbBar(g) {
+    const segs = g.drawPct > 0
+      ? `<div style="width:${g.awayPct}%; background: var(${g.awayCol});" title="${g.away} ${g.awayPct}%"></div>
+         <div style="width:${g.drawPct}%; background: var(--d-rule-strong);" title="Draw ${g.drawPct}%"></div>
+         <div style="width:${g.homePct}%; background: var(${g.homeCol});" title="${g.home} ${g.homePct}%"></div>`
+      : `<div style="width:${g.awayPct}%; background: var(${g.awayCol});" title="${g.away} ${g.awayPct}%"></div>
+         <div style="width:${g.homePct}%; background: var(${g.homeCol});" title="${g.home} ${g.homePct}%"></div>`;
+    return `
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold tnum">
+          <span style="color: var(${g.awayCol});">${g.away} ${g.awayPct}%</span>
+          ${g.drawPct > 0 ? `<span style="color: var(--d-ink-muted);">Draw ${g.drawPct}%</span>` : ''}
+          <span style="color: var(${g.homeCol});">${g.home} ${g.homePct}%</span>
+        </div>
+        <div class="h-2.5 rounded-full overflow-hidden flex gap-0.5" style="background: var(--d-surface-2);">${segs}</div>
+      </div>
+    `;
+  }
+
+  function renderInspector() {
+    const g = GAMES.find(x => x.id === selectedId) || GAMES[0];
+    const isPin = pinned.has(g.id);
+
+    $('inspector').innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Inspector · ${g.sport}</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="insp-pin" class="text-xs font-semibold cursor-pointer" style="color: ${isPin ? 'var(--d-must)' : 'var(--d-ink-muted)'};">
+            ${isPin ? '★ Pinned' : '☆ Pin'}
+          </button>
+          <button type="button" id="insp-expand" class="px-2 py-1 rounded text-[11px] font-bold uppercase cursor-pointer" style="background: var(--d-ink); color: var(--d-surface); font-family: var(--d-mono);">
+            ⤢ Full Dossier
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-baseline justify-between gap-2">
+        <h3 style="font-family: var(--d-serif);" class="text-xl font-bold m-0">
+          <span style="color: var(${g.awayCol});">${g.away}</span>
+          <span class="font-normal text-sm mx-1" style="color: var(--d-ink-muted);">${g.sport === 'MLS' ? 'v' : '@'}</span>
+          <span style="color: var(${g.homeCol});">${g.home}</span>
+        </h3>
+        <span class="text-2xl font-bold tnum">${displayScore(g)}</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold tnum" style="font-family: var(--d-mono); color: ${g.state === 'live' ? 'var(--d-live)' : 'var(--d-ink-muted)'};">${g.clock}</span>
+        <span>·</span>
+        <span>${g.venue}</span>
+      </div>
+
+      ${winProbBar(g)}
+
+      <div class="flex items-center justify-between p-2.5 rounded text-xs" style="background: var(--d-surface-2);">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider" style="color: var(--d-ink-muted); font-family: var(--d-mono);">How to Watch</div>
+          <div class="font-semibold mt-0.5">${g.network}</div>
+        </div>
+        ${accessBadge(g)}
+      </div>
+
+      <p class="text-sm leading-relaxed m-0" style="color: var(--d-ink-soft);">${g.brief}</p>
+
+      <div class="pt-2 flex items-center justify-between text-xs" style="border-top: 1px solid var(--d-rule);">
+        <span style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.odds}</span>
+        <button type="button" id="insp-expand-2" class="font-semibold underline cursor-pointer" style="color: var(--d-discovery);">Open tabs →</button>
+      </div>
+    `;
+
+    $('insp-pin').addEventListener('click', () => {
+      if (pinned.has(g.id)) pinned.delete(g.id); else pinned.add(g.id);
+      renderAll();
+    });
+    $('insp-expand').addEventListener('click', () => openDossier(g.id));
+    $('insp-expand-2').addEventListener('click', () => openDossier(g.id));
+  }
+
+  function renderExpandedInspector() {
+    const drawer = $('inspector-drawer');
+    drawer.hidden = !drawerOpen;
+    if (!drawerOpen) return;
+
+    const idx = GAMES.findIndex(x => x.id === selectedId);
+    const g = GAMES[idx >= 0 ? idx : 0];
+    const isPin = pinned.has(g.id);
+    const chosen = picks[g.id];
+    const locked = g.state !== 'upcoming';
+
+    const tabs = [
+      { id: 'overview', label: 'Overview & Brief' },
+      { id: 'market', label: 'Market & Model' },
+      { id: 'lineups', label: 'Lineups & Venue' },
+      { id: 'provenance', label: 'Provenance & Share' }
+    ];
+
+    let bodyHtml = '';
+    if (inspectorTab === 'overview') {
+      const sparkHtml = g.dramaSeries
+        ? (spoilerShield
+            ? `<div class="p-3 rounded text-xs" style="background: var(--d-caution-bg); color: var(--d-caution);">Post-game drama sparkline &amp; debrief are hidden while Spoiler Shield is active.</div>`
+            : `<div class="d-surface-2 rounded p-4 space-y-2.5">
+                 <div class="flex items-center justify-between text-xs">
+                   <span class="font-bold uppercase tracking-wider" style="color: var(--d-must); font-family: var(--d-mono);">Post-Game Debrief · Amnesty Zone</span>
+                   <span class="tnum" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Peak ${Math.max(...g.dramaSeries)}/100</span>
+                 </div>
+                 <p class="text-sm leading-relaxed m-0" style="color: var(--d-ink-soft);">${g.debrief}</p>
+                 <div class="flex items-end gap-1 h-12 pt-2">
+                   ${g.dramaSeries.map(v => `<div class="flex-1 rounded-t" style="height:${v}%; background:${v >= 80 ? 'var(--d-must)' : v >= 60 ? 'var(--d-watch)' : 'var(--d-rule-strong)'};" title="Drama ${v}"></div>`).join('')}
+                 </div>
+               </div>`)
+        : `<div class="p-3 rounded text-xs" style="background: var(--d-surface-2); color: var(--d-ink-muted); font-family: var(--d-mono);">
+             ADR-002 Compliance: Composite drama sparkline stays sealed while game is ${g.state}. Unlocks automatically at Final.
+           </div>`;
+
+      const pickBtnCss = side => chosen === side
+        ? `background: var(--d-discovery-bg); border: 1px solid var(--d-discovery); color: var(--d-discovery); font-weight: 700;`
+        : `background: var(--d-surface-2); border: 1px solid var(--d-rule); color: var(--d-ink);`;
+
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Editorial Brief</div>
+            <p style="font-family: var(--d-serif);" class="text-base leading-relaxed m-0">${g.brief}</p>
+          </div>
+
+          ${sparkHtml}
+
+          <div class="d-surface-2 rounded p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-discovery); font-family: var(--d-mono);">Broadcast Arbitrage · Where to Watch</div>
+            <div class="space-y-2">
+              ${g.channels.map(ch => {
+                const covered = ch.free || myServices.has(ch.service);
+                return `
+                  <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded" style="background: var(--d-surface); border: 1px solid var(--d-rule);">
+                    <span class="font-semibold">${ch.name}</span>
+                    <span class="px-2 py-0.5 rounded font-bold" style="background: ${covered ? 'var(--d-discovery-bg)' : 'var(--d-surface-2)'}; color: ${covered ? 'var(--d-discovery)' : 'var(--d-ink-muted)'};">
+                      ${ch.free ? 'FREE OTA' : (covered ? '✓ Covered' : 'Not in My TV')}
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="d-surface-2 rounded p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Quick Pick'em</div>
+              <div class="text-xs mt-0.5" style="color: var(--d-ink-soft);">${locked ? (g.state === 'live' ? 'Locked — game under way' : 'Final — archive only') : 'Synced live with Pick’em desk'}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" ${locked ? 'disabled' : ''} data-dossier-pick="${g.away}" style="${pickBtnCss(g.away)}" class="px-3 py-1.5 rounded text-xs ${locked ? 'opacity-70 cursor-default' : 'cursor-pointer'}">${g.away}</button>
+              <button type="button" ${locked ? 'disabled' : ''} data-dossier-pick="${g.home}" style="${pickBtnCss(g.home)}" class="px-3 py-1.5 rounded text-xs ${locked ? 'opacity-70 cursor-default' : 'cursor-pointer'}">${g.home}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (inspectorTab === 'market') {
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="d-surface-2 rounded p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Implied Win Probability</div>
+            ${winProbBar(g)}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="d-surface-2 rounded p-3.5 space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Market Line</div>
+              <div class="text-sm font-semibold tnum">${g.odds}</div>
+            </div>
+            <div class="d-surface-2 rounded p-3.5 space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Line Movement</div>
+              <div class="text-sm font-medium tnum">${g.lineMove}</div>
+            </div>
+          </div>
+
+          <div class="d-surface-2 rounded p-4 space-y-1.5" style="border-left: 3px solid var(--d-watch);">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-watch); font-family: var(--d-mono);">Model Forecast vs Market</div>
+            <div class="text-sm font-semibold tnum">${g.modelForecast}</div>
+            <div class="text-xs" style="color: var(--d-ink-muted);">Pull-only comparison against DraftKings market consensus.</div>
+          </div>
+        </div>
+      `;
+    } else if (inspectorTab === 'lineups') {
+      const luRows = g.lineup
+        ? g.lineup.map(p => `
+            <div class="flex items-center justify-between py-1.5 text-xs" style="border-bottom: 1px solid var(--d-rule);">
+              <span><span class="tnum inline-block w-14" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${p.slot}</span><strong>${p.name}</strong></span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase" style="background: ${p.caution ? 'var(--d-caution-bg)' : 'var(--d-discovery-bg)'}; color: ${p.caution ? 'var(--d-caution)' : 'var(--d-discovery)'};">${p.mark}</span>
+            </div>
+          `).join('')
+        : `<div class="text-xs py-2" style="color: var(--d-ink-muted);">No starting lineup sheet published for this completed fixture.</div>`;
+
+      const injRows = g.injuries.length
+        ? g.injuries.map(i => `
+            <div class="flex items-center justify-between py-1.5 text-xs" style="border-bottom: 1px solid var(--d-rule);">
+              <span class="font-semibold">${i.who}</span>
+              <span style="color: var(--d-caution);">${i.why}</span>
+            </div>
+          `).join('')
+        : `<div class="text-xs py-1" style="color: var(--d-ink-muted);">No unavailable players reported.</div>`;
+
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="d-surface-2 rounded p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Lineup &amp; Starters</span>
+              <span class="text-[11px]" style="color: var(--d-ink-muted);">Status marked per row</span>
+            </div>
+            <div>${luRows}</div>
+          </div>
+
+          <div class="d-surface-2 rounded p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-widest" style="color: var(--d-caution); font-family: var(--d-mono);">Unavailable / Injury Watch</div>
+            <div>${injRows}</div>
+          </div>
+
+          <div class="d-surface-2 rounded p-4 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Venue</div>
+              <div class="font-semibold mt-0.5">${g.venue}</div>
+              <div style="color: var(--d-ink-muted);">${g.city} · ${g.roof}</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Conditions</div>
+              <div class="font-semibold mt-0.5">${g.wx}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const shareUrl = `https://field-tonight.jeffunglesbee.workers.dev/?date=2026-11-29&game=${g.id}`;
+      bodyHtml = `
+        <div class="space-y-4">
+          <div class="d-surface-2 rounded p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Brief Provenance</span>
+              <span class="px-2 py-0.5 rounded font-bold" style="background: ${g.prov.verdictKind === 'ok' ? 'var(--d-discovery-bg)' : 'var(--d-caution-bg)'}; color: ${g.prov.verdictKind === 'ok' ? 'var(--d-discovery)' : 'var(--d-caution)'};">${g.prov.verdict}</span>
+            </div>
+            <div class="space-y-1 tnum" style="font-family: var(--d-mono); color: var(--d-ink-soft);">
+              <div>Pipeline: ${g.prov.model}</div>
+              <div>Anchored: ${g.prov.anchored}</div>
+              <div>Sources: FIELD relay · ESPN · DraftKings · Open-Meteo</div>
+            </div>
+          </div>
+
+          <div class="d-surface-2 rounded p-4 space-y-3 text-xs">
+            <div class="font-bold uppercase tracking-widest" style="color: var(--d-ink-muted); font-family: var(--d-mono);">Share &amp; Calendar Export</div>
+            <div class="flex items-center gap-2">
+              <input type="text" readonly value="${shareUrl}" class="flex-1 px-2.5 py-1.5 rounded text-xs tnum" style="background: var(--d-surface); border: 1px solid var(--d-rule); color: var(--d-ink-soft); font-family: var(--d-mono);" />
+              <button type="button" id="copy-link-btn" class="px-3 py-1.5 rounded font-semibold cursor-pointer" style="background: var(--d-ink); color: var(--d-surface);">Copy link</button>
+            </div>
+            <button type="button" id="dossier-ics-btn" class="w-full py-2 rounded font-semibold cursor-pointer" style="background: var(--d-discovery-bg); border: 1px solid var(--d-discovery); color: var(--d-discovery);">
+              Download ${g.away} vs ${g.home} (.ics calendar file)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    $('inspector-sheet').innerHTML = `
+      <!-- Sticky Dossier Header -->
+      <div class="sticky top-0 z-10 px-5 py-4 space-y-3" style="background: var(--d-surface); border-bottom: 1px solid var(--d-rule-strong);">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="dossier-prev" class="d-surface-2 px-2 py-1 rounded text-xs font-bold cursor-pointer" title="Previous game ([)">← Prev</button>
+            <button type="button" id="dossier-next" class="d-surface-2 px-2 py-1 rounded text-xs font-bold cursor-pointer" title="Next game (])">Next →</button>
+            <span class="text-xs tnum ml-1" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${idx + 1} / ${GAMES.length}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="dossier-pin" class="d-surface-2 px-2.5 py-1 rounded text-xs font-semibold cursor-pointer" style="color: ${isPin ? 'var(--d-must)' : 'var(--d-ink)'};">
+              ${isPin ? '★ In My Slate' : '☆ Pin'}
+            </button>
+            <button type="button" id="dossier-close" class="px-2.5 py-1 rounded text-xs font-bold cursor-pointer" style="background: var(--d-ink); color: var(--d-surface);">Close ✕</button>
+          </div>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.sport} · ${g.venue} · ${g.clock}</div>
+            <h2 style="font-family: var(--d-serif);" class="text-2xl font-bold m-0 mt-0.5">
+              <span style="color: var(${g.awayCol});">${g.away}</span>
+              <span class="font-normal text-base mx-1" style="color: var(--d-ink-muted);">${g.sport === 'MLS' ? 'v' : '@'}</span>
+              <span style="color: var(${g.homeCol});">${g.home}</span>
+            </h2>
+          </div>
+          <div class="text-3xl font-bold tnum shrink-0">${displayScore(g)}</div>
+        </div>
+
+        <!-- Inspector Sub-Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap pt-1">
+          ${tabs.map(t => {
+            const on = inspectorTab === t.id;
+            return `<button type="button" data-itab="${t.id}" class="px-3 py-1.5 rounded text-xs font-semibold cursor-pointer" style="background: ${on ? 'var(--d-ink)' : 'var(--d-surface-2)'}; color: ${on ? 'var(--d-surface)' : 'var(--d-ink-soft)'};">${t.label}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Scrollable Dossier Body -->
+      <div class="p-5 flex-1">
+        ${bodyHtml}
+      </div>
+    `;
+
+    $('dossier-close').addEventListener('click', closeDossier);
+    $('dossier-pin').addEventListener('click', () => { if (pinned.has(g.id)) pinned.delete(g.id); else pinned.add(g.id); renderAll(); });
+    $('dossier-prev').addEventListener('click', () => { selectedId = GAMES[(idx - 1 + GAMES.length) % GAMES.length].id; renderAll(); });
+    $('dossier-next').addEventListener('click', () => { selectedId = GAMES[(idx + 1) % GAMES.length].id; renderAll(); });
+    $('inspector-sheet').querySelectorAll('[data-itab]').forEach(b => {
+      b.addEventListener('click', () => { inspectorTab = b.getAttribute('data-itab'); renderExpandedInspector(); });
+    });
+    $('inspector-sheet').querySelectorAll('[data-dossier-pick]').forEach(b => {
+      b.addEventListener('click', () => {
+        const side = b.getAttribute('data-dossier-pick');
+        picks[g.id] = picks[g.id] === side ? null : side;
+        renderAll();
+      });
+    });
+    const copyBtn = $('copy-link-btn');
+    if (copyBtn) copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(`https://field-tonight.jeffunglesbee.workers.dev/?date=2026-11-29&game=${g.id}`).catch(() => {});
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 1400);
+    });
+    const icsBtn = $('dossier-ics-btn');
+    if (icsBtn) icsBtn.addEventListener('click', () => downloadIcsFile([g], `${g.id}.ics`));
+  }
+
+  function renderMySlate() {
+    $('pinned-count').textContent = pinned.size;
+    const list = GAMES.filter(g => pinned.has(g.id));
+    $('my-slate-list').innerHTML = list.length
+      ? list.map(g => `
+          <div data-select="${g.id}" class="d-surface-2 rounded px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer">
+            <div class="min-w-0">
+              <div class="font-semibold truncate">${g.away} ${g.sport === 'MLS' ? 'v' : '@'} ${g.home}</div>
+              <div class="tnum" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.clock} · ${g.network}</div>
+            </div>
+            <span class="font-bold tnum">${displayScore(g)}</span>
+          </div>
+        `).join('')
+      : `<div style="color: var(--d-ink-muted);">Pin any game with ☆ to build your personal tonight slate and export to Calendar (.ics).</div>`;
+    bindCardClicks($('my-slate-list'));
+  }
+
+  let edSection = 'all';
+  let edSport = 'ALL';
+
+  function renderEditionDebriefs() {
+    // 1. Section sub-filter buttons & block visibility
+    document.querySelectorAll('.edsec-btn').forEach(b => {
+      const on = b.getAttribute('data-edsec') === edSection;
+      b.style.background = on ? 'var(--d-ink)' : 'var(--d-surface-2)';
+      b.style.color = on ? 'var(--d-surface)' : 'var(--d-ink-soft)';
+    });
+    document.querySelectorAll('[data-ed-block]').forEach(sec => {
+      sec.hidden = edSection !== 'all' && sec.getAttribute('data-ed-block') !== edSection;
+    });
+
+    // 2. Every Game Brief continuous reader
+    document.querySelectorAll('.edsport-btn').forEach(b => {
+      const on = b.getAttribute('data-edsport') === edSport;
+      b.style.background = on ? 'var(--d-ink)' : 'var(--d-surface-2)';
+      b.style.color = on ? 'var(--d-surface)' : 'var(--d-ink-soft)';
+    });
+    const briefGames = GAMES.filter(g => edSport === 'ALL' || g.sport === edSport);
+    $('edition-all-briefs').innerHTML = briefGames.map(g => {
+      const phase = g.state === 'live' ? 'Live' : g.state === 'final' ? 'Final' : 'Pre-Game';
+      return `
+        <article class="py-3.5 space-y-1.5" style="border-color: var(--d-rule);">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold uppercase" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.sport} · ${phase}</span>
+              <span class="font-bold text-sm" style="color: var(--d-ink);">${g.away} ${g.sport === 'MLS' ? 'v' : '@'} ${g.home}</span>
+              <span class="font-bold tnum" style="font-family: var(--d-mono);">${displayScore(g)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold" style="background: ${g.prov.verdictKind === 'ok' ? 'var(--d-discovery-bg)' : 'var(--d-caution-bg)'}; color: ${g.prov.verdictKind === 'ok' ? 'var(--d-discovery)' : 'var(--d-caution)'};">${g.prov.verdict}</span>
+              <button type="button" data-expand="${g.id}" class="font-semibold underline cursor-pointer" style="color: var(--d-ink);">Inspect ⤢</button>
+            </div>
+          </div>
+          <p style="font-family: var(--d-serif); color: var(--d-ink-soft);" class="text-sm leading-relaxed max-w-[68ch] m-0">${g.brief}</p>
+          <div class="text-[11px] flex flex-wrap items-center gap-2" style="color: var(--d-ink-muted); font-family: var(--d-mono);">
+            <span>${g.venue}</span>
+            <span>·</span>
+            <span>${g.network}</span>
+            <span>·</span>
+            <span>${g.odds}</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    // 3. Post-Game Debriefs with Amnesty Drama Arc sparklines
+    const finals = GAMES.filter(g => g.state === 'final');
+    $('edition-debriefs').innerHTML = finals.map(g => {
+      const spark = (!spoilerShield && g.dramaSeries)
+        ? `<div class="flex items-end gap-0.5 h-8 pt-1.5">
+             ${g.dramaSeries.map(v => `<div class="flex-1 rounded-t" style="height:${v}%; background:${v >= 80 ? 'var(--d-must)' : v >= 60 ? 'var(--d-watch)' : 'var(--d-rule-strong)'};" title="Drama ${v}"></div>`).join('')}
+           </div>`
+        : '';
+      return `
+        <div data-expand="${g.id}" class="d-surface-2 rounded p-4 space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between font-bold">
+            <span>${g.away} @ ${g.home}</span>
+            <span class="tnum">${displayScore(g)}</span>
+          </div>
+          <p class="text-xs leading-relaxed m-0" style="color: var(--d-ink-soft);">
+            ${spoilerShield ? '<em style="color: var(--d-caution);">Masked by Spoiler Shield.</em>' : g.debrief}
+          </p>
+          ${spark}
+        </div>
+      `;
+    }).join('');
+
+    bindCardClicks($('lens-edition'));
+  }
+
+  function renderPickem() {
+    const playable = GAMES.filter(g => g.state !== 'final');
+    const pickedN = playable.filter(g => picks[g.id]).length;
+    $('pk-summary').textContent = `${pickedN} picked · ${playable.filter(g => g.state === 'upcoming').length} open · ${playable.filter(g => g.state === 'live').length} under way`;
+
+    $('pk-rows').innerHTML = playable.map(g => {
+      const locked = g.state === 'live';
+      const chosen = picks[g.id];
+      const btnCss = (side) => chosen === side
+        ? `background: var(--d-discovery-bg); border: 1px solid var(--d-discovery); color: var(--d-discovery); font-weight: 700;`
+        : `background: var(--d-surface-2); border: 1px solid var(--d-rule); color: var(--d-ink);`;
+
+      return `
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3" style="border-color: var(--d-rule);">
+          <div>
+            <div class="font-semibold text-sm">${g.away} ${g.sport === 'MLS' ? 'v' : '@'} ${g.home}</div>
+            <div class="text-xs" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${g.sport} · ${g.clock}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" ${locked ? 'disabled' : ''} data-pk="${g.id}" data-side="${g.away}" style="${btnCss(g.away)}" class="px-3 py-1.5 rounded text-xs ${locked ? 'opacity-75 cursor-default' : 'cursor-pointer'}">${g.away}</button>
+            <button type="button" ${locked ? 'disabled' : ''} data-pk="${g.id}" data-side="${g.home}" style="${btnCss(g.home)}" class="px-3 py-1.5 rounded text-xs ${locked ? 'opacity-75 cursor-default' : 'cursor-pointer'}">${g.home}</button>
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded" style="background: ${locked ? 'var(--d-live-bg)' : 'var(--d-surface-2)'}; color: ${locked ? 'var(--d-live)' : 'var(--d-ink-muted)'};">${locked ? 'Live' : (chosen ? 'Picked' : 'Open')}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    $('pk-rows').querySelectorAll('[data-pk]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-pk');
+        const side = btn.getAttribute('data-side');
+        picks[id] = picks[id] === side ? null : side;
+        renderPickem();
+      });
+    });
+  }
+
+  function renderWatchBuckets() {
+    const free = GAMES.filter(g => g.isFree);
+    const included = GAMES.filter(g => !g.isFree && myServices.has(g.service));
+    const other = GAMES.filter(g => !g.isFree && !myServices.has(g.service));
+
+    const bucket = (title, accent, list) => `
+      <section class="d-surface rounded-md p-4 space-y-2.5">
+        <div class="text-xs font-bold uppercase tracking-widest" style="color: ${accent}; font-family: var(--d-mono);">${title} (${list.length})</div>
+        ${list.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${list.map(renderGameCard).join('')}</div>`
+          : `<div class="text-xs" style="color: var(--d-ink-muted);">None in this bucket with your current services.</div>`}
+      </section>
+    `;
+
+    $('watch-buckets').innerHTML =
+      bucket('Free Over-the-Air (No Subscription)', 'var(--d-discovery)', free) +
+      bucket('Included With Your Services', 'var(--d-watch)', included) +
+      bucket('Requires Additional Service', 'var(--d-ink-muted)', other);
+
+    bindCardClicks($('watch-buckets'));
+  }
+
+  function renderServicesChecks() {
+    $('svc-count').textContent = myServices.size;
+    $('services-checks').innerHTML = SERVICES.map(s => {
+      const on = myServices.has(s.id);
+      return `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded cursor-pointer font-medium" style="background: ${on ? 'var(--d-discovery-bg)' : 'var(--d-surface-2)'}; border: 1px solid ${on ? 'var(--d-discovery)' : 'var(--d-rule)'}; color: ${on ? 'var(--d-discovery)' : 'var(--d-ink)'};">
+          <input type="checkbox" data-svc="${s.id}" ${on ? 'checked' : ''} class="accent-teal-600" />
+          ${s.label}
+        </label>
+      `;
+    }).join('');
+
+    $('services-checks').querySelectorAll('[data-svc]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const id = cb.getAttribute('data-svc');
+        if (cb.checked) myServices.add(id); else myServices.delete(id);
+        renderAll();
+      });
+    });
+  }
+
+  function setLens(lens) {
+    activeLens = lens;
+    ['board', 'edition', 'pickem', 'watch'].forEach(l => {
+      $('lens-' + l).hidden = l !== lens;
+    });
+    document.querySelectorAll('.lens-btn').forEach(b => {
+      const on = b.getAttribute('data-lens') === lens;
+      b.style.background = on ? 'var(--d-ink)' : 'transparent';
+      b.style.color = on ? 'var(--d-surface)' : 'var(--d-ink-soft)';
+    });
+  }
+
+  function updateControls() {
+    document.querySelectorAll('.vm-btn').forEach(b => {
+      const on = b.getAttribute('data-viewmode') === viewMode;
+      b.style.background = on ? 'var(--d-surface)' : 'transparent';
+      b.style.color = on ? 'var(--d-ink)' : 'var(--d-ink-muted)';
+    });
+    document.querySelectorAll('.flt-btn').forEach(b => {
+      const on = b.getAttribute('data-filter') === activeFilter;
+      b.style.background = on ? 'var(--d-ink)' : 'var(--d-surface-2)';
+      b.style.color = on ? 'var(--d-surface)' : 'var(--d-ink-soft)';
+      b.style.border = '1px solid ' + (on ? 'var(--d-ink)' : 'var(--d-rule)');
+    });
+  }
+
+  let activeTable = 'nhl';
+
+  const TABLES = {
+    nhl: {
+      note: 'Top 3 clinch division playoff spots · Dashed line marks wildcard threshold',
+      cols: ['#', 'Team', 'GP', 'W-L-OT', 'DIFF', 'PTS', 'L5'],
+      cutAfter: 3,
+      rows: [
+        { pos: 1, name: 'Dallas Stars', gameId: 'dal-stl', gp: 22, rec: '15-6-1', diff: '+21', pts: 31, form: ['W','W','L','W','W'] },
+        { pos: 2, name: 'St. Louis Blues', gameId: 'dal-stl', gp: 23, rec: '13-8-2', diff: '+9', pts: 28, form: ['W','L','W','W','L'] },
+        { pos: 3, name: 'Utah Mammoth', gameId: 'uta-nsh', gp: 22, rec: '12-7-3', diff: '+7', pts: 27, form: ['W','W','O','W','L'] },
+        { pos: 4, name: 'Nashville Predators', gameId: 'uta-nsh', gp: 23, rec: '11-9-3', diff: '-2', pts: 25, form: ['L','W','O','L','W'] },
+        { pos: 5, name: 'Colorado Avalanche', gameId: null, gp: 22, rec: '11-10-1', diff: '+1', pts: 23, form: ['W','L','L','W','L'] }
+      ]
+    },
+    mls: {
+      note: 'Western Conference · Top 7 clinch Round One, 8–9 Wild Card',
+      cols: ['#', 'Club', 'GP', 'W-D-L', 'GD', 'PTS', 'L5'],
+      cutAfter: 3,
+      rows: [
+        { pos: 1, name: 'LAFC', gameId: 'lafc-stl', gp: 28, rec: '17-6-5', diff: '+24', pts: 57, form: ['W','W','D','W','W'] },
+        { pos: 2, name: 'Portland Timbers', gameId: 'por-fcd', gp: 28, rec: '14-7-7', diff: '+11', pts: 49, form: ['W','D','W','L','W'] },
+        { pos: 3, name: 'St. Louis CITY SC', gameId: 'lafc-stl', gp: 28, rec: '13-8-7', diff: '+8', pts: 47, form: ['D','W','W','L','D'] },
+        { pos: 4, name: 'FC Dallas', gameId: 'por-fcd', gp: 28, rec: '12-7-9', diff: '+3', pts: 43, form: ['L','W','D','W','L'] }
+      ]
+    },
+    nba: {
+      note: 'Pacific Division · Top 6 in West avoid Play-In',
+      cols: ['#', 'Team', 'GP', 'W-L', 'NET', 'GB', 'L5'],
+      cutAfter: 2,
+      rows: [
+        { pos: 1, name: 'Golden State Warriors', gameId: 'lal-gsw', gp: 18, rec: '13-5', diff: '+6.8', pts: '—', form: ['W','W','W','L','W'] },
+        { pos: 2, name: 'Los Angeles Lakers', gameId: 'lal-gsw', gp: 18, rec: '11-7', diff: '+2.4', pts: '2.0', form: ['W','L','W','W','L'] },
+        { pos: 3, name: 'Phoenix Suns', gameId: null, gp: 19, rec: '10-9', diff: '+0.9', pts: '3.5', form: ['L','W','L','W','L'] },
+        { pos: 4, name: 'Sacramento Kings', gameId: null, gp: 19, rec: '9-10', diff: '-1.2', pts: '4.5', form: ['L','L','W','L','W'] }
+      ]
+    },
+    uefa: {
+      note: 'UEFA Champions League League Phase (Table v1) · Top 8 auto-qualify R16, 9–24 Knockout Playoff',
+      cols: ['#', 'Club', 'MP', 'W-D-L', 'GD', 'PTS', 'L5'],
+      cutAfter: 4,
+      rows: [
+        { pos: 1, name: 'Liverpool', gameId: null, gp: 5, rec: '5-0-0', diff: '+11', pts: 15, form: ['W','W','W','W','W'] },
+        { pos: 2, name: 'Inter Milan', gameId: null, gp: 5, rec: '4-1-0', diff: '+7', pts: 13, form: ['D','W','W','W','W'] },
+        { pos: 3, name: 'Barcelona', gameId: null, gp: 5, rec: '4-0-1', diff: '+13', pts: 12, form: ['L','W','W','W','W'] },
+        { pos: 8, name: 'AS Monaco (Auto R16 Cutline)', gameId: null, gp: 5, rec: '3-1-1', diff: '+5', pts: 10, form: ['W','D','W','W','L'] },
+        { pos: 9, name: 'Aston Villa (Playoff Seed)', gameId: null, gp: 5, rec: '3-1-1', diff: '+5', pts: 10, form: ['W','W','W','L','D'] },
+        { pos: 24, name: 'Real Madrid (Final Playoff Spot)', gameId: null, gp: 5, rec: '2-0-3', diff: '0', pts: 6, form: ['W','L','W','L','L'] }
+      ]
+    }
+  };
+
+  const MATCHUP_STATS = [
+    {
+      gameId: 'dal-stl', title: 'Stars @ Blues', league: 'NHL · Live P2',
+      rows: [
+        ['Records', 'DAL 15-6-1 vs STL 13-8-2'],
+        ['5v5 xGF%', 'DAL 56.4% · STL 49.1%'],
+        ['Special Teams', 'DAL PP 24.1% · STL PK 81.2%'],
+        ['Goalies', 'Oettinger .921 SV% vs Binnington .906 SV%']
+      ]
+    },
+    {
+      gameId: 'lafc-stl', title: 'LAFC v St. Louis CITY SC', league: 'MLS · 8:30 PM ET',
+      rows: [
+        ['Records', 'LAFC 17-6-5 vs STL 13-8-7'],
+        ['Venue Split', 'LAFC 11-2-1 at BMO Stadium'],
+        ['xG / 90', 'LAFC 1.94 · STL 1.48 (Press PPDA 8.6)'],
+        ['Weather', '58°F Clear · Grass · Wind 6 mph']
+      ]
+    },
+    {
+      gameId: 'lal-gsw', title: 'Lakers @ Warriors', league: 'NBA · 10:00 PM ET',
+      rows: [
+        ['Records', 'LAL 11-7 vs GSW 13-5'],
+        ['Off / Def Rtg', 'GSW 116.8 / 110.0 · LAL 115.2 / 112.8'],
+        ['Paint vs 3PT', 'LAL 54.2 PITP (#3) · GSW 15.8 3PM (#2)'],
+        ['Rest Edge', 'Both on 1 day rest']
+      ]
+    },
+    {
+      gameId: 'uta-nsh', title: 'Mammoth @ Predators', league: 'NHL · Live SO',
+      rows: [
+        ['Records', 'UTA 12-7-3 vs NSH 11-9-3'],
+        ['Shots on Goal', 'UTA 37 · NSH 36 (High-event pace)'],
+        ['Shootout YTD', 'UTA 2-1 · NSH 1-2'],
+        ['Comeback Note', '3 lead changes in the 3rd period']
+      ]
+    }
+  ];
+
+  function renderStatsIntel() {
+    document.querySelectorAll('.tbl-btn').forEach(b => {
+      const on = b.getAttribute('data-tbl') === activeTable;
+      b.style.background = on ? 'var(--d-ink)' : 'var(--d-surface-2)';
+      b.style.color = on ? 'var(--d-surface)' : 'var(--d-ink-soft)';
+    });
+
+    const t = TABLES[activeTable];
+    const formDot = r => {
+      const bg = r === 'W' ? 'var(--d-discovery)' : r === 'L' ? 'var(--d-live)' : 'var(--d-rule-strong)';
+      return `<span class="inline-block w-4 h-4 rounded-sm text-[10px] font-bold text-center leading-4" style="background:${bg}; color:#fff;">${r}</span>`;
+    };
+
+    $('standings-wrap').innerHTML = `
+      <table class="w-full text-xs border-collapse">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--d-rule-strong); color: var(--d-ink-muted); font-family: var(--d-mono);">
+            ${t.cols.map((c, i) => `<th class="py-2 px-2 font-bold uppercase ${i > 1 ? 'text-right' : 'text-left'}">${c}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${t.rows.map((r, idx) => {
+            const cutStyle = idx + 1 === t.cutAfter ? 'border-bottom: 2px dashed var(--d-must);' : 'border-bottom: 1px solid var(--d-rule);';
+            const playingTonight = r.gameId
+              ? `<button type="button" data-expand="${r.gameId}" class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase cursor-pointer" style="background: var(--d-must-bg); color: var(--d-must); font-family: var(--d-mono);">Tonight ⤢</button>`
+              : '';
+            return `
+              <tr style="${cutStyle}">
+                <td class="py-2 px-2 tnum font-bold" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${r.pos}</td>
+                <td class="py-2 px-2 font-semibold">${r.name}${playingTonight}</td>
+                <td class="py-2 px-2 text-right tnum">${r.gp}</td>
+                <td class="py-2 px-2 text-right tnum" style="font-family: var(--d-mono);">${r.rec}</td>
+                <td class="py-2 px-2 text-right tnum" style="color: ${String(r.diff).startsWith('+') ? 'var(--d-discovery)' : 'var(--d-ink-muted)'};">${r.diff}</td>
+                <td class="py-2 px-2 text-right tnum font-bold">${r.pts}</td>
+                <td class="py-2 px-2 text-right whitespace-nowrap"><span class="inline-flex gap-0.5">${r.form.map(formDot).join('')}</span></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+      <div class="mt-2 text-[11px]" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${t.note}</div>
+    `;
+
+    $('matchup-stats').innerHTML = MATCHUP_STATS.map(m => `
+      <article data-expand="${m.gameId}" class="d-surface-2 rounded p-3.5 space-y-2 cursor-pointer hover:opacity-95">
+        <div class="flex items-baseline justify-between gap-2">
+          <div class="font-bold text-sm">${m.title}</div>
+          <span class="text-[11px] font-semibold uppercase" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${m.league}</span>
+        </div>
+        <div class="space-y-1 text-xs">
+          ${m.rows.map(([k, v]) => `
+            <div class="grid grid-cols-3 gap-2">
+              <span class="uppercase text-[11px]" style="color: var(--d-ink-muted); font-family: var(--d-mono);">${k}</span>
+              <span class="col-span-2 tnum font-medium">${v}</span>
+            </div>
+          `).join('')}
+        </div>
+      </article>
+    `).join('');
+
+    bindCardClicks($('standings-wrap'));
+    bindCardClicks($('matchup-stats'));
+  }
+
+  function renderAll() {
+    renderServicesChecks();
+    updateControls();
+    renderBoard();
+    renderInspector();
+    renderExpandedInspector();
+    renderMySlate();
+    renderEditionDebriefs();
+    renderPickem();
+    renderStatsIntel();
+    renderWatchBuckets();
+  }
+
+  // Command Palette
+  function renderCmd(q = '') {
+    const term = q.trim().toLowerCase();
+    const items = [
+      ...GAMES.map(g => ({ label: `${g.away} ${g.sport === 'MLS' ? 'v' : '@'} ${g.home}`, meta: `${g.sport} · ${g.network} · ${g.clock}`, act: () => { openDossier(g.id); } })),
+      { label: 'Switch to The Edition (Picks, Desk Briefs, Debriefs)', meta: 'Lens 2', act: () => setLens('edition') },
+      { label: "Switch to Pick'em & Intel", meta: 'Lens 3', act: () => setLens('pickem') },
+      { label: 'Switch to Watch Free & TV Arbitrage', meta: 'Lens 4', act: () => setLens('watch') },
+      { label: 'Open Live Tennis Draw (UTR PTT Melbourne)', meta: 'Live Draw', act: () => { $('draw-panel').hidden = false; } },
+      { label: 'Toggle Spoiler Shield (Hide Scores)', meta: 'Utility', act: () => $('toggle-spoiler').click() }
+    ].filter(i => !term || i.label.toLowerCase().includes(term) || i.meta.toLowerCase().includes(term));
+
+    $('cmd-results').innerHTML = items.map((it, idx) => `
+      <button type="button" data-cmd-idx="${idx}" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between hover:opacity-80 cursor-pointer" style="border-color: var(--d-rule);">
+        <span class="font-medium">${it.label}</span>
+        <span style="color: var(--d-ink-muted); font-family: var(--d-mono);">${it.meta}</span>
+      </button>
+    `).join('');
+
+    $('cmd-results').querySelectorAll('[data-cmd-idx]').forEach((b, i) => {
+      b.addEventListener('click', () => { items[i].act(); $('cmd-modal').hidden = true; });
+    });
+  }
+
+  // Event wiring
+  document.querySelectorAll('.lens-btn').forEach(b => b.addEventListener('click', () => setLens(b.getAttribute('data-lens'))));
+  document.querySelectorAll('.vm-btn').forEach(b => b.addEventListener('click', () => { viewMode = b.getAttribute('data-viewmode'); renderAll(); }));
+  document.querySelectorAll('.flt-btn').forEach(b => b.addEventListener('click', () => { activeFilter = b.getAttribute('data-filter'); renderAll(); }));
+  document.querySelectorAll('.tbl-btn').forEach(b => b.addEventListener('click', () => { activeTable = b.getAttribute('data-tbl'); renderStatsIntel(); }));
+  document.querySelectorAll('.edsec-btn').forEach(b => b.addEventListener('click', () => { edSection = b.getAttribute('data-edsec'); renderEditionDebriefs(); }));
+  document.querySelectorAll('.edsport-btn').forEach(b => b.addEventListener('click', () => { edSport = b.getAttribute('data-edsport'); renderEditionDebriefs(); }));
+  document.querySelectorAll('.inspect-trigger').forEach(b => b.addEventListener('click', () => openDossier(b.getAttribute('data-inspect'))));
+
+  $('inspector-drawer').addEventListener('click', e => { if (e.target === $('inspector-drawer')) closeDossier(); });
+
+  $('toggle-services-pop').addEventListener('click', () => { $('services-popover').hidden = !$('services-popover').hidden; });
+  $('close-services-pop').addEventListener('click', () => { $('services-popover').hidden = true; });
+  $('open-svc-from-watch').addEventListener('click', () => { $('services-popover').hidden = false; });
+
+  $('toggle-spoiler').addEventListener('click', () => {
+    spoilerShield = !spoilerShield;
+    $('toggle-spoiler').textContent = `Spoiler Shield: ${spoilerShield ? 'ON' : 'Off'}`;
+    $('toggle-spoiler').style.borderColor = spoilerShield ? 'var(--d-caution)' : 'var(--d-rule)';
+    $('toggle-spoiler').style.color = spoilerShield ? 'var(--d-caution)' : 'var(--d-ink)';
+    $('spoiler-banner').hidden = !spoilerShield;
+    renderAll();
+  });
+
+  $('toggle-theme').addEventListener('click', () => {
+    const desk = $('ft-desk');
+    const next = desk.getAttribute('data-theme') === 'broadsheet' ? 'evening' : 'broadsheet';
+    desk.setAttribute('data-theme', next);
+    $('toggle-theme').textContent = next === 'evening' ? '☀ Light' : '☾ Dark';
+  });
+
+  $('open-draw-pill').addEventListener('click', () => { $('draw-panel').hidden = false; });
+  $('close-draw').addEventListener('click', () => { $('draw-panel').hidden = true; });
+
+  const openCmd = () => { $('cmd-modal').hidden = false; $('cmd-input').value = ''; renderCmd(''); $('cmd-input').focus(); };
+  $('open-cmd').addEventListener('click', openCmd);
+  $('close-cmd').addEventListener('click', () => { $('cmd-modal').hidden = true; });
+  $('cmd-input').addEventListener('input', e => renderCmd(e.target.value));
+  $('cmd-modal').addEventListener('click', e => { if (e.target === $('cmd-modal')) $('cmd-modal').hidden = true; });
+
+  const exportIcs = () => {
+    const list = GAMES.filter(g => pinned.has(g.id));
+    if (!list.length) return alert('Pin at least one game to export.');
+    downloadIcsFile(list, `field-tonight-2026-11-${day}.ics`);
+  };
+  $('export-ics').addEventListener('click', exportIcs);
+  $('rail-ics').addEventListener('click', exportIcs);
+
+  let day = 29;
+  $('prev-day').addEventListener('click', () => { day = Math.max(20, day - 1); $('date-label').textContent = `2026-11-${day}`; });
+  $('next-day').addEventListener('click', () => { day = Math.min(30, day + 1); $('date-label').textContent = `2026-11-${day}`; });
+
+  window.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+    if (e.key === 'Escape') { $('cmd-modal').hidden = true; closeDossier(); }
+    if (document.activeElement.tagName !== 'INPUT') {
+      if (drawerOpen && e.key === '[') { const i = GAMES.findIndex(x => x.id === selectedId); selectedId = GAMES[(i - 1 + GAMES.length) % GAMES.length].id; renderAll(); }
+      if (drawerOpen && e.key === ']') { const i = GAMES.findIndex(x => x.id === selectedId); selectedId = GAMES[(i + 1) % GAMES.length].id; renderAll(); }
+      if (!drawerOpen) {
+        if (e.key === '1') setLens('board');
+        if (e.key === '2') setLens('edition');
+        if (e.key === '3') setLens('pickem');
+        if (e.key === '4') setLens('watch');
+      }
+    }
+  });
+
+  setLens('board');
+  renderAll();
+</script>
+</body>
+</html>
