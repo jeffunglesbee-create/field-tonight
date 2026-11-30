@@ -1,0 +1,7 @@
+# Session 2026-11-30: mutation entries for Broadcast, Calendar, Debrief, Attention, Editorial (handoff task 4)
+
+**What:** 68 entries added to `scripts/mutations.mjs` (table 219 -> 287), each breaking one stated claim in one of the five modules the 2026-11-29 handoff added: `Broadcast.fs` (14: bundle coverage, outlet parsing, resolution order, cheapest add-on, best-service ranking, stored services), `Calendar.fs` (15: block lengths, TEXT escaping, line folding, the no-start refusal, DTEND, CRLF, LOCATION, UTC, UID), `Debrief.fs` (14: favourite, upset, sweat, draw, late-capture refusal, brief cut, movement direction and size, American-odds sign), `Attention.fs` (16: every close-late margin and minute, overtime and added-time clocks, elimination tags, banner ordering, the Coming Up window), `Editorial.fs` (12: Stay Up's evening window, the coin-flip window, Skim urgency, round labels, aggregate parsing). Anchors: `node scripts/mutation-check.mjs --anchors`: 287 of 287, 0 not exactly once.
+
+**What this entry does NOT yet say:** which mutations the suite catches. That is the result of the sharded run (`mutation-run.yml`, trigger `outbox/.trigger-mutation-run`), read in the follow-up entry. The 68 have no `caughtBy` (any red row counts), a weaker claim than the first 8 carry.
+
+**Known before the run:** `node scripts/mutation-record-check.mjs` reports the 68 ids missing from `outbox/mutation-latest.json`, so the confidence gate's `mutation-record` row is red until the run is recorded. That is the gate working: the table moved and the record did not.

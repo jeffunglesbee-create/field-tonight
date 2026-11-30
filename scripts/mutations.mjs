@@ -1777,5 +1777,549 @@ export const MUTATIONS = [
   "replace": "        | Error _ ->\n            match decodeBundle body with\n            | Ok outcome -> outcome\n            | Error _ -> NoPickSection",
   "caughtBy": "unreadable JSON",
   "origin": "field-tonight"
+ },
+ {
+  "id": "bc-bundle-covers-itself",
+  "file": "src/Broadcast.fs",
+  "claim": "holding a service covers that same service",
+  "find": "if held = needed then true\n    else",
+  "replace": "if held = needed then false\n    else",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-peacock-carries-nbc",
+  "file": "src/Broadcast.fs",
+  "claim": "Peacock carries NBC simulcasts",
+  "find": "| Peacock, NBC -> true",
+  "replace": "| Peacock, NBC -> false",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-sling-has-no-nbc",
+  "file": "src/Broadcast.fs",
+  "claim": "Sling does not carry NBC (exact carriage rules, no conflation)",
+  "find": "| Sling, (ESPN | FS1 | TNT | TBS | USANet) -> true",
+  "replace": "| Sling, (ESPN | FS1 | TNT | TBS | USANet | NBC) -> true",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-outlet-is-trimmed",
+  "file": "src/Broadcast.fs",
+  "claim": "an outlet is matched after trimming",
+  "find": "    let s = raw.Trim()\n    match Map.tryFind s exactServiceOutlets with",
+  "replace": "    let s = raw\n    match Map.tryFind s exactServiceOutlets with",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-regional-stays-regional",
+  "file": "src/Broadcast.fs",
+  "claim": "a listed regional outlet parses as Regional",
+  "find": "if Set.contains s regionalOutlets then Regional s",
+  "replace": "if Set.contains s regionalOutlets then Unmapped s",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-empty-outlets-dropped",
+  "file": "src/Broadcast.fs",
+  "claim": "empty entries of the streams column are dropped",
+  "find": "|> Array.filter (fun s -> s <> \"\")",
+  "replace": "|> Array.filter (fun s -> true)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-free-pass-first",
+  "file": "src/Broadcast.fs",
+  "claim": "a free OTA outlet wins the resolution",
+  "find": "match knowns |> List.tryFind (fun s -> (serviceInfo s).IsFreeOTA) with",
+  "replace": "match knowns |> List.tryFind (fun s -> not (serviceInfo s).IsFreeOTA) with",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-covered-label-names-the-bundle",
+  "file": "src/Broadcast.fs",
+  "claim": "a bundle-covered outlet reads \"X via Y\", a directly held one just \"X\"",
+  "find": "if held = needed then neededInfo.Label\n                    else",
+  "replace": "if held <> needed then neededInfo.Label\n                    else",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-cheapest-first",
+  "file": "src/Broadcast.fs",
+  "claim": "the add-on offered for a game is the cheapest known service",
+  "find": "| Some usd -> (0, usd)",
+  "replace": "| Some usd -> (0, -usd)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-best-add-per-dollar",
+  "file": "src/Broadcast.fs",
+  "claim": "the best service to add ranks by games covered PER dollar",
+  "find": "(float r.GamesCovered / r.MonthlyUsd, r.GamesCovered, -r.MonthlyUsd)",
+  "replace": "(float r.GamesCovered * r.MonthlyUsd, r.GamesCovered, -r.MonthlyUsd)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-best-add-skips-held",
+  "file": "src/Broadcast.fs",
+  "claim": "the best service to add is never one already held",
+  "find": "|> List.filter (fun s -> not (Set.contains s userServices))",
+  "replace": "|> List.filter (fun s -> true)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-best-add-needs-a-price",
+  "file": "src/Broadcast.fs",
+  "claim": "a free service is never recommended as an add",
+  "find": "| Some usd when usd > 0.0 ->",
+  "replace": "| Some usd when usd >= 0.0 ->",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-total-counts-broadcast-games",
+  "file": "src/Broadcast.fs",
+  "claim": "the total counts games with a broadcast, not all games",
+  "find": "TotalWithBroadcast = List.length resolved }",
+  "replace": "TotalWithBroadcast = List.length games }",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "bc-stored-key-trimmed",
+  "file": "src/Broadcast.fs",
+  "claim": "a stored service token is matched after trimming",
+  "find": "Array.choose (fun tok -> Map.tryFind (tok.Trim()) serviceByKey)",
+  "replace": "Array.choose (fun tok -> Map.tryFind tok serviceByKey)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-nfl-block-is-longer",
+  "file": "src/Calendar.fs",
+  "claim": "a football block is 210 minutes",
+  "find": "| Sport.NFL | Sport.CFB | Sport.CFL | Sport.UFL -> 210",
+  "replace": "| Sport.NFL | Sport.CFB | Sport.CFL | Sport.UFL -> 150",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-soccer-block",
+  "file": "src/Calendar.fs",
+  "claim": "a soccer block is 120 minutes",
+  "find": "if (sportMeta sport).IsSoccer then 120",
+  "replace": "if (sportMeta sport).IsSoccer then 150",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-comma-escaped",
+  "file": "src/Calendar.fs",
+  "claim": "a comma in a TEXT value is escaped",
+  "find": ".Replace(\",\", \"\\\\,\")",
+  "replace": ".Replace(\",\", \",\")",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-backslash-escaped",
+  "file": "src/Calendar.fs",
+  "claim": "a backslash in a TEXT value is escaped",
+  "find": ".Replace(\"\\\\\", \"\\\\\\\\\")",
+  "replace": ".Replace(\"\\\\\", \"\\\\\")",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-fold-at-75",
+  "file": "src/Calendar.fs",
+  "claim": "a line of exactly 75 characters is not folded",
+  "find": "if line.Length <= 75 then line",
+  "replace": "if line.Length <= 76 then line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-fold-continuation-space",
+  "file": "src/Calendar.fs",
+  "claim": "a folded continuation line begins with one space",
+  "find": "sb.Append(\"\\r\\n \").Append(",
+  "replace": "sb.Append(\"\\r\\n\").Append(",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-fold-continuation-length",
+  "file": "src/Calendar.fs",
+  "claim": "a continuation line carries 74 characters plus its space",
+  "find": "let len = min 74 (line.Length - pos)",
+  "replace": "let len = min 75 (line.Length - pos)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-no-start-no-file",
+  "file": "src/Calendar.fs",
+  "claim": "a game with no parsed kickoff yields no calendar event (nothing is fabricated)",
+  "find": "    | None -> None\n    | Some start ->\n        let finish",
+  "replace": "    | None -> Some \"BEGIN:VCALENDAR\"\n    | Some start ->\n        let finish",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-end-is-not-start",
+  "file": "src/Calendar.fs",
+  "claim": "DTEND is the start plus the sport block",
+  "find": "yield sprintf \"DTEND:%s\" (fmtUtc finish)",
+  "replace": "yield sprintf \"DTEND:%s\" (fmtUtc start)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-final-crlf",
+  "file": "src/Calendar.fs",
+  "claim": "the calendar ends with a CRLF",
+  "find": "|> fun body -> Some(body + \"\\r\\n\")",
+  "replace": "|> fun body -> Some body",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-blank-venue-no-location",
+  "file": "src/Calendar.fs",
+  "claim": "a blank venue produces no LOCATION line",
+  "find": "| Some v when v.Trim() <> \"\" ->",
+  "replace": "| Some v ->",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-times-are-utc",
+  "file": "src/Calendar.fs",
+  "claim": "times are written in UTC",
+  "find": "let u = dt.ToUniversalTime()",
+  "replace": "let u = dt",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "cal-uid-from-game-id",
+  "file": "src/Calendar.fs",
+  "claim": "the UID comes from the game id",
+  "find": "let uid = sprintf \"%s@field-tonight\" (slugify g.Id)",
+  "replace": "let uid = sprintf \"%s@field-tonight\" (slugify g.Home)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-late-capture-no-story",
+  "file": "src/Debrief.fs",
+  "claim": "an opening captured late tells no odds story",
+  "find": "| Decoded o, Some hs, Some as_ when not (openingCapturedLate o) ->",
+  "replace": "| Decoded o, Some hs, Some as_ ->",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-favourite-is-lower-moneyline",
+  "file": "src/Debrief.fs",
+  "claim": "the favourite is the side with the lower moneyline",
+  "find": "let homeFav = hml < aml",
+  "replace": "let homeFav = hml > aml",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-upset-is-the-underdog-winning",
+  "file": "src/Debrief.fs",
+  "claim": "an upset is the underdog winning",
+  "find": "if not favWon then Upset",
+  "replace": "if favWon then Upset",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-sweat-margin",
+  "file": "src/Debrief.fs",
+  "claim": "a favourite win by one point or less is a sweat",
+  "find": "elif margin <= 1 || g.Overtime = WentToOvertime then Sweat",
+  "replace": "elif margin <= 2 || g.Overtime = WentToOvertime then Sweat",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-sweat-overtime",
+  "file": "src/Debrief.fs",
+  "claim": "a favourite win in overtime is a sweat",
+  "find": "elif margin <= 1 || g.Overtime = WentToOvertime then Sweat",
+  "replace": "elif margin <= 1 || false then Sweat",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-draw-is-draw",
+  "file": "src/Debrief.fs",
+  "claim": "level scores are a draw",
+  "find": "if hs = as_ then Draw",
+  "replace": "if hs = as_ then Chalk",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-brief-limit",
+  "file": "src/Debrief.fs",
+  "claim": "a brief longer than 300 characters is cut",
+  "find": "elif trimmed.Length <= 300 then Some trimmed",
+  "replace": "elif trimmed.Length <= 400 then Some trimmed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-brief-ellipsis",
+  "file": "src/Debrief.fs",
+  "claim": "a cut brief ends with an ellipsis",
+  "find": "Some(trimmed.Substring(0, 297).TrimEnd() + \"…\")",
+  "replace": "Some(trimmed.Substring(0, 297).TrimEnd())",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-movement-direction",
+  "file": "src/Debrief.fs",
+  "claim": "a line that shortened for the home side moved toward home",
+  "find": "Shifted(oh, ch, deltaPts, float shift > 0.0)",
+  "replace": "Shifted(oh, ch, deltaPts, float shift < 0.0)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-movement-points",
+  "file": "src/Debrief.fs",
+  "claim": "the shift is reported in percentage points",
+  "find": "let deltaPts = abs (float shift * 100.0)",
+  "replace": "let deltaPts = abs (float shift * 10.0)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-american-plus",
+  "file": "src/Debrief.fs",
+  "claim": "a positive moneyline prints with a plus sign",
+  "find": "if n > 0 then sprintf \"+%d\" n else string n",
+  "replace": "if n > 0 then sprintf \"%d\" n else string n",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-late-capture-finite",
+  "file": "src/Debrief.fs",
+  "claim": "a non-finite lateness is not a late capture",
+  "find": "| Some n when not (Double.IsNaN n) && not (Double.IsInfinity n) -> true",
+  "replace": "| Some n -> true",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-high-tension-needs-a-minute",
+  "file": "src/Debrief.fs",
+  "claim": "high-tension minutes are shown only from one minute",
+  "find": "if m >= 1 then Some m else None",
+  "replace": "if m >= 0 then Some m else None",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-hidden-movement-layer",
+  "file": "src/Debrief.fs",
+  "claim": "a movement with no text is not a layer",
+  "find": "if (movementText mv).IsSome then",
+  "replace": "if true then",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-soon-window",
+  "file": "src/Attention.fs",
+  "claim": "the Coming Up window is 90 minutes",
+  "find": "let SOON_WINDOW_MINUTES = 90.0",
+  "replace": "let SOON_WINDOW_MINUTES = 60.0",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-nba-close-margin",
+  "file": "src/Attention.fs",
+  "claim": "a close NBA game is within 5 in Q4 or overtime",
+  "find": "margin <= 5 && (upper.StartsWith \"Q4\"",
+  "replace": "margin <= 6 && (upper.StartsWith \"Q4\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-nfl-close-margin",
+  "file": "src/Attention.fs",
+  "claim": "a close football game is within 8",
+  "find": "margin <= 8 && (upper.StartsWith \"Q4\"",
+  "replace": "margin <= 9 && (upper.StartsWith \"Q4\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-nhl-close-margin",
+  "file": "src/Attention.fs",
+  "claim": "a close NHL game is within 1 in the third or overtime",
+  "find": "margin <= 1 && (upper.StartsWith \"P3\"",
+  "replace": "margin <= 2 && (upper.StartsWith \"P3\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-soccer-late-minute",
+  "file": "src/Attention.fs",
+  "claim": "a close soccer game is late from the 75th minute",
+  "find": "| Some minute -> minute >= 75",
+  "replace": "| Some minute -> minute >= 70",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-soccer-close-margin",
+  "file": "src/Attention.fs",
+  "claim": "a close soccer game is within one goal",
+  "find": "if margin > 1 then false",
+  "replace": "if margin > 2 then false",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-mlb-late-inning",
+  "file": "src/Attention.fs",
+  "claim": "a close baseball game is late from the 8th inning",
+  "find": "| Some inn -> inn >= 8",
+  "replace": "| Some inn -> inn >= 7",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-mlb-close-margin",
+  "file": "src/Attention.fs",
+  "claim": "a close baseball game is within 2 runs",
+  "find": "if margin > 2 then false\n                else\n                    match parseInning clk with",
+  "replace": "if margin > 3 then false\n                else\n                    match parseInning clk with",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-overtime-clock-words",
+  "file": "src/Attention.fs",
+  "claim": "ET (extra time) and SO (shootout) clocks are overtime",
+  "find": "|| u = \"ET\" || u.StartsWith \"ET \" || u = \"SO\" || u.StartsWith \"SO \"",
+  "replace": "|| u = \"SO\" || u.StartsWith \"SO \"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-added-time-plus",
+  "file": "src/Attention.fs",
+  "claim": "a soccer clock with a plus is added time",
+  "find": "(clkOpt |> Option.exists (fun c -> c.Contains \"+\"))",
+  "replace": "(clkOpt |> Option.exists (fun c -> c.Contains \"-\"))",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-game-seven-tag",
+  "file": "src/Attention.fs",
+  "claim": "a game-7 tag is an elimination",
+  "find": "l = \"game 7\" ||",
+  "replace": "l = \"game 8\" ||",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-fire-most-conditions-first",
+  "file": "src/Attention.fs",
+  "claim": "the game with the most named conditions leads the banner",
+  "find": "(-(List.length conds),",
+  "replace": "((List.length conds),",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-scheduled-must-be-future",
+  "file": "src/Attention.fs",
+  "claim": "a game starting this instant is not future",
+  "find": "| Scheduled, Some st when st > now ->",
+  "replace": "| Scheduled, Some st when st >= now ->",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-coming-up-boundary",
+  "file": "src/Attention.fs",
+  "claim": "a game exactly at the window edge is in Coming Up",
+  "find": "if mins <= SOON_WINDOW_MINUTES then",
+  "replace": "if mins < SOON_WINDOW_MINUTES then",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "at-minutes-round-up",
+  "file": "src/Attention.fs",
+  "claim": "minutes until a game round up",
+  "find": "Some(g, max 1 (int (Math.Ceiling mins)))",
+  "replace": "Some(g, max 1 (int mins))",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-stayup-evening-start",
+  "file": "src/Editorial.fs",
+  "claim": "Stay Up opens at 19:00 ET",
+  "find": "if etHour < 19 && etHour >= 4 then None",
+  "replace": "if etHour < 18 && etHour >= 4 then None",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-stayup-morning-end",
+  "file": "src/Editorial.fs",
+  "claim": "Stay Up closes at 04:00 ET",
+  "find": "if etHour < 19 && etHour >= 4 then None",
+  "replace": "if etHour < 19 && etHour >= 5 then None",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-coin-flip-window",
+  "file": "src/Editorial.fs",
+  "claim": "a scheduled coin-flip game counts within 3 hours of its start",
+  "find": "(st - nowUtc).TotalHours <= 3.0",
+  "replace": "(st - nowUtc).TotalHours <= 4.0",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-skim-high",
+  "file": "src/Editorial.fs",
+  "claim": "three live games make the slate high urgency",
+  "find": "if playoffCount > 0 || liveCount >= 3 then High",
+  "replace": "if playoffCount > 0 || liveCount >= 4 then High",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-skim-moderate",
+  "file": "src/Editorial.fs",
+  "claim": "six games make the slate moderate urgency",
+  "find": "elif liveCount > 0 || total >= 6 then Moderate",
+  "replace": "elif liveCount > 0 || total >= 7 then Moderate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-skim-one-sport",
+  "file": "src/Editorial.fs",
+  "claim": "a one-sport slate names the sport",
+  "find": "if sportCount = 1 then",
+  "replace": "if sportCount <= 2 then",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-first-leg-is-stakes",
+  "file": "src/Editorial.fs",
+  "claim": "a first-leg game counts as cup stakes",
+  "find": "|| hay.Contains \"1st leg\"",
+  "replace": "|| hay.Contains \"1st leg!\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-second-leg-label",
+  "file": "src/Editorial.fs",
+  "claim": "a second-leg game is labelled 2nd Leg",
+  "find": "if combined.Contains \"2nd leg\" then Some \"2nd Leg\"",
+  "replace": "if combined.Contains \"2nd leg\" then Some \"1st Leg\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-finalized-is-not-a-final",
+  "file": "src/Editorial.fs",
+  "claim": "\"finalized\" in a note is not a final",
+  "find": "elif combined.Contains \"final\" && not (combined.Contains \"finalized\") then Some \"Final\"",
+  "replace": "elif combined.Contains \"final\" then Some \"Final\"",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-aggregate-cut",
+  "file": "src/Editorial.fs",
+  "claim": "an aggregate note is cut at the next separator",
+  "find": "let cut = slice.IndexOfAny([| '·'; '|'; ';' |])",
+  "replace": "let cut = slice.IndexOfAny([| '|'; ';' |])",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-aggregate-case",
+  "file": "src/Editorial.fs",
+  "claim": "the aggregate marker is found in any case",
+  "find": "note.IndexOf(\"Agg:\", StringComparison.OrdinalIgnoreCase)",
+  "replace": "note.IndexOf(\"Agg:\", StringComparison.Ordinal)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "ed-all-final-label",
+  "file": "src/Editorial.fs",
+  "claim": "all games final reads NO",
+  "find": "Some { Verdict = StayUpNo; VerdictLabel = \"NO\"; Reason = \"All games are final. Get some sleep.\" }",
+  "replace": "Some { Verdict = StayUpNo; VerdictLabel = \"MAYBE\"; Reason = \"All games are final. Get some sleep.\" }",
+  "origin": "field-tonight"
  }
 ]
