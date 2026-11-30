@@ -1116,6 +1116,16 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         window.setTimeout ((fun () -> linkBtn.textContent <- "Link"), 1400) |> ignore)
     actions.appendChild linkBtn |> ignore
 
+    if game.StartTime.IsSome then
+        let icsBtn = el "button" "desk-card__act" ".ics"
+        icsBtn.setAttribute("type", "button")
+        icsBtn.setAttribute("data-ics-btn", game.Id)
+        icsBtn.setAttribute("title", "Add to calendar (.ics)")
+        icsBtn.addEventListener("click", fun e ->
+            e.stopPropagation ()
+            Calendar.downloadEvent (userServices ()) game)
+        actions.appendChild icsBtn |> ignore
+
     let revealBtn = el "button" "desk-card__act desk-card__reveal" "Reveal score"
     revealBtn.setAttribute("type", "button")
     revealBtn.addEventListener("click", fun e ->
@@ -1314,6 +1324,20 @@ let renderControls
     let mutable searchQuery = ""
     let mutable compact = deskMount.classList.contains "is-compact"
 
+    let sportSlugsPresent =
+        games
+        |> List.groupBy (fun g -> g.Sport)
+        |> List.sortBy (fun (sp, gs) -> (-(List.length gs), (sportMeta sp).Label))
+        |> List.map (fun (sp, gs) -> sanitizeToken ((sportMeta sp).Label), (sportMeta sp).Label, List.length gs)
+
+    let initialSport =
+        match Desk.queryParamFrom window.location.search "sport" with
+        | Some raw ->
+            let slug = sanitizeToken raw
+            if sportSlugsPresent |> List.exists (fun (s, _, _) -> s = slug) then slug else ""
+        | None -> ""
+    let mutable selectedSportSlug = initialSport
+
     let countEl = el "span" "sb-count" ""
     countEl.id <- "sb-filter-count"
     countEl.setAttribute("role", "status")
@@ -1325,12 +1349,35 @@ let renderControls
     searchInput.placeholder <- "Filter teams, leagues, TV…"
     searchInput.setAttribute("aria-label", "Filter scoreboard games")
 
+    let sportSelect = document.createElement "select" :?> HTMLSelectElement
+    sportSelect.id <- "sb-sport-select"
+    sportSelect.className <- "sb-toggle"
+    sportSelect.setAttribute("aria-label", "Filter by sport")
+    let allOpt = document.createElement "option" :?> HTMLOptionElement
+    allOpt.value <- ""
+    allOpt.textContent <- "All sports"
+    sportSelect.appendChild allOpt |> ignore
+    for (slug, label, n) in sportSlugsPresent do
+        let opt = document.createElement "option" :?> HTMLOptionElement
+        opt.value <- slug
+        opt.textContent <- sprintf "%s (%d)" label n
+        sportSelect.appendChild opt |> ignore
+    sportSelect.value <- selectedSportSlug
+
+    let syncSportUrl (slug: string) =
+        let nextSearch =
+            if slug = "" then Desk.withoutQueryParam window.location.search "sport"
+            else Desk.withQueryParam window.location.search "sport" slug
+        if nextSearch <> window.location.search then
+            window.history.replaceState (null, "", window.location.pathname + nextSearch + window.location.hash)
+
     let apply () =
         let total = handles.Count
         let mutable shownCount = 0
         for h in handles do
             let hasBrief = Set.contains h.Game.Id briefedIds
-            let keep = matchesFilter activeFilter searchQuery hasBrief (h.EffectiveState ()) h.Game
+            let sportOk = selectedSportSlug = "" || sanitizeToken ((sportMeta h.Game.Sport).Label) = selectedSportSlug
+            let keep = sportOk && matchesFilter activeFilter searchQuery hasBrief (h.EffectiveState ()) h.Game
             match document.getElementById (safeCardDomId h.Game.Id) with
             | null -> ()
             | card ->
@@ -1352,10 +1399,18 @@ let renderControls
             btn.setAttribute("aria-pressed", if on then "true" else "false")
             if on then btn.classList.add "sb-chip--on" else btn.classList.remove "sb-chip--on"
 
+    sportSelect.addEventListener("change", fun _ ->
+        selectedSportSlug <- sportSelect.value
+        syncSportUrl selectedSportSlug
+        apply ())
+
     resetActiveFilter <- Some (fun () ->
         activeFilter <- FilterAll
         searchQuery <- ""
         searchInput.value <- ""
+        selectedSportSlug <- ""
+        sportSelect.value <- ""
+        syncSportUrl ""
         apply ())
 
     let chipsRow = el "div" "sb-chips" ""
@@ -1478,6 +1533,7 @@ let renderControls
 
     let toolsRow = el "div" "sb-tools" ""
     toolsRow.appendChild searchInput |> ignore
+    toolsRow.appendChild sportSelect |> ignore
     toolsRow.appendChild tzBtn |> ignore
     toolsRow.appendChild densityBtn |> ignore
     toolsRow.appendChild spoilerBtn |> ignore

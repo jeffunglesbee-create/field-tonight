@@ -434,6 +434,27 @@ const main = async () => {
     await page.close()
   }
 
+  // N. Phase 4: Shareable ?sport= URL filter + .ics calendar export buttons
+  {
+    const { page, errors } = await open(`/?date=${DAY}&sport=epl`)
+    await page.waitForSelector('#sb-sport-select', { timeout: 15000 }).catch(() => {})
+    const init = await page.evaluate(() => ({
+      selected: document.getElementById('sb-sport-select')?.value ?? '',
+      countText: document.getElementById('sb-filter-count')?.textContent ?? '',
+      visibleCards: document.querySelectorAll('#desk .desk-card:not([hidden])').length,
+      icsButtons: document.querySelectorAll('#desk .desk-card [data-ics-btn]').length,
+    }))
+    await page.selectOption('#sb-sport-select', 'cfb')
+    const afterSelect = await page.evaluate(() => ({
+      search: location.search,
+      visibleCards: document.querySelectorAll('#desk .desk-card:not([hidden])').length,
+    }))
+    check('Phase 4 ?sport=epl filters scoreboard on load, #sb-sport-select syncs URL, and .ics buttons render on cards with kickoffs',
+      init.selected === 'epl' && init.visibleCards === 2 && init.icsButtons > 0 && /sport=cfb/.test(afterSelect.search) && afterSelect.visibleCards === 2 && errors.length === 0,
+      JSON.stringify({ init, afterSelect, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

@@ -35,6 +35,7 @@
     <Compile Include="TeamColours.fs" />
     <Compile Include="Desk.fs" />
     <Compile Include="Broadcast.fs" />
+    <Compile Include="Calendar.fs" />
     <Compile Include="Debrief.fs" />
     <Compile Include="LiveScore.fs" />
     <Compile Include="Attention.fs" />

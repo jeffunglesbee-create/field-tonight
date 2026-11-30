@@ -5146,7 +5146,25 @@ let private crossSportAndEditorial () =
       Verify.check "LiveSources.allTournaments returns empty on an Unavailable feed"
           (fun st -> List.isEmpty (LiveSources.allTournaments st))
           (LiveSources.Unavailable "timeout")
-          (LiveSources.Answered [ { LiveSources.Source = LiveSources.BsdTennis; Id = 2; Label = "C v D"; Detail = ""; TournamentId = Some 904; TournamentName = Some "San Salvador"; Liveness = LiveSources.Live; LastUpdated = None } ]) ]
+          (LiveSources.Answered [ { LiveSources.Source = LiveSources.BsdTennis; Id = 2; Label = "C v D"; Detail = ""; TournamentId = Some 904; TournamentName = Some "San Salvador"; Liveness = LiveSources.Live; LastUpdated = None } ])
+
+      Verify.check "Calendar.toIcsEvent generates RFC 5545 VCALENDAR with DTSTART/DTEND/SUMMARY and refuses games with no StartTime"
+          (fun g ->
+              match Calendar.toIcsEvent Set.empty g with
+              | Some ics -> ics.Contains "BEGIN:VCALENDAR" && ics.Contains "BEGIN:VEVENT" && ics.Contains "DTSTART:20261130T023000Z" && ics.Contains "DTEND:20261130T060000Z"
+              | None -> false)
+          gFree
+          { gFree with StartTime = None }
+
+      Verify.check "Calendar.escapeIcsText escapes RFC 5545 commas, semicolons, and newlines"
+          (fun raw -> Calendar.escapeIcsText raw = "A\\, B\\; C\\nD")
+          "A, B; C\nD"
+          "A B C D"
+
+      Verify.check "Calendar.foldLine folds lines longer than 75 chars with CRLF + space and leaves short lines untouched"
+          (fun line -> (Calendar.foldLine line).Contains "\r\n ")
+          (System.String('x', 90))
+          "short line" ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
