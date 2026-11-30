@@ -568,6 +568,15 @@
     cursor: pointer;
   }
   #date-picker[disabled] { opacity: .35; cursor: not-allowed; }
+  /* Narrow screens (measured 2026-11-30 with a real browser, outbox/cc-session-2026-11-30-date-row-overflow.md): the five controls of this row need about
+     398px and a 390px screen gives it 351px, so the page scrolled sideways by 27px (56px at 360, 94px at 320) and the Today button was squeezed below its
+     own width. The picker already shows the chosen date, so the visible duplicate (#viewed-date) leaves the layout here and STAYS IN THE DOM, clipped, because it is
+     the live region that announces a date change (aria-live) and removing it would silence that. The picker may shrink instead of pushing the page. */
+  #date-picker { min-width: 0; flex: 0 1 auto; }
+  @media (max-width: 480px) {
+    .datenav { gap: .35rem; }
+    #viewed-date { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; min-width: 0; }
+  }
   #date-picker:focus-visible { outline: 2px solid var(--discovery); outline-offset: -2px; }
 
   /* The slate stacks sport sections vertically; the grid now lives on each

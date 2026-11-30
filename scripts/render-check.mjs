@@ -22,6 +22,15 @@ export const SECTIONS = ['panel-scoreboard', 'panel-field-pick', 'panel-scout-pi
 export const sectionVerdict = ({ id, textLength, collapse }) =>
   textLength > 0 || (collapse !== null && collapse.length > 0) ? null : `${id} is blank: no content and no stated reason`
 
+/** A page does not scroll sideways: its scroll width equals its client width, and no control of the date row sits past the right edge. Pure. `dateRowRights`: the right edge of each child of .datenav. */
+export const overflowVerdict = ({ vw, sw, dateRowRights }) => {
+  const problems = []
+  if (sw > vw) problems.push(`the page is ${sw - vw}px wider than the ${vw}px viewport`)
+  const past = dateRowRights.filter(r => r > vw + 0.5)
+  if (past.length) problems.push(`${past.length} control(s) of the date row end past the right edge`)
+  return problems
+}
+
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain' }
 const serve = () => new Promise(resolve => {
   const root = join(ROOT, 'public')
@@ -63,6 +72,10 @@ const selfTest = () => {
   eq('a stated reason is fine', sectionVerdict({ id: 'a', textLength: 0, collapse: 'no pick section in this payload' }), null)
   eq('blank is named', typeof sectionVerdict({ id: 'a', textLength: 0, collapse: null }), 'string')
   eq('an empty reason is blank', typeof sectionVerdict({ id: 'a', textLength: 0, collapse: '' }), 'string')
+  eq('no overflow is fine', overflowVerdict({ vw: 390, sw: 390, dateRowRights: [60, 200, 380] }), [])
+  eq('a page wider than the viewport is named', overflowVerdict({ vw: 390, sw: 417, dateRowRights: [60] }).length, 1)
+  eq('a date-row control past the edge is named even when the page does not scroll', overflowVerdict({ vw: 390, sw: 390, dateRowRights: [60, 418] }).length, 1)
+  eq('both problems are both named', overflowVerdict({ vw: 390, sw: 417, dateRowRights: [418] }).length, 2)
   const n0 = bad.length; eq('MUST-FAIL', sectionVerdict({ id: 'a', textLength: 0, collapse: null }), null)
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
@@ -72,7 +85,8 @@ const selfTest = () => {
 const main = async () => {
   if (!existsSync(join(ROOT, 'public/index.html'))) { console.error('public/ is missing: run `npm run build` first'); process.exit(2) }
   const { chromium } = await import('playwright')
-  const exe = existsSync('/opt/pw-browsers/chromium') && process.env.PW_USE_SYSTEM_CHROMIUM ? { executablePath: '/opt/pw-browsers/chromium' } : {}
+  // PW_CHROMIUM_EXECUTABLE: a browser binary to use instead of the one Playwright installed (the authoring sandbox ships a different Chromium build than this repo's pinned Playwright expects).
+  const exe = process.env.PW_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PW_CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] } : existsSync('/opt/pw-browsers/chromium') && process.env.PW_USE_SYSTEM_CHROMIUM ? { executablePath: '/opt/pw-browsers/chromium' } : {}
   const browser = await chromium.launch(exe)
   const { server, base } = await serve()
   let pass = 0, total = 0
@@ -455,8 +469,26 @@ const main = async () => {
     await page.close()
   }
 
+  // O. Narrow screens: the page must not scroll sideways (measured 2026-11-30: 27px at 390 px, 56px at 360 px, from the date row).
+  for (const w of [390, 360, 320]) {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.setViewportSize({ width: w, height: 844 })
+    await page.waitForFunction(() => document.getElementById('decode-status')?.getAttribute('data-state') === 'ok', null, { timeout: 15000 }).catch(() => {})
+    await page.waitForTimeout(300)
+    const m = await page.evaluate(() => ({ vw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth,
+      dateRowRights: [...document.querySelectorAll('.datenav > *')].filter(e => getComputedStyle(e).position !== 'absolute').map(e => e.getBoundingClientRect().right),
+      pickerValue: (document.getElementById('date-picker') || {}).value || '',
+      dateText: (document.getElementById('viewed-date') || {}).textContent || '', cards: document.querySelectorAll('.desk-card').length }))
+    const problems = overflowVerdict(m)
+    check(`at ${w} px the page does not scroll sideways and the date row fits`, problems.length === 0 && m.cards > 0 && errors.length === 0, problems.join('; ') + ` (cards ${m.cards}, errors ${errors.length})`)
+    check(`at ${w} px the date is still announced (the live region keeps its text)`, /\d{4}/.test(m.dateText), JSON.stringify(m.dateText))
+    // The premise behind hiding the visible date text on a narrow screen: the picker, which stays visible, shows the SAME day.
+    check(`at ${w} px the visible date picker shows the day the slate is on (${DAY})`, m.pickerValue === DAY && m.dateText.trim() === DAY, JSON.stringify({ picker: m.pickerValue, announced: m.dateText }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
-  console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
+  console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()
   process.exit(pass === total ? 0 : 1)
 }
