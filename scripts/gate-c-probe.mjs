@@ -1,0 +1,79 @@
+// Scout's Gate C (a stat anomaly) in the client reads THREE hardcoded tables, not a feed: NHL_SPECIAL_TEAMS (PP%/PK%/SAT%, "2026 playoffs"), NBA_TEAM_ANALYTICS (DRTG, 2025-26,
+// written 2026-05-31) and MLB PARK_FACTORS (static; this repo's Scouting.fs has the same kind of table). This probe asks, on a runner, which LIVE route could replace each, through the relay:
+//   NBA  GET /nba-stats/leaguedashteamstats   (whitelisted by the relay; a 2026-11-30 handoff says it TIMES OUT from cloud hosts: re-measured here, Rule 72)
+//   NHL  GET /nhl-stats/team/powerplay ...    (the relay allows only /shiftcharts on that host, so a 403 is the expected answer: measured, not read)
+//        GET /nhl/v1/standings/now            (allowed: do its rows carry PP/PK/SAT?)
+// It records, it decides nothing. The rule it evaluates is the client's: |value - league average| / average above a threshold (NBA DRTG 1.5%).
+// Usage: node scripts/gate-c-probe.mjs [--self-test]   writes outbox/gate-c-probe-latest.json
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
+export const DRTG_THRESHOLD = 0.015   // the client's: > 1.5% off the league average is an anomaly
+
+export const indexOf = headers => Object.fromEntries((headers ?? []).map((h, i) => [h, i]))
+export const mean = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
+
+/** Teams whose DEF_RATING is more than `threshold` away from the mean of the rows read. Pure. Null when the columns are not there. */
+export const drtgAnomalies = (resultSet, threshold = DRTG_THRESHOLD) => {
+  const ix = indexOf(resultSet?.headers)
+  if (ix.DEF_RATING === undefined || ix.TEAM_NAME === undefined) return null
+  const rows = (resultSet.rowSet ?? []).filter(r => typeof r[ix.DEF_RATING] === 'number')
+  const avg = mean(rows.map(r => r[ix.DEF_RATING]))
+  if (avg === null) return { avg: null, rows: 0, anomalies: [] }
+  const anomalies = rows.map(r => ({ team: r[ix.TEAM_NAME], drtg: r[ix.DEF_RATING], dev: Math.abs(r[ix.DEF_RATING] - avg) / avg }))
+    .filter(x => x.dev > threshold).sort((a, b) => b.dev - a.dev)
+  return { avg: Math.round(avg * 100) / 100, rows: rows.length, anomalies }
+}
+
+/** Which of these keys look like special-teams or possession fields? Pure. */
+export const specialTeamsKeys = keys => (keys ?? []).filter(k => /pp|pk|power|penalty|corsi|sat|shotshare/i.test(k))
+
+const selfTest = () => {
+  const bad = []
+  const eq = (n, g, w) => { if (JSON.stringify(g) !== JSON.stringify(w)) bad.push(`${n}: got ${JSON.stringify(g)} want ${JSON.stringify(w)}`) }
+  const rs = { headers: ['TEAM_NAME', 'DEF_RATING'], rowSet: [['A', 100], ['B', 110], ['C', 120]] }
+  eq('the mean of 100, 110, 120 is 110', drtgAnomalies(rs).avg, 110)
+  eq('a team 9.1% off is an anomaly, the middle one is not', drtgAnomalies(rs).anomalies.map(a => a.team), ['A', 'C'])
+  eq('a threshold of 10% leaves none', drtgAnomalies(rs, 0.10).anomalies.length, 0)
+  eq('exactly on the threshold is NOT over it', drtgAnomalies({ headers: rs.headers, rowSet: [['A', 100], ['B', 100], ['C', 103]] }, Math.abs(103 - 101) / 101).anomalies.length, 0)
+  eq('the default threshold is 1.5%: a team 2.97% off counts, one 0.99% off does not', drtgAnomalies({ headers: rs.headers, rowSet: [['T1', 100], ['T2', 100], ['T3', 100], ['T4', 104]] }).anomalies.map(x => x.team), ['T4'])
+  eq('the largest deviation comes first', drtgAnomalies({ headers: rs.headers, rowSet: [['A', 100], ['B', 110], ['C', 130]] }).anomalies.map(x => x.team), ['C', 'A', 'B'])
+  eq('missing columns are null, not an empty list', drtgAnomalies({ headers: ['X'], rowSet: [] }), null)
+  eq('a non-numeric rating is skipped, not read as zero', drtgAnomalies({ headers: rs.headers, rowSet: [['A', null], ['B', 110]] }).rows, 1)
+  eq('special-teams keys are found', specialTeamsKeys(['teamName', 'powerPlayPct', 'penaltyKillPct', 'wins']), ['powerPlayPct', 'penaltyKillPct'])
+  eq('none found is an empty list', specialTeamsKeys(['wins', 'losses']), [])
+  const n0 = bad.length; eq('MUST-FAIL', drtgAnomalies(rs).anomalies.length, 1)
+  if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
+  if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
+  console.log('gate-c-probe self-test: ok (the deliberately wrong expectation was refused)')
+}
+
+const get = async (path, timeoutMs = 45000) => {
+  const t = Date.now()
+  try { const r = await fetch(RELAY + path, { signal: AbortSignal.timeout(timeoutMs) }); const text = await r.text(); let body = null; try { body = JSON.parse(text) } catch {}
+    return { path, http: r.status, ms: Date.now() - t, bytes: text.length, body, head: body === null ? text.slice(0, 300) : undefined, state: r.headers.get('x-nhlstats-state') ?? undefined } }
+  catch (e) { return { path, http: null, ms: Date.now() - t, error: String(e?.name ?? '') + ': ' + String(e?.message ?? e) } }
+}
+
+const main = async () => {
+  const out = { generated_at: new Date().toISOString(), reads: {} }
+  // NBA: team defensive rating. Advanced measure type; the other parameters stats.nba.com expects are sent empty.
+  const nbaQs = 'MeasureType=Advanced&PerMode=PerGame&PlusMinus=N&PaceAdjust=N&Rank=N&Season=2026-27&SeasonType=Regular+Season&LeagueID=00&Outcome=&Location=&Month=0&SeasonSegment=&DateFrom=&DateTo=&OpponentTeamID=0&VsConference=&VsDivision=&GameSegment=&Period=0&LastNGames=0&GameScope=&PlayerExperience=&PlayerPosition=&StarterBench=&TwoWay=0&ShotClockRange='
+  const nba = await get(`/nba-stats/leaguedashteamstats?${nbaQs}`)
+  const rs = nba.body?.resultSets?.[0] ?? nba.body?.resultSet ?? null
+  out.reads.nbaTeamStats = { path: nba.path.slice(0, 120) + '...', http: nba.http, ms: nba.ms, bytes: nba.bytes, error: nba.error, head: nba.head, topKeys: nba.body && typeof nba.body === 'object' ? Object.keys(nba.body) : null,
+    headers: rs?.headers ?? null, rows: rs?.rowSet?.length ?? null, drtg: rs ? drtgAnomalies(rs) : null, sampleRow: rs?.rowSet?.[0] ?? null }
+  // NHL: team special teams on the stats host (expected: refused by the relay's allow-list), and what the allowed standings rows carry.
+  const pp = await get('/nhl-stats/team/powerplay?cayenneExp=seasonId=20262027%20and%20gameTypeId=2')
+  out.reads.nhlStatsPowerplay = { path: pp.path, http: pp.http, ms: pp.ms, error: pp.error, body: pp.body ?? undefined, head: pp.head }
+  const st = await get('/nhl/v1/standings/now')
+  const row = st.body?.standings?.[0] ?? null
+  out.reads.nhlStandings = { path: st.path, http: st.http, ms: st.ms, error: st.error, rows: st.body?.standings?.length ?? null, rowKeys: row ? Object.keys(row) : null, specialTeamsLikeKeys: row ? specialTeamsKeys(Object.keys(row)) : null }
+  out.coverage = 'read 3 routes once each (NBA leaguedashteamstats season 2026-27 Advanced PerGame; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
+  mkdirSync('outbox', { recursive: true })
+  writeFileSync('outbox/gate-c-probe-latest.json', JSON.stringify(out, null, 2) + '\n')
+  console.log(JSON.stringify(out, null, 2))
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) { if (process.argv.includes('--self-test')) selfTest(); else main().catch(e => { console.error(e); process.exit(1) }) }
