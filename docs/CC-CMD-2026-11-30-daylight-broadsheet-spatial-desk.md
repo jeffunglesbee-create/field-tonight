@@ -91,6 +91,15 @@ Consequences: three label strings change (`Scoreboard.fs` 1545 plus the comments
 
 Status: recorded from the owner's recommendation; building has NOT started ("no building yet").
 
+## 3e. Evening-hour boundaries: one source of truth (owner clarification, 2026-11-30; re-probed)
+
+Probed at HEAD: no named night-owl constant exists. The ET hour cuts live as literals in two places: `Scoreboard.timeWindowOf` (`h < 17`, `< 19`, `< 21`, else Late Night 9 PM+) and `Editorial.buildStayUpSignal` (`etHour < 19 && etHour >= 4 -> None`, i.e. active 19:00-03:59 ET; doc comment at Editorial.fs:107). `buildStayUpSignal` has two callers (`Scoreboard.fs:1826`, `AmbientView.fs:137`). Suite rows pin it: Suite.fs 5103 ("None before 19:00 ET ... verdict at 21:00 ET"), 5108-5110, 5516, 5521. Compile order is Editorial.fs (line 52) before Scoreboard.fs (57) and AmbientView.fs (60), so a constant defined in Editorial.fs is visible to both.
+
+**Ruling to build (pending "go"):** promote the literals, behaviour-preserving:
+`EARLY_EVENING_ET_HOUR = 17`, `PRIME_START_ET_HOUR = 19` (shared with the Stay-Up gate), `NIGHT_OWL_ET_HOUR = 21`. The prototype's 9:30 PM ET is NOT adopted (the code is hour-granular).
+
+**Scope notes:** (a) This edits `Editorial.fs`, which Phase B's file list did not name; it is a refactor and the owner's clarification authorises it, so it gets its own commit (single-concern) with `buildStayUpSignal`'s Suite rows as the guard. (b) Not stated, left alone: the Stay-Up upper bound `etHour < 4` stays a literal because it is not a window boundary; the duplicate private `etHourAt` in `Scoreboard.fs:1806` and `AmbientView.fs:43` (and `etHourJs` at 576) is adjacent duplication, noted for a separate change, not touched. (c) Rule 90 proof: change `PRIME_START_ET_HOUR` to 20 and require the 19:00 Stay-Up rows and a new `timeWindowOf` row at 19:00 to go red.
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:

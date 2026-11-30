@@ -7,3 +7,5 @@ Refuted: no Night Owl hour constant exists. Conflicting: `By Time` already is th
 Open: what `By Window` should be (see the question put to the owner).
 
 **Update:** the owner chose Option 1 (By Sport | By Window | By Network; labels only, no grouping change). Recorded in the CC-CMD section 3d. Still not building.
+
+**Update 2:** owner clarification re-probed and confirmed (Editorial.fs:107-113, Scoreboard.fs:575-587, callers at Scoreboard.fs:1826 and AmbientView.fs:137; Editorial compiles before both). Recorded in CC-CMD 3e. Still not building.
