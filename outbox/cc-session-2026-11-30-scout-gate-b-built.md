@@ -18,3 +18,9 @@
 - Gates C and D. Gate D has no World Cup fixtures to read this month; Gate C's inputs were not probed.
 - The page against the REAL relay on the deployed site (the deployed probe has not been extended to Scout's Pick).
 - Whether `stats.nba.com` answers reliably from the relay over time (one read on one day; the relay caches it for 15 minutes).
+
+## Result (added after the runs)
+
+- **Mutation run over the 301-entry table** (`mutation-run.yml`, commit `4226a46`): `ok: true`, **301 of 301 CAUGHT**, 0 missing, no build retried (`outbox/mutation-latest.json`). The 17 Gate B entries are in it. The gate's `mutation-record` row, red between `435679e` and this run, is green again (checked: 301 recorded ids against 301 in the table, 0 problems).
+- **verify and deploy:** green on `4226a46`. The `verify` of `435679e` shows `cancelled`: the next push superseded it (concurrency), and `4226a46` contains that commit, so the later green run covers it. Not read: the live page's `version.txt` for this commit from the sandbox (the deploy job's own confirmation step passed).
+- **A full gate run at HEAD** is triggered by this entry's commit (`outbox/.trigger-gate-run`), recorded in `outbox/confidence-latest.json`.
