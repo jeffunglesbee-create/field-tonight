@@ -4287,5 +4287,167 @@ export const MUTATIONS = [
   "replace": "    | Daylight -> \"dark\"",
   "caughtBy": "attribute 'light'",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-editorial-prime-hour-moved",
+  "file": "src/Editorial.fs",
+  "claim": "the Prime cut and the Stay Up gate open at 19:00 ET",
+  "find": "let [<Literal>] PRIME_START_ET_HOUR = 19",
+  "replace": "let [<Literal>] PRIME_START_ET_HOUR = 20",
+  "caughtBy": "the 7 PM cut",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-editorial-early-evening-hour-moved",
+  "file": "src/Editorial.fs",
+  "claim": "Afternoon ends at 17:00 ET",
+  "find": "let [<Literal>] EARLY_EVENING_ET_HOUR = 17",
+  "replace": "let [<Literal>] EARLY_EVENING_ET_HOUR = 18",
+  "caughtBy": "the 5 PM cut",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-editorial-night-owl-hour-moved",
+  "file": "src/Editorial.fs",
+  "claim": "Late Night starts at 21:00 ET",
+  "find": "let [<Literal>] NIGHT_OWL_ET_HOUR = 21",
+  "replace": "let [<Literal>] NIGHT_OWL_ET_HOUR = 22",
+  "caughtBy": "the 9 PM cut",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scoreboard-window-prime-edge-lte",
+  "file": "src/Scoreboard.fs",
+  "claim": "the 7 PM hour is Prime, not Early Evening",
+  "find": "        elif h < Editorial.PRIME_START_ET_HOUR then earlyEveningLabel",
+  "replace": "        elif h <= Editorial.PRIME_START_ET_HOUR then earlyEveningLabel",
+  "caughtBy": "the 7 PM cut",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scoreboard-window-order-swapped",
+  "file": "src/Scoreboard.fs",
+  "claim": "the By Window buckets are listed earliest first",
+  "find": "let timeWindowOrder = [ afternoonLabel; earlyEveningLabel; primeLabel; lateNightLabel; noKickoffLabel ]",
+  "replace": "let timeWindowOrder = [ earlyEveningLabel; afternoonLabel; primeLabel; lateNightLabel; noKickoffLabel ]",
+  "caughtBy": "the By Window order",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scoreboard-window-label-offset",
+  "file": "src/Scoreboard.fs",
+  "claim": "a bucket's name states the hour its cut uses",
+  "find": "let private pm (hour: int) = hour - 12",
+  "replace": "let private pm (hour: int) = hour - 11",
+  "caughtBy": "Scoreboard.timeWindowOf",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-top-n-is-six",
+  "file": "src/Clash.fs",
+  "claim": "the top band is 5",
+  "find": "let [<Literal>] TOP_N = 5",
+  "replace": "let [<Literal>] TOP_N = 6",
+  "caughtBy": "the FIFTH-best",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-min-games-lowered",
+  "file": "src/Clash.fs",
+  "claim": "a clash needs 10 games on both teams unless one is an outlier",
+  "find": "let [<Literal>] MIN_GAMES = 10",
+  "replace": "let [<Literal>] MIN_GAMES = 3",
+  "caughtBy": "fewer than 10 games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-sigma-lowered",
+  "file": "src/Clash.fs",
+  "claim": "an outlier is 1.5 standard deviations out",
+  "find": "let [<Literal>] SIGMA = 1.5",
+  "replace": "let [<Literal>] SIGMA = 0.5",
+  "caughtBy": "outlier",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-guard-and-to-or",
+  "file": "src/Clash.fs",
+  "claim": "the guard needs BOTH teams past the game count",
+  "find": "        (gp a >= MIN_GAMES && gp d >= MIN_GAMES)",
+  "replace": "        (gp a >= MIN_GAMES || gp d >= MIN_GAMES)",
+  "caughtBy": "BOTH teams past 10 games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-bottom-band-off-by-one",
+  "file": "src/Clash.fs",
+  "claim": "the 26th of 30 defenses is bottom-5 and the 25th is not",
+  "find": "    let defenceBottom = worse defenceHigher defence rows d < TOP_N",
+  "replace": "    let defenceBottom = worse defenceHigher defence rows d <= TOP_N",
+  "caughtBy": "the 26th of 30",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-one-direction-only",
+  "file": "src/Clash.fs",
+  "claim": "the clash is read in both directions (NBA)",
+  "find": "        match best (List.choose id [ go h a; go a h ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense",
+  "replace": "        match best (List.choose id [ go h a ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense",
+  "caughtBy": "BOTH directions",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-nhl-penalty-kill-ascending",
+  "file": "src/Clash.fs",
+  "claim": "a HIGHER penalty-kill percentage is better",
+  "find": "(fun (r: NhlSummaryRow) -> r.PowerPlayPct) (fun (r: NhlSummaryRow) -> r.PenaltyKillPct) true true",
+  "replace": "(fun (r: NhlSummaryRow) -> r.PowerPlayPct) (fun (r: NhlSummaryRow) -> r.PenaltyKillPct) true false",
+  "caughtBy": "penalty kill",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-notread-is-a-no",
+  "file": "src/Clash.fs",
+  "claim": "a feed that was not read is CANNOT TELL, never a no (NBA)",
+  "find": "        | NotRead -> Cannot \"NBA team stats (ESPN standings via the relay; not read yet)\"",
+  "replace": "        | NotRead -> NoClash \"NBA team stats (ESPN standings via the relay; not read yet)\"",
+  "caughtBy": "CANNOT TELL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-season-id-off-by-one",
+  "file": "src/Clash.fs",
+  "claim": "the NHL season id is the start year then the end year",
+  "find": "        | true, start -> Some(sprintf \"%d%d\" start (start + 1))",
+  "replace": "        | true, start -> Some(sprintf \"%d%d\" start start)",
+  "caughtBy": "NHL season id",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-gate-d-nba-no-note-is-a-no",
+  "file": "src/Scout.fs",
+  "claim": "an NBA game with no note is CANNOT TELL",
+  "find": "        | None -> { Name = name; Answer = Unanswerable(sprintf \"the game's note (not served on /context/date yet; %s)\" why) }",
+  "replace": "        | None -> { Name = name; Answer = DoesNotQualify(sprintf \"the game's note (not served on /context/date yet; %s)\" why) }",
+  "caughtBy": "CANNOT TELL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-gate-d-marker-case-sensitive",
+  "file": "src/Scout.fs",
+  "claim": "the NBA Cup marker is found whatever the case",
+  "find": "note.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0",
+  "replace": "note.IndexOf(m, StringComparison.Ordinal) >= 0",
+  "caughtBy": "whatever the case",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-gate-d-league-fixture-qualifies",
+  "file": "src/Scout.fs",
+  "claim": "a regular-season league fixture is a defined no",
+  "find": "        { Name = name; Answer = DoesNotQualify(sprintf \"a regular-season league fixture (%s)\" competition) }",
+  "replace": "        { Name = name; Answer = Qualifies(sprintf \"a regular-season league fixture (%s)\" competition) }",
+  "caughtBy": "regular-season",
+  "origin": "field-tonight"
  }
 ]

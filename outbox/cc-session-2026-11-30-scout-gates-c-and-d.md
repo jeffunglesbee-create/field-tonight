@@ -21,3 +21,9 @@ Spec: `outbox/handoff-2026-11-30-spatial-desk-redesign.md` section 7.2 and 7.3 (
 - Gate D's NBA Cup branch cannot fire on a real slate until field-relay-nba populates `note` from ESPN's `notes[0].headline` (probe a real NBA Cup date first for the exact string). Not done; own CC-CMD in that repo, with the BUILD-ON-A search first.
 - The relay routes were read on a runner earlier today (HTTP 200 for both, `gate-c-probe-latest.json`), not re-read for this commit; the page checks use the committed captures.
 - Mutation-record: the table is 525 against a recorded 507, so the gate's `mutation-record` row is red until the sharded run records the 18 (BELOW THE BAR BY DESIGN, precedent `4226a46`).
+
+## Mutation entries commit
+
+18 entries added (507 -> 525): 6 for the Phase B constants and labels, 12 for Gates C and D. Run locally on exactly these ids plus the two repaired: all CAUGHT after the two survivors were closed (above). Anchors 525 of 525 exactly once.
+**BELOW THE BAR BY DESIGN (precedent `4226a46`, and Phase A's own run):** the gate's `mutation-record` row is red until the sharded run records the 18 (13 of 14 rows, 93%); every other row passes. `.trigger-mutation-run` and `.trigger-gate-run` start the runner runs in this commit; `outbox/mutation-latest.json` with `ok: true` over 525 is the done condition.
+Phase A's run is recorded: `outbox/mutation-latest.json` has 507 ids, `ok: true`, every verdict CAUGHT (run 46530030754).
