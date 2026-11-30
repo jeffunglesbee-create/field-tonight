@@ -1,0 +1,52 @@
+# Scout Gate B: the /nba-stats/leagueLeaders season and career totals, joined on PLAYER_ID (scripts/nba-stats-milestone-probe.mjs).
+# CI-as-proxy: the authoring sandbox cannot reach *.workers.dev. Output: outbox/tonight-deployed-manifest-latest.json (counts and booleans, verdict inside) + a screenshot.
+# Triggers: a push of outbox/.trigger-nba-stats-milestone-probe, or workflow_dispatch. No schedule (a monitor is a recurring Actions cost).
+# The workflow's own commit removes the trigger file so a later merge cannot re-fire it. outbox/** is in verify's paths-ignore, so this commit costs no verify run.
+name: nba-stats-milestone-probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-nba-stats-milestone-probe'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/nba-stats-milestone-probe.mjs --self-test
+      - name: Read the relay feed
+        id: probe
+        continue-on-error: true
+        run: |
+          node scripts/nba-stats-milestone-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git rm -q --ignore-unmatch outbox/.trigger-nba-stats-milestone-probe
+          git add outbox/nba-stats-milestone-probe-latest.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "probe: the nba-stats milestone probe"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land after retries"; exit 1; }
+      - name: The probe's result decides the job
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "nba-stats-milestone-probe did not PASS: see the step summary and the manifest"
+          exit 1
