@@ -13,7 +13,7 @@ table size 301    src/FieldDay.fs 0    src/Epoch.fs 0    src/Freshness.fs 0    s
 
 The 44 `LiveScore.fs` entries are all anchored at or before line 232 (each entry's `find` located with `indexOf`); the lattice (`readingRank`, `mergeReadingWith`, `mergeReading`, `mergeStampedReading`) starts at line 237 of a 300-line file. So four modules and the lattice had no entry at all.
 
-**Who calls what** (grep over `src/*.fs` outside `Suite.fs`, same day). Called by the page: `FieldDay.at/today/ofIso/shift` (`Program.fs`, `Desk.fs` wrappers); `Epoch.commit/onDispose/fetchText` (`Program.fs`, `DrawView.fs`, `Schedule.fs`), `Epoch.fetchConditional` (`Program.fs:408`), `Epoch.signal` (`WeatherView.fs:303`); `Freshness.stamp` (`Program.fs`) and `sourceTimeFromHeaders` (`Epoch.fs`); `LiveScore.mergeStampedReading` (`Scoreboard.fs:1156`). **No caller outside the suite:** `EpochGuard` and its four functions, `Freshness.evaluate/ageAt/effectiveTime/map/touch/formatNote`, and all of `CanonicalFeed.fs` (it is in `Tonight.fsproj:42`, nothing opens it; wiring it into the decoders is handoff follow-up 1 and is not part of this change). The rows and entries pin those as specified behaviour; they do not show the page uses them.
+**Who calls what** (grep over `src/*.fs` outside `Suite.fs`, same day). Called by the page: `FieldDay.at/today/ofIso/shift` (`Program.fs`, `Desk.fs` wrappers); `Epoch.commit` (`Program.fs`, `DrawView.fs`), `Epoch.onDispose` (`Program.fs`), `Epoch.fetchText` (`Program.fs`, `DrawView.fs`, `Schedule.fs`), `Epoch.fetchConditional` (`Program.fs:408`), `Epoch.signal` (`WeatherView.fs:303`); `Freshness.stamp` (`Program.fs`) and `sourceTimeFromHeaders` (`Epoch.fs`); `LiveScore.mergeStampedReading` (`Scoreboard.fs:1156`). **No caller outside the suite:** `EpochGuard` and its four functions, `Freshness.evaluate/ageAt/effectiveTime/map/touch/formatNote`, and all of `CanonicalFeed.fs` (it is in `Tonight.fsproj:42`, nothing opens it; wiring it into the decoders is handoff follow-up 1 and is not part of this change). The rows and entries pin those as specified behaviour; they do not show the page uses them.
 
 ## 2. What was added
 
@@ -67,17 +67,34 @@ Time: 74 s a mutation on average locally (4 builds at once on 4 cores). On the r
 
 **BUILD-ON-A.** The only CC-CMD in `docs/` is `CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md` (READY, nothing built). Its rulings bind phases A-E; none bars adding entries for modules those phases do not touch, and its cadence ruling (one run per phase, not per commit) is kept: this change triggers one run. I did not add the Phase E decoders' entries (3j): that is that phase's done condition, assigned there.
 
-**One premise refuted.** `CLAUDE.md` says the sandbox cannot run the browser row. In this container it ran: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs` passed `page-in-a-browser` in 34 s (the script adds `--no-sandbox` on that branch). Not tried: the row without that variable.
+**One premise refuted.** `CLAUDE.md` says the sandbox cannot run the browser row. In this container it ran: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs` passed `page-in-a-browser` in 34 s on the rows commit and 25 s on this one (the script adds `--no-sandbox` on that branch). Not tried: the row without that variable.
 
 ## 7. Verified, and not verified
 
-**Verified here (this tree: 7f274ff plus this change):** `dotnet fable` compiles; the suite prints `657/657 checks held` (641 here plus 16 rows another session added in `c277cf5`); anchors 496 of 496; the engine's, the merge's and the record check's self-tests pass; `node scripts/mutation-record-check.mjs` reports exactly the 195 new ids missing from the record and nothing else. Gate on the staged change: see the commit message for the exact rows.
+**Verified here (this tree: 7f274ff plus this change):** `dotnet fable` compiles; the suite prints `657/657 checks held` (641 here plus 16 rows another session added in `c277cf5`); anchors 496 of 496; the engine's, the merge's and the record check's self-tests pass; `node scripts/mutation-record-check.mjs` reports exactly the 195 new ids missing from the record and nothing else. Gate on the staged change, full, browser row included: `confidence 93% (13 of 14 rows) - FAIL ... failed: mutation-record`; the other 13 PASS (build 22 s, no-warnings 14 s, suite 2 s, fs0025 10 s, fieldday 12 s, page-in-a-browser 25 s). The same gate on the rows commit `af14e36`: `confidence 100% (14 of 14 rows) - PASS`.
 
 **Not verified:**
-- That all 195 entries are CAUGHT against the suite as committed. Each was CAUGHT against the suite current when it ran, and the suite only gained rows and cases since, but a case that made a predicate throw would turn a catch into a CRASH. The sharded run on the committed tree is the proof; section 8.
-- The 8 probes' "equivalent" verdicts are measurements (the suite cannot tell) plus a proof in prose; the prose is mine and unreviewed.
+- (Closed in section 8.) That all 195 entries are CAUGHT against the suite as committed: each was CAUGHT against the suite current when it ran, and the suite only gained rows and cases since, but a case that made a predicate throw would turn a catch into a CRASH. The sharded run on the committed tree was the proof.
+- The 11 probes' "equivalent" verdicts are measurements (the suite cannot tell) plus a proof in prose; the prose is mine and unreviewed.
 - Anything about the page: no source under `src/` other than `Suite.fs` changed.
 
 ## 8. Result (added after the run)
 
-@@RESULT@@
+**The sharded run (done condition, part 1).** `mutation-run.yml`, run **46505815693** on `65ac2f8` (started by the trigger file in that commit), 20:24:44Z to 20:59:10Z: 34 min wall, 10 shards of 1,336 to 2,050 s each, 16,807 shard-seconds (280 runner-minutes; the estimate in section 6 was 250), merge 10 s. Its merge job committed `outbox/mutation-latest.json` as `d67bffd`: `ok: true`, `shards: 10`, tally `{"CAUGHT":496}`, `missing 0`, `unknown 0`, `notGood 0`, `checked 496 of 496 mutations in the table`, and every record `restoredClean`. Read after pulling it:
+
+```
+node scripts/mutation-record-check.mjs
+mutation record: checked 496 recorded ids against 496 in the table: 0 problem(s)
+```
+
+So the open item of section 7 closes: all 195 entries are CAUGHT on the runner against the suite as committed, and the 301 older ones still are. Nothing that the local runs missed turned up; no entry changed.
+
+**The gate (done condition, part 2).** `gate-run.yml`, run **46511951450** (workflow_dispatch on `d67bffd`, 75 s), recorded as `4266039`: `outbox/confidence-latest.json` reads `mode: full`, `sha: d67bffd`, `dirty: false`, `total: 14`, `passed: 14`, `failed: []`, `notApplicable: []`, `percent: 100`, `pass: true`; `mutation-record` and `page-in-a-browser` both `pass`. The row that was red at `65ac2f8` is green at the commit that holds its cure.
+
+**CI on the commits.** `verify` succeeded on `af14e36` (run 46496120748) and on `65ac2f8` (run 46505815805). Window in which `mutation-record` was red on `main`: from the push of `65ac2f8` (20:24Z) to the push of `d67bffd` (20:59Z), 35 minutes.
+
+**What is left, named, none of it blocked by this change.**
+- The two uncovered public functions and the timeout half of `Epoch.signal` (section 5): they would need a test with a controllable `fetch` (none exists); nothing in the suite or the table can see them.
+- The three `Option.get` sites in `Suite.fs` (section 4) make a total break of `ofIso` crash the suite instead of turning a named row red. Making them total is a change to older rows.
+- The four Phase E decoders from `c277cf5` still have no entries (that phase's done condition, spatial-desk CC-CMD 3j).
+- Handoff follow-up 1 (wire `CanonicalFeed` into the decoders) and 3 (counts in `CLAUDE.md`) were not asked for and are not done; `CLAUDE.md`'s sentence that the sandbox cannot run the browser row is, for this container, not true (section 6).
