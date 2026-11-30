@@ -4849,6 +4849,496 @@ let private resiliencePrimitives () : Verify.Sealed list =
           [ LiveScore.LiveNow(1, 0, Some "22'")
             LiveScore.HalfTime(1, 0) ] ]
 
+/// Rows that pin the Phase 1-4 primitives (FieldDay, Epoch, Freshness, the reading lattice, CanonicalFeed) against the mutation table (scripts/mutations.mjs,
+/// the entries named fieldday-*, epoch-*, freshness-*, lattice-* and canonical-*). Each row was written because a mutation of the module SURVIVED the suite as it
+/// stood: outbox/cc-session-2026-11-30-mutation-coverage-phases-1-4.md lists which, and which mutations the suite already caught. Every row carries the
+/// counterexample `Verify.check` requires, and each table row below is a case a named mutation breaks.
+let private resiliencePinned () : Verify.Sealed list =
+    let t0 = System.DateTimeOffset.Parse "2026-11-28T20:00:00Z"
+    let t1 = t0.AddMinutes 5.0
+    let t2 = t0.AddMinutes 12.0
+    let freshTag (state: Freshness.FreshnessState) =
+        match state with
+        | Freshness.Fresh -> "fresh"
+        | Freshness.Aging _ -> "aging"
+        | Freshness.Stale _ -> "stale"
+    let sampleCard espnId home away : Game =
+        { Id = "pinned-1"
+          Sport = Sport.EPL
+          League = "EPL"
+          Day = FieldDay.ofIso "2026-11-28"
+          Home = home
+          Away = away
+          HomeScore = None
+          AwayScore = None
+          Venue = None
+          Streams = None
+          Note = None
+          LocalNote = None
+          Crew = None
+          Tags = NotPresent
+          StartTime = Some t0
+          RawStartTime = None
+          DramaPeak = None
+          DramaArc = NotPresent
+          OpeningOdds = NotPresent
+          ClosingOdds = NotPresent
+          Overtime = RegulationOnly
+          EspnEventId = espnId
+          BsdEventId = None
+          FinalizedAt = None }
+    let joinTag (outcome: CanonicalFeed.JoinOutcome<string option * (string * string) option>) =
+        let home (c: string option * (string * string) option) = snd c |> Option.map fst |> Option.defaultValue "?"
+        match outcome with
+        | CanonicalFeed.JoinedById c -> "id:" + home c
+        | CanonicalFeed.JoinedByClubPair c -> "pair:" + home c
+        | CanonicalFeed.Ambiguous n -> sprintf "ambiguous:%d" n
+        | CanonicalFeed.Unmatched _ -> "unmatched"
+    let cmp (a: int) (b: int) = if a < b then -1 elif a > b then 1 else 0
+
+    [ // ── FieldDay ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      Verify.check "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens"
+          (fun (raws: string list) -> raws |> List.forall (fun raw -> (FieldDay.ofIso raw).IsNone))
+          [ "2026-11-28T00:00:00Z"; "2026/11/28"; "2026/11-28"; "2026-11/28"; "20261128"; "2026-1-28"; " 2026-11-28"; "2026-11-2x"; "" ]
+          [ "2026-11-28" ]
+
+      Verify.check "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days"
+          (fun (cases: (string * int * string) list) ->
+              cases
+              |> List.forall (fun (start, days, expected) ->
+                  match FieldDay.ofIso start with
+                  | Some day -> FieldDay.iso (FieldDay.shift days day) = expected
+                  | None -> false))
+          [ ("2026-11-30", 1, "2026-12-01")
+            ("2027-01-01", -1, "2026-12-31")
+            ("2028-02-28", 1, "2028-02-29")
+            ("2027-02-28", 1, "2027-03-01")
+            ("2026-01-04", 1, "2026-01-05")
+            ("2026-03-08", 1, "2026-03-09")
+            ("2026-11-01", 1, "2026-11-02")
+            ("2026-11-28", 0, "2026-11-28")
+            ("2026-03-01", -1, "2026-02-28")
+            ("2026-11-28", 7, "2026-12-05") ]
+          [ ("2026-11-30", 1, "2026-11-29") ]
+
+      Verify.check "FieldDay.isBefore orders days across a month and a year, and a day is not before itself"
+          (fun (cases: (string * string * bool) list) ->
+              cases
+              |> List.forall (fun (a, b, expected) ->
+                  match FieldDay.ofIso a, FieldDay.ofIso b with
+                  | Some x, Some y -> FieldDay.isBefore x y = expected
+                  | _ -> false))
+          [ ("2026-11-27", "2026-11-28", true)
+            ("2026-11-28", "2026-11-27", false)
+            ("2026-11-28", "2026-11-28", false)
+            ("2026-12-31", "2027-01-01", true)
+            ("2027-01-01", "2026-12-31", false) ]
+          [ ("2026-11-27", "2026-11-28", false) ]
+
+      Verify.check "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
+          (fun (cases: (string * string) list) ->
+              cases
+              |> List.forall (fun (utcIso, expectedEt) -> FieldDay.iso (FieldDay.at (System.DateTimeOffset.Parse utcIso)) = expectedEt))
+          [ ("2026-07-15T04:30:00Z", "2026-07-15")
+            ("2026-07-15T03:30:00Z", "2026-07-14")
+            ("2026-01-15T04:30:00Z", "2026-01-14")
+            ("2026-01-15T05:30:00Z", "2026-01-15")
+            // a one-digit month and a one-digit day keep their leading zero
+            ("2026-03-05T15:00:00Z", "2026-03-05")
+            ("2026-03-06T03:30:00Z", "2026-03-05") ]
+          [ ("2026-07-15T04:30:00Z", "2026-07-14") ]
+
+      Verify.check "FieldDay.today is the FIELD day of the instant it is called"
+          (fun (daysFromNow: int) ->
+              let probe () = FieldDay.at (System.DateTimeOffset.UtcNow.AddDays(float daysFromNow))
+              let before = probe ()
+              let today = FieldDay.today ()
+              let after = probe ()
+              today = before || today = after)
+          0
+          2
+
+      // ── Epoch ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      Verify.check "EpochGuard commits only for the active epoch that has not been disposed"
+          (fun (cases: (int * bool * bool) list) ->
+              cases
+              |> List.forall (fun (commitId, disposeFirst, expectCommit) ->
+                  let _, g1 = Epoch.nextGuard (Epoch.createGuard "empty")
+                  let g2 = if disposeFirst then Epoch.disposeGuard 1 g1 else g1
+                  let g3 = Epoch.commitGuard commitId (fun _ -> "committed") g2
+                  (g3.State = "committed") = expectCommit))
+          [ (1, false, true); (1, true, false); (2, false, false); (0, false, false) ]
+          [ (1, false, false) ]
+
+      Verify.check "EpochGuard.nextGuard makes the new epoch active and records every earlier one as disposed"
+          (fun (expectedDisposed: int list) ->
+              let _, g1 = Epoch.nextGuard (Epoch.createGuard "s")
+              let e2, g2 = Epoch.nextGuard g1
+              let e3, g3 = Epoch.nextGuard g2
+              g3.CurrentId = e3 && e3 > e2 && Set.toList g3.Disposed = expectedDisposed)
+          [ 1; 2 ]
+          [ 1 ]
+
+      Verify.check "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called"
+          (fun (expectedOrder: string list) ->
+              let e = Epoch.create ()
+              let log = ResizeArray<string>()
+              Epoch.onDispose e (fun () -> log.Add "first")
+              Epoch.onDispose e (fun () -> log.Add "second")
+              Epoch.dispose e
+              Epoch.dispose e
+              List.ofSeq log = expectedOrder)
+          [ "second"; "first" ]
+          [ "first"; "second" ]
+
+      Verify.check "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+          (fun (expected: bool * bool * int) ->
+              let e = Epoch.create ()
+              let signal = Epoch.signal e 60000
+              let ran = ref 0
+              Epoch.commit e (fun () -> ran.Value <- ran.Value + 1)
+              let before = (Epoch.isDisposed e, signal.aborted)
+              Epoch.dispose e
+              Epoch.commit e (fun () -> ran.Value <- ran.Value + 10)
+              before = (false, false) && (Epoch.isDisposed e, signal.aborted, ran.Value) = expected)
+          (true, true, 1)
+          (true, true, 11)
+
+      Verify.check "Epoch.onDispose on an already-disposed epoch runs the cleanup at once and keeps nothing"
+          (fun (expectedRuns: int) ->
+              let e = Epoch.create ()
+              Epoch.dispose e
+              let runs = ref 0
+              Epoch.onDispose e (fun () -> runs.Value <- runs.Value + 1)
+              Epoch.dispose e
+              runs.Value = expectedRuns)
+          1
+          0
+
+      // ── Freshness ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      Verify.check "Freshness.sourceTimeFromHeaders ignores a negative or unreadable Age and gives nothing for a missing or unreadable Date"
+          (fun (cases: (string option * string option * string option) list) ->
+              cases
+              |> List.forall (fun (date, age, expected) ->
+                  Freshness.sourceTimeFromHeaders date age = (expected |> Option.map (fun iso -> System.DateTimeOffset.Parse iso))))
+          [ (Some "Sat, 28 Nov 2026 20:05:00 GMT", Some "-60", Some "2026-11-28T20:05:00Z")
+            (Some "Sat, 28 Nov 2026 20:05:00 GMT", Some "soon", Some "2026-11-28T20:05:00Z")
+            (Some "Sat, 28 Nov 2026 20:05:00 GMT", None, Some "2026-11-28T20:05:00Z")
+            (Some "not a date", Some "10", None)
+            (Some "   ", Some "10", None)
+            (None, Some "10", None) ]
+          [ (None, Some "10", Some "2026-11-28T20:05:00Z") ]
+
+      Verify.check "Freshness.evaluate: fresh below the aging threshold, aging from it, stale from the stale threshold, both inclusive"
+          (fun (cases: (int * string) list) ->
+              cases
+              |> List.forall (fun (secsAgo, expected) ->
+                  let stamped = Freshness.stamp t2 (Some(t2.AddSeconds(float -secsAgo))) None "ok"
+                  freshTag (Freshness.evaluate t2 (System.TimeSpan.FromMinutes 2.0) (System.TimeSpan.FromMinutes 10.0) stamped) = expected))
+          [ (0, "fresh"); (60, "fresh"); (119, "fresh"); (120, "aging"); (300, "aging"); (599, "aging"); (600, "stale"); (3600, "stale") ]
+          [ (120, "fresh") ]
+
+      Verify.check "Freshness.evaluate reads the source time when there is one and the arrival time when there is not"
+          (fun (cases: (bool * int * string) list) ->
+              cases
+              |> List.forall (fun (hasSource, minsOld, expected) ->
+                  let old = t2.AddMinutes(float -minsOld)
+                  let stamped = if hasSource then Freshness.stamp t2 (Some old) None "ok" else Freshness.stamp old None None "ok"
+                  freshTag (Freshness.evaluate t2 (System.TimeSpan.FromMinutes 2.0) (System.TimeSpan.FromMinutes 10.0) stamped) = expected))
+          [ (true, 12, "stale"); (false, 12, "stale"); (false, 1, "fresh"); (true, 1, "fresh") ]
+          [ (true, 12, "fresh") ]
+
+      Verify.check "Freshness.ageAt is never negative: a source time ahead of the clock reads as zero"
+          (fun (expectedSeconds: float) ->
+              let ahead = Freshness.stamp t2 (Some(t2.AddMinutes 3.0)) None "ok"
+              (Freshness.ageAt t2 ahead).TotalSeconds = expectedSeconds)
+          0.0
+          180.0
+
+      Verify.check "Freshness.stamp keeps the source time, the arrival time, the ETag and the value it was given"
+          (fun (expected: System.DateTimeOffset option * System.DateTimeOffset * string option) ->
+              let stamped = Freshness.stamp t1 (Some t0) (Some "\"v1\"") "payload"
+              (stamped.SourceTime, stamped.ReceivedAt, stamped.ETag) = expected && stamped.Value = "payload")
+          (Some t0, t1, Some "\"v1\"")
+          (None, t1, Some "\"v1\"")
+
+      Verify.check "Freshness.map changes only the value: the source time, the arrival time and the ETag come through"
+          (fun (expected: int * System.DateTimeOffset option * System.DateTimeOffset * string option) ->
+              let stamped = Freshness.stamp t1 (Some t0) (Some "\"v1\"") 21
+              let mapped = Freshness.map (fun n -> n * 2) stamped
+              (mapped.Value, mapped.SourceTime, mapped.ReceivedAt, mapped.ETag) = expected)
+          (42, Some t0, t1, Some "\"v1\"")
+          (21, Some t0, t1, Some "\"v1\"")
+
+      Verify.check "Freshness.touch moves only the arrival time: the value, the source time and the ETag stay"
+          (fun (expected: string * System.DateTimeOffset option * System.DateTimeOffset * string option) ->
+              let stamped = Freshness.stamp t0 (Some t0) (Some "\"v1\"") "payload"
+              let touched = Freshness.touch t2 stamped
+              (touched.Value, touched.SourceTime, touched.ReceivedAt, touched.ETag) = expected)
+          ("payload", Some t0, t2, Some "\"v1\"")
+          ("payload", Some t0, t0, Some "\"v1\"")
+
+      Verify.check "Freshness.formatNote words each state with its label, and an aging or stale reading never says less than one minute"
+          (fun (cases: (Freshness.FreshnessState * string) list) ->
+              cases |> List.forall (fun (state, expected) -> Freshness.formatNote "Scores" state = expected))
+          [ (Freshness.Fresh, "Scores updated <1m ago")
+            (Freshness.Aging(System.TimeSpan.FromSeconds 45.0), "Scores updated 1m ago")
+            (Freshness.Aging(System.TimeSpan.FromSeconds 150.0), "Scores updated 2m ago")
+            (Freshness.Aging(System.TimeSpan.FromMinutes 5.0), "Scores updated 5m ago")
+            (Freshness.Stale(System.TimeSpan.FromSeconds 30.0), "Scores stale (1m ago)")
+            (Freshness.Stale(System.TimeSpan.FromSeconds 150.0), "Scores stale (2m ago)")
+            (Freshness.Stale(System.TimeSpan.FromMinutes 125.0), "Scores stale (125m ago)") ]
+          [ (Freshness.Fresh, "Scores updated 0m ago") ]
+
+      // ── the reading lattice ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      Verify.check "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over"
+          (fun (cases: (LiveScore.LiveReading * LiveScore.LiveReading * int) list) ->
+              cases |> List.forall (fun (a, b, expected) -> cmp (LiveScore.readingRank a) (LiveScore.readingRank b) = expected))
+          [ (LiveScore.NoReading, LiveScore.LiveUnavailable "x", 0)
+            (LiveScore.LiveUnavailable "x", LiveScore.LiveNow(0, 0, None), -1)
+            (LiveScore.NoReading, LiveScore.LiveNow(0, 0, None), -1)
+            (LiveScore.LiveNow(0, 0, None), LiveScore.HalfTime(0, 0), -1)
+            (LiveScore.LiveNow(0, 0, None), LiveScore.LiveStopped(0, 0), -1)
+            (LiveScore.HalfTime(0, 0), LiveScore.LiveStopped(0, 0), 0)
+            (LiveScore.LiveStopped(0, 0), LiveScore.FullTime(0, 0), -1)
+            (LiveScore.HalfTime(0, 0), LiveScore.GameOver(0, 0), -1)
+            (LiveScore.FullTime(0, 0), LiveScore.GameOver(0, 0), 0) ]
+          [ (LiveScore.NoReading, LiveScore.LiveNow(0, 0, None), 0) ]
+
+      Verify.check "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+          (fun (cases: (LiveScore.LiveReading * LiveScore.LiveReading * LiveScore.LiveReading) list) ->
+              cases |> List.forall (fun (current, incoming, expected) -> LiveScore.mergeReading current incoming = expected))
+          [ (LiveScore.LiveNow(1, 0, Some "22'"), LiveScore.LiveUnavailable "edge 502", LiveScore.LiveNow(1, 0, Some "22'"))
+            (LiveScore.LiveNow(1, 0, Some "22'"), LiveScore.NoReading, LiveScore.LiveNow(1, 0, Some "22'"))
+            (LiveScore.HalfTime(1, 0), LiveScore.LiveNow(1, 0, Some "46'"), LiveScore.HalfTime(1, 0))
+            (LiveScore.FullTime(2, 1), LiveScore.LiveStopped(2, 1), LiveScore.FullTime(2, 1))
+            (LiveScore.HalfTime(1, 0), LiveScore.LiveStopped(2, 0), LiveScore.LiveStopped(2, 0))
+            (LiveScore.HalfTime(2, 1), LiveScore.LiveStopped(1, 0), LiveScore.LiveStopped(2, 1))
+            (LiveScore.LiveStopped(2, 0), LiveScore.HalfTime(2, 0), LiveScore.LiveStopped(2, 0))
+            (LiveScore.LiveNow(1, 1, Some "62'"), LiveScore.LiveNow(1, 1, Some "63'"), LiveScore.LiveNow(1, 1, Some "63'"))
+            (LiveScore.FullTime(2, 1), LiveScore.FullTime(3, 1), LiveScore.FullTime(2, 1))
+            (LiveScore.GameOver(110, 100), LiveScore.GameOver(111, 100), LiveScore.GameOver(110, 100))
+            (LiveScore.NoReading, LiveScore.LiveNow(0, 0, None), LiveScore.LiveNow(0, 0, None))
+            // two readings of the same phase that no rule above names: the newer one stands
+            (LiveScore.HalfTime(1, 0), LiveScore.HalfTime(2, 0), LiveScore.HalfTime(2, 0))
+            (LiveScore.LiveStopped(1, 0), LiveScore.LiveStopped(2, 0), LiveScore.LiveStopped(2, 0))
+            (LiveScore.LiveUnavailable "edge 502", LiveScore.LiveUnavailable "edge 504", LiveScore.LiveUnavailable "edge 504") ]
+          [ (LiveScore.LiveNow(1, 0, Some "22'"), LiveScore.NoReading, LiveScore.NoReading) ]
+
+      Verify.check "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+          (fun (cases: (System.DateTimeOffset * LiveScore.LiveReading * LiveScore.LiveReading) list) ->
+              let current = LiveScore.LiveNow(1, 0, Some "22'")
+              cases
+              |> List.forall (fun (source, reading, expected) ->
+                  let cur = Freshness.stamp t1 (Some t1) None current
+                  let inc = Freshness.stamp t2 (Some source) None reading
+                  (LiveScore.mergeStampedReading (Some cur) inc).Value = expected))
+          [ (t0, LiveScore.LiveNow(2, 0, Some "30'"), LiveScore.LiveNow(1, 0, Some "22'"))
+            (t0, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(1, 0, Some "22'"))
+            (t1, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(1, 0, Some "22'"))
+            (t1, LiveScore.LiveNow(2, 0, Some "30'"), LiveScore.LiveNow(2, 0, Some "30'"))
+            (t2, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(0, 0, Some "10'"))
+            (t2, LiveScore.LiveNow(2, 0, Some "30'"), LiveScore.LiveNow(2, 0, Some "30'")) ]
+          [ (t2, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(1, 0, Some "22'")) ]
+
+      Verify.check "LiveScore.mergeStampedReading takes the first reading as it is"
+          (fun (expected: LiveScore.LiveReading) ->
+              let first = Freshness.stamp t1 (Some t1) None (LiveScore.LiveNow(0, 0, None))
+              (LiveScore.mergeStampedReading None first).Value = expected)
+          (LiveScore.LiveNow(0, 0, None))
+          (LiveScore.FullTime(2, 1))
+
+      Verify.check "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not"
+          (fun (expected: LiveScore.LiveReading * System.DateTimeOffset * LiveScore.LiveReading * System.DateTimeOffset) ->
+              let final = Freshness.stamp t1 (Some t1) None (LiveScore.FullTime(2, 1))
+              let late = Freshness.stamp t2 (Some t2) None (LiveScore.LiveNow(1, 1, Some "62'"))
+              let kept = LiveScore.mergeStampedReading (Some final) late
+              let cur = Freshness.stamp t1 (Some t1) None (LiveScore.LiveNow(1, 0, Some "22'"))
+              let inc = Freshness.stamp t2 (Some t2) None (LiveScore.LiveNow(2, 0, Some "30'"))
+              let advanced = LiveScore.mergeStampedReading (Some cur) inc
+              (kept.Value, kept.ReceivedAt, advanced.Value, advanced.ReceivedAt) = expected)
+          (LiveScore.FullTime(2, 1), t1, LiveScore.LiveNow(2, 0, Some "30'"), t2)
+          (LiveScore.FullTime(2, 1), t2, LiveScore.LiveNow(2, 0, Some "30'"), t2)
+
+      Verify.check "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
+          (fun (cases: (bool * bool * LiveScore.LiveReading * LiveScore.LiveReading) list) ->
+              let current = LiveScore.LiveNow(1, 0, Some "22'")
+              cases
+              |> List.forall (fun (currentHasSource, incomingHasSource, reading, expected) ->
+                  let cur = Freshness.stamp t1 (if currentHasSource then Some t1 else None) None current
+                  let inc = Freshness.stamp t2 (if incomingHasSource then Some t2 else None) None reading
+                  (LiveScore.mergeStampedReading (Some cur) inc).Value = expected))
+          [ // a lower score with no source time to prove it newer is an out-of-order packet
+            (true, false, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(1, 0, Some "22'"))
+            (false, true, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(1, 0, Some "22'"))
+            (false, false, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(1, 0, Some "22'"))
+            // a higher score is taken whichever side lacks a source time
+            (true, false, LiveScore.LiveNow(2, 0, Some "30'"), LiveScore.LiveNow(2, 0, Some "30'"))
+            (false, true, LiveScore.LiveNow(2, 0, Some "30'"), LiveScore.LiveNow(2, 0, Some "30'"))
+            (false, false, LiveScore.LiveNow(2, 0, Some "30'"), LiveScore.LiveNow(2, 0, Some "30'")) ]
+          [ (false, false, LiveScore.LiveNow(0, 0, Some "10'"), LiveScore.LiveNow(0, 0, Some "10'")) ]
+
+      // ── CanonicalFeed ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+      Verify.check "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+          (fun (cases: (string * bool * string option * CanonicalFeed.MatchPhase) list) ->
+              cases
+              |> List.forall (fun (word, halftime, clock, expected) ->
+                  CanonicalFeed.phaseOfV2 (CanonicalFeed.EspnV2 "epl") word halftime clock = expected))
+          [ ("pre", false, None, CanonicalFeed.Pre)
+            ("live", false, Some "45'", CanonicalFeed.InPlay(Some "45'"))
+            ("live", true, Some "45'", CanonicalFeed.Break CanonicalFeed.Halftime)
+            ("final", false, None, CanonicalFeed.Finished CanonicalFeed.Regulation)
+            ("post", false, None, CanonicalFeed.Finished CanonicalFeed.Regulation)
+            ("delayed", false, None, CanonicalFeed.Break CanonicalFeed.WeatherDelay)
+            ("suspended", false, None, CanonicalFeed.Break CanonicalFeed.Suspended)
+            ("postponed", false, None, CanonicalFeed.Postponed)
+            ("cancelled", false, None, CanonicalFeed.Cancelled)
+            ("canceled", false, None, CanonicalFeed.Cancelled)
+            ("mystery_state", false, None, CanonicalFeed.Unrecognized(CanonicalFeed.EspnV2 "epl", "mystery_state")) ]
+          [ ("final", false, None, CanonicalFeed.Pre) ]
+
+      Verify.check "CanonicalFeed.phaseOfBsdTennis maps every known BSD tennis word to its phase and names an unseen one"
+          (fun (cases: (string * CanonicalFeed.MatchPhase) list) ->
+              cases |> List.forall (fun (word, expected) -> CanonicalFeed.phaseOfBsdTennis word = expected))
+          [ ("live", CanonicalFeed.InPlay None)
+            ("finished", CanonicalFeed.Finished CanonicalFeed.Regulation)
+            ("notstarted", CanonicalFeed.Pre)
+            ("retired", CanonicalFeed.Finished CanonicalFeed.Retired)
+            ("walkover", CanonicalFeed.Finished CanonicalFeed.Walkover)
+            ("postponed", CanonicalFeed.Postponed)
+            ("cancelled", CanonicalFeed.Cancelled)
+            ("canceled", CanonicalFeed.Cancelled)
+            ("interrupted", CanonicalFeed.Unrecognized(CanonicalFeed.BsdTennis, "interrupted")) ]
+          [ ("retired", CanonicalFeed.Finished CanonicalFeed.Regulation) ]
+
+      Verify.check "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+          (fun (cases: (string * string option * CanonicalFeed.MatchPhase) list) ->
+              cases |> List.forall (fun (word, period, expected) -> CanonicalFeed.phaseOfBsdSoccer word period = expected))
+          [ ("inprogress", Some "halftime", CanonicalFeed.Break CanonicalFeed.Halftime)
+            ("inprogress", Some "2nd half", CanonicalFeed.InPlay None)
+            ("inprogress", None, CanonicalFeed.InPlay None)
+            ("finished", None, CanonicalFeed.Finished CanonicalFeed.Regulation)
+            ("notstarted", None, CanonicalFeed.Pre)
+            ("postponed", None, CanonicalFeed.Postponed)
+            ("cancelled", None, CanonicalFeed.Cancelled)
+            ("canceled", None, CanonicalFeed.Cancelled)
+            ("interrupted", None, CanonicalFeed.Break CanonicalFeed.Suspended)
+            ("suspended", None, CanonicalFeed.Break CanonicalFeed.Suspended)
+            ("walkover", None, CanonicalFeed.Unrecognized(CanonicalFeed.BsdSoccer, "walkover")) ]
+          [ ("inprogress", Some "halftime", CanonicalFeed.InPlay None) ]
+
+      Verify.check "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+          (fun (cases: (Sport * CanonicalFeed.MatchPhase * int option * int option * LiveScore.LiveReading) list) ->
+              cases
+              |> List.forall (fun (sport, phase, home, away, expected) -> CanonicalFeed.toLiveReading sport phase home away = expected))
+          [ (Sport.EPL, CanonicalFeed.Pre, None, None, LiveScore.NoReading)
+            (Sport.EPL, CanonicalFeed.InPlay(Some "45'"), Some 1, Some 0, LiveScore.LiveNow(1, 0, Some "45'"))
+            (Sport.EPL, CanonicalFeed.InPlay None, None, None, LiveScore.LiveUnavailable "the feed says live and carries no score")
+            (Sport.EPL, CanonicalFeed.Break CanonicalFeed.Halftime, Some 1, Some 0, LiveScore.HalfTime(1, 0))
+            (Sport.NBA, CanonicalFeed.Break CanonicalFeed.Intermission, Some 50, Some 48, LiveScore.LiveNow(50, 48, Some "Intermission"))
+            (Sport.NBA, CanonicalFeed.Break CanonicalFeed.WeatherDelay, Some 3, Some 2, LiveScore.LiveNow(3, 2, Some "Delayed"))
+            (Sport.EPL, CanonicalFeed.Break CanonicalFeed.Suspended, Some 2, Some 2, LiveScore.LiveStopped(2, 2))
+            (Sport.EPL, CanonicalFeed.Finished CanonicalFeed.Regulation, Some 2, Some 1, LiveScore.FullTime(2, 1))
+            (Sport.NBA, CanonicalFeed.Finished CanonicalFeed.Regulation, Some 110, Some 100, LiveScore.GameOver(110, 100))
+            (Sport.EPL, CanonicalFeed.Postponed, None, None, LiveScore.LiveUnavailable "the feed says postponed")
+            (Sport.EPL, CanonicalFeed.Cancelled, None, None, LiveScore.LiveUnavailable "the feed says cancelled")
+            (Sport.EPL, CanonicalFeed.Unrecognized(CanonicalFeed.BsdSoccer, "walkover"), None, None, LiveScore.LiveUnavailable "the feed says walkover, a state this page does not read") ]
+          [ (Sport.EPL, CanonicalFeed.Finished CanonicalFeed.Regulation, Some 2, Some 1, LiveScore.GameOver(2, 1)) ]
+
+      Verify.check "CanonicalFeed.unrecognizedWords lists each unseen (source, word) pair once and none of the known phases"
+          (fun (expected: (CanonicalFeed.FeedSource * string) list) ->
+              let got =
+                  CanonicalFeed.unrecognizedWords
+                      [ CanonicalFeed.Unrecognized(CanonicalFeed.BsdTennis, "interrupted")
+                        CanonicalFeed.Pre
+                        CanonicalFeed.Unrecognized(CanonicalFeed.BsdTennis, "interrupted")
+                        CanonicalFeed.Finished CanonicalFeed.Retired
+                        CanonicalFeed.Unrecognized(CanonicalFeed.NhleV2, "OFF") ]
+              got = expected)
+          [ (CanonicalFeed.BsdTennis, "interrupted"); (CanonicalFeed.NhleV2, "OFF") ]
+          [ (CanonicalFeed.BsdTennis, "interrupted") ]
+
+      Verify.check "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+          (fun (pairs: (string * string) list) ->
+              pairs |> List.forall (fun (a, b) -> CanonicalFeed.canonicalClub a = CanonicalFeed.canonicalClub b))
+          [ ("Man Utd", "Manchester United FC")
+            ("Man United", "Manchester United")
+            ("MAN CITY", "Manchester City")
+            ("Wolves", "Wolverhampton Wanderers FC")
+            ("Spurs", "Tottenham Hotspur")
+            ("PSG", "Paris Saint-Germain")
+            ("LAFC", "Los Angeles FC")
+            ("NYCFC", "New York City FC")
+            ("NYC", "New York City")
+            ("Nottm Forest", "Nottingham Forest")
+            ("Brighton", "Brighton & Hove Albion")
+            ("Atlético Madrid", "Atletico Madrid")
+            ("Bournemouth AFC", "Bournemouth")
+            ("Freiburg SC", "Freiburg")
+            ("Valencia CF", "Valencia")
+            ("Milan AC", "Milan")
+            ("Vancouver BC", "Vancouver")
+            ("Partizan FK", "Partizan")
+            ("Slovan SK", "Slovan")
+            ("Werder SV", "Werder") ]
+          [ ("Man Utd", "Manchester City FC") ]
+
+      Verify.check "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number"
+          (fun (pairs: (string * string) list) ->
+              pairs |> List.forall (fun (a, b) -> CanonicalFeed.canonicalClub a <> CanonicalFeed.canonicalClub b))
+          [ ("Man Utd", "Man City")
+            ("Manchester United", "Manchester City")
+            ("Inter Miami", "Inter Milan")
+            ("Mainz 05", "Mainz 04")
+            ("Atletico Madrid", "Real Madrid") ]
+          [ ("Man Utd", "Manchester United FC") ]
+
+      Verify.check "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
+          (fun (cases: (string * string) list) ->
+              cases |> List.forall (fun (raw, expected) -> CanonicalFeed.canonicalClubValue (CanonicalFeed.canonicalClub raw) = expected))
+          [ ("Man Utd", "manchester united")
+            ("Atlético Madrid", "atletico madrid")
+            ("Brighton & Hove Albion", "brighton hove albion")
+            ("Mainz 05", "mainz 05") ]
+          [ ("Man Utd", "man utd") ]
+
+      Verify.check "CanonicalFeed.feedSourceName names each upstream feed exactly as a diagnostic quotes it"
+          (fun (cases: (CanonicalFeed.FeedSource * string) list) ->
+              cases |> List.forall (fun (source, expected) -> CanonicalFeed.feedSourceName source = expected))
+          [ (CanonicalFeed.EspnV2 "epl", "ESPN /v2/games (epl)")
+            (CanonicalFeed.NhleV2, "NHLE /v2/games (nhl)")
+            (CanonicalFeed.AflwV2, "AFLW /v2/games (aflw)")
+            (CanonicalFeed.BsdTennis, "BSD tennis")
+            (CanonicalFeed.BsdSoccer, "BSD soccer") ]
+          [ (CanonicalFeed.BsdTennis, "BSD soccer") ]
+
+      Verify.check "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+          (fun (cases: (string option * string * string * (string option * (string * string) option) list * string) list) ->
+              cases
+              |> List.forall (fun (espnId, home, away, candidates, expected) ->
+                  joinTag (CanonicalFeed.joinCard fst snd (sampleCard espnId home away) candidates) = expected))
+          [ // the ESPN id is in the feed: joined by id, whatever the names say
+            (Some "401879240", "Man Utd", "Atlético Madrid",
+             [ (Some "401879240", Some("Manchester United", "Atletico Madrid")); (None, Some("Manchester United FC", "Atletico Madrid")) ], "id:Manchester United")
+            // the ESPN id is not in the feed: unmatched, not guessed by name
+            (Some "999", "Man Utd", "Atlético Madrid", [ (Some "401879240", Some("Manchester United", "Atletico Madrid")) ], "unmatched")
+            // no id on the card: one feed entry without an id and the same clubs joins by club pair
+            (None, "Man Utd", "Atlético Madrid", [ (None, Some("Manchester United FC", "Atletico Madrid")) ], "pair:Manchester United FC")
+            // a feed entry that carries an id is not a club-pair candidate
+            (None, "Man Utd", "Atlético Madrid", [ (Some "401879240", Some("Manchester United", "Atletico Madrid")) ], "unmatched")
+            // two entries for the same clubs are ambiguous
+            (None, "Man Utd", "Atlético Madrid",
+             [ (None, Some("Manchester United", "Atletico Madrid")); (None, Some("Man Utd", "Atletico Madrid")) ], "ambiguous:2")
+            // one club matching is not a match
+            (None, "Man Utd", "Atlético Madrid", [ (None, Some("Manchester United", "Chelsea")) ], "unmatched")
+            (None, "Man Utd", "Atlético Madrid", [ (None, Some("Chelsea", "Atletico Madrid")) ], "unmatched")
+            // home and away are not interchangeable
+            (None, "Man Utd", "Atlético Madrid", [ (None, Some("Atletico Madrid", "Manchester United")) ], "unmatched")
+            // names that are the same team by word but not by canonical name still join
+            (None, "Tottenham", "Newcastle", [ (None, Some("Tottenham Hotspur", "Newcastle United")) ], "pair:Tottenham Hotspur") ]
+          [ (Some "401879240", "Man Utd", "Atlético Madrid", [ (Some "401879240", Some("Manchester United", "Atletico Madrid")) ], "pair:Manchester United") ]
+    ]
+
 let private broadcastRouting () =
     let mkGame id sport streams : Desk.Game =
         { Id = id; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "Home"; Away = "Away"
@@ -5826,6 +6316,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Large slate navigation and semantics", largeSlateAndSemantics ()
       "Additive features", additiveFeatures ()
       "Resilience primitives (Epoch, Freshness, Lattice, CanonicalFeed)", resiliencePrimitives ()
+      "Resilience primitives, pinned by the mutation table (FieldDay, Epoch, Freshness, lattice, CanonicalFeed)", resiliencePinned ()
       "Broadcast routing and arbitrage", broadcastRouting ()
       "Post-game debriefs", postGameDebriefs ()
       "Named-condition live attention", namedAttention ()
