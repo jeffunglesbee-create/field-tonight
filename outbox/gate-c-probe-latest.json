@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30T17:40:42.280Z",
+  "generated_at": "2026-11-30T17:45:35.935Z",
   "reads": {
     "nbaVariants": [
       {
         "label": "minimal 2026-27",
         "http": 520,
-        "ms": 40736,
+        "ms": 40805,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -14,7 +14,7 @@
       {
         "label": "full 2025-26",
         "http": 520,
-        "ms": 40528,
+        "ms": 40788,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -24,7 +24,7 @@
     "nbaTeamStats": {
       "path": "/nba-stats/leaguedashteamstats?MeasureType=Advanced&PerMode=PerGame&PlusMinus=N&PaceAdjust=N&Rank=N&Season=2026-27&Seaso...",
       "http": 520,
-      "ms": 40786,
+      "ms": 40931,
       "bytes": 22,
       "head": "nba-stats returned 520",
       "topKeys": null,
@@ -36,7 +36,7 @@
     "controls": {
       "relayClutchExact": {
         "http": 520,
-        "ms": 40616,
+        "ms": 40547,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -44,7 +44,7 @@
       },
       "relayTeamStatsFullParams": {
         "http": 520,
-        "ms": 40319,
+        "ms": 40530,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -59,15 +59,214 @@
       },
       "runnerDirectLeagueLeaders": {
         "http": 200,
-        "ms": 295,
+        "ms": 463,
         "bytes": 60286,
         "rows": 484,
         "hasDefRating": false
       }
     },
+    "nhlDirect": [
+      {
+        "path": "/team/powerplay?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
+        "http": 200,
+        "ms": 101,
+        "bytes": 14186,
+        "topKeys": [
+          "data",
+          "total"
+        ],
+        "total": 32,
+        "rows": 32,
+        "rowKeys": [
+          "gamesPlayed",
+          "losses",
+          "otLosses",
+          "pointPct",
+          "points",
+          "powerPlayGoalsFor",
+          "powerPlayNetPct",
+          "powerPlayPct",
+          "ppGoalsPerGame",
+          "ppNetGoals",
+          "ppNetGoalsPerGame",
+          "ppOpportunities",
+          "ppOpportunitiesPerGame",
+          "ppTimeOnIcePerGame",
+          "seasonId",
+          "shGoalsAgainst",
+          "shGoalsAgainstPerGame",
+          "teamFullName",
+          "teamId",
+          "ties",
+          "wins"
+        ],
+        "sampleRow": {
+          "gamesPlayed": 28,
+          "losses": 7,
+          "otLosses": 5,
+          "pointPct": 0.66071,
+          "points": 37,
+          "powerPlayGoalsFor": 26,
+          "powerPlayNetPct": 0.258426,
+          "powerPlayPct": 0.29213,
+          "ppGoalsPerGame": 0.92857,
+          "ppNetGoals": 23,
+          "ppNetGoalsPerGame": 0.82142,
+          "ppOpportunities": 89,
+          "ppOpportunitiesPerGame": 3.17857,
+          "ppTimeOnIcePerGame": 306.642857,
+          "seasonId": 20262027,
+          "shGoalsAgainst": 3,
+          "shGoalsAgainstPerGame": 0.107142,
+          "teamFullName": "Vegas Golden Knights",
+          "teamId": 54,
+          "ties": null,
+          "wins": 16
+        }
+      },
+      {
+        "path": "/team/penaltykill?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
+        "http": 200,
+        "ms": 53,
+        "bytes": 14339,
+        "topKeys": [
+          "data",
+          "total"
+        ],
+        "total": 32,
+        "rows": 32,
+        "rowKeys": [
+          "gamesPlayed",
+          "losses",
+          "otLosses",
+          "penaltyKillNetPct",
+          "penaltyKillPct",
+          "pkNetGoals",
+          "pkNetGoalsPerGame",
+          "pkTimeOnIcePerGame",
+          "points",
+          "pointsPct",
+          "ppGoalsAgainst",
+          "ppGoalsAgainstPerGame",
+          "seasonId",
+          "shGoalsFor",
+          "shGoalsForPerGame",
+          "teamFullName",
+          "teamId",
+          "ties",
+          "timesShorthanded",
+          "timesShorthandedPerGame",
+          "wins"
+        ],
+        "sampleRow": {
+          "gamesPlayed": 27,
+          "losses": 14,
+          "otLosses": 2,
+          "penaltyKillNetPct": 0.829545,
+          "penaltyKillPct": 0.80681,
+          "pkNetGoals": -15,
+          "pkNetGoalsPerGame": -0.55555,
+          "pkTimeOnIcePerGame": 321.259259,
+          "points": 24,
+          "pointsPct": 0.44444,
+          "ppGoalsAgainst": 17,
+          "ppGoalsAgainstPerGame": 0.62962,
+          "seasonId": 20262027,
+          "shGoalsFor": 2,
+          "shGoalsForPerGame": 0.074074,
+          "teamFullName": "Chicago Blackhawks",
+          "teamId": 16,
+          "ties": null,
+          "timesShorthanded": 88,
+          "timesShorthandedPerGame": 3.25925,
+          "wins": 11
+        }
+      },
+      {
+        "path": "/team/shotshares?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
+        "http": 500,
+        "ms": 64,
+        "bytes": 174,
+        "topKeys": [
+          "message",
+          "url",
+          "status"
+        ],
+        "total": null,
+        "rows": null,
+        "rowKeys": null,
+        "sampleRow": null
+      },
+      {
+        "path": "/team/summary?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
+        "http": 200,
+        "ms": 76,
+        "bytes": 16734,
+        "topKeys": [
+          "data",
+          "total"
+        ],
+        "total": 32,
+        "rows": 32,
+        "rowKeys": [
+          "faceoffWinPct",
+          "gamesPlayed",
+          "goalsAgainst",
+          "goalsAgainstPerGame",
+          "goalsFor",
+          "goalsForPerGame",
+          "losses",
+          "otLosses",
+          "penaltyKillNetPct",
+          "penaltyKillPct",
+          "pointPct",
+          "points",
+          "powerPlayNetPct",
+          "powerPlayPct",
+          "regulationAndOtWins",
+          "seasonId",
+          "shotsAgainstPerGame",
+          "shotsForPerGame",
+          "teamFullName",
+          "teamId",
+          "teamShutouts",
+          "ties",
+          "wins",
+          "winsInRegulation",
+          "winsInShootout"
+        ],
+        "sampleRow": {
+          "faceoffWinPct": 0.491696,
+          "gamesPlayed": 24,
+          "goalsAgainst": 90,
+          "goalsAgainstPerGame": 3.75,
+          "goalsFor": 85,
+          "goalsForPerGame": 3.54166,
+          "losses": 12,
+          "otLosses": 0,
+          "penaltyKillNetPct": 0.782051,
+          "penaltyKillPct": 0.756411,
+          "pointPct": 0.5,
+          "points": 24,
+          "powerPlayNetPct": 0.227272,
+          "powerPlayPct": 0.242424,
+          "regulationAndOtWins": 12,
+          "seasonId": 20262027,
+          "shotsAgainstPerGame": 26.625,
+          "shotsForPerGame": 29.25,
+          "teamFullName": "Washington Capitals",
+          "teamId": 15,
+          "teamShutouts": 0,
+          "ties": null,
+          "wins": 12,
+          "winsInRegulation": 10,
+          "winsInShootout": 0
+        }
+      }
+    ],
     "clutchSnapshot": {
       "http": 200,
-      "ms": 588,
+      "ms": 399,
       "updated": "2026-11-11T12:45:24.194Z",
       "seasonType": "Regular Season",
       "teams": 30
@@ -75,7 +274,7 @@
     "nhlStatsPowerplay": {
       "path": "/nhl-stats/team/powerplay?cayenneExp=seasonId=20262027%20and%20gameTypeId=2",
       "http": 403,
-      "ms": 35,
+      "ms": 60,
       "body": {
         "error": "path not allowed",
         "path": "/team/powerplay",
@@ -87,7 +286,7 @@
     "nhlStandings": {
       "path": "/nhl/v1/standings/now",
       "http": 200,
-      "ms": 58,
+      "ms": 125,
       "rows": 32,
       "rowKeys": [
         "conferenceAbbrev",
@@ -175,5 +374,5 @@
       "specialTeamsLikeKeys": []
     }
   },
-  "coverage": "read 9 requests once each (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation"
+  "coverage": "read 13 requests once each (plus the 4 NHL team paths read DIRECT from the runner) (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation"
 }
