@@ -10,3 +10,5 @@ Recorded from the owner's answers to the question prompt in this session (not pa
 - **D4:** By Window reuses the existing night-owl constant; Prime derived from it; no second definition.
 - **D5:** darken failing tokens along their own hue until the quantised hex clears its floor; the new hexes are listed in the Phase A outbox for owner sign-off.
 - **Still open:** B1, the two prototype HTML files are not on this machine.
+
+**Reconciliation (BUILD-ON-A):** a parallel session filed `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md` on `main` (06bd513) while this session filed `CC-CMD-2026-11-30-spatial-desk-v2.md`. Same subject; two CC-CMDs is the duplication the owner ruled against. The later file is kept as the one CC-CMD (better measured: first card top 322px/314px/445px). Its sections 3a and 3b now carry these rulings and this session's unique findings; the v2 file is removed (history keeps it). B1 is resolved: the prototypes are in `docs/prototypes/` (731f6cf).

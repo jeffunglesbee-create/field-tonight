@@ -39,6 +39,28 @@ Smallest same-hue corrections found (proposals, each needs the owner's yes; D1):
 - **D4.** Scope of Phase B now that the masthead exists: do only the remainder (ticker, telemetry footer with the loud failure banner, By Window), or also re-do the masthead as the handoff's Left/Center/Right layout?
 - **D5.** Phase F (Couch Mode, Morning-After auto-mode, print stylesheet): deferred as the handoff says, confirm.
 
+## 3a. Owner rulings, 2026-11-30 (recorded from the question prompt; supersede the open questions in section 3 where they overlap)
+
+| Question | Ruling |
+|---|---|
+| Where commits land | `main`, direct (field-tonight CLAUDE.md) |
+| D1 (token corrections) | Darken same hue, minimally, measured on the quantised hex; derive edge-strong by the existing rule in `Palette.fs`. The new hexes are listed in the Phase A outbox for owner sign-off. |
+| D2 (serif) | System Georgia stack. `Typography.Font` gains a third case; the "two fonts only" comment is amended in the 2026-10-08 style. Georgia's presence on target devices is NOT measured. **Chakra Petch keep-or-drop: not answered, keep until told.** |
+| D3 (supersede one-page ruling) | "The 4-lens workspace is the superseding option." Phase C may replace `render-check.mjs` lines 115 and 118-119. Quoted in `outbox/cc-session-2026-11-30-spatial-desk-v2-rulings.md`. |
+| Theme mechanism | `[data-theme]` + custom properties (`--team-light` / `--team-dark`); first paint follows `prefers-color-scheme`. |
+| Dark palette | Evening Dark (#121210 family) REPLACES the indigo. |
+| By Window boundaries | Reuse the existing night-owl constant (grep it; do not define a second); Prime derived from it. |
+| D4 (Phase B scope), D5 (Phase F) | **Not answered.** Default: do only the remainder of the masthead (ticker, telemetry footer with loud failure banner, By Window); Phase F stays deferred as the handoff says. |
+
+## 3b. Additional probe findings folded in from the superseded `CC-CMD-2026-11-30-spatial-desk-v2.md` (BUILD-ON-A: one CC-CMD, not two)
+
+- `Palette.` consumers that Phase A touches: Desk 3, Lineups 4, LineupsView 2, Scoreboard 7, **TeamColours.fs 4** (not in the handoff's file list), Typography 2, Suite 18. Sealed single `Token` values mean two themes is a type change.
+- No global keyboard handler exists. `keydown` appears only in `PickemView.fs:211` and as `stopPropagation` guards on `<details>` (`DebriefView.fs:48`, `Scoreboard.fs:542,792,1026`). Keys 1-4, `[`/`]`, Cmd/Ctrl-K, Escape are all new.
+- Dark-theme regression guard for Phase A: the `:root` block `build-site.mjs` emits for the dark theme, before versus after, must `diff` empty if the old indigo were kept; since the indigo is retired (ruling above) the guard becomes: every Suite row that named an indigo hex is rewritten on purpose, and the list of rewritten rows is in the outbox.
+- Lens-to-section map: Board = `panel-attention`, `panel-scoreboard`, `panel-draw`; Edition = `panel-field-pick`, `panel-scout-pick`, `panel-deep-cuts`, `panel-desk-note` + debriefs; Pick'em & Intel = `panel-pickem`, `panel-stats`, `panel-weather`; Watch Free & TV = `panel-watch-free` + `BroadcastView` buckets. Lenses hide with `hidden`, never remove nodes, so `render-check` can still read each section's text length.
+- Data limit for Phase E: a league tab exists only for leagues with a decoded source, a captured fixture and a Suite row (UEFA Table v1 is the only one with a session doc). No placeholder tab (no fallbacks).
+- Actions budget: CLAUDE.md records 90% consumed on 2026-08-16; not re-measured. Docs and outbox commits are free (`paths-ignore`).
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:
