@@ -92,6 +92,13 @@ const main = async () => {
     runnerDirectTeamStats: summarize(await direct(`https://stats.nba.com/stats/leaguedashteamstats?${qs(FULL)}`)),
     runnerDirectLeagueLeaders: summarize(await direct(`https://stats.nba.com/stats/leagueLeaders?${qs({ LeagueID: '00', PerMode: 'Totals', Scope: 'S', Season: '2026-27', SeasonType: 'Regular Season', StatCategory: 'PTS' })}`)),
   }
+  // NHL, DIRECT from this runner (the relay refuses these paths, so this tests the PREMISE of adding them: that api.nhle.com serves them, and with which columns).
+  const NHL = 'https://api.nhle.com/stats/rest/en'
+  const nhlDirect = async path => { const t = Date.now(); try { const r = await fetch(NHL + path, { headers: { Accept: 'application/json', 'User-Agent': 'FIELD/1.0' }, signal: AbortSignal.timeout(30000) }); const text = await r.text(); let body = null; try { body = JSON.parse(text) } catch {} const row = body?.data?.[0] ?? null
+    return { path, http: r.status, ms: Date.now() - t, bytes: text.length, head: body === null ? text.slice(0, 200) : undefined, topKeys: body && typeof body === 'object' ? Object.keys(body) : null, total: body?.total ?? null, rows: body?.data?.length ?? null, rowKeys: row ? Object.keys(row) : null, sampleRow: row } } catch (e) { return { path, http: null, ms: Date.now() - t, error: String(e?.name ?? '') + ': ' + String(e?.message ?? e) } } }
+  const q = '?limit=-1&cayenneExp=' + encodeURIComponent('seasonId=20262027 and gameTypeId=2')
+  out.reads.nhlDirect = []
+  for (const p of ['/team/powerplay', '/team/penaltykill', '/team/shotshares', '/team/summary']) out.reads.nhlDirect.push(await nhlDirect(p + q))
   const snap = await get('/nba-clutch/clutch_regular.json')
   out.reads.clutchSnapshot = { http: snap.http, ms: snap.ms, error: snap.error, head: snap.head, updated: snap.body?.updated ?? null, seasonType: snap.body?.seasonType ?? null, teams: snap.body?.teams ? Object.keys(snap.body.teams).length : null }
   // NHL: team special teams on the stats host (expected: refused by the relay's allow-list), and what the allowed standings rows carry.
@@ -100,7 +107,7 @@ const main = async () => {
   const st = await get('/nhl/v1/standings/now')
   const row = st.body?.standings?.[0] ?? null
   out.reads.nhlStandings = { path: st.path, http: st.http, ms: st.ms, error: st.error, rows: st.body?.standings?.length ?? null, rowKeys: row ? Object.keys(row) : null, specialTeamsLikeKeys: row ? specialTeamsKeys(Object.keys(row)) : null }
-  out.coverage = 'read 9 requests once each (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
+  out.coverage = 'read 13 requests once each (plus the 4 NHL team paths read DIRECT from the runner) (the 5 below plus 4 controls: the exact clutch call through the relay, team stats with the full clutch-style parameters through the relay, the same team-stats call and leagueLeaders DIRECT from the runner, and the clutch snapshot) (NBA leaguedashteamstats: full parameters 2026-27, minimal parameters 2026-27, full parameters 2025-26; NHL /nhl-stats/team/powerplay; NHL /nhl/v1/standings/now); NOT read: other NHL hosts, club-stats routes, MLB (offseason; park factors are static and already in Scouting.fs), umpire and probable-pitcher feeds, a second reading for run-to-run variation'
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/gate-c-probe-latest.json', JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(out, null, 2))
