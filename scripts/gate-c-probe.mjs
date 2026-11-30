@@ -39,6 +39,17 @@ export const findTeamRows = (body, depth = 0) => {
   return null
 }
 
+/** ESPN standings: every team entry under children[].standings.entries[] (and, for a flat league, standings.entries[]), with its stats as a name -> value map. Pure. */
+export const espnEntries = body => {
+  const groups = Array.isArray(body?.children) && body.children.length ? body.children : [body ?? {}]
+  const out = []
+  for (const g of groups) for (const e of g?.standings?.entries ?? []) {
+    const stats = Object.fromEntries((e.stats ?? []).filter(x => x && typeof x.name === 'string').map(x => [x.name, x.value]))
+    out.push({ team: e.team?.displayName ?? e.team?.name ?? null, abbr: e.team?.abbreviation ?? null, stats })
+  }
+  return out
+}
+
 /** Keys of a row that name something about points ALLOWED (opponent, against, allowed, defensive). Pure. */
 export const defenceKeys = keys => (keys ?? []).filter(k => /opp|against|allow|defen|def_|drtg/i.test(k))
 
@@ -62,6 +73,10 @@ const selfTest = () => {
   eq('the 30-team array is found inside a list of groups', findTeamRows({ groups: [{ teams: Array.from({ length: 15 }, () => ({})) }, { teams: Array.from({ length: 30 }, () => ({ x: 1 })) }] })?.length, 30)
   const deep = (n, leaf) => (n === 0 ? leaf : { x: deep(n - 1, leaf) })
   eq('a team array 5 levels down is found, one 9 levels down is not looked for', [findTeamRows(deep(5, Array.from({ length: 30 }, () => ({})))) !== null, findTeamRows(deep(9, Array.from({ length: 30 }, () => ({}))))], [true, null])
+  const espn = { children: [{ standings: { entries: [{ team: { displayName: 'A', abbreviation: 'AAA' }, stats: [{ name: 'avgPointsAgainst', value: 110.5 }, { name: 'wins', value: 3 }] }] } }, { standings: { entries: [{ team: { displayName: 'B' }, stats: [{ name: 'avgPointsAgainst', value: 120 }] }] } }] }
+  eq('ESPN entries are read across conference groups, stats by name', espnEntries(espn).map(e => [e.team, e.stats.avgPointsAgainst]), [['A', 110.5], ['B', 120]])
+  eq('a flat standings body is read as one group', espnEntries({ standings: { entries: [{ team: { displayName: 'Z' }, stats: [] }] } }).map(e => e.team), ['Z'])
+  eq('a body with no entries gives none, not an error', espnEntries({}), [])
   eq('defence-like keys are found', defenceKeys(['PointsPG', 'OppPointsPG', 'avgPointsAgainst', 'wins']), ['OppPointsPG', 'avgPointsAgainst'])
   eq('none found is an empty list', specialTeamsKeys(['wins', 'losses']), [])
   const n0 = bad.length; eq('MUST-FAIL', drtgAnomalies(rs).anomalies.length, 1)
@@ -129,6 +144,15 @@ const main = async () => {
     await alt('NBA CDN standings', '/nba/liveData/standings/standings_v2.json'),
     await alt('ESPN standings', '/espn-standings/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=winpercent:desc'),
   ]
+  {
+    const e = await get('/espn-standings/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=winpercent:desc', 40000)
+    const entries = espnEntries(e.body)
+    const names = [...new Set(entries.flatMap(x => Object.keys(x.stats)))]
+    const ptsAgainst = entries.map(x => ({ team: x.team, abbr: x.abbr, gp: x.stats.gamesPlayed ?? null, avgPointsAgainst: x.stats.avgPointsAgainst ?? x.stats.pointsAgainstPerGame ?? null, pointsAgainst: x.stats.pointsAgainst ?? null, avgPointsFor: x.stats.avgPointsFor ?? null }))
+    const vals = ptsAgainst.map(x => x.avgPointsAgainst).filter(v => typeof v === 'number')
+    out.reads.espnNbaEntries = { http: e.http, season: e.body?.seasons?.[0]?.displayName ?? null, teams: entries.length, statNames: names, defenceStatNames: defenceKeys(names), withAvgPointsAgainst: vals.length, mean: mean(vals) === null ? null : Math.round(mean(vals) * 100) / 100,
+      min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null, sample: ptsAgainst.slice(0, 4) }
+  }
   const snap = await get('/nba-clutch/clutch_regular.json')
   out.reads.clutchSnapshot = { http: snap.http, ms: snap.ms, error: snap.error, head: snap.head, updated: snap.body?.updated ?? null, seasonType: snap.body?.seasonType ?? null, teams: snap.body?.teams ? Object.keys(snap.body.teams).length : null }
   // NHL: team special teams on the stats host (expected: refused by the relay's allow-list), and what the allowed standings rows carry.
