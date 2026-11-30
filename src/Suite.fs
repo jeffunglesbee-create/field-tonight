@@ -5237,8 +5237,8 @@ let private boundaryRows () =
 
       Verify.check "Broadcast: with two paid outlets the add-on offered is the cheaper one"
           (fun (streams, expected) -> accessOf Set.empty streams = expected)
-          ("Peacock, DAZN", Broadcast.RequiresAddOn Broadcast.Peacock)
-          ("Peacock, DAZN", Broadcast.RequiresAddOn Broadcast.DAZN)
+          ("Peacock, ESPN+", Broadcast.RequiresAddOn Broadcast.Peacock)
+          ("Peacock, ESPN+", Broadcast.RequiresAddOn Broadcast.ESPNPlus)
 
       // ---- Calendar --------------------------------------------------------
       Verify.check "Calendar: a soccer game blocks 120 minutes"
@@ -5379,6 +5379,11 @@ let private boundaryRows () =
               | Error _ -> false)
           "[10,20,30]"
           "[70,80,90,95]"
+
+      Verify.check "Debrief: a movement with no text is not a layer, and an opening-only line is"
+          (fun (g: Desk.Game) -> Debrief.build zone g None |> List.forall (function Debrief.OddsMovement _ -> false | _ -> true))
+          { g0 "dbm" Sport.NBA with HomeScore = Some 3; AwayScore = Some 1 }
+          { g0 "dbm" Sport.NBA with HomeScore = Some 3; AwayScore = Some 1; OpeningOdds = Decoded(mkOdds (Some -150) (Some 130) None) }
 
       // ---- Attention -------------------------------------------------------
       Verify.check "Attention: a close NBA game is within 5 in the fourth quarter and not within 6"

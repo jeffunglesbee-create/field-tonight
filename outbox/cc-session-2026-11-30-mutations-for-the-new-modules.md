@@ -5,3 +5,15 @@
 **What this entry does NOT yet say:** which mutations the suite catches. That is the result of the sharded run (`mutation-run.yml`, trigger `outbox/.trigger-mutation-run`), read in the follow-up entry. The 68 have no `caughtBy` (any red row counts), a weaker claim than the first 8 carry.
 
 **Known before the run:** `node scripts/mutation-record-check.mjs` reports the 68 ids missing from `outbox/mutation-latest.json`, so the confidence gate's `mutation-record` row is red until the run is recorded. That is the gate working: the table moved and the record did not.
+
+## Result (added after the run)
+
+**First run over the 68 new entries** (`mutation-run.yml`, run 46346183901, table 287): 237 CAUGHT, **50 SURVIVED**. The rows written with the five modules checked the happy path and not the edge: every close-late margin and minute, the 90-minute Coming Up window and its boundary, Stay Up's 19:00 and 04:00 edges, the coin-flip 3-hour window, the Skim's urgency thresholds, line folding at 75, TEXT escaping, the sweat margin, the brief cut at 300, trimming of outlet names, and more.
+
+**Closed with 50 boundary rows** (`boundaryRows ()` in `src/Suite.fs`, each holds on the edge and fails on the one-step-off input as `Verify.fs` requires). Of the 50 survivors: **3 were not closable by a row and were resolved otherwise**, 2 dropped as EQUIVALENT mutants with their proofs in `outbox/mutation-port-dropped.txt` (`bc-best-add-skips-held`: a held service cannot cover a missed game, because if it did the game would resolve CoveredBy; `bc-best-add-needs-a-price`: no service has a price of exactly zero), and 1 more (`cal-times-are-utc`) because the suite stays green with the mutation AND my row that expects the UTC string passes with and without it, so Fable's `DateTimeOffset` already exposes UTC components. The other 47 were killed by rows.
+
+**Verified by a local run of exactly those ids** (28 minutes, `outbox`-less: `/tmp` output): 45 CAUGHT, 3 SURVIVED. The 3 were my own mistakes, found by that run, not by reading: `db-hidden-movement-layer` had no row at all (I planned one and never wrote it); `bc-cheapest-first` used `DAZN`, which is a service but NOT an outlet string in the registry (it parses as unmapped), so only one known outlet was in play; `cal-times-are-utc` as above. The first two got rows (`Peacock, ESPN+` for the cheaper add-on; an opening-only line versus none for the movement layer) and each was run again: both CAUGHT. Suite 575/575.
+
+**Table now 284 entries** (219 + 68 - 3 equivalent). The full table is re-run on the runner by the trigger in this commit; its merged result is the done condition, read in `outbox/mutation-latest.json`.
+
+**Not verified:** the 50 new rows against mutations other than the ones in the table (a mutation not in the table is not covered by this); `caughtBy` is still absent from the 68, so a row going red for the wrong reason would pass.

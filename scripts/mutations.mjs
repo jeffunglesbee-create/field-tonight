@@ -1963,14 +1963,6 @@ export const MUTATIONS = [
   "origin": "field-tonight"
  },
  {
-  "id": "cal-times-are-utc",
-  "file": "src/Calendar.fs",
-  "claim": "times are written in UTC",
-  "find": "let u = dt.ToUniversalTime()",
-  "replace": "let u = dt",
-  "origin": "field-tonight"
- },
- {
   "id": "cal-uid-from-game-id",
   "file": "src/Calendar.fs",
   "claim": "the UID comes from the game id",

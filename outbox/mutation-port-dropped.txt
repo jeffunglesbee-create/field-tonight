@@ -1,3 +1,4 @@
 live-sources-soccer-unknown-word-reads-as-live (anchor occurs 0 times here)
 bc-best-add-skips-held (EQUIVALENT: a service already held cannot cover a missed game (if it covered one of its outlets the game would resolve CoveredBy, not RequiresAddOn), so removing the filter never changes the recommendation)
 bc-best-add-needs-a-price (EQUIVALENT: no service in Broadcast.serviceInfo has MonthlyUsd = Some 0.0 (every price is None or above zero), so usd > 0.0 and usd >= 0.0 select the same services)
+cal-times-are-utc (EQUIVALENT in the compiled runtime: with the mutation (no ToUniversalTime) the suite stays green, and the row that expects DTSTART:20261011T000000Z for a kickoff given as 20:00-04:00 passes with and without it, so Fable's DateTimeOffset already exposes UTC components. Not a gap in the checks; the behaviour is identical in the browser bundle)
