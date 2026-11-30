@@ -4188,5 +4188,104 @@ export const MUTATIONS = [
   "replace": "Int32.TryParse(iso.Substring(8, 1))",
   "caughtBy": "FieldDay.ofIso",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-daylight-tint-starts-high",
+  "file": "src/Palette.fs",
+  "claim": "Daylight keeps a dark brand colour at its own lightness",
+  "find": "Some(Token(darken (min l0 0.65)))",
+  "replace": "Some(Token(darken (max l0 0.65)))",
+  "caughtBy": "left exactly alone",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-evening-lift-stops-early",
+  "file": "src/Palette.fs",
+  "claim": "the Evening lift runs until the tint clears 4.5",
+  "find": "                | _ when l >= 0.97 -> hex\n                | _ -> lift (l + 0.01)",
+  "replace": "                | _ when l >= 0.36 -> hex\n                | _ -> lift (l + 0.01)",
+  "caughtBy": "clears AA ON THE CARD",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-tint-measures-bg-not-card2",
+  "file": "src/Palette.fs",
+  "claim": "a tint is measured against the card it sits on, not the page",
+  "find": "        let surface = Option.get (hexToRgb (cssValue (groundOf theme).Card2))\n        // MEASURED AFTER",
+  "replace": "        let surface = Option.get (hexToRgb (cssValue (groundOf theme).Bg))\n        // MEASURED AFTER",
+  "caughtBy": "clears AA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-cap-from-one-theme",
+  "file": "src/Palette.fs",
+  "claim": "the saturation cap is the minimum across BOTH themes",
+  "find": "    [ for theme in allThemes do\n        for sem in [ Semantic.Must;",
+  "replace": "    [ for theme in [ Daylight ] do\n        for sem in [ Semantic.Must;",
+  "caughtBy": "saturation cap is below every chromatic semantic",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-choosepair-one-theme",
+  "file": "src/Palette.fs",
+  "claim": "a pair must hold on every theme",
+  "find": "        allThemes\n        |> List.forall (fun th ->\n            let tx, ty",
+  "replace": "        [ Daylight ]\n        |> List.forall (fun th ->\n            let tx, ty",
+  "caughtBy": "holds on Daylight but collides on Evening",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-daylight-edge-too-light",
+  "file": "src/Palette.fs",
+  "claim": "edge-strong clears 3.0 on every surface of Daylight",
+  "find": "          EdgeStrong = Token \"#908266\"",
+  "replace": "          EdgeStrong = Token \"#b9af9c\"",
+  "caughtBy": "edge-strong, dim and quiet clear 3.0",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-evening-dimtext-too-dark",
+  "file": "src/Palette.fs",
+  "claim": "DimText is text and clears 4.5 on Evening",
+  "find": "          DimText = Token \"#968f83\"",
+  "replace": "          DimText = Token \"#6f6a60\"",
+  "caughtBy": "every colour read as TEXT clears 4.5",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-indigo-returns",
+  "file": "src/Palette.fs",
+  "claim": "the indigo is retired: Evening's ground is warm",
+  "find": "        { Bg = Token \"#121210\"",
+  "replace": "        { Bg = Token \"#060514\"",
+  "caughtBy": "warm hue, not the retired indigo",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-daylight-must-undarkened",
+  "file": "src/Palette.fs",
+  "claim": "Daylight's must clears 4.5 as text on card2",
+  "find": "    | Daylight, Semantic.Must -> Token \"#8b5d00\"",
+  "replace": "    | Daylight, Semantic.Must -> Token \"#9a6700\"",
+  "caughtBy": "every colour read as TEXT clears 4.5",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-stored-garbage-is-daylight",
+  "file": "src/Palette.fs",
+  "claim": "a stored value that is not a theme is not a theme",
+  "find": "    | \"dark\" -> Some Evening\n    | _ -> None",
+  "replace": "    | \"dark\" -> Some Evening\n    | _ -> Some Daylight",
+  "caughtBy": "NOT a theme",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-palette-themeattr-swapped",
+  "file": "src/Palette.fs",
+  "claim": "Daylight is the attribute 'light'",
+  "find": "    | Daylight -> \"light\"",
+  "replace": "    | Daylight -> \"dark\"",
+  "caughtBy": "attribute 'light'",
+  "origin": "field-tonight"
  }
 ]

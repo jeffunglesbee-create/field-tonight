@@ -63,3 +63,9 @@ Screenshots (1280 and 390, both themes): `outbox/theme-daylight-1280.png`, `them
 ## Gate
 
 Phase A source commit: gate row results in the commit message. Mutation entries follow as a second commit and make `mutation-record` red until the sharded run records them (the precedent of `4226a46`); that is stated again in that commit.
+
+## Mutation entries (second commit)
+
+11 entries added (table 496 -> 507), all `origin: field-tonight` with `caughtBy`. Run locally on exactly those ids (`node scripts/mutation-check.mjs --ids ...`): **11 of 11 CAUGHT**, each on the named row: Daylight tint start (`min` -> `max`), the Evening lift stopping early, a tint measured against `Bg` instead of `Card2`, the cap taken from one theme, `choosePair` checking one theme, Daylight edge-strong too light, Evening dim-text too dark, the indigo returning, Daylight must left undarkened, a stored non-theme read as Daylight, `themeAttr` swapped. `node scripts/mutation-check.mjs --anchors`: 507 of 507 exactly once.
+
+**BELOW THE BAR BY DESIGN (precedent `4226a46`):** the gate's `mutation-record` row is red until the sharded run records these 11 (13 of 14 rows, 93%); every other row passes. `.trigger-mutation-run` starts the runner run in this commit; its merged result, `outbox/mutation-latest.json` with `ok: true` over 507, is the done condition. `.trigger-gate-run` is triggered too so the committed `outbox/confidence-latest.json` is a runner record for Phase A.
