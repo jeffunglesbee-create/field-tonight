@@ -61,6 +61,22 @@ Smallest same-hue corrections found (proposals, each needs the owner's yes; D1):
 - Data limit for Phase E: a league tab exists only for leagues with a decoded source, a captured fixture and a Suite row (UEFA Table v1 is the only one with a session doc). No placeholder tab (no fallbacks).
 - Actions budget: CLAUDE.md records 90% consumed on 2026-08-16; not re-measured. Docs and outbox commits are free (`paths-ignore`).
 
+## 3c. D4 ruling: Phase B scope (owner, 2026-11-30)
+
+**Ruling:** evolve `header.masthead` in place; do not rewrite it. Keep `de8f2c7`'s compact masthead and prepare its flex slots (Left: brand + `.datenav`; Center: reserved for Phase C's lenses; Right: Phase A theme toggle + compact `#status-drawer`). Three deliverables:
+
+1. **Live ticker band** directly below `header.masthead`: lift `#live-now` (pulsing dot, guarded by `prefers-reduced-motion`), `#live-now-freshness`, `#live-now-refresh`, `#live-now-draws` out of `#status-drawer` into one `.live-ticker` strip. `#tennis-draw-picker` and `#live-now-drawer` stay in the drawer (or become quiet disclosures at the ticker's right end). Every existing id stays.
+2. **Quiet telemetry footer + loud failure banner:** healthy `#decode-status`, `#schedule`, `#brief-coverage` move to a one-line monospace footer when `data-state="ok"`; a banner slot directly above `<main>` (first in visual and tab order under the header) surfaces `failed` or `warn` in `--red` / `--caution`; `failed` clears the cards (`render-check.mjs` sections B and E keep passing).
+3. **`TV Guide` -> `By Window`** in `Scoreboard.fs` 589, 1469, 1545 and `render-check.mjs` 307, 315, 320; chronological evening buckets (Earlier, Live/NOW, Prime, Night Owl). Artifact: `grep -rn -i "tv guide" src site scripts` returns 0.
+
+**Budget:** first `.desk-card` top <= 322px at 1280 and <= 445px at 390 (Playwright). **Out of scope for B:** lens switcher, Cmd/Ctrl-K, global My TV popover, Spoiler upgrades, Dossier. **Rule 90 proofs:** (1) mocked 500 -> banner above `<main>`, cards cleared; (2) revert the rename -> the grep check goes red; (3) `confidence.mjs` >= 95, paired `outbox/cc-session-2026-11-30-phase-b-*.md`, `gate-run.yml` triggered.
+
+**Probed against HEAD before building (premises refuted or confirmed):**
+- CONFIRMED: `#live-now`, `-freshness`, `-refresh`, `-draws`, `#tennis-draw-picker`, `#live-now-drawer`, `#decode-status`, `#schedule`, `#brief-coverage` are all inside `<details id="status-drawer">` (`site/index.html` ~1256-1286).
+- **REFUTED: "the existing Night Owl hour constant".** None exists. `rg -i owl src/*.fs` finds only the journalism brief kind `NightOwl` and team names. The only time cut is the literal chain in `Scoreboard.timeWindowOf` (`h < 17`, `< 19`, `< 21`, else "Late Night (9 PM+ ET)"), hour-granular, so the handoff's "9:30 PM ET" is not representable by it.
+- **CONFLICT: `By Window` already exists as `By Time`.** `timeWindowOf` already buckets chronologically (Afternoon, Early Evening, Prime Time, Late Night). What `TV Guide` actually renders is games grouped by **network** (`tvNetworksOf`, sorted by count), not by time. So the rename as written replaces a network grouping with a time grouping that `By Time` already provides, and the network grouping disappears (Lens 4's `BroadcastView` buckets cover access, not network names). Suite row `Scoreboard.tvNetworksOf splits multi-network stream strings cleanly` (Suite.fs ~4704) exists and would have to move or go.
+- NOT SPECIFIED: the "Live / NOW" bucket needs a game-state test; `Earlier` has no counterpart among the current labels.
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:
