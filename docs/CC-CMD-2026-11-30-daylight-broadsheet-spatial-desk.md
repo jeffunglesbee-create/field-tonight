@@ -148,6 +148,10 @@ Both Phase E blockers from 3g/3h are now resolved:
    - **EPL / UEFA / MLS:** Table rank, `PTS`, `GD`, `GF/GA`.
    - **Outdoor games:** Venue & Weather (existing `Weather.fs`).
 
+## 3j. Phase E done-condition addition (from reviewing `c277cf5`)
+
+The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSummaryFromString`, `mlsFromString`) have counterexample Suite rows but **no mutation-table entries** (deliberately deferred to save Actions budget). Phase E is not done until `scripts/mutations.mjs` has entries for each (break the decoder's strictness: zero-for-missing, empty-array-as-empty-list, duplicate-team accepted, sort order) and the end-of-phase sharded `mutation-run.yml` shows every new entry CAUGHT in `outbox/mutation-latest.json`. Rule 90: a check that has only passed has proven nothing.
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:

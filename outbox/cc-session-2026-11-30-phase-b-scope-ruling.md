@@ -15,3 +15,5 @@ Open: what `By Window` should be (see the question put to the owner).
 **Update 4:** handoff reread end to end; findings in CC-CMD 3g. Main new fact: the matchup-splits stats have no live source (Gate C probe, 520 and 403), so that Phase E component is blocked pending an owner decision. Still not building.
 
 **Update 5:** handoff addendum (section 7) verified against the repo and relay source; CC-CMD 3h. Relay deploy state of `/nhl-stats/team/summary` unverified (sandbox cannot reach the relay). Still not building.
+
+**Update 6:** `c277cf5` reviewed (files, decoders, fixture sizes, verify and deploy success checked; suite and gate counts not independently re-run). CC-CMD 3j makes mutation entries for its four decoders a Phase E done condition.
