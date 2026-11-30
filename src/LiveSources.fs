@@ -163,6 +163,31 @@ let liveTournaments (feed: FeedState) : (int * string * int) list =
         |> List.countBy (fun pair -> pair)
         |> List.map (fun ((tid, name), n) -> (tid, name, n))
 
+type TournamentEntry =
+    { Id: int
+      Name: string
+      LiveCount: int
+      TotalCount: int }
+
+/// All tennis tournaments present in an answered BSD tennis feed (including ones
+/// between live matches), ordered by live count descending, then total matches,
+/// then name. Never auto-loads a draw — powers the optional tournament picker.
+let allTournaments (feed: FeedState) : TournamentEntry list =
+    match feed with
+    | Unavailable _ -> []
+    | Answered items ->
+        items
+        |> List.filter (fun i -> i.Source = BsdTennis)
+        |> List.choose (fun i ->
+            i.TournamentId
+            |> Option.map (fun tid -> (tid, i.TournamentName |> Option.defaultValue (sprintf "tournament %d" tid), i.Liveness = Live)))
+        |> List.groupBy (fun (tid, _, _) -> tid)
+        |> List.map (fun (tid, rows) ->
+            let name = rows |> List.head |> fun (_, n, _) -> n
+            let liveCount = rows |> List.filter (fun (_, _, isLive) -> isLive) |> List.length
+            { Id = tid; Name = name; LiveCount = liveCount; TotalCount = List.length rows })
+        |> List.sortBy (fun t -> (-t.LiveCount, -t.TotalCount, t.Name))
+
 /// The state word and the sentence the draw panel shows for one `DrawLiveness`. The word is what a check reads; the sentence is what a reader reads.
 let drawLivenessLine (liveness: DrawLiveness) : string * string =
     match liveness with

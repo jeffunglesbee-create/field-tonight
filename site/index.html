@@ -316,6 +316,37 @@
   .pick-reason--stakes { border-color: var(--caution); color: var(--caution); }
   .pick-watch-link { color: var(--discovery); font-size: .78rem; text-decoration: underline; }
   .pick-watch-link--free { color: var(--positive, var(--discovery)); font-weight: 600; }
+
+  /* Phase 6: Tennis Tournament Picker & CSS Grid Desktop Ambient Rail (>= 1160px) */
+  .draw-picker { font-size: .8rem; margin: .15rem 0 .45rem; color: var(--muted); }
+  .draw-picker[hidden] { display: none; }
+  .draw-picker summary { cursor: pointer; user-select: none; padding: .1rem 0; }
+  .draw-picker__list { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-top: .35rem; }
+  .draw-picker__btn { font: inherit; font-size: .78rem; padding: .2rem .55rem; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
+  .draw-picker__btn:hover { border-color: var(--discovery); background: var(--card2); }
+
+  .ambient-rail { display: none; }
+  @media (min-width: 1160px) {
+    .page-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.5rem; align-items: start; }
+    .ambient-rail { display: grid; gap: .75rem; position: sticky; top: 4.25rem; }
+  }
+  .amb-card { padding: .65rem .8rem; background: var(--card); border: 1px solid var(--border); border-radius: 4px; font-size: .78rem; }
+  .amb-card--live { border-left: 3px solid var(--positive, var(--discovery)); }
+  .amb-card--soon { border-left: 3px solid var(--caution); }
+  .amb-card--free { border-left: 3px solid var(--discovery); }
+  .amb-card__title { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 .4rem; }
+  .amb-card__empty { margin: 0; color: var(--muted); font-size: .76rem; }
+  .amb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .amb-item { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; }
+  .amb-jump { font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+  .amb-jump:hover { color: var(--discovery); }
+  .amb-link { color: var(--text); text-decoration: underline; }
+  .amb-meta { color: var(--muted); font-size: .72rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .amb-more { margin-top: .3rem; font-size: .72rem; color: var(--muted); }
+  .amb-all { display: inline-block; margin-top: .45rem; font-size: .74rem; color: var(--discovery); text-decoration: none; }
+  .amb-all:hover { text-decoration: underline; }
+  .amb-skim-text { margin: 0; color: var(--text); line-height: 1.4; }
+  .amb-stayup { margin-top: .35rem; font-size: .74rem; color: var(--dim-text); }
   
   [data-stack] { margin-block: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--edge-strong); }
   #panel-scoreboard { margin-top: 0; border-top: 0; padding-top: 0; }
@@ -1150,6 +1181,10 @@
     <button id="live-now-refresh" type="button" class="live-refresh" hidden>Refresh live now</button>
   </div>
   <div id="live-now-draws" data-key=""></div>
+  <details id="tennis-draw-picker" class="draw-picker" data-key="" hidden>
+    <summary id="tennis-draw-picker-summary">Browse tennis draws</summary>
+    <div id="tennis-draw-picker-list" class="draw-picker__list"></div>
+  </details>
   <details id="live-now-drawer" class="live-drawer" data-key="" hidden>
     <summary id="live-now-drawer-summary">Live feed details</summary>
     <ul id="live-now-drawer-list" class="live-drawer__list"></ul>
@@ -1159,23 +1194,26 @@
   <!-- One page: every section is always shown. A section with nothing to show is NOT hidden: its renderer sets data-collapse to the reason, and
        it becomes one line that names itself and says why, so a quiet section and a missing one stay distinguishable. The draw is the exception:
        it exists only for ?draw=<id> (hidden until then), mounted at the top of <main> directly under #live-now-draws so opening a live draw is immediate. -->
-  <main>
-    <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
-    <div id="my-slate" class="my-slate" hidden></div>
-    <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
-      <div id="sb-controls" class="sb-controls"></div>
-      <div id="desk"></div>
-      <div id="desk-alt" class="desk-alt" hidden></div>
-    </section>
-    <section id="panel-field-pick" data-stack data-label="Field's Pick" aria-label="Field's Pick"></section>
-    <section id="panel-scout-pick" data-stack data-label="Scout's Pick" aria-label="Scout's Pick"></section>
-    <section id="panel-deep-cuts" data-stack data-label="Deep Cuts" aria-label="Deep Cuts"></section>
-    <section id="panel-desk-note" class="desk-note" data-label="Desk Briefs" aria-label="Desk Briefs" data-collapse="no slate or night owl briefs yet"></section>
-    <section id="panel-pickem" data-stack data-label="Pick'em" aria-label="Pick'em"></section>
-    <section id="panel-stats" data-stack data-label="Stats" aria-label="Stats"></section>
-    <section id="panel-weather" data-stack data-label="Weather" aria-label="Weather"></section>
-    <section id="panel-watch-free" class="watch-free" data-label="Watch Free Tonight" aria-label="Watch Free Tonight" data-collapse="no slate loaded yet"></section>
-  </main>
+  <div class="page-layout">
+    <main>
+      <section id="panel-draw" data-stack data-label="Draw" aria-label="Draw" hidden></section>
+      <div id="my-slate" class="my-slate" hidden></div>
+      <section id="panel-scoreboard" data-stack data-label="Scoreboard" aria-label="Scoreboard">
+        <div id="sb-controls" class="sb-controls"></div>
+        <div id="desk"></div>
+        <div id="desk-alt" class="desk-alt" hidden></div>
+      </section>
+      <section id="panel-field-pick" data-stack data-label="Field's Pick" aria-label="Field's Pick"></section>
+      <section id="panel-scout-pick" data-stack data-label="Scout's Pick" aria-label="Scout's Pick"></section>
+      <section id="panel-deep-cuts" data-stack data-label="Deep Cuts" aria-label="Deep Cuts"></section>
+      <section id="panel-desk-note" class="desk-note" data-label="Desk Briefs" aria-label="Desk Briefs" data-collapse="no slate or night owl briefs yet"></section>
+      <section id="panel-pickem" data-stack data-label="Pick'em" aria-label="Pick'em"></section>
+      <section id="panel-stats" data-stack data-label="Stats" aria-label="Stats"></section>
+      <section id="panel-weather" data-stack data-label="Weather" aria-label="Weather"></section>
+      <section id="panel-watch-free" class="watch-free" data-label="Watch Free Tonight" aria-label="Watch Free Tonight" data-collapse="no slate loaded yet"></section>
+    </main>
+    <aside id="ambient-rail" class="ambient-rail" aria-label="Tonight at a glance"></aside>
+  </div>
 
   <!-- vendor/solid.js is placed by scripts/build-site.mjs, which copies solid-js's BROWSER build specifically. The package's `module` field points
        at dist/server.js, the SSR renderer; dist/solid.js is reachable only through the "browser" export condition, which a plain <script

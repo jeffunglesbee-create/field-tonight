@@ -264,6 +264,33 @@ let private showLiveDraws () =
                             ev.preventDefault ()
                             openDraw tid)
                     host.appendChild link |> ignore
+    match document.getElementById "tennis-draw-picker", document.getElementById "tennis-draw-picker-summary", document.getElementById "tennis-draw-picker-list" with
+    | picker, summary, list when not (isNull picker) && not (isNull summary) && not (isNull list) ->
+        let allTourneys =
+            match Map.tryFind LiveSources.BsdTennis liveSourceStates with
+            | Some state -> LiveSources.allTournaments state
+            | None -> []
+        if allTourneys.IsEmpty then
+            picker.setAttribute ("hidden", "")
+            picker.setAttribute ("data-key", "")
+        else
+            picker.removeAttribute "hidden"
+            let key = allTourneys |> List.map (fun t -> sprintf "%d:%d/%d" t.Id t.LiveCount t.TotalCount) |> String.concat ","
+            if picker.getAttribute "data-key" <> key then
+                picker.setAttribute ("data-key", key)
+                summary.textContent <- sprintf "Browse tennis draws (%d tournament%s)" (List.length allTourneys) (if List.length allTourneys = 1 then "" else "s")
+                list.innerHTML <- ""
+                for t in allTourneys do
+                    let btn = document.createElement "button"
+                    btn.className <- "draw-picker__btn"
+                    btn.setAttribute ("type", "button")
+                    btn.setAttribute ("data-draw-id", string t.Id)
+                    btn.textContent <-
+                        if t.LiveCount > 0 then sprintf "%s (%d live)" t.Name t.LiveCount
+                        else sprintf "%s (%d match%s)" t.Name t.TotalCount (if t.TotalCount = 1 then "" else "es")
+                    btn.addEventListener ("click", fun _ -> openDraw t.Id)
+                    list.appendChild btn |> ignore
+    | _ -> ()
 
 /// Expandable `<details>` drawer under `#live-now` listing the already-decoded live BSD
 /// tennis & soccer items, plus `LiveItem.LastUpdated` freshness. Rewritten only when `data-key`
@@ -550,7 +577,7 @@ let private clearSlateOnFailure () =
     onLivePanelsSync <- None
     triggerLiveTick <- None
     setRefreshButtonVisible false
-    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
+    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
         | el ->
@@ -716,6 +743,18 @@ let private start () =
                                       Attention.Reading = h.CurrentReading () })
                                 |> Seq.toList
                             AttentionView.render attnMount snaps (userServices ()) Scoreboard.jumpToGame)
+                    match document.getElementById "ambient-rail" with
+                    | null -> ()
+                    | ambMount ->
+                        Solid.createEffect (fun () ->
+                            let snaps : Attention.LiveSnapshot list =
+                                handles
+                                |> Seq.map (fun h ->
+                                    { Attention.Game = h.Game
+                                      Attention.State = h.EffectiveState ()
+                                      Attention.Reading = h.CurrentReading () })
+                                |> Seq.toList
+                            AmbientView.render ambMount games snaps (userServices ()) Scoreboard.jumpToGame)
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 

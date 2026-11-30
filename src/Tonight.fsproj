@@ -55,6 +55,7 @@
     <Compile Include="Scoreboard.fs" />
     <Compile Include="BroadcastView.fs" />
     <Compile Include="AttentionView.fs" />
+    <Compile Include="AmbientView.fs" />
     <Compile Include="PickView.fs" />
     <Compile Include="PickemView.fs" />
     <Compile Include="WeatherView.fs" />

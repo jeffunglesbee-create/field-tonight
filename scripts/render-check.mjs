@@ -412,6 +412,28 @@ const main = async () => {
     await page.close()
   }
 
+  // M. Phase 6: CSS Grid Desktop Ambient Rail (>= 1160px) + Tennis Tournament Picker
+  {
+    const { page, errors } = await open(`/?date=${DAY}`)
+    await page.waitForSelector('#tennis-draw-picker:not([hidden])', { timeout: 15000 }).catch(() => {})
+    const narrow = await page.evaluate(() => ({
+      railDisplay: getComputedStyle(document.getElementById('ambient-rail')).display,
+      pickerCount: document.querySelectorAll('#tennis-draw-picker .draw-picker__btn').length,
+    }))
+    await page.setViewportSize({ width: 1280, height: 1400 })
+    const wide = await page.evaluate(() => ({
+      layoutDisplay: getComputedStyle(document.querySelector('.page-layout')).display,
+      railDisplay: getComputedStyle(document.getElementById('ambient-rail')).display,
+      railCards: document.querySelectorAll('#ambient-rail .amb-card').length,
+      hasWatchFreeCard: !!document.querySelector('#ambient-rail [data-testid="ambient-free"]'),
+      hasSkimCard: !!document.querySelector('#ambient-rail [data-testid="ambient-skim"]'),
+    }))
+    check('Phase 6 Ambient Rail is hidden at 1000px, switches to CSS Grid at 1280px with glanceable cards, and Tennis Tournament Picker lists tournaments',
+      narrow.railDisplay === 'none' && narrow.pickerCount >= 2 && wide.layoutDisplay === 'grid' && wide.railDisplay === 'grid' && wide.railCards >= 3 && wide.hasWatchFreeCard && wide.hasSkimCard && errors.length === 0,
+      JSON.stringify({ narrow, wide, errors }))
+    await page.close()
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 1 viewport (1000 px), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

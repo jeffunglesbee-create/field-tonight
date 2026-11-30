@@ -5133,7 +5133,20 @@ let private crossSportAndEditorial () =
       Verify.check "Stats.rowLabel assigns distinct labels STAKES and TILT to new cross-sport rows"
           (fun r -> Stats.rowLabel r = "STAKES" || Stats.rowLabel r = "TILT")
           (Stats.StakesRow "2nd Leg · Agg: 2-1")
-          (Stats.OvertimeRow "regulation") ]
+          (Stats.OvertimeRow "regulation")
+
+      Verify.check "LiveSources.allTournaments includes tournaments between live matches and sorts live tournaments first"
+          (fun items ->
+              let ts = LiveSources.allTournaments (LiveSources.Answered items)
+              List.length ts = 2 && ts.[0].Id = 904 && ts.[0].LiveCount = 1 && ts.[1].Id = 215 && ts.[1].LiveCount = 0 && ts.[1].TotalCount = 1)
+          [ { LiveSources.Source = LiveSources.BsdTennis; Id = 1; Label = "A v B"; Detail = ""; TournamentId = Some 215; TournamentName = Some "Buenos Aires"; Liveness = LiveSources.NotStarted; LastUpdated = None }
+            { LiveSources.Source = LiveSources.BsdTennis; Id = 2; Label = "C v D"; Detail = ""; TournamentId = Some 904; TournamentName = Some "San Salvador"; Liveness = LiveSources.Live; LastUpdated = None } ]
+          [ { LiveSources.Source = LiveSources.BsdTennis; Id = 1; Label = "A v B"; Detail = ""; TournamentId = Some 215; TournamentName = Some "Buenos Aires"; Liveness = LiveSources.NotStarted; LastUpdated = None } ]
+
+      Verify.check "LiveSources.allTournaments returns empty on an Unavailable feed"
+          (fun st -> List.isEmpty (LiveSources.allTournaments st))
+          (LiveSources.Unavailable "timeout")
+          (LiveSources.Answered [ { LiveSources.Source = LiveSources.BsdTennis; Id = 2; Label = "C v D"; Detail = ""; TournamentId = Some 904; TournamentName = Some "San Salvador"; Liveness = LiveSources.Live; LastUpdated = None } ]) ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Forecasts", forecast ()
