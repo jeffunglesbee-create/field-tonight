@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200 } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
@@ -94,6 +94,9 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
       return json(route, contextBody ?? fx('context-2026-10-10-subset.json'))
     }
     if (p.startsWith('/analytics/newspaper/')) return pickStatus === 200 ? json(route, fx('pick-2026-07-07.json')) : json(route, { error: 'down' }, pickStatus)
+    // Scout's Gate C reads the NBA's ESPN standings and the NHL team summary (real captures of 2026-11-30); `clashStatus` makes both fail.
+    if (p === '/espn-standings/basketball/nba/standings') return clashStatus === 200 ? json(route, fx('standings-nba-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
+    if (p === '/nhl-stats/team/summary') return clashStatus === 200 ? json(route, fx('nhl-team-summary-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     if (p.startsWith('/v2/games')) return json(route, { games: [] })
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
@@ -350,7 +353,7 @@ const main = async () => {
     await page.close()
   }
 
-  // I. Phase 6: By Time / TV Guide switcher, Spoiler-Free mode, Pin to My Slate, Morning After Digest, Pick'em Season Ledger
+  // I. Phase 6: By Sport / By Window / By Network switcher, Spoiler-Free mode, Pin to My Slate, Morning After Digest, Pick'em Season Ledger
   {
     const { page, errors } = await open(`/?date=${DAY}`)
     await page.waitForSelector('#sb-more-controls-summary', { timeout: 15000 }).catch(() => {})
@@ -781,6 +784,40 @@ const main = async () => {
     else check('when the leaders feed cannot be read the game does not qualify, and nothing is invented in its place',
       !/Harden|NBA\.com/.test(t.scout) && t.collapse !== null && errors.length === 0, JSON.stringify({ t, errors }))
     await page.close()
+  }
+
+  // U. Scout's Gates C and D on the page (owner rulings 2026-11-30). The crafted game is scheduled, on a listed local outlet (MSG), with no odds and no series, so the gate under
+  // test is the ONLY one that can qualify it. Gate C: Heat's #1 offense against Celtics' #1 defense (ESPN), or the Ducks' #1 power play against the Predators' #1 penalty kill
+  // (NHL.com), from the real captures of 2026-11-30. Gate D: an FA Cup game qualifies on its competition alone.
+  {
+    const craft = (sport, home, away) => {
+      const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+      const g = body.games.regular.find(x => x.sport === sport)
+      Object.assign(g, { sport, home, away, streams: 'MSG', home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null, opening_odds: null, closing_odds: null, start_time: '2026-10-10T23:00:00.000Z' })
+      return JSON.stringify(body)
+    }
+    const scoutText = async (contextBody, opts = {}) => {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+      const errors = []; page.on('pageerror', e => errors.push(String(e)))
+      await mockRelay(page, { contextBody, ...opts })
+      await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
+      await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+      await page.waitForTimeout(400)
+      const t = await page.evaluate(() => ({ scout: (document.getElementById('panel-scout-pick') || {}).innerText || '', collapse: (document.getElementById('panel-scout-pick') || {}).getAttribute('data-collapse') }))
+      await page.close(); return { ...t, errors }
+    }
+    const nba = await scoutText(craft('NBA', 'Celtics', 'Heat'))
+    check('Scout\'s Pick names the NBA clash and credits ESPN when the standings answer',
+      /Heat's #1 offense \(119\.3 PPG\) against Celtics' #1 defense \(103\.3 PPG allowed\) \(ESPN\)/.test(nba.scout) && nba.errors.length === 0, JSON.stringify(nba))
+    const nhl = await scoutText(craft('NHL', 'Predators', 'Ducks'))
+    check('Scout\'s Pick names the NHL clash and credits NHL.com when the team summary answers',
+      /Anaheim Ducks' #1 power play \(33\.7%\) against Nashville Predators' #1 penalty kill \(89\.6%\) \(NHL\.com\)/.test(nhl.scout) && nhl.errors.length === 0, JSON.stringify(nhl))
+    const down = await scoutText(craft('NBA', 'Celtics', 'Heat'), { clashStatus: 500 })
+    check('when the standings cannot be read the game does not qualify on Gate C, and no clash is invented',
+      !/#1 offense|PPG/.test(down.scout) && down.collapse !== null && down.errors.length === 0, JSON.stringify(down))
+    const cup = await scoutText(craft('NBA', 'Arsenal', 'Chelsea').replace('"sport":"NBA"', '"sport":"FA Cup"'))
+    check('Scout\'s Pick qualifies an FA Cup game on its competition alone (Gate D), with no feed',
+      /tournament competition match \(FA Cup\)/.test(cup.scout) && cup.errors.length === 0, JSON.stringify(cup))
   }
 
   console.log(`\n${pass}/${total} checks passed`)

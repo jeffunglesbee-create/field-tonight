@@ -22,8 +22,8 @@ open Desk
 //   Gate 0  isNationalGame AND NOT WC          -> disqualify
 //   Gate A  hasSeriesContext                   -> qualify
 //   Gate B  hasMilestone (BDL within 5%)       -> qualify
-//   Gate C  hasStatAnomaly (deviation >= 0.25) -> qualify
-//   Gate D  hasWCStakes (MD2/MD3 pAdv variance)-> qualify
+//   Gate C  hasStatAnomaly (deviation >= 0.25) -> qualify      REPLACED 2026-11-30 by a matchup clash (`Clash.fs`)
+//   Gate D  hasWCStakes (MD2/MD3 pAdv variance)-> qualify      REPLACED 2026-11-30 by tournament stakes (`gateTournamentStakes`)
 //
 // ---------------------------------------------------------------------------
 // WHAT THIS PAYLOAD CAN ACTUALLY ANSWER
@@ -37,8 +37,8 @@ open Desk
 //   Gate 0  ANSWERABLE, differently — see `Broadcast` below.
 //   Gate A  ANSWERABLE from league/series.
 //   Gate B  NOT ANSWERABLE — no milestone or player data in this payload.
-//   Gate C  NOT ANSWERABLE — no stat-of-day, no deviation.
-//   Gate D  NOT ANSWERABLE — no World Cup scenario data.
+//   Gate C  ANSWERABLE since 2026-11-30, from two relay feeds (NBA ESPN standings, NHL team summary) read once per slate; see `Clash.fs`.
+//   Gate D  ANSWERABLE since 2026-11-30 for tournament competitions from `Game.Sport`; the NBA Cup needs `note`, which is not served yet.
 //   Gate E  ANSWERABLE — added 2026-11-15, not in the architecture doc: a
 //           coin-flip market, from the moneylines (see `gateCoinFlip`).
 //
@@ -266,13 +266,46 @@ let gateMilestoneFor (feed: Milestones.Feed) (game: Game) : Gate =
                     // One scope could not be read, so "no" cannot be said for it.
                     { Name = name; Answer = Unanswerable(sprintf "NBA milestone data (%s)" why) }
 
-let gateStatAnomaly : Gate =
-    { Name = "Gate C — stat anomaly >= 0.25"
-      Answer = Unanswerable "getStatOfDay deviation (PK%/DRTG/park factor; not in /context/date)" }
+/// Gate C, a MATCHUP CLASH (owner ruling 2026-11-30; `Clash.fs` states the rule and why the old `deviation >= 0.25` could never fire). NBA and NHL only; a feed that was not
+/// read or could not be read is `Unanswerable` with its reason, never a "no".
+let gateClashFor (feed: Clash.Feed) (game: Game) : Gate =
+    let name = "Gate C — a matchup clash"
+    match Clash.clashFor feed game.Sport game.Home game.Away with
+    | Clash.Clash text -> { Name = name; Answer = Qualifies text }
+    | Clash.NoClash why -> { Name = name; Answer = DoesNotQualify why }
+    | Clash.Cannot missing -> { Name = name; Answer = Unanswerable missing }
 
-let gateWorldCup : Gate =
-    { Name = "Gate D — World Cup MD2/MD3 stakes"
-      Answer = Unanswerable "WC scenario pAdv data (not in /context/date)" }
+/// Gate D, TOURNAMENT STAKES (owner ruling 2026-11-30; replaces the World Cup-only gate, which would have stayed `Unanswerable` until 2030).
+/// Two kinds of game qualify. A STANDALONE tournament competition is known from `Game.Sport` alone (no new feed). An IN-LEAGUE tournament (the NBA Cup) is known only from
+/// the game's `Note`: with a tournament marker it qualifies; with no note it is `Unanswerable` and never a "no", because `/context/date` does not yet populate `note`
+/// (a field-relay-nba change). The match is EXHAUSTIVE over `Sport`, so a sport added later does not compile until someone decides what it is.
+let private tournamentMarkers = [ "NBA Cup" ]
+
+let gateTournamentStakes (game: Game) : Gate =
+    let name = "Gate D — tournament stakes"
+    let competition = (sportMeta game.Sport).Label
+    let markerIn (note: string) = tournamentMarkers |> List.tryFind (fun m -> note.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0)
+    let embedded (why: string) =
+        match game.Note with
+        | Some note ->
+            match markerIn note with
+            | Some marker -> { Name = name; Answer = Qualifies(sprintf "a %s game (%s)" marker note) }
+            | None -> { Name = name; Answer = DoesNotQualify "the game's note names no tournament" }
+        | None -> { Name = name; Answer = Unanswerable(sprintf "the game's note (not served on /context/date yet; %s)" why) }
+    match game.Sport with
+    | Sport.FACup | Sport.EFLCup | Sport.EFLTrophy | Sport.FIFAWorldCup
+    | Sport.UEFAChampionsLeague | Sport.UEFAChampionsLeagueQualifying
+    | Sport.UEFAEuropaLeague | Sport.UEFAEuropaLeagueQualifying
+    | Sport.UEFAEuropaConferenceLeague | Sport.UEFAEuropaConferenceLeagueQualifying ->
+        { Name = name; Answer = Qualifies(sprintf "a tournament competition match (%s)" competition) }
+    | Sport.NBA -> embedded "the NBA Cup is played inside the league season"
+    | Sport.CFB -> embedded "playoff and bowl stages are played inside the college season"
+    | Sport.AFL | Sport.AFLW | Sport.MLB | Sport.MLS | Sport.WNBA | Sport.NFL | Sport.CFL
+    | Sport.LaLiga | Sport.Bundesliga | Sport.EPL | Sport.Ligue1 | Sport.SerieA | Sport.NHL | Sport.IPL | Sport.UFL ->
+        { Name = name; Answer = DoesNotQualify(sprintf "a regular-season league fixture (%s)" competition) }
+    | Sport.Golf | Sport.PGATour ->
+        { Name = name; Answer = Unanswerable "a tournament classification for individual-event sports (none ruled)" }
+    | Sport.Unrecognised raw -> { Name = name; Answer = Unanswerable(sprintf "a classification for the sport \"%s\" (not modelled)" raw) }
 
 // ---------------------------------------------------------------------------
 // Gate E — coin-flip market, answerable from the payload
@@ -383,21 +416,29 @@ let verdictOf (gates: Gate list) : ScoutVerdict =
                     | Qualifies _ | DoesNotQualify _ -> false)
             if unanswered.IsEmpty then NotQualifying gates else Indeterminate(unanswered, List.length gates)
 
-/// Every gate for one game, in the architecture doc's order.
-/// The gates for a game, Gate B read from `milestones`.
-let gatesWith (milestones: Milestones.Feed) (game: Game) (seriesEntries: int) : Gate list =
+/// The feeds Scout's gates read besides the game itself, each `NotRead` until the page has asked. One record, so a gate that needs a feed does not add a parameter to every
+/// function between the page and the gate (Gate B did that once; Gate C would have done it again).
+type Feeds =
+    { Milestones: Milestones.Feed
+      Clash: Clash.Feed }
+
+/// Nothing read: what every caller that predates the feeds, and the suite, passes.
+let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead }
+
+/// Every gate for one game, in the architecture doc's order, with the feeds read so far.
+let gatesWith (feeds: Feeds) (game: Game) (seriesEntries: int) : Gate list =
     [ gateBroadcast game.Streams
       gateSeries (Some game.League) seriesEntries
-      gateMilestoneFor milestones game
-      gateStatAnomaly
-      gateWorldCup
+      gateMilestoneFor feeds.Milestones game
+      gateClashFor feeds.Clash game
+      gateTournamentStakes game
       gateCoinFlip game ]
 
-/// With no milestone feed read (every caller that predates Gate B, and the suite).
-let gatesFor (game: Game) (seriesEntries: int) : Gate list = gatesWith Milestones.NotRead game seriesEntries
+/// With no feed read.
+let gatesFor (game: Game) (seriesEntries: int) : Gate list = gatesWith noFeeds game seriesEntries
 
-let scoutVerdictWith (milestones: Milestones.Feed) (game: Game) (seriesEntries: int) = verdictOf (gatesWith milestones game seriesEntries)
-let scoutVerdict (game: Game) (seriesEntries: int) = scoutVerdictWith Milestones.NotRead game seriesEntries
+let scoutVerdictWith (feeds: Feeds) (game: Game) (seriesEntries: int) = verdictOf (gatesWith feeds game seriesEntries)
+let scoutVerdict (game: Game) (seriesEntries: int) = scoutVerdictWith noFeeds game seriesEntries
 
 // ---------------------------------------------------------------------------
 // Choosing among qualifiers
@@ -466,7 +507,7 @@ type ScoutOutcome =
 /// the best game still to watch, so it rolls forward through the day as games
 /// end. A game under way stays in: it can still be watched. One pick at a time;
 /// a pick per daypart is filed separately (docs/CC-CMD-2026-11-15-scout-daypart-picks.md).
-let chooseScoutAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+let chooseScoutAtWith (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
     let isFinished (g: Game) =
         match gameStateAt now g with
         | Final _ -> true
@@ -474,9 +515,9 @@ let chooseScoutAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (games
     let allQualifiers =
         games
         |> List.choose (fun g ->
-            match scoutVerdictWith milestones g seriesEntries with
+            match scoutVerdictWith feeds g seriesEntries with
             | Qualifying gates ->
-                let order = gatesWith milestones g seriesEntries
+                let order = gatesWith feeds g seriesEntries
                 let best = gates |> List.map (precedenceOf order) |> List.min
                 let bestIsCoinFlip = (List.item best order).Name = (gateCoinFlip g).Name
                 Some(g, gates, best, (if bestIsCoinFlip then distanceFromEven g else None))
@@ -487,7 +528,7 @@ let chooseScoutAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (games
         games
         |> List.filter (fun g ->
             not (isFinished g)
-            && (match scoutVerdictWith milestones g seriesEntries with
+            && (match scoutVerdictWith feeds g seriesEntries with
                 | BroadcastUnknown _ -> true
                 | Qualifying _ | Disqualified _ | NotQualifying _ | Indeterminate _ -> false))
         |> List.length
@@ -520,14 +561,14 @@ let chooseScoutAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (games
               Finished = finished }
 
 let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
-    chooseScoutAtWith Milestones.NotRead now games seriesEntries
+    chooseScoutAtWith noFeeds now games seriesEntries
 
 /// At the wall clock. The view's entry point; tests use `chooseScoutAtWith`.
-let chooseScoutWith (milestones: Milestones.Feed) (games: Game list) (seriesEntries: int) : ScoutOutcome =
-    chooseScoutAtWith milestones DateTimeOffset.UtcNow games seriesEntries
+let chooseScoutWith (feeds: Feeds) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+    chooseScoutAtWith feeds DateTimeOffset.UtcNow games seriesEntries
 
 let chooseScout (games: Game list) (seriesEntries: int) : ScoutOutcome =
-    chooseScoutWith Milestones.NotRead games seriesEntries
+    chooseScoutWith noFeeds games seriesEntries
 
 /// One line naming what the verdict rests on.
 let verdictSummary (verdict: ScoutVerdict) =

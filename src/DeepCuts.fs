@@ -139,7 +139,7 @@ let private placeable (g: Game) : Result<DateTimeOffset, NotPlacedReason> =
 
 /// The whole board for a slate, at `now`. Every window of the day is listed, empty or
 /// not; every game is either in exactly one window or named in `NotPlaced`.
-let boardAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
+let boardAtWith (feeds: Scout.Feeds) (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
     let weekend = isWeekendDate slateDate
     let placed, notPlaced =
         games
@@ -159,19 +159,19 @@ let boardAtWith (milestones: Milestones.Feed) (now: DateTimeOffset) (slateDate: 
         windowsFor weekend
         |> List.map (fun w ->
             let gs = byWindow |> List.filter (fun (id, _) -> id = w.Id) |> List.map snd
-            { Window = w; Games = gs; Outcome = chooseScoutAtWith milestones now gs seriesEntries })
+            { Window = w; Games = gs; Outcome = chooseScoutAtWith feeds now gs seriesEntries })
       NotPlaced =
         notPlaced
         |> List.choose (fun (g, r) -> match r with Error why -> Some(g, why) | Ok _ -> None) }
 
 let boardAt (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
-    boardAtWith Milestones.NotRead now slateDate games seriesEntries
+    boardAtWith Scout.noFeeds now slateDate games seriesEntries
 
-let boardWith (milestones: Milestones.Feed) (slateDate: string) (games: Game list) (seriesEntries: int) =
-    boardAtWith milestones DateTimeOffset.UtcNow slateDate games seriesEntries
+let boardWith (feeds: Scout.Feeds) (slateDate: string) (games: Game list) (seriesEntries: int) =
+    boardAtWith feeds DateTimeOffset.UtcNow slateDate games seriesEntries
 
 let board (slateDate: string) (games: Game list) (seriesEntries: int) =
-    boardWith Milestones.NotRead slateDate games seriesEntries
+    boardWith Scout.noFeeds slateDate games seriesEntries
 
 let notPlacedText (why: NotPlacedReason) =
     match why with

@@ -748,6 +748,9 @@ let private start () =
             let userServices, setUserServices = Solid.createSignal initialServices
             // Scout's Gate B input (stats.nba.com leagueLeaders through the relay): read ONCE per slate load, below, and held here so the Scout panels redraw when it lands.
             let milestoneFeed, setMilestoneFeed = Solid.createSignal Milestones.NotRead
+            // Scout's Gate C reads two more feeds (below); the gates take both as ONE record.
+            let clashFeed, setClashFeed = Solid.createSignal Clash.NotRead
+            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
 
             let toggleService (svc: Broadcast.Service) =
@@ -933,6 +936,38 @@ let private start () =
                                         (seasonResult |> Result.map (fun r -> r.Body))
                                         (careerResult |> Result.map (fun r -> r.Body))))))
 
+            // Scout's Gate C (a matchup clash): the NBA's standings with points for and against (ESPN) and the NHL's team summary with power-play and penalty-kill (NHL.com), both
+            // through the relay, once per slate load and only when the slate has a game of that sport. A pinned capture reads nothing and says so; a failure is a named `Failed`.
+            // Each table is read on its own and fails on its own.
+            if games |> List.exists (fun g -> g.Sport = Sport.NBA || g.Sport = Sport.NHL) then
+                let wantNba = games |> List.exists (fun g -> g.Sport = Sport.NBA)
+                let wantNhl = games |> List.exists (fun g -> g.Sport = Sport.NHL)
+                match queryParam "data", Clash.nhlSeasonIdOf payload.Date with
+                | Some _, _ ->
+                    let pinned = Clash.Failed "not fetched on a pinned capture"
+                    setClashFeed (Clash.Answered(pinned, pinned))
+                | None, seasonId ->
+                    let notWanted = Error "not needed: no game of this sport on the slate"
+                    let nbaPull =
+                        if wantNba then Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + "/espn-standings/basketball/nba/standings")
+                        else Promise.lift notWanted
+                    let nhlPull =
+                        match wantNhl, seasonId with
+                        | false, _ -> Promise.lift notWanted
+                        | true, None -> Promise.lift (Error(sprintf "the slate date %s is not an ISO date, so the season is unknown" payload.Date))
+                        | true, Some id ->
+                            Epoch.fetchText epoch FETCH_TIMEOUT_MS
+                                (RELAY_BASE + "/nhl-stats/team/summary?limit=-1&cayenneExp=" + Fable.Core.JS.encodeURIComponent (sprintf "seasonId=%s and gameTypeId=2" id))
+                    nbaPull
+                    |> Promise.iter (fun nbaResult ->
+                        nhlPull
+                        |> Promise.iter (fun nhlResult ->
+                            Epoch.commit epoch (fun () ->
+                                setClashFeed (
+                                    Clash.ofBodies
+                                        (nbaResult |> Result.map (fun r -> r.Body))
+                                        (nhlResult |> Result.map (fun r -> r.Body))))))
+
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
@@ -948,7 +983,7 @@ let private start () =
                 // The watch links follow `My services` the way the cards and the ambient rail do: an effect over the same signal, its own root disposed with the epoch.
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) (milestoneFeed ()) games seriesEntries))
+                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) (scoutFeeds ()) games seriesEntries))
 
             // Deep Cuts: the same payload, one Scout's choice per window of the day.
             match document.getElementById "panel-deep-cuts" with
@@ -960,7 +995,7 @@ let private start () =
                     | Absent | EmptyOrFailed -> 0
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    Solid.createEffect (fun () -> PickView.renderDeepCutsWith mount (userServices ()) (milestoneFeed ()) payload.Date games seriesEntries))
+                    Solid.createEffect (fun () -> PickView.renderDeepCutsWith mount (userServices ()) (scoutFeeds ()) payload.Date games seriesEntries))
 
             // Field's Pick comes from a DIFFERENT route — the analytics
             // newspaper bundle, not /context/date — so it is fetched separately

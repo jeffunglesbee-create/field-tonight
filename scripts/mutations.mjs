@@ -2206,7 +2206,7 @@ export const MUTATIONS = [
   "id": "ed-stayup-evening-start",
   "file": "src/Editorial.fs",
   "claim": "Stay Up opens at 19:00 ET",
-  "find": "if etHour < 19 && etHour >= 4 then None",
+  "find": "if etHour < PRIME_START_ET_HOUR && etHour >= 4 then None",
   "replace": "if etHour < 18 && etHour >= 4 then None",
   "origin": "field-tonight"
  },
@@ -2214,8 +2214,8 @@ export const MUTATIONS = [
   "id": "ed-stayup-morning-end",
   "file": "src/Editorial.fs",
   "claim": "Stay Up closes at 04:00 ET",
-  "find": "if etHour < 19 && etHour >= 4 then None",
-  "replace": "if etHour < 19 && etHour >= 5 then None",
+  "find": "if etHour < PRIME_START_ET_HOUR && etHour >= 4 then None",
+  "replace": "if etHour < PRIME_START_ET_HOUR && etHour >= 5 then None",
   "origin": "field-tonight"
  },
  {

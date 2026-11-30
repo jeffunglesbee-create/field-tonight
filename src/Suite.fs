@@ -6469,14 +6469,198 @@ let private milestoneRows () =
 
       // The game carries a listed local outlet (MSG): with none, Scout holds a game back as BroadcastUnknown whatever else it has (owner ruling 2026-11-17).
       Verify.check "Gate B: Scout's verdict for a milestone game is Qualifying once the feed is read, and not before"
-          (fun feed -> match Scout.scoutVerdictWith feed { nbaGame "Cleveland Cavaliers" "Atlanta Hawks" with Streams = Some "MSG" } 0 with Scout.Qualifying _ -> true | _ -> false)
+          (fun feed -> match Scout.scoutVerdictWith { Scout.noFeeds with Milestones = feed } { nbaGame "Cleveland Cavaliers" "Atlanta Hawks" with Streams = Some "MSG" } 0 with Scout.Qualifying _ -> true | _ -> false)
           (real ())
           Milestones.NotRead
 
       Verify.check "Gate B: with no outlet listed, a milestone game is still held back as BroadcastUnknown (Gate 0's ruling is not overridden)"
-          (fun feed -> match Scout.scoutVerdictWith feed (nbaGame "Cleveland Cavaliers" "Atlanta Hawks") 0 with Scout.BroadcastUnknown _ -> true | _ -> false)
+          (fun feed -> match Scout.scoutVerdictWith { Scout.noFeeds with Milestones = feed } (nbaGame "Cleveland Cavaliers" "Atlanta Hawks") 0 with Scout.BroadcastUnknown _ -> true | _ -> false)
           (real ())
           Milestones.NotRead ]
+
+let private scoutGatesCD () =
+    // The REAL captures of 2026-11-30 (ESPN NBA standings, NHL.com team summary), decoded by the strict decoders. A synthetic league is used only where a real one cannot
+    // hold the property (the early-season guard needs a league of all-equal game counts).
+    let nbaFeed () = Clash.Answered(Clash.Loaded(Result.defaultWith failwith (Standings.nbaFromString (Fixtures.standingsNba ()))), Clash.Failed "not asked")
+    let nhlFeed () = Clash.Answered(Clash.Failed "not asked", Clash.Loaded(Result.defaultWith failwith (Standings.nhlSummaryFromString (Fixtures.nhlTeamSummary ()))))
+    let outcome feed (sport: Sport) home away = Clash.clashFor feed sport home away
+    let isClash (text: string) = function Clash.Clash t -> t = text | _ -> false
+    let nbaGame (home: string) (away: string) : Desk.Game =
+        { Id = "gcd"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "gcd"; BsdEventId = None; FinalizedAt = None }
+    let gateD (g: Desk.Game) = (Scout.gateTournamentStakes g).Answer
+    // A league of ten teams, five at (111, 111) and five at (109, 109): with `gp` games each. No team is more than 1 sd from the mean, so only the game count can pass the guard.
+    let league (gp: int) (lead: (string * float * float * int) option) : Standings.NbaRow list =
+        let row (name: string) (ppgFor: float) (ppgAgainst: float) (games: int) : Standings.NbaRow =
+            { Conference = "East"; Team = name; Abbrev = name; Seed = 1; Wins = games; Losses = 0; GamesPlayed = games; WinPct = 1.0; GamesBehind = 0.0
+              AvgPointsFor = ppgFor; AvgPointsAgainst = ppgAgainst; Diff = 0.0; LastTen = "-" }
+        [ for i in 1 .. 5 -> row (sprintf "High %d" i) 111.0 111.0 gp
+          for i in 1 .. 5 -> row (sprintf "Low %d" i) 109.0 109.0 gp ]
+        @ (match lead with Some(n, f, a, g) -> [ row n f a g ] | None -> [])
+    let feedOf rows = Clash.Answered(Clash.Loaded rows, Clash.Failed "not asked")
+
+    [ Verify.check "Gate C: a top-5 offense against a top-5 defense is a clash, in the ruling's words and with the source (real ESPN capture)"
+          (fun (home, away) -> isClash "Heat's #1 offense (119.3 PPG) against Celtics' #1 defense (103.3 PPG allowed) (ESPN)" (outcome (nbaFeed ()) Sport.NBA home away))
+          ("Heat", "Celtics")
+          ("Hawks", "Pacers")
+
+      Verify.check "Gate C: a top-5 offense against a BOTTOM-5 defense is a clash too (strength against weakness)"
+          (fun (home, away) -> isClash "Heat's #1 offense (119.3 PPG) against Bulls' #30 defense (121.7 PPG allowed) (ESPN)" (outcome (nbaFeed ()) Sport.NBA home away))
+          ("Heat", "Bulls")
+          ("Hawks", "Pacers")
+
+      Verify.check "Gate C: the clash is read in BOTH directions (the away side's offense against the home side's defense)"
+          (fun (home, away) -> (match outcome (nbaFeed ()) Sport.NBA home away with Clash.Clash t -> t.StartsWith "Heat's #1 offense" | _ -> false))
+          ("Celtics", "Heat")
+          ("Hawks", "Pacers")
+
+      Verify.check "Gate C: two middling teams are a DEFINED no, not a missing input"
+          (fun (home, away) -> (match outcome (nbaFeed ()) Sport.NBA home away with Clash.NoClash _ -> true | _ -> false))
+          ("Hawks", "Pacers")
+          ("Heat", "Celtics")
+
+      // THE BAND EDGES, on real teams: rank 5 is in and rank 6 is out, for an offense, for a top defense, and for a bottom defense (rank 26 of 30 is bottom-5, rank 25 is not).
+      Verify.check "Gate C: the FIFTH-best offense is in the top 5 and the sixth is not"
+          (fun (home, away) -> (match outcome (nbaFeed ()) Sport.NBA home away with Clash.Clash _ -> true | _ -> false))
+          ("Lakers", "Celtics")
+          ("Spurs", "Celtics")
+
+      Verify.check "Gate C: the FIFTH-best defense is a top defense and the sixth is not"
+          (fun (home, away) -> (match outcome (nbaFeed ()) Sport.NBA home away with Clash.Clash _ -> true | _ -> false))
+          ("Heat", "Pistons")
+          ("Heat", "Rockets")
+
+      Verify.check "Gate C: the 26th of 30 defenses is bottom-5 and the 25th is not"
+          (fun (home, away) -> (match outcome (nbaFeed ()) Sport.NBA home away with Clash.Clash _ -> true | _ -> false))
+          ("Rockets", "Nets")
+          ("Rockets", "Heat")
+
+      Verify.check "Gate C: the boundary clashes name the right ranks (Lakers #5 offense, Pistons #5 defense, Nets #26 defense)"
+          (fun (home, away, fragment: string) -> (match outcome (nbaFeed ()) Sport.NBA home away with Clash.Clash t -> t.Contains fragment | _ -> false))
+          ("Lakers", "Celtics", "Lakers' #5 offense")
+          ("Heat", "Pistons", "Nets' #26 defense")
+
+      Verify.check "Gate C: the early-season guard needs BOTH teams past 10 games (one thin side is enough to hold it back)"
+          (fun (lowGames: int) ->
+              let rows = league 12 None |> List.map (fun r -> if r.Team = "Low 1" then { r with GamesPlayed = lowGames } else r)
+              (match outcome (feedOf rows) Sport.NBA "High 1" "Low 1" with Clash.Clash _ -> true | _ -> false))
+          12
+          5
+
+      Verify.check "Gate C: the NHL season id follows the season the date belongs to (a November date is this year's, a July one last year's) and a non-date has none"
+          (fun (date, want) -> Clash.nhlSeasonIdOf date = want)
+          ("2026-11-30", Some "20262027")
+          ("2026-07-01", Some "20262027")
+
+      Verify.check "Gate C: the NHL season id for a summer date is the season that just ENDED"
+          (fun (date, want) -> Clash.nhlSeasonIdOf date = want)
+          ("2026-07-01", Some "20252026")
+          ("2026-11-30", Some "20252026")
+
+      Verify.check "Gate C: a date that is not an ISO date has no season id"
+          (fun (date: string) -> (Clash.nhlSeasonIdOf date).IsNone)
+          "not-a-date"
+          "2026-11-30"
+
+      Verify.check "Gate D: the NBA Cup marker is found whatever the case of the note"
+          (fun note -> (match gateD { nbaGame "A" "B" with Note = note } with Scout.Qualifies _ -> true | _ -> false))
+          (Some "emirates nba cup - quarterfinal")
+          (Some "regular season")
+
+      Verify.check "Gate C: the NHL's best power play against its best penalty kill is a clash (real NHL.com capture)"
+          (fun (home, away) -> isClash "Anaheim Ducks' #1 power play (33.7%) against Nashville Predators' #1 penalty kill (89.6%) (NHL.com)" (outcome (nhlFeed ()) Sport.NHL home away))
+          ("Ducks", "Predators")
+          ("Wild", "Jets")
+
+      Verify.check "Gate C: the NHL's best power play against its WORST penalty kill is a clash too"
+          (fun (home, away) -> (match outcome (nhlFeed ()) Sport.NHL home away with Clash.Clash t -> t.Contains "#32 penalty kill (58.9%)" | _ -> false))
+          ("Ducks", "Canucks")
+          ("Wild", "Jets")
+
+      Verify.check "Gate C: a feed that was not read is CANNOT TELL, never a no"
+          (fun (feed: Clash.Feed) -> (match outcome feed Sport.NBA "Heat" "Celtics" with Clash.Cannot why -> why.Contains "not read yet" | _ -> false))
+          Clash.NotRead
+          (nbaFeed ())
+
+      Verify.check "Gate C: a table that failed to load is CANNOT TELL and carries the reason"
+          (fun (feed: Clash.Feed) -> (match outcome feed Sport.NBA "Heat" "Celtics" with Clash.Cannot why -> why.Contains "HTTP 520" | _ -> false))
+          (Clash.Answered(Clash.Failed "HTTP 520", Clash.Loaded []))
+          (nbaFeed ())
+
+      Verify.check "Gate C: a team the table does not know is CANNOT TELL (a spelling never seen), not a no"
+          (fun (home: string) -> (match outcome (nbaFeed ()) Sport.NBA home "Celtics" with Clash.Cannot why -> why.Contains "Springfield Isotopes" | _ -> false))
+          "Springfield Isotopes"
+          "Heat"
+
+      Verify.check "Gate C: a game of another sport is a defined NO (clashes are measured for NBA and NHL only)"
+          (fun (sport: Sport) -> (match outcome (nbaFeed ()) sport "Arsenal" "Chelsea" with Clash.NoClash why -> why.Contains "NBA and NHL only" | _ -> false))
+          Sport.EPL
+          Sport.NBA
+
+      // THE EARLY-SEASON GUARD, both sides of its `or`.
+      Verify.check "Gate C: a clash between teams with fewer than 10 games and no outlier is NOT reported (ranks over a handful of games are noise)"
+          (fun gp -> (match outcome (feedOf (league gp None)) Sport.NBA "High 1" "Low 1" with Clash.NoClash _ -> true | _ -> false))
+          5
+          12
+
+      Verify.check "Gate C: ...and the same clash IS reported once both teams have played 10 games"
+          (fun gp -> (match outcome (feedOf (league gp None)) Sport.NBA "High 1" "Low 1" with Clash.Clash _ -> true | _ -> false))
+          12
+          5
+
+      Verify.check "Gate C: a real outlier (1.5 standard deviations from the league mean) is a clash at any game count; without one, the same teams are not"
+          (fun (gp: int, withStar: bool) ->
+              let rows = league gp (if withStar then Some("Star", 130.0, 111.0, gp) else None)
+              (match outcome (feedOf rows) Sport.NBA "Star" "Low 1" with Clash.Clash _ -> true | _ -> false))
+          (5, true)
+          (5, false)
+
+      Verify.check "Gate D: a standalone tournament competition qualifies from the sport alone, with no feed"
+          (fun sport -> (match gateD { nbaGame "Arsenal" "Chelsea" with Sport = sport } with Scout.Qualifies why -> why.Contains "tournament competition" | _ -> false))
+          Sport.FACup
+          Sport.EPL
+
+      Verify.check "Gate D: every UEFA competition and the World Cup qualify, and a league fixture does not"
+          (fun sport ->
+              [ Sport.UEFAChampionsLeague; Sport.UEFAChampionsLeagueQualifying; Sport.UEFAEuropaLeague; Sport.UEFAEuropaLeagueQualifying
+                Sport.UEFAEuropaConferenceLeague; Sport.UEFAEuropaConferenceLeagueQualifying; Sport.FIFAWorldCup; Sport.EFLCup; Sport.EFLTrophy ]
+              |> List.forall (fun s -> (match gateD { nbaGame "A" "B" with Sport = s } with Scout.Qualifies _ -> true | _ -> false))
+              && (match gateD { nbaGame "A" "B" with Sport = sport } with Scout.DoesNotQualify _ -> true | _ -> false))
+          Sport.NHL
+          Sport.FACup
+
+      Verify.check "Gate D: a regular-season league fixture is a defined no"
+          (fun sport -> (match gateD { nbaGame "A" "B" with Sport = sport } with Scout.DoesNotQualify why -> why.Contains "regular-season" | _ -> false))
+          Sport.EPL
+          Sport.FACup
+
+      Verify.check "Gate D: an NBA game with no note is CANNOT TELL (the NBA Cup is only knowable from the note, which /context/date does not serve yet), never a no"
+          (fun note -> (match gateD { nbaGame "A" "B" with Note = note } with Scout.Unanswerable why -> why.Contains "note" | _ -> false))
+          None
+          (Some "NBA Cup - Group Play - East Group A")
+
+      Verify.check "Gate D: an NBA game whose note names the NBA Cup qualifies, and quotes the note"
+          (fun note -> (match gateD { nbaGame "A" "B" with Note = note } with Scout.Qualifies why -> why.Contains "NBA Cup" && why.Contains "Group Play" | _ -> false))
+          (Some "NBA Cup - Group Play - East Group A")
+          (Some "Regular Season")
+
+      Verify.check "Gate D: an NBA game whose note names no tournament is a defined no"
+          (fun note -> (match gateD { nbaGame "A" "B" with Note = note } with Scout.DoesNotQualify _ -> true | _ -> false))
+          (Some "Regular Season")
+          None
+
+      Verify.check "Gate D: individual-event sports and sports the site does not model are CANNOT TELL, never a no"
+          (fun sport -> (match gateD { nbaGame "A" "B" with Sport = sport } with Scout.Unanswerable _ -> true | _ -> false))
+          Sport.Golf
+          Sport.NHL
+
+      Verify.check "Gate C and D are in the gate list, in the architecture's order, under their new names"
+          (fun (names: string list) -> (Scout.gatesFor (nbaGame "A" "B") 0 |> List.map (fun g -> g.Name)) = names)
+          [ "Gate 0 — already easy to find"; "Gate A — series context"; "Gate B — a player near a milestone"; "Gate C — a matchup clash"; "Gate D — tournament stakes"; "Gate E — coin-flip market" ]
+          [ "Gate C — stat anomaly >= 0.25" ] ]
 
 let private multiLeagueStandings () =
     let nbaJson = Fixtures.standingsNba ()
@@ -6643,6 +6827,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Weather", weather ()
       "Stats", stats ()
       "Palette themes", paletteThemes ()
+      "Scout gates C and D", scoutGatesCD ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()
