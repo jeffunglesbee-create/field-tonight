@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30T18:07:31.592Z",
+  "generated_at": "2026-11-30T18:45:28.063Z",
   "reads": {
     "nbaVariants": [
       {
         "label": "minimal 2026-27",
         "http": 520,
-        "ms": 40990,
+        "ms": 41022,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -14,7 +14,7 @@
       {
         "label": "full 2025-26",
         "http": 520,
-        "ms": 40786,
+        "ms": 40564,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -24,7 +24,7 @@
     "nbaTeamStats": {
       "path": "/nba-stats/leaguedashteamstats?MeasureType=Advanced&PerMode=PerGame&PlusMinus=N&PaceAdjust=N&Rank=N&Season=2026-27&Seaso...",
       "http": 520,
-      "ms": 40417,
+      "ms": 40449,
       "bytes": 22,
       "head": "nba-stats returned 520",
       "topKeys": null,
@@ -36,7 +36,7 @@
     "controls": {
       "relayClutchExact": {
         "http": 520,
-        "ms": 40550,
+        "ms": 40729,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -44,7 +44,7 @@
       },
       "relayTeamStatsFullParams": {
         "http": 520,
-        "ms": 40534,
+        "ms": 40436,
         "bytes": 22,
         "head": "nba-stats returned 520",
         "rows": null,
@@ -52,14 +52,14 @@
       },
       "runnerDirectTeamStats": {
         "http": null,
-        "ms": 45001,
+        "ms": 45000,
         "error": "TimeoutError: The operation was aborted due to timeout",
         "rows": null,
         "hasDefRating": null
       },
       "runnerDirectLeagueLeaders": {
         "http": 200,
-        "ms": 341,
+        "ms": 543,
         "bytes": 60286,
         "rows": 484,
         "hasDefRating": false
@@ -69,7 +69,7 @@
       {
         "path": "/team/powerplay?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
         "http": 200,
-        "ms": 151,
+        "ms": 136,
         "bytes": 14186,
         "topKeys": [
           "data",
@@ -127,7 +127,7 @@
       {
         "path": "/team/penaltykill?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
         "http": 200,
-        "ms": 51,
+        "ms": 83,
         "bytes": 14339,
         "topKeys": [
           "data",
@@ -185,7 +185,7 @@
       {
         "path": "/team/shotshares?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
         "http": 500,
-        "ms": 68,
+        "ms": 105,
         "bytes": 174,
         "topKeys": [
           "message",
@@ -200,7 +200,7 @@
       {
         "path": "/team/summary?limit=-1&cayenneExp=seasonId%3D20262027%20and%20gameTypeId%3D2",
         "http": 200,
-        "ms": 96,
+        "ms": 104,
         "bytes": 16734,
         "topKeys": [
           "data",
@@ -269,7 +269,7 @@
         "label": "NBA CDN standings",
         "path": "/nba/liveData/standings/standings_v2.json",
         "http": 403,
-        "ms": 213,
+        "ms": 83,
         "bytes": 16,
         "head": "nba returned 403",
         "topKeys": null,
@@ -282,7 +282,7 @@
         "label": "ESPN standings",
         "path": "/espn-standings/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=winpercent:d",
         "http": 200,
-        "ms": 260,
+        "ms": 129,
         "bytes": 165094,
         "topKeys": [
           "uid",
@@ -428,9 +428,184 @@
         }
       ]
     },
+    "gateRuleReach": {
+      "nbaAvgPointsAgainst": {
+        "n": 30,
+        "mean": 112.868,
+        "min": 103.25,
+        "max": 121.73684,
+        "maxDeviation": 0.0852,
+        "reachingGate": 0,
+        "gate": 0.25
+      },
+      "nbaAvgPointsFor": {
+        "n": 30,
+        "mean": 112.7865,
+        "min": 101.72222,
+        "max": 119.31579,
+        "maxDeviation": 0.0981,
+        "reachingGate": 0,
+        "gate": 0.25
+      },
+      "nhlPowerPlayPct": {
+        "n": 32,
+        "mean": 0.2207,
+        "min": 0.118811,
+        "max": 0.337078,
+        "maxDeviation": 0.5273,
+        "reachingGate": 7,
+        "gate": 0.25
+      },
+      "nhlPenaltyKillPct": {
+        "n": 32,
+        "mean": 0.7786,
+        "min": 0.589474,
+        "max": 0.895523,
+        "maxDeviation": 0.2429,
+        "reachingGate": 0,
+        "gate": 0.25
+      },
+      "nhlFaceoffWinPct": {
+        "n": 32,
+        "mean": 0.5005,
+        "min": 0.433974,
+        "max": 0.555713,
+        "maxDeviation": 0.133,
+        "reachingGate": 0,
+        "gate": 0.25
+      },
+      "nhlSource": {
+        "http": 200,
+        "ms": 42,
+        "rows": 32,
+        "xState": "vendor"
+      },
+      "allNbaTeams": [
+        [
+          "PHI",
+          112.57143
+        ],
+        [
+          "ATL",
+          111.8421
+        ],
+        [
+          "DET",
+          106.789474
+        ],
+        [
+          "MIA",
+          118.210526
+        ],
+        [
+          "BOS",
+          103.25
+        ],
+        [
+          "NY",
+          104.85
+        ],
+        [
+          "ORL",
+          110.63158
+        ],
+        [
+          "CLE",
+          117.35
+        ],
+        [
+          "TOR",
+          110.68421
+        ],
+        [
+          "CHI",
+          121.73684
+        ],
+        [
+          "WSH",
+          116.2
+        ],
+        [
+          "IND",
+          115.1
+        ],
+        [
+          "BKN",
+          119
+        ],
+        [
+          "CHA",
+          111.05556
+        ],
+        [
+          "MIL",
+          119.42857
+        ],
+        [
+          "SA",
+          105.47619
+        ],
+        [
+          "LAL",
+          111.15
+        ],
+        [
+          "HOU",
+          109.05
+        ],
+        [
+          "MIN",
+          105.809525
+        ],
+        [
+          "MEM",
+          110.2381
+        ],
+        [
+          "POR",
+          109.5
+        ],
+        [
+          "DAL",
+          111.68421
+        ],
+        [
+          "DEN",
+          115.166664
+        ],
+        [
+          "GS",
+          111.7
+        ],
+        [
+          "OKC",
+          110.8
+        ],
+        [
+          "PHX",
+          114.789474
+        ],
+        [
+          "NO",
+          121.14286
+        ],
+        [
+          "LAC",
+          116.052635
+        ],
+        [
+          "UTAH",
+          115.09524
+        ],
+        [
+          "SAC",
+          119.68421
+        ]
+      ]
+    },
     "clutchSnapshot": {
       "http": 200,
-      "ms": 352,
+      "ms": 226,
       "updated": "2026-11-11T12:45:24.194Z",
       "seasonType": "Regular Season",
       "teams": 30
@@ -438,19 +613,20 @@
     "nhlStatsPowerplay": {
       "path": "/nhl-stats/team/powerplay?cayenneExp=seasonId=20262027%20and%20gameTypeId=2",
       "http": 403,
-      "ms": 56,
+      "ms": 15,
       "body": {
         "error": "path not allowed",
         "path": "/team/powerplay",
         "allowed": [
-          "/shiftcharts"
+          "/shiftcharts",
+          "/team/summary"
         ]
       }
     },
     "nhlStandings": {
       "path": "/nhl/v1/standings/now",
       "http": 200,
-      "ms": 70,
+      "ms": 57,
       "rows": 32,
       "rowKeys": [
         "conferenceAbbrev",

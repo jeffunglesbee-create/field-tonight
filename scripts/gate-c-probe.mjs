@@ -50,6 +50,15 @@ export const espnEntries = body => {
   return out
 }
 
+/** How far each value is from the mean, as a fraction of the mean (the client's `deviation`), and how many reach `gate`. Pure; null for no values. */
+export const deviations = (values, gate = 0.25) => {
+  const v = values.filter(x => typeof x === 'number' && Number.isFinite(x))
+  const m = mean(v)
+  if (m === null) return null
+  const devs = v.map(x => Math.abs(x - m) / m)
+  return { n: v.length, mean: Math.round(m * 10000) / 10000, min: Math.min(...v), max: Math.max(...v), maxDeviation: Math.round(Math.max(...devs) * 10000) / 10000, reachingGate: devs.filter(d => d >= gate).length, gate }
+}
+
 /** Keys of a row that name something about points ALLOWED (opponent, against, allowed, defensive). Pure. */
 export const defenceKeys = keys => (keys ?? []).filter(k => /opp|against|allow|defen|def_|drtg/i.test(k))
 
@@ -77,6 +86,10 @@ const selfTest = () => {
   eq('ESPN entries are read across conference groups, stats by name', espnEntries(espn).map(e => [e.team, e.stats.avgPointsAgainst]), [['A', 110.5], ['B', 120]])
   eq('a flat standings body is read as one group', espnEntries({ standings: { entries: [{ team: { displayName: 'Z' }, stats: [] }] } }).map(e => e.team), ['Z'])
   eq('a body with no entries gives none, not an error', espnEntries({}), [])
+  eq('deviation is from the mean as a fraction of the mean', deviations([90, 110, 100]).maxDeviation, 0.1)
+  eq('a value exactly at the gate counts as reaching it', deviations([75, 125, 100], 0.25).reachingGate, 2)
+  eq('a narrow league never reaches a wide gate', deviations([100, 101, 99, 100], 0.25).reachingGate, 0)
+  eq('no numeric values is null, not a zero deviation', deviations([null, 'x']), null)
   eq('defence-like keys are found', defenceKeys(['PointsPG', 'OppPointsPG', 'avgPointsAgainst', 'wins']), ['OppPointsPG', 'avgPointsAgainst'])
   eq('none found is an empty list', specialTeamsKeys(['wins', 'losses']), [])
   const n0 = bad.length; eq('MUST-FAIL', drtgAnomalies(rs).anomalies.length, 1)
@@ -152,6 +165,23 @@ const main = async () => {
     const vals = ptsAgainst.map(x => x.avgPointsAgainst).filter(v => typeof v === 'number')
     out.reads.espnNbaEntries = { http: e.http, season: e.body?.seasons?.[0]?.displayName ?? null, teams: entries.length, statNames: names, defenceStatNames: defenceKeys(names), withAvgPointsAgainst: vals.length, mean: mean(vals) === null ? null : Math.round(mean(vals) * 100) / 100,
       min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null, sample: ptsAgainst.slice(0, 4) }
+  }
+  // THE CLIENT'S GATE RULE AGAINST THE REAL SPREAD (Rule 100: a premise needs one command that tries to refute it). The client fires Gate C at deviation >= 0.25, deviation being
+  // |value - league average| / league average. With the REAL values of each candidate metric, through the relay routes a consumer would use: how many teams could ever reach 0.25?
+  {
+    const e = await get('/espn-standings/basketball/nba/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=winpercent:desc', 40000)
+    const ents = espnEntries(e.body)
+    const s2 = await get('/nhl-stats/team/summary?limit=-1&cayenneExp=' + encodeURIComponent('seasonId=20262027 and gameTypeId=2'), 40000)
+    const rows = Array.isArray(s2.body?.data) ? s2.body.data : []
+    out.reads.gateRuleReach = {
+      nbaAvgPointsAgainst: deviations(ents.map(x => x.stats.avgPointsAgainst)),
+      nbaAvgPointsFor: deviations(ents.map(x => x.stats.avgPointsFor)),
+      nhlPowerPlayPct: deviations(rows.map(r => r.powerPlayPct)),
+      nhlPenaltyKillPct: deviations(rows.map(r => r.penaltyKillPct)),
+      nhlFaceoffWinPct: deviations(rows.map(r => r.faceoffWinPct)),
+      nhlSource: { http: s2.http, ms: s2.ms, rows: rows.length, xState: s2.state },
+    }
+    out.reads.gateRuleReach.allNbaTeams = ents.map(x => [x.abbr, x.stats.avgPointsAgainst])
   }
   const snap = await get('/nba-clutch/clutch_regular.json')
   out.reads.clutchSnapshot = { http: snap.http, ms: snap.ms, error: snap.error, head: snap.head, updated: snap.body?.updated ?? null, seasonType: snap.body?.seasonType ?? null, teams: snap.body?.teams ? Object.keys(snap.body.teams).length : null }
