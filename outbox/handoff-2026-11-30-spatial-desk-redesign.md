@@ -164,3 +164,50 @@ Upgrades `#ambient-rail` and eliminates in-grid card flip reflows:
    - **Couch Mode (`F` key)**: Chrome-free 2×2/3×2 wallboard of pinned `My Slate` games (builds on May 21 `iPad Ambient Mode Spec`).
    - **Morning-After Catch-Up Auto-Mode**: Auto-adapts past/all-Final dates to surface Pick'em final scorecard + Top 3 Amnesty Debriefs + Spoiler-Safe blind replay picks (RUWT Defense #4, pull-only).
    - **Printable Broadsheet (`@media print`)**: Pure-CSS 2-column ink-friendly print layout of tonight's slate, channels, Pick'em sheet, and briefs.
+
+---
+
+## 7. Addendum — Confirmed Rulings & Scout Gate C/D Lock-In (2026-11-30)
+
+This addendum reconciles the handoff above with `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md` (sections 3a–3f) and records the owner rulings locked in on 2026-11-30 after `6e5a2c4`. **Status: READY, NOTHING BUILT** (no source files changed).
+
+### 7.1 Spatial Desk Rulings Confirmed (superseding earlier draft details above)
+- **Palette & WCAG (`Phase A`):** Daylight Broadsheet ships live as the default (`[data-theme]` + `--team-light`/`--team-dark`, first paint follows `prefers-color-scheme`, masthead toggle in the same commit; Evening Dark `#121210` retires indigo). Failing light-mode tokens (`--must`, `--caution`, `--discovery`) are darkened minimally along their own hue until quantised hexes clear `>= 4.5:1` on `bg`/`card`/`card2`; `--edge-strong` is derived by the existing rule in `src/Palette.fs` to clear `>= 3.0:1`. Pairwise CIE76 `distinguishable` (`choosePair`) stays on light surfaces (falling back to plain text `None`, never an invented colour).
+- **Typography (`Phase A`):** System Georgia stack added as a 3rd `Typography.Font` case (Chakra Petch kept until told otherwise).
+- **Masthead & View Modes (`Phase B`):** Evolve `de8f2c7`'s existing compact `header.masthead` in place (do not rewrite from scratch). View modes resolve to **Option 1** (label-only, zero extra fetches): `By Sport` (`"sport"`), **`By Window`** (`"time"`, was `By Time`), **`By Network`** (`"tv"`, was `TV Guide`; zero `"TV Guide"` occurrences in `src/`, `site/`, `scripts/`). Separate single-concern refactor promotes the `17 / 19 / 21 ET` hour literals into named constants in `src/Editorial.fs` (`EARLY_EVENING_ET_HOUR = 17`, `PRIME_START_ET_HOUR = 19`, `NIGHT_OWL_ET_HOUR = 21`; the prototype's 9:30 PM ET is not adopted).
+- **4-Lens Workspace & Controls (`Phase C`):** Confirmed as superseding the 2026-11-27 one-page ruling (`render-check.mjs` lines 115–119 updated with Rule 90 proofs). `?lens=` is shareable and back/forward aware (overrides `localStorage`; live games never auto-switch lenses). Spoiler Shield defaults off and persists in `localStorage` inside `try/catch`. `⌘K` searches decoded games (team, sport, venue, network, `OTA`), the 4 lenses, and live tennis draws.
+- **Dossier (`Phase D`):** Hide empty sub-blocks (no `"not published"` placeholder); `< 640px` full-screen sheet, `640–1023px` slide-over; closing clears `?game=` via `history.replaceState` while keeping `?date=` and `?lens=`.
+- **Edition & Standings (`Phase E`):** Real decoded standings feeds only (audit `src/Standings.fs` first; no placeholder tabs). Lead story is deterministic and never a composite score (1. live with active named `Attention` condition -> 2. other live, free OTA before paid then national TV -> 3. upcoming, free OTA / national TV / earliest -> 4. final, most recent with debrief). Debrief + sparkline are Final-only (ADR-002 Amnesty) and masked by Spoiler Shield. Phase F stays deferred.
+
+### 7.2 Scout's Pick — Gate C: Matchup Clash (Owner Ruling, 2026-11-30)
+Supersedes the legacy client's `deviation >= 0.25` rule, which was measured in `outbox/gate-c-probe-latest.json` (`6e5a2c4`) to fire on **0 of 30 NBA teams** (`maxDeviation = 0.0852` PPG allowed / `0.0981` PPG for) and **0 of 32 NHL teams on PK%** (`maxDeviation = 0.2429`), while `stats.nba.com/leaguedashteamstats` fails (`520` via relay, `45s` timeout direct from runner).
+
+- **Live relay sources (both verified HTTP 200 through `field-relay-nba`):**
+  - **NBA:** `/espn-standings/basketball/nba/standings` (30 teams; `avgPointsFor`, `avgPointsAgainst`, `gamesPlayed`; attributed `(ESPN)`).
+  - **NHL:** `/nhl-stats/team/summary` (32 teams, newly allow-listed and deployed on the relay; `powerPlayPct`, `penaltyKillPct`, `gamesPlayed`; attributed `(NHL.com)`).
+- **Qualification rule (Matchup Clash — better copy, fewer single-team repeats):**
+  - **NBA:** Top-5 `avgPointsFor` vs. Top-5 `avgPointsAgainst` (*strength vs. strength*) **or** Top-5 `avgPointsFor` vs. Bottom-5 `avgPointsAgainst` (*strength vs. weakness*).
+    - Copy format: `"<Team A>'s #<R> offense (<X> PPG) against <Team B>'s #<R> defense (<Y> PPG allowed) (ESPN)"`.
+  - **NHL:** Top-5 `powerPlayPct` vs. Top-5 `penaltyKillPct` (*strength vs. strength*) **or** Top-5 `powerPlayPct` vs. Bottom-5 `penaltyKillPct` (*strength vs. weakness*).
+    - Copy format: `"<Team A>'s #<R> power play (<X>%) against <Team B>'s #<R> penalty kill (<Y>%) (NHL.com)"`.
+  - **Early-season noise guard (internal, not printed in copy):** require at least one team in the clash to sit `>= 1.5σ` from the league mean (or `gamesPlayed >= 10`).
+- **Honest states (matching Gate B's `Milestones.Feed` pattern):**
+  - Feed `NotRead` or `Failed` -> `Unanswerable` with the reason (never a false `DoesNotQualify`).
+  - Non-NBA/NHL sports -> `DoesNotQualify` (`"stat clashes are measured for NBA and NHL only"`).
+  - No composite score; strictly factual ranks and averages (ADR-002 clean).
+
+### 7.3 Scout's Pick — Gate D: Tournament Stakes (Owner Ruling, 2026-11-30)
+Supersedes `Scout.gateWorldCup` (`"Gate D — World Cup MD2/MD3 stakes"`), which would otherwise stay permanently `Unanswerable` until the 2030 World Cup. Gate D becomes **general Tournament Stakes**, covering **both** categories:
+
+1. **Standalone tournament competitions (answerable today from `Game.Sport`, zero new feeds):**
+   - `FACup`, `EFLCup`, `EFLTrophy`, `UEFAChampionsLeague`, `UEFAChampionsLeagueQualifying`, `UEFAEuropaLeague`, `UEFAEuropaLeagueQualifying`, `UEFAEuropaConferenceLeague`, `UEFAEuropaConferenceLeagueQualifying`, and `FIFAWorldCup` -> `Qualifies`.
+2. **In-league tournament games (all NBA Cup games — group play and knockout — plus future observed stages such as CFP/Bowls):**
+   - When `Game.Note` carries an explicit tournament marker (e.g. NBA Cup) -> `Qualifies`.
+   - When `Game.Note` is `None` on a sport with an embedded in-league tournament (e.g. `NBA` today, since `/context/date` does not populate `note` yet) -> `Unanswerable` (never a false `DoesNotQualify`).
+   - All other non-tournament regular-season sports (`EPL`, `LaLiga`, `Bundesliga`, `SerieA`, `Ligue1`, `NHL`, `MLB`, `NFL`, `MLS`, `WNBA`, `AFL`, `AFLW`, `CFL`, `IPL`, `UFL`) -> `DoesNotQualify`.
+- **Gate 0 interaction:** unchanged — national-only tournament broadcasts are still vetoed as easy to find, while local/RSN/ESPN+ tournament games (including local-TV NBA Cup group play) qualify for Scout's Pick.
+- **Cross-repo follow-up (`field-relay-nba`):** surface ESPN's `competitions[0].notes[0].headline` onto `/context/date` `note` so live NBA Cup games trip Gate D automatically (probe a real NBA Cup date first to confirm the exact ESPN string).
+
+### 7.4 How Gate C & Gate D Fit the Phased Rollout
+- Both gates are **orthogonal** to Spatial Desk Phases A–E (touching `Scout.fs`, a new Gate C module, `Program.fs` feed fetch for Gate C, `Suite.fs`, and `mutations.mjs`), and directly enrich **Lens 2 (`The Edition`)** (`#panel-scout-pick` and `#panel-deep-cuts`) in Phases C and E.
+
