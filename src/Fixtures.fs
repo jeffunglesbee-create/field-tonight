@@ -42,6 +42,11 @@ let mutable private loaded : Map<string, string> = Map.empty
 let paths =
     [ "fixtures/nba-stats-leaders-season-2026-27-20261130.json"
       "fixtures/nba-stats-leaders-career-20261130.json"
+      "fixtures/standings-nba-2026-11-30.json"
+      "fixtures/standings-nhl-2026-11-30.json"
+      "fixtures/nhl-team-summary-2026-11-30.json"
+      "fixtures/standings-ucl-2026-11-30.json"
+      "fixtures/standings-mls-2026-11-30.json"
       "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
       "data/tennis-draw.json"
@@ -73,6 +78,13 @@ let private read (path: string) : string =
 /// pairing a forecast with its own hindsight, which is why the card checks below
 /// build their fixtures at instants AFTER this capture's own date.
 let standingsEng1 () : string = read "data/standings-eng1-2026-11-08.json"
+
+/// Real relay captures of 2026-11-30 for Phase E multi-league tables and Gate C matchup splits.
+let standingsNba () : string = read "fixtures/standings-nba-2026-11-30.json"
+let standingsNhl () : string = read "fixtures/standings-nhl-2026-11-30.json"
+let nhlTeamSummary () : string = read "fixtures/nhl-team-summary-2026-11-30.json"
+let standingsUcl () : string = read "fixtures/standings-ucl-2026-11-30.json"
+let standingsMls () : string = read "fixtures/standings-mls-2026-11-30.json"
 
 /// Production's recorded statsapi schedule response.
 ///

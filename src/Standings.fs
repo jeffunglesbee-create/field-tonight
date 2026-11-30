@@ -92,3 +92,280 @@ let private rowsDecoder : Decoder<TableRow list> =
 /// The rows of a standings payload, or the reason there are none.
 let fromString (json: string) : Result<TableRow list, string> =
     Decode.fromString rowsDecoder json
+
+// ---------------------------------------------------------------------------
+// Phase E & Gate C multi-league standings and special-teams decoders
+// ---------------------------------------------------------------------------
+//
+// Each decoder follows the same contract as `fromString` above:
+//   - a missing or non-finite stat is an Error naming the team and field, never 0
+//   - an empty list is an Error, never []
+//   - duplicate team names are an Error, never resolved by position
+//
+// Probed live against `field-relay-nba` on 2026-11-30 (real captures under
+// `test/fixtures/`):
+//   - NBA: `/espn-standings/basketball/nba/standings` (30 teams, 2 conferences)
+//   - NHL: `/nhl/v1/standings/now` (32 teams)
+//   - NHL special teams: `/nhl-stats/team/summary` (32 teams)
+//   - MLS: `/espn-standings/soccer/usa.1/standings` (30 teams, 2 conferences)
+
+type private RichStat =
+    { Name: string
+      Value: float option
+      DisplayValue: string option }
+
+let private richStatDecoder : Decoder<RichStat> =
+    Decode.object (fun get ->
+        { Name = get.Required.Field "name" Decode.string
+          Value = get.Optional.Field "value" Decode.float
+          DisplayValue = get.Optional.Field "displayValue" Decode.string })
+
+let private richWhole (stats: RichStat list) (name: string) : Result<int, string> =
+    match stats |> List.tryFind (fun s -> s.Name = name) with
+    | None -> Error(sprintf "missing stat \"%s\"" name)
+    | Some { Value = None } -> Error(sprintf "stat \"%s\" has no value" name)
+    | Some { Value = Some v } ->
+        if abs v < 1000000.0 && v = System.Math.Floor v then Ok(int v)
+        else Error(sprintf "stat \"%s\" is %g, not a whole number" name v)
+
+let private richFloat (stats: RichStat list) (name: string) : Result<float, string> =
+    match stats |> List.tryFind (fun s -> s.Name = name) with
+    | None -> Error(sprintf "missing stat \"%s\"" name)
+    | Some { Value = None } -> Error(sprintf "stat \"%s\" has no value" name)
+    | Some { Value = Some v } ->
+        if not (System.Double.IsNaN v) && not (System.Double.IsInfinity v) then Ok v
+        else Error(sprintf "stat \"%s\" is not finite" name)
+
+let private richDisplay (stats: RichStat list) (name: string) : Result<string, string> =
+    match stats |> List.tryFind (fun s -> s.Name = name) with
+    | None -> Error(sprintf "missing stat \"%s\"" name)
+    | Some { DisplayValue = None } -> Error(sprintf "stat \"%s\" has no displayValue" name)
+    | Some { DisplayValue = Some s } ->
+        let trimmed = s.Trim()
+        if trimmed = "" then Error(sprintf "stat \"%s\" has blank displayValue" name)
+        else Ok trimmed
+
+let private espnEntryBase : Decoder<string * string * RichStat list> =
+    Decode.object (fun get ->
+        let name = get.Required.At [ "team"; "shortDisplayName" ] Decode.string
+        let abbr = get.Required.At [ "team"; "abbreviation" ] Decode.string
+        let stats = get.Required.Field "stats" (Decode.list richStatDecoder)
+        name, abbr, stats)
+
+let private duplicatedBy (keyOf: 'a -> string) (rows: 'a list) : string list =
+    rows
+    |> List.countBy keyOf
+    |> List.filter (fun (_, count) -> count > 1)
+    |> List.map fst
+
+let private finiteFloat (label: string) : Decoder<float> =
+    Decode.float
+    |> Decode.andThen (fun v ->
+        if not (System.Double.IsNaN v) && not (System.Double.IsInfinity v) then Decode.succeed v
+        else Decode.fail (sprintf "%s is not finite" label))
+
+// ── NBA (/espn-standings/basketball/nba/standings) ─────────────────────────
+
+type NbaRow =
+    { Conference: string
+      Team: string
+      Abbrev: string
+      Seed: int
+      Wins: int
+      Losses: int
+      GamesPlayed: int
+      WinPct: float
+      GamesBehind: float
+      AvgPointsFor: float
+      AvgPointsAgainst: float
+      Diff: float
+      LastTen: string }
+
+let private nbaEntryDecoder (conference: string) : Decoder<NbaRow> =
+    espnEntryBase
+    |> Decode.andThen (fun (team, abbrev, stats) ->
+        let res =
+            richWhole stats "playoffSeed" |> Result.bind (fun seed ->
+            richWhole stats "wins" |> Result.bind (fun wins ->
+            richWhole stats "losses" |> Result.bind (fun losses ->
+            richFloat stats "winPercent" |> Result.bind (fun winPct ->
+            richFloat stats "gamesBehind" |> Result.bind (fun gb ->
+            richFloat stats "avgPointsFor" |> Result.bind (fun ppgFor ->
+            richFloat stats "avgPointsAgainst" |> Result.bind (fun ppgAgainst ->
+            richFloat stats "differential" |> Result.bind (fun diff ->
+            richDisplay stats "Last Ten Games" |> Result.map (fun l10 ->
+                { Conference = conference
+                  Team = team
+                  Abbrev = abbrev
+                  Seed = seed
+                  Wins = wins
+                  Losses = losses
+                  GamesPlayed = wins + losses
+                  WinPct = winPct
+                  GamesBehind = gb
+                  AvgPointsFor = ppgFor
+                  AvgPointsAgainst = ppgAgainst
+                  Diff = diff
+                  LastTen = l10 })))))))))
+        match res with
+        | Ok row -> Decode.succeed row
+        | Error why -> Decode.fail (sprintf "%s: %s" team why))
+
+let private nbaChildDecoder : Decoder<NbaRow list> =
+    Decode.field "name" Decode.string
+    |> Decode.andThen (fun conf ->
+        Decode.at [ "standings"; "entries" ] (Decode.list (nbaEntryDecoder conf)))
+
+let private nbaRowsDecoder : Decoder<NbaRow list> =
+    Decode.field "children" (Decode.list nbaChildDecoder)
+    |> Decode.map List.concat
+    |> Decode.andThen (fun rows ->
+        match rows, duplicatedBy (fun r -> r.Team) rows with
+        | [], _ -> Decode.fail "the NBA table has no entries"
+        | _, [] -> Decode.succeed (rows |> List.sortBy (fun r -> r.Conference, r.Seed))
+        | _, names -> Decode.fail (sprintf "more than one NBA row answers to: %s" (String.concat ", " names)))
+
+let nbaFromString (json: string) : Result<NbaRow list, string> =
+    Decode.fromString nbaRowsDecoder json
+
+// ── NHL standings (/nhl/v1/standings/now) ──────────────────────────────────
+
+type NhlRow =
+    { Conference: string
+      Division: string
+      Team: string
+      Abbrev: string
+      GamesPlayed: int
+      Wins: int
+      Losses: int
+      OtLosses: int
+      Points: int
+      GoalDiff: int
+      WildcardSequence: int
+      LastTen: string
+      Streak: string }
+
+let private nhlEntryDecoder : Decoder<NhlRow> =
+    Decode.object (fun get ->
+        let l10w = get.Required.Field "l10Wins" Decode.int
+        let l10l = get.Required.Field "l10Losses" Decode.int
+        let l10o = get.Required.Field "l10OtLosses" Decode.int
+        let sc = get.Required.Field "streakCode" Decode.string
+        let sn = get.Required.Field "streakCount" Decode.int
+        { Conference = get.Required.Field "conferenceName" Decode.string
+          Division = get.Required.Field "divisionName" Decode.string
+          Team = get.Required.At [ "teamName"; "default" ] Decode.string
+          Abbrev = get.Required.At [ "teamAbbrev"; "default" ] Decode.string
+          GamesPlayed = get.Required.Field "gamesPlayed" Decode.int
+          Wins = get.Required.Field "wins" Decode.int
+          Losses = get.Required.Field "losses" Decode.int
+          OtLosses = get.Required.Field "otLosses" Decode.int
+          Points = get.Required.Field "points" Decode.int
+          GoalDiff = get.Required.Field "goalDifferential" Decode.int
+          WildcardSequence = get.Required.Field "wildcardSequence" Decode.int
+          LastTen = sprintf "%d-%d-%d" l10w l10l l10o
+          Streak = sprintf "%s%d" sc sn })
+
+let private nhlRowsDecoder : Decoder<NhlRow list> =
+    Decode.field "standings" (Decode.list nhlEntryDecoder)
+    |> Decode.andThen (fun rows ->
+        match rows, duplicatedBy (fun r -> r.Team) rows with
+        | [], _ -> Decode.fail "the NHL table has no entries"
+        | _, [] -> Decode.succeed rows
+        | _, names -> Decode.fail (sprintf "more than one NHL row answers to: %s" (String.concat ", " names)))
+
+let nhlFromString (json: string) : Result<NhlRow list, string> =
+    Decode.fromString nhlRowsDecoder json
+
+// ── NHL special teams (/nhl-stats/team/summary) ────────────────────────────
+
+type NhlSummaryRow =
+    { Team: string
+      GamesPlayed: int
+      PowerPlayPct: float
+      PenaltyKillPct: float
+      GoalsForPerGame: float
+      GoalsAgainstPerGame: float }
+
+let private nhlSummaryEntryDecoder : Decoder<NhlSummaryRow> =
+    Decode.object (fun get ->
+        { Team = get.Required.Field "teamFullName" Decode.string
+          GamesPlayed = get.Required.Field "gamesPlayed" Decode.int
+          PowerPlayPct = get.Required.Field "powerPlayPct" (finiteFloat "powerPlayPct")
+          PenaltyKillPct = get.Required.Field "penaltyKillPct" (finiteFloat "penaltyKillPct")
+          GoalsForPerGame = get.Required.Field "goalsForPerGame" (finiteFloat "goalsForPerGame")
+          GoalsAgainstPerGame = get.Required.Field "goalsAgainstPerGame" (finiteFloat "goalsAgainstPerGame") })
+
+let private nhlSummaryRowsDecoder : Decoder<NhlSummaryRow list> =
+    Decode.field "data" (Decode.list nhlSummaryEntryDecoder)
+    |> Decode.andThen (fun rows ->
+        match rows, duplicatedBy (fun r -> r.Team) rows with
+        | [], _ -> Decode.fail "the NHL team summary has no entries"
+        | _, [] -> Decode.succeed rows
+        | _, names -> Decode.fail (sprintf "more than one NHL summary row answers to: %s" (String.concat ", " names)))
+
+let nhlSummaryFromString (json: string) : Result<NhlSummaryRow list, string> =
+    Decode.fromString nhlSummaryRowsDecoder json
+
+// ── MLS (/espn-standings/soccer/usa.1/standings) ───────────────────────────
+
+type MlsRow =
+    { Conference: string
+      Team: string
+      Abbrev: string
+      Rank: int
+      Played: int
+      Wins: int
+      Ties: int
+      Losses: int
+      Points: int
+      GoalsFor: int
+      GoalsAgainst: int
+      GoalDiff: int }
+
+let private mlsEntryDecoder (conference: string) : Decoder<MlsRow> =
+    espnEntryBase
+    |> Decode.andThen (fun (team, abbrev, stats) ->
+        let res =
+            richWhole stats "rank" |> Result.bind (fun rank ->
+            richWhole stats "gamesPlayed" |> Result.bind (fun played ->
+            richWhole stats "wins" |> Result.bind (fun wins ->
+            richWhole stats "ties" |> Result.bind (fun ties ->
+            richWhole stats "losses" |> Result.bind (fun losses ->
+            richWhole stats "points" |> Result.bind (fun points ->
+            richWhole stats "pointsFor" |> Result.bind (fun gf ->
+            richWhole stats "pointsAgainst" |> Result.bind (fun ga ->
+            richWhole stats "pointDifferential" |> Result.map (fun gd ->
+                { Conference = conference
+                  Team = team
+                  Abbrev = abbrev
+                  Rank = rank
+                  Played = played
+                  Wins = wins
+                  Ties = ties
+                  Losses = losses
+                  Points = points
+                  GoalsFor = gf
+                  GoalsAgainst = ga
+                  GoalDiff = gd })))))))))
+        match res with
+        | Ok row -> Decode.succeed row
+        | Error why -> Decode.fail (sprintf "%s: %s" team why))
+
+let private mlsChildDecoder : Decoder<MlsRow list> =
+    Decode.field "name" Decode.string
+    |> Decode.andThen (fun conf ->
+        Decode.at [ "standings"; "entries" ] (Decode.list (mlsEntryDecoder conf)))
+
+let private mlsRowsDecoder : Decoder<MlsRow list> =
+    Decode.field "children" (Decode.list mlsChildDecoder)
+    |> Decode.map List.concat
+    |> Decode.andThen (fun rows ->
+        match rows, duplicatedBy (fun r -> r.Team) rows with
+        | [], _ -> Decode.fail "the MLS table has no entries"
+        | _, [] -> Decode.succeed (rows |> List.sortBy (fun r -> r.Conference, r.Rank))
+        | _, names -> Decode.fail (sprintf "more than one MLS row answers to: %s" (String.concat ", " names)))
+
+let mlsFromString (json: string) : Result<MlsRow list, string> =
+    Decode.fromString mlsRowsDecoder json
+

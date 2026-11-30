@@ -131,6 +131,23 @@ Read in full and checked against the repo and the relay source (2026-11-30):
 - **Correction to 3g item 1:** NHL special-teams data is no longer "no live source" (the relay now allow-lists `/team/summary`; probe shows 32 rows from the NHL host). Still no source for: NBA Off/Def Rating (stats.nba.com 520; ESPN points for/against are a different measure and must be labelled PPG, not rating), and 5v5 xGF%. So Phase E's matchup-splits can include NHL PP%/PK% and NBA PPG for/against, with their rank copy from section 7.2, and must NOT include Off/Def Rtg or xGF%.
 - Gate C and D (section 7.2, 7.3) are separate work from Phases A-E (touch `Scout.fs`, `Program.fs`, `Suite.fs`, `mutations.mjs`). Not built; each needs its own session doc. Gate D's NBA branch stays `Unanswerable` until field-relay-nba populates `note` from ESPN (not done; relay change, own CC-CMD per BUILD-ON-A after searching existing ones).
 
+## 3i. Phase E blockers resolved (2026-11-30, live relay captures + strict decoders)
+
+Both Phase E blockers from 3g/3h are now resolved:
+
+1. **League Table Switcher (`Standings.fs` coverage):** Five live relay routes were probed HTTP 200 on 2026-11-30, captured under `test/fixtures/`, and backed by strict decoders in `src/Standings.fs` (missing stat, duplicate team, and empty list all refused with named errors) plus counterexample-backed rows in `src/Suite.fs`:
+   - **EPL** (`/espn-standings/soccer/eng.1/standings`, existing `Standings.fromString`, 20 clubs)
+   - **UEFA Champions League** (`/espn-standings/soccer/uefa.champions/standings`, `test/fixtures/standings-ucl-2026-11-30.json`, 36 clubs via `Standings.fromString`; UEL/UECL share the same decoder)
+   - **NBA** (`/espn-standings/basketball/nba/standings`, `test/fixtures/standings-nba-2026-11-30.json`, 30 teams across East/West via `Standings.nbaFromString`)
+   - **NHL** (`/nhl/v1/standings/now`, `test/fixtures/standings-nhl-2026-11-30.json`, 32 teams via `Standings.nhlFromString`)
+   - **MLS** (`/espn-standings/soccer/usa.1/standings`, `test/fixtures/standings-mls-2026-11-30.json`, 30 teams across East/West via `Standings.mlsFromString`)
+   - **NHL Special Teams** (`/nhl-stats/team/summary`, `test/fixtures/nhl-team-summary-2026-11-30.json`, 32 teams via `Standings.nhlSummaryFromString` — also reused by Gate C)
+2. **Tonight's Matchup Splits scope (no placeholders, no dead feeds):** NBA Off/Def Rating (`stats.nba.com/leaguedashteamstats` 520/timeout) and NHL 5v5 xGF% (`api.nhle.com/team/shotshares` 500) are **explicitly dropped** from Phase E. Matchup Splits ships strictly with live decoded metrics:
+   - **NHL:** Records + L10 + Streak (`nhlFromString`), Special Teams `PP%` / `PK%` and `GF/G` / `GA/G` (`nhlSummaryFromString`, attributed `(NHL.com)`).
+   - **NBA:** Records + L10, `PPG For` / `PPG Allowed` / `Point Diff` (`nbaFromString`, explicitly labeled **PPG**, never Rating, attributed `(ESPN)`).
+   - **EPL / UEFA / MLS:** Table rank, `PTS`, `GD`, `GF/GA`.
+   - **Outdoor games:** Venue & Weather (existing `Weather.fs`).
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:

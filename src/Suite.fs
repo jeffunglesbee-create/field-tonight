@@ -6286,9 +6286,162 @@ let private milestoneRows () =
           (real ())
           Milestones.NotRead ]
 
+let private multiLeagueStandings () =
+    let nbaJson = Fixtures.standingsNba ()
+    let nhlJson = Fixtures.standingsNhl ()
+    let nhlSumJson = Fixtures.nhlTeamSummary ()
+    let uclJson = Fixtures.standingsUcl ()
+    let mlsJson = Fixtures.standingsMls ()
+
+    [ Verify.check "NBA standings capture decodes to 30 teams across both conferences sorted by seed"
+          (fun (json: string) ->
+              match Standings.nbaFromString json with
+              | Ok rows ->
+                  let east = rows |> List.filter (fun r -> r.Conference = "Eastern Conference")
+                  let west = rows |> List.filter (fun r -> r.Conference = "Western Conference")
+                  List.length rows = 30
+                  && List.length east = 15
+                  && List.length west = 15
+                  && (east |> List.map (fun r -> r.Seed)) = [ 1 .. 15 ]
+                  && (rows |> List.exists (fun r -> r.Abbrev = "BOS" && r.AvgPointsAgainst > 100.0 && r.LastTen <> ""))
+              | Error _ -> false)
+          nbaJson
+          "{}"
+
+      Verify.check "NBA standings refuses a missing stat by name, never reading zero"
+          (fun (json: string) ->
+              match Standings.nbaFromString json with
+              | Error why -> why.Contains "avgPointsAgainst"
+              | Ok _ -> false)
+          (nbaJson.Replace("\"name\":\"avgPointsAgainst\"", "\"name\":\"avgPointsAgainstX\""))
+          nbaJson
+
+      Verify.check "NBA standings refuses duplicate team names whole"
+          (fun (json: string) ->
+              match Standings.nbaFromString json with
+              | Error why -> why.Contains "more than one NBA row answers to: Celtics"
+              | Ok _ -> false)
+          (nbaJson.Replace("\"shortDisplayName\":\"Bucks\"", "\"shortDisplayName\":\"Celtics\""))
+          nbaJson
+
+      Verify.check "NBA standings refuses empty entries, never returning an empty table"
+          (fun (json: string) ->
+              match Standings.nbaFromString json with
+              | Error why -> why.Contains "no entries"
+              | Ok _ -> false)
+          "{\"children\":[{\"name\":\"Eastern Conference\",\"standings\":{\"entries\":[]}}]}"
+          nbaJson
+
+      Verify.check "NHL standings capture decodes to 32 teams with conference, division, points, L10 and streak"
+          (fun (json: string) ->
+              match Standings.nhlFromString json with
+              | Ok rows ->
+                  List.length rows = 32
+                  && (rows |> List.exists (fun r -> r.Abbrev = "CAR" && r.Points > 0 && r.LastTen.Contains "-" && r.Streak <> ""))
+              | Error _ -> false)
+          nhlJson
+          "{}"
+
+      Verify.check "NHL standings refuses a missing required field"
+          (fun (json: string) ->
+              match Standings.nhlFromString json with
+              | Error _ -> true
+              | Ok _ -> false)
+          (nhlJson.Replace("\"points\":", "\"pointsX\":"))
+          nhlJson
+
+      Verify.check "NHL standings refuses duplicate team names whole"
+          (fun (json: string) ->
+              match Standings.nhlFromString json with
+              | Error why -> why.Contains "more than one NHL row answers to: Boston Bruins"
+              | Ok _ -> false)
+          (nhlJson.Replace("\"Carolina Hurricanes\"", "\"Boston Bruins\""))
+          nhlJson
+
+      Verify.check "NHL standings refuses empty standings array"
+          (fun (json: string) ->
+              match Standings.nhlFromString json with
+              | Error why -> why.Contains "no entries"
+              | Ok _ -> false)
+          "{\"standings\":[]}"
+          nhlJson
+
+      Verify.check "NHL team summary capture decodes to 32 teams with PP%, PK%, GF/G and GA/G"
+          (fun (json: string) ->
+              match Standings.nhlSummaryFromString json with
+              | Ok rows ->
+                  List.length rows = 32
+                  && (rows |> List.forall (fun r -> r.PowerPlayPct > 0.0 && r.PenaltyKillPct > 0.0 && r.GamesPlayed > 0))
+              | Error _ -> false)
+          nhlSumJson
+          "{}"
+
+      Verify.check "NHL team summary refuses a missing powerPlayPct field"
+          (fun (json: string) ->
+              match Standings.nhlSummaryFromString json with
+              | Error _ -> true
+              | Ok _ -> false)
+          (nhlSumJson.Replace("\"powerPlayPct\":", "\"powerPlayPctX\":"))
+          nhlSumJson
+
+      Verify.check "NHL team summary refuses duplicate team names whole"
+          (fun (json: string) ->
+              match Standings.nhlSummaryFromString json with
+              | Error why -> why.Contains "more than one NHL summary row answers to: Boston Bruins"
+              | Ok _ -> false)
+          (nhlSumJson.Replace("\"Washington Capitals\"", "\"Boston Bruins\""))
+          nhlSumJson
+
+      Verify.check "NHL team summary refuses empty data array"
+          (fun (json: string) ->
+              match Standings.nhlSummaryFromString json with
+              | Error why -> why.Contains "no entries"
+              | Ok _ -> false)
+          "{\"data\":[]}"
+          nhlSumJson
+
+      Verify.check "UEFA Champions League capture decodes to 36 clubs through Standings.fromString"
+          (fun (json: string) ->
+              match Standings.fromString json with
+              | Ok rows -> List.length rows = 36
+              | Error _ -> false)
+          uclJson
+          "{}"
+
+      Verify.check "MLS standings capture decodes to 30 teams across both conferences sorted by rank"
+          (fun (json: string) ->
+              match Standings.mlsFromString json with
+              | Ok rows ->
+                  let east = rows |> List.filter (fun r -> r.Conference = "Eastern Conference")
+                  let west = rows |> List.filter (fun r -> r.Conference = "Western Conference")
+                  List.length rows = 30
+                  && List.length east = 15
+                  && List.length west = 15
+                  && (east |> List.map (fun r -> r.Rank)) = [ 1 .. 15 ]
+              | Error _ -> false)
+          mlsJson
+          "{}"
+
+      Verify.check "MLS standings refuses a missing stat by name"
+          (fun (json: string) ->
+              match Standings.mlsFromString json with
+              | Error why -> why.Contains "pointDifferential"
+              | Ok _ -> false)
+          (mlsJson.Replace("\"name\":\"pointDifferential\"", "\"name\":\"pointDifferentialX\""))
+          mlsJson
+
+      Verify.check "MLS standings refuses duplicate team names whole"
+          (fun (json: string) ->
+              match Standings.mlsFromString json with
+              | Error why -> why.Contains "more than one MLS row answers to: Columbus"
+              | Ok _ -> false)
+          (mlsJson.Replace("\"shortDisplayName\":\"Chicago\"", "\"shortDisplayName\":\"Columbus\""))
+          mlsJson ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
+      "Multi-league standings (Phase E & Gate C)", multiLeagueStandings ()
       "Forecasts", forecast ()
       "Time zones", zone ()
       "Matchups", matchup ()
