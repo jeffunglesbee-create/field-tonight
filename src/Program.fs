@@ -200,10 +200,37 @@ let private syncDraw () =
         mount.innerHTML <- ""
     | _ -> ()
 
+// ── the four lenses ────────────────────────────────────────────────────
+// `Lens.fs` says which section belongs to which lens. Here is only the DOM: a section outside the current lens gets `lens-off` (display none), its renderer keeps writing
+// into it, and the nav buttons say which lens is on. `?lens=` is the state (shareable, back/forward aware); a live game never changes it.
+
+/// Show one lens: hide every section that is not in it, mark the nav.
+let private applyLens (lens: Lens.Lens) =
+    for id in Lens.allSectionIds do
+        match document.getElementById id with
+        | null -> ()
+        | node -> if Lens.lensOfSection id = Some lens then node.classList.remove "lens-off" else node.classList.add "lens-off"
+    document.documentElement.setAttribute ("data-lens", Lens.key lens)
+    let buttons = document.querySelectorAll "#lens-nav [data-lens]"
+    for i in 0 .. int buttons.length - 1 do
+        let b = buttons.[i] :?> Browser.Types.HTMLElement
+        b.setAttribute ("aria-pressed", if b.getAttribute "data-lens" = Lens.key lens then "true" else "false")
+
+let private currentLens () = Lens.ofQuery (queryParam "lens")
+
+/// Switch lens as a viewer's action: the URL carries it (a new history entry, so Back returns to the lens before).
+let private setLens (lens: Lens.Lens) =
+    if queryParam "lens" <> Some(Lens.key lens) then
+        let query = Desk.withQueryParam window.location.search "lens" (Lens.key lens)
+        window.history.pushState (null, "", window.location.pathname + query)
+    applyLens lens
+
 /// Open a live tournament draw in place without reloading the slate, preserving `?date=` and other query params.
 let private openDraw (tid: int) =
     let query = Desk.withQueryParam window.location.search "draw" (string tid)
     window.history.pushState (null, "", window.location.pathname + query)
+    // The draw is a Board section: a link in the ticker works from every lens.
+    applyLens Lens.Board
     syncDraw ()
     match document.getElementById "panel-draw" with
     | null -> ()
@@ -1142,7 +1169,46 @@ let private wireThemeToggle () =
             (try window.localStorage.setItem (Palette.themeStorageKey, Palette.themeAttr next) with _ -> ())
             paint ())
 
+/// The lens nav, the 1-4 keys, and in-page links into another lens's section. The keys are left alone while typing, with a modifier held, and while the game drawer is
+/// open (`Lens.shortcutLens`); the drawer is Phase D, so until it exists that is a check for an element that is not there yet.
+let private wireLenses () =
+    let nav = document.querySelectorAll "#lens-nav [data-lens]"
+    for i in 0 .. int nav.length - 1 do
+        let b = nav.[i] :?> Browser.Types.HTMLElement
+        b.addEventListener ("click", fun _ ->
+            match Lens.ofKey (b.getAttribute "data-lens") with
+            | Some l -> setLens l
+            | None -> ())
+    document.addEventListener ("keydown", fun ev ->
+        let target = ev?target
+        let tag = (string target?tagName).ToLowerInvariant()
+        let inField = tag = "input" || tag = "textarea" || tag = "select" || unbox<bool> target?isContentEditable
+        let modifier = unbox<bool> ev?metaKey || unbox<bool> ev?ctrlKey || unbox<bool> ev?altKey
+        let drawer = document.getElementById "inspector-drawer"
+        let drawerOpen = not (isNull drawer) && not (drawer.hasAttribute "hidden")
+        match Lens.shortcutLens (string ev?key) inField modifier drawerOpen with
+        | Some l -> setLens l
+        | None -> ())
+    // An in-page link (#panel-..., a sport anchor, a card) to something in another lens switches to that lens first, then the browser scrolls to it. The lens of the target
+    // is the lens of its nearest section ancestor, so a sport group or a card on the board needs no table of its own.
+    document.addEventListener ("click", fun ev ->
+        let anchor = (ev?target : Browser.Types.HTMLElement)?closest "a[href^='#']"
+        if not (isNull anchor) then
+            let id = (string (anchor?getAttribute "href")).Substring 1
+            let mutable node = document.getElementById id
+            let mutable found : Lens.Lens option = None
+            while found.IsNone && not (isNull node) do
+                found <- Lens.lensOfSection node.id
+                node <- node.parentElement
+            match found with
+            | Some l when Lens.key l <> document.documentElement.getAttribute "data-lens" -> setLens l
+            | _ -> ())
+    Scoreboard.beforeJump <- fun () -> if currentLens () <> Lens.Board then setLens Lens.Board
+    window.addEventListener ("popstate", fun _ -> applyLens (currentLens ()))
+    applyLens (currentLens ())
+
 wireDateNav ()
+wireLenses ()
 wireThemeToggle ()
 wireLiveRefresh ()
 start () |> Promise.start

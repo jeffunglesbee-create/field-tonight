@@ -716,14 +716,20 @@ let private highlightCard (el: HTMLElement) =
     el.classList.add "desk-card--flash"
     window.setTimeout ((fun () -> el.classList.remove "desk-card--flash"), 1600) |> ignore
 
+/// Called before any jump to a scoreboard card: the card lives in the Board lens, so a jump from another lens must switch to it first. Program.fs sets it
+/// (this module compiles before the code that owns the lens); `ignore` until then.
+let mutable beforeJump : unit -> unit = ignore
+
 /// Jump from another panel (Field's Pick, Scout's Pick, Deep Cuts, Pick'em) directly to a scoreboard card.
 let jumpToGame (gameId: string) =
+    beforeJump ()
     match document.getElementById (safeCardDomId gameId) with
     | null -> ()
     | el -> highlightCard el
 
 /// Jump from a Weather venue row to the first scoreboard card at that venue.
 let jumpToVenue (venueName: string) =
+    beforeJump ()
     let cards = document.querySelectorAll "#desk .desk-card"
     let mutable found : HTMLElement option = None
     for i in 0 .. int cards.length - 1 do

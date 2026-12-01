@@ -142,11 +142,15 @@ const main = async () => {
   const check = (name, ok, detail = '') => { total++; if (ok) pass++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `\n      -> ${detail}`}`) }
   const open = async (path, opts = {}) => {
     // colorScheme: what the OS asks for (the page follows it until the viewer chooses). Every section but S runs on the default, light.
-    const { colorScheme = 'light', ...relayOpts } = opts
+    // lens: which lens to open (`?lens=`). Left out, the page opens on the Board and EVERY lens is then shown, so the sections' content can be read whatever lens it lives in:
+    // what a lens HIDES is proved in section V, not by every older check having to know which lens a panel is in.
+    const { colorScheme = 'light', lens, ...relayOpts } = opts
+    if (lens) path += (path.includes('?') ? '&' : '?') + `lens=${lens}`
     const page = await browser.newPage({ viewport: { width: 1000, height: 1400 }, colorScheme })
     const errors = []; page.on('pageerror', e => errors.push(String(e)))
     const seen = await mockRelay(page, relayOpts)
     await page.goto(base + path, { waitUntil: 'networkidle' })
+    if (!lens) await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
     return { page, errors, seen }
   }
   const N = JSON.parse(fx('context-2026-10-10-subset.json')).games.regular.length
@@ -164,7 +168,7 @@ const main = async () => {
     check('it is ONE page: no tab strip and no surface tabs', (await page.$$('.tabs, [id^="tab-"], [aria-controls^="panel-"]')).length === 0)
     const secs = await page.$$eval('[data-stack]', els => els.map(e => ({ id: e.id, hidden: e.hasAttribute('hidden') || getComputedStyle(e).display === 'none', textLength: (e.innerText || '').trim().length, collapse: e.getAttribute('data-collapse'), top: e.getBoundingClientRect().top + scrollY })))
     const shown = secs.filter(s => s.id !== 'panel-draw')
-    check('the seven sections are all shown, in order, top to bottom',
+    check('the seven sections are all on the page, in order, top to bottom (every lens shown; what a lens hides is section V)',
       shown.map(s => s.id).join() === SECTIONS.join() && shown.every(s => !s.hidden) && shown.every((s, i) => i === 0 || s.top >= shown[i - 1].top), JSON.stringify(shown.map(s => [s.id, s.hidden, Math.round(s.top)])))
     const blanks = shown.map(sectionVerdict).filter(Boolean)
     check('no section is blank: each shows content or says why it shows none', blanks.length === 0, blanks.join(' | '))
@@ -559,6 +563,7 @@ const main = async () => {
     await mockRelay(page)
     await page.clock.setFixedTime(new Date('2026-10-11T03:30:00Z'))   // 23:30 ET on 2026-10-10
     await page.goto(base + `/?date=${DAY}&simulate=1`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
     await page.waitForSelector('#panel-desk-note .editorial-strip', { timeout: 15000 }).catch(() => {})
     const read = () => page.evaluate(() => ({
       desk: (document.querySelector('#panel-desk-note .editorial-stayup__badge') || {}).textContent || '',
@@ -596,6 +601,7 @@ const main = async () => {
     await mockRelay(page, { contextBody: JSON.stringify(body) })
     await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
     await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
     await page.waitForSelector('#panel-scout-pick .pick-watch-link', { timeout: 15000 }).catch(() => {})
     const read = () => page.evaluate(() => ({
       scout: [...document.querySelectorAll('#panel-scout-pick .pick-watch-link')].map(a => a.textContent),
@@ -764,6 +770,67 @@ const main = async () => {
     await F.page.close()
   }
 
+  // V. Phase C: the four lenses (owner 2026-11-30: the 4-lens workspace SUPERSEDES the 2026-11-27 ruling that every section is shown at once). A lens hides the sections that are not its own
+  // by class, never removes them; `?lens=` is the state; 1-4 switch; nothing a live game does changes the lens.
+  {
+    const LENSES = { board: ['panel-attention', 'my-slate', 'panel-draw', 'panel-scoreboard'], edition: ['panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-desk-note'], pickem: ['panel-pickem', 'panel-stats', 'panel-weather'], watch: ['panel-watch-free'] }
+    const ALL = Object.values(LENSES).flat()
+    const state = page => page.evaluate(ids => ({
+      shown: ids.filter(id => { const e = document.getElementById(id); return e && !e.classList.contains('lens-off') && getComputedStyle(e).display !== 'none' && !e.hasAttribute('hidden') }),
+      // hidden means BOTH the class and the painted result: a class with no rule behind it hides nothing
+      off: ids.filter(id => { const e = document.getElementById(id); return e?.classList.contains('lens-off') && getComputedStyle(e).display === 'none' }),
+      pressed: [...document.querySelectorAll('#lens-nav [data-lens]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-lens')),
+      attr: document.documentElement.getAttribute('data-lens'), url: location.search,
+    }), ALL)
+    const lensOk = (st, key) => st.attr === key && st.pressed.join() === key && LENSES[key].every(id => st.off.includes(id) === false) && ALL.filter(id => !LENSES[key].includes(id)).every(id => st.off.includes(id))
+
+    // V1, V2: the default is the Board, and every lens shows exactly its own sections
+    for (const key of ['board', 'edition', 'pickem', 'watch']) {
+      const X = await open(key === 'board' ? `/?date=${DAY}` : `/?date=${DAY}`, { lens: key })
+      await X.page.waitForSelector('.desk-card', { state: 'attached', timeout: 15000 }).catch(() => {})
+      const st = await state(X.page)
+      check(`?lens=${key} shows exactly the ${key} sections, hides every other lens's, and marks one nav button`, lensOk(st, key) && X.errors.length === 0, JSON.stringify(st))
+      await X.page.close()
+    }
+    const D = await open(`/?date=${DAY}`, { lens: 'garbage' }); const dst = await state(D.page)
+    check('an unknown ?lens= is the Board, never a blank page', lensOk(dst, 'board'), JSON.stringify(dst)); await D.page.close()
+    const N0 = await browser.newPage({ viewport: { width: 1000, height: 1400 } }); await mockRelay(N0, {}); await N0.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    const n0 = await state(N0)
+    check('with no ?lens= the page opens on the Board, even with games live (the ticker says what is live; a live game never changes the lens)', lensOk(n0, 'board'), JSON.stringify(n0))
+
+    // V3: the nav, the URL, Back
+    await N0.click('#lens-nav [data-lens="edition"]')
+    const e1 = await state(N0)
+    await N0.goBack(); await N0.waitForTimeout(150)
+    const b1 = await state(N0)
+    check('a nav button switches the lens and writes ?lens= (a new history entry); Back returns to the lens before', lensOk(e1, 'edition') && /lens=edition/.test(e1.url) && lensOk(b1, 'board'), JSON.stringify({ e1: e1.url, b1: b1.url, b1attr: b1.attr }))
+
+    // V4: keys
+    await N0.keyboard.press('3'); const k3 = await state(N0)
+    await N0.keyboard.press('4'); const k4 = await state(N0)
+    await N0.keyboard.press('1'); const k1 = await state(N0)
+    check('the keys 1, 3 and 4 switch to the lens in that position', lensOk(k3, 'pickem') && lensOk(k4, 'watch') && lensOk(k1, 'board'), JSON.stringify({ k3: k3.attr, k4: k4.attr, k1: k1.attr }))
+    await N0.keyboard.press('Control+2'); const kc = await state(N0)
+    check('a key with a modifier held (Control-2 is the browser\'s tab key) does not switch', lensOk(kc, 'board'), JSON.stringify(kc.attr))
+    await N0.fill('#sb-search', ''); await N0.focus('#sb-search'); await N0.keyboard.type('2'); const ki = await state(N0)
+    const typed = await N0.$eval('#sb-search', e => e.value)
+    check('typing a digit in a field types it and does not switch lens', lensOk(ki, 'board') && typed === '2', JSON.stringify({ attr: ki.attr, typed }))
+    await N0.close()
+
+    // V5: a link into another lens's section, a game jump, and an open draw all switch to the lens that holds the target
+    const J = await open(`/?date=${DAY}`, { lens: 'board' }); await J.page.waitForSelector('#jump-bar .jump-bar__link', { timeout: 15000 }).catch(() => {})
+    await J.page.click('#jump-bar a[href="#panel-pickem"]'); const j1 = await state(J.page)
+    check('a jump-bar link to Pick\'em switches to the Pick\'em lens before scrolling to it', lensOk(j1, 'pickem'), JSON.stringify(j1.attr))
+    await J.page.locator('#panel-pickem .game-jump').first().click({ timeout: 5000 }).catch(() => {}); const j2 = await state(J.page)
+    check('a game link inside another lens (Pick\'em) switches to the Board, where the card is', lensOk(j2, 'board'), JSON.stringify(j2.attr))
+    await J.page.close()
+    const W = await open(`/?date=${DAY}`, { lens: 'watch' }); await W.page.waitForSelector('#live-now-draws a', { state: 'attached', timeout: 15000 }).catch(() => {})
+    await W.page.click('#live-now-draws a[href*="draw=904"]'); await W.page.waitForTimeout(300)
+    const w1 = await state(W.page)
+    check('opening a live draw from the ticker works from any lens: it switches to the Board and the draw is shown', lensOk(w1, 'board') && w1.shown.includes('panel-draw'), JSON.stringify({ attr: w1.attr, shown: w1.shown }))
+    await W.page.close()
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.
@@ -776,7 +843,7 @@ const main = async () => {
       opening_odds: null, closing_odds: null, start_time: '2026-10-10T23:00:00.000Z' })
     await mockRelay(page, { contextBody: JSON.stringify(body), nbaStats: answered })
     await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
-    await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.goto(base + `/?date=${DAY}&lens=edition`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(400)
     const t = await page.evaluate(() => ({ scout: (document.getElementById('panel-scout-pick') || {}).innerText || '', collapse: (document.getElementById('panel-scout-pick') || {}).getAttribute('data-collapse') }))
     if (answered) check('Scout\'s Pick names the milestone and credits NBA.com when the leaders feed answers',
@@ -801,7 +868,7 @@ const main = async () => {
       const errors = []; page.on('pageerror', e => errors.push(String(e)))
       await mockRelay(page, { contextBody, ...opts })
       await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
-      await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+      await page.goto(base + `/?date=${DAY}&lens=edition`, { waitUntil: 'networkidle' })
       await page.waitForTimeout(400)
       const t = await page.evaluate(() => ({ scout: (document.getElementById('panel-scout-pick') || {}).innerText || '', collapse: (document.getElementById('panel-scout-pick') || {}).getAttribute('data-collapse') }))
       await page.close(); return { ...t, errors }

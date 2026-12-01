@@ -202,6 +202,17 @@
   #live-now-draws:empty { display: none; }
   #live-now-draws a { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 .6rem; color: var(--text); }
   /* The live ticker: ONE line under the masthead. Uses defined tokens only (--muted and --border, used elsewhere in this sheet, are not defined anywhere: see the Phase B outbox). */
+  /* The lens row: the four lenses, then the jump bar, one scrolling line. A section outside the current lens is hidden by class, never removed (its renderer keeps writing into it). */
+  .lens-row { display: flex; align-items: center; gap: .6rem; overflow-x: auto; scrollbar-width: none; margin: 0 0 .25rem; }
+  .lens-row::-webkit-scrollbar { display: none; }
+  .lens-row > * { flex: none; }
+  .lens-nav { display: flex; gap: .35rem; }
+  .lens-nav button { font: inherit; font-size: .82rem; font-weight: 600; min-height: 32px; padding: .2rem .7rem; cursor: pointer; white-space: nowrap;
+    color: var(--text); background: var(--card2); border: 1px solid var(--edge-strong); border-radius: 999px; }
+  .lens-nav button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .lens-nav kbd { font: inherit; font-size: .72rem; opacity: 1; padding: 0 .3rem; margin-right: .15rem; border: 1px solid currentColor; border-radius: 3px; }
+  .lens-row .jump-bar { margin: 0; padding: 0; border-bottom: 0; overflow: visible; }
+  .lens-off { display: none !important; }
   .live-ticker { display: flex; flex-wrap: nowrap; align-items: center; gap: .75rem; margin: 0 0 .25rem; padding: 0 .65rem; height: 32px; overflow-x: auto; scrollbar-width: none;
     background: var(--card); border: 1px solid var(--rule); border-radius: 6px; font-size: .82rem; white-space: nowrap; }
   .live-ticker::-webkit-scrollbar { display: none; }
@@ -1312,7 +1323,16 @@
     <div id="live-now-draws" data-key=""></div>
   </div>
 
-  <nav id="jump-bar" class="jump-bar" aria-label="Jump to section or sport"></nav>
+  <!-- THE FOUR LENSES (owner 2026-11-30). One row with the jump bar: both scroll inside themselves, never the page. Program.fs wires the buttons, the 1-4 keys and ?lens=. -->
+  <div class="lens-row">
+    <nav id="lens-nav" class="lens-nav" aria-label="Desk lenses">
+      <button type="button" data-lens="board" aria-pressed="true"><kbd>1</kbd> Tonight's Board</button>
+      <button type="button" data-lens="edition" aria-pressed="false"><kbd>2</kbd> The Edition</button>
+      <button type="button" data-lens="pickem" aria-pressed="false"><kbd>3</kbd> Pick'em &amp; Intel</button>
+      <button type="button" data-lens="watch" aria-pressed="false"><kbd>4</kbd> Watch Free &amp; TV</button>
+    </nav>
+    <nav id="jump-bar" class="jump-bar" aria-label="Jump to section or sport"></nav>
+  </div>
   <div id="panel-attention" class="attention-bar" role="region" aria-label="One to Watch" hidden></div>
 
   <!-- One page: every section is always shown. A section with nothing to show is NOT hidden: its renderer sets data-collapse to the reason, and

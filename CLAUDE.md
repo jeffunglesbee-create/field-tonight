@@ -44,7 +44,7 @@ What that means, from field-laboratory's CLAUDE.md:
 **The page (ported 2026-11-27 from field-laboratory):** 33 modules (about 18,100 lines; the dependency closure was computed from the code, and none
 pulls in a diagnostic module), a new single-page `src/Program.fs`, and `site/index.html` (the laboratory's CSS with the rules for surfaces this
 page does not have removed). Changed from the laboratory ON PURPOSE: **no fallback slate** (a failed relay fetch is a named failure and nothing is
-shown in its place; the laboratory served a labelled committed capture); **no tab strip and no Metrics, Verify, Briefs or Lineups panel**; **the draw
+shown in its place; the laboratory served a labelled committed capture); **no Metrics, Verify, Briefs or Lineups panel**, and ONE page of four LENSES rather than a tab strip (owner, 2026-11-30: "the 4-lens workspace is the superseding option" over the 2026-11-27 "one page, no tab strip" ruling; `src/Lens.fs`, `?lens=`, keys 1-4; `outbox/cc-session-2026-11-30-phase-c-lenses.md`); **the draw
 exists only for `?draw=<tournament id>`** (the Live now line links each tournament with a match in play; the laboratory's default was a finished
 capture). **Carried over, not removed:** `?data=<name>` pinning and the `?simulate=1` test affordances. On this site `?data=` reads `./data/<name>.json`,
 which is not shipped, so it yields a named FETCH FAILED; it stays so the laboratory's code ports without a fork, and it is not a feature.

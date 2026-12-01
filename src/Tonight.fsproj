@@ -55,6 +55,7 @@
     <Compile Include="Pickem.fs" />
     <Compile Include="Stats.fs" />
     <Compile Include="DebriefView.fs" />
+    <Compile Include="Lens.fs" />
     <Compile Include="Scoreboard.fs" />
     <Compile Include="BroadcastView.fs" />
     <Compile Include="AttentionView.fs" />

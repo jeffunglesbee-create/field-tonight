@@ -6662,6 +6662,63 @@ let private scoutGatesCD () =
           [ "Gate 0 — already easy to find"; "Gate A — series context"; "Gate B — a player near a milestone"; "Gate C — a matchup clash"; "Gate D — tournament stakes"; "Gate E — coin-flip market" ]
           [ "Gate C — stat anomaly >= 0.25" ] ]
 
+let private lensRows () =
+    [ Verify.check "Lens.ofQuery: a valid ?lens= wins, anything else is the Board"
+          (fun (raw: string option, want: Lens.Lens) -> Lens.ofQuery raw = want)
+          (Some "pickem", Lens.PickemIntel)
+          (Some "pickem", Lens.Board)
+
+      Verify.check "Lens.ofQuery: absent, empty and misspelled values are the Board"
+          (fun (raw: string option) -> Lens.ofQuery raw = Lens.Board)
+          (Some "Edition")
+          (Some "edition")
+
+      Verify.check "Lens.shortcut: 1 is the Board and 4 is Watch Free & TV"
+          (fun (l: Lens.Lens, want: string) -> Lens.shortcut l = want)
+          (Lens.Watch, "4")
+          (Lens.Watch, "3")
+
+      Verify.check "Lens.shortcutLens: a digit switches only when nothing else owns the key"
+          (fun (pressed: string, inField: bool, modifier: bool, drawer: bool) -> (Lens.shortcutLens pressed inField modifier drawer).IsSome)
+          ("2", false, false, false)
+          ("2", true, false, false)
+
+      Verify.check "Lens.shortcutLens: a modifier held (Ctrl-2, Cmd-2 are the browser's tab keys) is left alone"
+          (fun (modifier: bool) -> (Lens.shortcutLens "2" false modifier false).IsNone)
+          true
+          false
+
+      Verify.check "Lens.shortcutLens: with the game drawer open the digits are left alone"
+          (fun (drawer: bool) -> (Lens.shortcutLens "3" false false drawer).IsNone)
+          true
+          false
+
+      Verify.check "Lens.shortcutLens: only 1-4 are lens keys"
+          (fun (pressed: string) -> (Lens.shortcutLens pressed false false false).IsNone)
+          "5"
+          "1"
+
+      Verify.check "Lens.sections: every section belongs to exactly one lens (none invisible, none shown twice)"
+          (fun (ids: string list) -> List.length ids = List.length (List.distinct ids) && ids = Lens.allSectionIds)
+          [ "panel-attention"; "my-slate"; "panel-draw"; "panel-scoreboard"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note"
+            "panel-pickem"; "panel-stats"; "panel-weather"; "panel-watch-free" ]
+          [ "panel-scoreboard"; "panel-scoreboard" ]
+
+      Verify.check "Lens.lensOfSection: a section names its lens, and an id that is in no lens names none"
+          (fun (id: string, want: Lens.Lens option) -> Lens.lensOfSection id = want)
+          ("panel-stats", Some Lens.PickemIntel)
+          ("panel-stats", Some Lens.Board)
+
+      Verify.check "Lens.lensOfSection: an unknown id is in no lens"
+          (fun (id: string) -> (Lens.lensOfSection id).IsNone)
+          "panel-nope"
+          "panel-weather"
+
+      Verify.check "Lens.key: the four URL values are distinct and are the ones the nav carries"
+          (fun (keys: string list) -> keys = (Lens.all |> List.map Lens.key))
+          [ "board"; "edition"; "pickem"; "watch" ]
+          [ "board"; "edition"; "pickem'em"; "watch" ] ]
+
 let private multiLeagueStandings () =
     let nbaJson = Fixtures.standingsNba ()
     let nhlJson = Fixtures.standingsNhl ()
@@ -6828,6 +6885,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Stats", stats ()
       "Palette themes", paletteThemes ()
       "Scout gates C and D", scoutGatesCD ()
+      "Lenses", lensRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()
