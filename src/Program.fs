@@ -836,6 +836,15 @@ let private start () =
                     | wfMount ->
                         Solid.createEffect (fun () ->
                             BroadcastView.render wfMount games (userServices ()) (svcStorageErr ()) toggleService)
+                    // The global My TV bar and the scoreboard's service-dependent pill follow the SAME signal as the Watch Free lens.
+                    match document.getElementById "mytv-bar" with
+                    | null -> ()
+                    | barMount ->
+                        Solid.createEffect (fun () ->
+                            BroadcastView.renderMyTvBar barMount (userServices ()) (svcStorageErr ()) toggleService)
+                    Solid.createEffect (fun () ->
+                        userServices () |> ignore
+                        Scoreboard.refilter ())
                     match document.getElementById "panel-attention" with
                     | null -> ()
                     | attnMount ->
@@ -1142,6 +1151,17 @@ let private wireDateNav () =
     else
         report "viewed-date" (viewedDate ())
 
+/// The masthead `My TV (N)` button opens and closes the bar (the popover's contents and the count are `BroadcastView.renderMyTvBar`, drawn per slate); Escape closes it.
+let private wireMyTv () =
+    match document.getElementById "mytv-toggle", document.getElementById "mytv-bar" with
+    | null, _ | _, null -> ()
+    | btn, bar ->
+        let setOpen (o: bool) =
+            if o then bar.removeAttribute "hidden" else bar.setAttribute ("hidden", "")
+            btn.setAttribute ("aria-expanded", if o then "true" else "false")
+        btn.addEventListener ("click", fun _ -> setOpen (bar.hasAttribute "hidden"))
+        document.addEventListener ("keydown", fun ev -> if string ev?key = "Escape" && not (bar.hasAttribute "hidden") then setOpen false)
+
 /// THE SPOILER SHIELD (masthead `#shield-toggle`, the scoreboard's own "Hide scores", the ribbon). One state, `html[data-shield]`, which the stylesheet masks every score surface
 /// by; `#desk.is-spoiler-free` is kept in step so the per-card Reveal that already exists keeps working. Defaults OFF, remembered in localStorage (a reload mid tape-delay
 /// must not spoil), and a storage that refuses is not an error: the switch works for the session.
@@ -1328,6 +1348,7 @@ let private wireLenses () =
 
 wireDateNav ()
 wireLenses ()
+wireMyTv ()
 wireShield ()
 wireFinder ()
 wireThemeToggle ()

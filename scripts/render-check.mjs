@@ -938,6 +938,45 @@ const main = async () => {
     await X.page.close()
   }
 
+  // Y. Phase C (last part): the global My TV bar, Lens 4's three buckets, and the two pills that depend on the viewer (`Watchable on My TV`, `My Slate`). The crafted game is on ESPN+, so it
+  // needs a service the viewer does not start with; switching ESPN+ on in the MASTHEAD bar must move it between buckets, onto the pill, and into the count, with no other action.
+  {
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const g0 = body.games.regular.find(x => x.sport === 'NBA')
+    Object.assign(g0, { home: 'Lions', away: 'Bears', streams: 'ESPN+', home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null, opening_odds: null, closing_odds: null, start_time: '2026-10-10T23:00:00.000Z' })
+    const X = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body), lens: 'board' }); await X.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
+    const shown = () => X.page.evaluate(() => ({ count: document.getElementById('sb-filter-count')?.textContent ?? '', cards: [...document.querySelectorAll('.desk-card:not([hidden])')].map(c => c.textContent.slice(0, 40)).length, lions: !!document.querySelector('.desk-card:not([hidden]) [data-pin-btn]') && [...document.querySelectorAll('.desk-card:not([hidden])')].some(c => /Lions|Bears/.test(c.textContent)) }))
+    const bar = () => X.page.evaluate(() => ({ open: !document.getElementById('mytv-bar').hasAttribute('hidden'), boxes: document.querySelectorAll('#mytv-bar input[type=checkbox]').length, label: document.getElementById('mytv-toggle').textContent, checked: [...document.querySelectorAll('#mytv-bar input:checked')].map(i => i.getAttribute('data-service')) }))
+    const buckets = async () => { await X.page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off'))); return X.page.evaluate(() => ({ inc: document.querySelector('[data-testid="watch-bucket-included"]')?.textContent ?? '', add: document.querySelector('[data-testid="watch-bucket-additional"]')?.textContent ?? '' })) }
+
+    const b0 = await bar()
+    check('the masthead shows My TV (0) and the bar is closed until opened', b0.label === 'My TV (0)' && !b0.open, JSON.stringify(b0))
+    await X.page.click('#mytv-toggle'); const b1 = await bar()
+    check('My TV opens a bar of the selectable services (the same ones as the Watch Free lens), none checked', b1.open && b1.boxes >= 8 && b1.checked.length === 0, JSON.stringify(b1))
+    const bk0 = await buckets()
+    check('Lens 4: with no services, the ESPN+ game is under "Requires an additional service" and nothing is "Included"', /Lions|Bears/.test(bk0.add) && bk0.inc === '', JSON.stringify(bk0))
+    await X.page.click('#sb-more-controls-summary').catch(() => {})
+    await X.page.click('.sb-chip[data-filter="watchable-on-my-tv"]'); const w0 = await shown()
+    check('the Watchable on My TV pill hides the ESPN+ game while the viewer lacks ESPN+ (free over-the-air games stay)', !w0.lions && w0.cards >= 2 && /^Showing \d+ of \d+ games$/.test(w0.count), JSON.stringify(w0))
+    await X.page.check('#mytv-bar input[data-service="espnplus"]'); await X.page.waitForTimeout(250)
+    const b2 = await bar(), w1 = await shown(), bk1 = await buckets()
+    check('switching ESPN+ on in the masthead bar updates the button, brings the game back under the pill WITHOUT pressing it again, and moves it to "Included"',
+      b2.label === 'My TV (1)' && b2.checked.join() === 'espnplus' && w1.lions && /Lions|Bears/.test(bk1.inc) && !/Lions|Bears/.test(bk1.add), JSON.stringify({ b2, w1, bk1 }))
+    await X.page.reload({ waitUntil: 'networkidle' }); await X.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await X.page.waitForTimeout(200)
+    check('the service survives a reload (the same storage as the Watch Free lens) and the count says so', (await bar()).label === 'My TV (1)', JSON.stringify(await bar()))
+    await X.page.click('#mytv-toggle'); await X.page.keyboard.press('Escape')
+    check('Escape closes the My TV bar', !(await bar()).open, '')
+
+    // My Slate: pin one card, the pill shows exactly that one; unpin while the pill is on and it disappears at once
+    await X.page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await X.page.click('#sb-more-controls-summary').catch(() => {}); await X.page.click('.sb-chip[data-filter="all"]').catch(() => {})
+    await X.page.locator('[data-pin-btn]').first().click(); await X.page.click('.sb-chip[data-filter="my-slate"]'); const s1 = await shown()
+    await X.page.locator('[data-pin-btn]:visible').first().click().catch(() => {}); await X.page.waitForTimeout(150); const s2 = await shown()
+    check('the My Slate pill shows exactly the pinned game, and unpinning it while the pill is on removes it at once', s1.cards === 1 && s2.cards === 0, JSON.stringify({ s1, s2 }))
+    check('no page error through all of that', X.errors.length === 0, X.errors.join(' | '))
+    await X.page.close()
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.

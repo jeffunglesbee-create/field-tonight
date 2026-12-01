@@ -4782,19 +4782,51 @@ let largeSlateAndSemantics () : Verify.Sealed list =
     let gLoc = mkGame "g2" "Knicks" "Heat" (Some "MSG")
 
     [ Verify.check "Scoreboard.matchesFilter filters by National TV via Scout.broadcastOf"
-          (fun g -> Scoreboard.matchesFilter Scoreboard.FilterNationalTv "" false Scheduled g)
+          (fun g -> Scoreboard.matchesFilter Scoreboard.noFilterContext Scoreboard.FilterNationalTv "" false Scheduled g)
           gNat
           gLoc
 
       Verify.check "Scoreboard.matchesFilter matches search query across teams, leagues, venues, and streams"
-          (fun q -> Scoreboard.matchesFilter Scoreboard.FilterAll q false Scheduled gNat)
+          (fun q -> Scoreboard.matchesFilter Scoreboard.noFilterContext Scoreboard.FilterAll q false Scheduled gNat)
           "lakers"
           "dodgers"
 
       Verify.check "Scoreboard.matchesFilter separates Live, Upcoming, Final, and HasBrief filters"
-          (fun (f, hasB, st) -> Scoreboard.matchesFilter f "" hasB st gNat)
+          (fun (f, hasB, st) -> Scoreboard.matchesFilter Scoreboard.noFilterContext f "" hasB st gNat)
           (Scoreboard.FilterHasBrief, true, Scheduled)
           (Scoreboard.FilterLive, true, Scheduled)
+
+      // THE TWO PILLS THAT DEPEND ON THE VIEWER (owner 2026-11-30). `gFox` is free over the air; `gPlus` is on ESPN+ only.
+      Verify.check "Scoreboard.matchesFilter Watchable: a free over-the-air game is watchable with no services at all"
+          (fun g -> Scoreboard.matchesFilter Scoreboard.noFilterContext Scoreboard.FilterWatchable "" false Scheduled g)
+          (mkGame "g3" "Lions" "Bears" (Some "FOX"))
+          (mkGame "g4" "Lions" "Bears" (Some "ESPN+"))
+
+      Verify.check "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not"
+          (fun (services: Set<Broadcast.Service>) ->
+              Scoreboard.matchesFilter { Scoreboard.noFilterContext with Services = services } Scoreboard.FilterWatchable "" false Scheduled (mkGame "g4" "Lions" "Bears" (Some "ESPN+")))
+          (Set.ofList [ Broadcast.ESPNPlus ])
+          Set.empty
+
+      Verify.check "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed"
+          (fun (streams: string option) -> Scoreboard.matchesFilter Scoreboard.noFilterContext Scoreboard.FilterWatchable "" false Scheduled (mkGame "g5" "Lions" "Bears" streams))
+          (Some "FOX")
+          (Some "ESPN+")
+
+      Verify.check "Scoreboard.matchesFilter Watchable: a game with no outlet listed is not watchable (nothing to watch it on)"
+          (fun (streams: string option) -> not (Scoreboard.matchesFilter Scoreboard.noFilterContext Scoreboard.FilterWatchable "" false Scheduled (mkGame "g6" "Lions" "Bears" streams)))
+          None
+          (Some "FOX")
+
+      Verify.check "Scoreboard.matchesFilter My Slate: a pinned game matches and an unpinned one does not"
+          (fun (pinned: Set<string>) -> Scoreboard.matchesFilter { Scoreboard.noFilterContext with Pinned = pinned } Scoreboard.FilterMySlate "" false Scheduled gNat)
+          (Set.ofList [ "g1" ])
+          (Set.ofList [ "g2" ])
+
+      Verify.check "Scoreboard.matchesFilter: the new pills still obey the search box"
+          (fun (q: string) -> Scoreboard.matchesFilter { Scoreboard.noFilterContext with Pinned = Set.ofList [ "g1" ] } Scoreboard.FilterMySlate q false Scheduled gNat)
+          "lakers"
+          "dodgers"
 
       Verify.check "Scoreboard.displayStatusText formats upcoming ET kickoff times without raw UTC diagnostic"
           (fun g ->

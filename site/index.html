@@ -214,6 +214,11 @@
   .lens-row .jump-bar { margin: 0; padding: 0; border-bottom: 0; overflow: visible; }
   .cmd-open { font: inherit; font-size: .82rem; min-height: 32px; padding: .2rem .7rem; cursor: pointer; white-space: nowrap; color: var(--dim-text); background: var(--card); border: 1px solid var(--edge-strong); border-radius: 999px; }
   .cmd-open kbd { font: inherit; font-size: .72rem; margin-left: .3rem; padding: 0 .3rem; border: 1px solid currentColor; border-radius: 3px; }
+  .mytv { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; margin: 0 0 .35rem; padding: .4rem .7rem; font-size: .8rem; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; }
+  .mytv__note { color: var(--dim-text); }
+  .wf-bucket { margin: .6rem 0 0; }
+  .wf-bucket__title { margin: 0 0 .25rem; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--dim-text); }
+  .wf-bucket__list { margin: 0; padding-left: 1.1rem; font-size: .85rem; }
   .cmd { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 1rem 1rem; background: rgba(0, 0, 0, .45); }
   .cmd__panel { width: min(40rem, 100%); background: var(--card); border: 1px solid var(--edge-strong); border-radius: 10px; overflow: hidden; }
   .cmd__input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: .8rem 1rem; color: var(--text); background: var(--card); border: 0; border-bottom: 1px solid var(--rule); outline: none; }
@@ -1349,9 +1354,13 @@
       <button type="button" data-lens="pickem" aria-pressed="false"><kbd>3</kbd> Pick'em &amp; Intel</button>
       <button type="button" data-lens="watch" aria-pressed="false"><kbd>4</kbd> Watch Free &amp; TV</button>
     </nav>
+    <button id="mytv-toggle" type="button" class="cmd-open" aria-expanded="false" aria-controls="mytv-bar" aria-label="My TV: the services you have">My TV (0)</button>
     <button id="cmd-open" type="button" class="cmd-open" aria-label="Search games, lenses and draws (Command-K)">Search… <kbd>⌘K</kbd></button>
     <nav id="jump-bar" class="jump-bar" aria-label="Jump to section or sport"></nav>
   </div>
+
+  <!-- THE GLOBAL MY TV BAR: opened by `My TV (N)`; filled per slate by BroadcastView.renderMyTvBar. Hidden until opened. -->
+  <div id="mytv-bar" class="mytv" hidden></div>
 
   <!-- THE COMMAND PALETTE (Cmd/Ctrl-K). Inside <body>'s themed root so the theme variables reach it; hidden until opened (Program.fs `wireFinder`). -->
   <div id="cmd-modal" class="cmd" role="dialog" aria-modal="true" aria-label="Search" hidden>

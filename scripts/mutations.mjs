@@ -4629,5 +4629,41 @@ export const MUTATIONS = [
   "replace": "        | DrawItem(_, _) -> [ \"tennis\"; \"draw\" ]",
   "caughtBy": "tournament name",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-filter-watchable-ignores-services",
+  "file": "src/Scoreboard.fs",
+  "claim": "a game on a service the viewer has is watchable",
+  "find": "            | Broadcast.FreeOTA _ | Broadcast.CoveredBy _ -> true",
+  "replace": "            | Broadcast.FreeOTA _ -> true\n            | Broadcast.CoveredBy _ -> false",
+  "caughtBy": "service the viewer HAS",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-filter-watchable-drops-free",
+  "file": "src/Scoreboard.fs",
+  "claim": "a free over-the-air game is watchable with no services",
+  "find": "            | Broadcast.FreeOTA _ | Broadcast.CoveredBy _ -> true",
+  "replace": "            | Broadcast.CoveredBy _ -> true\n            | Broadcast.FreeOTA _ -> false",
+  "caughtBy": "free over-the-air game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-filter-watchable-counts-add-ons",
+  "file": "src/Scoreboard.fs",
+  "claim": "a game that needs a service the viewer lacks is not watchable",
+  "find": "            | Broadcast.RequiresAddOn _ | Broadcast.RegionalOnly _ | Broadcast.UnmappedOnly _ | Broadcast.NoBroadcast -> false",
+  "replace": "            | Broadcast.RegionalOnly _ | Broadcast.UnmappedOnly _ | Broadcast.NoBroadcast -> false\n            | Broadcast.RequiresAddOn _ -> true",
+  "caughtBy": "needs a service",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-filter-myslate-matches-everything",
+  "file": "src/Scoreboard.fs",
+  "claim": "a pinned game matches and an unpinned one does not",
+  "find": "        | FilterMySlate -> Set.contains g.Id ctx.Pinned",
+  "replace": "        | FilterMySlate -> true",
+  "caughtBy": "pinned game",
+  "origin": "field-tonight"
  }
 ]

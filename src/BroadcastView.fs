@@ -110,6 +110,22 @@ let render
                 freeRow.appendChild item |> ignore
             mount.appendChild freeRow |> ignore
 
+        // THE TWO OTHER BUCKETS (owner 2026-11-30: Lens 4 groups the slate into Free over the air, Included with your services, Requires additional service). The free
+        // games are the chips above; these list the games the viewer's services cover and the ones that need another service, by name, so a service switched on or off
+        // moves games between them on the spot.
+        let bucket (title: string) (testId: string) (items: (Game * WatchTarget) list) =
+            if not (List.isEmpty items) then
+                let sec = el "div" "wf-bucket" ""
+                sec.setAttribute ("data-testid", testId)
+                sec.appendChild (el "h3" "wf-bucket__title" (sprintf "%s · %d" title (List.length items))) |> ignore
+                let ul = el "ul" "wf-bucket__list" ""
+                for (g, target) in items do
+                    ul.appendChild (el "li" "wf-bucket__item" (sprintf "%s · %s" (formatMatchup g) target.Label)) |> ignore
+                sec.appendChild ul |> ignore
+                mount.appendChild sec |> ignore
+        bucket "Included with your services" "watch-bucket-included" report.CoveredGames
+        bucket "Requires an additional service" "watch-bucket-additional" report.MissedGames
+
         // Best single service to add for uncovered games
         match report.BestServiceToAdd with
         | Some recSvc ->
@@ -166,3 +182,38 @@ let render
             | null -> ()
             | input -> (input :?> HTMLElement).focus ()
         | None -> ()
+
+/// THE GLOBAL MY TV BAR (masthead `My TV (N)` button -> this popover). The same services as the `My services` card in the Watch Free lens, one compact row of checkboxes,
+/// wired to the same toggle and the same storage, so switching one on here moves games between buckets, badges and watch links everywhere at once. Redrawn whole on every change,
+/// so it puts the keyboard focus back where it was.
+let renderMyTvBar (mount: HTMLElement) (userServices: Set<Service>) (storageErr: string option) (onToggle: Service -> unit) =
+    let focused =
+        match document.activeElement with
+        | null -> None
+        | a -> if mount.contains a then (match a.getAttribute "data-service" with | null -> None | key -> Some key) else None
+    mount.innerHTML <- ""
+    mount.appendChild (el "span" "mytv__note" "Free over-the-air is always included.") |> ignore
+    for svc in allSelectableServices do
+        let info = serviceInfo svc
+        let lbl = document.createElement "label"
+        lbl.className <- "wf-svc-opt"
+        let cb = document.createElement "input" :?> HTMLInputElement
+        cb.``type`` <- "checkbox"
+        cb.``checked`` <- Set.contains svc userServices
+        cb.setAttribute ("data-service", info.Key)
+        cb.addEventListener ("change", fun _ -> onToggle svc)
+        lbl.appendChild cb |> ignore
+        lbl.appendChild (document.createTextNode (" " + info.Label)) |> ignore
+        mount.appendChild lbl |> ignore
+    match storageErr with
+    | Some err -> mount.appendChild (el "span" "pk-storage-err" (sprintf "Not saved (%s): kept for this session only." err)) |> ignore
+    | None -> ()
+    match document.getElementById "mytv-toggle" with
+    | null -> ()
+    | btn -> btn.textContent <- sprintf "My TV (%d)" (Set.count userServices)
+    match focused with
+    | Some key ->
+        match mount.querySelector (sprintf "input[data-service=\"%s\"]" key) with
+        | null -> ()
+        | input -> (input :?> HTMLElement).focus ()
+    | None -> ()

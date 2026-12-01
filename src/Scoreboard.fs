@@ -642,11 +642,19 @@ let private initPersonalization () =
     pinnedGames <- loadSetKey PINS_KEY
     favoriteTeams <- loadSetKey FAVS_KEY
 
+/// Re-apply the scoreboard's filters. `renderControls` sets it to its own `apply`; Program.fs calls it when the viewer's services change, and a pin calls it too: the
+/// `Watchable on My TV` and `My Slate` pills depend on state that changes without the pill being pressed. `ignore` until the controls exist.
+let mutable refilter : unit -> unit = ignore
+
+/// The viewer's services, as the filters read them. Set by `renderSlate` (which is handed the signal); empty until then.
+let mutable private servicesNow : unit -> Set<Broadcast.Service> = fun () -> Set.empty
+
 let private togglePin (gameId: string) =
     if Set.contains gameId pinnedGames then pinnedGames <- Set.remove gameId pinnedGames
     else pinnedGames <- Set.add gameId pinnedGames
     saveSetKey PINS_KEY pinnedGames
     onMySlateChanged |> Option.iter (fun f -> f ())
+    refilter ()
 
 let private addFavoriteTeam (name: string) =
     let clean = name.Trim()
@@ -668,6 +676,18 @@ type ScoreFilter =
     | FilterFinal
     | FilterHasBrief
     | FilterNationalTv
+    /// Free over the air, or on a service the viewer has: what they can actually watch (owner 2026-11-30, `Watchable on My TV`).
+    | FilterWatchable
+    /// The games pinned to My Slate.
+    | FilterMySlate
+
+/// What two of the filters need to know about the viewer, passed in so `matchesFilter` stays a pure function of its arguments.
+type FilterContext =
+    { Services: Set<Broadcast.Service>
+      Pinned: Set<string> }
+
+/// No services and nothing pinned: what the callers that predate these two filters, and most of the suite, pass.
+let noFilterContext : FilterContext = { Services = Set.empty; Pinned = Set.empty }
 
 let isNationalTv (g: Game) : bool =
     match Scout.broadcastOf g.Streams with
@@ -675,7 +695,7 @@ let isNationalTv (g: Game) : bool =
     | _ -> false
 
 /// Pure predicate used by the scoreboard toolbar so filter counts and visible cards never disagree.
-let matchesFilter (filter: ScoreFilter) (query: string) (hasBrief: bool) (state: GameState) (g: Game) : bool =
+let matchesFilter (ctx: FilterContext) (filter: ScoreFilter) (query: string) (hasBrief: bool) (state: GameState) (g: Game) : bool =
     let filterOk =
         match filter with
         | FilterAll -> true
@@ -684,6 +704,11 @@ let matchesFilter (filter: ScoreFilter) (query: string) (hasBrief: bool) (state:
         | FilterFinal -> match state with Final _ -> true | _ -> false
         | FilterHasBrief -> hasBrief
         | FilterNationalTv -> isNationalTv g
+        | FilterWatchable ->
+            match (Broadcast.resolveGame ctx.Services g).Access with
+            | Broadcast.FreeOTA _ | Broadcast.CoveredBy _ -> true
+            | Broadcast.RequiresAddOn _ | Broadcast.RegionalOnly _ | Broadcast.UnmappedOnly _ | Broadcast.NoBroadcast -> false
+        | FilterMySlate -> Set.contains g.Id ctx.Pinned
     if not filterOk then false
     else
         let q = query.Trim().ToLowerInvariant()
@@ -1255,6 +1280,7 @@ let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
 
 let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (tableFor: Sport -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) =
     initPersonalization ()
+    servicesNow <- userServices
     let handles = ResizeArray<CardHandle>()
 
     // game.Id -> its brief, resolved once for the whole slate. Empty when the
@@ -1403,7 +1429,7 @@ let renderControls
         for h in handles do
             let hasBrief = Set.contains h.Game.Id briefedIds
             let sportOk = selectedSportSlug = "" || sanitizeToken ((sportMeta h.Game.Sport).Label) = selectedSportSlug
-            let keep = sportOk && matchesFilter activeFilter searchQuery hasBrief (h.EffectiveState ()) h.Game
+            let keep = sportOk && matchesFilter { Services = servicesNow (); Pinned = pinnedGames } activeFilter searchQuery hasBrief (h.EffectiveState ()) h.Game
             match document.getElementById (safeCardDomId h.Game.Id) with
             | null -> ()
             | card ->
@@ -1424,6 +1450,9 @@ let renderControls
             let on = (f = activeFilter)
             btn.setAttribute("aria-pressed", if on then "true" else "false")
             if on then btn.classList.add "sb-chip--on" else btn.classList.remove "sb-chip--on"
+
+    // The Watchable and My Slate pills read state that changes elsewhere (the viewer's services, a pin): those changes call this.
+    refilter <- apply
 
     sportSelect.addEventListener("change", fun _ ->
         selectedSportSlug <- sportSelect.value
@@ -1446,7 +1475,9 @@ let renderControls
           (FilterUpcoming, "Upcoming")
           (FilterFinal, "Final")
           (FilterHasBrief, "Has brief")
-          (FilterNationalTv, "National TV") ]
+          (FilterNationalTv, "National TV")
+          (FilterWatchable, "Watchable on My TV")
+          (FilterMySlate, "My Slate") ]
     for (f, label) in filters do
         let btn = el "button" "sb-chip" label
         btn.setAttribute("type", "button")
