@@ -6745,6 +6745,94 @@ let private shieldRows () =
           "One to Watch and where to watch stay visible"
           "nothing is hidden" ]
 
+let private finderRows () =
+    let game (id: string) (sport: Sport) (home: string) (away: string) (venue: string option) (streams: string option) (start: string option) : Desk.Game =
+        { Id = id; Sport = sport; League = (match sport with Sport.NBA -> "NBA" | Sport.NHL -> "NHL" | _ -> "League"); Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = venue; Streams = streams; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = start |> Option.map System.DateTimeOffset.Parse; RawStartTime = start; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+    let heat = game "g1" Sport.NBA "Celtics" "Heat" (Some "TD Garden") (Some "NBC, MSG") (Some "2026-11-30T00:00:00Z")
+    let ducks = game "g2" Sport.NHL "Predators" "Ducks" (Some "Bridgestone Arena") (Some "ESPN+") (Some "2026-11-29T23:00:00Z")
+    let games = [ heat; ducks ]
+    let freeOta (g: Desk.Game) = g.Id = "g1"
+    let ids (items: Finder.Item list) = items |> List.choose (function Finder.GameItem g -> Some g.Id | _ -> None)
+    let run q = Finder.search q freeOta games [ (904, "San Salvador"); (215, "Buenos Aires") ] false
+
+    [ Verify.check "Finder.search: an empty query offers the four lenses first, then the shield, then the draws, then the games by kickoff"
+          (fun (q: string) ->
+              match run q with
+              | [ Finder.LensItem Lens.Board; Finder.LensItem Lens.Edition; Finder.LensItem Lens.PickemIntel; Finder.LensItem Lens.Watch; Finder.ShieldItem false
+                  Finder.DrawItem(904, _); Finder.DrawItem(215, _); Finder.GameItem a; Finder.GameItem b ] -> a.Id = "g2" && b.Id = "g1"
+              | _ -> false)
+          ""
+          "heat"
+
+      Verify.check "Finder.search: a team name finds its game (either side)"
+          (fun (q: string) -> ids (run q) = [ "g1" ])
+          "heat"
+          "ducks"
+
+      Verify.check "Finder.search: a sport finds its games"
+          (fun (q: string) -> ids (run q) = [ "g2" ])
+          "nhl"
+          "nba"
+
+      Verify.check "Finder.search: a venue finds its game"
+          (fun (q: string) -> ids (run q) = [ "g2" ])
+          "bridgestone"
+          "garden"
+
+      Verify.check "Finder.search: a network finds its games (the streams field is searched)"
+          (fun (q: string) -> ids (run q) = [ "g2" ])
+          "espn"
+          "msg"
+
+      Verify.check "Finder.search: OTA finds a game whose best way to watch is free over the air, and only that"
+          (fun (q: string) -> ids (run q) = [ "g1" ])
+          "ota"
+          "espn+"
+
+      Verify.check "Finder.search: every word of the query must match (\"heat ota\" is the free Heat game, \"ducks ota\" is nothing)"
+          (fun (q: string, want: string list) -> ids (run q) = want)
+          ("ducks ota", [])
+          ("heat ota", [])
+
+      Verify.check "Finder.search: matching ignores case and extra spaces"
+          (fun (q: string) -> ids (run q) = [ "g1" ])
+          "  HEAT   "
+          "dukes"
+
+      Verify.check "Finder.search: a lens is found by name and by its key number"
+          (fun (q: string) -> (match run q with [ Finder.LensItem Lens.Edition ] -> true | _ -> false))
+          "edition"
+          "board"
+
+      Verify.check "Finder.search: the lens key number finds the lens"
+          (fun (q: string) -> (match run q with [ Finder.LensItem Lens.PickemIntel ] -> true | _ -> false))
+          "3"
+          "4"
+
+      Verify.check "Finder.search: a live tennis draw is found by its tournament name"
+          (fun (q: string) -> (match run q with [ Finder.DrawItem(904, _) ] -> true | _ -> false))
+          "salvador"
+          "aires"
+
+      Verify.check "Finder.search: the shield row says which way it will flip"
+          (fun (on: bool, want: string) -> (Finder.search "shield" freeOta games [] on |> List.map Finder.label) = [ want ])
+          (true, "Turn the Spoiler Shield off")
+          (true, "Turn the Spoiler Shield on")
+
+      Verify.check "Finder.search: nothing matching is an empty list, not an invented row"
+          (fun (q: string) -> (run q).IsEmpty)
+          "zzzz-no-such-thing"
+          "heat"
+
+      Verify.check "Finder.search: at most MAX_RESULTS rows (12)"
+          (fun (n: int) -> (Finder.search "" freeOta [ for i in 1 .. n -> { heat with Id = sprintf "x%d" i } ] [] false |> List.length) = 12)
+          30
+          3 ]
+
 let private multiLeagueStandings () =
     let nbaJson = Fixtures.standingsNba ()
     let nhlJson = Fixtures.standingsNhl ()
@@ -6913,6 +7001,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Scout gates C and D", scoutGatesCD ()
       "Lenses", lensRows ()
       "Spoiler Shield", shieldRows ()
+      "Command palette", finderRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()

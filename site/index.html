@@ -212,6 +212,16 @@
   .lens-nav button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .lens-nav kbd { font: inherit; font-size: .72rem; opacity: 1; padding: 0 .3rem; margin-right: .15rem; border: 1px solid currentColor; border-radius: 3px; }
   .lens-row .jump-bar { margin: 0; padding: 0; border-bottom: 0; overflow: visible; }
+  .cmd-open { font: inherit; font-size: .82rem; min-height: 32px; padding: .2rem .7rem; cursor: pointer; white-space: nowrap; color: var(--dim-text); background: var(--card); border: 1px solid var(--edge-strong); border-radius: 999px; }
+  .cmd-open kbd { font: inherit; font-size: .72rem; margin-left: .3rem; padding: 0 .3rem; border: 1px solid currentColor; border-radius: 3px; }
+  .cmd { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 1rem 1rem; background: rgba(0, 0, 0, .45); }
+  .cmd__panel { width: min(40rem, 100%); background: var(--card); border: 1px solid var(--edge-strong); border-radius: 10px; overflow: hidden; }
+  .cmd__input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: .8rem 1rem; color: var(--text); background: var(--card); border: 0; border-bottom: 1px solid var(--rule); outline: none; }
+  .cmd__list { list-style: none; margin: 0; padding: .3rem; max-height: 50vh; overflow-y: auto; }
+  .cmd__row, .cmd__empty { display: flex; align-items: baseline; gap: .6rem; padding: .5rem .7rem; border-radius: 6px; cursor: pointer; font-size: .92rem; color: var(--text); }
+  .cmd__row--on { background: var(--card2); box-shadow: inset 3px 0 0 var(--discovery); }
+  .cmd__empty { cursor: default; color: var(--dim-text); }
+  .cmd__kind { flex: none; min-width: 5.2rem; font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dim-text); }
   .lens-off { display: none !important; }
   /* THE SPOILER SHIELD: one switch, html[data-shield="on"]. Scores blur (the card's own Reveal still works), post-game text and drama traces are gone; One to Watch and the broadcast lines are NOT touched. */
   .shield-ribbon { margin: 0 0 .35rem; padding: .25rem .65rem; font-size: .76rem; font-weight: 600; color: var(--bg); background: var(--caution); border-radius: 4px; }
@@ -1339,7 +1349,16 @@
       <button type="button" data-lens="pickem" aria-pressed="false"><kbd>3</kbd> Pick'em &amp; Intel</button>
       <button type="button" data-lens="watch" aria-pressed="false"><kbd>4</kbd> Watch Free &amp; TV</button>
     </nav>
+    <button id="cmd-open" type="button" class="cmd-open" aria-label="Search games, lenses and draws (Command-K)">Search… <kbd>⌘K</kbd></button>
     <nav id="jump-bar" class="jump-bar" aria-label="Jump to section or sport"></nav>
+  </div>
+
+  <!-- THE COMMAND PALETTE (Cmd/Ctrl-K). Inside <body>'s themed root so the theme variables reach it; hidden until opened (Program.fs `wireFinder`). -->
+  <div id="cmd-modal" class="cmd" role="dialog" aria-modal="true" aria-label="Search" hidden>
+    <div class="cmd__panel">
+      <input id="cmd-input" class="cmd__input" type="text" autocomplete="off" spellcheck="false" placeholder="Team, sport, venue, network, OTA, a lens, a draw…" aria-label="Search">
+      <ul id="cmd-list" class="cmd__list" role="listbox"></ul>
+    </div>
   </div>
   <div id="panel-attention" class="attention-bar" role="region" aria-label="One to Watch" hidden></div>
 

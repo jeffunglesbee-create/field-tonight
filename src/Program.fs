@@ -143,6 +143,8 @@ let private RELAY_DRAW = "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/
 
 /// What each BSD live feed last said, by source. Written by the poll (the region below), read by the Live now line and by the draw panel.
 let mutable private liveSourceStates : Map<LiveSources.Source, LiveSources.FeedState> = Map.empty
+/// The slate's decoded games, for the command palette (set when a slate decodes; empty on a failed load, so the palette cannot offer a game that is not there).
+let mutable private finderGames : Game list = []
 
 /// The tournament id `?draw=<id>` asks for, when it is a whole number. The id comes from the URL and is not read off the draw's payload.
 let private drawTournamentId () : int option =
@@ -667,6 +669,7 @@ let private clearSlateOnFailure () =
     onLivePanelsSync <- None
     triggerLiveTick <- None
     statusGameCount <- None
+    finderGames <- []
     statusLiveCards <- 0
     setRefreshButtonVisible false
     for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
@@ -753,6 +756,7 @@ let private start () =
             // claim about what the page is showing — so it gets its own state
             // rather than the same weight as a normal load.
             statusGameCount <- Some (List.length games)
+            finderGames <- games
             report
                 "decode-status"
                 (sprintf "decoded %d game(s) for %s%s%s" (List.length games) payload.Date unnamed twinsNote)
@@ -1172,6 +1176,85 @@ let private wireShield () =
     | null -> ()
     | btn -> btn.addEventListener ("click", fun _ -> setShield (document.documentElement.getAttribute "data-shield" <> "on"))
 
+/// THE COMMAND PALETTE (Cmd/Ctrl-K, or the masthead button). `Finder.search` decides the rows; this is the dialog: arrow keys move, Enter chooses, Escape and a click
+/// on the backdrop close, and focus goes back to where it was. Choosing a game switches to the Board and jumps to its card; a lens switches lens; a draw opens in place
+/// (the Board); the shield row flips the Spoiler Shield. The digit keys are left alone while it is open (`Lens.shortcutLens`' drawer rule) and it opens from anywhere,
+/// even from a field.
+let private wireFinder () =
+    let modal = document.getElementById "cmd-modal"
+    let input = document.getElementById "cmd-input" :?> Browser.Types.HTMLInputElement
+    let list = document.getElementById "cmd-list"
+    if not (isNull modal) && not (isNull input) && not (isNull list) then
+        let mutable rows : Finder.Item list = []
+        let mutable active = 0
+        let mutable opener : Browser.Types.HTMLElement = null
+        let isFreeOta (g: Game) = (Broadcast.resolveGame Set.empty g).IsFreeOTA
+        let draws () =
+            match Map.tryFind LiveSources.BsdTennis liveSourceStates with
+            | Some st -> LiveSources.allTournaments st |> List.map (fun t -> (t.Id, t.Name))
+            | None -> []
+        let isOpen () = not (modal.hasAttribute "hidden")
+        let close () =
+            modal.setAttribute ("hidden", "")
+            if not (isNull opener) then opener.focus ()
+        let choose (item: Finder.Item) =
+            close ()
+            match item with
+            | Finder.GameItem g ->
+                setLens Lens.Board
+                Scoreboard.jumpToGame g.Id
+            | Finder.LensItem l -> setLens l
+            | Finder.DrawItem(id, _) -> openDraw id
+            | Finder.ShieldItem on -> setShield (not on)
+        let paint () =
+            list.innerHTML <- ""
+            if rows.IsEmpty then
+                let li = document.createElement "li"
+                li.className <- "cmd__empty"
+                li.textContent <- "Nothing matches. Try a team, a sport, a network, or OTA."
+                list.appendChild li |> ignore
+            rows |> List.iteri (fun i item ->
+                let li = document.createElement "li"
+                li.setAttribute ("role", "option")
+                li.setAttribute ("aria-selected", if i = active then "true" else "false")
+                li.className <- if i = active then "cmd__row cmd__row--on" else "cmd__row"
+                let chip = document.createElement "span"
+                chip.className <- "cmd__kind"
+                chip.textContent <- Finder.kind item
+                let text = document.createElement "span"
+                text.textContent <- Finder.label item
+                li.appendChild chip |> ignore
+                li.appendChild text |> ignore
+                li.addEventListener ("click", fun _ -> choose item)
+                list.appendChild li |> ignore)
+        let refresh () =
+            rows <- Finder.search input.value isFreeOta finderGames (draws ()) (document.documentElement.getAttribute "data-shield" = "on")
+            active <- 0
+            paint ()
+        let openIt () =
+            opener <- document.activeElement :?> Browser.Types.HTMLElement
+            modal.removeAttribute "hidden"
+            input.value <- ""
+            refresh ()
+            input.focus ()
+        input.addEventListener ("input", fun _ -> refresh ())
+        input.addEventListener ("keydown", fun ev ->
+            match string ev?key with
+            | "ArrowDown" -> ev?preventDefault (); (if not rows.IsEmpty then active <- (active + 1) % rows.Length); paint ()
+            | "ArrowUp" -> ev?preventDefault (); (if not rows.IsEmpty then active <- (active + rows.Length - 1) % rows.Length); paint ()
+            | "Enter" -> ev?preventDefault (); (if not rows.IsEmpty then choose (List.item active rows))
+            | _ -> ())
+        modal.addEventListener ("click", fun ev -> if obj.ReferenceEquals(ev?target, modal) then close ())
+        document.addEventListener ("keydown", fun ev ->
+            let key = (string ev?key).ToLowerInvariant()
+            if (unbox<bool> ev?metaKey || unbox<bool> ev?ctrlKey) && key = "k" then
+                ev?preventDefault ()
+                if isOpen () then close () else openIt ()
+            elif key = "escape" && isOpen () then close ())
+        match document.getElementById "cmd-open" with
+        | null -> ()
+        | btn -> btn.addEventListener ("click", fun _ -> openIt ())
+
 /// The theme toggle (masthead `#theme-toggle`). The first paint is already right: CSS follows `prefers-color-scheme`, and an
 /// inline script from `scripts/build-site.mjs` applies a stored choice before the page paints. This only flips and stores the
 /// choice; storage that refuses (private mode, blocked) leaves the toggle working for the session and is not an error.
@@ -1219,7 +1302,9 @@ let private wireLenses () =
         let inField = tag = "input" || tag = "textarea" || tag = "select" || unbox<bool> target?isContentEditable
         let modifier = unbox<bool> ev?metaKey || unbox<bool> ev?ctrlKey || unbox<bool> ev?altKey
         let drawer = document.getElementById "inspector-drawer"
-        let drawerOpen = not (isNull drawer) && not (drawer.hasAttribute "hidden")
+        let palette = document.getElementById "cmd-modal"
+        let drawerOpen =
+            (not (isNull drawer) && not (drawer.hasAttribute "hidden")) || (not (isNull palette) && not (palette.hasAttribute "hidden"))
         match Lens.shortcutLens (string ev?key) inField modifier drawerOpen with
         | Some l -> setLens l
         | None -> ())
@@ -1244,6 +1329,7 @@ let private wireLenses () =
 wireDateNav ()
 wireLenses ()
 wireShield ()
+wireFinder ()
 wireThemeToggle ()
 wireLiveRefresh ()
 start () |> Promise.start

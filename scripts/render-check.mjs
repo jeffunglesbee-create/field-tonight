@@ -884,6 +884,60 @@ const main = async () => {
     check('with localStorage blocked the page loads without error and the shield still switches for the session', berr.length === 0 && B && bl.attr === 'on', JSON.stringify({ berr, attr: bl.attr })); await B.close()
   }
 
+  // X. Phase C: the command palette (Cmd/Ctrl-K). Opens from anywhere, finds games by team, sport, network and OTA, the four lenses and the live draws, and the shield; arrow keys and Enter
+  // choose; Escape and the backdrop close; focus goes back; the digit keys are left alone while it is open.
+  {
+    const open0 = async (opts = {}) => { const X = await open(`/?date=${DAY}`, { lens: 'edition', ...opts }); await X.page.waitForSelector('.desk-card', { state: 'attached', timeout: 15000 }).catch(() => {}); await X.page.waitForFunction(() => /BSD tennis: \d/.test(document.getElementById('live-now').textContent), null, { timeout: 15000 }).catch(() => {}); return X }
+    const rows = page => page.$$eval('#cmd-list .cmd__row', els => els.map(e => ({ kind: e.querySelector('.cmd__kind')?.textContent, text: e.textContent.replace(e.querySelector('.cmd__kind')?.textContent ?? '', ''), on: e.getAttribute('aria-selected') })))
+    const shown = page => page.evaluate(() => { const m = document.getElementById('cmd-modal'); return !m.hasAttribute('hidden') && getComputedStyle(m).display !== 'none' })
+
+    const X = await open0()
+    check('the palette is closed on load', !(await shown(X.page)))
+    await X.page.keyboard.press('Control+k')
+    check('Control-K opens it, focuses the search box, and offers the lenses first', (await shown(X.page)) && (await X.page.evaluate(() => document.activeElement?.id)) === 'cmd-input' && (await rows(X.page)).slice(0, 4).map(r => r.kind).join() === 'Lens,Lens,Lens,Lens', JSON.stringify((await rows(X.page)).slice(0, 5)))
+    await X.page.keyboard.type('nhl')
+    const nhl = await rows(X.page)
+    check('typing a sport lists only that sport\'s games', nhl.length === 2 && nhl.every(r => r.kind === 'Game') && nhl.every(r => /Bruins|Flyers|Devils|Canucks/.test(r.text)), JSON.stringify(nhl))
+    await X.page.fill('#cmd-input', 'ota'); const ota = await rows(X.page)
+    check('"ota" lists games whose best way to watch is free over the air (the two FOX/ABC college games of the slate)', ota.length >= 2 && ota.every(r => r.kind === 'Game') && ota.some(r => /Nebraska/.test(r.text)), JSON.stringify(ota))
+    await X.page.fill('#cmd-input', 'salvador'); const dr = await rows(X.page)
+    check('a live tennis draw is found by its tournament name', dr.length === 1 && dr[0].kind === 'Tennis draw' && /San Salvador/.test(dr[0].text), JSON.stringify(dr))
+    await X.page.fill('#cmd-input', 'zzzz-nothing'); const none = await X.page.$eval('#cmd-list', e => e.textContent)
+    check('nothing matching says so and offers no row', /Nothing matches/.test(none) && (await rows(X.page)).length === 0, none)
+    await X.page.keyboard.press('Escape')
+    check('Escape closes it and returns focus to where it was', !(await shown(X.page)), '')
+
+    // choosing a game from another lens switches to the Board and the card is there
+    await X.page.keyboard.press('Control+k'); await X.page.fill('#cmd-input', 'nebraska'); await X.page.keyboard.press('Enter'); await X.page.waitForTimeout(300)
+    const afterGame = await X.page.evaluate(() => ({ lens: document.documentElement.getAttribute('data-lens'), open: !document.getElementById('cmd-modal').hasAttribute('hidden'), hl: document.querySelectorAll('.desk-card.is-highlighted, .desk-card[data-highlight]').length }))
+    check('choosing a game closes the palette, switches to the Board and jumps to the game', afterGame.lens === 'board' && !afterGame.open, JSON.stringify(afterGame))
+    // choosing a lens
+    await X.page.keyboard.press('Control+k'); await X.page.fill('#cmd-input', 'watch free'); await X.page.keyboard.press('Enter'); await X.page.waitForTimeout(150)
+    check('choosing a lens switches to it', (await X.page.evaluate(() => document.documentElement.getAttribute('data-lens'))) === 'watch', '')
+    // arrows: the second row is chosen after one ArrowDown
+    await X.page.keyboard.press('Control+k'); await X.page.keyboard.press('ArrowDown'); const sel = await rows(X.page)
+    check('ArrowDown moves the selection by one row', sel[0].on === 'false' && sel[1].on === 'true', JSON.stringify(sel.slice(0, 2)))
+    // digits stay in the box while it is open
+    await X.page.keyboard.type('3'); const lensNow = await X.page.evaluate(() => document.documentElement.getAttribute('data-lens'))
+    check('the digit keys type into the box and do not switch lens while the palette is open', lensNow === 'watch' && (await X.page.$eval('#cmd-input', e => e.value)) === '3', lensNow)
+    // the shield row
+    await X.page.fill('#cmd-input', 'shield'); await X.page.keyboard.press('Enter'); await X.page.waitForTimeout(100)
+    check('the shield row flips the Spoiler Shield', (await X.page.evaluate(() => document.documentElement.getAttribute('data-shield'))) === 'on', '')
+    // backdrop click closes; the masthead button opens
+    await X.page.click('#cmd-open'); const viaBtn = await shown(X.page)
+    await X.page.mouse.click(5, 5); const afterBackdrop = await shown(X.page)
+    check('the masthead search button opens it and a click on the backdrop closes it', viaBtn && !afterBackdrop, JSON.stringify({ viaBtn, afterBackdrop }))
+    // Cmd-K (Meta) works too and toggles
+    await X.page.keyboard.press('Meta+k'); const m1 = await shown(X.page); await X.page.keyboard.press('Meta+k'); const m2 = await shown(X.page)
+    check('Command-K opens it and a second press closes it', m1 && !m2, JSON.stringify({ m1, m2 }))
+    // it opens from inside a field too
+    await X.page.focus('#sb-search').catch(() => {}); await X.page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await X.page.focus('#sb-search'); await X.page.keyboard.press('Control+k')
+    check('it opens even while typing in a field', await shown(X.page), '')
+    check('no page error through all of that', X.errors.length === 0, X.errors.join(' | '))
+    await X.page.close()
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.

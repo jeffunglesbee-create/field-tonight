@@ -4557,5 +4557,77 @@ export const MUTATIONS = [
   "replace": "One to Watch stays visible.\"",
   "caughtBy": "Shield.ribbonText",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-any-word-matches",
+  "file": "src/Finder.fs",
+  "claim": "every word of the query must match",
+  "find": "        words |> List.forall (fun w -> hay.Contains w))",
+  "replace": "        words |> List.exists (fun w -> hay.Contains w))",
+  "caughtBy": "every word",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-ota-keyword-dropped",
+  "file": "src/Finder.fs",
+  "claim": "a free-OTA game is found by OTA",
+  "find": "[ \"ota\"; \"free\"; \"free ota\"; \"antenna\" ]",
+  "replace": "[ \"free\"; \"antenna\" ]",
+  "caughtBy": "OTA finds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-max-results-raised",
+  "file": "src/Finder.fs",
+  "claim": "at most 12 rows",
+  "find": "let [<Literal>] MAX_RESULTS = 12",
+  "replace": "let [<Literal>] MAX_RESULTS = 13",
+  "caughtBy": "MAX_RESULTS",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-games-latest-first",
+  "file": "src/Finder.fs",
+  "claim": "games are listed by kickoff, earliest first",
+  "find": "              |> List.sortBy (fun g -> g.StartTime |> Option.defaultValue System.DateTimeOffset.MaxValue)",
+  "replace": "              |> List.sortByDescending (fun g -> g.StartTime |> Option.defaultValue System.DateTimeOffset.MinValue)",
+  "caughtBy": "by kickoff",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-venue-not-searched",
+  "file": "src/Finder.fs",
+  "claim": "a venue finds its game",
+  "find": "; (sportMeta g.Sport).Label; defaultArg g.Venue \"\"; defaultArg g.Streams \"\" ]",
+  "replace": "; (sportMeta g.Sport).Label; defaultArg g.Streams \"\" ]",
+  "caughtBy": "venue finds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-network-not-searched",
+  "file": "src/Finder.fs",
+  "claim": "a network finds its games",
+  "find": "; (sportMeta g.Sport).Label; defaultArg g.Venue \"\"; defaultArg g.Streams \"\" ]",
+  "replace": "; (sportMeta g.Sport).Label; defaultArg g.Venue \"\" ]",
+  "caughtBy": "network finds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-shield-row-label-swapped",
+  "file": "src/Finder.fs",
+  "claim": "the shield row says which way it will flip",
+  "find": "    | ShieldItem on -> if on then \"Turn the Spoiler Shield off\" else \"Turn the Spoiler Shield on\"",
+  "replace": "    | ShieldItem on -> if on then \"Turn the Spoiler Shield on\" else \"Turn the Spoiler Shield off\"",
+  "caughtBy": "which way",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-finder-draw-name-not-searched",
+  "file": "src/Finder.fs",
+  "claim": "a tennis draw is found by its tournament name",
+  "find": "        | DrawItem(_, name) -> [ name; \"tennis\"; \"draw\" ]",
+  "replace": "        | DrawItem(_, _) -> [ \"tennis\"; \"draw\" ]",
+  "caughtBy": "tournament name",
+  "origin": "field-tonight"
  }
 ]
