@@ -5378,15 +5378,6 @@ export const MUTATIONS = [
   "origin": "field-tonight"
  },
  {
-  "id": "tonight-golazo-unclassified",
-  "file": "src/Scout.fs",
-  "claim": "Golazo is left unclassified by Scout",
-  "find": "      \"Golazo\"; \"CBS Sports Golazo\"",
-  "replace": "      ",
-  "caughtBy": "Scout.broadcastOf: Golazo and Paramount+",
-  "origin": "field-tonight"
- },
- {
   "id": "tonight-efl-alias-wolves-missing",
   "file": "src/EflListings.fs",
   "claim": "Wolves is not the same club as Wolverhampton Wanderers",
@@ -5510,6 +5501,69 @@ export const MUTATIONS = [
   "find": "let merged = existing @ (added |> List.filter (fun a -> not (List.contains a existing)))",
   "replace": "let merged = added",
   "caughtBy": "withStreams adds the outlets AFTER",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-paramount-not-streaming",
+  "file": "src/Scout.fs",
+  "claim": "Paramount+ drops out of the streaming-only list",
+  "find": "[ \"Paramount+\"; \"Golazo\"; \"CBS Sports Golazo\" ]",
+  "replace": "[ \"Golazo\"; \"CBS Sports Golazo\" ]",
+  "caughtBy": "an outlet list that is only streaming",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-golazo-not-streaming",
+  "file": "src/Scout.fs",
+  "claim": "Golazo drops out of the streaming-only list",
+  "find": "[ \"Paramount+\"; \"Golazo\"; \"CBS Sports Golazo\" ]",
+  "replace": "[ \"Paramount+\"; \"CBS Sports Golazo\" ]",
+  "caughtBy": "Golazo and CBS Sports Golazo and both",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-streaming-counted-with-the-rest",
+  "file": "src/Scout.fs",
+  "claim": "streaming outlets take part in the national question",
+  "find": "match outlets |> List.filter (fun o -> not (isStreaming o)) with",
+  "replace": "match outlets with",
+  "caughtBy": "an outlet list that is only streaming",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-streaming-only-disqualifies",
+  "file": "src/Scout.fs",
+  "claim": "a streaming-only game is disqualified as easy to find",
+  "find": "        | StreamingOnly outlets -> Qualifies(sprintf",
+  "replace": "        | StreamingOnly outlets -> DoesNotQualify(sprintf",
+  "caughtBy": "a streaming-only game qualifies",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-cbs-sports-network-not-national",
+  "file": "src/Scout.fs",
+  "claim": "CBS Sports Network is not a national outlet",
+  "find": "\"CBSSN\"; \"CBS Sports Network\"; \"USA Net\"",
+  "replace": "\"CBSSN\"; \"USA Net\"",
+  "caughtBy": "CBS Sports Network alone is national",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-streaming-outlets-unmodelled",
+  "file": "src/Scout.fs",
+  "claim": "the sentinel names Paramount+ and Golazo as unmodelled",
+  "find": "            && not (streamingOnlyOutlets |> List.exists ((=) o)))",
+  "replace": "            )",
+  "caughtBy": "Paramount+ and Golazo are modelled",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-local-ignored-beside-streaming",
+  "file": "src/Scout.fs",
+  "claim": "a regional outlet beside a streaming service is not local",
+  "find": "            if others |> List.exists isLocal then LocalAvailable",
+  "replace": "            if false then LocalAvailable",
+  "caughtBy": "a streaming service beside a regional outlet",
   "origin": "field-tonight"
  }
 ]

@@ -156,6 +156,7 @@ let reportForState (schedule: Schedule.ScheduledGame list) (state: GameState) (g
           | Scout.NoBroadcastListed -> ()
           | Scout.NationalOnly outlet -> yield BroadcastRow(sprintf "national only — %s" outlet)
           | Scout.LocalAvailable -> yield BroadcastRow "a regional, team or streaming-only outlet is listed"
+          | Scout.StreamingOnly outlets -> yield BroadcastRow(sprintf "streaming only — %s" outlets)
           | Scout.UnrecognisedOutlets raw -> yield BroadcastRow(sprintf "listed, unrecognised — %s" raw)
 
           match game.Overtime with

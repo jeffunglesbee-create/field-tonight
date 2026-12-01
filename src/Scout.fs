@@ -91,6 +91,9 @@ type Broadcast =
     | NationalOnly of outlet: string
     /// At least one regional or team-owned outlet is listed.
     | LocalAvailable
+    /// Every listed outlet is a streaming service with no traditional television channel behind it (Paramount+, CBS Sports Golazo). OWNER RULING 2026-12-01: those are NOT national
+    /// ("yes they are streaming but only streaming, not on any traditional television channel as national implies"). A game that is only there is not "already easy to find".
+    | StreamingOnly of outlets: string
     /// Outlets listed, none recognised either way. NOT treated as local — that
     /// assumption is the Gate 0 bug in the other direction.
     | UnrecognisedOutlets of raw: string
@@ -114,17 +117,13 @@ type Broadcast =
 let private nationalOutlets =
     [ "ESPN"; "ESPN2"; "ABC"; "FOX"; "FS1"; "TBS"; "TNT"; "NBC"; "Peacock"
       "Apple TV+"; "Netflix"; "MLB Network"; "Prime Video"; "truTV"
-      "Fox"; "CBS"; "CW"; "NBA TV"; "NHL Net"; "ESPNU"; "CBSSN"; "USA Net"; "Disney+"
+      "Fox"; "CBS"; "CW"; "NBA TV"; "NHL Net"; "ESPNU"; "CBSSN"; "CBS Sports Network"; "USA Net"; "Disney+"
       // 2026-11-17, owner's "Full scope". Verified that day: NBCSN, NBCUniversal's
       // national cable channel relaunched November 2025, carrying Monday NBA games;
       // "Apple TV", the 2025 rename of Apple TV+, where MLS moved (exact match, as
       // "Fox" above); Fandango, the free national stream of the Bundesliga under
       // Versant's USA Sports deal. The rest classified by name and precedent.
-      "NBCSN"; "Apple TV"; "Fandango"; "Paramount+"; "ESPN Deportes"; "beIn Sports"
-      // 2026-12-01: CBS Sports Golazo, the free national stream (Roku, Pluto) that carries some EFL matches: classified like Fandango, the free national stream above, by that
-      // precedent. NOT a ruling of the owner's: the EFL CC-CMD asked for Golazo (and Paramount+) NOT to be national, which is the opposite of this list's standing "Paramount+" line;
-      // that conflict is the owner's to settle (see outbox/cc-session-2026-12-01-efl-part2-golazo.md), and until then the standing classification is kept.
-      "Golazo"; "CBS Sports Golazo"
+      "NBCSN"; "Apple TV"; "Fandango"; "ESPN Deportes"; "beIn Sports"
       "Universo"; "Tele"; "CNBC"; "E!"; "SYFY"; "FOX Deportes"; "NFL Net"; "Hulu" ]
 
 /// Team-owned, regional, or streaming-only. "MLB.TV" is deliberately here: it is
@@ -184,18 +183,27 @@ let private isEspnNationalPackage (outlets: string list) =
     && List.length outlets > 1
     && outlets |> List.forall (fun o -> espnNationalPackage |> List.contains o)
 
+/// Streaming services with no traditional television channel behind them. OWNER RULING 2026-12-01: not national. They take no part in the national/local question: beside a national
+/// channel ("CBSSN, Paramount+") the game is still national-only on that channel; beside a regional outlet it is still local; alone, it is `StreamingOnly`. (Before the ruling
+/// "Paramount+" sat in `nationalOutlets` by name and precedent, which disqualified every game on it; the UEFA competitions and Serie A among them.)
+let private streamingOnlyOutlets = [ "Paramount+"; "Golazo"; "CBS Sports Golazo" ]
+
 let broadcastOf (streams: string option) : Broadcast =
     match streams |> Option.map splitOutlets with
     | None | Some [] -> NoBroadcastListed
     | Some outlets when isEspnNationalPackage outlets -> NationalOnly "ESPN+"
     | Some outlets ->
-        let isNational o = nationalOutlets |> List.exists (fun n -> n = o)
-        let isLocal o = localOutlets |> List.exists (fun l -> l = o)
-        if outlets |> List.exists isLocal then LocalAvailable
-        else
-            match outlets |> List.tryFind isNational with
-            | Some national -> NationalOnly national
-            | None -> UnrecognisedOutlets(String.concat ", " outlets)
+        let isStreaming o = streamingOnlyOutlets |> List.exists (fun s -> s = o)
+        match outlets |> List.filter (fun o -> not (isStreaming o)) with
+        | [] -> StreamingOnly(String.concat ", " outlets)
+        | others ->
+            let isNational o = nationalOutlets |> List.exists (fun n -> n = o)
+            let isLocal o = localOutlets |> List.exists (fun l -> l = o)
+            if others |> List.exists isLocal then LocalAvailable
+            else
+                match others |> List.tryFind isNational with
+                | Some national -> NationalOnly national
+                | None -> UnrecognisedOutlets(String.concat ", " others)
 
 /// Outlets this registry does not know, so the sentinel can name them.
 let unmodelledOutlets (streams: string option) =
@@ -205,7 +213,8 @@ let unmodelledOutlets (streams: string option) =
         outlets
         |> List.filter (fun o ->
             not (nationalOutlets |> List.exists ((=) o))
-            && not (localOutlets |> List.exists ((=) o)))
+            && not (localOutlets |> List.exists ((=) o))
+            && not (streamingOnlyOutlets |> List.exists ((=) o)))
 
 let gateBroadcast (streams: string option) : Gate =
     { Name = "Gate 0 — already easy to find"
@@ -213,6 +222,7 @@ let gateBroadcast (streams: string option) : Gate =
         match broadcastOf streams with
         | NationalOnly outlet -> DoesNotQualify(sprintf "national broadcast on %s, no local option listed" outlet)
         | LocalAvailable -> Qualifies "no national-only broadcast"
+        | StreamingOnly outlets -> Qualifies(sprintf "streaming only (%s), on no traditional television channel" outlets)
         | NoBroadcastListed -> Unanswerable "streams (no outlets listed on this game)"
         | UnrecognisedOutlets raw -> Unanswerable(sprintf "streams (unrecognised outlets: %s)" raw) }
 

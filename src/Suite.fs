@@ -7325,16 +7325,52 @@ let private eflRows () =
           (Some "Golazo")
           (Some "Paramount+")
 
-      // The classification, pinned: Scout reads Golazo as a national outlet (Fandango's precedent) and Paramount+ stays national (the standing classification of 2026-11-17).
-      // The EFL CC-CMD asked for both NOT to be national; that is the owner's to settle, and these rows say what the code does until then.
-      Verify.check "Scout.broadcastOf: Golazo and Paramount+ are national-only outlets (the standing classification), and an unlisted outlet is not recognised"
-          (fun (streams: string, national: bool) ->
+      // OWNER RULING 2026-12-01: Paramount+ and Golazo are streaming-only, NOT national ("not on any traditional television channel as national implies"). CBS Sports Network is.
+      Verify.check "Scout.broadcastOf: an outlet list that is only streaming (Paramount+, Golazo, CBS Sports Golazo) is StreamingOnly, not national"
+          (fun (streams: string, want: bool) ->
               match Scout.broadcastOf (Some streams) with
-              | Scout.NationalOnly _ -> national
-              | Scout.UnrecognisedOutlets _ -> not national
+              | Scout.StreamingOnly _ -> want
+              | _ -> not want)
+          ("Paramount+", true)
+          ("CBSSN", true)
+
+      Verify.check "Scout.broadcastOf: Golazo and CBS Sports Golazo and both together are StreamingOnly"
+          (fun (streams: string) -> (match Scout.broadcastOf (Some streams) with Scout.StreamingOnly _ -> true | _ -> false))
+          "Golazo"
+          "Golazo!"
+
+      Verify.check "Scout.broadcastOf: a streaming service beside CBS Sports Network (either spelling) is still national, on the channel"
+          (fun (streams: string) -> (match Scout.broadcastOf (Some streams) with Scout.NationalOnly("CBSSN" | "CBS Sports Network") -> true | _ -> false))
+          "CBSSN, Paramount+"
+          "Paramount+"
+
+      Verify.check "Scout.broadcastOf: CBS Sports Network alone is national"
+          (fun (streams: string) -> (match Scout.broadcastOf (Some streams) with Scout.NationalOnly _ -> true | _ -> false))
+          "CBS Sports Network"
+          "Paramount+, Golazo"
+
+      Verify.check "Scout.broadcastOf: a streaming service beside a regional outlet is local, and an unlisted outlet beside it is unrecognised, not streaming"
+          (fun (streams: string, local: bool) ->
+              match Scout.broadcastOf (Some streams) with
+              | Scout.LocalAvailable -> local
+              | Scout.UnrecognisedOutlets _ -> not local
               | _ -> false)
-          ("Golazo", true)
-          ("Golazo!", true)
+          ("NESN, Paramount+", true)
+          ("MysteryStream99, Paramount+", true)
+
+      Verify.check "Scout Gate 0: a streaming-only game qualifies (not already easy to find), a CBS Sports Network game does not"
+          (fun (streams: string, qualifies: bool) ->
+              match (Scout.gateBroadcast (Some streams)).Answer with
+              | Scout.Qualifies _ -> qualifies
+              | Scout.DoesNotQualify _ -> not qualifies
+              | Scout.Unanswerable _ -> false)
+          ("Paramount+", true)
+          ("CBS Sports Network", true)
+
+      Verify.check "Scout.unmodelledOutlets: Paramount+ and Golazo are modelled (the sentinel does not name them)"
+          (fun (streams: string) -> Scout.unmodelledOutlets (Some streams) = [])
+          "Paramount+, Golazo, CBS Sports Golazo"
+          "Golazo!"
 
       // Gate D: a league fixture is not a tournament match, like the Premier League's
       Verify.check "Gate D: an EFL league fixture does not qualify as tournament stakes (a regular-season league fixture), and an EFL Cup one does"
