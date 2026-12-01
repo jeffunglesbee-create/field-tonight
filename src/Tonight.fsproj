@@ -49,6 +49,7 @@
     <Compile Include="CardForecast.fs" />
     <Compile Include="Milestones.fs" />
     <Compile Include="Clash.fs" />
+    <Compile Include="Splits.fs" />
     <Compile Include="Scout.fs" />
     <Compile Include="Editorial.fs" />
     <Compile Include="DeepCuts.fs" />

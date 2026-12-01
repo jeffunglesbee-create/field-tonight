@@ -92,7 +92,7 @@ let private sameTeam (gameTeam: string) (rowTeam: string) =
     g <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r))
 
 /// The single row a game's team name names, or why not. Exactly one: two matches or none is a name this module cannot place.
-let private findRow (teamOf: 'r -> string) (rows: 'r list) (name: string) : Result<'r, string> =
+let findRow (teamOf: 'r -> string) (rows: 'r list) (name: string) : Result<'r, string> =
     match rows |> List.filter (fun r -> sameTeam name (teamOf r)) with
     | [ one ] -> Ok one
     | [] -> Error(sprintf "%s is not in the table" name)

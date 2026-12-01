@@ -840,7 +840,8 @@ let private start () =
                           BriefOf = fun g -> Map.tryFind g.Id briefMap
                           StateOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.map (fun h -> h.EffectiveState ()) |> Option.defaultValue (gameState g)
                           Services = userServices
-                          TableOf = fun sport -> tableFor sport }
+                          TableOf = fun sport -> tableFor sport
+                          TeamStats = clashFeed }
                     match document.getElementById "panel-watch-free" with
                     | null -> ()
                     | wfMount ->
@@ -1054,7 +1055,9 @@ let private start () =
                                 setClashFeed (
                                     Clash.ofBodies
                                         (nbaResult |> Result.map (fun r -> r.Body))
-                                        (nhlResult |> Result.map (fun r -> r.Body))))))
+                                        (nhlResult |> Result.map (fun r -> r.Body)))
+                                // a Dossier opened before the stats arrived (`?game=` on load) shows them now
+                                DossierView.refresh ())))
 
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay

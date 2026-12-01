@@ -282,6 +282,9 @@
   .cmd__kind { flex: none; min-width: 5.2rem; font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dim-text); }
   .lens-off { display: none !important; }
   .ed-off { display: none !important; }
+  .dossier__splits-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .dossier__splits-table th, .dossier__splits-table td { padding: .2rem .4rem; text-align: right; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .dossier__splits-table th:first-child { text-align: left; font-weight: 500; color: var(--dim-text); }
   /* The Shield: a debrief and any text written after the final whistle are gone; a live status line (it carries the score) blurs like a card's score does. */
   [data-shield="on"] #panel-debriefs, [data-shield="on"] .ed-brief--final .ed-brief__text, [data-shield="on"] .ed-brief--final .desk-card__verdict, [data-shield="on"] .ed-hero--final .ed-hero__dispatch { display: none !important; }
   [data-shield="on"] .ed-hero__deck { filter: blur(6px); user-select: none; }

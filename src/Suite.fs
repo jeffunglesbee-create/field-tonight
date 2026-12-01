@@ -7054,6 +7054,57 @@ let private editionRows () =
           2
           3 ]
 
+let private splitsRows () =
+    // The REAL captures of 2026-11-30 (ESPN NBA standings, NHL.com team summary), values read from the files, not from the decoder.
+    let nbaFeed () = Clash.Answered(Clash.Loaded(Result.defaultWith failwith (Standings.nbaFromString (Fixtures.standingsNba ()))), Clash.Failed "not asked")
+    let nhlFeed () = Clash.Answered(Clash.Failed "not asked", Clash.Loaded(Result.defaultWith failwith (Standings.nhlSummaryFromString (Fixtures.nhlTeamSummary ()))))
+    let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
+    let isCannot (o: Splits.Outcome) = match o with Splits.Cannot _ -> true | _ -> false
+
+    [ Verify.check "Splits NBA: record, last 10, PPG, PPG allowed and point diff for both teams, from the real ESPN capture, labelled PPG and credited to ESPN"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.splitsFor (nbaFeed ()) Sport.NBA home away) = want)
+          ("Heat", "Celtics",
+           Some("ESPN", [ ("Record", "12-7", "12-8"); ("Last 10", "9-1", "4-6"); ("PPG", "119.3", "110.7"); ("PPG allowed", "118.2", "103.3"); ("Point diff", "+1.1", "+7.4") ]))
+          ("Celtics", "Heat",
+           Some("ESPN", [ ("Record", "12-7", "12-8"); ("Last 10", "9-1", "4-6"); ("PPG", "119.3", "110.7"); ("PPG allowed", "118.2", "103.3"); ("Point diff", "+1.1", "+7.4") ]))
+
+      Verify.check "Splits NHL: power play, penalty kill and goals for/against per game from the real NHL.com capture, credited to NHL.com"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.splitsFor (nhlFeed ()) Sport.NHL home away) = want)
+          ("Anaheim Ducks", "Boston Bruins",
+           Some("NHL.com", [ ("Power play", "33.7%", "21.4%"); ("Penalty kill", "76.0%", "81.1%"); ("Goals for / game", "3.68", "3.42"); ("Goals against / game", "3.75", "2.73") ]))
+          ("Boston Bruins", "Anaheim Ducks",
+           Some("NHL.com", [ ("Power play", "33.7%", "21.4%"); ("Penalty kill", "76.0%", "81.1%"); ("Goals for / game", "3.68", "3.42"); ("Goals against / game", "3.75", "2.73") ]))
+
+      Verify.check "Splits: a team name the table cannot place is Cannot with the reason, never a row of blanks"
+          (fun (home: string) -> isCannot (Splits.splitsFor (nbaFeed ()) Sport.NBA home "Celtics"))
+          "Nowhere Nobodies"
+          "Heat"
+
+      Verify.check "Splits: a feed that was not read, or failed, is Cannot (never zeros and never another feed's numbers)"
+          (fun (feed: Clash.Feed) -> isCannot (Splits.splitsFor feed Sport.NBA "Heat" "Celtics") && isCannot (Splits.splitsFor feed Sport.NHL "Anaheim Ducks" "Boston Bruins"))
+          Clash.NotRead
+          (Clash.Answered(Clash.Loaded(Result.defaultWith failwith (Standings.nbaFromString (Fixtures.standingsNba ()))), Clash.Loaded(Result.defaultWith failwith (Standings.nhlSummaryFromString (Fixtures.nhlTeamSummary ())))))
+
+      Verify.check "Splits: a table that failed to load is Cannot, carrying the reason it gave"
+          (fun (feed: Clash.Feed) ->
+              match Splits.splitsFor feed Sport.NBA "Heat" "Celtics", Splits.splitsFor feed Sport.NHL "Anaheim Ducks" "Boston Bruins" with
+              | Splits.Cannot a, Splits.Cannot b -> a.Contains "boom" && b.Contains "bang"
+              | _ -> false)
+          (Clash.Answered(Clash.Failed "boom", Clash.Failed "bang"))
+          (nbaFeed ())
+
+      Verify.check "Splits: the NBA answers only from the NBA table and the NHL only from the NHL table"
+          (fun (sport: Sport, home: string, away: string) -> isCannot (Splits.splitsFor (nbaFeed ()) sport home away))
+          (Sport.NHL, "Anaheim Ducks", "Boston Bruins")
+          (Sport.NBA, "Heat", "Celtics")
+
+      Verify.check "Splits: a sport with no decoded team-stat feed has no block at all (not an empty one)"
+          (fun (sport: Sport) -> Splits.splitsFor (nbaFeed ()) sport "Arsenal" "Chelsea" = Splits.NotApplicable)
+          Sport.EPL
+          Sport.NBA ]
+
 let private tablesRows () =
     let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
         { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -7325,6 +7376,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Command palette", finderRows ()
       "Game Dossier", dossierRows ()
       "Standings tables", tablesRows ()
+      "Matchup splits", splitsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

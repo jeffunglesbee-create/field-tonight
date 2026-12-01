@@ -27,14 +27,17 @@ type Context =
       BriefOf: Game -> Brief option
       StateOf: Game -> GameState
       Services: unit -> Set<Broadcast.Service>
-      TableOf: Sport -> CardForecast.TableState }
+      TableOf: Sport -> CardForecast.TableState
+      /// The team-stat feeds Scout's Gate C reads; the Matchup block draws from them.
+      TeamStats: unit -> Clash.Feed }
 
 let private emptyContext : Context =
     { Games = []
       BriefOf = fun _ -> None
       StateOf = gameState
       Services = fun () -> Set.empty
-      TableOf = fun _ -> CardForecast.Unavailable "no slate yet" }
+      TableOf = fun _ -> CardForecast.Unavailable "no slate yet"
+      TeamStats = fun () -> Clash.NotRead }
 
 let mutable private ctx : Context = emptyContext
 let setContext (c: Context) = ctx <- c
@@ -146,6 +149,31 @@ let private overviewTab (g: Game) : HTMLElement =
          let note = el "p" "dossier__sealed" Dossier.sealedNote
          note.setAttribute ("data-testid", "dossier-sealed")
          panel.appendChild note |> ignore)
+    (match Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away with
+     | Splits.Splits(source, rows) ->
+         let block = el "div" "dossier__block dossier__splits" ""
+         block.setAttribute ("data-testid", "dossier-splits")
+         block.appendChild (el "h3" "dossier__h" "Tonight's matchup") |> ignore
+         let table = el "table" "dossier__splits-table" ""
+         let head = el "tr" "" ""
+         head.appendChild (el "th" "" "") |> ignore
+         head.appendChild (el "th" "" g.Home) |> ignore
+         head.appendChild (el "th" "" g.Away) |> ignore
+         table.appendChild head |> ignore
+         for r in rows do
+             let tr = el "tr" "" ""
+             tr.appendChild (el "th" "" r.Label) |> ignore
+             tr.appendChild (el "td" "" r.Home) |> ignore
+             tr.appendChild (el "td" "" r.Away) |> ignore
+             table.appendChild tr |> ignore
+         block.appendChild table |> ignore
+         block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
+         panel.appendChild block |> ignore
+     | Splits.Cannot why ->
+         let note = el "p" "dossier__line dossier__line--move" ("Matchup stats unavailable: " + why)
+         note.setAttribute ("data-testid", "dossier-splits-cannot")
+         panel.appendChild note |> ignore
+     | Splits.NotApplicable -> ())
     (match accessList g (ctx.Services ()) with
      | Some list ->
          let block = el "div" "dossier__block" ""
@@ -380,6 +408,9 @@ and close () =
         match current |> Option.bind (fun id -> match document.querySelector (sprintf "[data-inspect-btn=\"%s\"]" id) with null -> None | b -> Some b) with
         | Some b -> (b :?> HTMLElement).focus ()
         | None -> ()
+
+/// Redraw the open Dossier from the current context (a feed it reads has arrived). A closed Dossier is left alone.
+let refresh () = if isOpen () then paint ()
 
 /// The rail's Inspector Preview: the selected game in miniature, and the button that opens the full Dossier. Nothing here is a recommendation: the bar is the market's own probability,
 /// the access box is where it is shown, the excerpt is the brief's own first sentence.

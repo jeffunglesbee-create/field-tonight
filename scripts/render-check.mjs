@@ -1174,6 +1174,30 @@ const main = async () => {
     await S.page.close()
   }
 
+  // AC. Phase E: Tonight's Matchup Splits inside the Dossier's Overview (CC-CMD 3i). NBA from ESPN (PPG, never a rating), NHL from NHL.com; a feed that fails says so and draws no numbers;
+  // a sport with no decoded feed has no block. Values are the real 2026-11-30 captures, read from the files by hand (not through the decoder).
+  {
+    const splits = async (game, opts = {}) => {
+      const P = await open(`/?date=${DAY}&game=${game}`, { lens: 'board', ...opts }); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(600)
+      const r = await P.page.evaluate(() => ({
+        rows: [...document.querySelectorAll('#inspector-drawer [data-testid="dossier-splits"] tr')].map(tr => [...tr.children].map(c => c.textContent)),
+        source: document.querySelector('#inspector-drawer .dossier__source')?.textContent ?? '', cannot: document.querySelector('#inspector-drawer [data-testid="dossier-splits-cannot"]')?.textContent ?? '',
+        block: !!document.querySelector('#inspector-drawer [data-testid="dossier-splits"]'), text: document.getElementById('inspector-drawer').innerText }))
+      await P.page.close(); return r
+    }
+    const nba = await splits('NBA_2026-10-10_e401902645')
+    check('NBA Dossier: record, last 10, PPG, PPG allowed and point diff for both teams, credited to ESPN',
+      JSON.stringify(nba.rows) === JSON.stringify([['', 'Raptors', 'Clippers'], ['Record', '8-11', '4-15'], ['Last 10', '3-7', '2-8'], ['PPG', '112.5', '109.2'], ['PPG allowed', '110.7', '116.1'], ['Point diff', '+1.8', '-6.9']]) && nba.source === 'Source: ESPN', JSON.stringify(nba))
+    check('NBA Dossier: the stats are named PPG and never a rating', !/Off(ensive)?\/Def|Rtg|Rating/.test(nba.text), nba.text.slice(0, 300))
+    const nhl = await splits('NHL_2026-10-10_e401892469')
+    check('NHL Dossier: power play, penalty kill and goals for/against per game, credited to NHL.com',
+      JSON.stringify(nhl.rows) === JSON.stringify([['', 'Bruins', 'Flyers'], ['Power play', '21.4%', '19.1%'], ['Penalty kill', '81.1%', '78.4%'], ['Goals for / game', '3.42', '2.62'], ['Goals against / game', '2.73', '3.38']]) && nhl.source === 'Source: NHL.com', JSON.stringify(nhl))
+    const epl = await splits('EPL_2026-10-10_e401879268')
+    check('a sport with no decoded team-stat feed has no matchup block and no note about one', !epl.block && epl.cannot === '', JSON.stringify(epl))
+    const down = await splits('NBA_2026-10-10_e401902645', { clashStatus: 500 })
+    check('when the stats cannot be read the Dossier says so and draws no numbers', !down.block && /Matchup stats unavailable/.test(down.cannot), JSON.stringify(down))
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.

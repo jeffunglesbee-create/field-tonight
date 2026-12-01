@@ -5016,5 +5016,77 @@ export const MUTATIONS = [
   "replace": "    | Debriefs -> \"briefs\"",
   "caughtBy": "Edition.filters",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nba-allowed-reads-scored",
+  "file": "src/Splits.fs",
+  "claim": "the NBA's PPG allowed row shows points scored",
+  "find": "row \"PPG allowed\" (fun r -> sprintf \"%.1f\" r.AvgPointsAgainst)",
+  "replace": "row \"PPG allowed\" (fun r -> sprintf \"%.1f\" r.AvgPointsFor)",
+  "caughtBy": "Splits NBA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nhl-pk-reads-pp",
+  "file": "src/Splits.fs",
+  "claim": "the NHL's penalty-kill row shows the power play",
+  "find": "sprintf \"%.1f%%\" (r.PenaltyKillPct * 100.0)",
+  "replace": "sprintf \"%.1f%%\" (r.PowerPlayPct * 100.0)",
+  "caughtBy": "Splits NHL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nba-credited-to-nhl",
+  "file": "src/Splits.fs",
+  "claim": "the NBA block is credited to the wrong source",
+  "find": "\"ESPN\",",
+  "replace": "\"NHL.com\",",
+  "caughtBy": "Splits NBA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nba-not-read-is-silent",
+  "file": "src/Splits.fs",
+  "claim": "a feed not yet read draws no note",
+  "find": "| Clash.NotRead -> Cannot \"NBA team stats (not read yet)\"",
+  "replace": "| Clash.NotRead -> NotApplicable",
+  "caughtBy": "was not read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nba-failed-table-is-silent",
+  "file": "src/Splits.fs",
+  "claim": "a failed NBA table draws no note",
+  "find": "| Clash.Answered(Clash.Failed why, _) -> Cannot(sprintf \"NBA team stats (%s)\" why)",
+  "replace": "| Clash.Answered(Clash.Failed _, _) -> NotApplicable",
+  "caughtBy": "a table that failed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-other-sports-claim-a-block",
+  "file": "src/Splits.fs",
+  "claim": "a sport with no feed gets a block that says nothing",
+  "find": "    | _ -> NotApplicable",
+  "replace": "    | _ -> Cannot \"no feed\"",
+  "caughtBy": "no decoded team-stat feed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nba-record-reversed",
+  "file": "src/Splits.fs",
+  "claim": "the NBA record is printed losses-wins",
+  "find": "sprintf \"%d-%d\" r.Wins r.Losses",
+  "replace": "sprintf \"%d-%d\" r.Losses r.Wins",
+  "caughtBy": "Splits NBA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-nba-diff-unsigned",
+  "file": "src/Splits.fs",
+  "claim": "the point difference loses its sign",
+  "find": "sprintf \"%+.1f\" r.Diff",
+  "replace": "sprintf \"%.1f\" r.Diff",
+  "caughtBy": "Splits NBA",
+  "origin": "field-tonight"
  }
 ]

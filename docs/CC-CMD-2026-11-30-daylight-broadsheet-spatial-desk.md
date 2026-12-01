@@ -166,7 +166,7 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Phase D: inspector rail preview and slide-over Dossier (`#inspector-drawer`, `[` `]`, four sub-tabs) | DONE except three named items | `cc-session-2026-12-01-phase-d-dossier.md`; NOT built: Quick Pick'em inside the Dossier, tap-a-card on narrow screens, weather in the Venue block, the rail's pinned list with `.ics` |
 | Phase E part 1: standings switcher (NBA, NHL, MLS, EPL, UEFA) with the UEFA cutlines and Tonight pills; mutation entries for the four standings decoders | DONE | `cc-session-2026-12-01-phase-e-standings-tables.md` |
 | Phase E part 2a: the Edition (lead hero, 3-column picks spread, Desk & Night Owl, continuous reader with sport filter, Final-only debriefs, five filter pills) | DONE (mutation run pending) | `cc-session-2026-12-01-phase-e-edition.md` |
-| Phase E part 2b: Tonight's Matchup Splits (NHL PP%/PK%, NBA PPG; no Off/Def Rtg, no xGF%) | **NOT BUILT** | CC-CMD 3i; decoders exist (`nhlSummaryFromString`, `nbaFromString`), no view yet |
+| Phase E part 2b: Tonight's Matchup Splits in the Dossier (NBA record/L10/PPG/PPG allowed/diff; NHL PP%/PK%/GF/GA) | DONE for NBA and NHL; NOT built: NHL record/L10/streak, EPL/UEFA/MLS splits, Venue weather | `cc-session-2026-12-01-phase-e-matchup-splits.md` |
 | Relay: populate `note` from ESPN `notes[0].headline` | **NOT FILED** | own CC-CMD in field-relay-nba after a BUILD-ON-A search and a probe of a real NBA Cup date |
 | Phase F | deferred by ruling | |
 
