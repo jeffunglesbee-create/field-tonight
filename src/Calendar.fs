@@ -60,8 +60,8 @@ let fileName (g: Game) : string =
     let baseSlug = slugify (matchupText g.Sport g.Home g.Away)
     sprintf "field-%s.ics" (if baseSlug = "" then "game" else baseSlug)
 
-/// Generates a complete RFC 5545 VCALENDAR string for a game, or None when the
-/// game has no parsed `StartTime`.
+/// The VEVENT lines for one game, or None when the game has no parsed `StartTime`
+/// (never an invented kickoff). `toIcsEvent` wraps one of these; `toIcsSlate` wraps many.
 let private veventLines (userServices: Set<Broadcast.Service>) (g: Game) : string list option =
     match g.StartTime with
     | None -> None
