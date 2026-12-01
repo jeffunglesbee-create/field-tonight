@@ -1,0 +1,35 @@
+# One-off, dispatch only: captures the four English league tables through the relay (scripts/capture-english-standings.mjs) for the table-stakes gate. The sandbox cannot reach *.workers.dev.
+name: capture-english-standings
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture
+        id: cap
+        continue-on-error: true
+        run: node scripts/capture-english-standings.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git add outbox/english-standings-*.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "capture: the English league tables as the relay serves them"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
