@@ -1,0 +1,97 @@
+{
+ "probedAt": "2026-12-01T19:02:59.546Z",
+ "date": "2026-12-01",
+ "relay": {
+  "rows": 49,
+  "withOdds": 21,
+  "bySport": {
+   "NBA": {
+    "n": 8,
+    "odds": 8
+   },
+   "NHL": {
+    "n": 9,
+    "odds": 9
+   },
+   "EPL": {
+    "n": 1,
+    "odds": 1
+   },
+   "EFL League One": {
+    "n": 12,
+    "odds": 0
+   },
+   "EFL League Two": {
+    "n": 11,
+    "odds": 0
+   },
+   "MLS": {
+    "n": 8,
+    "odds": 3
+   }
+  },
+  "efl": [
+   "EFL League One: Leyton Orient v Peterborough 2026-12-01T19:00Z",
+   "EFL League One: Barnsley v Wycombe 2026-12-01T19:45Z",
+   "EFL League One: Blackpool v Luton 2026-12-01T19:45Z",
+   "EFL League One: Bradford v MK Dons 2026-12-01T19:45Z",
+   "EFL League One: Burton Albion v Wigan 2026-12-01T19:45Z",
+   "EFL League One: Cambridge v Leicester 2026-12-01T19:45Z",
+   "EFL League One: Huddersfield v Stevenage 2026-12-01T19:45Z",
+   "EFL League One: Mansfield v Stockport 2026-12-01T19:45Z",
+   "EFL League One: Notts County v Wimbledon 2026-12-01T19:45Z",
+   "EFL League One: Oxford Utd v Sheffield Wed 2026-12-01T19:45Z",
+   "EFL League One: Plymouth v Bromley 2026-12-01T19:45Z",
+   "EFL League One: Reading v Doncaster 2026-12-01T20:00Z",
+   "EFL League Two: Accrington v Crewe 2026-12-01T19:45Z",
+   "EFL League Two: Barnet v Rotherham 2026-12-01T19:45Z",
+   "EFL League Two: Cheltenham v Rochdale 2026-12-01T19:45Z",
+   "EFL League Two: Chesterfield v Exeter 2026-12-01T19:45Z",
+   "EFL League Two: Crawley v Port Vale 2026-12-01T19:45Z",
+   "EFL League Two: Gillingham v Swindon 2026-12-01T19:45Z",
+   "EFL League Two: Grimsby v Colchester 2026-12-01T19:45Z",
+   "EFL League Two: Newport v Walsall 2026-12-01T19:45Z",
+   "EFL League Two: Northampton v Fleetwood Town 2026-12-01T19:45Z",
+   "EFL League Two: Oldham v Bristol Rovers 2026-12-01T19:45Z",
+   "EFL League Two: York City v Shrewsbury 2026-12-01T19:45Z"
+  ]
+ },
+ "page": {
+  "status": "decoded 49 game(s) for 2026-12-01",
+  "state": "ok",
+  "banner": false,
+  "cards": 49,
+  "cardsWithOdds": 21,
+  "noOdds": 28,
+  "groups": [
+   "EFL League One · 12",
+   "EFL League Two · 11",
+   "NHL · 9",
+   "MLS · 8",
+   "NBA · 8",
+   "EPL · 1"
+  ],
+  "deepCuts": {
+   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 0 games\n\nNo games kick off in this window.\n\n2pm · 22 games\n\nNo deep cut in this window: none of its 22 games qualifies.\n\n4pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies.\n\n7:30pm · 11 games\nPacers @ Cavaliers\nlevel with 1 other on the same signals: Grizzlies @ 76ers\nJames Harden is 8 assists from 9,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nCavaliers 58%\nDAZN CLE\n10pm · 6 games\nClippers @ Suns\nKris Dunn is 11 assists from 2,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 68%\nSuns Live\n\nNot placed in a window: 8 no kickoff time.",
+   "collapse": null,
+   "hidden": false
+  },
+  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Indiana Pacers\nprime time\nPhiladelphia 76ers vs Memphis Grizzlies\nprime time\nMiami Heat vs Atlanta Hawks\nprime time\nChi",
+  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPacers @ Cavaliers\nlevel with 2 others on the same signals: Grizzlies @ 76ers; Clippers @ Suns\nJames Harden is 8 assists from 9,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nC",
+  "eflCards": [
+   "GAUGHAN GROUP STADIUM | Leyton Orient v Peterborough | 0–0 | In progress | 3' | 56°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "OAKWELL | Barnsley v Wycombe | — | Scheduled 2:45 PM EST | 59°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "BLOOMFIELD ROAD | Blackpool v Luton | — | Scheduled 2:45 PM EST | 55°F · rain | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "VALLEY PARADE | Bradford v MK Dons | — | Scheduled 2:45 PM EST | 58°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "CLEDARA ABBEY STADIUM | Cambridge v Leicester | — | Scheduled 2:45 PM EST | 56°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "JOHN SMITH'S STADIUM | Huddersfield v Stevenage | — | Scheduled 2:45 PM EST | 59°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ONE CALL STADIUM | Mansfield v Stockport | — | Scheduled 2:45 PM EST | 57°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "MEADOW LANE | Notts County v Wimbledon | — | Scheduled 2:45 PM EST | 59°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE KASSAM STADIUM | Oxford Utd v Sheffield Wed | — | Scheduled 2:45 PM EST | 57°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "HOME PARK | Plymouth v Bromley | — | Scheduled 2:45 PM EST | 57°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "WHAM STADIUM | Accrington v Crewe | — | Scheduled 2:45 PM EST | 56°F · rain | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE COMPLETELY-SUZUKI STADIUM | Cheltenham v Rochdale | — | Scheduled 2:45 PM EST | 58°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics"
+  ]
+ },
+ "errors": []
+}
