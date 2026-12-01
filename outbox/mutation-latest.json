@@ -1,22 +1,61 @@
 {
-  "generated_at": "2026-12-01T15:06:57.977Z",
+  "generated_at": "2026-12-01T16:53:03.607Z",
   "shards": 10,
   "ok": false,
   "tally": {
-    "CAUGHT": 615,
-    "DOES-NOT-COMPILE": 1
+    "CAUGHT": 577
   },
-  "missing": [],
+  "missing": [
+    "cal-fold-at-75",
+    "db-upset-is-the-underdog-winning",
+    "db-high-tension-needs-a-minute",
+    "at-overtime-clock-words",
+    "ed-skim-high",
+    "ms-career-edge",
+    "ms-season-sentence",
+    "fieldday-today-is-the-day-of-now",
+    "epoch-guard-commit-needs-the-active-epoch",
+    "epoch-dispose-marks-the-epoch-disposed",
+    "freshness-missing-date-is-none",
+    "lattice-unavailable-ranks-with-no-reading",
+    "lattice-correction-lets-a-lower-score-through",
+    "lattice-stamped-keeps-the-current-stamp-when-nothing-changes",
+    "canonical-v2-unseen-word-is-not-coerced",
+    "canonical-soccer-unseen-word-is-not-coerced",
+    "canonical-reading-cancelled-says-cancelled",
+    "canonical-alias-man-utd",
+    "canonical-alias-brighton",
+    "canonical-join-by-id",
+    "fieldday-at-pads-the-day",
+    "freshness-touch-keeps-the-source-time",
+    "lattice-stamped-missing-source-time-is-not-newer",
+    "canonical-reading-halftime-without-a-score",
+    "canonical-soccer-notstarted",
+    "canonical-join-by-id-matches-the-id",
+    "fieldday-ofiso-day-is-two-digits",
+    "tonight-palette-stored-garbage-is-daylight",
+    "tonight-clash-sigma-lowered",
+    "tonight-lens-shortcut-works-in-fields",
+    "tonight-shield-button-text-swapped",
+    "tonight-filter-watchable-ignores-services",
+    "tonight-dossier-deeplink-keeps-lens",
+    "tonight-standings-nba-empty-accepted",
+    "tonight-edition-final-leads-without-debrief",
+    "tonight-edition-reader-filter-inverted",
+    "tonight-splits-nba-diff-unsigned",
+    "tonight-edition-lede-ignores-question-marks",
+    "tonight-tables-soccer-goals-reversed"
+  ],
   "unknown": [],
   "notGood": [
     {
-      "id": "cal-no-start-no-file",
-      "verdict": "DOES-NOT-COMPILE",
-      "restoredClean": true,
-      "note": "\u001b[39m\u001b[22m\u001b[31m./src/Calendar.fs(67,20): (67,37) error FSHARP: This expression was expected to have type\u001d    'string list'    \u001dbut here has type\u001d    'string' (code 1)"
+      "id": "bc-free-pass-first",
+      "verdict": "CAUGHT",
+      "restoredClean": false,
+      "note": null
     }
   ],
-  "coverage": "checked 616 of 616 mutations in the table",
+  "coverage": "checked 577 of 616 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -29,7 +68,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 46
     },
     {
       "id": "venue-hand-row-roof-covered",
@@ -42,7 +81,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "tiebreak-not-distinguished",
@@ -56,7 +95,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 42
     },
     {
       "id": "forecast-card-in-play-draws",
@@ -69,7 +108,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 44
     },
     {
       "id": "forecast-card-away-unplayed-unchecked",
@@ -82,7 +121,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 46
     },
     {
       "id": "forecast-standings-fraction-is-rounded",
@@ -95,7 +134,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 45
     },
     {
       "id": "forecast-model-draw-share-falls-with-the-gap",
@@ -110,7 +149,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 43
     },
     {
       "id": "status-started-row-still-reads-scheduled",
@@ -126,7 +165,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 47
     },
     {
       "id": "live-full-time-becomes-final",
@@ -140,7 +179,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 44
     },
     {
       "id": "live-sources-text-hides-an-unreadable-feed",
@@ -153,7 +192,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 44
     },
     {
       "id": "feed-decoder-swaps-home-and-away",
@@ -170,7 +209,7 @@
       ],
       "failingCount": 28,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 43
     },
     {
       "id": "feed-string-score-is-coerced",
@@ -184,7 +223,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 43
     },
     {
       "id": "live-keys-ask-for-a-finalised-card",
@@ -198,7 +237,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 43
     },
     {
       "id": "feed-away-string-score-is-coerced",
@@ -212,7 +251,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 44
     },
     {
       "id": "live-halftime-folds-to-final",
@@ -225,7 +264,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 48
     },
     {
       "id": "twin-day-ignored",
@@ -238,7 +277,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 43
     },
     {
       "id": "twin-odds-ignored",
@@ -252,7 +291,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 43
     },
     {
       "id": "stopped-no-start-has-a-window",
@@ -265,7 +304,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "other-name-join-flips-sides",
@@ -282,7 +321,7 @@
       ],
       "failingCount": 10,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 42
     },
     {
       "id": "aflw-live-key-missing",
@@ -295,7 +334,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 47
     },
     {
       "id": "tonight-colour-order",
@@ -308,7 +347,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 41
     },
     {
       "id": "tonight-deepcuts-unmodelled-called-non-contest",
@@ -321,7 +360,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 42
     },
     {
       "id": "bc-peacock-carries-nbc",
@@ -334,7 +373,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 46
     },
     {
       "id": "bc-stored-key-trimmed",
@@ -347,7 +386,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 39
     },
     {
       "id": "cal-final-crlf",
@@ -361,7 +400,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 48
     },
     {
       "id": "db-brief-ellipsis",
@@ -374,7 +413,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 44
     },
     {
       "id": "at-nhl-close-margin",
@@ -387,7 +426,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 43
     },
     {
       "id": "at-coming-up-boundary",
@@ -400,7 +439,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 47
     },
     {
       "id": "ed-finalized-is-not-a-final",
@@ -413,7 +452,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 43
     },
     {
       "id": "ms-no-rows-is-an-error",
@@ -426,7 +465,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 45
     },
     {
       "id": "gate-b-reads-both-scopes",
@@ -440,7 +479,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 42
     },
     {
       "id": "fieldday-shift-direction",
@@ -454,7 +493,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 43
     },
     {
       "id": "epoch-guard-dispose-records-the-id",
@@ -467,7 +506,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 46
     },
     {
       "id": "epoch-signal-is-the-epochs-own",
@@ -480,7 +519,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 47
     },
     {
       "id": "freshness-aging-boundary-is-inclusive",
@@ -493,7 +532,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "lattice-full-time-is-the-top",
@@ -508,7 +547,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 47
     },
     {
       "id": "lattice-plain-merge-allows-no-correction",
@@ -521,7 +560,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 71
     },
     {
       "id": "canonical-v2-post-is-final",
@@ -534,7 +573,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 43
     },
     {
       "id": "canonical-tennis-unseen-word-is-not-coerced",
@@ -547,7 +586,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 43
     },
     {
       "id": "canonical-reading-intermission-is-live",
@@ -560,7 +599,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 47
     },
     {
       "id": "canonical-club-ignores-case",
@@ -577,7 +616,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "canonical-alias-psg",
@@ -590,7 +629,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 43
     },
     {
       "id": "canonical-suffix-ac-is-dropped",
@@ -603,7 +642,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 46
     },
     {
       "id": "canonical-join-falls-back-to-same-team",
@@ -616,7 +655,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 42
     },
     {
       "id": "epoch-guard-first-epoch-has-no-predecessor",
@@ -629,7 +668,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 43
     },
     {
       "id": "freshness-note-stale-minutes-are-whole",
@@ -642,7 +681,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "canonical-source-name-aflw",
@@ -655,7 +694,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 44
     },
     {
       "id": "canonical-tennis-finished",
@@ -668,7 +707,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 43
     },
     {
       "id": "canonical-v2-final-is-final",
@@ -681,7 +720,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 47
     },
     {
       "id": "epoch-create-starts-undisposed",
@@ -695,7 +734,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 38
     },
     {
       "id": "tonight-palette-choosepair-one-theme",
@@ -708,7 +747,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "tonight-scoreboard-window-prime-edge-lte",
@@ -722,7 +761,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 43
     },
     {
       "id": "tonight-clash-notread-is-a-no",
@@ -735,7 +774,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 43
     },
     {
       "id": "tonight-lens-board-loses-draw",
@@ -748,7 +787,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 39
     },
     {
       "id": "tonight-finder-games-latest-first",
@@ -761,7 +800,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 47
     },
     {
       "id": "tonight-dossier-lineups-needs-both",
@@ -775,7 +814,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 47
     },
     {
       "id": "tonight-tables-team-match-is-substring",
@@ -789,7 +828,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 47
     },
     {
       "id": "tonight-standings-nhl-summary-duplicates-accepted",
@@ -802,7 +841,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 41
     },
     {
       "id": "tonight-edition-desk-filter-adds-briefs",
@@ -815,7 +854,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 48
     },
     {
       "id": "tonight-splits-nba-credited-to-nhl",
@@ -828,7 +867,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 42
     },
     {
       "id": "tonight-dossier-tap-threshold-1280",
@@ -842,7 +881,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 40
     },
     {
       "id": "tonight-splits-standings-place-without-conference",
@@ -856,7 +895,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 43
     },
     {
       "id": "venue-hand-row-deleted",
@@ -869,7 +908,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 25
     },
     {
       "id": "indoor-arena-unrecorded",
@@ -883,7 +922,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "forecast-card-final-draws",
@@ -897,7 +936,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 24
     },
     {
       "id": "forecast-card-home-deduction-unchecked",
@@ -910,7 +949,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 24
     },
     {
       "id": "forecast-standings-missing-stat-is-zero",
@@ -923,7 +962,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 24
     },
     {
       "id": "aflw-source-line-claims-more",
@@ -937,7 +976,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 23
     },
     {
       "id": "stats-comeback-gate-drops-baseball",
@@ -951,7 +990,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 23
     },
     {
       "id": "live-reading-beats-archive-final",
@@ -967,7 +1006,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 25
     },
     {
       "id": "live-sources-draw-joined-by-any-tournament",
@@ -983,7 +1022,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 23
     },
     {
       "id": "feed-path-drops-the-day",
@@ -996,7 +1035,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 26
     },
     {
       "id": "feed-one-bad-game-is-skipped",
@@ -1012,9 +1051,8 @@
         "a score outside the int32 range is an error naming the field"
       ],
       "failingCount": 16,
-      "buildRetried": true,
       "restoredClean": true,
-      "seconds": 70
+      "seconds": 24
     },
     {
       "id": "live-why-for-a-finalised-card",
@@ -1027,7 +1065,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 25
     },
     {
       "id": "feed-away-float-score-is-truncated",
@@ -1042,7 +1080,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 25
     },
     {
       "id": "live-halftime-note-says-full-time",
@@ -1056,7 +1094,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 23
     },
     {
       "id": "twin-orientation-dropped",
@@ -1069,7 +1107,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 25
     },
     {
       "id": "twin-order-reversed",
@@ -1086,7 +1124,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 24
     },
     {
       "id": "stopped-window-end-inclusive",
@@ -1100,7 +1138,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 50
+      "seconds": 27
     },
     {
       "id": "other-soccer-says-game-over",
@@ -1117,7 +1155,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 26
     },
     {
       "id": "other-window-end-uses-the-soccer-window",
@@ -1130,7 +1168,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "tonight-marginof-sign",
@@ -1144,7 +1182,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 26
     },
     {
       "id": "tonight-weather-cache-ignores-stored-readings",
@@ -1157,7 +1195,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 29
     },
     {
       "id": "bc-bundle-covers-itself",
@@ -1172,7 +1210,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 50
+      "seconds": 25
     },
     {
       "id": "bc-total-counts-broadcast-games",
@@ -1185,7 +1223,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 23
     },
     {
       "id": "cal-end-is-not-start",
@@ -1198,7 +1236,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 51
+      "seconds": 26
     },
     {
       "id": "db-brief-limit",
@@ -1211,7 +1249,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 25
     },
     {
       "id": "at-nfl-close-margin",
@@ -1224,7 +1262,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 24
     },
     {
       "id": "at-scheduled-must-be-future",
@@ -1237,7 +1275,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 26
     },
     {
       "id": "ed-second-leg-label",
@@ -1252,7 +1290,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 28
     },
     {
       "id": "ms-edge-is-inclusive",
@@ -1266,7 +1304,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 28
     },
     {
       "id": "gate-b-failed-scope-is-not-a-no",
@@ -1279,7 +1317,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 26
     },
     {
       "id": "fieldday-ofiso-checks-the-calendar",
@@ -1293,7 +1331,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "epoch-guard-next-opens-a-new-id",
@@ -1308,7 +1346,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 31
     },
     {
       "id": "epoch-commit-skips-a-disposed-epoch",
@@ -1321,7 +1359,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 27
     },
     {
       "id": "freshness-stale-boundary-is-inclusive",
@@ -1334,7 +1372,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 28
     },
     {
       "id": "lattice-stopped-outranks-live",
@@ -1348,7 +1386,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 28
     },
     {
       "id": "lattice-first-game-over-stands",
@@ -1361,7 +1399,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 27
     },
     {
       "id": "canonical-v2-live-halftime",
@@ -1374,7 +1412,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 28
     },
     {
       "id": "canonical-tennis-walkover",
@@ -1387,7 +1425,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 28
     },
     {
       "id": "canonical-reading-halftime",
@@ -1400,7 +1438,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 28
     },
     {
       "id": "canonical-unrecognized-words-skip-known-phases",
@@ -1413,7 +1451,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 28
     },
     {
       "id": "canonical-alias-spurs",
@@ -1426,7 +1464,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 31
     },
     {
       "id": "canonical-suffix-cf-is-dropped",
@@ -1439,7 +1477,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 30
     },
     {
       "id": "canonical-join-keeps-the-orientation",
@@ -1452,7 +1490,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 30
     },
     {
       "id": "epoch-guard-starts-with-no-active-epoch",
@@ -1466,7 +1504,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 27
     },
     {
       "id": "freshness-note-aging-minutes-are-whole",
@@ -1479,7 +1517,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 28
     },
     {
       "id": "canonical-source-name-nhle",
@@ -1492,7 +1530,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 27
     },
     {
       "id": "canonical-reading-final-without-a-score",
@@ -1505,7 +1543,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 28
     },
     {
       "id": "canonical-v2-cancelled-spelling",
@@ -1518,7 +1556,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 28
     },
     {
       "id": "freshness-below-aging-is-fresh",
@@ -1532,7 +1570,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 30
     },
     {
       "id": "tonight-palette-cap-from-one-theme",
@@ -1545,7 +1583,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 28
     },
     {
       "id": "tonight-editorial-night-owl-hour-moved",
@@ -1561,7 +1599,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 27
     },
     {
       "id": "tonight-clash-nhl-penalty-kill-ascending",
@@ -1575,7 +1613,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 28
     },
     {
       "id": "tonight-lens-shortcut-zero-based",
@@ -1589,7 +1627,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 26
     },
     {
       "id": "tonight-finder-max-results-raised",
@@ -1602,7 +1640,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 27
     },
     {
       "id": "tonight-dossier-market-tab-always",
@@ -1617,7 +1655,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 30
     },
     {
       "id": "tonight-tables-nba-sorted-backwards",
@@ -1630,7 +1668,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 26
     },
     {
       "id": "tonight-standings-nhl-summary-empty-accepted",
@@ -1643,7 +1681,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 25
     },
     {
       "id": "tonight-edition-finals-oldest-first",
@@ -1656,7 +1694,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 24
     },
     {
       "id": "tonight-splits-nhl-pk-reads-pp",
@@ -1669,7 +1707,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 23
     },
     {
       "id": "tonight-dossier-tap-never-narrow",
@@ -1685,7 +1723,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 23
     },
     {
       "id": "tonight-splits-standings-source-always-espn",
@@ -1698,7 +1736,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 24
     },
     {
       "id": "venue-us-bank-stadium-row-deleted",
@@ -1712,7 +1750,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 29
     },
     {
       "id": "venue-hand-row-moved",
@@ -1725,7 +1763,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 28
     },
     {
       "id": "everything-a-tiebreak",
@@ -1740,7 +1778,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 28
     },
     {
       "id": "forecast-card-kickoff-guard-dropped",
@@ -1753,7 +1791,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 27
     },
     {
       "id": "forecast-card-home-unplayed-unchecked",
@@ -1766,7 +1804,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 27
     },
     {
       "id": "forecast-standings-duplicate-allowed",
@@ -1779,7 +1817,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 27
     },
     {
       "id": "forecast-model-draw-share-moved",
@@ -1794,7 +1832,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 26
     },
     {
       "id": "status-pre-kickoff-text-moves",
@@ -1807,7 +1845,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 29
     },
     {
       "id": "live-unavailable-reads-as-in-progress",
@@ -1820,7 +1858,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 25
     },
     {
       "id": "feed-join-takes-the-first-game",
@@ -1837,7 +1875,7 @@
       ],
       "failingCount": 22,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 24
     },
     {
       "id": "feed-null-home-score-decodes-as-zero",
@@ -1850,7 +1888,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 24
     },
     {
       "id": "feed-score-range-is-not-checked",
@@ -1866,7 +1904,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 24
     },
     {
       "id": "live-work-ahead-for-a-finalised-card",
@@ -1879,7 +1917,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 25
     },
     {
       "id": "feed-away-score-range-is-not-checked",
@@ -1894,7 +1932,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 25
     },
     {
       "id": "live-halftime-flag-from-stoppage",
@@ -1907,7 +1945,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 25
     },
     {
       "id": "twin-sport-ignored",
@@ -1921,7 +1959,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 24
     },
     {
       "id": "twin-initials-dropped",
@@ -1936,7 +1974,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 24
     },
     {
       "id": "stopped-from-drops-the-score",
@@ -1950,7 +1988,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "other-name-join-guesses",
@@ -1963,7 +2001,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "aflw-window-is-the-afls",
@@ -1976,7 +2014,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 24
     },
     {
       "id": "tonight-lineups-mark-direction",
@@ -1989,7 +2027,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 24
     },
     {
       "id": "tonight-soccer-notstarted-is-unknown",
@@ -2002,7 +2040,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 23
     },
     {
       "id": "bc-sling-has-no-nbc",
@@ -2015,7 +2053,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 23
     },
     {
       "id": "cal-nfl-block-is-longer",
@@ -2028,7 +2066,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 25
     },
     {
       "id": "cal-blank-venue-no-location",
@@ -2041,7 +2079,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 25
     },
     {
       "id": "db-movement-direction",
@@ -2054,7 +2092,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 25
     },
     {
       "id": "at-soccer-late-minute",
@@ -2067,7 +2105,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 24
     },
     {
       "id": "at-minutes-round-up",
@@ -2080,7 +2118,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 24
     },
     {
       "id": "ed-aggregate-cut",
@@ -2093,7 +2131,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 26
     },
     {
       "id": "ms-empty-join-is-an-error",
@@ -2106,7 +2144,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "fieldday-at-is-the-field-zone-not-utc",
@@ -2123,7 +2161,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 26
     },
     {
       "id": "fieldday-shift-pads-month-and-day",
@@ -2136,7 +2174,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 25
     },
     {
       "id": "epoch-guard-commit-applies-the-update",
@@ -2150,7 +2188,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 24
     },
     {
       "id": "epoch-isdisposed-reads-the-flag",
@@ -2163,7 +2201,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 26
     },
     {
       "id": "freshness-aging-is-not-fresh",
@@ -2176,7 +2214,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 29
     },
     {
       "id": "lattice-higher-rank-wins",
@@ -2192,7 +2230,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 25
     },
     {
       "id": "lattice-stamped-newer-source-allows-correction",
@@ -2206,7 +2244,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 25
     },
     {
       "id": "canonical-v2-delayed",
@@ -2219,7 +2257,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 25
     },
     {
       "id": "canonical-soccer-halftime",
@@ -2232,7 +2270,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 24
     },
     {
       "id": "canonical-reading-delay-is-live",
@@ -2245,7 +2283,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 30
     },
     {
       "id": "canonical-club-keeps-digits",
@@ -2259,7 +2297,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 27
     },
     {
       "id": "canonical-alias-lafc",
@@ -2272,7 +2310,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 28
     },
     {
       "id": "canonical-suffix-bc-is-dropped",
@@ -2285,7 +2323,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 24
     },
     {
       "id": "canonical-join-by-pair",
@@ -2299,7 +2337,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 25
     },
     {
       "id": "freshness-map-keeps-the-source-time",
@@ -2312,7 +2350,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 25
     },
     {
       "id": "freshness-note-aging-has-a-one-minute-floor",
@@ -2325,7 +2363,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 26
     },
     {
       "id": "canonical-source-name-bsd-tennis",
@@ -2338,7 +2376,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 25
     },
     {
       "id": "canonical-tennis-postponed",
@@ -2351,7 +2389,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 25
     },
     {
       "id": "canonical-v2-halftime-flag-is-honoured",
@@ -2364,7 +2402,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 25
     },
     {
       "id": "epoch-ondispose-checks-the-flag",
@@ -2378,7 +2416,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 29
     },
     {
       "id": "tonight-palette-daylight-edge-too-light",
@@ -2391,7 +2429,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 26
     },
     {
       "id": "tonight-scoreboard-window-order-swapped",
@@ -2404,7 +2442,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 29
     },
     {
       "id": "tonight-clash-season-id-off-by-one",
@@ -2418,7 +2456,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 29
     },
     {
       "id": "tonight-lens-key-renamed",
@@ -2432,7 +2470,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 27
     },
     {
       "id": "tonight-finder-venue-not-searched",
@@ -2445,7 +2483,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 26
     },
     {
       "id": "tonight-dossier-lineups-ignores-lineup",
@@ -2458,7 +2496,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 26
     },
     {
       "id": "tonight-tables-tonight-ignores-league",
@@ -2471,7 +2509,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 27
     },
     {
       "id": "tonight-standings-mls-empty-accepted",
@@ -2484,7 +2522,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 27
     },
     {
       "id": "tonight-edition-hero-on-debriefs",
@@ -2497,7 +2535,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 30
     },
     {
       "id": "tonight-splits-nba-not-read-is-silent",
@@ -2510,7 +2548,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 27
     },
     {
       "id": "tonight-calendar-slate-counts-skipped-as-written",
@@ -2523,7 +2561,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 28
     },
     {
       "id": "tonight-splits-standings-failed-reason-lost",
@@ -2536,7 +2574,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 27
     },
     {
       "id": "venue-us-bank-stadium-roof-open",
@@ -2549,7 +2587,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 48
     },
     {
       "id": "venue-hand-row-zone-changed",
@@ -2562,7 +2600,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 48
     },
     {
       "id": "lineup-cards-null-read-as-an-id",
@@ -2576,7 +2614,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 48
     },
     {
       "id": "forecast-card-unknown-kickoff-is-silent",
@@ -2589,7 +2627,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 44
     },
     {
       "id": "forecast-card-home-shows-away-share",
@@ -2602,7 +2640,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 46
     },
     {
       "id": "forecast-standings-empty-allowed",
@@ -2615,7 +2653,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 47
     },
     {
       "id": "forecast-model-home-advantage-moved",
@@ -2628,7 +2666,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 47
     },
     {
       "id": "status-passed-guard-reaches-in-progress-and-final",
@@ -2643,7 +2681,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 47
     },
     {
       "id": "live-key-for-epl-is-wrong",
@@ -2660,7 +2698,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 46
     },
     {
       "id": "feed-pre-game-reads-its-score",
@@ -2675,7 +2713,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 46
     },
     {
       "id": "feed-final-without-a-score-reads-full-time",
@@ -2689,7 +2727,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 45
     },
     {
       "id": "live-work-ahead-stops-at-kickoff",
@@ -2705,7 +2743,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 47
     },
     {
       "id": "live-work-ahead-for-a-start-less-row",
@@ -2718,7 +2756,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 46
     },
     {
       "id": "live-why-for-an-extra-time-final",
@@ -2731,7 +2769,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 45
     },
     {
       "id": "live-halftime-flag-read-from-any-game",
@@ -2744,7 +2782,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 44
     },
     {
       "id": "twin-reused",
@@ -2757,7 +2795,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 47
     },
     {
       "id": "twin-initials-one-direction",
@@ -2784,7 +2822,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 43
     },
     {
       "id": "other-no-id-join",
@@ -2801,7 +2839,7 @@
       ],
       "failingCount": 38,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 47
     },
     {
       "id": "aflw-label-folded-into-afl",
@@ -2814,7 +2852,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 42
     },
     {
       "id": "tonight-draw-complete-needs-winner",
@@ -2827,7 +2865,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 47
     },
     {
       "id": "tonight-scout-mnmt2-local",
@@ -2840,7 +2878,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 46
     },
     {
       "id": "bc-outlet-is-trimmed",
@@ -2853,7 +2891,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 40
     },
     {
       "id": "cal-soccer-block",
@@ -2866,7 +2904,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 44
     },
     {
       "id": "cal-uid-from-game-id",
@@ -2879,7 +2917,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 44
     },
     {
       "id": "db-movement-points",
@@ -2892,7 +2930,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 43
     },
     {
       "id": "at-soccer-close-margin",
@@ -2905,7 +2943,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 50
+      "seconds": 43
     },
     {
       "id": "ed-stayup-evening-start",
@@ -2918,7 +2956,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 43
     },
     {
       "id": "ed-aggregate-case",
@@ -2931,7 +2969,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 42
     },
     {
       "id": "ms-team-matches-the-end",
@@ -2944,7 +2982,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 45
     },
     {
       "id": "fieldday-at-names-the-zone-not-an-offset",
@@ -2957,7 +2995,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 43
     },
     {
       "id": "fieldday-shift-orders-month-and-day",
@@ -2971,7 +3009,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 41
     },
     {
       "id": "epoch-dispose-runs-cleanups-last-in-first-out",
@@ -2984,7 +3022,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 46
     },
     {
       "id": "freshness-age-is-subtracted",
@@ -2997,7 +3035,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 50
+      "seconds": 47
     },
     {
       "id": "freshness-stamp-keeps-the-etag",
@@ -3012,7 +3050,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 47
     },
     {
       "id": "lattice-lower-rank-is-ignored",
@@ -3028,7 +3066,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 46
     },
     {
       "id": "lattice-stamped-equal-source-is-not-newer",
@@ -3041,7 +3079,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 44
     },
     {
       "id": "canonical-v2-suspended",
@@ -3054,7 +3092,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 45
     },
     {
       "id": "canonical-soccer-inprogress",
@@ -3080,7 +3118,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 43
     },
     {
       "id": "canonical-club-drops-suffixes",
@@ -3096,7 +3134,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 42
     },
     {
       "id": "canonical-alias-nycfc",
@@ -3109,7 +3147,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 43
     },
     {
       "id": "canonical-suffix-fk-is-dropped",
@@ -3122,7 +3160,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 45
     },
     {
       "id": "canonical-join-ambiguous",
@@ -3135,7 +3173,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 43
     },
     {
       "id": "freshness-map-keeps-the-receipt-time",
@@ -3148,7 +3186,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 46
     },
     {
       "id": "freshness-note-stale-has-a-one-minute-floor",
@@ -3161,7 +3199,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 46
     },
     {
       "id": "canonical-source-name-bsd-soccer",
@@ -3174,7 +3212,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 43
     },
     {
       "id": "canonical-tennis-cancelled-spelling",
@@ -3187,7 +3225,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 46
     },
     {
       "id": "canonical-club-ignores-punctuation-gaps",
@@ -3201,7 +3239,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 47
     },
     {
       "id": "lattice-live-ranks-between-unavailable-and-half-time",
@@ -3215,7 +3253,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 49
+      "seconds": 39
     },
     {
       "id": "tonight-palette-evening-dimtext-too-dark",
@@ -3228,7 +3266,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 44
     },
     {
       "id": "tonight-scoreboard-window-label-offset",
@@ -3245,7 +3283,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 42
     },
     {
       "id": "tonight-scout-gate-d-nba-no-note-is-a-no",
@@ -3272,7 +3310,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 46
     },
     {
       "id": "tonight-finder-network-not-searched",
@@ -3312,7 +3350,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 45
     },
     {
       "id": "tonight-standings-mls-duplicates-accepted",
@@ -3325,7 +3363,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 46
     },
     {
       "id": "tonight-edition-heading-not-always",
@@ -3340,7 +3378,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 47
     },
     {
       "id": "tonight-splits-nba-failed-table-is-silent",
@@ -3353,7 +3391,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 49
     },
     {
       "id": "tonight-calendar-slate-empty-is-a-file",
@@ -3366,7 +3404,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 48
     },
     {
       "id": "tonight-splits-standings-unknown-team-unnamed",
@@ -3379,7 +3417,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 47
     },
     {
       "id": "venue-us-bank-stadium-moved",
@@ -3392,7 +3430,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 39
     },
     {
       "id": "venue-sourced-slate-row-deleted",
@@ -3405,7 +3443,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 47
     },
     {
       "id": "lineup-cards-pinned-page-uses-the-network",
@@ -3418,7 +3456,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 46
     },
     {
       "id": "forecast-card-sport-guard-dropped",
@@ -3432,7 +3470,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 42
     },
     {
       "id": "forecast-card-draw-shows-home-share",
@@ -3445,7 +3483,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 45
     },
     {
       "id": "forecast-standings-deductions-ignored",
@@ -3458,7 +3496,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 38
     },
     {
       "id": "forecast-model-scale-moved",
@@ -3471,7 +3509,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 44
     },
     {
       "id": "start-time-passed-excludes-the-instant",
@@ -3484,7 +3522,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 46
     },
     {
       "id": "live-full-time-note-reads-final",
@@ -3499,7 +3537,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 44
     },
     {
       "id": "feed-final-reads-as-live",
@@ -3516,7 +3554,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 42
     },
     {
       "id": "feed-final-with-one-side-reads-full-time",
@@ -3533,7 +3571,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 45
     },
     {
       "id": "live-work-ahead-ends-before-the-last-instant",
@@ -3547,7 +3585,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 42
     },
     {
       "id": "live-keys-ask-before-the-kickoff",
@@ -3560,7 +3598,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 45
     },
     {
       "id": "live-why-for-full-time",
@@ -3573,7 +3611,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 41
     },
     {
       "id": "live-fold-lets-half-time-take-back-final",
@@ -3586,7 +3624,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 42
     },
     {
       "id": "twin-espn-row-droppable",
@@ -3602,7 +3640,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "twin-initials-two-letters",
@@ -3615,7 +3653,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 45
     },
     {
       "id": "stopped-from-stops-full-time",
@@ -3628,7 +3666,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 42
     },
     {
       "id": "other-note-drops-the-period",
@@ -3645,7 +3683,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 39
     },
     {
       "id": "aflw-names-the-away-side-first",
@@ -3658,7 +3696,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 42
     },
     {
       "id": "tonight-compass-offset",
@@ -3671,7 +3709,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "tonight-query-exact-key-substring",
@@ -3684,7 +3722,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 42
     },
     {
       "id": "bc-regional-stays-regional",
@@ -3697,7 +3735,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 39
     },
     {
       "id": "cal-comma-escaped",
@@ -3710,7 +3748,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 40
     },
     {
       "id": "db-late-capture-no-story",
@@ -3724,7 +3762,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 42
     },
     {
       "id": "db-american-plus",
@@ -3737,7 +3775,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 38
     },
     {
       "id": "at-mlb-late-inning",
@@ -3750,7 +3788,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 38
     },
     {
       "id": "ed-stayup-morning-end",
@@ -3763,7 +3801,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "ed-all-final-label",
@@ -3775,8 +3813,9 @@
         "Editorial: when every game is final the verdict reads NO"
       ],
       "failingCount": 1,
+      "buildRetried": true,
       "restoredClean": true,
-      "seconds": 21
+      "seconds": 71
     },
     {
       "id": "ms-october-starts-the-season",
@@ -3789,7 +3828,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 44
     },
     {
       "id": "fieldday-at-reads-the-instant-it-is-given",
@@ -3806,7 +3845,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 46
     },
     {
       "id": "fieldday-isbefore-is-strict",
@@ -3823,7 +3862,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 43
     },
     {
       "id": "epoch-dispose-runs-the-cleanups",
@@ -3836,7 +3875,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 42
     },
     {
       "id": "freshness-negative-age-is-ignored",
@@ -3849,7 +3888,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 22
+      "seconds": 38
     },
     {
       "id": "freshness-stamp-keeps-the-source-time",
@@ -3866,7 +3905,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 38
     },
     {
       "id": "lattice-lower-score-is-ignored",
@@ -3881,7 +3920,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 37
     },
     {
       "id": "lattice-stamped-older-source-is-ignored",
@@ -3894,7 +3933,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 38
     },
     {
       "id": "canonical-v2-postponed",
@@ -3907,7 +3946,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 43
     },
     {
       "id": "canonical-soccer-interrupted",
@@ -3920,7 +3959,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 39
     },
     {
       "id": "canonical-reading-soccer-final-is-full-time",
@@ -3933,7 +3972,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 43
     },
     {
       "id": "canonical-club-resolves-aliases",
@@ -3950,7 +3989,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 45
     },
     {
       "id": "canonical-alias-nyc",
@@ -3963,7 +4002,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 43
     },
     {
       "id": "canonical-suffix-sk-is-dropped",
@@ -3976,7 +4015,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 42
     },
     {
       "id": "canonical-join-no-id-no-match-is-unmatched",
@@ -3989,7 +4028,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 41
     },
     {
       "id": "freshness-map-keeps-the-etag",
@@ -4002,7 +4041,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 47
     },
     {
       "id": "lattice-stamped-older-source-direction",
@@ -4017,7 +4056,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 42
     },
     {
       "id": "canonical-club-value-is-the-canonical-name",
@@ -4030,7 +4069,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 47
     },
     {
       "id": "canonical-tennis-canceled-spelling",
@@ -4043,7 +4082,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 41
     },
     {
       "id": "canonical-club-joins-tokens-with-a-space",
@@ -4060,7 +4099,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 45
     },
     {
       "id": "fieldday-ofiso-year-is-four-digits",
@@ -4073,7 +4112,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 38
     },
     {
       "id": "tonight-palette-indigo-returns",
@@ -4086,7 +4125,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 46
     },
     {
       "id": "tonight-clash-top-n-is-six",
@@ -4101,7 +4140,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 43
     },
     {
       "id": "tonight-scout-gate-d-marker-case-sensitive",
@@ -4114,7 +4153,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 40
     },
     {
       "id": "tonight-shield-any-stored-value-is-on",
@@ -4128,7 +4167,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 39
     },
     {
       "id": "tonight-finder-shield-row-label-swapped",
@@ -4141,7 +4180,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 38
     },
     {
       "id": "tonight-dossier-position-zero-based",
@@ -4154,7 +4193,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 40
     },
     {
       "id": "tonight-tables-default-league-ucl",
@@ -4167,7 +4206,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 41
     },
     {
       "id": "tonight-standings-missing-stat-is-zero",
@@ -4180,7 +4219,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 43
     },
     {
       "id": "tonight-edition-phase-live-says-final",
@@ -4193,7 +4232,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 40
     },
     {
       "id": "tonight-splits-other-sports-claim-a-block",
@@ -4206,7 +4245,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 45
     },
     {
       "id": "tonight-calendar-slate-drops-last-event",
@@ -4219,7 +4258,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 41
     },
     {
       "id": "tonight-tables-teammatches-no-short-name",
@@ -4235,7 +4274,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 41
     },
     {
       "id": "venue-us-bank-stadium-zone-changed",
@@ -4248,7 +4287,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 27
     },
     {
       "id": "venue-reading-serves-only-its-own-name",
@@ -4263,7 +4302,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 32
     },
     {
       "id": "lineup-cards-id-goes-into-the-url-unchecked",
@@ -4277,7 +4316,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 31
     },
     {
       "id": "forecast-card-away-club-not-named",
@@ -4290,7 +4329,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 33
     },
     {
       "id": "forecast-card-provenance-dropped",
@@ -4304,7 +4343,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 30
     },
     {
       "id": "forecast-standings-long-name-read",
@@ -4321,7 +4360,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 29
     },
     {
       "id": "forecast-model-goal-difference-weight-moved",
@@ -4335,7 +4374,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 29
     },
     {
       "id": "start-time-passed-reads-absent-as-passed",
@@ -4348,7 +4387,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 30
     },
     {
       "id": "live-tournaments-not-counted",
@@ -4361,7 +4400,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 29
     },
     {
       "id": "feed-unknown-state-reads-as-nothing",
@@ -4374,7 +4413,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 29
     },
     {
       "id": "feed-score-becomes-required",
@@ -4391,7 +4430,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 30
     },
     {
       "id": "live-key-facup-mistyped",
@@ -4404,7 +4443,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 29
     },
     {
       "id": "live-answer-told-before-the-kickoff",
@@ -4417,7 +4456,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 32
     },
     {
       "id": "live-halftime-flag-not-read",
@@ -4434,7 +4473,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 30
     },
     {
       "id": "live-fold-lets-full-time-take-back-final",
@@ -4447,7 +4486,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 35
     },
     {
       "id": "twin-golf-matched",
@@ -4460,7 +4499,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 31
     },
     {
       "id": "twin-initials-prefix",
@@ -4473,7 +4512,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 29
     },
     {
       "id": "stopped-fold-not-in-progress",
@@ -4486,7 +4525,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 31
     },
     {
       "id": "other-baseball-has-a-clock",
@@ -4499,7 +4538,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 30
     },
     {
       "id": "other-name-join-either-club",
@@ -4516,7 +4555,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "tonight-issettled-game-over",
@@ -4529,7 +4568,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 29
     },
     {
       "id": "tonight-with-query-clobbers-other-params",
@@ -4544,7 +4583,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 29
     },
     {
       "id": "bc-empty-outlets-dropped",
@@ -4557,7 +4596,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 33
     },
     {
       "id": "cal-backslash-escaped",
@@ -4570,7 +4609,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 30
     },
     {
       "id": "db-favourite-is-lower-moneyline",
@@ -4587,7 +4626,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 34
     },
     {
       "id": "db-late-capture-finite",
@@ -4600,7 +4639,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 38
     },
     {
       "id": "at-mlb-close-margin",
@@ -4613,7 +4652,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 33
     },
     {
       "id": "ed-coin-flip-window",
@@ -4627,7 +4666,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 23
+      "seconds": 28
     },
     {
       "id": "ms-season-edge",
@@ -4641,7 +4680,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 27
     },
     {
       "id": "ms-career-speaks-first",
@@ -4673,7 +4712,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 30
     },
     {
       "id": "fieldday-isbefore-direction",
@@ -4687,7 +4726,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 33
     },
     {
       "id": "epoch-dispose-aborts-the-controller",
@@ -4700,7 +4739,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 29
     },
     {
       "id": "freshness-unparseable-date-is-none",
@@ -4713,7 +4752,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "freshness-stamp-keeps-the-receipt-time",
@@ -4729,7 +4768,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 31
     },
     {
       "id": "lattice-equal-score-takes-the-newer-clock",
@@ -4755,7 +4794,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 29
     },
     {
       "id": "canonical-v2-canceled-spelling",
@@ -4768,7 +4807,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 31
     },
     {
       "id": "canonical-soccer-canceled-spelling",
@@ -4781,7 +4820,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 31
     },
     {
       "id": "canonical-reading-postponed",
@@ -4794,7 +4833,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 29
     },
     {
       "id": "canonical-club-strips-accents",
@@ -4809,7 +4848,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 34
     },
     {
       "id": "canonical-alias-nottm-forest",
@@ -4822,7 +4861,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 31
     },
     {
       "id": "canonical-suffix-sv-is-dropped",
@@ -4835,7 +4874,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 34
     },
     {
       "id": "fieldday-at-pads-the-month",
@@ -4851,7 +4890,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 30
     },
     {
       "id": "freshness-touch-sets-the-receipt-time",
@@ -4864,7 +4903,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 28
     },
     {
       "id": "lattice-stamped-newer-source-direction",
@@ -4878,7 +4917,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 29
     },
     {
       "id": "canonical-join-ambiguous-from-two",
@@ -4891,7 +4930,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 28
     },
     {
       "id": "canonical-soccer-finished",
@@ -4904,7 +4943,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 31
     },
     {
       "id": "canonical-club-punctuation-is-a-space",
@@ -4918,7 +4957,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "fieldday-ofiso-month-is-two-digits",
@@ -4946,7 +4985,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 27
+      "seconds": 28
     },
     {
       "id": "tonight-clash-min-games-lowered",
@@ -4961,7 +5000,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 31
     },
     {
       "id": "tonight-scout-gate-d-league-fixture-qualifies",
@@ -4975,7 +5014,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 29
     },
     {
       "id": "tonight-shield-encode-swapped",
@@ -4988,7 +5027,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 28
     },
     {
       "id": "tonight-finder-draw-name-not-searched",
@@ -5001,7 +5040,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 24
+      "seconds": 28
     },
     {
       "id": "tonight-dossier-close-keeps-game",
@@ -5014,7 +5053,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "tonight-tables-gd-unsigned",
@@ -5044,7 +5083,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 28
     },
     {
       "id": "tonight-edition-reader-smallest-sport-first",
@@ -5057,7 +5096,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "tonight-splits-nba-record-reversed",
@@ -5070,7 +5109,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 30
     },
     {
       "id": "tonight-edition-lede-abbreviation-ends-sentence",
@@ -5083,7 +5122,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 25
+      "seconds": 31
     },
     {
       "id": "tonight-tables-teammatches-prefix-without-word-break",
@@ -5096,7 +5135,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 26
+      "seconds": 31
     },
     {
       "id": "venue-manadon-row-deleted",
@@ -5110,7 +5149,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 59
+      "seconds": 35
     },
     {
       "id": "venue-names-at-ignores-coordinate",
@@ -5125,7 +5164,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "lineups-unrecognised-falls-through",
@@ -5140,7 +5179,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 37
     },
     {
       "id": "forecast-card-home-club-not-named",
@@ -5154,7 +5193,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 40
     },
     {
       "id": "forecast-card-refusal-drops-provenance",
@@ -5185,7 +5224,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 37
     },
     {
       "id": "forecast-model-goals-for-weight-moved",
@@ -5214,7 +5253,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "draw-line-words-swapped",
@@ -5227,7 +5266,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 33
     },
     {
       "id": "feed-missing-games-is-an-empty-slate",
@@ -5261,7 +5300,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 40
     },
     {
       "id": "live-key-uefa-qualifying-mistyped",
@@ -5274,7 +5313,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 38
     },
     {
       "id": "feed-negative-score-is-accepted",
@@ -5288,7 +5327,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 36
     },
     {
       "id": "live-halftime-flag-decoder-ignored",
@@ -5305,7 +5344,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "twin-subset-becomes-equality",
@@ -5322,7 +5361,7 @@
       ],
       "failingCount": 33,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 37
     },
     {
       "id": "twin-unreadable-day-matches",
@@ -5337,7 +5376,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 37
     },
     {
       "id": "twin-no-start-not-a-stub",
@@ -5353,7 +5392,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 32
     },
     {
       "id": "stopped-note-wording",
@@ -5366,7 +5405,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 34
     },
     {
       "id": "other-game-over-says-full-time",
@@ -5392,7 +5431,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 31
     },
     {
       "id": "tonight-pricetext-home-first-on-away-at-home",
@@ -5405,7 +5444,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 30
     },
     {
       "id": "tonight-without-query-keeps-removed-param",
@@ -5419,7 +5458,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 32
     },
     {
       "id": "bc-free-pass-first",
@@ -5435,543 +5474,14 @@
         "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed"
       ],
       "failingCount": 10,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "cal-fold-at-75",
-      "file": "src/Calendar.fs",
-      "claim": "a line of exactly 75 characters is not folded",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Calendar: a line of 76 characters is folded and one of 75 is not"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "db-upset-is-the-underdog-winning",
-      "file": "src/Debrief.fs",
-      "claim": "an upset is the underdog winning",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
-        "Debrief: a favourite who wins by one is a SWEAT",
-        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
-        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "db-high-tension-needs-a-minute",
-      "file": "src/Debrief.fs",
-      "claim": "high-tension minutes are shown only from one minute",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: high-tension minutes are shown only from one whole minute of 65-or-higher drama"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 35
-    },
-    {
-      "id": "at-overtime-clock-words",
-      "file": "src/Attention.fs",
-      "claim": "ET (extra time) and SO (shootout) clocks are overtime",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Attention: extra time (ET) and a shootout (SO) clocks are overtime"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "ed-skim-high",
-      "file": "src/Editorial.fs",
-      "claim": "three live games make the slate high urgency",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Editorial: three live games make the slate High urgency and two make it Moderate"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 32
-    },
-    {
-      "id": "ms-career-edge",
-      "file": "src/Milestones.fs",
-      "claim": "a career total counts from 98.5% of the next threshold",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Milestones: today's career candidates include Harden 8,992 of 9,000 assists and Washington 997 of 1,000, and number eight in all",
-        "Milestones: the career edge is 98.5% (985 of 1,000 yes, 984 no)",
-        "Milestones: a career assist milestone must also be inside the gap cap (8,992 of 9,000 yes; 983 of 1,000 is 98.3% so no)"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 34
-    },
-    {
-      "id": "ms-season-sentence",
-      "file": "src/Milestones.fs",
-      "claim": "a season sentence says this season",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Milestones: a season sentence says this season, and one unit is singular"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 40
-    },
-    {
-      "id": "fieldday-today-is-the-day-of-now",
-      "file": "src/FieldDay.fs",
-      "claim": "today is the FIELD day of the instant it is called",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "FieldDay.today is the FIELD day of the instant it is called"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "epoch-guard-commit-needs-the-active-epoch",
-      "file": "src/Epoch.fs",
-      "claim": "an epoch id that is not the active one cannot commit",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "EpochGuard commits only for the active epoch that has not been disposed"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "epoch-dispose-marks-the-epoch-disposed",
-      "file": "src/Epoch.fs",
-      "claim": "a disposed epoch says so",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "freshness-missing-date-is-none",
-      "file": "src/Freshness.fs",
-      "claim": "no Date header gives no source time",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Freshness.sourceTimeFromHeaders ignores a negative or unreadable Age and gives nothing for a missing or unreadable Date"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "lattice-unavailable-ranks-with-no-reading",
-      "file": "src/LiveScore.fs",
-      "claim": "a feed failure is no higher than no reading",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
-        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "lattice-correction-lets-a-lower-score-through",
-      "file": "src/LiveScore.fs",
-      "claim": "a lower score is accepted when the source time says it is newer",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
-        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "lattice-stamped-keeps-the-current-stamp-when-nothing-changes",
-      "file": "src/LiveScore.fs",
-      "claim": "when the merge keeps the current reading it keeps the current stamp",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one",
-        "LiveScore.mergeStampedReading keeps the current stamp when the merge keeps the current reading, and carries the incoming stamp when it does not",
-        "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "canonical-v2-unseen-word-is-not-coerced",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "an unseen v2 word is Unrecognized, never coerced to a phase",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.phaseOfV2 maps known words and surfaces unseen status words as Unrecognized",
-        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "canonical-soccer-unseen-word-is-not-coerced",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "an unseen BSD soccer word is Unrecognized",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "canonical-reading-cancelled-says-cancelled",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "a cancelled game says cancelled",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "canonical-alias-man-utd",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "the short name \"man utd\" resolves to \"manchester united\"",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.canonicalClub normalizes accents, suffixes, and ESPN/BSD aliases",
-        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names",
-        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
-        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by",
-        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 34
-    },
-    {
-      "id": "canonical-alias-brighton",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "the short name \"brighton\" resolves to \"brighton hove albion\"",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 34
-    },
-    {
-      "id": "canonical-join-by-id",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "a card whose ESPN id is in the feed joins by id",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.joinCard records explicit JoinedById vs JoinedByClubPair provenance",
-        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "fieldday-at-pads-the-day",
-      "file": "src/FieldDay.fs",
-      "claim": "a one-digit day keeps its leading zero",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
-        "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)",
-        "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 32
-    },
-    {
-      "id": "freshness-touch-keeps-the-source-time",
-      "file": "src/Freshness.fs",
-      "claim": "touching a reading changes nothing but the arrival time",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Freshness.touch moves only the arrival time: the value, the source time and the ETag stay"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "lattice-stamped-missing-source-time-is-not-newer",
-      "file": "src/LiveScore.fs",
-      "claim": "with no source time on a side a reading is not known to be newer, so no correction is let through",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "LiveScore.mergeStampedReading with no source time on one side is neither a newer nor an older reading"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "canonical-reading-halftime-without-a-score",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "a halftime break with no score is unavailable, never a reading",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "canonical-soccer-notstarted",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "the BSD soccer word notstarted is Pre",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 29
-    },
-    {
-      "id": "canonical-join-by-id-matches-the-id",
-      "file": "src/CanonicalFeed.fs",
-      "claim": "a card joins the feed entry whose ESPN id equals its own",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "fieldday-ofiso-day-is-two-digits",
-      "file": "src/FieldDay.fs",
-      "claim": "the day is two characters, not one",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "FieldDay.ofIso accepts valid calendar dates and rejects invalid or malformed strings",
-        "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens",
-        "FieldDay.ofIso reads the year, the month and the day from the right places: it takes every real date, leap days included, and refuses the ones the calendar does not have",
-        "FieldDay.shift steps whole days across month, year and leap-day boundaries and keeps two-digit months and days",
-        "FieldDay.isBefore orders days across a month and a year, and a day is not before itself"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "tonight-palette-stored-garbage-is-daylight",
-      "file": "src/Palette.fs",
-      "claim": "a stored value that is not a theme is not a theme",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a stored value that is not a theme is NOT a theme"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 32
-    },
-    {
-      "id": "tonight-clash-sigma-lowered",
-      "file": "src/Clash.fs",
-      "claim": "an outlier is 1.5 standard deviations out",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Gate C: the early-season guard needs BOTH teams past 10 games (one thin side is enough to hold it back)",
-        "Gate C: a clash between teams with fewer than 10 games and no outlier is NOT reported (ranks over a handful of games are noise)",
-        "Gate C: ...and the same clash IS reported once both teams have played 10 games"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "tonight-lens-shortcut-works-in-fields",
-      "file": "src/Lens.fs",
-      "claim": "a digit typed in a field is not a lens key",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Lens.shortcutLens: a digit switches only when nothing else owns the key"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 31
-    },
-    {
-      "id": "tonight-shield-button-text-swapped",
-      "file": "src/Shield.fs",
-      "claim": "the button says the state in words",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Shield.buttonText says the state in words"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 34
-    },
-    {
-      "id": "tonight-filter-watchable-ignores-services",
-      "file": "src/Scoreboard.fs",
-      "claim": "a game on a service the viewer has is watchable",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "tonight-dossier-deeplink-keeps-lens",
-      "file": "src/Dossier.fs",
-      "claim": "the deep link is the date and the game",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.deepLinkSearch is the slate's date and the game, nothing else"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 33
-    },
-    {
-      "id": "tonight-standings-nba-empty-accepted",
-      "file": "src/Standings.fs",
-      "claim": "an NBA table with no entries is an error, never an empty table",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "NBA standings refuses empty entries, never returning an empty table",
-        "Tables.build: a body that does not decode is an Error carrying the decoder's reason, never an empty table"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 28
-    },
-    {
-      "id": "tonight-edition-final-leads-without-debrief",
-      "file": "src/Edition.fs",
-      "claim": "a final with nothing to say can lead",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Edition.chooseLead: a final leads only when it has a debrief, and then the most recently finished one leads",
-        "Edition.chooseLead: no games, or only finals with nothing to say, is no lead (nothing is invented to fill the slot)"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 30
-    },
-    {
-      "id": "tonight-edition-reader-filter-inverted",
-      "file": "src/Edition.fs",
-      "claim": "the sport filter keeps every sport but the chosen one",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Edition.readerFilter: one sport keeps only that sport; None keeps all"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 29
-    },
-    {
-      "id": "tonight-splits-nba-diff-unsigned",
-      "file": "src/Splits.fs",
-      "claim": "the point difference loses its sign",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Splits NBA: record, last 10, PPG, PPG allowed and point diff for both teams, from the real ESPN capture, labelled PPG and credited to ESPN"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 37
-    },
-    {
-      "id": "tonight-edition-lede-ignores-question-marks",
-      "file": "src/Edition.fs",
-      "claim": "a question mark does not end a sentence",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Edition.splitLede: a question or an exclamation ends a sentence too"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 32
-    },
-    {
-      "id": "tonight-tables-soccer-goals-reversed",
-      "file": "src/Tables.fs",
-      "claim": "a soccer table's goals are printed against-for",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Splits.standingsFor EPL: table position, played, goal difference, points and goals for-against (real ESPN capture of 2026-11-08)",
-        "Splits.standingsFor UEFA: league-phase position, played, goal difference, points and goals for-against (real ESPN capture)"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 31
+      "restoredClean": false,
+      "notClean": {
+        "rebuilt": false,
+        "sourceBack": true,
+        "digestBack": false,
+        "tail": "   at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000 |    at FSharp.Compiler.Diagnostics.FSharpDiagnostic.CreateFromException(PhasedDiag"
+      },
+      "seconds": 21
     },
     {
       "id": "venue-manadon-roof-covered",
@@ -5984,7 +5494,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 33
     },
     {
       "id": "venue-red-bull-arena-back-in-new-jersey",
@@ -5997,7 +5507,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 33
     },
     {
       "id": "lineups-empty-is-absent",
@@ -6012,7 +5522,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 38
     },
     {
       "id": "forecast-card-join-ignores-case",
@@ -6024,9 +5534,8 @@
         "a club joins to the table by exact name: case and spacing make a different name"
       ],
       "failingCount": 1,
-      "buildRetried": true,
       "restoredClean": true,
-      "seconds": 53
+      "seconds": 36
     },
     {
       "id": "forecast-card-refusal-unclipped",
@@ -6040,7 +5549,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "forecast-standings-goals-swapped",
@@ -6056,7 +5565,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "forecast-model-statement-drifts-from-the-constants",
@@ -6083,7 +5592,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 35
     },
     {
       "id": "live-sources-tennis-unknown-word-reads-as-live",
@@ -6100,7 +5609,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 38
     },
     {
       "id": "feed-card-without-an-id-reads-nothing",
@@ -6113,7 +5622,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 37
     },
     {
       "id": "feed-state-becomes-optional",
@@ -6127,7 +5636,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "live-key-world-cup-mistyped",
@@ -6157,7 +5666,7 @@
       ],
       "failingCount": 20,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "live-halftime-flag-reads-anything",
@@ -6170,7 +5679,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 36
     },
     {
       "id": "twin-short-words-count",
@@ -6183,7 +5692,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 39
     },
     {
       "id": "twin-scored-stub-dropped",
@@ -6197,7 +5706,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 38
     },
     {
       "id": "twin-id-stub-twin-start-ignored",
@@ -6213,7 +5722,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 34
     },
     {
       "id": "other-nba-has-no-key",
@@ -6228,7 +5737,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 37
     },
     {
       "id": "other-game-over-is-not-settled",
@@ -6241,7 +5750,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 36
     },
     {
       "id": "other-clock-without-period-dropped",
@@ -6254,7 +5763,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 37
     },
     {
       "id": "tonight-lines-pricing-home-first-on-away-at-home",
@@ -6267,7 +5776,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 40
     },
     {
       "id": "tonight-has-sport-always-true",
@@ -6280,7 +5789,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 35
     },
     {
       "id": "bc-covered-label-names-the-bundle",
@@ -6294,7 +5803,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 38
     },
     {
       "id": "cal-fold-continuation-space",
@@ -6307,7 +5816,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "db-sweat-margin",
@@ -6320,7 +5829,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 36
     },
     {
       "id": "db-hidden-movement-layer",
@@ -6333,7 +5842,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 39
     },
     {
       "id": "at-added-time-plus",
@@ -6347,7 +5856,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "ed-skim-moderate",
@@ -6360,7 +5869,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 33
     },
     {
       "id": "ms-career-assist-cap",
@@ -6373,7 +5882,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 40
     },
     {
       "id": "ms-away-team-counts",
@@ -6399,7 +5908,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 38
     },
     {
       "id": "epoch-guard-commit-refuses-a-disposed-epoch",
@@ -6412,7 +5921,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "epoch-dispose-runs-the-cleanups-once",
@@ -6425,7 +5934,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 33
     },
     {
       "id": "freshness-effective-time-prefers-the-source",
@@ -6440,7 +5949,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 32
     },
     {
       "id": "lattice-no-reading-ranks-lowest",
@@ -6454,7 +5963,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "lattice-half-time-to-stopped-keeps-the-larger-score",
@@ -6467,7 +5976,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "lattice-stamped-merged-value-carries-the-incoming-stamp",
@@ -6480,7 +5989,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "canonical-tennis-live",
@@ -6493,7 +6002,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 35
     },
     {
       "id": "canonical-reading-pre-is-no-reading",
@@ -6506,7 +6015,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 33
     },
     {
       "id": "canonical-reading-unrecognised-names-the-word",
@@ -6519,7 +6028,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "canonical-alias-man-united",
@@ -6548,7 +6057,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 36
     },
     {
       "id": "canonical-join-unknown-id-is-unmatched",
@@ -6561,7 +6070,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 40
     },
     {
       "id": "fieldday-at-year-is-four-digits",
@@ -6578,7 +6087,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 33
     },
     {
       "id": "freshness-note-fresh-text",
@@ -6591,7 +6100,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 36
     },
     {
       "id": "lattice-stamped-missing-source-time-is-not-older",
@@ -6617,7 +6126,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 40
     },
     {
       "id": "canonical-soccer-postponed",
@@ -6630,7 +6139,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 36
     },
     {
       "id": "canonical-join-same-team-needs-both-clubs",
@@ -6643,7 +6152,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 37
     },
     {
       "id": "tonight-palette-daylight-tint-starts-high",
@@ -6660,7 +6169,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 34
     },
     {
       "id": "tonight-palette-themeattr-swapped",
@@ -6673,7 +6182,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 36
     },
     {
       "id": "tonight-clash-guard-and-to-or",
@@ -6686,7 +6195,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 33
     },
     {
       "id": "tonight-lens-shortcut-ignores-modifier",
@@ -6712,7 +6221,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 40
     },
     {
       "id": "tonight-filter-watchable-drops-free",
@@ -6727,7 +6236,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "tonight-dossier-sealed-note-drops-final",
@@ -6740,7 +6249,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "tonight-standings-nba-duplicates-accepted",
@@ -6753,7 +6262,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "tonight-edition-upcoming-above-live",
@@ -6766,7 +6275,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "tonight-edition-sport-pills-repeat",
@@ -6779,7 +6288,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "tonight-dossier-tap-at-1024-opens",
@@ -6792,7 +6301,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 40
     },
     {
       "id": "tonight-edition-lede-loses-its-full-stop",
@@ -6807,7 +6316,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 37
     },
     {
       "id": "venue-manadon-moved",
@@ -6820,7 +6329,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "venue-cfb-slate-row-deleted",
@@ -6833,7 +6342,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 33
     },
     {
       "id": "lineups-mark-says-one-thing",
@@ -6848,7 +6357,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 48
+      "seconds": 31
     },
     {
       "id": "forecast-card-join-trims",
@@ -6861,7 +6370,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "forecast-card-clip-boundary",
@@ -6875,7 +6384,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "aflw-source-line-on-every-sport",
@@ -6889,7 +6398,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 31
     },
     {
       "id": "forecast-model-tag-drifts-from-the-statement",
@@ -6919,7 +6428,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 30
     },
     {
       "id": "live-sources-failed-feed-reads-as-nothing-live",
@@ -6935,7 +6444,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "feed-empty-clock-is-a-clock",
@@ -6965,7 +6474,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 33
     },
     {
       "id": "poll-answer-told-every-league-seen-by-the-suite",
@@ -6978,7 +6487,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 35
     },
     {
       "id": "feed-null-away-score-decodes-as-zero",
@@ -6991,7 +6500,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     },
     {
       "id": "live-halftime-read-from-a-finished-game",
@@ -7004,7 +6513,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "twin-accents-kept",
@@ -7017,7 +6526,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "twin-brief-ignored",
@@ -7034,7 +6543,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "twin-brief-twin-ignored",
@@ -7048,7 +6557,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "other-nfl-window-is-soccers",
@@ -7061,7 +6570,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 35
     },
     {
       "id": "other-id-less-game-accepted",
@@ -7075,7 +6584,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 34
     },
     {
       "id": "tonight-feedtext-names-unknown-word",
@@ -7088,7 +6597,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "tonight-winprob-home-first-on-away-at-home",
@@ -7101,7 +6610,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 30
     },
     {
       "id": "tonight-pick-error-collapses-to-no-section",
@@ -7114,7 +6623,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 34
     },
     {
       "id": "bc-cheapest-first",
@@ -7127,7 +6636,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "cal-fold-continuation-length",
@@ -7140,7 +6649,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 32
     },
     {
       "id": "db-sweat-overtime",
@@ -7168,7 +6677,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 38
     },
     {
       "id": "at-game-seven-tag",
@@ -7181,7 +6690,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 33
     },
     {
       "id": "ed-skim-one-sport",
@@ -7194,7 +6703,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 32
     },
     {
       "id": "ms-career-points-cap",
@@ -7207,7 +6716,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 34
     },
     {
       "id": "ms-join-on-player-id",
@@ -7224,7 +6733,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "fieldday-ofiso-year-separator-is-a-hyphen",
@@ -7237,7 +6746,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "epoch-guard-commit-accepts-any-epoch",
@@ -7251,7 +6760,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "epoch-ondispose-after-dispose-runs-at-once",
@@ -7264,7 +6773,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 32
     },
     {
       "id": "freshness-effective-time-falls-back-to-receipt",
@@ -7277,7 +6786,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 30
     },
     {
       "id": "lattice-half-time-outranks-live",
@@ -7291,7 +6800,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 37
     },
     {
       "id": "lattice-stopped-does-not-return-to-half-time",
@@ -7304,7 +6813,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 31
     },
     {
       "id": "canonical-v2-pre",
@@ -7317,7 +6826,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 31
     },
     {
       "id": "canonical-tennis-notstarted",
@@ -7330,7 +6839,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "canonical-reading-live-keeps-the-score-order",
@@ -7343,7 +6852,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 34
     },
     {
       "id": "canonical-unrecognized-words-are-distinct",
@@ -7356,7 +6865,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 30
     },
     {
       "id": "canonical-alias-man-city",
@@ -7369,7 +6878,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 29
     },
     {
       "id": "canonical-suffix-sc-is-dropped",
@@ -7382,7 +6891,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 31
     },
     {
       "id": "canonical-join-by-pair-skips-entries-with-an-id",
@@ -7395,7 +6904,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "fieldday-at-reads-milliseconds",
@@ -7412,7 +6921,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 37
     },
     {
       "id": "freshness-note-aging-text",
@@ -7425,7 +6934,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 32
     },
     {
       "id": "lattice-same-phase-takes-the-newer-reading",
@@ -7438,7 +6947,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 38
     },
     {
       "id": "canonical-reading-delay-without-a-score",
@@ -7451,7 +6960,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "canonical-soccer-cancelled-spelling",
@@ -7464,7 +6973,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 35
     },
     {
       "id": "canonical-join-same-team-keeps-the-orientation",
@@ -7492,7 +7001,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 31
     },
     {
       "id": "tonight-editorial-prime-hour-moved",
@@ -7509,7 +7018,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 31
     },
     {
       "id": "tonight-clash-bottom-band-off-by-one",
@@ -7523,7 +7032,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "tonight-lens-shortcut-works-with-drawer-open",
@@ -7536,7 +7045,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 32
     },
     {
       "id": "tonight-finder-any-word-matches",
@@ -7566,7 +7075,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 33
     },
     {
       "id": "tonight-tables-ucl-cut-moved",
@@ -7579,7 +7088,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 31
     },
     {
       "id": "tonight-standings-nhl-empty-accepted",
@@ -7592,7 +7101,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "tonight-edition-national-before-free",
@@ -7605,7 +7114,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "tonight-edition-two-pills-one-key",
@@ -7618,7 +7127,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 28
+      "seconds": 32
     },
     {
       "id": "tonight-dossier-tap-ignores-interactive",
@@ -7631,7 +7140,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 32
     },
     {
       "id": "tonight-edition-lede-no-ending-drops-text",
@@ -7644,7 +7153,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "venue-manadon-zone-changed",
@@ -7657,7 +7166,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 31
     },
     {
       "id": "venue-exeter-at-newcastle",
@@ -7670,7 +7179,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 35
     },
     {
       "id": "flow-kickoff-needs-two-days",
@@ -7683,7 +7192,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 36
     },
     {
       "id": "forecast-card-away-deduction-unchecked",
@@ -7696,7 +7205,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 34
     },
     {
       "id": "forecast-card-rounds-to-tenths",
@@ -7709,7 +7218,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 29
     },
     {
       "id": "aflw-source-line-on-the-mens-afl",
@@ -7723,7 +7232,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 30
     },
     {
       "id": "stats-soccer-comeback-line-ungated",
@@ -7737,7 +7246,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 34
     },
     {
       "id": "live-work-ahead-counts-non-soccer",
@@ -7764,7 +7273,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 34
     },
     {
       "id": "feed-live-without-a-score-reads-zero",
@@ -7780,7 +7289,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 40
     },
     {
       "id": "feed-numeric-clock-is-accepted",
@@ -7793,7 +7302,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 39
     },
     {
       "id": "poll-deadline-shorter-than-the-period",
@@ -7806,7 +7315,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "feed-away-score-becomes-required",
@@ -7823,7 +7332,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 35
     },
     {
       "id": "live-halftime-read-from-a-game-not-started",
@@ -7836,7 +7345,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 34
     },
     {
       "id": "twin-one-club-is-enough",
@@ -7849,7 +7358,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 35
     },
     {
       "id": "twin-not-drawn-list-empty",
@@ -7863,7 +7372,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 36
     },
     {
       "id": "twin-start-is-the-parsed-one",
@@ -7878,7 +7387,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 32
     },
     {
       "id": "other-post-is-not-over",
@@ -7891,7 +7400,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 36
     },
     {
       "id": "other-work-ahead-uses-the-soccer-window",
@@ -7904,7 +7413,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 38
     },
     {
       "id": "tonight-soccer-finished-is-ended",
@@ -7917,7 +7426,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 34
     },
     {
       "id": "tonight-weather-date-gate-allows-past-day",
@@ -7930,7 +7439,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 37
     },
     {
       "id": "tonight-pick-bad-json-collapses-to-no-section",
@@ -7943,7 +7452,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 33
     },
     {
       "id": "bc-best-add-per-dollar",
@@ -7957,19 +7466,22 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 36
     },
     {
       "id": "cal-no-start-no-file",
       "file": "src/Calendar.fs",
       "claim": "a game with no parsed kickoff yields no calendar event (nothing is fabricated)",
       "origin": "field-tonight",
-      "verdict": "DOES-NOT-COMPILE",
-      "failingRows": [],
-      "failingCount": 0,
-      "buildNote": "\u001b[39m\u001b[22m\u001b[31m./src/Calendar.fs(67,20): (67,37) error FSHARP: This expression was expected to have type\u001d    'string list'    \u001dbut here has type\u001d    'string' (code 1)",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: a game with no parsed kickoff yields no calendar event at all",
+        "Calendar.toIcsSlate: a game with no kickoff is left out and counted, never given an invented time",
+        "Calendar.toIcsSlate: nothing with a kickoff is no file at all"
+      ],
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 36
     },
     {
       "id": "db-draw-is-draw",
@@ -7982,7 +7494,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 40
     },
     {
       "id": "at-nba-close-margin",
@@ -7996,7 +7508,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 36
     },
     {
       "id": "at-fire-most-conditions-first",
@@ -8009,7 +7521,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 33
     },
     {
       "id": "ed-first-leg-is-stakes",
@@ -8022,7 +7534,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "ms-career-rebound-cap",
@@ -8050,7 +7562,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "fieldday-ofiso-month-separator-is-a-hyphen",
@@ -8063,7 +7575,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 34
     },
     {
       "id": "epoch-guard-next-records-the-previous-as-disposed",
@@ -8076,7 +7588,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 32
     },
     {
       "id": "epoch-ondispose-registers-the-cleanup",
@@ -8089,7 +7601,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 37
     },
     {
       "id": "freshness-age-is-never-negative",
@@ -8102,7 +7614,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 33
     },
     {
       "id": "lattice-stopped-ranks-with-half-time",
@@ -8116,7 +7628,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 34
     },
     {
       "id": "lattice-first-full-time-stands",
@@ -8129,7 +7641,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 33
     },
     {
       "id": "canonical-v2-live-keeps-the-clock",
@@ -8142,7 +7654,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 34
     },
     {
       "id": "canonical-tennis-retired",
@@ -8168,7 +7680,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 32
     },
     {
       "id": "canonical-unrecognized-words-keep-the-word",
@@ -8181,7 +7693,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 34
     },
     {
       "id": "canonical-alias-wolves",
@@ -8194,7 +7706,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 37
     },
     {
       "id": "canonical-suffix-afc-is-dropped",
@@ -8207,7 +7719,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 33
     },
     {
       "id": "canonical-join-needs-both-clubs",
@@ -8220,7 +7732,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 33
     },
     {
       "id": "fieldday-iso-unwraps-the-day",
@@ -8237,7 +7749,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 38
     },
     {
       "id": "freshness-note-stale-text",
@@ -8250,7 +7762,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 35
     },
     {
       "id": "canonical-source-name-espn",
@@ -8263,7 +7775,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 40
     },
     {
       "id": "canonical-reading-suspension-without-a-score",
@@ -8276,7 +7788,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 37
     },
     {
       "id": "canonical-soccer-suspended",
@@ -8289,7 +7801,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 35
     },
     {
       "id": "freshness-no-age-is-zero-age",
@@ -8302,7 +7814,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 36
     },
     {
       "id": "tonight-palette-tint-measures-bg-not-card2",
@@ -8318,7 +7830,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 38
     },
     {
       "id": "tonight-editorial-early-evening-hour-moved",
@@ -8333,7 +7845,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 37
     },
     {
       "id": "tonight-clash-one-direction-only",
@@ -8373,7 +7885,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "tonight-filter-myslate-matches-everything",
@@ -8386,7 +7898,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 40
     },
     {
       "id": "tonight-tables-nhl-sort-ascending",
@@ -8400,7 +7912,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 29
+      "seconds": 35
     },
     {
       "id": "tonight-standings-nhl-duplicates-accepted",
@@ -8413,7 +7925,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 37
     },
     {
       "id": "tonight-edition-no-id-tiebreak",
@@ -8426,7 +7938,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 37
     },
     {
       "id": "tonight-splits-nba-allowed-reads-scored",
@@ -8439,7 +7951,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 38
     },
     {
       "id": "tonight-dossier-tap-ignores-selection",
@@ -8452,7 +7964,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 35
     },
     {
       "id": "tonight-splits-standings-gives-nba-a-block",
@@ -8465,7 +7977,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 36
     }
   ]
 }
