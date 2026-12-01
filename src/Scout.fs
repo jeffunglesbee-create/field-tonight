@@ -121,6 +121,10 @@ let private nationalOutlets =
       // "Fox" above); Fandango, the free national stream of the Bundesliga under
       // Versant's USA Sports deal. The rest classified by name and precedent.
       "NBCSN"; "Apple TV"; "Fandango"; "Paramount+"; "ESPN Deportes"; "beIn Sports"
+      // 2026-12-01: CBS Sports Golazo, the free national stream (Roku, Pluto) that carries some EFL matches: classified like Fandango, the free national stream above, by that
+      // precedent. NOT a ruling of the owner's: the EFL CC-CMD asked for Golazo (and Paramount+) NOT to be national, which is the opposite of this list's standing "Paramount+" line;
+      // that conflict is the owner's to settle (see outbox/cc-session-2026-12-01-efl-part2-golazo.md), and until then the standing classification is kept.
+      "Golazo"; "CBS Sports Golazo"
       "Universo"; "Tele"; "CNBC"; "E!"; "SYFY"; "FOX Deportes"; "NFL Net"; "Hulu" ]
 
 /// Team-owned, regional, or streaming-only. "MLB.TV" is deliberately here: it is

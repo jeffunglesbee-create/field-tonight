@@ -1,0 +1,11 @@
+# Session 2026-12-01: EFL part 2, CBS Sports Golazo (CC-CMD-2026-12-01-efl-streaming-listings, Part 2)
+
+- `Broadcast.fs`: `Golazo` joins the free services (`Key "golazo"`, `Label "CBS Sports Golazo"`, the cbs.com watch URL, `IsFreeOTA = true` like Tubi and Fandango, no price, not selectable). Exact outlets (Rule 50): `"CBS Sports Golazo"` and `"Golazo"` -> Golazo; `"CBS Sports Network"` -> CBSSN. A near miss (`"Golazo!"`) stays unmapped.
+- Suite 838 -> 843. 6 mutation entries, 6 of 6 CAUGHT locally (two first CAUGHT-WRONG-ROW: the `caughtBy` text had stray backslashes from my script; repaired and re-run).
+
+## A premise of the CC-CMD that is not true at HEAD, and a decision that is the owner's
+
+The CC-CMD (Part 2.3 and the acceptance list) says `"Paramount+"` and `"Golazo"` do NOT disqualify a game from Scout's Pick and Deep Cuts, and that overlaying them "unblocks games held on broadcast". Read from the source: **`Scout.nationalOutlets` already lists `"Paramount+"`** (`src/Scout.fs`, the 2026-11-17 "Full scope" classification, "the rest classified by name and precedent"), so a game whose streams are `Paramount+` is `NationalOnly`, Gate 0 answers `DoesNotQualify`, and Scout's Pick cannot choose it. The CC-CMD cited only the `CBSSN` entry of that list.
+- `Golazo` was not in either list; an unlisted outlet is `UnrecognisedOutlets`, Gate 0 `Unanswerable` (the "held" state the CC-CMD wants to leave). It is now classified **like Fandango** (the free national stream already in the list), by that precedent, and a Suite row pins it.
+- I did NOT take `"Paramount+"` out of the list: that undoes a standing classification (BUILD-ON-A: nothing may undo a ruling) and would change Scout for every sport that is on Paramount+ (the UEFA competitions, Serie A, and more), well beyond the EFL.
+- **Consequence, stated plainly:** with the standing classification the overlay (Part 3/4) will show Paramount+ and Golazo badges and put Golazo games in Watch Free, but it will NOT make a Paramount+-only or Golazo-only EFL game eligible for Scout's Pick / Deep Cuts. If the owner wants EFL games eligible, the choices are: (a) reclassify `Paramount+` and `Golazo` as not national for every sport, (b) an EFL-only exception, or (c) leave it. The rows `Scout.broadcastOf: Golazo and Paramount+ are national-only outlets` say what the code does today.

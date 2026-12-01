@@ -21,6 +21,8 @@ type Service =
     | CW
     | Tubi
     | Fandango
+    /// CBS Sports Golazo: the free streaming channel (Roku, Pluto) that carries some EFL matches. Filed with the free services like Tubi and Fandango (`IsFreeOTA` is the registry's "no subscription" flag, the convention those two set).
+    | Golazo
     // Standalone streaming subscriptions
     | Peacock
     | ParamountPlus
@@ -68,6 +70,7 @@ let serviceInfo (svc: Service) : ServiceInfo =
     | CW -> { Key = "cw"; Label = "The CW"; WatchUrl = "https://www.cwtv.com/sports/"; IsFreeOTA = true; MonthlyUsd = None; Selectable = false }
     | Tubi -> { Key = "tubi"; Label = "Tubi"; WatchUrl = "https://tubitv.com/live"; IsFreeOTA = true; MonthlyUsd = None; Selectable = false }
     | Fandango -> { Key = "fandango"; Label = "Fandango"; WatchUrl = "https://www.fandango.com/"; IsFreeOTA = true; MonthlyUsd = None; Selectable = false }
+    | Golazo -> { Key = "golazo"; Label = "CBS Sports Golazo"; WatchUrl = "https://www.cbs.com/live-tv/stream/golazo/"; IsFreeOTA = true; MonthlyUsd = None; Selectable = false }
     | Peacock -> { Key = "peacock"; Label = "Peacock"; WatchUrl = "https://www.peacocktv.com/sports"; IsFreeOTA = false; MonthlyUsd = Some 7.99; Selectable = true }
     | ParamountPlus -> { Key = "paramount"; Label = "Paramount+"; WatchUrl = "https://www.paramountplus.com/live-tv/"; IsFreeOTA = false; MonthlyUsd = Some 7.99; Selectable = true }
     | AppleTV -> { Key = "appletv"; Label = "Apple TV+"; WatchUrl = "https://tv.apple.com/channel/tvs.sbd.4000"; IsFreeOTA = false; MonthlyUsd = Some 9.99; Selectable = true }
@@ -140,6 +143,8 @@ let private exactServiceOutlets : Map<string, Service> =
           "CW", CW
           "Tubi", Tubi
           "Fandango", Fandango
+          "CBS Sports Golazo", Golazo
+          "Golazo", Golazo
           "Peacock", Peacock
           "Paramount+", ParamountPlus
           "Apple TV+", AppleTV
@@ -164,6 +169,7 @@ let private exactServiceOutlets : Map<string, Service> =
           "Universo", USANet
           "NBCSN", NBCSN
           "CBSSN", CBSSN
+          "CBS Sports Network", CBSSN
           "NFL Net", NFLNet
           "NBA TV", NBATV
           "NHL Net", NHLNet

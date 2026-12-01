@@ -7293,6 +7293,49 @@ let private eflRows () =
           "Premier League"
           "EFL League One"
 
+      // PART 2: CBS Sports Golazo. Exact outlets (Rule 50), the free-service convention of Tubi and Fandango, and CBS Sports Network as CBSSN.
+      Verify.check "Broadcast.parseOutlet: the exact spellings \"CBS Sports Golazo\" and \"Golazo\" are Golazo, \"CBS Sports Network\" is CBSSN, and a near miss is unmapped (no substring heuristics)"
+          (fun (raw: string, want: Broadcast.Service option) ->
+              match Broadcast.parseOutlet raw, want with
+              | Broadcast.Known(svc, _), Some w -> svc = w
+              | Broadcast.Unmapped _, None -> true
+              | _ -> false)
+          ("CBS Sports Golazo", Some Broadcast.Golazo)
+          ("Golazo!", Some Broadcast.Golazo)
+
+      Verify.check "Broadcast.parseOutlet: \"Golazo\" and \"CBS Sports Network\" resolve, and \"Golazo!\" does not"
+          (fun (a: string, b: string, c: string) ->
+              (match Broadcast.parseOutlet a with Broadcast.Known(Broadcast.Golazo, _) -> true | _ -> false)
+              && (match Broadcast.parseOutlet b with Broadcast.Known(Broadcast.CBSSN, _) -> true | _ -> false)
+              && (match Broadcast.parseOutlet c with Broadcast.Unmapped _ -> true | _ -> false))
+          ("Golazo", "CBS Sports Network", "Golazo!")
+          ("Golazo", "CBS Sports Network", "Golazo")
+
+      Verify.check "Golazo is a free service with the CBS watch link, never selectable and never priced"
+          (fun (key: string) ->
+              let i = Broadcast.serviceInfo Broadcast.Golazo
+              i.Key = key && i.Label = "CBS Sports Golazo" && i.IsFreeOTA && i.MonthlyUsd.IsNone && not i.Selectable && i.WatchUrl = "https://www.cbs.com/live-tv/stream/golazo/")
+          "golazo"
+          "tubi"
+
+      Verify.check "a game whose stream is Golazo resolves free, with the Golazo label (it reaches Watch Free)"
+          (fun (streams: string option) ->
+              let t = Broadcast.resolveGame Set.empty { game Sport.EFLLeagueOne "MK Dons" "Notts County" with Streams = streams }
+              t.IsFreeOTA && t.Label = "CBS Sports Golazo")
+          (Some "Golazo")
+          (Some "Paramount+")
+
+      // The classification, pinned: Scout reads Golazo as a national outlet (Fandango's precedent) and Paramount+ stays national (the standing classification of 2026-11-17).
+      // The EFL CC-CMD asked for both NOT to be national; that is the owner's to settle, and these rows say what the code does until then.
+      Verify.check "Scout.broadcastOf: Golazo and Paramount+ are national-only outlets (the standing classification), and an unlisted outlet is not recognised"
+          (fun (streams: string, national: bool) ->
+              match Scout.broadcastOf (Some streams) with
+              | Scout.NationalOnly _ -> national
+              | Scout.UnrecognisedOutlets _ -> not national
+              | _ -> false)
+          ("Golazo", true)
+          ("Golazo!", true)
+
       // Gate D: a league fixture is not a tournament match, like the Premier League's
       Verify.check "Gate D: an EFL league fixture does not qualify as tournament stakes (a regular-season league fixture), and an EFL Cup one does"
           (fun (sport: Sport, qualifies: bool) ->

@@ -5331,5 +5331,59 @@ export const MUTATIONS = [
   "replace": "    | Sport.FACup | Sport.EFLCup | Sport.EFLTrophy | Sport.FIFAWorldCup | Sport.EFLChampionship\n",
   "caughtBy": "Gate D: the three EFL leagues each answer no",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-golazo-key-collides",
+  "file": "src/Broadcast.fs",
+  "claim": "Golazo's key is another service's",
+  "find": "Key = \"golazo\"; Label = \"CBS Sports Golazo\"",
+  "replace": "Key = \"tubi\"; Label = \"CBS Sports Golazo\"",
+  "caughtBy": "Golazo is a free service",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-golazo-not-free",
+  "file": "src/Broadcast.fs",
+  "claim": "Golazo is priced as a subscription service",
+  "find": "WatchUrl = \"https://www.cbs.com/live-tv/stream/golazo/\"; IsFreeOTA = true",
+  "replace": "WatchUrl = \"https://www.cbs.com/live-tv/stream/golazo/\"; IsFreeOTA = false",
+  "caughtBy": "Golazo is a free service",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-golazo-bare-name-unmapped",
+  "file": "src/Broadcast.fs",
+  "claim": "the bare outlet name Golazo is not recognised",
+  "find": "          \"Golazo\", Golazo\n",
+  "replace": "",
+  "caughtBy": "\"Golazo\" and \"CBS Sports Network\" resolve",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbs-sports-network-unmapped",
+  "file": "src/Broadcast.fs",
+  "claim": "CBS Sports Network is not recognised as CBSSN",
+  "find": "          \"CBS Sports Network\", CBSSN\n",
+  "replace": "",
+  "caughtBy": "\"Golazo\" and \"CBS Sports Network\" resolve",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-golazo-full-name-unmapped",
+  "file": "src/Broadcast.fs",
+  "claim": "CBS Sports Golazo is not recognised",
+  "find": "          \"CBS Sports Golazo\", Golazo\n",
+  "replace": "",
+  "caughtBy": "the exact spellings",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-golazo-unclassified",
+  "file": "src/Scout.fs",
+  "claim": "Golazo is left unclassified by Scout",
+  "find": "      \"Golazo\"; \"CBS Sports Golazo\"",
+  "replace": "      ",
+  "caughtBy": "Scout.broadcastOf: Golazo and Paramount+",
+  "origin": "field-tonight"
  }
 ]
