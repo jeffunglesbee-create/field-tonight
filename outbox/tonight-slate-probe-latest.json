@@ -1,9 +1,9 @@
 {
- "probedAt": "2026-12-01T20:09:37.694Z",
+ "probedAt": "2026-12-01T22:44:07.417Z",
  "date": "2026-12-01",
  "relay": {
   "rows": 49,
-  "withOdds": 43,
+  "withOdds": 44,
   "bySport": {
    "NBA": {
     "n": 8,
@@ -19,7 +19,7 @@
    },
    "EFL League One": {
     "n": 12,
-    "odds": 11
+    "odds": 12
    },
    "EFL League Two": {
     "n": 11,
@@ -61,8 +61,8 @@
   "state": "ok",
   "banner": false,
   "cards": 49,
-  "cardsWithOdds": 43,
-  "noOdds": 6,
+  "cardsWithOdds": 44,
+  "noOdds": 5,
   "groups": [
    "EFL League One · 12",
    "EFL League Two · 11",
@@ -79,18 +79,13 @@
   "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Indiana Pacers\nprime time\nPhiladelphia 76ers vs Memphis Grizzlies\nprime time\nMiami Heat vs Atlanta Hawks\nprime time\nChi",
   "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPacers @ Cavaliers\nlevel with 2 others on the same signals: Grizzlies @ 76ers; Clippers @ Suns\nJames Harden is 8 assists from 9,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nC",
   "eflCards": [
-   "GAUGHAN GROUP STADIUM | Leyton Orient v Peterborough | 1–0 | In progress | 51' | 56°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "OAKWELL | Barnsley v Wycombe | 0–0 | In progress | 22' | 58°F · rain | draftkings ML +175 / +125 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Barnsley 34% · draw 24% · Wycombe 42% | BRIEF › | No lineup source fo",
-   "VALLEY PARADE | Bradford v MK Dons | 1–0 | In progress | 24' | 58°F · rain | draftkings ML +115 / +220 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Bradford 44% · draw 27% · MK Dons 30% | BRIEF › | No lineup sou",
-   "PIRELLI STADIUM | Burton Albion v Wigan | 0–0 | In progress | 24' | 58°F | draftkings ML +205 / +130 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Burton Albion 31% · draw 28% · Wigan 41% | BRIEF › | No lineup so",
-   "ONE CALL STADIUM | Mansfield v Stockport | 0–0 | In progress | 25' | 57°F | draftkings ML +295 / -125 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Mansfield 24% · draw 24% · Stockport 52% | BRIEF › | No lineup s",
-   "MEADOW LANE | Notts County v Wimbledon | 1–0 | In progress | 25' | 59°F | draftkings ML -135 / +360 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Notts County 54% · draw 26% · Wimbledon 20% | BRIEF › | No lineup ",
-   "HOME PARK | Plymouth v Bromley | 2–0 | In progress | 25' | 57°F | draftkings ML -275 / +650 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Plymouth 69% · draw 18% · Bromley 13% | BRIEF › | No lineup source for thi",
-   "THE HIVE STADIUM | Barnet v Rotherham | 0–0 | In progress | 24' | 56°F | draftkings ML -155 / +390 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Barnet 58% · draw 23% · Rotherham 19% | BRIEF › | No lineup source ",
-   "THE COMPLETELY-SUZUKI STADIUM | Cheltenham v Rochdale | 0–1 | In progress | 25' | 58°F | draftkings ML -105 / +255 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Cheltenham 48% · draw 25% · Rochdale 26% | BRIEF › ",
-   "SMH GROUP STADIUM | Chesterfield v Exeter | 0–0 | In progress | 24' | 58°F | draftkings ML -185 / +475 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Chesterfield 61% · draw 22% · Exeter 16% | BRIEF › | No lineup ",
-   "PRIESTFIELD STADIUM | Gillingham v Swindon | 0–0 | In progress | 24' | 55°F | draftkings ML +105 / +245 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Gillingham 46% · draw 27% · Swindon 27% | BRIEF › | No lineup ",
-   "RODNEY PARADE | Newport v Walsall | 0–0 | In progress | 24' | 56°F | draftkings ML +160 / +160 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Newport 36% · draw 27% · Walsall 36% | BRIEF › | No lineup source for t"
+   "OAKWELL | Barnsley v Wycombe | 2–2 | Final | 58°F | draftkings ML +185 / +120 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +175 → +185 | win prob — Barnsley 33% · draw 24% · Wy",
+   "VALLEY PARADE | Bradford v MK Dons | 1–1 | Final | 56°F · rain | draftkings ML +105 / +235 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +115 → +105 | win prob — Bradford 46% · ",
+   "PIRELLI STADIUM | Burton Albion v Wigan | 1–1 | Final | 58°F | draftkings ML +210 / +125 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +205 → +210 | win prob — Burton Albion 31%",
+   "MEADOW LANE | Notts County v Wimbledon | 1–1 | Final | 58°F | draftkings ML -130 / +360 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML -135 → -130 | win prob — Notts County 53% ·",
+   "WHAM STADIUM | Accrington v Crewe | 0–2 | Final | 56°F · rain | draftkings ML +105 / +250 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | Move: ML +125 → +105 | win prob — Accrington 46% ·",
+   "RODNEY PARADE | Newport v Walsall | 2–2 | Final | 55°F | draftkings ML +135 / +185 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | Move: ML +160 → +135 | win prob — Newport 40% · draw 26% ",
+   "BOUNDARY PARK | Oldham v Bristol Rovers | 0–0 | Final | 56°F · rain | draftkings ML +145 / +170 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | win prob — Oldham 38% · draw 27% · Bristol R"
   ]
  },
  "errors": []
