@@ -49,6 +49,14 @@ let tabsFor (f: Facts) : Tab list =
 let step (index: int) (count: int) (delta: int) : int =
     if count <= 0 then 0 else (((index + delta) % count) + count) % count
 
+/// The width below which a tap on a card opens its Dossier (the owner's `< 1024px`). At and above it the Inspect button is the way in, and the rail is on screen.
+let [<Literal>] TAP_OPENS_BELOW_PX = 1024.0
+
+/// Does a tap on a card open the Dossier? Only on a narrow viewport, never on something that already does a job of its own (a link, a button, the brief's disclosure, a field), and never
+/// when the tap ended a text selection.
+let tapOpens (viewportWidth: float) (onInteractive: bool) (selectingText: bool) : bool =
+    viewportWidth < TAP_OPENS_BELOW_PX && not onInteractive && not selectingText
+
 /// "3 / 10": the position in the slate, counted from one.
 let positionText (index: int) (count: int) : string = sprintf "%d / %d" (index + 1) count
 

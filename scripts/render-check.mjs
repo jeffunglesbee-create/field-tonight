@@ -83,11 +83,17 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200 } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
     const u = new URL(route.request().url()); const p = u.pathname
+    // Open-Meteo, answered only when a section asks for it: one reading per requested coordinate (a bare object for one, an array for several), the shape the decoder accepts.
+    if (weather && u.hostname.includes('open-meteo')) {
+      const n = (u.searchParams.get('latitude') || '').split(',').length
+      const cur = { current: { temperature_2m: 61.4, apparent_temperature: 58.2, precipitation: 0, rain: 0, wind_speed_10m: 7.1, wind_direction_10m: 200, wind_gusts_10m: 12.5 } }
+      return json(route, n === 1 ? cur : Array.from({ length: n }, () => cur))
+    }
     if (p.startsWith('/context/date/')) {
       const d = p.slice('/context/date/'.length)
       if (contextStatus !== 200 || failDates.includes(d)) return json(route, { error: 'down' }, contextStatus !== 200 ? contextStatus : 500)
@@ -287,7 +293,8 @@ const main = async () => {
     // Flip a card with a brief (if any) and verify clicking Provenance summary does NOT unflip the card
     const flippableCount = await page.locator('.desk-card--flippable').count()
     if (flippableCount > 0) {
-      await page.locator('.desk-card--flippable').first().click()
+      // below 1024 px a tap on the card's body opens the Dossier, so the card is turned with its own Brief button
+      await page.locator('.desk-card--flippable').first().locator('.desk-card__flip-hint').click()
       await page.locator('.desk-card--flippable').first().locator('.desk-card__prov-summary').click()
       const stillFlipped = await page.locator('.desk-card--flippable').first().evaluate(e => e.classList.contains('is-flipped') && e.querySelector('.desk-card__prov-details')?.hasAttribute('open'))
       check('clicking Provenance disclosure opens metadata without flipping the card back', stillFlipped, String(stillFlipped))
@@ -1196,6 +1203,85 @@ const main = async () => {
     check('a sport with no decoded team-stat feed has no matchup block and no note about one', !epl.block && epl.cannot === '', JSON.stringify(epl))
     const down = await splits('NBA_2026-10-10_e401902645', { clashStatus: 500 })
     check('when the stats cannot be read the Dossier says so and draws no numbers', !down.block && /Matchup stats unavailable/.test(down.cannot), JSON.stringify(down))
+  }
+
+  // AD. Phase D's three leftovers: Quick Pick'em in the Dossier (one storage with the Pick'em panel, locked once under way), the venue's weather in the Venue block (only when there is a
+  // reading), and a tap on a card opening its Dossier below 1024 px (never from something that already has a job).
+  {
+    const key = `field_lab_pickem_${DAY}`
+    const Q = await open(`/?date=${DAY}`); await Q.page.waitForSelector('#panel-pickem .pk-sport', { timeout: 15000 }).catch(() => {})
+    await Q.page.click('#panel-pickem .pk-sport:has-text("MLS")'); await Q.page.waitForTimeout(150)   // the panel shows one sport at a time: show this game's
+    await Q.page.evaluate(() => document.querySelector('[data-inspect-btn="2026-10-10-mls-min-hou"]').click()); await Q.page.waitForSelector('[data-testid="dossier-quickpick"]', { timeout: 15000 }).catch(() => {}); await Q.page.waitForTimeout(300)
+    const qp = () => Q.page.evaluate(k => ({
+      sides: [...document.querySelectorAll('#inspector-drawer [data-testid="dossier-quickpick"] .pk-side')].map(b => b.textContent.replace(/[+-]\d+$/, '') + ':' + b.getAttribute('aria-pressed') + ':' + (b.hasAttribute('disabled') ? 'locked' : 'open')),
+      panel: [...document.querySelectorAll('#panel-pickem .pk-row[data-game="2026-10-10-mls-min-hou"] .pk-side')].map(b => b.getAttribute('aria-pressed')),
+      stored: (() => { try { return localStorage.getItem(k) } catch { return null } })() }), key)
+    const q0 = await qp()
+    check("the Dossier carries a Quick Pick'em for an open game: two sides, neither picked, neither locked", q0.sides.length === 2 && q0.sides.every(x => /:false:open$/.test(x)), JSON.stringify(q0))
+    await Q.page.click('#inspector-drawer [data-testid="dossier-quickpick"] .pk-side >> nth=0'); await Q.page.waitForTimeout(250)
+    const q1 = await qp()
+    check("picking in the Dossier chooses that side there, in the Pick'em panel, and in storage (one source)", /:true:open$/.test(q1.sides[0]) && /:false:open$/.test(q1.sides[1]) && q1.panel[0] === 'true' && q1.panel[1] === 'false' && /2026-10-10-mls-min-hou/.test(q1.stored ?? ''), JSON.stringify(q1))
+    await Q.page.click('#inspector-drawer [data-testid="dossier-quickpick"] .pk-side >> nth=0'); await Q.page.waitForTimeout(250)
+    const q2 = await qp()
+    check('picking the same side again clears it, here and in the panel', q2.sides.every(x => /:false:open$/.test(x)) && q2.panel.every(x => x === 'false') && !/2026-10-10-mls-min-hou/.test(q2.stored ?? ''), JSON.stringify(q2))
+    await Q.page.close()
+    const L = await open(`/?date=${DAY}&game=NBA_2026-10-10_e401902645`, { lens: 'board' }); await L.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await L.page.waitForTimeout(300)
+    const lk = await L.page.evaluate(() => [...document.querySelectorAll('#inspector-drawer [data-testid="dossier-quickpick"] .pk-side')].map(b => b.hasAttribute('disabled')))
+    check("a game that is final has its Quick Pick'em locked (a side picked with the score in view is not a pick)", lk.length === 2 && lk.every(Boolean), JSON.stringify(lk))
+    await L.page.close()
+
+    // the tap
+    const tap = async (width, how) => {
+      const P = await open(`/?date=${DAY}`, { lens: 'board' }); await P.page.setViewportSize({ width, height: 900 }); await P.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(250)
+      const isOpen = () => P.page.evaluate(() => !document.getElementById('inspector-drawer').hasAttribute('hidden'))
+      await how(P.page)
+      await P.page.waitForTimeout(250)
+      const r = await isOpen(); await P.page.close(); return r
+    }
+    const body = p => p.click('.desk-card .desk-card__header >> nth=0')
+    check('below 1024 px a tap on a card opens its Dossier', await tap(900, body) === true)
+    check('at 1024 px and above a tap on the card body does nothing (the Inspect button is the way in)', await tap(1100, body) === false)
+    check('a tap on a card\'s Pin button does not open the Dossier', await tap(900, p => p.click('.desk-card .desk-card__act:not(.desk-card__inspect) >> nth=0')) === false)
+    // the controls a card hosts that DO let a click through (a probe of each kind is placed in the card, so the page's own rule, not a handler's stopPropagation, is what is tested)
+    for (const kind of ['button', 'a', 'summary', 'input']) {
+      check(`a tap on a ${kind} inside a card keeps its own job and does not open the Dossier`, await tap(900, async p => {
+        await p.evaluate(k => { const el = document.createElement(k); el.id = 'probe'; el.textContent = 'x'; if (k === 'a') el.setAttribute('href', '#probe'); document.querySelector('.desk-card').appendChild(el) }, kind)
+        await p.evaluate(() => document.getElementById('probe').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))
+      }) === false)
+    }
+    {
+      const P = await open(`/?date=${DAY}`, { lens: 'board' }); await P.page.setViewportSize({ width: 900, height: 900 }); await P.page.waitForSelector('.desk-card--flippable', { timeout: 15000 }).catch(() => {})
+      await P.page.locator('.desk-card--flippable .desk-card__header').first().click(); await P.page.waitForTimeout(250)
+      const r = await P.page.evaluate(() => ({ open: !document.getElementById('inspector-drawer').hasAttribute('hidden'), flipped: document.querySelector('.desk-card--flippable').classList.contains('is-flipped') }))
+      check('a tap on a card below 1024 px opens the Dossier and does NOT also turn the card over', r.open && !r.flipped, JSON.stringify(r))
+      await P.page.close()
+    }
+    check('a tap that ends a text selection does not open the Dossier', await tap(900, async p => {
+      await p.evaluate(() => { const n = document.querySelector('.desk-card .desk-card__header'); const r = document.createRange(); r.selectNodeContents(n); const s = getSelection(); s.removeAllRanges(); s.addRange(r) })
+      await p.evaluate(() => document.querySelector('.desk-card .desk-card__header').dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    }) === false)
+
+    // the weather
+    const todayEt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+    const W = await open('/', { contextBody: { ...JSON.parse(fx('context-2026-10-10-subset.json')), date: todayEt }, weather: true })
+    await W.page.waitForFunction(() => [...document.querySelectorAll('.desk-card__wx')].some(e => e.textContent.trim() !== ''), null, { timeout: 18000 }).catch(() => {})
+    const cards = await W.page.evaluate(() => [...document.querySelectorAll('.desk-card')].map(c => ({ id: c.querySelector('[data-inspect-btn]').getAttribute('data-inspect-btn'), chip: (c.querySelector('.desk-card__wx')?.textContent ?? '').trim(), venue: c.getAttribute('data-venue') })))
+    const withWx = cards.find(c => c.chip), without = cards.find(c => !c.chip)
+    check('the mocked Open-Meteo gives at least one card a weather chip (so the Venue check below is not vacuous)', !!withWx, JSON.stringify(cards.slice(0, 4)))
+    if (withWx) {
+      await W.page.evaluate(id => document.querySelector(`[data-inspect-btn="${id}"]`).click(), withWx.id); await W.page.waitForTimeout(250)
+      await W.page.click('.dossier__tab[data-tab="lineups"]'); await W.page.waitForTimeout(150)
+      const wx = await W.page.evaluate(() => ({ line: document.querySelector('[data-testid="dossier-weather"]')?.textContent ?? '', note: document.querySelector('.dossier__wx-note')?.textContent ?? '' }))
+      check("the Venue block shows the same reading the card's chip does, with its caveat", wx.line === 'Weather: ' + withWx.chip && wx.note.length > 10, JSON.stringify({ wx, chip: withWx.chip }))
+    }
+    if (without) {
+      await W.page.evaluate(id => document.querySelector(`[data-inspect-btn="${id}"]`).click(), without.id); await W.page.waitForTimeout(250)
+      const tabs = await W.page.$$eval('.dossier__tab', ts => ts.map(t => t.getAttribute('data-tab')))
+      if (tabs.includes('lineups')) await W.page.click('.dossier__tab[data-tab="lineups"]')
+      await W.page.waitForTimeout(150)
+      check('a venue with no reading has no weather line at all (not a dash, not a placeholder)', await W.page.evaluate(() => !document.querySelector('[data-testid="dossier-weather"]') && !document.querySelector('.dossier__wx-note')), JSON.stringify(without))
+    }
+    await W.page.close()
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

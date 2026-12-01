@@ -182,11 +182,18 @@ let render (mount: HTMLElement) (outcome: SlateWeather) (unlocated: string list)
 /// which is a different claim and usually false. The panel is where the
 /// difference between "not in the table", "did not answer" and "outage" is
 /// stated, and that is one click away.
+let mutable private latestReadings : VenueWeather list = []
+
+/// The reading that serves a venue name (the same alias rule the cards use), or None: no reading is not a dash, it is no line.
+let readingFor (venue: string) : VenueWeather option =
+    latestReadings |> List.tryFind (fun vw -> Venues.servesCard vw.Venue venue)
+
 let fillCards (outcome: SlateWeather) =
     match outcome with
     | NoVenuesWithCoordinates
     | EveryFetchFailed _ -> ()
     | Readings(readings, _) ->
+        latestReadings <- readings
         // Cards are read once and matched BY NAME in code, not through a selector
         // built from the venue. Two reasons, both measured: a reading serves every
         // alias of its place (`Venues.servesCard`), and a venue name with a double

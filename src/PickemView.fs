@@ -136,6 +136,31 @@ let mutable private memoryPicks : Map<string, Map<string, Side>> = Map.empty
 /// The sport tab currently selected in Pick'em, preserved across live-poll refreshes.
 let currentSport () : Sport option = selectedSport
 
+/// Toggle one side of one game and save it (to storage, with the session copy as the fallback). The ONE place a pick changes: the panel and the Dossier both come here, so they cannot
+/// disagree. Returns the storage error, if any.
+let private applyPick (date: string) (picks: Map<string, Side>) (game: Game) (side: Side) : string option =
+    let current = Map.tryFind game.Id picks
+    let next =
+        if current = Some side then Map.remove game.Id picks
+        else Map.add game.Id side picks
+    memoryPicks <- Map.add date next memoryPicks
+    match trySavePicks date next with
+    | Ok () -> None
+    | Error why -> Some(sprintf "Could not save pick to browser storage (%s) — kept for this session only." why)
+
+/// The Dossier's Quick Pick'em: the same row the Pick'em panel draws, for ONE game, on the same storage and the same lock (`pickOpen`). None for an event with no two sides to pick.
+let quickPick (date: string) (game: Game) (state: GameState) (kickoffPassed: bool) (onChanged: unit -> unit) : HTMLElement option =
+    match presentByMatchup game.Sport (Home, game.Home) (Away, game.Away) with
+    | Event _ -> None
+    | Contest _ ->
+        let picks = match tryLoadPicks date with Ok m -> m | Error _ -> Map.tryFind date memoryPicks |> Option.defaultValue Map.empty
+        let holder = el "div" "pk-quick" ""
+        holder.setAttribute ("data-testid", "dossier-quickpick")
+        renderRow holder game (statusOf state (Map.tryFind game.Id picks)) (pickOpen kickoffPassed state) (fun side ->
+            applyPick date picks game side |> ignore
+            onChanged ())
+        Some holder
+
 let rec private renderInner
     (mount: HTMLElement)
     (date: string)
@@ -253,15 +278,7 @@ let rec private renderInner
                     // Clicking the chosen side again clears it. Without that,
                     // a misclick is permanent, and "no pick" is a state the
                     // model already has.
-                    let current = Map.tryFind game.Id picks
-                    let next =
-                        if current = Some side then Map.remove game.Id picks
-                        else Map.add game.Id side picks
-                    memoryPicks <- Map.add date next memoryPicks
-                    let saveErr =
-                        match trySavePicks date next with
-                        | Ok () -> None
-                        | Error why -> Some(sprintf "Could not save pick to browser storage (%s) — kept for this session only." why)
+                    let saveErr = applyPick date picks game side
                     renderInner mount date games (Some sport) states saveErr)
 
     // Season Ledger: aggregates all saved localStorage pick dates with export/import.

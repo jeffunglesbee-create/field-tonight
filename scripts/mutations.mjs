@@ -5088,5 +5088,50 @@ export const MUTATIONS = [
   "replace": "sprintf \"%.1f\" r.Diff",
   "caughtBy": "Splits NBA",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-tap-at-1024-opens",
+  "file": "src/Dossier.fs",
+  "claim": "a tap opens the Dossier at 1024 px too",
+  "find": "viewportWidth < TAP_OPENS_BELOW_PX &&",
+  "replace": "viewportWidth <= TAP_OPENS_BELOW_PX &&",
+  "caughtBy": "Dossier.tapOpens: a plain tap",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-tap-ignores-interactive",
+  "file": "src/Dossier.fs",
+  "claim": "a tap on a button also opens the Dossier",
+  "find": "&& not onInteractive &&",
+  "replace": "&&",
+  "caughtBy": "Dossier.tapOpens: a tap on a link",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-tap-ignores-selection",
+  "file": "src/Dossier.fs",
+  "claim": "a tap that ends a selection opens the Dossier",
+  "find": "&& not selectingText",
+  "replace": "",
+  "caughtBy": "Dossier.tapOpens: a tap that ends",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-tap-never-narrow",
+  "file": "src/Dossier.fs",
+  "claim": "a tap never opens it on a narrow screen",
+  "find": "viewportWidth < TAP_OPENS_BELOW_PX &&",
+  "replace": "viewportWidth > TAP_OPENS_BELOW_PX &&",
+  "caughtBy": "Dossier.tapOpens",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-tap-threshold-1280",
+  "file": "src/Dossier.fs",
+  "claim": "the tap threshold is 1280",
+  "find": "let [<Literal>] TAP_OPENS_BELOW_PX = 1024.0",
+  "replace": "let [<Literal>] TAP_OPENS_BELOW_PX = 1280.0",
+  "caughtBy": "Dossier.TAP_OPENS_BELOW_PX",
+  "origin": "field-tonight"
  }
 ]

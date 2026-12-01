@@ -6917,6 +6917,31 @@ let private dossierRows () =
           ("?date=2026-10-10&lens=edition", "?date=2026-10-10&lens=edition&game=g1")
           ("?date=2026-10-10&lens=edition", "?game=g1")
 
+      Verify.check "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier"
+          (fun (width: float) -> Dossier.tapOpens width false false)
+          1023.0
+          1024.0
+
+      Verify.check "Dossier.tapOpens: at 1024 px and above the Inspect button is the way in, not the card"
+          (fun (width: float) -> not (Dossier.tapOpens width false false))
+          1280.0
+          390.0
+
+      Verify.check "Dossier.tapOpens: a tap on a link, button, disclosure or field keeps its own job"
+          (fun (onInteractive: bool) -> not (Dossier.tapOpens 390.0 onInteractive false))
+          true
+          false
+
+      Verify.check "Dossier.tapOpens: a tap that ends a text selection does not open it"
+          (fun (selecting: bool) -> not (Dossier.tapOpens 390.0 false selecting))
+          true
+          false
+
+      Verify.check "Dossier.TAP_OPENS_BELOW_PX is the owner's 1024"
+          (fun (n: float) -> Dossier.TAP_OPENS_BELOW_PX = n)
+          1024.0
+          1023.0
+
       Verify.check "Dossier.closedSearch removes ?game= and nothing else"
           (fun (q: string, want: string) -> Dossier.closedSearch q = want)
           ("?date=2026-10-10&game=g1&lens=edition", "?date=2026-10-10&lens=edition")

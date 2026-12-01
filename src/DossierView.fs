@@ -29,7 +29,11 @@ type Context =
       Services: unit -> Set<Broadcast.Service>
       TableOf: Sport -> CardForecast.TableState
       /// The team-stat feeds Scout's Gate C reads; the Matchup block draws from them.
-      TeamStats: unit -> Clash.Feed }
+      TeamStats: unit -> Clash.Feed
+      /// The slate's date (ISO), the key the Pick'em panel stores this day's picks under.
+      PickemDay: unit -> string
+      /// Called after a pick is changed here, so the Pick'em panel and this drawer both redraw from the one storage.
+      OnPick: unit -> unit }
 
 let private emptyContext : Context =
     { Games = []
@@ -37,7 +41,9 @@ let private emptyContext : Context =
       StateOf = gameState
       Services = fun () -> Set.empty
       TableOf = fun _ -> CardForecast.Unavailable "no slate yet"
-      TeamStats = fun () -> Clash.NotRead }
+      TeamStats = fun () -> Clash.NotRead
+      PickemDay = fun () -> ""
+      OnPick = ignore }
 
 let mutable private ctx : Context = emptyContext
 let setContext (c: Context) = ctx <- c
@@ -174,6 +180,14 @@ let private overviewTab (g: Game) : HTMLElement =
          note.setAttribute ("data-testid", "dossier-splits-cannot")
          panel.appendChild note |> ignore
      | Splits.NotApplicable -> ())
+    (match PickemView.quickPick (ctx.PickemDay ()) g state (startTimePassed g) ctx.OnPick with
+     | Some row ->
+         let block = el "div" "dossier__block" ""
+         block.appendChild (el "h3" "dossier__h" "Quick Pick'em") |> ignore
+         block.appendChild (el "p" "dossier__line" "Your own pick, the same one the Pick'em panel keeps. It locks when the game is under way.") |> ignore
+         block.appendChild row |> ignore
+         panel.appendChild block |> ignore
+     | None -> ())
     (match accessList g (ctx.Services ()) with
      | Some list ->
          let block = el "div" "dossier__block" ""
@@ -233,6 +247,15 @@ let private lineupsTab (g: Game) : HTMLElement =
          block.appendChild (el "h3" "dossier__h" "Venue") |> ignore
          let roof = Venues.tryFind v |> Option.map (fun x -> roofText x.Roof)
          block.appendChild (el "p" "dossier__line" (match roof with Some r -> sprintf "%s · %s" v r | None -> v)) |> ignore
+         // The weather the cards' chips read: one reading per venue, with its roof caveat, and NO line at all when there is none (nothing is a dash).
+         (match WeatherView.readingFor v with
+          | Some vw ->
+              let wx = el "p" "dossier__line dossier__wx" ("Weather: " + Weather.cardChip vw)
+              wx.setAttribute ("data-testid", "dossier-weather")
+              wx.setAttribute ("title", Weather.cardChipTitle vw)
+              block.appendChild wx |> ignore
+              block.appendChild (el "p" "dossier__line dossier__wx-note" (Weather.cardChipTitle vw)) |> ignore
+          | None -> ())
          panel.appendChild block |> ignore
      | _ -> ())
     panel

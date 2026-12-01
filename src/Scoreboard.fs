@@ -1149,8 +1149,9 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
 
         flipBtnFront.addEventListener("click", fun e -> e.stopPropagation (); toggle ())
         flipBtnBack.addEventListener("click", fun e -> e.stopPropagation (); toggle ())
+        // A tap on the card's body turns it over on a wide viewport. Below 1024 px that same tap opens the Dossier (which carries the brief), and the "Brief ›" button turns the card.
         card.addEventListener("click", fun e ->
-            if not (hasTextSelection ()) && not (isInteractiveTarget e.target) then
+            if not (hasTextSelection ()) && not (isInteractiveTarget e.target) && window.innerWidth >= Dossier.TAP_OPENS_BELOW_PX then
                 toggle ())
     | _ -> ()
 
@@ -1180,6 +1181,9 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         inspectHook game.Id)
     actions.appendChild inspectBtn |> ignore
     actions.appendChild pinBtn |> ignore
+    // TAP A CARD (owner: below 1024 px): the card's own body opens its Dossier. Anything that already has a job (links, buttons, the brief's disclosure, fields) keeps it.
+    card.addEventListener("click", fun e ->
+        if Dossier.tapOpens window.innerWidth (isInteractiveTarget e.target) (hasTextSelection ()) then inspectHook game.Id)
 
     let linkBtn = el "button" "desk-card__act" "Link"
     linkBtn.setAttribute("type", "button")

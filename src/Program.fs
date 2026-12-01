@@ -132,7 +132,9 @@ let private loadWeatherOnce (epoch: Epoch.Epoch) =
                     WeatherView.render mount outcome unlocated
                     // The same readings, affixed to the scoreboard cards. One fetch
                     // serves both surfaces; the panel explains, the chip glances.
-                    WeatherView.fillCards outcome))
+                    WeatherView.fillCards outcome
+                    // an open Dossier shows the venue's reading as soon as it exists
+                    DossierView.refresh ()))
             |> ignore
 
 /// The relay's draw route. THE PARAMETER IS `tournament`, NOT `tournament_id`: measured on the relay side 2026-09-06 with a control, `tournament`
@@ -841,7 +843,11 @@ let private start () =
                           StateOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.map (fun h -> h.EffectiveState ()) |> Option.defaultValue (gameState g)
                           Services = userServices
                           TableOf = fun sport -> tableFor sport
-                          TeamStats = clashFeed }
+                          TeamStats = clashFeed
+                          PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
+                          OnPick = fun () ->
+                            DossierView.refresh ()
+                            onLivePanelsSync |> Option.iter (fun f -> f ()) }
                     match document.getElementById "panel-watch-free" with
                     | null -> ()
                     | wfMount ->
