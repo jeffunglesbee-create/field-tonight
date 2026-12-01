@@ -31,11 +31,12 @@ const run = (ctx, cmd) => {
 }
 
 /** The build, repeated once when the compiler itself crashed (and only then): an F# error in the mutated source is a verdict, a compiler crash is noise. */
+const BUILD_ATTEMPTS = 3   // measured 2026-12-01: the compiler's "internal error: Object reference not set" (SDK 10.0.404 on the runners) crashed one shard's RESTORE rebuild twice running; one retry was not enough
 const build = ctx => {
-  let r = run(ctx, ctx.buildCmd), retried = false
-  // After a compiler crash the incremental output may be partial, so the retry starts from an empty output directory (a full compile) rather than trusting what is left.
-  if (r.status !== 0 && isCompilerCrash(r.out)) { retried = true; rmSync(join(ctx.root, ctx.outDir), { recursive: true, force: true }); r = run(ctx, ctx.buildCmd) }
-  return { ...r, retried }
+  let r = run(ctx, ctx.buildCmd), attempts = 1
+  // After a compiler crash the incremental output may be partial, so each retry starts from an empty output directory (a full compile) rather than trusting what is left.
+  while (r.status !== 0 && isCompilerCrash(r.out) && attempts < BUILD_ATTEMPTS) { attempts++; rmSync(join(ctx.root, ctx.outDir), { recursive: true, force: true }); r = run(ctx, ctx.buildCmd) }
+  return { ...r, retried: attempts > 1, attempts }
 }
 
 const digestDir = (ctx) => {
@@ -67,7 +68,7 @@ export const runMutation = (ctx, m) => {
     const failing = failingRows(t.out)
     const compilerError = !built && /error (FS|FABLE)|error FSHARP/i.test(b.out)
     Object.assign(rec, { verdict: verdictOf({ built, compilerError, expectCompileError: m.expectCompileError === true, digestChanged, exitCode: t.status, failing, caughtBy: m.caughtBy }), failingRows: failing.slice(0, 5), failingCount: failing.length })
-    if (b.retried) rec.buildRetried = true
+    if (b.retried) { rec.buildRetried = true; rec.buildAttempts = b.attempts }
     if (rec.verdict === 'CRASHED') rec.crashTail = t.out.slice(-800)
     if (!built) rec.buildNote = b.out.split('\n').filter(l => /error/i.test(l)).slice(0, 2).join(' | ').slice(0, 300)
   } finally { restore() }
