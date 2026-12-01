@@ -19,3 +19,7 @@ Spec: CC-CMD 3f (owner, 2026-11-30): decoded games by team, sport, venue, networ
 ## Mutation result (8 entries, 537 -> 545)
 
 First local run: 6 CAUGHT, 1 CAUGHT-WRONG-ROW (`any-word-matches` went red on the empty-query row, not the every-word row it names), 1 SURVIVED (`max-results-raised`: the truncation row compared against `Finder.MAX_RESULTS` itself, so mutating the constant moved both sides). Both rows rewritten (the every-word row now states the empty result for `ducks ota`; the truncation row states the literal 12); rerun of those two: both CAUGHT on their named rows. Anchors 545 of 545.
+
+## Runner runs (end of the Phase C core)
+
+`.trigger-mutation-run` (table 545) and `.trigger-gate-run` are committed with this note: the sharded run is the done condition for the Phase C mutation entries (lens 8, shield 4, finder 8), and `outbox/mutation-latest.json` with `ok: true` over 545 is how it is read. The 525-entry run's record (Phase A 507 is recorded; the 18 of Phase B and Gates C/D were in a run that had not finished when this was written) is superseded by this one, which covers them all.
