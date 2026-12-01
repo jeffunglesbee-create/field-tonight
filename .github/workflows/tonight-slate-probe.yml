@@ -1,0 +1,40 @@
+# The DEPLOYED page's slate for today in a real Chromium (scripts/tonight-slate-probe.mjs): odds populated? Deep Cuts displayed? The sandbox cannot reach *.workers.dev.
+# Output: outbox/tonight-slate-probe-latest.json (+ a Deep Cuts screenshot). Dispatch only. outbox/** is in verify's paths-ignore, so its commit costs no verify run.
+name: tonight-slate-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: Read the deployed slate
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-slate-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git add outbox/tonight-slate-probe-latest.json outbox/tonight-slate-deepcuts-latest.png 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "probe: the deployed slate (odds, Deep Cuts)"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done

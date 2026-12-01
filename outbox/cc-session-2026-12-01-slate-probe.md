@@ -1,0 +1,3 @@
+# Session 2026-12-01: a probe of the DEPLOYED slate (odds populated, Deep Cuts displayed)
+
+Asked for the evening of 2026-12-01: odds present and Deep Cuts shown before kickoff. The sandbox cannot reach `*.workers.dev`, so `scripts/tonight-slate-probe.mjs` (workflow `tonight-slate-probe.yml`, dispatch only) loads the live page in Chromium on a runner and reads the relay's `/context/date/<today>` in the same minute: cards with an odds line vs relay rows with a price, Deep Cuts text and collapse state, the sport groups (any "unmodelled"), the EFL cards, the failure banner, page errors. Output `outbox/tonight-slate-probe-latest.json` and a Deep Cuts screenshot. Not verified by this commit: anything about the result (read it in the manifest).

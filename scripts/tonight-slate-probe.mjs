@@ -1,0 +1,40 @@
+// field-tonight: the DEPLOYED page's slate for today, read in a real Chromium on a runner (the authoring sandbox cannot reach *.workers.dev). Asks the two things the evening needs:
+//   1. are the odds populated? (cards whose odds line is not "no odds", against the rows the relay serves with an opening or closing price, read in the same minute)
+//   2. is Deep Cuts displayed? (its text, whether it collapsed, and whether it still files games under "unmodelled sport")
+// plus the EFL cards (modelled, outlets added) and whether a failure banner is up. Writes outbox/tonight-slate-probe-latest.json (counts and the panel text) and a screenshot.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { chromium } from 'playwright'
+const SITE = 'https://field-tonight.jeffunglesbee.workers.dev'
+const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+const out = { probedAt: new Date().toISOString(), date: today }
+const rel = await fetch(`${RELAY}/context/date/${today}`).then(r => r.json()).catch(e => ({ error: String(e) }))
+const rows = [...(rel.games?.regular || []), ...(rel.games?.postseason || [])]
+const priced = r => !!(r.opening_odds || r.closing_odds) && !/^\s*(null|\{\}|)\s*$/.test(String(r.opening_odds ?? '') + String(r.closing_odds ?? ''))
+out.relay = { rows: rows.length, withOdds: rows.filter(priced).length, bySport: Object.fromEntries(Object.entries(rows.reduce((m, r) => ((m[r.sport] = m[r.sport] || { n: 0, odds: 0 }), m[r.sport].n++, priced(r) && m[r.sport].odds++, m), {}))), efl: rows.filter(r => /^EFL/.test(r.sport)).map(r => `${r.sport}: ${r.home} v ${r.away} ${r.start_time}`) }
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } })
+const errors = []; page.on('pageerror', e => errors.push(String(e)))
+await page.goto(`${SITE}/?date=${today}`, { waitUntil: 'networkidle' })
+await page.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
+await page.waitForTimeout(4000)
+await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+out.page = await page.evaluate(() => {
+  const cards = [...document.querySelectorAll('.desk-card')]
+  const odds = cards.map(c => (c.querySelector('.desk-card__odds')?.textContent ?? '').trim())
+  const dc = document.getElementById('panel-deep-cuts')
+  return {
+    status: document.getElementById('decode-status')?.textContent ?? null, state: document.getElementById('decode-status')?.getAttribute('data-state') ?? null,
+    banner: document.getElementById('failure-banner') ? !document.getElementById('failure-banner').hidden : null,
+    cards: cards.length, cardsWithOdds: odds.filter(t => t && t !== 'no odds').length, noOdds: odds.filter(t => t === 'no odds').length,
+    groups: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent),
+    deepCuts: { text: dc ? dc.innerText : null, collapse: dc ? dc.getAttribute('data-collapse') : null, hidden: dc ? getComputedStyle(dc).display === 'none' : null },
+    fieldsPick: (document.getElementById('panel-field-pick')?.innerText ?? '').slice(0, 400), scoutPick: (document.getElementById('panel-scout-pick')?.innerText ?? '').slice(0, 400),
+    eflCards: cards.filter(c => /EFL|MK Dons|Notts|Swansea|Derby|Bristol|Wrexham|Charlton/.test(c.textContent)).slice(0, 12).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 220)) }
+})
+out.errors = errors
+mkdirSync('outbox', { recursive: true })
+await page.locator('#panel-deep-cuts').screenshot({ path: 'outbox/tonight-slate-deepcuts-latest.png' }).catch(() => {})
+await browser.close()
+writeFileSync('outbox/tonight-slate-probe-latest.json', JSON.stringify(out, null, 1))
+console.log(JSON.stringify({ relayRows: out.relay.rows, relayWithOdds: out.relay.withOdds, cards: out.page.cards, cardsWithOdds: out.page.cardsWithOdds, deepCutsCollapse: out.page.deepCuts.collapse, banner: out.page.banner, errors: errors.length }))
