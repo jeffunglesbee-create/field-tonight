@@ -784,6 +784,9 @@ let private start () =
             // Scout's Gate B input (stats.nba.com leagueLeaders through the relay): read ONCE per slate load, below, and held here so the Scout panels redraw when it lands.
             let milestoneFeed, setMilestoneFeed = Solid.createSignal Milestones.NotRead
             // Scout's Gate C reads two more feeds (below); the gates take both as ONE record.
+            // The rail's pinned list redraws when a pin changes (a card's button, the Dossier's, My Slate's): a signal the pin code bumps, read by the rail's effect below.
+            let pinTick, setPinTick = Solid.createSignal 0
+            Scoreboard.onPinsChanged <- fun () -> setPinTick (pinTick () + 1)
             let clashFeed, setClashFeed = Solid.createSignal Clash.NotRead
             let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
@@ -878,6 +881,7 @@ let private start () =
                     | null -> ()
                     | ambMount ->
                         Solid.createEffect (fun () ->
+                            pinTick () |> ignore
                             let snaps : Attention.LiveSnapshot list =
                                 handles
                                 |> Seq.map (fun h ->

@@ -1284,6 +1284,37 @@ const main = async () => {
     await W.page.close()
   }
 
+  // AE. Phase D's last leftover: the rail's My Slate · Pinned list with one calendar file for all of it. It follows every pin button (card, Dossier), says so when nothing is pinned, and
+  // the file holds a VEVENT per pinned game that has a kickoff and says how many it left out.
+  {
+    const R = await open(`/?date=${DAY}`); await R.page.setViewportSize({ width: 1400, height: 1000 }); await R.page.waitForSelector('[data-testid="ambient-pinned"]', { timeout: 15000 }).catch(() => {}); await R.page.waitForTimeout(300)
+    const rail = () => R.page.evaluate(() => ({ title: document.querySelector('[data-testid="ambient-pinned"] .amb-card__title')?.textContent ?? '', items: [...document.querySelectorAll('[data-testid="ambient-pinned"] .amb-item .amb-jump')].map(b => b.textContent), empty: document.querySelector('[data-testid="ambient-pinned"] .amb-card__empty')?.textContent ?? '', dl: !!document.querySelector('[data-testid="pinned-ics"]') }))
+    const r0 = await rail()
+    check('with nothing pinned the rail says so and offers no download', /Pinned · 0$/.test(r0.title) && /Nothing pinned yet/.test(r0.empty) && !r0.dl, JSON.stringify(r0))
+    const pin = id => R.page.evaluate(i => document.querySelector(`.desk-card [data-pin-btn="${i}"]`).click(), id)
+    await pin('NBA_2026-10-10_e401902645'); await R.page.waitForTimeout(200)
+    await pin('NHL_2026-10-10_e401892469'); await R.page.waitForTimeout(200)
+    const r1 = await rail()
+    check('pinning on a card lists the game in the rail at once, with a count and a download', /Pinned · 2$/.test(r1.title) && r1.items.length === 2 && r1.dl, JSON.stringify(r1))
+    const [dl] = await Promise.all([R.page.waitForEvent('download', { timeout: 8000 }).catch(() => null), R.page.click('[data-testid="pinned-ics"]')])
+    const body = dl ? await (async () => { const st = await dl.createReadStream(); let t = ''; for await (const c of st) t += c; return t })() : ''
+    check('the download is ONE calendar file named field-my-slate.ics holding an event for each pinned game', !!dl && dl.suggestedFilename() === 'field-my-slate.ics' && (body.match(/BEGIN:VEVENT/g) || []).length === 2 && (body.match(/BEGIN:VCALENDAR/g) || []).length === 1, JSON.stringify({ name: dl && dl.suggestedFilename(), events: (body.match(/BEGIN:VEVENT/g) || []).length }))
+    const note1 = await R.page.evaluate(() => document.querySelector('[data-testid="ambient-pinned"] .amb-card__empty')?.textContent ?? '')
+    check('the rail says how many games went into the file', /2 game\(s\) in the file\./.test(note1), note1)
+    await pin('2026-10-10-mls-min-hou'); await R.page.waitForTimeout(200)
+    await R.page.click('[data-testid="pinned-ics"]'); await R.page.waitForTimeout(300)
+    const note2 = await R.page.evaluate(() => document.querySelector('[data-testid="ambient-pinned"] .amb-card__empty')?.textContent ?? '')
+    check('a pinned game with no start time is left out of the file and the rail says so', /2 game\(s\) in the file; 1 left out \(no start time\)\./.test(note2), note2)
+    await pin('NBA_2026-10-10_e401902645'); await pin('NHL_2026-10-10_e401892469'); await R.page.waitForTimeout(250)
+    await R.page.click('[data-testid="pinned-ics"]'); await R.page.waitForTimeout(300)
+    const note3 = await R.page.evaluate(() => document.querySelector('[data-testid="ambient-pinned"] .amb-card__empty')?.textContent ?? '')
+    check('when no pinned game has a start time the rail says there is nothing to put in a calendar', /None of the pinned games has a start time/.test(note3), note3)
+    await pin('2026-10-10-mls-min-hou'); await R.page.waitForTimeout(250)
+    const r3 = await rail()
+    check('unpinning everything empties the list again', /Pinned · 0$/.test(r3.title) && r3.items.length === 0 && !r3.dl, JSON.stringify(r3))
+    await R.page.close()
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.

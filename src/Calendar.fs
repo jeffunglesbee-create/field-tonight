@@ -62,7 +62,7 @@ let fileName (g: Game) : string =
 
 /// Generates a complete RFC 5545 VCALENDAR string for a game, or None when the
 /// game has no parsed `StartTime`.
-let toIcsEvent (userServices: Set<Broadcast.Service>) (g: Game) : string option =
+let private veventLines (userServices: Set<Broadcast.Service>) (g: Game) : string list option =
     match g.StartTime with
     | None -> None
     | Some start ->
@@ -77,12 +77,8 @@ let toIcsEvent (userServices: Set<Broadcast.Service>) (g: Game) : string option 
               | Some url -> yield sprintf "Link: %s" url
               | None -> () ]
         let uid = sprintf "%s@field-tonight" (slugify g.Id)
-        let lines =
-            [ yield "BEGIN:VCALENDAR"
-              yield "VERSION:2.0"
-              yield "PRODID:-//FIELD Tonight//EN"
-              yield "CALSCALE:GREGORIAN"
-              yield "BEGIN:VEVENT"
+        Some
+            [ yield "BEGIN:VEVENT"
               yield sprintf "UID:%s" uid
               yield sprintf "DTSTAMP:%s" (fmtUtc start)
               yield sprintf "DTSTART:%s" (fmtUtc start)
@@ -92,12 +88,30 @@ let toIcsEvent (userServices: Set<Broadcast.Service>) (g: Game) : string option 
               | Some v when v.Trim() <> "" -> yield sprintf "LOCATION:%s" (escapeIcsText (v.Trim()))
               | _ -> ()
               yield sprintf "DESCRIPTION:%s" (escapeIcsText (String.concat "\n" descParts))
-              yield "END:VEVENT"
-              yield "END:VCALENDAR" ]
-        lines
-        |> List.map foldLine
-        |> String.concat "\r\n"
-        |> fun body -> Some(body + "\r\n")
+              yield "END:VEVENT" ]
+
+let private wrapCalendar (events: string list) : string =
+    [ yield "BEGIN:VCALENDAR"
+      yield "VERSION:2.0"
+      yield "PRODID:-//FIELD Tonight//EN"
+      yield "CALSCALE:GREGORIAN"
+      yield! events
+      yield "END:VCALENDAR" ]
+    |> List.map foldLine
+    |> String.concat "\r\n"
+    |> fun body -> body + "\r\n"
+
+let toIcsEvent (userServices: Set<Broadcast.Service>) (g: Game) : string option =
+    veventLines userServices g |> Option.map wrapCalendar
+
+/// ONE calendar file holding every game that has a kickoff (a pinned slate). Games with no parsed start time are left out, and counted: the caller says how many, so a file that is
+/// shorter than the list is never a surprise. None when no game has a kickoff.
+let toIcsSlate (userServices: Set<Broadcast.Service>) (games: Game list) : (string * int * int) option =
+    let events = games |> List.choose (veventLines userServices)
+    if events.IsEmpty then None
+    else Some(wrapCalendar (List.concat events), List.length events, List.length games - List.length events)
+
+let slateFileName = "field-my-slate.ics"
 
 [<Fable.Core.Emit("""(() => {
   const blob = new Blob([$0], { type: 'text/calendar;charset=utf-8' });
@@ -111,6 +125,14 @@ let toIcsEvent (userServices: Set<Broadcast.Service>) (g: Game) : string option 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 })()""")>]
 let private triggerDownloadJs (_content: string) (_filename: string) : unit = Fable.Core.Util.jsNative
+
+/// Download the pinned slate as one file. Returns (events written, games left out for want of a kickoff); (0, n) when there is nothing to write.
+let downloadSlate (userServices: Set<Broadcast.Service>) (games: Game list) : int * int =
+    match toIcsSlate userServices games with
+    | Some(body, written, skipped) ->
+        triggerDownloadJs body slateFileName
+        (written, skipped)
+    | None -> (0, List.length games)
 
 let downloadEvent (userServices: Set<Broadcast.Service>) (g: Game) : unit =
     match toIcsEvent userServices g with

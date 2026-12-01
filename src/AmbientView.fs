@@ -56,6 +56,37 @@ let renderAt
     (match preview with Some p -> mount.appendChild p |> ignore | None -> ())
     if List.isEmpty games then ()
     else
+        // MY SLATE · PINNED: the games the viewer pinned, each a jump to its card, and one calendar file for all of them.
+        let pinned = games |> List.filter (fun g -> Scoreboard.isPinned g.Id)
+        let slateCard = el "section" "amb-card amb-card--slate" ""
+        slateCard.setAttribute ("data-testid", "ambient-pinned")
+        slateCard.appendChild (el "h3" "amb-card__title" (sprintf "My Slate · Pinned · %d" (List.length pinned))) |> ignore
+        if List.isEmpty pinned then
+            slateCard.appendChild (el "p" "amb-card__empty" "Nothing pinned yet. Pin a game from its card or its Dossier.") |> ignore
+        else
+            let ul = el "ul" "amb-list" ""
+            for g in pinned do
+                let li = el "li" "amb-item" ""
+                let btn = el "button" "amb-jump" (formatMatchup g)
+                btn.setAttribute ("type", "button")
+                btn.addEventListener ("click", fun _ -> onJump g.Id)
+                li.appendChild btn |> ignore
+                li.appendChild (el "span" "amb-meta" (Scoreboard.displayStatusText false (startTimePassed g) g (gameState g))) |> ignore
+                ul.appendChild li |> ignore
+            slateCard.appendChild ul |> ignore
+            let dl = el "button" "amb-act" "Download .ics"
+            dl.setAttribute ("type", "button")
+            dl.setAttribute ("data-testid", "pinned-ics")
+            let note = el "p" "amb-card__empty" ""
+            dl.addEventListener ("click", fun _ ->
+                let written, skipped = Calendar.downloadSlate userServices pinned
+                note.textContent <-
+                    if written = 0 then "None of the pinned games has a start time, so there is nothing to put in a calendar."
+                    elif skipped > 0 then sprintf "%d game(s) in the file; %d left out (no start time)." written skipped
+                    else sprintf "%d game(s) in the file." written)
+            slateCard.appendChild dl |> ignore
+            slateCard.appendChild note |> ignore
+        mount.appendChild slateCard |> ignore
         let attn = evaluate now snaps
         let liveSnaps = snaps |> List.filter (fun s -> match s.State with InProgress _ -> true | _ -> false)
         let arb = Broadcast.arbitrageReport userServices games

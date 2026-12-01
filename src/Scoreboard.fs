@@ -649,6 +649,9 @@ let mutable refilter : unit -> unit = ignore
 /// The viewer's services, as the filters read them. Set by `renderSlate` (which is handed the signal); empty until then.
 let mutable private servicesNow : unit -> Set<Broadcast.Service> = fun () -> Set.empty
 
+/// Called after any pin changes (the rail's pinned list redraws from it). Set by Program.fs; `ignore` until then.
+let mutable onPinsChanged : unit -> unit = ignore
+
 let private togglePin (gameId: string) =
     if Set.contains gameId pinnedGames then pinnedGames <- Set.remove gameId pinnedGames
     else pinnedGames <- Set.add gameId pinnedGames
@@ -659,6 +662,7 @@ let private togglePin (gameId: string) =
         (buttons.[i] :?> HTMLElement).textContent <- if Set.contains gameId pinnedGames then "★ Pinned" else "☆ Pin"
     onMySlateChanged |> Option.iter (fun f -> f ())
     refilter ()
+    onPinsChanged ()
 
 /// Is this game pinned to My Slate? (The Dossier's pin toggle reads it; the card's own button keeps its state in the same set.)
 let isPinned (gameId: string) : bool = Set.contains gameId pinnedGames

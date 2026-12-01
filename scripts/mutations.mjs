@@ -1950,8 +1950,8 @@ export const MUTATIONS = [
   "id": "cal-final-crlf",
   "file": "src/Calendar.fs",
   "claim": "the calendar ends with a CRLF",
-  "find": "|> fun body -> Some(body + \"\\r\\n\")",
-  "replace": "|> fun body -> Some body",
+  "find": "|> fun body -> body + \"\\r\\n\"",
+  "replace": "|> fun body -> body",
   "origin": "field-tonight"
  },
  {
@@ -5132,6 +5132,33 @@ export const MUTATIONS = [
   "find": "let [<Literal>] TAP_OPENS_BELOW_PX = 1024.0",
   "replace": "let [<Literal>] TAP_OPENS_BELOW_PX = 1280.0",
   "caughtBy": "Dossier.TAP_OPENS_BELOW_PX",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-calendar-slate-counts-skipped-as-written",
+  "file": "src/Calendar.fs",
+  "claim": "the slate file counts games it left out as written",
+  "find": "Some(wrapCalendar (List.concat events), List.length events, List.length games - List.length events)",
+  "replace": "Some(wrapCalendar (List.concat events), List.length events, 0)",
+  "caughtBy": "Calendar.toIcsSlate: a game with no kickoff",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-calendar-slate-empty-is-a-file",
+  "file": "src/Calendar.fs",
+  "claim": "nothing with a kickoff still produces a file",
+  "find": "    if events.IsEmpty then None\n    else Some(wrapCalendar",
+  "replace": "    if false then None\n    else Some(wrapCalendar",
+  "caughtBy": "Calendar.toIcsSlate: nothing with a kickoff",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-calendar-slate-drops-last-event",
+  "file": "src/Calendar.fs",
+  "claim": "the slate file drops its last event",
+  "find": "(List.concat events), List.length events",
+  "replace": "(List.concat (List.truncate (max 1 (List.length events - 1)) events)), List.length events",
+  "caughtBy": "Calendar.toIcsSlate: one VCALENDAR",
   "origin": "field-tonight"
  }
 ]

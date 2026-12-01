@@ -5980,6 +5980,42 @@ let private boundaryRows () =
           (g0 "cal-none" Sport.NBA)
           { g0 "cal-some" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") }
 
+      Verify.check "Calendar.toIcsSlate: one VCALENDAR holding one VEVENT per game with a kickoff, and the count it wrote"
+          (fun (n: int) ->
+              let gs = [ for i in 1 .. n -> { g0 (sprintf "slate-%d" i) Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") } ]
+              match Calendar.toIcsSlate Set.empty gs with
+              | Some(body, written, skipped) ->
+                  written = 2 && skipped = 0
+                  && (body.Split([| "BEGIN:VEVENT" |], StringSplitOptions.None).Length - 1) = 2
+                  && (body.Split([| "BEGIN:VCALENDAR" |], StringSplitOptions.None).Length - 1) = 1
+                  && (body.Split([| "END:VCALENDAR" |], StringSplitOptions.None).Length - 1) = 1
+                  && body.EndsWith "END:VCALENDAR\r\n"
+              | None -> false)
+          2
+          3
+
+      Verify.check "Calendar.toIcsSlate: a game with no kickoff is left out and counted, never given an invented time"
+          (fun (skippedWant: int) ->
+              let gs = [ { g0 "slate-a" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") }; g0 "slate-b" Sport.NBA; g0 "slate-c" Sport.NHL ]
+              match Calendar.toIcsSlate Set.empty gs with
+              | Some(body, written, skipped) -> written = 1 && skipped = skippedWant && not (body.Contains "slate-b")
+              | None -> false)
+          2
+          1
+
+      Verify.check "Calendar.toIcsSlate: nothing with a kickoff is no file at all"
+          (fun (gs: Desk.Game list) -> (Calendar.toIcsSlate Set.empty gs).IsNone)
+          [ g0 "slate-x" Sport.NBA ]
+          [ { g0 "slate-y" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") } ]
+
+      Verify.check "Calendar.toIcsEvent: the single-game file is unchanged by the slate builder (one event, one calendar)"
+          (fun (n: int) ->
+              match Calendar.toIcsEvent Set.empty { g0 "single" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") } with
+              | Some body -> (body.Split([| "BEGIN:VEVENT" |], StringSplitOptions.None).Length - 1) = n
+              | None -> false)
+          1
+          2
+
       Verify.check "Calendar: the calendar text ends with a CRLF"
           (fun (suffix: string) ->
               match Calendar.toIcsEvent Set.empty { g0 "cal-end" Sport.NBA with StartTime = Some(at "2026-10-10T20:00:00Z") } with
