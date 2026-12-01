@@ -84,12 +84,16 @@ jobs:
           git add outbox/mutation-latest.json 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "mutation run: the table against the F# suite"
+          # `-X theirs` while rebasing = THIS run's commit: the record is a generated file, and a run that started on an older commit (a re-run of failed jobs does) must not lose to the newer record
+          # it conflicts with. Found 2026-12-01: a re-run's merge said ok:true over 616 and its commit step "succeeded" while the rebase sat in conflict and nothing was pushed.
           for i in 1 2 3; do
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
           git fetch -q origin "${GITHUB_REF_NAME}"
-          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land"; exit 1; }
+          # The record on the branch must BE this run's record (an ancestor check alone passes in the middle of a conflicted rebase).
+          git diff --quiet "origin/${GITHUB_REF_NAME}" -- outbox/mutation-latest.json || { echo "FAIL: the record on ${GITHUB_REF_NAME} is not this run's record"; exit 1; }
       - name: The merge decides the job
         if: steps.merge.outcome != 'success'
         run: |
