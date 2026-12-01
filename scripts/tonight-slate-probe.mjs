@@ -15,6 +15,7 @@ out.relay = { rows: rows.length, withOdds: rows.filter(priced).length, bySport: 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } })
 const errors = []; page.on('pageerror', e => errors.push(String(e)))
+const tables = []; page.on('response', async r => { const u = r.url(); if (/espn-standings\/soccer\/eng\.\d/.test(u)) tables.push({ url: u.replace(/^.*espn-standings/, 'espn-standings'), status: r.status(), bytes: (await r.body().catch(() => Buffer.alloc(0))).length }) })
 await page.goto(`${SITE}/?date=${today}`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
 await page.waitForTimeout(4000)
@@ -33,6 +34,8 @@ out.page = await page.evaluate(() => {
     eflCards: cards.filter(c => /EFL|MK Dons|Notts|Swansea|Derby|Bristol|Wrexham|Charlton/.test(c.textContent)).slice(0, 12).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 220)) }
 })
 out.errors = errors
+out.englishTables = tables
+out.siteVersion = (await fetch(`${SITE}/version.txt`).then(r => r.text()).catch(e => String(e))).trim()
 mkdirSync('outbox', { recursive: true })
 await page.locator('#panel-deep-cuts').screenshot({ path: 'outbox/tonight-slate-deepcuts-latest.png' }).catch(() => {})
 await browser.close()
