@@ -5385,5 +5385,131 @@ export const MUTATIONS = [
   "replace": "      ",
   "caughtBy": "Scout.broadcastOf: Golazo and Paramount+",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-wolves-missing",
+  "file": "src/EflListings.fs",
+  "claim": "Wolves is not the same club as Wolverhampton Wanderers",
+  "find": "          \"Wolves\", \"Wolverhampton Wanderers\"\n",
+  "replace": "",
+  "caughtBy": "Wolves / Wolverhampton / Wolverhampton Wanderers are one club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-wrexham-missing",
+  "file": "src/EflListings.fs",
+  "claim": "Wrexham is not the same club as Wrexham AFC",
+  "find": "          \"Wrexham\", \"Wrexham AFC\"\n",
+  "replace": "",
+  "caughtBy": "Wrexham / Wrexham AFC",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-barnet-missing",
+  "file": "src/EflListings.fs",
+  "claim": "Barnet F.C. is not Barnet",
+  "find": "          \"Barnet F.C.\", \"Barnet\"\n",
+  "replace": "",
+  "caughtBy": "Barnet F.C. (World Soccer Talk's spelling) is Barnet",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-unlisted-defaults-to-paramount",
+  "file": "src/EflListings.fs",
+  "claim": "a match no source lists is given Paramount+",
+  "find": "    | [] -> g\n    | added ->",
+  "replace": "    | [] -> { g with Streams = Some PARAMOUNT }\n    | added ->",
+  "caughtBy": "returned unchanged",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-wst-any-service-is-paramount",
+  "file": "src/EflListings.fs",
+  "claim": "a WST row with any service is read as Paramount+",
+  "find": "if List.contains \"Paramount+\" services then yield PARAMOUNT",
+  "replace": "if not services.IsEmpty then yield PARAMOUNT",
+  "caughtBy": "vMVPD services",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-snapshot-never-stale",
+  "file": "src/EflListings.fs",
+  "claim": "a snapshot never goes stale",
+  "find": "(now - at).TotalHours <= MAX_AGE_HOURS",
+  "replace": "(now - at).TotalHours <= 100000.0",
+  "caughtBy": "older than 48 hours",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-snapshot-from-the-future-believed",
+  "file": "src/EflListings.fs",
+  "claim": "a snapshot from the future is believed",
+  "find": " && (at - now).TotalHours <= 1.0",
+  "replace": "",
+  "caughtBy": "from the future",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-day-exact-only",
+  "file": "src/EflListings.fs",
+  "claim": "a listing matches only its own day",
+  "find": "let near = [ FieldDay.shift -1 day; day; FieldDay.shift 1 day ]",
+  "replace": "let near = [ day ]",
+  "caughtBy": "the day it names and the day either side",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-cbs-null-tv-adds-paramount",
+  "file": "src/EflListings.fs",
+  "claim": "a CBS listing with no tv adds Paramount+",
+  "find": "if (match e.Tv with Some t -> t.Trim() <> \"\" | None -> false) then",
+  "replace": "if true then",
+  "caughtBy": "CBS Sports' tv decides",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-golazo-constant-wrong",
+  "file": "src/EflListings.fs",
+  "claim": "Roku and Pluto add the wrong outlet",
+  "find": "let [<Literal>] GOLAZO = \"Golazo\"",
+  "replace": "let [<Literal>] GOLAZO = \"Paramount+\"",
+  "caughtBy": "Roku or Pluto programme",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-channel-order-reversed",
+  "file": "src/EflListings.fs",
+  "claim": "the outlets are listed Golazo first",
+  "find": "let private order = [ CBSSN; PARAMOUNT; GOLAZO ]",
+  "replace": "let private order = [ GOLAZO; PARAMOUNT; CBSSN ]",
+  "caughtBy": "overlays both, in the order CBSSN, Paramount+",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-home-away-interchangeable",
+  "file": "src/EflListings.fs",
+  "claim": "home and away are interchangeable",
+  "find": "l.Home = home && l.Away = away && List.contains l.Day near",
+  "replace": "((l.Home = home && l.Away = away) || (l.Home = away && l.Away = home)) && List.contains l.Day near",
+  "caughtBy": "home and away are not interchangeable",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-applies-to-every-sport",
+  "file": "src/EflListings.fs",
+  "claim": "the overlay applies to every sport",
+  "find": "    | _ -> false\n\nlet private order",
+  "replace": "    | _ -> true\n\nlet private order",
+  "caughtBy": "only the EFL competitions are touched",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-relay-outlets-dropped",
+  "file": "src/EflListings.fs",
+  "claim": "the overlay replaces what the relay served",
+  "find": "let merged = existing @ (added |> List.filter (fun a -> not (List.contains a existing)))",
+  "replace": "let merged = added",
+  "caughtBy": "withStreams adds the outlets AFTER",
+  "origin": "field-tonight"
  }
 ]

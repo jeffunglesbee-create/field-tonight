@@ -7354,6 +7354,139 @@ let private eflRows () =
           Sport.EFLChampionship
           Sport.EFLCup ]
 
+let private eflListingsRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let now = at "2026-12-01T18:00:00Z"
+    let real () = EflListings.decode now (Fixtures.eflListings ())
+    let game (sport: Sport) (home: string) (away: string) (start: string) (streams: string option) : Desk.Game =
+        { Id = "efl-l"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = streams; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at start); RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "efl-l"; BsdEventId = None; FinalizedAt = None }
+    let snapshot (capturedAt: string) (sources: string) = sprintf "{\"capturedAt\":\"%s\",\"sources\":{%s}}" capturedAt sources
+    let channels (overlay: EflListings.Overlay) sport home away start = EflListings.channelsFor overlay (game sport home away start None)
+
+    // The REAL capture of 2026-12-01 17:22Z (field-laboratory `data/efl-listings`, all seven sources ok), copied whole. Expected values read from the JSON with a script.
+    [ Verify.check "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+"
+          (fun (want: string list) -> channels (real ()) Sport.EFLChampionship "Bristol City" "Swansea City" "2026-12-05T12:30:00Z" = want)
+          [ "CBSSN"; "Paramount+" ]
+          [ "Paramount+" ]
+
+      Verify.check "a Paramount+-only match (Middlesbrough v Derby County, Dec 5) overlays Paramount+ and nothing else"
+          (fun (want: string list) -> channels (real ()) Sport.EFLChampionship "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" = want)
+          [ "Paramount+" ]
+          [ "CBSSN"; "Paramount+" ]
+
+      Verify.check "a match no source lists gets NOTHING (Watford v Millwall: CBS says tv null, and Paramount+ and WST do not list it): never defaulted to Paramount+"
+          (fun (want: string list) -> channels (real ()) Sport.EFLChampionship "Watford" "Millwall" "2026-12-05T15:00:00Z" = want)
+          []
+          [ "Paramount+" ]
+
+      Verify.check "Wolves / Wolverhampton / Wolverhampton Wanderers are one club: WST, Paramount+ and CBS Sports all join on Wolves v Southampton (3 listings)"
+          (fun (n: int) ->
+              (real () |> List.filter (fun l -> l.Home = "Wolverhampton Wanderers" && l.Away = "Southampton") |> List.length) = n)
+          3
+          2
+
+      Verify.check "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
+          (fun (a: int, b: int) ->
+              (real () |> List.filter (fun l -> l.Home = "Wrexham AFC" && l.Away = "Charlton Athletic") |> List.length) = a
+              && (real () |> List.filter (fun l -> l.Home = "Queens Park Rangers" && l.Away = "Wolverhampton Wanderers" && l.Day = (FieldDay.ofIso "2026-12-08").Value) |> List.length) = b)
+          (3, 3)
+          (2, 3)
+
+      Verify.check "Barnet F.C. (World Soccer Talk's spelling) is Barnet"
+          (fun (club: string, want: string) -> EflListings.canonicalClub club = want)
+          ("Barnet F.C.", "Barnet")
+          ("Barnet F.C.", "Barnet F.C.")
+
+      Verify.check "a club the alias table does not hold matches only itself (no substring: \"Wolves\" is not \"Wolves United\")"
+          (fun (club: string, want: string) -> EflListings.canonicalClub club = want)
+          ("Wolves United", "Wolves United")
+          ("Wolves United", "Wolverhampton Wanderers")
+
+      // what the overlay does to a game
+      Verify.check "withStreams adds the outlets AFTER what the relay already served, repeats none, and never touches the kickoff (Paramount+'s streamStart is 40 minutes early)"
+          (fun (relay: string option, want: string option) ->
+              let g = game Sport.EFLChampionship "Bristol City" "Swansea City" "2026-12-05T12:30:00Z" relay
+              let g' = EflListings.withStreams (real ()) g
+              g'.Streams = want && g'.StartTime = g.StartTime && { g' with Streams = g.Streams } = g)
+          (Some "ESPN+, Paramount+", Some "ESPN+, Paramount+, CBSSN")
+          (None, Some "Paramount+")
+
+      Verify.check "a game the overlay does not list is returned unchanged (the same record)"
+          (fun (home: string, away: string, start: string) ->
+              let g = game Sport.EFLChampionship home away start (Some "NESN")
+              EflListings.withStreams (real ()) g = g)
+          ("Watford", "Millwall", "2026-12-05T15:00:00Z")
+          ("Bristol City", "Swansea City", "2026-12-05T12:30:00Z")
+
+      Verify.check "only the EFL competitions are touched: an EPL game with the same clubs and day is returned unchanged"
+          (fun (sport: Sport) ->
+              let g = game sport "Bristol City" "Swansea City" "2026-12-05T12:30:00Z" None
+              (EflListings.withStreams (real ()) g = g))
+          Sport.EPL
+          Sport.EFLChampionship
+
+      Verify.check "a listing matches the day it names and the day either side, and no further (a UTC-derived listing day can sit a day away)"
+          (fun (start: string, want: bool) -> (channels (real ()) Sport.EFLChampionship "Bristol City" "Swansea City" start <> []) = want)
+          ("2026-12-06T12:30:00Z", true)
+          ("2026-12-08T12:30:00Z", true)
+
+      Verify.check "home and away are not interchangeable: Swansea City v Bristol City is a different fixture"
+          (fun (home: string, away: string) -> (channels (real ()) Sport.EFLChampionship home away "2026-12-05T12:30:00Z" <> []))
+          ("Bristol City", "Swansea City")
+          ("Swansea City", "Bristol City")
+
+      // the freshness and validity gate
+      Verify.check "a snapshot older than 48 hours is an empty overlay; one inside 48 hours is read"
+          (fun (nowIso: string, nonEmpty: bool) -> (EflListings.decode (at nowIso) (Fixtures.eflListings ()) <> []) = nonEmpty)
+          ("2026-12-03T17:00:00Z", true)
+          ("2026-12-03T18:00:00Z", true)
+
+      Verify.check "a snapshot from the future (more than an hour ahead of the clock) is not believed"
+          (fun (nowIso: string, nonEmpty: bool) -> (EflListings.decode (at nowIso) (Fixtures.eflListings ()) <> []) = nonEmpty)
+          ("2026-12-01T17:30:00Z", true)
+          ("2026-12-01T15:00:00Z", true)
+
+      Verify.check "malformed or unrelated JSON is an empty overlay and never throws"
+          (fun (json: string) -> EflListings.decode now json = [])
+          "not json at all"
+          (Fixtures.eflListings ())
+
+      // synthetic snapshots (each a real item's shape with one thing changed)
+      Verify.check "a source with ok: false contributes nothing; the others are still read"
+          (fun (paramountOk: bool) ->
+              let src =
+                  sprintf "\"paramount\":{\"ok\":%b,\"events\":[{\"home\":\"A\",\"away\":\"B\",\"streamStart\":\"2026-12-05T12:00:00Z\"}]},\"cbs\":{\"ok\":true,\"events\":[{\"home\":\"A\",\"away\":\"B\",\"date\":\"Saturday, December 5, 2026\",\"tv\":null}]}" paramountOk
+              (EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src) |> List.length) = 0)
+          false
+          true
+
+      Verify.check "CBS Sports' tv decides: a listed tv adds Paramount+, a null tv adds nothing"
+          (fun (tv: string, want: int) ->
+              let src = sprintf "\"cbs\":{\"ok\":true,\"events\":[{\"home\":\"A\",\"away\":\"B\",\"date\":\"Saturday, December 5, 2026\",\"tv\":%s}]}" tv
+              (EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src) |> List.length) = want)
+          ("\"Paramount+\"", 1)
+          ("null", 1)
+
+      Verify.check "World Soccer Talk's vMVPD services (Fubo, DirecTV Stream, Hulu + Live TV) are ignored, only CBS Sports Network and Paramount+ are read"
+          (fun (services: string) ->
+              let src = sprintf "\"wst\":{\"ok\":true,\"events\":[{\"month\":\"December\",\"day\":5,\"year\":2026,\"home\":\"A\",\"away\":\"B\",\"services\":%s}]}" services
+              (EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src) |> List.map (fun l -> l.Channel)) = [ "CBSSN" ])
+          "[\"CBS Sports Network\",\"Fubo\",\"DirecTV Stream\",\"Hulu + Live TV\"]"
+          "[\"CBS Sports Network\",\"Paramount+\"]"
+
+      Verify.check "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)"
+          (fun (home: string) ->
+              let prog = sprintf "{\"start\":\"2026-12-05T12:30:00.000Z\",\"title\":\"EFL League One: MK Dons vs Notts County\",\"home\":%s,\"away\":\"Notts County\"}" home
+              let src = sprintf "\"roku\":{\"ok\":true,\"programmes\":[%s]}" prog
+              let overlay = EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src)
+              channels overlay Sport.EFLLeagueOne "MK Dons" "Notts County" "2026-12-05T12:30:00Z" = [ "Golazo" ])
+          "\"MK Dons\""
+          "null" ]
+
 let private tablesRows () =
     let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
         { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -7636,6 +7769,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Game Dossier", dossierRows ()
       "Standings tables", tablesRows ()
       "EFL leagues", eflRows ()
+      "EFL listings overlay", eflListingsRows ()
       "Matchup splits", splitsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()

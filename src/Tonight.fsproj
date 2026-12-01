@@ -62,6 +62,7 @@
     <Compile Include="Scoreboard.fs" />
     <Compile Include="Tables.fs" />
     <Compile Include="Splits.fs" />
+    <Compile Include="EflListings.fs" />
     <Compile Include="Edition.fs" />
     <Compile Include="BroadcastView.fs" />
     <Compile Include="PickemView.fs" />
