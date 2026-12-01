@@ -369,3 +369,48 @@ let private mlsRowsDecoder : Decoder<MlsRow list> =
 let mlsFromString (json: string) : Result<MlsRow list, string> =
     Decode.fromString mlsRowsDecoder json
 
+
+// ---------------------------------------------------------------------------
+// Table zones: what the FEED says each place in a league table is worth
+// ---------------------------------------------------------------------------
+//
+// ESPN's standings entries carry a `note` ({description, rank}) on the places that mean something: the English leagues state "Promotion", "Promotion playoffs", "Relegation" (and the Premier
+// League "Champions League", "Europa League"). Read from the real captures of 2026-12-01 (`test/fixtures/standings-eng1..eng4-2026-12-01.json`). The page names no zone of its own: a league
+// whose feed states none has no lines, and the table-stakes gate (Scout) answers for it that it cannot tell.
+
+/// One club's place and the zone ESPN names for it (verbatim; None when the entry carries no note).
+type ZoneRow =
+    { Team: string
+      Rank: int
+      Points: int
+      Zone: string option }
+
+let private zoneEntryDecoder : Decoder<ZoneRow> =
+    Decode.object (fun get ->
+        let team, _, stats = (get.Required.At [ "team"; "shortDisplayName" ] Decode.string, (), get.Required.Field "stats" (Decode.list richStatDecoder))
+        let zone =
+            get.Optional.Field "note" (Decode.object (fun n -> n.Optional.Field "description" Decode.string))
+            |> Option.flatten
+            |> Option.map (fun d -> d.Trim())
+            |> Option.filter (fun d -> d <> "")
+        team, stats, zone)
+    |> Decode.andThen (fun (team, stats, zone) ->
+        match richWhole stats "rank", richWhole stats "points" with
+        | Ok rank, Ok points -> Decode.succeed { Team = team; Rank = rank; Points = points; Zone = zone }
+        | Error why, _ | _, Error why -> Decode.fail (sprintf "%s: %s" team why))
+
+/// The rows of a league table with their zones, in rank order. An empty table, a repeated club, a repeated or non-consecutive rank, is an error naming the fault: a table that cannot be
+/// trusted to be a table gives no lines.
+let zonesFromString (json: string) : Result<ZoneRow list, string> =
+    let decoder =
+        Decode.field "children" (Decode.index 0 (Decode.at [ "standings"; "entries" ] (Decode.list zoneEntryDecoder)))
+        |> Decode.andThen (fun rows ->
+            let ordered = rows |> List.sortBy (fun r -> r.Rank)
+            match ordered with
+            | [] -> Decode.fail "the table has no entries"
+            | _ when (ordered |> List.map (fun r -> r.Rank)) <> [ 1 .. List.length ordered ] -> Decode.fail "the ranks are not 1..n, each once"
+            | _ ->
+                match duplicatedBy (fun r -> r.Team) ordered with
+                | [] -> Decode.succeed ordered
+                | names -> Decode.fail (sprintf "more than one row answers to: %s" (String.concat ", " names)))
+    Decode.fromString decoder json

@@ -85,11 +85,12 @@ let private zScore (key: 'r -> float) (rows: 'r list) (row: 'r) =
     let sd = sqrt (xs |> List.averageBy (fun x -> (x - mean) ** 2.0))
     if sd = 0.0 then 0.0 else abs (key row - mean) / sd
 
-/// Does a game's team name (`Raptors`, `Toronto Raptors`) name this table row (`Toronto Raptors`)? Equal, or a whole-word suffix of the row's name; nothing fuzzier.
+/// Does a game's team name (`Raptors`, `Toronto Raptors`, `Stockport County`) name this table row (`Toronto Raptors`, `Stockport`)? Equal, or one is a whole-word suffix or whole-word PREFIX of the
+/// other; nothing fuzzier. (The prefix case: ESPN's tables carry short names, "Stockport", where a slate carries "Stockport County"; `Tables.teamMatches` had the same gap, fixed 2026-12-01.)
 let private sameTeam (gameTeam: string) (rowTeam: string) =
     let g = gameTeam.Trim().ToLowerInvariant()
     let r = rowTeam.Trim().ToLowerInvariant()
-    g <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r))
+    g <> "" && r <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r) || r.StartsWith(g + " ") || g.StartsWith(r + " "))
 
 /// The single row a game's team name names, or why not. Exactly one: two matches or none is a name this module cannot place.
 let findRow (teamOf: 'r -> string) (rows: 'r list) (name: string) : Result<'r, string> =

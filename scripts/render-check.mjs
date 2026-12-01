@@ -114,6 +114,8 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/nhl/v1/standings/now') return tableStatus === 200 ? json(route, fx('standings-nhl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/usa.1/standings') return tableStatus === 200 ? json(route, fx('standings-mls-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
+    // the English tables WITH the zones ESPN names (real captures of 2026-12-01), read by Scout's table-stakes gate
+    { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) }
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     if (p.startsWith('/v2/games')) return json(route, { games: [] })
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
@@ -1244,7 +1246,7 @@ const main = async () => {
       JSON.stringify(mls.stand) === JSON.stringify([['', 'Minnesota United FC', 'Houston Dynamo FC'], ['Table', '#10 Western Conference', '#5 Western Conference'], ['Played', '34', '34'], ['Record', '11-11-12', '14-9-11'], ['Goal diff', '-2', '0'], ['Points', '44', '51'], ['Goals for-against', '56-58', '43-43']]) && mls.standSource === 'Source: ESPN' && !mls.block, JSON.stringify(mls))
     const epl = await splits('EPL_2026-10-10_e401879268')
     check('EPL Dossier: position, played, goal difference, points and goals for-against (ESPN)',
-      JSON.stringify(epl.stand) === JSON.stringify([['', 'Arsenal', 'Leeds'], ['Table', '#1', '#9'], ['Played', '10', '10'], ['Goal diff', '+10', '+2'], ['Points', '27', '14'], ['Goals for-against', '15-5', '10-8']]), JSON.stringify(epl.stand))
+      JSON.stringify(epl.stand) === JSON.stringify([['', 'Arsenal', 'Leeds'], ['Table', '#1', '#7'], ['Played', '12', '12'], ['Goal diff', '+10', '+8'], ['Points', '29', '20'], ['Goals for-against', '19-9', '17-9']]), JSON.stringify(epl.stand))
     check('the NBA Dossier has no second standings block (its record and last 10 are in the matchup block)', nba.stand.length === 0 && nba.standCannot === '', JSON.stringify(nba.stand))
     check('a sport with no decoded team-stat feed has no matchup block and no note about one', !epl.block && epl.cannot === '', JSON.stringify(epl))
     const down = await splits('NBA_2026-10-10_e401902645', { clashStatus: 500 })
@@ -1380,6 +1382,7 @@ const main = async () => {
     const efl = (id, sport, home, away, hh) => ({ ...epl, id, sport, league: sport, home, away, home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null,
       opening_odds: null, closing_odds: null, start_time: `2026-10-10T${hh}:00:00.000Z`, venue: 'Stadium MK', streams: null, espn_event_id: id })
     body.games.regular.push(efl('efl-ch-1', 'EFL Championship', 'Charlton Athletic', 'Derby County', '14'), efl('efl-l1-1', 'EFL League One', 'MK Dons', 'Notts County', '14'), efl('efl-l2-1', 'EFL League Two', 'Bristol Rovers', 'Tranmere Rovers', '14'))
+    body.games.regular.find(g => g.id === 'efl-l1-1').streams = 'Paramount+'   // streaming-only: Gate 0 qualifies it (owner ruling 2026-12-01), so Gate F (table stakes) can choose it
     const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
     const r = await F.page.evaluate(() => {
       const cards = [...document.querySelectorAll('.desk-card')].filter(c => /Charlton Athletic|MK Dons|Bristol Rovers/.test(c.textContent))
@@ -1388,6 +1391,9 @@ const main = async () => {
     })
     check('the three EFL leagues are groups of their own, not flagged unmodelled', ['EFL Championship', 'EFL League One', 'EFL League Two'].every(n => r.headings.some(h => h.startsWith(n) && !/unmodelled/i.test(h))) && !/UNMODELLED/i.test(r.headings.join('|')), JSON.stringify(r.headings))
     check('an EFL card reads "home v away" (a v, home first), not a neutral "vs"', /MK Dons v Notts County/.test(r.text) && /Charlton Athletic v Derby County/.test(r.text) && !/MK Dons vs/.test(r.text), r.text.slice(0, 200))
+    await F.page.waitForFunction(() => /ESPN\)/.test(document.getElementById('panel-deep-cuts')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {})
+    const dcText = await F.page.evaluate(() => document.getElementById('panel-deep-cuts')?.innerText ?? '')
+    check('Deep Cuts offers a streaming-only EFL game on its table stakes, naming the club, its place and the line (ESPN)', /MK Dons v Notts County/.test(dcText) && /Notts County \(\d+(st|nd|rd|th), 15 pts\) is \d+ points? from the .* line/.test(dcText) && /\(ESPN\)/.test(dcText), dcText.slice(0, 600))
     check('Deep Cuts no longer files the EFL leagues under "Not placed in a window: unmodelled sport"', !/unmodelled sport/i.test(r.deepCuts), r.deepCuts.slice(0, 300))
     check('an EFL league card is tinted from the EFL registry (the three leagues had no colour rows)', r.cards.length === 3 && r.cards.every(c => c.tinted > 0), JSON.stringify(r.cards))
     await F.page.close()

@@ -361,9 +361,18 @@ let gateCoinFlip (game: Game) : Gate =
                 Qualifies(sprintf "the market had it level before the game (%s)" (levelText game home away))
             else
                 DoesNotQualify(sprintf "the market had a favourite (%s)" (levelText game home away))
-        // A defined "no", not a missing input: the band is a two-sided idea, and
-        // a draw is a third outcome it does not describe.
-        | ThreeWayWP _ -> DoesNotQualify "a three-way market; the coin-flip band is defined for two sides"
+        // OWNER 2026-12-01 ("approved"): a three-way market is read with the draw ASIDE, by renormalising the two sides' prices (home / (home + away)) into the same band. It answers
+        // "could the market split the sides?", which is the question the two-way gate asks; the draw price stays on the card. Before this, every soccer league game was a defined "no".
+        | ThreeWayWP market ->
+            let home = float (Market.threeWayHome market)
+            let away = float (Market.threeWayAway market)
+            let draw = float (Market.threeWayDraw market)
+            let share = home / (home + away)
+            let text = sprintf "%s; draw %.0f%%" (levelText game home away) (draw * 100.0)
+            if share >= COIN_FLIP_LOW && share <= COIN_FLIP_HIGH then
+                Qualifies(sprintf "the market could not split the sides before the game, the draw aside (%s)" text)
+            else
+                DoesNotQualify(sprintf "the market had a favourite, the draw aside (%s)" text)
         | ThreeWayDrawMissing -> Unanswerable "the draw price (a three-way market served without it)"
         | NoWinProbability -> Unanswerable "a moneyline for both sides (none served on this game)" }
 
@@ -434,10 +443,27 @@ let verdictOf (gates: Gate list) : ScoutVerdict =
 /// function between the page and the gate (Gate B did that once; Gate C would have done it again).
 type Feeds =
     { Milestones: Milestones.Feed
-      Clash: Clash.Feed }
+      Clash: Clash.Feed
+      /// The English league tables (the zones the feed states), for Gate F.
+      Stakes: Stakes.Feed }
 
 /// Nothing read: what every caller that predates the feeds, and the suite, passes.
-let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead }
+let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead; Stakes = Stakes.NotRead }
+
+/// Gate F: TABLE STAKES. A club within six points of a line the league table states (owner ruling 2026-12-01; the module `Stakes` has the rule and its reasons). A sport it does not read is
+/// a defined no, a table not read is `Unanswerable` (never a no).
+let gateTableStakesFor (feed: Stakes.Feed) (game: Game) : Gate =
+    { Name = "Gate F — table stakes"
+      Answer =
+        match Stakes.stakesFor feed game.Sport game.Home game.Away with
+        | Stakes.Stakes(text, _) -> Qualifies text
+        | Stakes.NoStakes why -> DoesNotQualify why
+        | Stakes.Cannot missing -> Unanswerable missing }
+
+let private stakesDistance (feeds: Feeds) (game: Game) : float option =
+    match Stakes.stakesFor feeds.Stakes game.Sport game.Home game.Away with
+    | Stakes.Stakes(_, d) -> Some(float d)
+    | _ -> None
 
 /// Every gate for one game, in the architecture doc's order, with the feeds read so far.
 let gatesWith (feeds: Feeds) (game: Game) (seriesEntries: int) : Gate list =
@@ -446,6 +472,7 @@ let gatesWith (feeds: Feeds) (game: Game) (seriesEntries: int) : Gate list =
       gateMilestoneFor feeds.Milestones game
       gateClashFor feeds.Clash game
       gateTournamentStakes game
+      gateTableStakesFor feeds.Stakes game
       gateCoinFlip game ]
 
 /// With no feed read.
@@ -490,7 +517,11 @@ let private precedenceOf (order: Gate list) (gate: Gate) =
 let private distanceFromEven (game: Game) =
     match winProbability game with
     | TwoWayWP market -> Some(abs (float (Market.twoWayHome market) - 0.5))
-    | ThreeWayWP _ | ThreeWayDrawMissing | NoWinProbability -> None
+    | ThreeWayWP market ->
+        let home = float (Market.threeWayHome market)
+        let away = float (Market.threeWayAway market)
+        Some(abs (home / (home + away) - 0.5))
+    | ThreeWayDrawMissing | NoWinProbability -> None
 
 type ScoutChoice =
     { Choice: Game
@@ -533,8 +564,12 @@ let chooseScoutAtWith (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (s
             | Qualifying gates ->
                 let order = gatesWith feeds g seriesEntries
                 let best = gates |> List.map (precedenceOf order) |> List.min
-                let bestIsCoinFlip = (List.item best order).Name = (gateCoinFlip g).Name
-                Some(g, gates, best, (if bestIsCoinFlip then distanceFromEven g else None))
+                let bestName = (List.item best order).Name
+                let distance =
+                    if bestName = (gateCoinFlip g).Name then distanceFromEven g
+                    elif bestName = (gateTableStakesFor feeds.Stakes g).Name then stakesDistance feeds g
+                    else None
+                Some(g, gates, best, distance)
             | Disqualified _ | NotQualifying _ | Indeterminate _ | BroadcastUnknown _ -> None)
     let qualifiers = allQualifiers |> List.filter (fun (g, _, _, _) -> not (isFinished g))
     let finished = List.length allQualifiers - List.length qualifiers
@@ -565,7 +600,10 @@ let chooseScoutAtWith (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (s
             match List.length qualifiers, List.length atTop, nearest with
             | 1, _, _ -> if finished > 0 then "the only unfinished game that qualifies" else "the only game that qualifies"
             | _, 1, _ -> "its qualifying gate comes first in the documented order"
-            | _, _, Some _ -> "the coin-flip market nearest to even"
+            | _, _, Some _ ->
+                let topName = (gatesWith feeds choice seriesEntries |> List.item topGate).Name
+                if topName = (gateTableStakesFor feeds.Stakes choice).Name then "the club nearest a line in the table"
+                else "the coin-flip market nearest to even"
             | _, _, None -> "its qualifying gate comes first in the documented order"
         Chosen
             { Choice = choice

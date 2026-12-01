@@ -168,9 +168,12 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Phase E part 2a: the Edition (lead hero, 3-column picks spread, Desk & Night Owl, continuous reader with sport filter, Final-only debriefs, five filter pills) | DONE (596 of 596 mutations recorded CAUGHT, run 46580211248) | `cc-session-2026-12-01-phase-e-edition.md` |
 | Phase E part 2b: Tonight's Matchup Splits in the Dossier (NBA record/L10/PPG/PPG allowed/diff; NHL PP%/PK%/GF/GA) and "In the standings" (NHL record/L10/streak; MLS, EPL, UEFA rank, record, GD, points, GF-GA); Venue weather is in the Dossier | DONE | `cc-session-2026-12-01-phase-e-matchup-splits.md`, `cc-session-2026-12-01-standings-splits.md` |
 | Relay: populate `note` from ESPN `notes[0].headline` | DONE (NBA only): relay CC-CMD-2026-12-01-game-note-from-espn-competition-notes, deployed, 65 existing rows backfilled, `/context/date/2026-11-27` serves "NBA Cup - Group Play" on 11 of 11 NBA rows | field-relay-nba `outbox/cc-session-2026-12-01-game-note-nba-cup.md` |
+| EFL leagues, Golazo, US listings overlay (CC-CMD-2026-12-01-efl-streaming-listings Parts 1-4) | DONE and live; Golazo EFL title-format fixture waits for the 2026-12-03/05 captures | `cc-session-2026-12-01-efl-part1-leagues.md` .. `efl-part4-wiring.md` |
+| Scout: streaming-only broadcast class (owner ruling) | DONE | `cc-session-2026-12-01-efl-part2-golazo.md` |
+| Scout Gate F table stakes (within six points of any line ESPN's table states) and three-way level read for Gate E | built; 16 new mutations CAUGHT locally; awaiting the sharded run and the live Deep Cuts probe | `cc-session-2026-12-01-table-stakes.md` |
 | Phase F | deferred by ruling | |
 
-Mutation table 545; the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
+Mutation table 665 (the fifth sharded run recorded 649 of 649 CAUGHT; 16 table-stakes entries are CAUGHT locally and wait for a sharded run); the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
 
 ## 4. The contract surface the redesign must not break silently
 

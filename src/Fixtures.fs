@@ -48,6 +48,10 @@ let paths =
       "fixtures/standings-ucl-2026-11-30.json"
       "fixtures/standings-mls-2026-11-30.json"
       "fixtures/efl-listings-2026-12-01-1722Z.json"
+      "fixtures/standings-eng1-2026-12-01.json"
+      "fixtures/standings-eng2-2026-12-01.json"
+      "fixtures/standings-eng3-2026-12-01.json"
+      "fixtures/standings-eng4-2026-12-01.json"
       "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
       "data/tennis-draw.json"
@@ -89,6 +93,10 @@ let standingsMls () : string = read "fixtures/standings-mls-2026-11-30.json"
 
 /// The EFL US streaming listings, field-laboratory's capture of 2026-12-01 17:22Z (`data/efl-listings/2026-12-01-1722Z.json`, all seven sources `ok`), copied whole.
 let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"
+
+/// The four English league tables as the relay served them on 2026-12-01 (`/espn-standings/soccer/eng.1..eng.4/standings`, captured on a runner by `capture-english-standings.yml`), WITH the
+/// zone ESPN names on each entry. "eng.1" is the Premier League, "eng.2" the Championship, "eng.3" League One, "eng.4" League Two.
+let englishTable (league: string) : string = read (sprintf "fixtures/standings-%s-2026-12-01.json" (league.Replace(".", "")))
 
 /// Production's recorded statsapi schedule response.
 ///

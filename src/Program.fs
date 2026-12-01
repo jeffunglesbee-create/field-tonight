@@ -813,7 +813,9 @@ let private start () =
             // What has been read of each league's table (the Standings tab's decoded tables), for the Dossier's "In the standings" block.
             let standingsState, setStandingsState = Solid.createSignal (Map.empty : Map<Tables.League, Splits.StandingsState>)
             let clashFeed, setClashFeed = Solid.createSignal Clash.NotRead
-            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed () }
+            // Scout's Gate F reads the English league tables (the zones ESPN states); the Scout panels redraw as each one lands.
+            let stakesFeed, setStakesFeed = Solid.createSignal Stakes.NotRead
+            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); Stakes = stakesFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
 
             let toggleService (svc: Broadcast.Service) =
@@ -1028,6 +1030,13 @@ let private start () =
                                         | Error why -> Splits.StandingsFailed why
                                     setStandingsState (Map.add league state (standingsState ()))
                                     DossierView.refresh ()))
+                    // Scout's Gate F: the tables of the English leagues with a game on this slate, from the SAME memoised pull the tab and the Dossier use (one request per table per slate).
+                    for key in games |> List.choose (fun g -> Stakes.leagueOf g.Sport) |> List.distinct do
+                        fetchTable (sprintf "/espn-standings/soccer/%s/standings" key)
+                        |> Promise.iter (fun body ->
+                            Epoch.commit epoch (fun () ->
+                                let known = match stakesFeed () with Stakes.Answered m -> m | Stakes.NotRead -> Map.empty
+                                setStakesFeed (Stakes.Answered(Map.add key (Stakes.tableOf body) known))))
 
                 // The live score. A page pinned to a capture never polls: it must not reach the network.
                 // The day asked is the day of the cards just drawn (`payloadDay`), not the URL's.

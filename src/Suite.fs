@@ -6725,9 +6725,9 @@ let private scoutGatesCD () =
           Sport.Golf
           Sport.NHL
 
-      Verify.check "Gate C and D are in the gate list, in the architecture's order, under their new names"
+      Verify.check "Gate C and D are in the gate list, in the architecture's order, under their new names (Gate F, table stakes, sits before the coin flip)"
           (fun (names: string list) -> (Scout.gatesFor (nbaGame "A" "B") 0 |> List.map (fun g -> g.Name)) = names)
-          [ "Gate 0 — already easy to find"; "Gate A — series context"; "Gate B — a player near a milestone"; "Gate C — a matchup clash"; "Gate D — tournament stakes"; "Gate E — coin-flip market" ]
+          [ "Gate 0 — already easy to find"; "Gate A — series context"; "Gate B — a player near a milestone"; "Gate C — a matchup clash"; "Gate D — tournament stakes"; "Gate F — table stakes"; "Gate E — coin-flip market" ]
           [ "Gate C — stat anomaly >= 0.25" ] ]
 
 let private lensRows () =
@@ -7523,6 +7523,193 @@ let private eflListingsRows () =
           "\"MK Dons\""
           "null" ]
 
+let private tableStakesRows () =
+    let zr (rank: int) (team: string) (points: int) (zone: string option) : Standings.ZoneRow = { Team = team; Rank = rank; Points = points; Zone = zone }
+    let table (l: string) = match Standings.zonesFromString (Fixtures.englishTable l) with Ok rows -> rows | Error why -> failwith why
+    let feedOf (l: string) (rows: Standings.ZoneRow list) = Stakes.Answered(Map.ofList [ l, Stakes.Loaded rows ])
+    let real (l: string) = feedOf l (table l)
+    let lineAfter (rows: Standings.ZoneRow list) = Stakes.linesOf rows |> List.map (fun x -> x.Above.Rank)
+    // a table built to put clubs at exactly six and seven points from its one line (between rank 2 on 38 and rank 3 on 30)
+    let synthetic =
+        [ zr 1 "Alpha" 40 (Some "Promotion"); zr 2 "Bravo" 38 (Some "Promotion"); zr 3 "Charlie" 30 None; zr 4 "Delta" 24 None; zr 5 "Echo" 23 None; zr 6 "Foxtrot" 3 None ]
+    let verdict (o: Stakes.Outcome) = match o with Stakes.Stakes _ -> "stakes" | Stakes.NoStakes _ -> "no" | Stakes.Cannot _ -> "cannot"
+    let game (sport: Sport) (home: string) (away: string) (hs: int option) (as': int option) : Desk.Game =
+        { Id = "ts"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
+          HomeScore = hs; AwayScore = as'; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "ts"; BsdEventId = None; FinalizedAt = None }
+    let odds (h: int) (d: int option) (a: int) : Desk.Odds =
+        { Source = "draftkings"; MoneylineHome = Some h; MoneylineAway = Some a; MoneylineDraw = d; CapturedAt = None; RawCapturedAt = None; SpreadHome = None; SpreadAway = None; SpreadHomePrice = None
+          SpreadAwayPrice = None; TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    let priced (sport: Sport) (h: int) (d: int option) (a: int) = { game sport "Orient" "Posh" None None with ClosingOdds = Decoded(odds h d a) }
+
+    // the REAL captures of 2026-12-01 (expected values read from the JSON with a script)
+    [ Verify.check "the zones decoder reads each English league's entries in rank order with the zone ESPN names, verbatim"
+          (fun (l: string, n: int, firstTeam: string, firstZone: string, lastTeam: string, lastZone: string) ->
+              let rows = table l
+              List.length rows = n && (List.head rows).Team = firstTeam && (List.head rows).Zone = Some firstZone && (List.last rows).Team = lastTeam && (List.last rows).Zone = Some lastZone)
+          ("eng.2", 24, "Boro", "Promotion", "Derby", "Relegation")
+          ("eng.2", 24, "Boro", "Promotion", "Burnley", "Relegation")
+
+      Verify.check "the zones decoder reads the Premier League and the other EFL tables the same way"
+          (fun (l: string, n: int, firstZone: string, lastTeam: string) -> (let rows = table l in List.length rows = n && (List.head rows).Zone = Some firstZone && (List.last rows).Team = lastTeam))
+          ("eng.1", 20, "Champions League", "C Palace")
+          ("eng.4", 24, "Champions League", "Crawley")
+
+      Verify.check "the zones decoder refuses an empty table, a repeated rank, a missing rank or points, and a repeated club (a table that cannot be trusted gives no lines)"
+          (fun (body: string) -> match Standings.zonesFromString body with Error why -> why.Length > 0 | Ok _ -> false)
+          "{\"children\":[{\"standings\":{\"entries\":[]}}]}"
+          (Fixtures.englishTable "eng.2")
+
+      // ranks are the places: 1..n each once. A table with a gap (1, 3) or a repeat (1, 1) is not a table, and its lines would be drawn between the wrong clubs
+      Verify.check "the zones decoder accepts places 1 and 2 and refuses a table whose places skip a rank or repeat one"
+          (fun (secondRank: int) ->
+              let entry (team: string) (rank: int) =
+                  sprintf "{\"team\":{\"shortDisplayName\":\"%s\"},\"stats\":[{\"name\":\"rank\",\"value\":%d.0,\"displayValue\":\"%d\"},{\"name\":\"points\",\"value\":10.0,\"displayValue\":\"10\"}]}" team rank rank
+              let body = sprintf "{\"children\":[{\"standings\":{\"entries\":[%s,%s]}}]}" (entry "Alpha" 1) (entry "Beta" secondRank)
+              match Standings.zonesFromString body with Ok rows -> List.length rows = 2 | Error _ -> false)
+          2
+          3
+
+      // the lines: the boundary between adjacent places whose zones differ (ESPN writes "Promotion playoffs" and "Promotion Playoffs" for one zone: the comparison ignores case)
+      Verify.check "the lines of the four English tables, after which rank each runs"
+          (fun (l: string, want: int list) -> lineAfter (table l) = want)
+          ("eng.2", [ 2; 8; 21 ])
+          ("eng.2", [ 2; 6; 21 ])
+
+      Verify.check "the lines of the Premier League, League One and League Two"
+          (fun (l: string, want: int list) -> lineAfter (table l) = want)
+          ("eng.1", [ 4; 5; 17 ])
+          ("eng.3", [ 2; 6; 21 ])
+
+      Verify.check "League Two's lines (promotion, play-offs, relegation) as the feed states them"
+          (fun (want: int list) -> lineAfter (table "eng.4") = want)
+          [ 3; 7; 22 ]
+          [ 3; 8; 22 ]
+
+      Verify.check "a club's distance to a line is in points, to the nearer of the two clubs the line runs between (Bolton, 21 points: 5 from the relegation line)"
+          (fun (club: string, want: int) ->
+              let rows = table "eng.2"
+              match Stakes.nearestLine rows (rows |> List.find (fun r -> r.Team = club)) with
+              | Some(l, d) -> d = want && l.Above.Rank = (match club with "Bolton" -> 21 | _ -> l.Above.Rank)
+              | None -> false)
+          ("Bolton", 5)
+          ("Bolton", 7)
+
+      // the six-point rule, at its edge
+      Verify.check "six points from a line is within it, seven is not (the owner's six)"
+          (fun (club: string, want: string) -> verdict (Stakes.stakesFor (feedOf "eng.3" synthetic) Sport.EFLLeagueOne club "Foxtrot") = want)
+          ("Delta", "stakes")
+          ("Echo", "stakes")
+
+      Verify.check "neither club within six points of a line is no stakes"
+          (fun (home: string, away: string, want: string) -> verdict (Stakes.stakesFor (feedOf "eng.3" synthetic) Sport.EFLLeagueOne home away) = want)
+          ("Echo", "Foxtrot", "no")
+          ("Delta", "Foxtrot", "no")
+
+      Verify.check "either club being within six points is enough, and the sentence names the club, its place, its points and the line (Delta 24 pts, 6 from the Promotion / mid-table line)"
+          (fun (home: string) ->
+              match Stakes.stakesFor (feedOf "eng.3" synthetic) Sport.EFLLeagueOne home "Foxtrot" with
+              | Stakes.Stakes(text, d) -> d = 6 && text.Contains "Delta (4th, 24 pts) is 6 points from the Promotion / mid-table line" && text.EndsWith "(ESPN)"
+              | _ -> false)
+          "Delta"
+          "Echo"
+
+      Verify.check "a game with a club level with a line is 0 points away (Sunderland, on 9, is the first place of the Relegation zone)"
+          (fun (home: string, away: string) ->
+              match Stakes.stakesFor (real "eng.1") Sport.EPL home away with
+              | Stakes.Stakes(text, d) -> d = 0 && text.Contains "Sunderland (18th, 9 pts) is 0 points from the mid-table / Relegation line"
+              | _ -> false)
+          ("Sunderland", "Man Utd")
+          ("Arsenal", "Man Utd")
+
+      Verify.check "the same rule on the real League One table: Leyton Orient (3 points from the play-off line) v Peterborough (on the relegation line)"
+          (fun (home: string, away: string) ->
+              match Stakes.stakesFor (real "eng.3") Sport.EFLLeagueOne home away with
+              | Stakes.Stakes(text, d) -> d = 0 && text.Contains "Peterborough (22nd, 13 pts) is 0 points from" && text.Contains "Leyton Orient"
+              | _ -> false)
+          ("Leyton Orient", "Peterborough")
+          ("Leyton Orient", "Stockport")
+
+      Verify.check "a slate name longer than the table's short name still finds its row (\"Stockport County\" is the table's \"Stockport\"), and a club the table lacks is Cannot"
+          (fun (home: string) -> verdict (Stakes.stakesFor (real "eng.3") Sport.EFLLeagueOne home "Oxford Utd") <> "cannot")
+          "Stockport County"
+          "Nowhere Rovers"
+
+      // "cannot tell" is its own answer, never a no
+      Verify.check "a table not read, not asked for, failed, with no zone stated, or without the club is Cannot with the reason (never a no)"
+          (fun (feed: Stakes.Feed) -> verdict (Stakes.stakesFor feed Sport.EFLLeagueOne "Echo" "Foxtrot") = "cannot")
+          Stakes.NotRead
+          (feedOf "eng.3" synthetic)
+
+      Verify.check "a failed table carries its own reason, and an unreached league is named"
+          (fun (feed: Stakes.Feed, needle: string) ->
+              match Stakes.stakesFor feed Sport.EFLLeagueTwo "Echo" "Foxtrot" with
+              | Stakes.Cannot why -> why.Contains needle
+              | _ -> false)
+          (Stakes.Answered(Map.ofList [ "eng.4", Stakes.Failed "boom" ]), "boom")
+          (Stakes.Answered(Map.ofList [ "eng.4", Stakes.Failed "boom" ]), "bang")
+
+      Verify.check "a table that states no zone has no lines, so the gate cannot tell (it does not say no); one that states a zone has them"
+          (fun (zones: string option list) ->
+              let rows = List.mapi (fun i z -> zr (i + 1) (sprintf "T%d" (i + 1)) (30 - 10 * i) z) zones
+              verdict (Stakes.stakesFor (feedOf "eng.3" rows) Sport.EFLLeagueOne "T1" "T2") = "cannot")
+          [ None; None; None ]
+          [ Some "Promotion"; None; None ]
+
+      Verify.check "a sport the gate does not read is a defined no (table stakes are read for the English leagues only)"
+          (fun (sport: Sport) -> verdict (Stakes.stakesFor (real "eng.1") sport "Arsenal" "Man Utd") = "no")
+          Sport.NBA
+          Sport.EPL
+
+      // Gate F as Scout's gate
+      Verify.check "Gate F maps the three answers onto Scout's three: qualifies, does not qualify, cannot tell"
+          (fun (feed: Stakes.Feed, home: string, away: string, want: string) ->
+              let g = Scout.gateTableStakesFor feed (game Sport.EFLLeagueOne home away None None)
+              g.Name = "Gate F — table stakes" && (match g.Answer with Scout.Qualifies _ -> "q" | Scout.DoesNotQualify _ -> "n" | Scout.Unanswerable _ -> "u") = want)
+          (feedOf "eng.3" synthetic, "Delta", "Foxtrot", "q")
+          (feedOf "eng.3" synthetic, "Echo", "Foxtrot", "q")
+
+      Verify.check "Gate F: no stakes does not qualify, an unread table is unanswerable"
+          (fun (feed: Stakes.Feed, home: string, away: string, want: string) ->
+              let g = Scout.gateTableStakesFor feed (game Sport.EFLLeagueOne home away None None)
+              (match g.Answer with Scout.Qualifies _ -> "q" | Scout.DoesNotQualify _ -> "n" | Scout.Unanswerable _ -> "u") = want)
+          (feedOf "eng.3" synthetic, "Foxtrot", "Foxtrot", "n")
+          (Stakes.NotRead, "Foxtrot", "Foxtrot", "n")
+
+      // the three-way level read (Gate E)
+      Verify.check "a three-way market is read with the draw aside: level sides qualify, whatever the draw (Orient +200, draw +230, Posh +200)"
+          (fun (h: int, d: int, a: int, want: bool) ->
+              match (Scout.gateCoinFlip (priced Sport.EFLLeagueOne h (Some d) a)).Answer with
+              | Scout.Qualifies why -> want && why.Contains "draw aside"
+              | Scout.DoesNotQualify why -> not want && why.Contains "draw aside"
+              | Scout.Unanswerable _ -> false)
+          (200, 230, 200, true)
+          (-150, 280, 400, true)
+
+      Verify.check "a three-way market with a favourite does not qualify, and the reason says the draw was set aside"
+          (fun (h: int, d: int, a: int) ->
+              match (Scout.gateCoinFlip (priced Sport.EFLLeagueOne h (Some d) a)).Answer with
+              | Scout.DoesNotQualify why -> why.Contains "favourite, the draw aside"
+              | _ -> false)
+          (-150, 280, 400)
+          (200, 230, 200)
+
+      Verify.check "the band edges on the renormalised share (47% and 53% in, 46% and 54% out)"
+          (fun (h: int, a: int, want: bool) ->
+              match (Scout.gateCoinFlip (priced Sport.EFLLeagueOne h (Some 250) a)).Answer with
+              | Scout.Qualifies _ -> want
+              | Scout.DoesNotQualify _ -> not want
+              | Scout.Unanswerable _ -> false)
+          (115, 125, true)
+          (105, 150, true)
+
+      Verify.check "a three-way market served without its draw price is still unanswerable (it is not read as two-way)"
+          (fun (sport: Sport) -> (match (Scout.gateCoinFlip (priced sport 120 None 150)).Answer with Scout.Unanswerable _ -> true | _ -> false))
+          Sport.EFLLeagueOne
+          Sport.NBA ]
+
 let private tablesRows () =
     let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
         { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -7806,6 +7993,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Standings tables", tablesRows ()
       "EFL leagues", eflRows ()
       "EFL listings overlay", eflListingsRows ()
+      "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()

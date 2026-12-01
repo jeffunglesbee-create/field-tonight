@@ -5565,5 +5565,149 @@ export const MUTATIONS = [
   "replace": "            if false then LocalAvailable",
   "caughtBy": "a streaming service beside a regional outlet",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-within-seven",
+  "file": "src/Stakes.fs",
+  "claim": "a club seven points from a line counts",
+  "find": "let [<Literal>] WITHIN_POINTS = 6",
+  "replace": "let [<Literal>] WITHIN_POINTS = 7",
+  "caughtBy": "six points from a line is within it",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-within-five",
+  "file": "src/Stakes.fs",
+  "claim": "a club six points from a line does not count",
+  "find": "let [<Literal>] WITHIN_POINTS = 6",
+  "replace": "let [<Literal>] WITHIN_POINTS = 5",
+  "caughtBy": "six points from a line is within it",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-only-the-club-above",
+  "file": "src/Stakes.fs",
+  "claim": "a line is measured to the club above it only",
+  "find": "min (abs (club.Points - l.Above.Points)) (abs (club.Points - l.Below.Points))",
+  "replace": "abs (club.Points - l.Above.Points)",
+  "caughtBy": "six points from a line is within it",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-case-sensitive-zones",
+  "file": "src/Stakes.fs",
+  "claim": "ESPN's two spellings of one zone make two zones",
+  "find": "let private zoneKey (r: ZoneRow) = r.Zone |> Option.map (fun z -> z.ToLowerInvariant())",
+  "replace": "let private zoneKey (r: ZoneRow) = r.Zone",
+  "caughtBy": "the lines of the four English tables",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-needs-both-clubs",
+  "file": "src/Stakes.fs",
+  "claim": "both clubs must be within six points, not either",
+  "find": "                        match near with\n                        | [] ->",
+  "replace": "                        match (if List.length near = 2 then near else []) with\n                        | [] ->",
+  "caughtBy": "either club being within six points is enough",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-no-lines-is-no",
+  "file": "src/Stakes.fs",
+  "claim": "a table with no zone says no instead of cannot tell",
+  "find": "                | [] -> Cannot(sprintf \"the %s table states no zone, so there is no line\" league)",
+  "replace": "                | [] -> NoStakes \"no line\"",
+  "caughtBy": "a table that states no zone has no lines",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-unread-is-no",
+  "file": "src/Stakes.fs",
+  "claim": "an unread table says no",
+  "find": "        | NotRead -> Cannot(sprintf \"the %s table (not read yet)\" league)",
+  "replace": "        | NotRead -> NoStakes \"not read\"",
+  "caughtBy": "a table not read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-reads-every-sport",
+  "file": "src/Stakes.fs",
+  "claim": "the gate reads every sport",
+  "find": "    | _ -> None\n\n/// A table that was read",
+  "replace": "    | _ -> Some \"eng.1\"\n\n/// A table that was read",
+  "caughtBy": "a sport the gate does not read is a defined no",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stakes-ordinal-wrong",
+  "file": "src/Stakes.fs",
+  "claim": "the place is written 22th",
+  "find": "        | _, 2 -> \"nd\"",
+  "replace": "        | _, 2 -> \"th\"",
+  "caughtBy": "the same rule on the real League One table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-zones-ranks-not-checked",
+  "file": "src/Standings.fs",
+  "claim": "a table with a repeated rank is accepted",
+  "find": "            | _ when (ordered |> List.map (fun r -> r.Rank)) <> [ 1 .. List.length ordered ] -> Decode.fail \"the ranks are not 1..n, each once\"\n",
+  "replace": "",
+  "caughtBy": "the zones decoder accepts places 1 and 2",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-zones-note-ignored",
+  "file": "src/Standings.fs",
+  "claim": "the zone ESPN names is dropped",
+  "find": "            |> Option.map (fun d -> d.Trim())\n            |> Option.filter (fun d -> d <> \"\")",
+  "replace": "            |> Option.map (fun _ -> \"\")\n            |> Option.filter (fun d -> d <> \"\")",
+  "caughtBy": "the zones decoder reads each English league's entries",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-gate-f-no-stakes-qualifies",
+  "file": "src/Scout.fs",
+  "claim": "a game with no stakes qualifies",
+  "find": "        | Stakes.NoStakes why -> DoesNotQualify why",
+  "replace": "        | Stakes.NoStakes why -> Qualifies why",
+  "caughtBy": "Gate F: no stakes does not qualify",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-gate-f-cannot-is-no",
+  "file": "src/Scout.fs",
+  "claim": "a table not read is a no",
+  "find": "        | Stakes.Cannot missing -> Unanswerable missing }",
+  "replace": "        | Stakes.Cannot missing -> DoesNotQualify missing }",
+  "caughtBy": "Gate F: no stakes does not qualify",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-gate-e-three-way-needs-draw-in",
+  "file": "src/Scout.fs",
+  "claim": "the draw is counted in the three-way share",
+  "find": "            let share = home / (home + away)",
+  "replace": "            let share = home / (home + away + draw)",
+  "caughtBy": "a three-way market is read with the draw aside",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-gate-e-three-way-always-level",
+  "file": "src/Scout.fs",
+  "claim": "every three-way market qualifies",
+  "find": "            if share >= COIN_FLIP_LOW && share <= COIN_FLIP_HIGH then\n                Qualifies(sprintf \"the market could not split",
+  "replace": "            if true then\n                Qualifies(sprintf \"the market could not split",
+  "caughtBy": "a three-way market with a favourite does not qualify",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-clash-sameteam-no-prefix",
+  "file": "src/Clash.fs",
+  "claim": "a slate's longer club name no longer finds the table's short name",
+  "find": " || r.StartsWith(g + \" \") || g.StartsWith(r + \" \"))",
+  "replace": ")",
+  "caughtBy": "a slate name longer than the table's short name",
+  "origin": "field-tonight"
  }
 ]
