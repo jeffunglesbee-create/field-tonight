@@ -9,3 +9,7 @@ Found from the owner's screenshot of the LIVE site (iPad, Edition lens): no Edit
 
 ## What the live site shows until a green deploy
 `b16b383` (the hourly backstop's build). The Edition there is the first version (before the journalism rework); the standings splits, the pinned list and the relay note's Gate D branch arrive with the next successful deploy.
+
+## Follow-up: the final mutation run (46665871402) failed on ONE entry, deterministically
+
+`cal-no-start-no-file` did not compile: the Calendar refactor in `a4ccf5c` made `veventLines` return `string list option`, so its replacement `Some "BEGIN:VCALENDAR"` no longer type-checks. I had run only the NEW Calendar entries after that refactor, not the file's old ones, and the anchor check only proves a `find` is unique, not that its `replace` still compiles. Repaired to `Some [ "BEGIN:VCALENDAR" ]` (CAUGHT locally). Lesson applied: after changing a file, run EVERY entry that targets it; the entries of Calendar, Tables, Scoreboard, Clash and Dossier are being run locally before the next sharded run is triggered.

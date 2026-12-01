@@ -1935,7 +1935,7 @@ export const MUTATIONS = [
   "file": "src/Calendar.fs",
   "claim": "a game with no parsed kickoff yields no calendar event (nothing is fabricated)",
   "find": "    | None -> None\n    | Some start ->\n        let finish",
-  "replace": "    | None -> Some \"BEGIN:VCALENDAR\"\n    | Some start ->\n        let finish",
+  "replace": "    | None -> Some [ \"BEGIN:VCALENDAR\" ]\n    | Some start ->\n        let finish",
   "origin": "field-tonight"
  },
  {
