@@ -25,8 +25,9 @@
 ### Part 1 — Port the three EFL `Sport` cases from `field-laboratory` (`16df12a`)
 1. `src/Desk.fs`: add `EFLChampionship`, `EFLLeagueOne`, `EFLLeagueTwo` to `Sport`, `allSports`, `sportMeta` (`HomeVersusAway`, `IsSoccer = true`, `Modelled = true`), and `sportOfString` (`"EFL Championship"`, `"EFL League One"`, `"EFL League Two"`).
 2. `src/LiveScore.fs`: add `eflchamp`, `eflone`, `efltwo` to `liveSportKey`.
-3. `src/Scout.fs`: include the three cases in the soccer/league branches alongside `EFLCup` / `EFLTrophy` where appropriate (verify with `rg "EFLCup"` across `src/` so no exhaustive match is missed).
-4. `src/Suite.fs` + `scripts/mutations.mjs`: port the three sport-label / `v`-separator / feed-key rows.
+3. `src/Scout.fs` & `src/DeepCuts.fs`: include the three cases in the soccer/league branches alongside `EFLCup` / `EFLTrophy` where appropriate (verify with `rg "EFLCup"` across `src/`), and update `DeepCuts.fs:29` comment to remove EFL Championship/League One/League Two from the unmodelled list. (Fixes the live symptom observed 2026-12-01: `EFL LEAGUE ONE · 12 · UNMODELLED SPORT`, `EFL LEAGUE TWO · 11 · UNMODELLED SPORT`, `vs` instead of `v`, and Deep Cuts `Not placed in a window: 23 unmodelled sport` leaving `2pm · 0 games`.)
+4. `src/TeamColours.fs`: add `"EFL Championship"`, `"EFL League One"`, and `"EFL League Two"` entries (today `tryColours` matches exact league string and returns `[]` for all three, leaving EFL league cards untinted even though all 72 clubs already exist under `"EFL Cup"`).
+5. `src/Suite.fs` + `scripts/mutations.mjs`: port the three sport-label / `v`-separator / feed-key rows.
 
 ### Part 2 — Add `Golazo` to `src/Broadcast.fs`
 1. Add `| Golazo` to `Broadcast.Service` (in the free-to-watch tier alongside `Tubi` and `Fandango`):
@@ -47,18 +48,18 @@ Add a pure F# module (before `Program.fs` in `Tonight.fsproj`) with zero DOM acc
 
 1. **Input:** JSON string from `https://raw.githubusercontent.com/jeffunglesbee-create/field-laboratory/main/data/efl-listings/latest.json`.
 2. **Freshness / validity gate:**
-   - Parse `capturedAt` (ISO-8601) and `sources.{paramount, wst, cbs, roku, pluto}`.
+   - Parse `capturedAt` (ISO-8601) and `sources.{paramount, wst, wst_l1, wst_l2, cbs, roku, pluto}`.
    - Reject snapshot (return `Error` / empty overlay) if malformed or older than 48 hours relative to `now`.
    - Tolerate individual sources having `ok: false` by reading whichever sources succeeded.
 3. **Exact club-name normalisation (Rule 50 — explicit map, no substring matching):**
-   - Normalise observed variants across Paramount+, WST, CBS Sports, Roku, Pluto, and the relay feed (e.g. `"Wolves"` / `"Wolverhampton"` → `"Wolverhampton Wanderers"`, `"Queens Park"` → `"Queens Park Rangers"`, `"Wrexham"` → `"Wrexham AFC"`, `"Sheffield Wed"` → `"Sheffield Wednesday"`, `"West Brom"` → `"West Bromwich Albion"`, etc.).
-   - Keep the alias table in one place and test every observed mismatch from the real `2026-12-01-1655Z.json` snapshot.
+   - Normalise observed variants across Paramount+, WST (Championship/L1/L2), CBS Sports, Roku, Pluto, and the relay feed (e.g. `"Wolves"` / `"Wolverhampton"` → `"Wolverhampton Wanderers"`, `"Queens Park"` → `"Queens Park Rangers"`, `"Wrexham"` → `"Wrexham AFC"`, `"Sheffield Wed"` → `"Sheffield Wednesday"`, `"West Brom"` → `"West Bromwich Albion"`, `"Barnet F.C."` → `"Barnet"`, etc.).
+   - Keep the alias table in one place and test every observed mismatch from the real snapshot.
 4. **Fixture matching & channel resolution:**
    - Apply only to `EFLChampionship | EFLLeagueOne | EFLLeagueTwo | EFLCup | EFLTrophy`.
    - Match by `(canonicalHome, canonicalAway)` and date within ±1 calendar day of `Game.StartTime`.
    - **Timestamp rule:** `paramount.events[].streamStart` is ~40 minutes before kickoff (measured: 14:20 ET for a 15:00 ET kickoff). Use it only for date proximity; **never** overwrite `Game.StartTime`.
    - **Channel union (never default to Paramount+):**
-     - `wst`: map `"CBS Sports Network"` → `"CBSSN"`, `"Paramount+"` → `"Paramount+"` (ignore vMVPD rows like Fubo/Hulu/DirecTV Stream because `Broadcast.bundleCovers` already derives vMVPD carriage from `CBSSN`).
+     - `wst`, `wst_l1`, `wst_l2`: map `"CBS Sports Network"` → `"CBSSN"`, `"Paramount+"` → `"Paramount+"` (ignore vMVPD rows like Fubo/Hulu/DirecTV Stream because `Broadcast.bundleCovers` already derives vMVPD carriage from `CBSSN`).
      - `paramount`: if matched → add `"Paramount+"`.
      - `cbs`: if matched **and** `tv` is non-null/non-empty → add `"Paramount+"`. (`tv: null` adds nothing.)
      - `roku` / `pluto`: if matched (`home` & `away` non-null and match the fixture) → add `"Golazo"`.
