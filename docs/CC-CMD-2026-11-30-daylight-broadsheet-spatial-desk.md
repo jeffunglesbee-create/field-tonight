@@ -167,7 +167,7 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Phase E part 1: standings switcher (NBA, NHL, MLS, EPL, UEFA) with the UEFA cutlines and Tonight pills; mutation entries for the four standings decoders | DONE | `cc-session-2026-12-01-phase-e-standings-tables.md` |
 | Phase E part 2a: the Edition (lead hero, 3-column picks spread, Desk & Night Owl, continuous reader with sport filter, Final-only debriefs, five filter pills) | DONE (596 of 596 mutations recorded CAUGHT, run 46580211248) | `cc-session-2026-12-01-phase-e-edition.md` |
 | Phase E part 2b: Tonight's Matchup Splits in the Dossier (NBA record/L10/PPG/PPG allowed/diff; NHL PP%/PK%/GF/GA) and "In the standings" (NHL record/L10/streak; MLS, EPL, UEFA rank, record, GD, points, GF-GA); Venue weather is in the Dossier | DONE | `cc-session-2026-12-01-phase-e-matchup-splits.md`, `cc-session-2026-12-01-standings-splits.md` |
-| Relay: populate `note` from ESPN `notes[0].headline` | **NOT FILED** | own CC-CMD in field-relay-nba after a BUILD-ON-A search and a probe of a real NBA Cup date |
+| Relay: populate `note` from ESPN `notes[0].headline` | DONE (NBA only): relay CC-CMD-2026-12-01-game-note-from-espn-competition-notes, deployed, 65 existing rows backfilled, `/context/date/2026-11-27` serves "NBA Cup - Group Play" on 11 of 11 NBA rows | field-relay-nba `outbox/cc-session-2026-12-01-game-note-nba-cup.md` |
 | Phase F | deferred by ruling | |
 
 Mutation table 545; the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
