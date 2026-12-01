@@ -145,6 +145,8 @@ let private RELAY_DRAW = "https://field-relay-nba.jeffunglesbee.workers.dev/bsd/
 let mutable private liveSourceStates : Map<LiveSources.Source, LiveSources.FeedState> = Map.empty
 /// The slate's decoded games, for the command palette (set when a slate decodes; empty on a failed load, so the palette cannot offer a game that is not there).
 let mutable private finderGames : Game list = []
+/// The game whose Dossier was last opened: the rail's Inspector Preview shows it. A signal so the rail redraws when it changes.
+let private selectedGame, private setSelectedGame = Solid.createSignal (None: string option)
 
 /// The tournament id `?draw=<id>` asks for, when it is a whole number. The id comes from the URL and is not read off the draw's payload.
 let private drawTournamentId () : int option =
@@ -831,6 +833,14 @@ let private start () =
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
                     let handles = Scoreboard.renderSlate mount games briefs tableFor userServices
                     cardHandles.Value <- handles
+                    // The Dossier reads the SAME live readings, services and tables the board does.
+                    let briefMap = briefsByGame games briefs
+                    DossierView.setContext
+                        { Games = games
+                          BriefOf = fun g -> Map.tryFind g.Id briefMap
+                          StateOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.map (fun h -> h.EffectiveState ()) |> Option.defaultValue (gameState g)
+                          Services = userServices
+                          TableOf = fun sport -> tableFor sport }
                     match document.getElementById "panel-watch-free" with
                     | null -> ()
                     | wfMount ->
@@ -868,7 +878,13 @@ let private start () =
                                       Attention.State = h.EffectiveState ()
                                       Attention.Reading = h.CurrentReading () })
                                 |> Seq.toList
-                            AmbientView.render ambMount games snaps (userServices ()) Scoreboard.jumpToGame)
+                            let preview =
+                                selectedGame ()
+                                |> Option.bind (fun id -> games |> List.tryFind (fun g -> g.Id = id))
+                                |> Option.map (fun g ->
+                                    let state = handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.map (fun h -> h.EffectiveState ()) |> Option.defaultValue (gameState g)
+                                    DossierView.previewCard g (userServices ()) state (briefsByGame games briefs |> Map.tryFind g.Id))
+                            AmbientView.render ambMount games snaps (userServices ()) Scoreboard.jumpToGame preview)
                     if window.location.search.Contains "simulate=1" then
                         exposeForTesting handles)
 
@@ -902,7 +918,10 @@ let private start () =
                 | null -> ()
                 | sb -> Scoreboard.renderControls sb mount cardHandles.Value briefs
                 match queryParam "game" with
-                | Some gid -> Scoreboard.jumpToGame gid
+                | Some gid ->
+                    Scoreboard.jumpToGame gid
+                    // `?game=` opens that game's Dossier (closing it clears the parameter).
+                    DossierView.openGame gid
                 | None -> ()
 
                 // Keep Pick'em and Stats aligned with live CardHandle readings while preserving
@@ -1221,8 +1240,10 @@ let private wireFinder () =
             close ()
             match item with
             | Finder.GameItem g ->
+                // A game chosen from the palette opens its Dossier (owner 2026-11-30); the board behind it is switched to and scrolled to the card.
                 setLens Lens.Board
                 Scoreboard.jumpToGame g.Id
+                Scoreboard.inspectHook g.Id
             | Finder.LensItem l -> setLens l
             | Finder.DrawItem(id, _) -> openDraw id
             | Finder.ShieldItem on -> setShield (not on)
@@ -1348,6 +1369,9 @@ let private wireLenses () =
 
 wireDateNav ()
 wireLenses ()
+Scoreboard.inspectHook <- DossierView.openGame
+DossierView.onSelected <- setSelectedGame
+DossierView.wireKeys ()
 wireMyTv ()
 wireShield ()
 wireFinder ()

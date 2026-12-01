@@ -4665,5 +4665,77 @@ export const MUTATIONS = [
   "replace": "        | FilterMySlate -> true",
   "caughtBy": "pinned game",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-market-tab-always",
+  "file": "src/Dossier.fs",
+  "claim": "Market & Model is offered only when there is something to show",
+  "find": "      if f.HasMarket then yield Market",
+  "replace": "      yield Market",
+  "caughtBy": "Market & Model is offered only",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-lineups-needs-both",
+  "file": "src/Dossier.fs",
+  "claim": "Lineups & Venue needs a lineup OR a venue",
+  "find": "      if f.HasLineup || f.HasVenue then yield LineupsVenue",
+  "replace": "      if f.HasLineup && f.HasVenue then yield LineupsVenue",
+  "caughtBy": "hidden only when a game has NEITHER",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-lineups-ignores-lineup",
+  "file": "src/Dossier.fs",
+  "claim": "a lineup alone is enough",
+  "find": "      if f.HasLineup || f.HasVenue then yield LineupsVenue",
+  "replace": "      if f.HasVenue then yield LineupsVenue",
+  "caughtBy": "lineup alone",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-step-no-wrap",
+  "file": "src/Dossier.fs",
+  "claim": "Prev and Next wrap",
+  "find": "    if count <= 0 then 0 else (((index + delta) % count) + count) % count",
+  "replace": "    if count <= 0 then 0 else max 0 (min (count - 1) (index + delta))",
+  "caughtBy": "wraps",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-position-zero-based",
+  "file": "src/Dossier.fs",
+  "claim": "the position counts from one",
+  "find": "let positionText (index: int) (count: int) : string = sprintf \"%d / %d\" (index + 1) count",
+  "replace": "let positionText (index: int) (count: int) : string = sprintf \"%d / %d\" index count",
+  "caughtBy": "counts from one",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-close-keeps-game",
+  "file": "src/Dossier.fs",
+  "claim": "closing clears ?game=",
+  "find": "let closedSearch (search: string) : string = Desk.withoutQueryParam search \"game\"",
+  "replace": "let closedSearch (search: string) : string = search",
+  "caughtBy": "removes ?game=",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-deeplink-keeps-lens",
+  "file": "src/Dossier.fs",
+  "claim": "the deep link is the date and the game",
+  "find": "    Desk.withQueryParam (if slateDate = \"\" then \"\" else \"?date=\" + slateDate) \"game\" gameId",
+  "replace": "    Desk.withQueryParam (if slateDate = \"\" then \"\" else \"?date=\" + slateDate + \"&lens=board\") \"game\" gameId",
+  "caughtBy": "nothing else",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-dossier-sealed-note-drops-final",
+  "file": "src/Dossier.fs",
+  "claim": "the sealed note names when the debrief opens",
+  "find": "let sealedNote : string = \"The post-game debrief and drama trace open when this game is final. Until then they stay sealed.\"",
+  "replace": "let sealedNote : string = \"The post-game debrief and drama trace stay sealed.\"",
+  "caughtBy": "until the game is final",
+  "origin": "field-tonight"
  }
 ]

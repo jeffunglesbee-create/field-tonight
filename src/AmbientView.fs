@@ -48,9 +48,12 @@ let renderAt
     (games: Game list)
     (snaps: LiveSnapshot list)
     (userServices: Set<Broadcast.Service>)
-    (onJump: string -> unit) =
+    (onJump: string -> unit)
+    (preview: HTMLElement option) =
 
     mount.innerHTML <- ""
+    // THE INSPECTOR PREVIEW sits first: the selected game in miniature and the button that opens its full Dossier.
+    (match preview with Some p -> mount.appendChild p |> ignore | None -> ())
     if List.isEmpty games then ()
     else
         let attn = evaluate now snaps
@@ -168,5 +171,6 @@ let render
     (games: Game list)
     (snaps: LiveSnapshot list)
     (userServices: Set<Broadcast.Service>)
-    (onJump: string -> unit) =
-    renderAt mount DateTimeOffset.UtcNow games snaps userServices onJump
+    (onJump: string -> unit)
+    (preview: HTMLElement option) =
+    renderAt mount DateTimeOffset.UtcNow games snaps userServices onJump preview

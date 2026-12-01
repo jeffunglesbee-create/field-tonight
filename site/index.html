@@ -219,6 +219,44 @@
   .wf-bucket { margin: .6rem 0 0; }
   .wf-bucket__title { margin: 0 0 .25rem; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--dim-text); }
   .wf-bucket__list { margin: 0; padding-left: 1.1rem; font-size: .85rem; }
+  /* THE DOSSIER. An overlay: fixed, so opening it moves nothing on the board. */
+  .dossier-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .35); }
+  .dossier { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(34rem, 100%); overflow-y: auto; background: var(--card); color: var(--text); border-left: 1px solid var(--edge-strong); box-shadow: -8px 0 24px rgba(0, 0, 0, .18); }
+  @media (max-width: 639px) { .dossier { width: 100%; border-left: 0; } }
+  .dossier__head { position: sticky; top: 0; z-index: 1; padding: .6rem .9rem .5rem; background: var(--card); border-bottom: 1px solid var(--rule); }
+  .dossier__nav { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+  .dossier__pos { font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--dim-text); }
+  .dossier__step, .dossier__act, .dossier__close, .dossier__tab { font: inherit; font-size: .78rem; min-height: 32px; padding: .2rem .65rem; cursor: pointer; color: var(--text); background: var(--card2); border: 1px solid var(--edge-strong); border-radius: 999px; }
+  .dossier__close { margin-left: auto; }
+  .dossier__pin[aria-pressed="true"] { border-color: var(--must); color: var(--must); }
+  .dossier__title { margin: .55rem 0 0; font-family: var(--font-identity); font-size: 1.15rem; }
+  .dossier__score { font-family: var(--font-score); font-size: 1.8rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .dossier__tabs { display: flex; gap: .3rem; overflow-x: auto; padding: .5rem .9rem 0; border-bottom: 1px solid var(--rule); }
+  .dossier__tab { border-radius: 6px 6px 0 0; border-bottom: 0; white-space: nowrap; }
+  .dossier__tab[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .dossier__panel { padding: .8rem .9rem 1.5rem; display: grid; gap: .85rem; }
+  .dossier__status { font-size: .85rem; color: var(--dim-text); }
+  .dossier__kicker, .dossier__h { margin: 0 0 .25rem; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-text); }
+  .dossier__brief-text { margin: 0; font-size: .95rem; line-height: 1.5; max-width: 64ch; }
+  .dossier__sealed { margin: 0; font-size: .8rem; color: var(--dim-text); border-left: 3px solid var(--edge-strong); padding-left: .6rem; }
+  .dossier__line { margin: 0 0 .2rem; font-size: .88rem; }
+  .dossier__access { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+  .dossier__access-row { display: flex; justify-content: space-between; gap: .6rem; font-size: .85rem; }
+  .dossier__access-status { font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+  .dossier__access-status--free { color: var(--discovery); }
+  .dossier__access-status--covered { color: var(--watch); }
+  .dossier__access-status--missing, .dossier__access-status--regional, .dossier__access-status--unmapped { color: var(--dim-text); }
+  .dossier__actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .dossier__probbar { display: flex; height: .7rem; border-radius: 4px; overflow: hidden; background: var(--card2); border: 1px solid var(--rule); }
+  .dossier__probseg--home { background: var(--watch); }
+  .dossier__probseg--draw { background: var(--quiet); }
+  .dossier__probseg--away { background: var(--must); }
+  .dossier__probtext { margin-top: .3rem; font-size: .8rem; color: var(--dim-text); }
+  .amb-preview__match { font-weight: 600; margin-bottom: .2rem; }
+  .amb-preview__score { font-family: var(--font-score); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .amb-preview__excerpt, .amb-preview__odds { margin: .35rem 0; font-size: .8rem; color: var(--dim-text); }
+  .amb-preview__open { margin-top: .4rem; }
+  [data-shield="on"] .dossier__score, [data-shield="on"] .amb-preview__score { filter: blur(6px); user-select: none; }
   .cmd { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 1rem 1rem; background: rgba(0, 0, 0, .45); }
   .cmd__panel { width: min(40rem, 100%); background: var(--card); border: 1px solid var(--edge-strong); border-radius: 10px; overflow: hidden; }
   .cmd__input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: .8rem 1rem; color: var(--text); background: var(--card); border: 0; border-bottom: 1px solid var(--rule); outline: none; }
@@ -1361,6 +1399,10 @@
 
   <!-- THE GLOBAL MY TV BAR: opened by `My TV (N)`; filled per slate by BroadcastView.renderMyTvBar. Hidden until opened. -->
   <div id="mytv-bar" class="mytv" hidden></div>
+
+  <!-- THE GAME DOSSIER: a slide-over (a full-screen sheet under 640 px), inside <body>'s themed root so the theme variables reach it. Hidden until opened; DossierView.fs fills it. -->
+  <div id="inspector-backdrop" class="dossier-backdrop" hidden></div>
+  <aside id="inspector-drawer" class="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" hidden></aside>
 
   <!-- THE COMMAND PALETTE (Cmd/Ctrl-K). Inside <body>'s themed root so the theme variables reach it; hidden until opened (Program.fs `wireFinder`). -->
   <div id="cmd-modal" class="cmd" role="dialog" aria-modal="true" aria-label="Search" hidden>

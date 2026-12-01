@@ -6865,6 +6865,73 @@ let private finderRows () =
           30
           3 ]
 
+let private dossierRows () =
+    let facts m l v : Dossier.Facts = { HasMarket = m; HasLineup = l; HasVenue = v }
+    [ Verify.check "Dossier.tabsFor: a game with everything offers all four tabs, in order"
+          (fun (f: Dossier.Facts) -> Dossier.tabsFor f = [ Dossier.Overview; Dossier.Market; Dossier.LineupsVenue; Dossier.Provenance ])
+          (facts true true true)
+          (facts false true true)
+
+      Verify.check "Dossier.tabsFor: Market & Model is offered only when there is a price or a forecast"
+          (fun (m: bool) -> List.contains Dossier.Market (Dossier.tabsFor (facts m true true)))
+          true
+          false
+
+      Verify.check "Dossier.tabsFor: Lineups & Venue is hidden only when a game has NEITHER a lineup nor a venue"
+          (fun (l: bool, v: bool) -> List.contains Dossier.LineupsVenue (Dossier.tabsFor (facts true l v)))
+          (false, true)
+          (false, false)
+
+      Verify.check "Dossier.tabsFor: a lineup alone is enough for the tab"
+          (fun (l: bool, v: bool) -> List.contains Dossier.LineupsVenue (Dossier.tabsFor (facts true l v)))
+          (true, false)
+          (false, false)
+
+      Verify.check "Dossier.tabsFor: Overview and Provenance & Share are always there, even for a game with nothing else"
+          (fun (f: Dossier.Facts) -> Dossier.tabsFor f = [ Dossier.Overview; Dossier.Provenance ])
+          (facts false false false)
+          (facts true false false)
+
+      Verify.check "Dossier.step: Next from the last game wraps to the first, Prev from the first wraps to the last"
+          (fun (i: int, n: int, d: int, want: int) -> Dossier.step i n d = want)
+          (4, 5, 1, 0)
+          (4, 5, 1, 5)
+
+      Verify.check "Dossier.step: Prev from the first game wraps to the last"
+          (fun (i: int, n: int, d: int, want: int) -> Dossier.step i n d = want)
+          (0, 5, -1, 4)
+          (0, 5, -1, -1)
+
+      Verify.check "Dossier.step: an ordinary step moves by one, and an empty slate stays at 0"
+          (fun (i: int, n: int, d: int, want: int) -> Dossier.step i n d = want)
+          (2, 5, 1, 3)
+          (0, 0, 1, 1)
+
+      Verify.check "Dossier.positionText counts from one"
+          (fun (i: int, n: int, want: string) -> Dossier.positionText i n = want)
+          (0, 10, "1 / 10")
+          (0, 10, "0 / 10")
+
+      Verify.check "Dossier.openedSearch keeps ?date= and ?lens= and adds ?game="
+          (fun (q: string, want: string) -> Dossier.openedSearch q "g1" = want)
+          ("?date=2026-10-10&lens=edition", "?date=2026-10-10&lens=edition&game=g1")
+          ("?date=2026-10-10&lens=edition", "?game=g1")
+
+      Verify.check "Dossier.closedSearch removes ?game= and nothing else"
+          (fun (q: string, want: string) -> Dossier.closedSearch q = want)
+          ("?date=2026-10-10&game=g1&lens=edition", "?date=2026-10-10&lens=edition")
+          ("?date=2026-10-10&game=g1&lens=edition", "?date=2026-10-10&game=g1&lens=edition")
+
+      Verify.check "Dossier.deepLinkSearch is the slate's date and the game, nothing else"
+          (fun (date: string, want: string) -> Dossier.deepLinkSearch date "g1" = want)
+          ("2026-10-10", "?date=2026-10-10&game=g1")
+          ("2026-10-10", "?date=2026-10-10&lens=board&game=g1")
+
+      Verify.check "Dossier.sealedNote says the debrief is sealed until the game is final"
+          (fun (fragment: string) -> Dossier.sealedNote.Contains fragment)
+          "when this game is final"
+          "is live" ]
+
 let private multiLeagueStandings () =
     let nbaJson = Fixtures.standingsNba ()
     let nhlJson = Fixtures.standingsNhl ()
@@ -7034,6 +7101,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Lenses", lensRows ()
       "Spoiler Shield", shieldRows ()
       "Command palette", finderRows ()
+      "Game Dossier", dossierRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()

@@ -163,7 +163,7 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Phase C: page-wide Spoiler Shield | DONE | `cc-session-2026-12-01-phase-c-spoiler-shield.md` |
 | Phase C: command palette | DONE | `cc-session-2026-12-01-phase-c-command-palette.md` |
 | Phase C: global My TV bar; filter pills `Watchable on My TV` and `My Slate`; Lens 4's Included / Requires buckets | DONE | `cc-session-2026-12-01-phase-c-my-tv-and-pills.md` |
-| Phase D: inspector rail and slide-over Dossier (`#inspector-drawer`, `[` `]`, four sub-tabs) | **NOT BUILT** | the drawer-open rule is already in `Lens.shortcutLens` and the palette honours it |
+| Phase D: inspector rail preview and slide-over Dossier (`#inspector-drawer`, `[` `]`, four sub-tabs) | DONE except three named items | `cc-session-2026-12-01-phase-d-dossier.md`; NOT built: Quick Pick'em inside the Dossier, tap-a-card on narrow screens, weather in the Venue block, the rail's pinned list with `.ics` |
 | Phase E: Edition (lead hero, 3-column spread, reader), standings tables, matchup splits | **NOT BUILT** | decoders and captures exist (`c277cf5`); their mutation entries are a Phase E done condition (3j) |
 | Relay: populate `note` from ESPN `notes[0].headline` | **NOT FILED** | own CC-CMD in field-relay-nba after a BUILD-ON-A search and a probe of a real NBA Cup date |
 | Phase F | deferred by ruling | |

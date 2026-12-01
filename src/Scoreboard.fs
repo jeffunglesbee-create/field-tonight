@@ -653,8 +653,25 @@ let private togglePin (gameId: string) =
     if Set.contains gameId pinnedGames then pinnedGames <- Set.remove gameId pinnedGames
     else pinnedGames <- Set.add gameId pinnedGames
     saveSetKey PINS_KEY pinnedGames
+    // EVERY pin button for this game says the same thing, whichever one (the card's, the Dossier's) was pressed.
+    let buttons = document.querySelectorAll (sprintf "[data-pin-btn=\"%s\"]" gameId)
+    for i in 0 .. int buttons.length - 1 do
+        (buttons.[i] :?> HTMLElement).textContent <- if Set.contains gameId pinnedGames then "★ Pinned" else "☆ Pin"
     onMySlateChanged |> Option.iter (fun f -> f ())
     refilter ()
+
+/// Is this game pinned to My Slate? (The Dossier's pin toggle reads it; the card's own button keeps its state in the same set.)
+let isPinned (gameId: string) : bool = Set.contains gameId pinnedGames
+
+/// Pin or unpin from outside the card (the Dossier's header). Same set, same storage, same redraw of My Slate and the pills as the card's own button.
+let togglePinned (gameId: string) = togglePin gameId
+
+/// Open the game Dossier for a game. Set by Program.fs (the drawer lives after this module in the compile order); `ignore` until then. Every Inspect affordance, the card's, the
+/// rail's, One to Watch's and the palette's, calls it.
+let mutable inspectHook : string -> unit = ignore
+
+/// The slate's date as the page last rendered it, for the deep link.
+let slateDate () : string = currentSlateDate
 
 let private addFavoriteTeam (name: string) =
     let clean = name.Trim()
@@ -1153,6 +1170,15 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         togglePin game.Id
         let on = Set.contains game.Id pinnedGames
         pinBtn.textContent <- if on then "★ Pinned" else "☆ Pin")
+    // INSPECT ⤢ opens the game's Dossier (slide-over). A real button, so the card itself still carries no role="button".
+    let inspectBtn = el "button" "desk-card__act desk-card__inspect" "Inspect ⤢"
+    inspectBtn.setAttribute("type", "button")
+    inspectBtn.setAttribute("data-inspect-btn", game.Id)
+    inspectBtn.setAttribute("aria-label", sprintf "Open the dossier for %s" (matchupText game.Sport game.Home game.Away))
+    inspectBtn.addEventListener("click", fun e ->
+        e.stopPropagation ()
+        inspectHook game.Id)
+    actions.appendChild inspectBtn |> ignore
     actions.appendChild pinBtn |> ignore
 
     let linkBtn = el "button" "desk-card__act" "Link"

@@ -67,6 +67,12 @@ let renderAt
             btn.setAttribute ("type", "button")
             btn.addEventListener ("click", fun _ -> onJump g.Id)
             mainRow.appendChild btn |> ignore
+            // Inspect game →: the One to Watch strip opens that game's Dossier (owner 2026-11-30).
+            let inspect = el "button" "attn-inspect" "Inspect game →"
+            inspect.setAttribute ("type", "button")
+            inspect.setAttribute ("data-testid", "otw-inspect")
+            inspect.addEventListener ("click", fun _ -> Scoreboard.inspectHook g.Id)
+            mainRow.appendChild inspect |> ignore
 
         match report.Banner with
         | Fire(g, conds) ->

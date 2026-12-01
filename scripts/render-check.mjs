@@ -911,6 +911,7 @@ const main = async () => {
     await X.page.keyboard.press('Control+k'); await X.page.fill('#cmd-input', 'nebraska'); await X.page.keyboard.press('Enter'); await X.page.waitForTimeout(300)
     const afterGame = await X.page.evaluate(() => ({ lens: document.documentElement.getAttribute('data-lens'), open: !document.getElementById('cmd-modal').hasAttribute('hidden'), hl: document.querySelectorAll('.desk-card.is-highlighted, .desk-card[data-highlight]').length }))
     check('choosing a game closes the palette, switches to the Board and jumps to the game', afterGame.lens === 'board' && !afterGame.open, JSON.stringify(afterGame))
+    await X.page.keyboard.press('Escape')   // the game's Dossier opened behind the palette (Phase D); close it so the rest of this section can reach the page
     // choosing a lens
     await X.page.keyboard.press('Control+k'); await X.page.fill('#cmd-input', 'watch free'); await X.page.keyboard.press('Enter'); await X.page.waitForTimeout(150)
     check('choosing a lens switches to it', (await X.page.evaluate(() => document.documentElement.getAttribute('data-lens'))) === 'watch', '')
@@ -975,6 +976,98 @@ const main = async () => {
     check('the My Slate pill shows exactly the pinned game, and unpinning it while the pill is on removes it at once', s1.cards === 1 && s2.cards === 0, JSON.stringify({ s1, s2 }))
     check('no page error through all of that', X.errors.length === 0, X.errors.join(' | '))
     await X.page.close()
+  }
+
+  // Z. Phase D: the game Dossier (owner 2026-11-30). A slide-over (a full sheet under 640 px) that opens from a card's Inspect button, the rail, One to Watch, the palette or ?game=; it moves
+  // no card; Prev/Next wrap on [ and ]; tabs appear only when they have something to say; a game that is not final shows the sealed note where the debrief would be; closing clears ?game=.
+  {
+    const X = await open(`/?date=${DAY}`, { lens: 'board' }); await X.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
+    await X.page.setViewportSize({ width: 1280, height: 900 }); await X.page.waitForTimeout(250)
+    const boxes = () => X.page.$$eval('.desk-card', cs => cs.map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)] }))
+    const dos = () => X.page.evaluate(() => { const d = document.getElementById('inspector-drawer'); const r = d.getBoundingClientRect(); return {
+      open: !d.hasAttribute('hidden') && getComputedStyle(d).display !== 'none', title: document.getElementById('dossier-title')?.textContent ?? '', pos: document.querySelector('[data-testid="dossier-pos"]')?.textContent ?? '',
+      url: location.search, tabs: [...d.querySelectorAll('.dossier__tab')].map(t => t.getAttribute('data-tab')), sel: d.querySelector('.dossier__tab[aria-selected="true"]')?.getAttribute('data-tab'),
+      sealed: !!d.querySelector('[data-testid="dossier-sealed"]'), debrief: !!d.querySelector('.desk-card__debrief'), brief: !!d.querySelector('[data-testid="dossier-brief"]'), width: Math.round(r.width), vw: innerWidth,
+      access: [...d.querySelectorAll('.dossier__access-row')].map(r => r.textContent), flag: document.documentElement.getAttribute('data-dossier'),
+      score: !!d.querySelector('.dossier__score'), scoreFilter: d.querySelector('.dossier__score') ? getComputedStyle(d.querySelector('.dossier__score')).filter : null } })
+    const cardsN = await X.page.$$eval('.desk-card', cs => cs.length), inspects = await X.page.$$eval('[data-inspect-btn]', bs => bs.length)
+    check('every card has an Inspect button, and the Dossier is closed on load', cardsN > 0 && inspects === cardsN && !(await dos()).open, JSON.stringify({ cardsN, inspects }))
+
+    const before = await boxes(), scrollW0 = await X.page.evaluate(() => document.documentElement.scrollWidth)
+    // a game that is NOT final (sealed note) and one that is
+    const idScheduled = await X.page.evaluate(() => { const c = [...document.querySelectorAll('.desk-card')].find(c => !/Final/.test(c.textContent)); return c?.querySelector('[data-inspect-btn]')?.getAttribute('data-inspect-btn') })
+    const idFinal = await X.page.evaluate(() => { const c = [...document.querySelectorAll('.desk-card')].find(c => /Final/.test(c.querySelector('.desk-card__status')?.textContent ?? '') && c.querySelector('.desk-card__debrief')); return c?.querySelector('[data-inspect-btn]')?.getAttribute('data-inspect-btn') })
+    await X.page.click(`[data-inspect-btn="${idScheduled}"]`); await X.page.waitForTimeout(200)
+    const d1 = await dos(), after = await boxes(), scrollW1 = await X.page.evaluate(() => document.documentElement.scrollWidth)
+    check('Inspect opens the Dossier: titled with the matchup, positioned, on the Overview tab, with ?game= in the URL', d1.open && d1.title.length > 3 && /^\d+ \/ \d+$/.test(d1.pos) && d1.sel === 'overview' && new RegExp(`game=${idScheduled}`).test(d1.url) && d1.flag === 'open', JSON.stringify(d1))
+    check('ZERO REFLOW: opening the Dossier moves no card on the board and adds no sideways scroll', JSON.stringify(before) === JSON.stringify(after) && scrollW0 === scrollW1, JSON.stringify({ moved: before.filter((b, i) => JSON.stringify(b) !== JSON.stringify(after[i])).length, scrollW0, scrollW1 }))
+    check('a game that is not final shows the sealed note where the debrief would be, and no debrief', d1.sealed && !d1.debrief, JSON.stringify({ sealed: d1.sealed, debrief: d1.debrief }))
+    // stepping wraps in both directions
+    const n = +d1.pos.split(' / ')[1]
+    await X.page.keyboard.press(']'); const s1 = await dos()
+    check('] steps to the next game and [ steps back', s1.pos !== d1.pos && (await (async () => { await X.page.keyboard.press('['); return (await dos()).pos === d1.pos })()), JSON.stringify({ d1: d1.pos, s1: s1.pos }))
+    // jump to the first game by stepping back from index 0, then wrap
+    for (let i = 0; i < n; i++) { if ((await dos()).pos.startsWith('1 /')) break; await X.page.keyboard.press('[') }
+    await X.page.keyboard.press('['); const wrapPrev = await dos()
+    await X.page.keyboard.press(']'); const wrapNext = await dos()
+    check('Prev from the first game wraps to the last, and Next from the last wraps to the first', wrapPrev.pos === `${n} / ${n}` && wrapNext.pos === `1 / ${n}`, JSON.stringify({ wrapPrev: wrapPrev.pos, wrapNext: wrapNext.pos }))
+    // the digit keys do not switch lens while it is open
+    await X.page.keyboard.press('3'); check('the digit keys do not switch lens while the Dossier is open', (await X.page.evaluate(() => document.documentElement.getAttribute('data-lens'))) === 'board', '')
+
+    // a final game: the debrief is there (opened), no sealed note; the shield hides it and blurs the score
+    await X.page.keyboard.press('Escape'); await X.page.click(`[data-inspect-btn="${idFinal}"]`); await X.page.waitForTimeout(200)
+    const d2 = await dos()
+    check('a FINAL game shows its debrief (the Amnesty zone) and no sealed note', d2.debrief && !d2.sealed && d2.score, JSON.stringify(d2))
+    await X.page.evaluate(() => document.getElementById('shield-toggle').click()); await X.page.waitForTimeout(150)
+    const d3 = await dos(), debVis = await X.page.evaluate(() => { const e = document.querySelector('#inspector-drawer .desk-card__debrief'); return !!e && getComputedStyle(e).display !== 'none' })
+    check('with the Spoiler Shield on, the Dossier blurs the score and removes the debrief', /blur/.test(d3.scoreFilter ?? '') && !debVis, JSON.stringify({ f: d3.scoreFilter, debVis }))
+    await X.page.evaluate(() => document.getElementById('shield-toggle').click())
+
+    // tabs: Market shows the bar; Provenance has the share actions; clicking switches
+    // a game WITH a market: the card says so (win prob line), and only then is the tab offered
+    const idMarket = await X.page.evaluate(() => { const c = [...document.querySelectorAll('.desk-card')].find(c => (c.querySelector('.desk-card__winprob')?.textContent ?? '').trim() !== ''); return c?.querySelector('[data-inspect-btn]')?.getAttribute('data-inspect-btn') })
+    await X.page.keyboard.press('Escape'); await X.page.click(`[data-inspect-btn="${idMarket}"]`); await X.page.waitForTimeout(150)
+    await X.page.click('.dossier__tab[data-tab="market"]'); const m = await X.page.evaluate(() => ({ bar: !!document.querySelector('[data-testid="dossier-prob"]'), segs: [...document.querySelectorAll('#inspector-drawer .dossier__probseg')].map(s => +s.getAttribute('data-pct')) }))
+    check('Market & Model draws the win-probability bar from the market, segments summing to about 100', m.bar && m.segs.length >= 2 && Math.abs(m.segs.reduce((a, b) => a + b, 0) - 100) <= 2, JSON.stringify(m))
+    const cur = await X.page.evaluate(() => new URLSearchParams(location.search).get('game'))   // the game the Dossier is on now
+    await X.page.click('.dossier__tab[data-tab="provenance"]'); await X.page.click('[data-testid="dossier-copy"]'); await X.page.waitForTimeout(100)
+    const url = await X.page.$eval('[data-testid="dossier-copy"]', b => b.getAttribute('data-url'))
+    check('Copy deep link gives the slate date and the game, and nothing else', new RegExp(`\\?date=${DAY}&game=${cur}$`).test(url ?? ''), String(url))
+    const dl = X.page.waitForEvent('download', { timeout: 4000 }).catch(() => null); await X.page.click('[data-testid="dossier-ics"]'); const dlv = await dl
+    check('Download .ics downloads one game\'s calendar file', !!dlv && /\.ics$/.test(dlv.suggestedFilename()), dlv ? dlv.suggestedFilename() : 'no download')
+    // pin from the header
+    const pinBefore = await X.page.$eval('[data-testid="dossier-pin"]', b => b.textContent); await X.page.click('[data-testid="dossier-pin"]'); const pinAfter = await X.page.$eval('[data-testid="dossier-pin"]', b => b.textContent)
+    const cardPin = await X.page.$eval(`[data-pin-btn="${cur}"]`, b => b.textContent)
+    check('the header pin toggles My Slate and the card\'s own pin button agrees', /Pin/.test(pinBefore) && /In My Slate/.test(pinAfter) && /Pinned/.test(cardPin), JSON.stringify({ pinBefore, pinAfter, cardPin }))
+    await X.page.click('[data-testid="dossier-pin"]')
+
+    // close: button, Escape, backdrop; ?game= goes and ?date= stays
+    await X.page.click('[data-testid="dossier-close"]'); const c1 = await dos()
+    await X.page.click(`[data-inspect-btn="${idFinal}"]`); await X.page.keyboard.press('Escape'); const c2 = await dos()
+    await X.page.click(`[data-inspect-btn="${idFinal}"]`); await X.page.mouse.click(10, 450); const c3 = await dos()
+    check('Close, Escape and the backdrop each close it; ?game= is cleared and ?date= and ?lens= stay', !c1.open && !c2.open && !c3.open && !/game=/.test(c1.url + c2.url + c3.url) && /date=/.test(c3.url) && /lens=board/.test(c3.url + c1.url), JSON.stringify({ c1: c1.url, c2: c2.url, c3: c3.url }))
+
+    // other entry points: the rail (>= 1160 px), One to Watch, the palette
+    await X.page.click(`[data-inspect-btn="${idScheduled}"]`); await X.page.keyboard.press('Escape'); await X.page.waitForTimeout(200)
+    const rail = await X.page.evaluate(() => ({ preview: !!document.querySelector('[data-testid="inspector-preview"]'), text: document.querySelector('[data-testid="inspector-preview"]')?.textContent ?? '' }))
+    check('the rail shows an Inspector Preview of the game last inspected, with a Full Dossier button', rail.preview && /Full Dossier/.test(rail.text), JSON.stringify(rail))
+    await X.page.click('[data-testid="inspector-open"]'); check('the rail\'s Full Dossier button opens the Dossier', (await dos()).open, ''); await X.page.keyboard.press('Escape')
+    if (await X.page.$('[data-testid="otw-inspect"]')) { await X.page.click('[data-testid="otw-inspect"]'); check('One to Watch\'s Inspect game → opens the Dossier', (await dos()).open, ''); await X.page.keyboard.press('Escape') }
+    await X.page.keyboard.press('Control+k'); await X.page.fill('#cmd-input', 'nebraska'); await X.page.keyboard.press('Enter'); await X.page.waitForTimeout(200)
+    const viaPalette = await dos(); check('a game chosen in the command palette opens its Dossier', viaPalette.open && /Nebraska/.test(viaPalette.title), JSON.stringify(viaPalette.title)); await X.page.keyboard.press('Escape')
+    check('no page error through all of that', X.errors.length === 0, X.errors.join(' | '))
+    await X.page.close()
+
+    // ?game= on load, and the narrow layouts
+    const L = await open(`/?date=${DAY}&game=${idFinal}`, { lens: 'board' }); await L.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await L.page.waitForTimeout(300)
+    const open2 = await L.page.evaluate(() => ({ open: !document.getElementById('inspector-drawer').hasAttribute('hidden'), t: document.getElementById('dossier-title')?.textContent ?? '' }))
+    check('?game= on load opens that game\'s Dossier', open2.open && open2.t.length > 3, JSON.stringify(open2))
+    for (const [w, label, full] of [[390, 'phone', true], [800, 'tablet', false]]) {
+      await L.page.setViewportSize({ width: w, height: 900 }); await L.page.waitForTimeout(150)
+      const dw = await L.page.evaluate(() => Math.round(document.getElementById('inspector-drawer').getBoundingClientRect().width))
+      check(`at ${w} px (${label}) the Dossier is ${full ? 'a full-width sheet' : 'a slide-over narrower than the page'}`, full ? dw === w : dw < w && dw >= 400, `width ${dw}`)
+    }
+    await L.page.close()
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

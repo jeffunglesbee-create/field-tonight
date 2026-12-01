@@ -59,7 +59,9 @@
     <Compile Include="Shield.fs" />
     <Compile Include="Finder.fs" />
     <Compile Include="Scoreboard.fs" />
+    <Compile Include="Dossier.fs" />
     <Compile Include="BroadcastView.fs" />
+    <Compile Include="DossierView.fs" />
     <Compile Include="AttentionView.fs" />
     <Compile Include="AmbientView.fs" />
     <Compile Include="PickView.fs" />
