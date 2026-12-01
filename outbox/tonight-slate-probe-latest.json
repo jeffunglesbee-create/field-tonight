@@ -1,5 +1,5 @@
 {
- "probedAt": "2026-12-01T22:44:07.417Z",
+ "probedAt": "2026-12-01T22:45:19.950Z",
  "date": "2026-12-01",
  "relay": {
   "rows": 49,
@@ -88,5 +88,28 @@
    "BOUNDARY PARK | Oldham v Bristol Rovers | 0–0 | Final | 56°F · rain | draftkings ML +145 / +170 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | win prob — Oldham 38% · draw 27% · Bristol R"
   ]
  },
- "errors": []
+ "errors": [],
+ "englishTables": [
+  {
+   "url": "espn-standings/soccer/eng.4/standings",
+   "status": 200,
+   "bytes": 87761
+  },
+  {
+   "url": "espn-standings/soccer/eng.3/standings",
+   "status": 200,
+   "bytes": 87924
+  },
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68914
+  },
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68914
+  }
+ ],
+ "siteVersion": "3a1b833864112c50d99a61ff7e2e3b389fdee282"
 }
