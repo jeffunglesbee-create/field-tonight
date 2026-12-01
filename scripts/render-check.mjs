@@ -831,6 +831,59 @@ const main = async () => {
     await W.page.close()
   }
 
+  // W. Phase C: the Spoiler Shield (owner 2026-11-30). One switch for the whole page: scores blur everywhere (cards, the rail), post-game debriefs and drama traces are gone, a ribbon says so,
+  // and One to Watch and the broadcast lines stay visible. Off by default; remembered; a storage that refuses is not an error.
+  {
+    const probe = page => page.evaluate(() => {
+      const f = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e) : null }
+      const ribbon = document.getElementById('shield-ribbon'), score = f('.desk-card:not([data-revealed="true"]) .desk-card__score'), rail = f('.amb-meta')
+      const deb = document.querySelector('.desk-card__debrief')
+      return {
+        attr: document.documentElement.getAttribute('data-shield'), btn: document.getElementById('shield-toggle')?.textContent, pressed: document.getElementById('shield-toggle')?.getAttribute('aria-pressed'),
+        sbBtn: document.getElementById('sb-spoiler-toggle')?.textContent, deskClass: document.getElementById('desk')?.classList.contains('is-spoiler-free'),
+        ribbonShown: !!ribbon && !ribbon.hasAttribute('hidden') && getComputedStyle(ribbon).display !== 'none', ribbonText: ribbon?.textContent ?? '',
+        scoreBlur: score?.filter ?? null, railBlur: rail?.filter ?? null, debriefShown: !!deb && getComputedStyle(deb).display !== 'none',
+        free: document.querySelectorAll('.desk-card .desk-card__source, .desk-card [class*="broadcast"], .desk-card .free-ota, .pick-watch-link').length,
+        attention: (() => { const e = document.getElementById('panel-attention'); return !!e && !e.hasAttribute('hidden') && getComputedStyle(e).display !== 'none' && e.innerText.length > 0 })(),
+        stored: localStorage.getItem('field-tonight-shield'),
+      }
+    })
+    const ready = async page => { await page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(150) }
+
+    const A = await open(`/?date=${DAY}`, { lens: 'board' }); await ready(A.page)
+    const off = await probe(A.page)
+    check('the shield is OFF by default: nothing blurred, no ribbon, the debrief is there, and the button offers to turn it on',
+      off.attr === 'off' && off.btn === 'Shield: Off' && off.pressed === 'false' && !off.ribbonShown && off.scoreBlur === 'none' && off.debriefShown && off.stored === null, JSON.stringify(off))
+    await A.page.click('#shield-toggle')
+    const on = await probe(A.page)
+    check('turning it on blurs the card scores and the rail, removes post-game debriefs, shows the ribbon, keeps One to Watch, and stores "on"',
+      on.attr === 'on' && on.btn === 'Shield: ON' && on.pressed === 'true' && on.ribbonShown && /scores, post-game debriefs/.test(on.ribbonText) && /blur/.test(on.scoreBlur ?? '') && /blur/.test(on.railBlur ?? '') &&
+      !on.debriefShown && on.attention && on.stored === 'on' && on.deskClass === true && on.sbBtn === 'Scores: Hidden', JSON.stringify(on))
+    // the per-card Reveal keeps working while the shield is on
+    const revealed = await A.page.evaluate(() => { const c = document.querySelector('.desk-card'); c?.querySelector('.desk-card__reveal')?.click(); return getComputedStyle(c.querySelector('.desk-card__score')).filter })
+    check('the per-card Reveal still unblurs one score while the shield is on', revealed === 'none', revealed)
+    await A.page.reload({ waitUntil: 'networkidle' }); await ready(A.page)
+    const rl = await probe(A.page)
+    check('a reload keeps the shield on (a reload mid tape-delay must not spoil the score)', rl.attr === 'on' && rl.ribbonShown && /blur/.test(rl.scoreBlur ?? ''), JSON.stringify(rl))
+    // the scoreboard's own button drives the SAME switch
+    await A.page.click('#sb-more-controls-summary').catch(() => {}); await A.page.click('#sb-spoiler-toggle')
+    const viaSb = await probe(A.page)
+    check('the scoreboard\'s "Hide scores" button flips the page-wide shield (one switch, not two), label and ribbon included', viaSb.attr === 'off' && viaSb.btn === 'Shield: Off' && !viaSb.ribbonShown && viaSb.scoreBlur === 'none' && viaSb.stored === 'off', JSON.stringify(viaSb))
+    await A.page.close()
+
+    // a stored value that is not "on" is OFF; storage that throws is not an error and the switch still works for the session
+    const G = await browser.newPage({ viewport: { width: 1000, height: 1400 } }); await mockRelay(G, {})
+    await G.addInitScript(() => localStorage.setItem('field-tonight-shield', 'maybe'))
+    await G.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' }); await ready(G)
+    const gb = await probe(G)
+    check('a stored value that is not the word "on" is OFF (a guess never hides scores)', gb.attr === 'off' && !gb.ribbonShown, JSON.stringify(gb)); await G.close()
+    const B = await browser.newPage({ viewport: { width: 1000, height: 1400 } }); const berr = []; B.on('pageerror', e => berr.push(String(e))); await mockRelay(B, {})
+    await B.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked') } }) })
+    await B.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' }); await ready(B)
+    await B.click('#shield-toggle'); const bl = await B.evaluate(() => ({ attr: document.documentElement.getAttribute('data-shield') }))
+    check('with localStorage blocked the page loads without error and the shield still switches for the session', berr.length === 0 && B && bl.attr === 'on', JSON.stringify({ berr, attr: bl.attr })); await B.close()
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.

@@ -720,6 +720,10 @@ let private highlightCard (el: HTMLElement) =
 /// (this module compiles before the code that owns the lens); `ignore` until then.
 let mutable beforeJump : unit -> unit = ignore
 
+/// The Spoiler Shield is one switch for the whole page, owned by Program.fs (it persists it and masks every surface). The scoreboard's own "Hide scores" button asks it
+/// to flip; `ignore` until Program.fs sets it.
+let mutable shieldHook : bool -> unit = ignore
+
 /// Jump from another panel (Field's Pick, Scout's Pick, Deep Cuts, Pick'em) directly to a scoreboard card.
 let jumpToGame (gameId: string) =
     beforeJump ()
@@ -1482,9 +1486,9 @@ let renderControls
     spoilerBtn.setAttribute("type", "button")
     spoilerBtn.setAttribute("aria-pressed", if spoilerFree then "true" else "false")
     spoilerBtn.addEventListener("click", fun _ ->
-        spoilerFree <- not spoilerFree
-        if spoilerFree then deskMount.classList.add "is-spoiler-free"
-        else deskMount.classList.remove "is-spoiler-free"
+        // The page-wide Shield owns the state (and the label, via `applyShield` in Program.fs); this button only asks it to flip.
+        shieldHook (not (deskMount.classList.contains "is-spoiler-free"))
+        spoilerFree <- deskMount.classList.contains "is-spoiler-free"
         spoilerBtn.textContent <- if spoilerFree then "Scores: Hidden" else "Hide scores"
         spoilerBtn.setAttribute("aria-pressed", if spoilerFree then "true" else "false"))
 

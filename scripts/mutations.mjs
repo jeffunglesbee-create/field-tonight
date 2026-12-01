@@ -4521,5 +4521,41 @@ export const MUTATIONS = [
   "replace": "let lensOfSection (id: string) : Lens option = all |> List.tryFind (fun l -> sections l |> List.contains id) |> Option.orElse (Some Board)",
   "caughtBy": "in no lens",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-shield-any-stored-value-is-on",
+  "file": "src/Shield.fs",
+  "claim": "only the exact word on is on",
+  "find": "let parseStored (raw: string) : bool = raw = \"on\"",
+  "replace": "let parseStored (raw: string) : bool = raw <> \"\"",
+  "caughtBy": "is off",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-shield-encode-swapped",
+  "file": "src/Shield.fs",
+  "claim": "encode writes on for on",
+  "find": "let encode (on: bool) : string = if on then \"on\" else \"off\"",
+  "replace": "let encode (on: bool) : string = if on then \"off\" else \"on\"",
+  "caughtBy": "Shield.encode writes",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-shield-button-text-swapped",
+  "file": "src/Shield.fs",
+  "claim": "the button says the state in words",
+  "find": "let buttonText (on: bool) : string = if on then \"Shield: ON\" else \"Shield: Off\"",
+  "replace": "let buttonText (on: bool) : string = if on then \"Shield: Off\" else \"Shield: ON\"",
+  "caughtBy": "buttonText",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-shield-ribbon-loses-the-reassurance",
+  "file": "src/Shield.fs",
+  "claim": "the ribbon says what stays visible",
+  "find": "One to Watch and where to watch stay visible.\"",
+  "replace": "One to Watch stays visible.\"",
+  "caughtBy": "Shield.ribbonText",
+  "origin": "field-tonight"
  }
 ]

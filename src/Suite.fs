@@ -6719,6 +6719,32 @@ let private lensRows () =
           [ "board"; "edition"; "pickem"; "watch" ]
           [ "board"; "edition"; "pickem'em"; "watch" ] ]
 
+let private shieldRows () =
+    [ Verify.check "Shield.parseStored: only the exact word \"on\" is on; a missing value, a typo or anything else is off"
+          (fun (raw: string, want: bool) -> Shield.parseStored raw = want)
+          ("on", true)
+          ("maybe", true)
+
+      Verify.check "Shield.parseStored: a stored \"off\" and an empty value are off"
+          (fun (raw: string) -> not (Shield.parseStored raw))
+          "off"
+          "on"
+
+      Verify.check "Shield.encode writes the words parseStored reads back (on -> \"on\", off -> \"off\")"
+          (fun (on: bool, word: string) -> Shield.encode on = word && Shield.parseStored (Shield.encode on) = on)
+          (true, "on")
+          (true, "off")
+
+      Verify.check "Shield.buttonText says the state in words"
+          (fun (on: bool, want: string) -> Shield.buttonText on = want)
+          (true, "Shield: ON")
+          (false, "Shield: ON")
+
+      Verify.check "Shield.ribbonText says what is hidden and what is not"
+          (fun (fragment: string) -> Shield.ribbonText.Contains fragment)
+          "One to Watch and where to watch stay visible"
+          "nothing is hidden" ]
+
 let private multiLeagueStandings () =
     let nbaJson = Fixtures.standingsNba ()
     let nhlJson = Fixtures.standingsNhl ()
@@ -6886,6 +6912,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Palette themes", paletteThemes ()
       "Scout gates C and D", scoutGatesCD ()
       "Lenses", lensRows ()
+      "Spoiler Shield", shieldRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()

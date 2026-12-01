@@ -213,6 +213,11 @@
   .lens-nav kbd { font: inherit; font-size: .72rem; opacity: 1; padding: 0 .3rem; margin-right: .15rem; border: 1px solid currentColor; border-radius: 3px; }
   .lens-row .jump-bar { margin: 0; padding: 0; border-bottom: 0; overflow: visible; }
   .lens-off { display: none !important; }
+  /* THE SPOILER SHIELD: one switch, html[data-shield="on"]. Scores blur (the card's own Reveal still works), post-game text and drama traces are gone; One to Watch and the broadcast lines are NOT touched. */
+  .shield-ribbon { margin: 0 0 .35rem; padding: .25rem .65rem; font-size: .76rem; font-weight: 600; color: var(--bg); background: var(--caution); border-radius: 4px; }
+  .shield-toggle[aria-pressed="true"] { background: var(--caution); color: var(--bg); border-color: var(--caution); }
+  [data-shield="on"] .amb-meta, [data-shield="on"] .desk-card:not([data-revealed="true"]) .desk-card__score, [data-shield="on"] .desk-card:not([data-revealed="true"]) .desk-card__live { filter: blur(6px); user-select: none; }
+  [data-shield="on"] .desk-card__debrief, [data-shield="on"] .debrief-layer, [data-shield="on"] .morning-after, [data-shield="on"] .spark { display: none !important; }
   .live-ticker { display: flex; flex-wrap: nowrap; align-items: center; gap: .75rem; margin: 0 0 .25rem; padding: 0 .65rem; height: 32px; overflow-x: auto; scrollbar-width: none;
     background: var(--card); border: 1px solid var(--rule); border-radius: 6px; font-size: .82rem; white-space: nowrap; }
   .live-ticker::-webkit-scrollbar { display: none; }
@@ -1276,10 +1281,13 @@
 </style>
 </head>
 <body>
+  <!-- The Spoiler Shield's ribbon: shown only while the shield is on (Program.fs `applyShield`). -->
+  <div id="shield-ribbon" class="shield-ribbon" role="status" hidden></div>
   <header class="masthead">
     <div class="masthead__brand">
       <h1>FIELD Tonight</h1>
       <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch theme">☾ Dark</button>
+      <button id="shield-toggle" type="button" class="theme-toggle shield-toggle" aria-pressed="false">Shield: Off</button>
     </div>
 
     <nav class="datenav" aria-label="Slate date">

@@ -1138,6 +1138,40 @@ let private wireDateNav () =
     else
         report "viewed-date" (viewedDate ())
 
+/// THE SPOILER SHIELD (masthead `#shield-toggle`, the scoreboard's own "Hide scores", the ribbon). One state, `html[data-shield]`, which the stylesheet masks every score surface
+/// by; `#desk.is-spoiler-free` is kept in step so the per-card Reveal that already exists keeps working. Defaults OFF, remembered in localStorage (a reload mid tape-delay
+/// must not spoil), and a storage that refuses is not an error: the switch works for the session.
+let private applyShield (on: bool) =
+    let root = document.documentElement
+    root.setAttribute ("data-shield", if on then "on" else "off")
+    match document.getElementById "desk" with
+    | null -> ()
+    | desk -> if on then desk.classList.add "is-spoiler-free" else desk.classList.remove "is-spoiler-free"
+    for id in [ "shield-toggle"; "sb-spoiler-toggle" ] do
+        match document.getElementById id with
+        | null -> ()
+        | btn ->
+            btn.setAttribute ("aria-pressed", if on then "true" else "false")
+            if id = "shield-toggle" then btn.textContent <- Shield.buttonText on
+            else btn.textContent <- if on then "Scores: Hidden" else "Hide scores"
+    match document.getElementById "shield-ribbon" with
+    | null -> ()
+    | ribbon ->
+        ribbon.textContent <- (if on then Shield.ribbonText else "")
+        if on then ribbon.removeAttribute "hidden" else ribbon.setAttribute ("hidden", "")
+
+let private setShield (on: bool) =
+    applyShield on
+    (try window.localStorage.setItem (Shield.STORAGE_KEY, Shield.encode on) with _ -> ())
+
+let private wireShield () =
+    let stored = try Shield.parseStored (window.localStorage.getItem Shield.STORAGE_KEY) with _ -> false
+    applyShield stored
+    Scoreboard.shieldHook <- setShield
+    match document.getElementById "shield-toggle" with
+    | null -> ()
+    | btn -> btn.addEventListener ("click", fun _ -> setShield (document.documentElement.getAttribute "data-shield" <> "on"))
+
 /// The theme toggle (masthead `#theme-toggle`). The first paint is already right: CSS follows `prefers-color-scheme`, and an
 /// inline script from `scripts/build-site.mjs` applies a stored choice before the page paints. This only flips and stores the
 /// choice; storage that refuses (private mode, blocked) leaves the toggle working for the session and is not an error.
@@ -1209,6 +1243,7 @@ let private wireLenses () =
 
 wireDateNav ()
 wireLenses ()
+wireShield ()
 wireThemeToggle ()
 wireLiveRefresh ()
 start () |> Promise.start
