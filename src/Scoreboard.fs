@@ -635,8 +635,10 @@ let mutable private favoriteTeams : Set<string> = Set.empty
 let mutable private onMySlateChanged : (unit -> unit) option = None
 let mutable private currentSlateDate : string = ""
 
-[<Emit("navigator.clipboard && navigator.clipboard.writeText($0)")>]
-let private copyToClipboardJs (_text: string) : unit = jsNative
+/// Copy text and say whether it worked. `navigator.clipboard.writeText` REJECTS when the page may not write (no permission, a non-secure page, a browser that refuses), and a promise nobody
+/// handles is a page error AND a button that says "Copied" for a copy that never happened. The result goes to `onDone`: true when it was written, false when it was not.
+[<Emit("(navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText($0).then(function () { $1(true) }, function () { $1(false) }) : $1(false))")>]
+let copyText (_text: string) (_onDone: bool -> unit) : unit = jsNative
 
 let private initPersonalization () =
     pinnedGames <- loadSetKey PINS_KEY
@@ -1196,9 +1198,9 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         let q =
             Desk.withQueryParam (if currentSlateDate <> "" then "?date=" + currentSlateDate else window.location.search) "game" game.Id
         let fullUrl = window.location.origin + window.location.pathname + q
-        copyToClipboardJs fullUrl
-        linkBtn.textContent <- "Copied"
-        window.setTimeout ((fun () -> linkBtn.textContent <- "Link"), 1400) |> ignore)
+        copyText fullUrl (fun ok ->
+            linkBtn.textContent <- (if ok then "Copied" else "Copy failed")
+            window.setTimeout ((fun () -> linkBtn.textContent <- "Link"), 1400) |> ignore))
     actions.appendChild linkBtn |> ignore
 
     if game.StartTime.IsSome then

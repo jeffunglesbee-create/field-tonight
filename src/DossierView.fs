@@ -298,10 +298,10 @@ let private provenanceTab (g: Game) (close: unit -> unit) : HTMLElement =
     copy.setAttribute ("data-testid", "dossier-copy")
     copy.addEventListener ("click", fun _ ->
         let url = window.location.origin + window.location.pathname + Dossier.deepLinkSearch (Scoreboard.slateDate ()) g.Id
-        (try window?navigator?clipboard?writeText (url) |> ignore with _ -> ())
-        copy.textContent <- "Copied"
         copy.setAttribute ("data-url", url)
-        window.setTimeout ((fun () -> copy.textContent <- "Copy deep link"), 1400) |> ignore)
+        Scoreboard.copyText url (fun ok ->
+            copy.textContent <- (if ok then "Copied" else "Copy failed")
+            window.setTimeout ((fun () -> copy.textContent <- "Copy deep link"), 1400) |> ignore))
     row.appendChild copy |> ignore
     if g.StartTime.IsSome then
         let ics = el "button" "dossier__act" "Download .ics"

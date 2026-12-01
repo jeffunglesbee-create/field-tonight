@@ -1046,7 +1046,14 @@ const main = async () => {
     await X.page.click('.dossier__tab[data-tab="market"]'); const m = await X.page.evaluate(() => ({ bar: !!document.querySelector('[data-testid="dossier-prob"]'), segs: [...document.querySelectorAll('#inspector-drawer .dossier__probseg')].map(s => +s.getAttribute('data-pct')) }))
     check('Market & Model draws the win-probability bar from the market, segments summing to about 100', m.bar && m.segs.length >= 2 && Math.abs(m.segs.reduce((a, b) => a + b, 0) - 100) <= 2, JSON.stringify(m))
     const cur = await X.page.evaluate(() => new URLSearchParams(location.search).get('game'))   // the game the Dossier is on now
-    await X.page.click('.dossier__tab[data-tab="provenance"]'); await X.page.click('[data-testid="dossier-copy"]'); await X.page.waitForTimeout(100)
+    // the clipboard is refused (as it is on a runner, on iOS and on a page that may not write): the button says so, and nothing is thrown
+    await X.page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError')) }, configurable: true }) })
+    await X.page.click('.dossier__tab[data-tab="provenance"]'); await X.page.click('[data-testid="dossier-copy"]'); await X.page.waitForTimeout(150)
+    check('a refused clipboard is "Copy failed", not "Copied", and is not a page error', (await X.page.$eval('[data-testid="dossier-copy"]', b => b.textContent)) === 'Copy failed' && X.errors.length === 0, JSON.stringify(X.errors))
+    await X.page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }) })
+    await X.page.click('[data-testid="dossier-copy"]'); await X.page.waitForTimeout(150)
+    check('a clipboard that accepts the text says "Copied"', (await X.page.$eval('[data-testid="dossier-copy"]', b => b.textContent)) === 'Copied', '')
+    await X.page.click('[data-testid="dossier-copy"]'); await X.page.waitForTimeout(100)
     const url = await X.page.$eval('[data-testid="dossier-copy"]', b => b.getAttribute('data-url'))
     check('Copy deep link gives the slate date and the game, and nothing else', new RegExp(`\\?date=${DAY}&game=${cur}$`).test(url ?? ''), String(url))
     const dl = X.page.waitForEvent('download', { timeout: 4000 }).catch(() => null); await X.page.click('[data-testid="dossier-ics"]'); const dlv = await dl
