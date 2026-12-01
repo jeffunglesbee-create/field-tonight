@@ -152,6 +152,24 @@ Both Phase E blockers from 3g/3h are now resolved:
 
 The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSummaryFromString`, `mlsFromString`) have counterexample Suite rows but **no mutation-table entries** (deliberately deferred to save Actions budget). Phase E is not done until `scripts/mutations.mjs` has entries for each (break the decoder's strictness: zero-for-missing, empty-array-as-empty-list, duplicate-team accepted, sort order) and the end-of-phase sharded `mutation-run.yml` shows every new entry CAUGHT in `outbox/mutation-latest.json`. Rule 90: a check that has only passed has proven nothing.
 
+## 3k. BUILD STATUS (2026-12-01; each line names the commit's outbox doc, nothing here is a claim without one)
+
+| Piece | State | Evidence |
+|---|---|---|
+| Phase A: Daylight default, Evening dark, toggle, per-theme tints | DONE, live, mutation record 507/507 CAUGHT | `cc-session-2026-11-30-phase-a-palette-dual-theme.md` |
+| Phase B: hour constants, By Window / By Network, ticker, footer, failure banner | DONE, live; mutation entries in the pending run | `cc-session-2026-11-30-phase-b-masthead-ticker-footer.md` |
+| Gate C (matchup clash) and Gate D (tournament stakes) | DONE, live; the NBA Cup branch waits on the relay serving `note` | `cc-session-2026-11-30-scout-gates-c-and-d.md` |
+| Phase C: four lenses, `?lens=`, keys 1-4 | DONE | `cc-session-2026-11-30-phase-c-lenses.md` |
+| Phase C: page-wide Spoiler Shield | DONE | `cc-session-2026-12-01-phase-c-spoiler-shield.md` |
+| Phase C: command palette | DONE | `cc-session-2026-12-01-phase-c-command-palette.md` |
+| Phase C: global My TV popover; filter pills `Watchable on My TV` and `My Slate` | **NOT BUILT** | needs `userServices` and the pinned set threaded into `Scoreboard.matchesFilter` / `renderControls`; the Lens 4 buckets (`BroadcastView`) already exist |
+| Phase D: inspector rail and slide-over Dossier (`#inspector-drawer`, `[` `]`, four sub-tabs) | **NOT BUILT** | the drawer-open rule is already in `Lens.shortcutLens` and the palette honours it |
+| Phase E: Edition (lead hero, 3-column spread, reader), standings tables, matchup splits | **NOT BUILT** | decoders and captures exist (`c277cf5`); their mutation entries are a Phase E done condition (3j) |
+| Relay: populate `note` from ESPN `notes[0].headline` | **NOT FILED** | own CC-CMD in field-relay-nba after a BUILD-ON-A search and a probe of a real NBA Cup date |
+| Phase F | deferred by ruling | |
+
+Mutation table 545; the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
+
 ## 4. The contract surface the redesign must not break silently
 
 `render-check.mjs` (61 `check(` calls, 20 sections) and the F# code depend on these. Each either KEEPS its id and meaning or is changed on purpose in the phase that moves it, with the check updated in the same commit:
