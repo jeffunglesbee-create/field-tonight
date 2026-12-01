@@ -281,6 +281,33 @@
   .cmd__empty { cursor: default; color: var(--dim-text); }
   .cmd__kind { flex: none; min-width: 5.2rem; font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dim-text); }
   .lens-off { display: none !important; }
+  .ed-off { display: none !important; }
+  /* The Shield: a debrief and any text written after the final whistle are gone; a live status line (it carries the score) blurs like a card's score does. */
+  [data-shield="on"] #panel-debriefs, [data-shield="on"] .ed-brief--final .ed-brief__text, [data-shield="on"] .ed-brief--final .desk-card__verdict, [data-shield="on"] .ed-hero--final .ed-hero__dispatch { display: none !important; }
+  [data-shield="on"] .ed-hero__deck { filter: blur(6px); user-select: none; }
+  /* The Edition (Lens 2): the lead story, the pills, the three picks side by side, then the reader and the debriefs. */
+  .edition { margin: 0 0 .6rem; }
+  .ed-title, .ed-section-title { font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; margin: 0 0 .4rem; }
+  .ed-pills { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .6rem; }
+  .ed-pill { font: inherit; font-size: .8rem; padding: .25rem .6rem; border: 1px solid var(--edge-strong); border-radius: 999px; background: var(--card); color: var(--text); cursor: pointer; }
+  .ed-pill[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .ed-hero { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: .8rem 1rem; margin: 0 0 .6rem; }
+  .ed-hero__dateline { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-text); }
+  .ed-hero__badges { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .3rem 0; font-size: .78rem; }
+  .ed-badge { padding: .1rem .5rem; border: 1px solid var(--edge-strong); border-radius: 4px; }
+  .ed-badge--free { color: var(--discovery); }
+  .ed-badge--covered { color: var(--discovery); }
+  .ed-hero__reason { color: var(--dim-text); }
+  .ed-hero__headline { font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; line-height: 1.15; margin: .2rem 0; }
+  .ed-hero__deck { margin: 0 0 .4rem; color: var(--dim-text); }
+  .ed-hero__dispatch { max-width: 64ch; margin: 0 0 .5rem; line-height: 1.5; }
+  .ed-inspect { font: inherit; font-size: .78rem; padding: .2rem .6rem; border: 1px solid var(--edge-strong); border-radius: 4px; background: var(--card2); color: var(--text); cursor: pointer; }
+  .edition-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  @media (max-width: 900px) { .edition-picks { grid-template-columns: minmax(0, 1fr); } }
+  .ed-brief, .ed-debrief { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: .6rem .8rem; margin: 0 0 .5rem; }
+  .ed-brief__kicker { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-text); }
+  .ed-brief__head { font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; margin: .15rem 0; }
+  .ed-brief__text { max-width: 64ch; margin: .2rem 0 .4rem; line-height: 1.5; }
   /* THE SPOILER SHIELD: one switch, html[data-shield="on"]. Scores blur (the card's own Reveal still works), post-game text and drama traces are gone; One to Watch and the broadcast lines are NOT touched. */
   .shield-ribbon { margin: 0 0 .35rem; padding: .25rem .65rem; font-size: .76rem; font-weight: 600; color: var(--bg); background: var(--caution); border-radius: 4px; }
   .shield-toggle[aria-pressed="true"] { background: var(--caution); color: var(--bg); border-color: var(--caution); }
@@ -1440,10 +1467,15 @@
         <div id="desk"></div>
         <div id="desk-alt" class="desk-alt" hidden></div>
       </section>
-      <section id="panel-field-pick" data-stack data-label="Field's Pick" aria-label="Field's Pick"></section>
-      <section id="panel-scout-pick" data-stack data-label="Scout's Pick" aria-label="Scout's Pick"></section>
-      <section id="panel-deep-cuts" data-stack data-label="Deep Cuts" aria-label="Deep Cuts"></section>
+      <section id="panel-edition" class="edition" data-label="The Edition" aria-label="The Edition" data-collapse="no slate loaded yet"></section>
+      <div class="edition-picks">
+        <section id="panel-field-pick" data-stack data-label="Field's Pick" aria-label="Field's Pick"></section>
+        <section id="panel-scout-pick" data-stack data-label="Scout's Pick" aria-label="Scout's Pick"></section>
+        <section id="panel-deep-cuts" data-stack data-label="Deep Cuts" aria-label="Deep Cuts"></section>
+      </div>
       <section id="panel-desk-note" class="desk-note" data-label="Desk Briefs" aria-label="Desk Briefs" data-collapse="no slate or night owl briefs yet"></section>
+      <section id="panel-briefs" class="edition-briefs" data-label="Every Game Brief" aria-label="Every Game Brief" data-collapse="no slate loaded yet"></section>
+      <section id="panel-debriefs" class="edition-debriefs" data-label="Post-Game Debriefs" aria-label="Post-Game Debriefs" data-collapse="no slate loaded yet"></section>
       <section id="panel-pickem" data-stack data-label="Pick'em" aria-label="Pick'em"></section>
       <section id="panel-tables" data-stack data-label="Standings" aria-label="Standings" data-collapse="no slate loaded yet"></section>
       <section id="panel-stats" data-stack data-label="Stats" aria-label="Stats"></section>

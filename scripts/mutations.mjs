@@ -4890,5 +4890,131 @@ export const MUTATIONS = [
   "replace": "    | None -> Ok 0",
   "caughtBy": "missing",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-named-condition-not-first",
+  "file": "src/Edition.fs",
+  "claim": "a live game in a named late-game state leads over a plain live game",
+  "find": "Some(if c.NamedCondition then (1, LiveNamedCondition) else (2, LiveGame))",
+  "replace": "Some(2, LiveGame)",
+  "caughtBy": "Edition.chooseLead: a live game in a named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-final-leads-without-debrief",
+  "file": "src/Edition.fs",
+  "claim": "a final with nothing to say can lead",
+  "find": "if c.HasDebrief then Some(4, RecentFinal) else None",
+  "replace": "Some(4, RecentFinal)",
+  "caughtBy": "Edition.chooseLead: a final leads only",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-upcoming-above-live",
+  "file": "src/Edition.fs",
+  "claim": "an upcoming game outranks a live one",
+  "find": "| Scheduled -> Some(3, UpcomingGame)",
+  "replace": "| Scheduled -> Some(1, UpcomingGame)",
+  "caughtBy": "Edition.chooseLead: a live game beats an upcoming",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-national-before-free",
+  "file": "src/Edition.fs",
+  "claim": "national TV is asked before free over the air",
+  "find": "(not c.FreeOta, not c.NationalTv, start c.Game, c.Game.Id)",
+  "replace": "(not c.NationalTv, not c.FreeOta, start c.Game, c.Game.Id)",
+  "caughtBy": "Edition.chooseLead: inside a tier",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-no-id-tiebreak",
+  "file": "src/Edition.fs",
+  "claim": "two games at the same hour have no deterministic order",
+  "find": "start c.Game, c.Game.Id))",
+  "replace": "start c.Game, \"\"))",
+  "caughtBy": "Edition.chooseLead: inside a tier",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-finals-oldest-first",
+  "file": "src/Edition.fs",
+  "claim": "the oldest final leads",
+  "find": "compare (defaultArg b.Game.FinalizedAt \"\") (defaultArg a.Game.FinalizedAt \"\")",
+  "replace": "compare (defaultArg a.Game.FinalizedAt \"\") (defaultArg b.Game.FinalizedAt \"\")",
+  "caughtBy": "Edition.chooseLead: a final leads only",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-desk-filter-adds-briefs",
+  "file": "src/Edition.fs",
+  "claim": "the Desk & Night Owl pill also shows the reader",
+  "find": "        | DeskNightOwl -> [ \"panel-desk-note\" ]",
+  "replace": "        | DeskNightOwl -> [ \"panel-desk-note\"; \"panel-briefs\" ]",
+  "caughtBy": "Edition.shownSections: each filter shows exactly",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-hero-on-debriefs",
+  "file": "src/Edition.fs",
+  "claim": "the lead story shows on the debriefs pill",
+  "find": "let heroShown (f: Filter) : bool = f = Full || f = LeadPicks",
+  "replace": "let heroShown (f: Filter) : bool = f = Full || f = LeadPicks || f = Debriefs",
+  "caughtBy": "Edition.heroShown",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-heading-not-always",
+  "file": "src/Edition.fs",
+  "claim": "the heading and pills are not in every filter",
+  "find": "    \"panel-edition\"\n    :: (match f with",
+  "replace": "    (match f with",
+  "caughtBy": "Edition.shownSections",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-phase-live-says-final",
+  "file": "src/Edition.fs",
+  "claim": "a live game is labelled Final",
+  "find": "    | InProgress _ -> \"Live\"\n    | Scheduled -> \"Upcoming\"",
+  "replace": "    | InProgress _ -> \"Final\"\n    | Scheduled -> \"Upcoming\"",
+  "caughtBy": "Edition.phaseLabel",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-reader-smallest-sport-first",
+  "file": "src/Edition.fs",
+  "claim": "the reader leads with the sport with the fewest briefs",
+  "find": "(-(Map.find label counts), label,",
+  "replace": "((Map.find label counts), label,",
+  "caughtBy": "Edition.readerOrder",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-reader-filter-inverted",
+  "file": "src/Edition.fs",
+  "claim": "the sport filter keeps every sport but the chosen one",
+  "find": "| Some label -> items |> List.filter (fun i -> (sportMeta i.Game.Sport).Label = label)",
+  "replace": "| Some label -> items |> List.filter (fun i -> (sportMeta i.Game.Sport).Label <> label)",
+  "caughtBy": "Edition.readerFilter",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-sport-pills-repeat",
+  "file": "src/Edition.fs",
+  "claim": "a sport appears once per brief in the filter pills",
+  "find": "readerOrder items |> List.map (fun i -> (sportMeta i.Game.Sport).Label) |> List.distinct",
+  "replace": "readerOrder items |> List.map (fun i -> (sportMeta i.Game.Sport).Label)",
+  "caughtBy": "Edition.readerSports",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-two-pills-one-key",
+  "file": "src/Edition.fs",
+  "claim": "two pills share a key",
+  "find": "    | Debriefs -> \"debriefs\"",
+  "replace": "    | Debriefs -> \"briefs\"",
+  "caughtBy": "Edition.filters",
+  "origin": "field-tonight"
  }
 ]

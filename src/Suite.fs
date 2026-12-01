@@ -6732,7 +6732,7 @@ let private lensRows () =
 
       Verify.check "Lens.sections: every section belongs to exactly one lens (none invisible, none shown twice)"
           (fun (ids: string list) -> List.length ids = List.length (List.distinct ids) && ids = Lens.allSectionIds)
-          [ "panel-attention"; "my-slate"; "panel-draw"; "panel-scoreboard"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note"
+          [ "panel-attention"; "my-slate"; "panel-draw"; "panel-scoreboard"; "panel-edition"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note"; "panel-briefs"; "panel-debriefs"
             "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather"; "panel-watch-free" ]
           [ "panel-scoreboard"; "panel-scoreboard" ]
 
@@ -6931,6 +6931,128 @@ let private dossierRows () =
           (fun (fragment: string) -> Dossier.sealedNote.Contains fragment)
           "when this game is final"
           "is live" ]
+
+let private editionRows () =
+    let t0 = DateTimeOffset.Parse "2026-11-30T20:00:00Z"
+    let game (id: string) (sport: Sport) (start: int) (finalized: string option) : Desk.Game =
+        { Id = id; Sport = sport; League = ""; Day = None; Home = "H" + id; Away = "A" + id
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(t0.AddHours(float start)); RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = finalized }
+    let cand (g: Desk.Game) (state: Desk.GameState) : Edition.Candidate =
+        { Game = g; State = state; NamedCondition = false; FreeOta = false; NationalTv = false; HasDebrief = false }
+    let leadId (cs: Edition.Candidate list) = Edition.chooseLead cs |> Option.map (fun (c, _) -> c.Game.Id)
+    let live = Desk.InProgress(50, 48)
+    let fin = Desk.Final(100, 90, false)
+    let brief (id: string) : Desk.Brief =
+        { Id = None; BriefType = None; Text = Some "x"; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = Some id; Date = None }
+    let item (g: Desk.Game) : Edition.ReaderItem = { Game = g; State = Desk.Scheduled; Brief = brief g.Id }
+
+    [ Verify.check "Edition.filters: five pills in the owner's order, each with its own key (so the pill can be found and the choice read back)"
+          (fun (keys: string list) -> (Edition.allFilters |> List.map Edition.filterKey) = keys && List.length (List.distinct keys) = 5)
+          [ "full"; "lead"; "desk"; "briefs"; "debriefs" ]
+          [ "full"; "lead"; "desk"; "briefs" ]
+
+      Verify.check "Edition.shownSections: each filter shows exactly its sections, and the heading (with the pills) is in every one"
+          (fun (f: Edition.Filter, want: string list) -> Edition.shownSections f = want)
+          (Edition.DeskNightOwl, [ "panel-edition"; "panel-desk-note" ])
+          (Edition.DeskNightOwl, [ "panel-desk-note" ])
+
+      Verify.check "Edition.shownSections: Lead & Picks is the lead and the three picks, and nothing of the reader or the debriefs"
+          (fun (f: Edition.Filter, want: string list) -> Edition.shownSections f = want)
+          (Edition.LeadPicks, [ "panel-edition"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts" ])
+          (Edition.LeadPicks, [ "panel-edition"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-briefs" ])
+
+      Verify.check "Edition.shownSections: the Full Edition shows every section the lens owns"
+          (fun (f: Edition.Filter) -> Edition.shownSections f = Edition.sections)
+          Edition.Full
+          Edition.AllBriefs
+
+      Verify.check "Edition.heroShown: the lead story shows on Full and on Lead & Picks only"
+          (fun (f: Edition.Filter, want: bool) -> Edition.heroShown f = want)
+          (Edition.LeadPicks, true)
+          (Edition.Debriefs, true)
+
+      Verify.check "Edition.filterOfKey: a key names its filter; an unknown key names none"
+          (fun (k: string, want: Edition.Filter option) -> Edition.filterOfKey k = want)
+          ("desk", Some Edition.DeskNightOwl)
+          ("desk", None)
+
+      Verify.check "Edition.chooseLead: a live game in a named late-game state beats a plain live game, even one that starts earlier and is on free TV"
+          (fun (named: bool) ->
+              let a = { cand (game "plain" Sport.NBA 0 None) live with FreeOta = true; NationalTv = true }
+              let b = { cand (game "named" Sport.NHL 3 None) live with NamedCondition = named }
+              leadId [ a; b ] = Some "named")
+          true
+          false
+
+      Verify.check "Edition.chooseLead: a live game beats an upcoming one, and an upcoming one beats a final"
+          (fun (liveFirst: bool) ->
+              let l = cand (game "live" Sport.NBA 5 None) live
+              let u = cand (game "up" Sport.NHL 1 None) Desk.Scheduled
+              let f = { cand (game "fin" Sport.MLB 0 (Some "2026-11-30T19:00:00Z")) fin with HasDebrief = true }
+              (if liveFirst then leadId [ f; u; l ] = Some "live" && leadId [ f; u ] = Some "up" else leadId [ f; u; l ] = Some "fin"))
+          true
+          false
+
+      Verify.check "Edition.chooseLead: inside a tier, free over the air first, then a national network, then the earliest kickoff, then the id"
+          (fun (order: string list) ->
+              let free = { cand (game "free" Sport.NBA 4 None) Desk.Scheduled with FreeOta = true }
+              let nat = { cand (game "nat" Sport.NBA 3 None) Desk.Scheduled with NationalTv = true }
+              let early = cand (game "early" Sport.NBA 1 None) Desk.Scheduled
+              let late = cand (game "late" Sport.NBA 2 None) Desk.Scheduled
+              let twinB = cand (game "b" Sport.NBA 1 None) Desk.Scheduled
+              let twinA = cand (game "a" Sport.NBA 1 None) Desk.Scheduled
+              [ leadId [ late; nat; free; early ]; leadId [ late; nat; early ]; leadId [ late; early ]; leadId [ twinB; twinA ] ] = (order |> List.map Some))
+          [ "free"; "nat"; "early"; "a" ]
+          [ "free"; "nat"; "late"; "a" ]
+
+      Verify.check "Edition.chooseLead: a final leads only when it has a debrief, and then the most recently finished one leads"
+          (fun (hasDebrief: bool) ->
+              let older = { cand (game "older" Sport.NBA 0 (Some "2026-11-30T18:00:00Z")) fin with HasDebrief = hasDebrief }
+              let newer = { cand (game "newer" Sport.NHL 0 (Some "2026-11-30T19:30:00Z")) fin with HasDebrief = hasDebrief }
+              leadId [ older; newer ] = Some "newer")
+          true
+          false
+
+      Verify.check "Edition.chooseLead: no games, or only finals with nothing to say, is no lead (nothing is invented to fill the slot)"
+          (fun (cs: Edition.Candidate list) -> (Edition.chooseLead cs).IsNone)
+          [ cand (game "nodebrief" Sport.NBA 0 (Some "2026-11-30T19:00:00Z")) fin ]
+          [ cand (game "up" Sport.NBA 0 None) Desk.Scheduled ]
+
+      Verify.check "Edition.chooseLead: the reason names the tier (named condition, live, up next, most recent final)"
+          (fun (want: Edition.Reason) ->
+              let named = { cand (game "n" Sport.NBA 0 None) live with NamedCondition = true }
+              (Edition.chooseLead [ named ] |> Option.map snd) = Some want)
+          Edition.LiveNamedCondition
+          Edition.LiveGame
+
+      Verify.check "Edition.phaseLabel: Live, Upcoming, Final"
+          (fun (labels: string list) -> [ Edition.phaseLabel live; Edition.phaseLabel Desk.Scheduled; Edition.phaseLabel fin ] = labels)
+          [ "Live"; "Upcoming"; "Final" ]
+          [ "Live"; "Final"; "Upcoming" ]
+
+      Verify.check "Edition.readerOrder: the sport with the most briefs first, then kickoff within a sport"
+          (fun (ids: string list) ->
+              let items = [ item (game "h1" Sport.NHL 0 None); item (game "n2" Sport.NBA 2 None); item (game "n1" Sport.NBA 1 None) ]
+              (Edition.readerOrder items |> List.map (fun i -> i.Game.Id)) = ids)
+          [ "n1"; "n2"; "h1" ]
+          [ "h1"; "n1"; "n2" ]
+
+      Verify.check "Edition.readerFilter: one sport keeps only that sport; None keeps all"
+          (fun (sport: string option, n: int) ->
+              let items = [ item (game "h1" Sport.NHL 0 None); item (game "n1" Sport.NBA 1 None); item (game "n2" Sport.NBA 2 None) ]
+              List.length (Edition.readerFilter sport items) = n)
+          (Some "NBA", 2)
+          (Some "NBA", 3)
+
+      Verify.check "Edition.readerSports: each sport once, in the reader's order"
+          (fun (n: int) ->
+              let items = [ item (game "h1" Sport.NHL 0 None); item (game "n1" Sport.NBA 1 None); item (game "n2" Sport.NBA 2 None) ]
+              List.length (Edition.readerSports items) = n)
+          2
+          3 ]
 
 let private tablesRows () =
     let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
@@ -7203,6 +7325,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Command palette", finderRows ()
       "Game Dossier", dossierRows ()
       "Standings tables", tablesRows ()
+      "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()

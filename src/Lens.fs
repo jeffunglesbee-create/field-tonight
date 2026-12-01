@@ -41,7 +41,7 @@ let ofQuery (raw: string option) : Lens = raw |> Option.bind ofKey |> Option.def
 let sections (l: Lens) : string list =
     match l with
     | Board -> [ "panel-attention"; "my-slate"; "panel-draw"; "panel-scoreboard" ]
-    | Edition -> [ "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note" ]
+    | Edition -> [ "panel-edition"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note"; "panel-briefs"; "panel-debriefs" ]
     | PickemIntel -> [ "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather" ]
     | Watch -> [ "panel-watch-free" ]
 

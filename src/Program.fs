@@ -674,7 +674,7 @@ let private clearSlateOnFailure () =
     finderGames <- []
     statusLiveCards <- 0
     setRefreshButtonVisible false
-    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather" ] do
+    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-edition"; "panel-briefs"; "panel-debriefs"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
         | el ->
@@ -907,6 +907,21 @@ let private start () =
                                 |> Seq.toList
                             Scoreboard.appendEditorialSignals dn games snaps))
                     Scoreboard.appendMorningAfter dn games
+                // The Edition (Lens 2): lead story, reader, debriefs. Follows the cards' live readings and the viewer's services like the rail does: its own root, disposed with the epoch.
+                match document.getElementById "panel-edition", document.getElementById "panel-briefs", document.getElementById "panel-debriefs" with
+                 | null, _, _ | _, null, _ | _, _, null -> ()
+                 | edMount, brMount, dbMount ->
+                    Solid.createRoot (fun dispose ->
+                        Epoch.onDispose epoch (fun () -> dispose.Invoke())
+                        Solid.createEffect (fun () ->
+                            let snaps : Attention.LiveSnapshot list =
+                                cardHandles.Value
+                                |> Seq.map (fun h ->
+                                    { Attention.Game = h.Game
+                                      Attention.State = h.EffectiveState ()
+                                      Attention.Reading = h.CurrentReading () })
+                                |> Seq.toList
+                            EditionView.render edMount brMount dbMount games briefs snaps (userServices ())))
                 renderBriefCoverage games briefs
                 match document.getElementById "my-slate" with
                 | null -> ()

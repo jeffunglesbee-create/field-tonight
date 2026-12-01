@@ -777,7 +777,7 @@ const main = async () => {
   // V. Phase C: the four lenses (owner 2026-11-30: the 4-lens workspace SUPERSEDES the 2026-11-27 ruling that every section is shown at once). A lens hides the sections that are not its own
   // by class, never removes them; `?lens=` is the state; 1-4 switch; nothing a live game does changes the lens.
   {
-    const LENSES = { board: ['panel-attention', 'my-slate', 'panel-draw', 'panel-scoreboard'], edition: ['panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-desk-note'], pickem: ['panel-pickem', 'panel-tables', 'panel-stats', 'panel-weather'], watch: ['panel-watch-free'] }
+    const LENSES = { board: ['panel-attention', 'my-slate', 'panel-draw', 'panel-scoreboard'], edition: ['panel-edition', 'panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-desk-note', 'panel-briefs', 'panel-debriefs'], pickem: ['panel-pickem', 'panel-tables', 'panel-stats', 'panel-weather'], watch: ['panel-watch-free'] }
     const ALL = Object.values(LENSES).flat()
     const state = page => page.evaluate(ids => ({
       shown: ids.filter(id => { const e = document.getElementById(id); return e && !e.classList.contains('lens-off') && getComputedStyle(e).display !== 'none' && !e.hasAttribute('hidden') }),
@@ -1108,6 +1108,70 @@ const main = async () => {
     const fl = await F.page.evaluate(() => ({ state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '', rows: document.querySelectorAll('#panel-tables .tb__row').length, role: document.querySelector('#panel-tables .tb__state')?.getAttribute('role') }))
     check('a table that cannot be read says so with the reason and draws nothing in its place', fl.rows === 0 && /did not load/.test(fl.state) && fl.role === 'status', JSON.stringify(fl))
     await F.page.close()
+  }
+
+  // AB. Phase E: the Edition (Lens 2). Heading and five pills, the lead story, the pills as filters, the continuous reader, the debriefs; none of the diagnostic eyebrows the owner retired;
+  // debriefs only for Final games and gone under the Spoiler Shield.
+  {
+    const E = await open(`/?date=${DAY}`, { lens: 'edition' }); await E.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await E.page.waitForTimeout(300)
+    const ed = () => E.page.evaluate(() => {
+      const shown = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none' && !e.hasAttribute('hidden') }
+      const hero = document.getElementById('edition-hero')
+      return {
+        title: document.querySelector('#panel-edition .ed-title')?.textContent ?? '',
+        pills: [...document.querySelectorAll('#panel-edition .ed-pill')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')),
+        hero: hero ? { shown: getComputedStyle(hero).display !== 'none', game: hero.getAttribute('data-lead-game'), head: hero.querySelector('.ed-hero__headline')?.textContent ?? '', reason: hero.querySelector('.ed-hero__reason')?.textContent ?? '', badge: hero.querySelector('.ed-badge')?.textContent ?? '', inspect: !!hero.querySelector('[data-inspect-game]') } : null,
+        shown: ['panel-edition', 'panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-desk-note', 'panel-briefs', 'panel-debriefs'].map(id => id + ':' + shown(id)),
+        briefs: [...document.querySelectorAll('#panel-briefs .ed-brief')].map(b => ({ game: b.getAttribute('data-brief-game'), kicker: b.querySelector('.ed-brief__kicker').textContent, text: b.querySelector('.ed-brief__text').textContent })),
+        sportPills: [...document.querySelectorAll('#panel-briefs [data-reader-sport]')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')),
+        debriefs: [...document.querySelectorAll('#panel-debriefs [data-debrief-game]')].map(d => d.getAttribute('data-debrief-game')),
+        // the chrome and the debriefs, NOT the briefs' own prose (a brief may legitimately say a word such as "anchored"; the eyebrows the owner retired were page furniture)
+        text: ['panel-edition', 'panel-briefs', 'panel-debriefs'].map(id => { const c = document.getElementById(id).cloneNode(true); c.querySelectorAll('.ed-brief__text, .ed-hero__dispatch').forEach(n => n.remove()); c.querySelectorAll('.ed-debrief details > :not(summary)').forEach(n => n.remove()); return c.textContent }).join('\n') }
+    })
+    const e0 = await ed()
+    check('the Edition has its heading and the five section pills, Full Edition pressed', e0.title === 'The Edition' && JSON.stringify(e0.pills) === JSON.stringify(['Full Edition:true', 'Lead & Picks:false', 'Desk & Night Owl:false', 'All Game Briefs:false', 'Post-Game Debriefs:false']), JSON.stringify({ t: e0.title, p: e0.pills }))
+    check('the lead story is a game on the slate with a headline, a stated reason, and an Inspect button', !!e0.hero && e0.hero.shown && e0.hero.game && e0.hero.head.length > 3 && /Live|Up next|Most recent final/.test(e0.hero.reason) && e0.hero.inspect
+      && ({ 'Up next': 'Upcoming', 'Live now': 'Live', 'Most recent final': 'Final' }[e0.hero.reason] ?? e0.hero.badge) === e0.hero.badge, JSON.stringify(e0.hero))
+    check('no diagnostic eyebrow, no "Front Page" title, no "Post-game debrief (Amnesty):" prefix anywhere in the Edition', !/J-Architecture|Anchored|Front Page|Post-game debrief \(Amnesty\)|claude-|gemini|haiku/i.test(e0.text), (() => { const m = e0.text.search(/J-Architecture|Anchored|Front Page|Post-game debrief \(Amnesty\)|claude-|gemini|haiku/i); return m < 0 ? '' : e0.text.slice(Math.max(0, m - 80), m + 80) })())
+    check('the reader holds a brief per game that has one, each labelled Live, Upcoming or Final', e0.briefs.length > 0 && e0.briefs.every(b => /· (Live|Upcoming|Final)$/.test(b.kicker) && b.text.length > 0), JSON.stringify(e0.briefs.slice(0, 2)))
+    // the pills are filters
+    const press = async key => { await E.page.click(`#panel-edition .ed-pill[data-edition="${key}"]`); await E.page.waitForTimeout(100); return ed() }
+    const want = { desk: ['panel-edition:true', 'panel-field-pick:false', 'panel-scout-pick:false', 'panel-deep-cuts:false', 'panel-desk-note:true', 'panel-briefs:false', 'panel-debriefs:false'],
+      lead: ['panel-edition:true', 'panel-field-pick:true', 'panel-scout-pick:true', 'panel-deep-cuts:true', 'panel-desk-note:false', 'panel-briefs:false', 'panel-debriefs:false'],
+      briefs: ['panel-edition:true', 'panel-field-pick:false', 'panel-scout-pick:false', 'panel-deep-cuts:false', 'panel-desk-note:false', 'panel-briefs:true', 'panel-debriefs:false'] }
+    for (const key of ['desk', 'lead', 'briefs']) {
+      const r = await press(key)
+      const painted = r.shown.filter(x => !/debriefs/.test(x) || true)
+      // a section with nothing to say is collapsed by the page (data-collapse), so only compare the sections the filter must HIDE and the heading
+      const mustHide = want[key].filter(x => x.endsWith(':false')), mustShow = ['panel-edition:true']
+      check(`the "${key}" pill shows its sections and hides every other`, mustHide.every(x => r.shown.includes(x)) && mustShow.every(x => r.shown.includes(x)) && (key === 'lead') === r.hero.shown, JSON.stringify({ shown: r.shown, hero: r.hero && r.hero.shown }))
+    }
+    await press('full')
+    // the reader's sport filter
+    if (e0.sportPills.length > 2) {
+      const sport = (await E.page.$$eval('#panel-briefs [data-reader-sport]', bs => bs.map(b => b.textContent))).filter(t => t !== 'All')[0]
+      await E.page.click(`#panel-briefs [data-reader-sport]:has-text("${sport}")`); await E.page.waitForTimeout(100)
+      const f = await ed()
+      check(`the reader's sport filter keeps only ${sport}`, f.briefs.length > 0 && f.briefs.length < e0.briefs.length && f.briefs.every(b => b.kicker.startsWith(sport)), JSON.stringify(f.briefs.map(b => b.kicker)))
+      await E.page.click('#panel-briefs [data-reader-sport=""]')
+    } else check('the reader offers a sport filter when the slate has more than one sport with a brief', e0.sportPills.length > 2, JSON.stringify(e0.sportPills))
+    // a debrief only for a game that is Final on the board
+    const finals = await E.page.evaluate(() => [...document.querySelectorAll('.desk-card')].filter(c => /final/i.test((c.querySelector('.desk-card__status') || {}).textContent || '')).map(c => c.getAttribute('data-game-id') || c.id))
+    check('the Edition shows the slate\'s debriefs, and every game with one is a Final game (never a live or upcoming one)', e0.debriefs.length >= 2 && e0.debriefs.every(id => e0.briefs.some(b => b.game === id && /Final$/.test(b.kicker))), JSON.stringify({ debriefs: e0.debriefs, finals }))
+    // Inspect opens the Dossier on that game
+    await E.page.click('#edition-hero [data-inspect-game]'); await E.page.waitForTimeout(250)
+    const ins = await E.page.evaluate(() => ({ open: !document.getElementById('inspector-drawer').hasAttribute('hidden'), title: document.getElementById('dossier-title')?.textContent ?? '' }))
+    check('Inspect Lead Game opens the Dossier on the lead game', ins.open && ins.title.length > 3, JSON.stringify(ins))
+    await E.page.close()
+    // the Spoiler Shield removes the debriefs and the text written after the final whistle
+    const S = await open(`/?date=${DAY}`, { lens: 'edition' }); await S.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {})
+    await S.page.click('#shield-toggle'); await S.page.waitForTimeout(150)
+    const sh = await S.page.evaluate(() => {
+      const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0
+      return { debriefs: vis(document.getElementById('panel-debriefs')), finalText: [...document.querySelectorAll('.ed-brief--final .ed-brief__text')].filter(vis).length, deck: getComputedStyle(document.querySelector('.ed-hero__deck')).filter }
+    })
+    check('with the Shield on there is no debrief, no after-the-whistle brief text, and the lead\'s status line is blurred', !sh.debriefs && sh.finalText === 0 && /blur/.test(sh.deck), JSON.stringify(sh))
+    await S.page.close()
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
