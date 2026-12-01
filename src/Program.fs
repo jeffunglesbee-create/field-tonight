@@ -692,9 +692,29 @@ let private clearSlateOnFailure () =
         | null -> ()
         | el -> el.textContent <- ""
 
+/// field-laboratory's daily capture of where the EFL's matches can be watched in the US (CC-CMD-2026-12-01-efl-streaming-listings). The raw.githubusercontent URL, NOT the laboratory's
+/// Worker: its capture commits carry the CI-skip directive, so the Worker never redeploys on them (verified 404 there, 200 with `access-control-allow-origin: *` here, 2026-12-01).
+let private EFL_LISTINGS_URL = "https://raw.githubusercontent.com/jeffunglesbee-create/field-laboratory/main/data/efl-listings/latest.json"
+/// The listings are pulled IN PARALLEL with the slate and given this long; past it, or on any failure, the slate is drawn with the relay's own outlets, silently (no banner, no placeholder).
+let private EFL_LISTINGS_TIMEOUT_MS = 2500
+
 let private start () =
     promise {
         let epoch = replaceSlateEpoch ()
+
+        // The listings only matter for a slate that is today's or later (they name upcoming matches), and never for a page pinned to a capture (which reads nothing).
+        let wantListings =
+            (queryParam "data").IsNone
+            && (FieldDay.ofIso (viewedDate ()) |> Option.exists (fun d -> not (FieldDay.isBefore d (FieldDay.shift -1 (FieldDay.today ())))))
+        let listingsP : Fable.Core.JS.Promise<EflListings.Overlay> =
+            if not wantListings then Promise.lift EflListings.empty
+            else
+                promise {
+                    let! r = Epoch.fetchText epoch EFL_LISTINGS_TIMEOUT_MS EFL_LISTINGS_URL
+                    return (match r with
+                            | Ok http -> EflListings.decode System.DateTimeOffset.UtcNow http.Body
+                            | Error _ -> EflListings.empty)
+                }
 
         if (queryParam "data").IsNone then
             syncDatePicker (viewedDate ())
@@ -728,6 +748,7 @@ let private start () =
             reportFailed "decode-status" (sprintf "DECODE FAILED: %s" err)
             syncDraw ()
         | Ok payload ->
+            let! listings = listingsP
             // One match under two ids is one card. The archive holds some matches twice, a row with an ESPN event id and a stub in the provider's own
             // scheme with no start time and no score (Desk.withoutShadowedRows, owner ruling 2026-11-22: CC-CMD-2026-11-11-soccer-live-scores, Open
             // question 3). The stub is dropped HERE, once, so the cards, the picks, the stats, the briefs and the poll all see the same slate, and the
@@ -738,6 +759,8 @@ let private start () =
                      | Present rows -> rows
                      | Absent | EmptyOrFailed -> [])
                     (payload.Regular @ payload.Postseason)
+            // The EFL's US outlets, added to `Streams` BEFORE anything is drawn, so the cards, Watch Free, the picks and the Dossier all read the same outlets. An empty overlay changes nothing.
+            let games = games |> List.map (EflListings.withStreams listings)
 
             // The unnamed count is APPENDED, never folded into the game count.
             // `decoded N` is what every check parses, and a payload where one

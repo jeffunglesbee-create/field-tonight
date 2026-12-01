@@ -83,11 +83,13 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0 } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
-  await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
+  await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
     const u = new URL(route.request().url()); const p = u.pathname
+    // field-laboratory's EFL listings: served only when a section asks (a body, or 'fail' for a 500); otherwise unreachable like the other services this check does not mock.
+    if (u.hostname === 'raw.githubusercontent.com') return eflListings === 'fail' ? json(route, { error: 'down' }, 500) : eflListings ? json(route, eflListings) : route.abort()
     // Open-Meteo, answered only when a section asks for it: one reading per requested coordinate (a bare object for one, an array for several), the shape the decoder accepts.
     if (weather && u.hostname.includes('open-meteo')) {
       const n = (u.searchParams.get('latitude') || '').split(',').length
@@ -1382,12 +1384,57 @@ const main = async () => {
     const r = await F.page.evaluate(() => {
       const cards = [...document.querySelectorAll('.desk-card')].filter(c => /Charlton Athletic|MK Dons|Bristol Rovers/.test(c.textContent))
       return { cards: cards.map(c => ({ title: c.querySelector('.desk-card__title, .desk-card__matchup')?.textContent ?? c.textContent.slice(0, 60), tinted: c.querySelectorAll('[data-tint-light]').length })),
-        headings: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent), text: document.getElementById('desk').innerText }
+        headings: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent), text: document.getElementById('desk').innerText, deepCuts: document.getElementById('panel-deep-cuts')?.innerText ?? '' }
     })
     check('the three EFL leagues are groups of their own, not flagged unmodelled', ['EFL Championship', 'EFL League One', 'EFL League Two'].every(n => r.headings.some(h => h.startsWith(n) && !/unmodelled/i.test(h))) && !/UNMODELLED/i.test(r.headings.join('|')), JSON.stringify(r.headings))
     check('an EFL card reads "home v away" (a v, home first), not a neutral "vs"', /MK Dons v Notts County/.test(r.text) && /Charlton Athletic v Derby County/.test(r.text) && !/MK Dons vs/.test(r.text), r.text.slice(0, 200))
+    check('Deep Cuts no longer files the EFL leagues under "Not placed in a window: unmodelled sport"', !/unmodelled sport/i.test(r.deepCuts), r.deepCuts.slice(0, 300))
     check('an EFL league card is tinted from the EFL registry (the three leagues had no colour rows)', r.cards.length === 3 && r.cards.every(c => c.tinted > 0), JSON.stringify(r.cards))
     await F.page.close()
+  }
+
+  // AG. The EFL listings overlay on the page (CC-CMD-2026-12-01-efl-streaming-listings, Part 4): fetched in parallel with the slate, added to the EFL games' outlets, never defaulted, silent on failure.
+  {
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const epl = body.games.regular.find(g => g.sport === 'EPL')
+    const efl = (id, sport, home, away) => ({ ...epl, id, sport, league: sport, home, away, home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null,
+      opening_odds: null, closing_odds: null, start_time: '2026-10-10T14:00:00.000Z', venue: 'Ground', streams: null, espn_event_id: id })
+    body.games.regular.push(efl('efl-a', 'EFL League One', 'MK Dons', 'Notts County'), efl('efl-b', 'EFL League Two', 'Bristol Rovers', 'Tranmere Rovers'), efl('efl-c', 'EFL Championship', 'Charlton Athletic', 'Derby County'), efl('efl-d', 'EFL Championship', 'Bristol City', 'Swansea City'))
+    const stamp = '2026-10-10T13:00:00Z'
+    const snap = (capturedAt = stamp) => JSON.stringify({ capturedAt, sources: {
+      wst_l1: { ok: true, events: [{ month: 'October', day: 10, year: 2026, timeEt: '10:00 AM', home: 'MK Dons', away: 'Notts County', services: ['Paramount+', 'Fubo'] }] },
+      wst: { ok: true, events: [{ month: 'October', day: 10, year: 2026, timeEt: '10:00 AM', home: 'Bristol City', away: 'Swansea City', services: ['CBS Sports Network', 'Paramount+', 'Fubo'] }] },
+      roku: { ok: true, programmes: [{ start: '2026-10-10T14:00:00Z', title: 'EFL League Two: Bristol Rovers vs Tranmere Rovers', home: 'Bristol Rovers', away: 'Tranmere Rovers' }] } } })
+    const run = async (eflListings, expectOutlets) => {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+      const errors = []; page.on('pageerror', e => errors.push(String(e)))
+      const seen = await mockRelay(page, { contextBody: JSON.stringify(body), eflListings })
+      await page.clock.setFixedTime(new Date('2026-10-10T13:30:00Z'))
+      await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' }); await page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(300)
+      await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+      const r = await page.evaluate(() => {
+        const cardOf = t => [...document.querySelectorAll('.desk-card')].find(c => c.textContent.includes(t))
+        const out = t => { const c = cardOf(t); return c ? c.innerText : null }
+        return { mk: out('MK Dons'), bristolRovers: out('Bristol Rovers'), charlton: out('Charlton Athletic'), bristolCity: out('Bristol City'), cards: document.querySelectorAll('.desk-card').length,
+          banner: !document.getElementById('failure-banner')?.hidden, status: document.getElementById('decode-status')?.getAttribute('data-state'),
+          watchFree: document.getElementById('panel-watch-free')?.innerText ?? '' }
+      })
+      await page.evaluate(() => [...document.querySelectorAll('.desk-card')].find(c => c.textContent.includes('Bristol City')).querySelector('[data-inspect-btn]').click()); await page.waitForTimeout(250)
+      r.bristolAccess = await page.evaluate(() => [...document.querySelectorAll('#inspector-drawer .dossier__access-row')].map(x => x.textContent))
+      await page.close(); return { ...r, errors, asked: seen.some(u => u.includes('raw.githubusercontent.com')) }
+    }
+    const A = await run(snap())
+    check('the listings are asked for by the page (pull only, one GET) and the slate still decodes', A.asked && A.status === 'ok' && A.errors.length === 0, JSON.stringify({ asked: A.asked, status: A.status, errors: A.errors }))
+    check('a Paramount+ match shows Paramount+ (and not the vMVPD services the listing also names)', /Paramount\+/.test(A.mk) && !/Fubo/.test(A.mk), String(A.mk).slice(0, 200))
+    check('a CBSSN + Paramount+ match offers both ways to watch (the card names the one it can, the Dossier lists them both)', /Paramount\+/.test(A.bristolCity) && A.bristolAccess.some(x => /CBSSN|CBS Sports Net/.test(x)) && A.bristolAccess.some(x => /Paramount\+/.test(x)), JSON.stringify(A.bristolAccess))
+    check('a Golazo match is free and reaches Watch Free', /Golazo/.test(A.bristolRovers) && /Bristol Rovers/.test(A.watchFree) && /Golazo/.test(A.watchFree), JSON.stringify({ card: String(A.bristolRovers).slice(0, 120), wf: A.watchFree.slice(0, 200) }))
+    check('a match the listings do not name is NOT given Paramount+ (absence is a signal)', !/Paramount\+|Golazo|CBSSN/.test(A.charlton), String(A.charlton).slice(0, 200))
+    const S = await run(snap('2026-10-07T13:00:00Z'))
+    check('a snapshot more than 48 hours old is not believed: nothing is added, nothing is said', !/Paramount\+/.test(S.mk) && !/Golazo/.test(S.bristolRovers) && !S.banner && S.errors.length === 0, JSON.stringify({ mk: String(S.mk).slice(0, 80), banner: S.banner }))
+    const F = await run('fail')
+    check('listings that fail (500) are silent: the slate draws, nothing is added, there is no banner', F.cards >= 14 && F.status === 'ok' && !F.banner && !/Paramount\+/.test(F.mk) && F.errors.length === 0, JSON.stringify({ cards: F.cards, status: F.status, banner: F.banner, errors: F.errors }))
+    const U = await run(null)
+    check('listings that cannot be reached at all are silent too', U.status === 'ok' && !U.banner && U.errors.length === 0 && !/Paramount\+/.test(U.mk), JSON.stringify({ status: U.status, banner: U.banner, errors: U.errors }))
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
