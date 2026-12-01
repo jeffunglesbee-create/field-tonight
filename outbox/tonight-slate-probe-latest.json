@@ -1,9 +1,9 @@
 {
- "probedAt": "2026-12-01T19:02:59.546Z",
+ "probedAt": "2026-12-01T19:32:26.729Z",
  "date": "2026-12-01",
  "relay": {
   "rows": 49,
-  "withOdds": 21,
+  "withOdds": 43,
   "bySport": {
    "NBA": {
     "n": 8,
@@ -19,11 +19,11 @@
    },
    "EFL League One": {
     "n": 12,
-    "odds": 0
+    "odds": 11
    },
    "EFL League Two": {
     "n": 11,
-    "odds": 0
+    "odds": 11
    },
    "MLS": {
     "n": 8,
@@ -61,8 +61,8 @@
   "state": "ok",
   "banner": false,
   "cards": 49,
-  "cardsWithOdds": 21,
-  "noOdds": 28,
+  "cardsWithOdds": 43,
+  "noOdds": 6,
   "groups": [
    "EFL League One · 12",
    "EFL League Two · 11",
@@ -79,18 +79,18 @@
   "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Indiana Pacers\nprime time\nPhiladelphia 76ers vs Memphis Grizzlies\nprime time\nMiami Heat vs Atlanta Hawks\nprime time\nChi",
   "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPacers @ Cavaliers\nlevel with 2 others on the same signals: Grizzlies @ 76ers; Clippers @ Suns\nJames Harden is 8 assists from 9,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nC",
   "eflCards": [
-   "GAUGHAN GROUP STADIUM | Leyton Orient v Peterborough | 0–0 | In progress | 3' | 56°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "OAKWELL | Barnsley v Wycombe | — | Scheduled 2:45 PM EST | 59°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "BLOOMFIELD ROAD | Blackpool v Luton | — | Scheduled 2:45 PM EST | 55°F · rain | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "VALLEY PARADE | Bradford v MK Dons | — | Scheduled 2:45 PM EST | 58°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "CLEDARA ABBEY STADIUM | Cambridge v Leicester | — | Scheduled 2:45 PM EST | 56°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "JOHN SMITH'S STADIUM | Huddersfield v Stevenage | — | Scheduled 2:45 PM EST | 59°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "ONE CALL STADIUM | Mansfield v Stockport | — | Scheduled 2:45 PM EST | 57°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "MEADOW LANE | Notts County v Wimbledon | — | Scheduled 2:45 PM EST | 59°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "THE KASSAM STADIUM | Oxford Utd v Sheffield Wed | — | Scheduled 2:45 PM EST | 57°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "HOME PARK | Plymouth v Bromley | — | Scheduled 2:45 PM EST | 57°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "WHAM STADIUM | Accrington v Crewe | — | Scheduled 2:45 PM EST | 56°F · rain | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "THE COMPLETELY-SUZUKI STADIUM | Cheltenham v Rochdale | — | Scheduled 2:45 PM EST | 58°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics"
+   "GAUGHAN GROUP STADIUM | Leyton Orient v Peterborough | 0–0 | In progress | 32' | 56°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "OAKWELL | Barnsley v Wycombe | — | Scheduled 2:45 PM EST | 59°F · rain | draftkings ML +175 / +125 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Barnsley 34% · draw 24% · Wycombe 42% | BRIEF › | No lineup source ",
+   "BLOOMFIELD ROAD | Blackpool v Luton | — | Scheduled 2:45 PM EST | 55°F · rain | draftkings ML +380 / -165 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Blackpool 20% · draw 21% · Luton 59% | BRIEF › | No lineup s",
+   "VALLEY PARADE | Bradford v MK Dons | — | Scheduled 2:45 PM EST | 58°F · rain | draftkings ML +115 / +220 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Bradford 44% · draw 27% · MK Dons 30% | BRIEF › | No lineup s",
+   "CLEDARA ABBEY STADIUM | Cambridge v Leicester | — | Scheduled 2:45 PM EST | 56°F | draftkings ML +310 / -125 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Cambridge 23% · draw 25% · Leicester 52% | BRIEF › | No l",
+   "JOHN SMITH'S STADIUM | Huddersfield v Stevenage | — | Scheduled 2:45 PM EST | 59°F · rain | draftkings ML -230 / +600 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Huddersfield 66% · draw 21% · Stevenage 13% | BR",
+   "ONE CALL STADIUM | Mansfield v Stockport | — | Scheduled 2:45 PM EST | 57°F | draftkings ML +295 / -125 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Mansfield 24% · draw 24% · Stockport 52% | BRIEF › | No lineup",
+   "MEADOW LANE | Notts County v Wimbledon | — | Scheduled 2:45 PM EST | 59°F | draftkings ML -135 / +360 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Notts County 54% · draw 26% · Wimbledon 20% | BRIEF › | No lineu",
+   "THE KASSAM STADIUM | Oxford Utd v Sheffield Wed | — | Scheduled 2:45 PM EST | 57°F | betrivers ML +125 / +175 · O/U 2.5 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Oxford Utd 40% · draw 27% · Sheffield Wed 33% ",
+   "HOME PARK | Plymouth v Bromley | — | Scheduled 2:45 PM EST | 57°F | draftkings ML -275 / +650 (one snapshot, 2026-12-01T19:30:29.420Z) | win prob — Plymouth 69% · draw 18% · Bromley 13% | BRIEF › | No lineup source for t",
+   "WHAM STADIUM | Accrington v Crewe | — | Scheduled 2:45 PM EST | 56°F · rain | draftkings ML +125 / +210 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Accrington 42% · draw 27% · Crewe 31% | BRIEF › | No lineup so",
+   "THE COMPLETELY-SUZUKI STADIUM | Cheltenham v Rochdale | — | Scheduled 2:45 PM EST | 58°F | draftkings ML -105 / +255 (one snapshot, 2026-12-01T19:30:29.770Z) | win prob — Cheltenham 48% · draw 25% · Rochdale 26% | BRIEF "
   ]
  },
  "errors": []
