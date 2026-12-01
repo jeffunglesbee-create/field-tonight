@@ -5569,11 +5569,20 @@ let private entries : (string * string * string * string) list =
     "World Cup", "Uzbekistan", "#ffffff", "#0072CE"
   ]
 
+/// The table a league's clubs are looked up in. The EFL's three leagues and the EFL Cup are ONE club registry (the same 72 clubs; a club's brand colours do not change with the
+/// competition it plays tonight), so "EFL Championship", "EFL League One" and "EFL League Two" read the rows filed under "EFL Cup" (2026-12-01: the three leagues had no rows and every
+/// one of their cards was untinted). One explicit mapping, not a search: any other league reads its own rows, and a spelling absent from them is still no colour.
+let private registryOf (league: string) : string =
+    match league with
+    | "EFL Championship" | "EFL League One" | "EFL League Two" -> "EFL Cup"
+    | other -> other
+
 /// The club's brand colour, or None. None is the honest answer for a spelling
 /// this table has never seen — never the nearest match, and never a default.
 let tryBrand (league: string) (team: string) : string option =
+    let registry = registryOf league
     entries
-    |> List.tryPick (fun (l, n, hex, _) -> if l = league && n = team then Some hex else None)
+    |> List.tryPick (fun (l, n, hex, _) -> if l = registry && n = team then Some hex else None)
 
 /// Every colour the club offers, PRIMARY FIRST, or an empty list.
 ///
@@ -5581,9 +5590,10 @@ let tryBrand (league: string) (team: string) : string option =
 /// empty list and a one-colour list are different: the first is a spelling this
 /// table has never seen, the second is a club with no second colour.
 let tryColours (league: string) (team: string) : string list =
+    let registry = registryOf league
     entries
     |> List.tryPick (fun (l, n, hex, alt) ->
-        if l = league && n = team then Some (if alt = "" then [ hex ] else [ hex; alt ])
+        if l = registry && n = team then Some (if alt = "" then [ hex ] else [ hex; alt ])
         else None)
     |> Option.defaultValue []
 

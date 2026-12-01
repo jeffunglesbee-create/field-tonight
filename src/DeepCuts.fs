@@ -31,7 +31,7 @@ open Scout
 //
 // NOT PLACED, each counted and named rather than dropped:
 //   - no kickoff time (golf round rows carry none);
-//   - unmodelled sport (EFL Championship/League One/League Two, IPL, UFL, PGA Tour —
+//   - unmodelled sport (IPL, UFL, PGA Tour; the three EFL leagues were modelled 2026-12-01 —
 //     where `Modelled = false`, so the sport is outside Scout's domain regardless of shape);
 //   - not a two-sided contest (golf's leaderboard when carrying a kickoff: `Modelled = true`
 //     and `Matchup = NotAContest _`);

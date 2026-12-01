@@ -301,7 +301,7 @@ let gateTournamentStakes (game: Game) : Gate =
     | Sport.NBA -> embedded "the NBA Cup is played inside the league season"
     | Sport.CFB -> embedded "playoff and bowl stages are played inside the college season"
     | Sport.AFL | Sport.AFLW | Sport.MLB | Sport.MLS | Sport.WNBA | Sport.NFL | Sport.CFL
-    | Sport.LaLiga | Sport.Bundesliga | Sport.EPL | Sport.Ligue1 | Sport.SerieA | Sport.NHL | Sport.IPL | Sport.UFL ->
+    | Sport.LaLiga | Sport.Bundesliga | Sport.EPL | Sport.Ligue1 | Sport.SerieA | Sport.EFLChampionship | Sport.EFLLeagueOne | Sport.EFLLeagueTwo | Sport.NHL | Sport.IPL | Sport.UFL ->
         { Name = name; Answer = DoesNotQualify(sprintf "a regular-season league fixture (%s)" competition) }
     | Sport.Golf | Sport.PGATour ->
         { Name = name; Answer = Unanswerable "a tournament classification for individual-event sports (none ruled)" }

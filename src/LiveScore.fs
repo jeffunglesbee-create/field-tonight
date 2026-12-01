@@ -63,6 +63,10 @@ let liveSportKey (sport: Sport) : string option =
     | Sport.FIFAWorldCup -> Some "wc26"
     | Sport.EFLCup -> Some "eflcup"
     | Sport.EFLTrophy -> Some "efltrophy"
+    // field-relay-nba `V2_LEAGUES` keys; each answered 200 on the deployed relay 2026-12-01 (field-laboratory `5f881151`).
+    | Sport.EFLChampionship -> Some "eflchamp"
+    | Sport.EFLLeagueOne -> Some "eflone"
+    | Sport.EFLLeagueTwo -> Some "efltwo"
     | Sport.FACup -> Some "facup"
     // The other sports the relay's /v2/games serves (field-relay-nba `V2_LEAGUES`, read 2026-11-22: nba, nhl, mlb, wnba, afl, nfl, cfb). Owner, 2026-11-22: "NBA and NHL are needed ... other sports are needed as well"
     // (docs/CC-CMD-2026-11-11-live-scores-other-sports.md). Tennis and golf have keys too (atp, wta, pga) and a different shape (an event, not a contest): not here.

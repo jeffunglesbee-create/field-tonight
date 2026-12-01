@@ -284,6 +284,12 @@ type Sport =
     /// `homeAway`, the same code that serves EFL Cup and EFL Trophy; the first
     /// archived row has not been read yet (see sport-registry-check).
     | FACup
+    /// England's second, third and fourth tiers (ESPN `eng.2`, `eng.3`, `eng.4`). The relay seeds them under the labels "EFL Championship", "EFL League One" and "EFL League Two"
+    /// (field-relay-nba `SOCCER_LEAGUE_LABELS`; feed keys `eflchamp`, `eflone`, `efltwo`). Ported from field-laboratory `5f881151`, which read the convention off nine sampled rows (the
+    /// home club's own ground is the venue in every one). Three cases and not one: a case carries its own feed key (`LiveScore.liveSportKey`) and `sportOfString` resolves one label to one case.
+    | EFLChampionship
+    | EFLLeagueOne
+    | EFLLeagueTwo
     /// North American basketball and ice hockey. The `Matchup` type's own
     /// documentation names both as "Away @ Home" — a statement already made in
     /// this file, not a convention imported from outside it.
@@ -367,7 +373,7 @@ type SportMeta =
 /// cases in this file's Sport DU, subtracts the payload-carrying one, and
 /// requires the two numbers to agree -- so a case added above and forgotten
 /// here fails the run.
-let allSports = [ Sport.AFL; Sport.AFLW; Sport.MLB; Sport.MLS; Sport.WNBA; Sport.EFLCup; Sport.NFL; Sport.CFL; Sport.CFB; Sport.LaLiga; Sport.Bundesliga; Sport.EPL; Sport.Ligue1; Sport.SerieA; Sport.UEFAChampionsLeague; Sport.UEFAChampionsLeagueQualifying; Sport.UEFAEuropaLeague; Sport.UEFAEuropaLeagueQualifying; Sport.UEFAEuropaConferenceLeague; Sport.UEFAEuropaConferenceLeagueQualifying; Sport.FIFAWorldCup; Sport.EFLTrophy; Sport.FACup; Sport.NBA; Sport.NHL; Sport.Golf; Sport.PGATour; Sport.IPL; Sport.UFL ]
+let allSports = [ Sport.AFL; Sport.AFLW; Sport.MLB; Sport.MLS; Sport.WNBA; Sport.EFLCup; Sport.NFL; Sport.CFL; Sport.CFB; Sport.LaLiga; Sport.Bundesliga; Sport.EPL; Sport.Ligue1; Sport.SerieA; Sport.UEFAChampionsLeague; Sport.UEFAChampionsLeagueQualifying; Sport.UEFAEuropaLeague; Sport.UEFAEuropaLeagueQualifying; Sport.UEFAEuropaConferenceLeague; Sport.UEFAEuropaConferenceLeagueQualifying; Sport.FIFAWorldCup; Sport.EFLTrophy; Sport.FACup; Sport.EFLChampionship; Sport.EFLLeagueOne; Sport.EFLLeagueTwo; Sport.NBA; Sport.NHL; Sport.Golf; Sport.PGATour; Sport.IPL; Sport.UFL ]
 
 let sportMeta (sport: Sport) : SportMeta =
     match sport with
@@ -479,6 +485,10 @@ let sportMeta (sport: Sport) : SportMeta =
     | Sport.FIFAWorldCup -> { Label = "FIFA World Cup"; Matchup = HomeVersusAway; IsSoccer = true; Modelled = true; Omission = None }
     | Sport.EFLTrophy -> { Label = "EFL Trophy"; Matchup = HomeVersusAway; IsSoccer = true; Modelled = true; Omission = None }
     | Sport.FACup -> { Label = "FA Cup"; Matchup = HomeVersusAway; IsSoccer = true; Modelled = true; Omission = None }
+    // The three EFL leagues (field-laboratory `5f881151`): home side first, `v`, the home club's own ground as the venue.
+    | Sport.EFLChampionship -> { Label = "EFL Championship"; Matchup = HomeVersusAway; IsSoccer = true; Modelled = true; Omission = None }
+    | Sport.EFLLeagueOne -> { Label = "EFL League One"; Matchup = HomeVersusAway; IsSoccer = true; Modelled = true; Omission = None }
+    | Sport.EFLLeagueTwo -> { Label = "EFL League Two"; Matchup = HomeVersusAway; IsSoccer = true; Modelled = true; Omission = None }
     | Sport.NBA -> { Label = "NBA"; Matchup = AwayAtHome; IsSoccer = false; Modelled = true; Omission = None }
     | Sport.NHL -> { Label = "NHL"; Matchup = AwayAtHome; IsSoccer = false; Modelled = true; Omission = None }
     | Sport.PGATour ->
@@ -576,6 +586,10 @@ let sportOfString (raw: string) : Sport =
     | "FIFA World Cup" -> Sport.FIFAWorldCup
     | "EFL Trophy" -> Sport.EFLTrophy
     | "FA Cup" -> Sport.FACup
+    // The relay's own labels, verbatim; no case fold and no alias, like every other soccer entry.
+    | "EFL Championship" -> Sport.EFLChampionship
+    | "EFL League One" -> Sport.EFLLeagueOne
+    | "EFL League Two" -> Sport.EFLLeagueTwo
     | "NBA" -> Sport.NBA
     | "NHL" -> Sport.NHL
     // Two labels, one competition. The relay's games table carries BOTH "WNBA"

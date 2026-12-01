@@ -1371,6 +1371,25 @@ const main = async () => {
     await R.page.close()
   }
 
+  // AF. The EFL's three leagues (CC-CMD-2026-12-01-efl-streaming-listings, Part 1): modelled, home first with a v, tinted, and not "unmodelled".
+  {
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const epl = body.games.regular.find(g => g.sport === 'EPL')
+    const efl = (id, sport, home, away, hh) => ({ ...epl, id, sport, league: sport, home, away, home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null,
+      opening_odds: null, closing_odds: null, start_time: `2026-10-10T${hh}:00:00.000Z`, venue: 'Stadium MK', streams: null, espn_event_id: id })
+    body.games.regular.push(efl('efl-ch-1', 'EFL Championship', 'Charlton Athletic', 'Derby County', '14'), efl('efl-l1-1', 'EFL League One', 'MK Dons', 'Notts County', '14'), efl('efl-l2-1', 'EFL League Two', 'Bristol Rovers', 'Tranmere Rovers', '14'))
+    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+    const r = await F.page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.desk-card')].filter(c => /Charlton Athletic|MK Dons|Bristol Rovers/.test(c.textContent))
+      return { cards: cards.map(c => ({ title: c.querySelector('.desk-card__title, .desk-card__matchup')?.textContent ?? c.textContent.slice(0, 60), tinted: c.querySelectorAll('[data-tint-light]').length })),
+        headings: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent), text: document.getElementById('desk').innerText }
+    })
+    check('the three EFL leagues are groups of their own, not flagged unmodelled', ['EFL Championship', 'EFL League One', 'EFL League Two'].every(n => r.headings.some(h => h.startsWith(n) && !/unmodelled/i.test(h))) && !/UNMODELLED/i.test(r.headings.join('|')), JSON.stringify(r.headings))
+    check('an EFL card reads "home v away" (a v, home first), not a neutral "vs"', /MK Dons v Notts County/.test(r.text) && /Charlton Athletic v Derby County/.test(r.text) && !/MK Dons vs/.test(r.text), r.text.slice(0, 200))
+    check('an EFL league card is tinted from the EFL registry (the three leagues had no colour rows)', r.cards.length === 3 && r.cards.every(c => c.tinted > 0), JSON.stringify(r.cards))
+    await F.page.close()
+  }
+
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).
   // The crafted game: Cavaliers v Hawks, scheduled, on MSG (a listed local outlet), no odds, so Gate B is the ONLY gate that can qualify it. Harden (CLE) is 8 assists from 9,000 career
   // assists in the capture of 2026-11-30.

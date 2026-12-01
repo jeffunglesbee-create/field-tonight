@@ -5268,5 +5268,68 @@ export const MUTATIONS = [
   "replace": "signed (r.GoalsFor - r.GoalsAgainst); string r.Points; sprintf \"%d-%d\" r.GoalsAgainst r.GoalsFor ]",
   "caughtBy": "Splits.standingsFor EPL",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-championship-convention-flipped",
+  "file": "src/Desk.fs",
+  "claim": "the EFL Championship is written away first with an @",
+  "find": "    | Sport.EFLChampionship -> { Label = \"EFL Championship\"; Matchup = HomeVersusAway;",
+  "replace": "    | Sport.EFLChampionship -> { Label = \"EFL Championship\"; Matchup = AwayAtHome;",
+  "caughtBy": "read home first, with a v",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-league-one-label-resolves-wrong",
+  "file": "src/Desk.fs",
+  "claim": "the relay's \"EFL League One\" resolves to the League Two case",
+  "find": "    | \"EFL League One\" -> Sport.EFLLeagueOne",
+  "replace": "    | \"EFL League One\" -> Sport.EFLLeagueTwo",
+  "caughtBy": "each resolve to their own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-league-two-not-soccer",
+  "file": "src/Desk.fs",
+  "claim": "the EFL League Two is not flagged as football",
+  "find": "    | Sport.EFLLeagueTwo -> { Label = \"EFL League Two\"; Matchup = HomeVersusAway; IsSoccer = true;",
+  "replace": "    | Sport.EFLLeagueTwo -> { Label = \"EFL League Two\"; Matchup = HomeVersusAway; IsSoccer = false;",
+  "caughtBy": "each resolve to their own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-live-key-mistyped",
+  "file": "src/LiveScore.fs",
+  "claim": "the EFL Championship asks the relay for its name lower-cased",
+  "find": "    | Sport.EFLChampionship -> Some \"eflchamp\"",
+  "replace": "    | Sport.EFLChampionship -> Some \"eflchampionship\"",
+  "caughtBy": "ask for the relay's keys",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-colours-only-league-one",
+  "file": "src/TeamColours.fs",
+  "claim": "only League One reads the EFL registry",
+  "find": "    | \"EFL Championship\" | \"EFL League One\" | \"EFL League Two\" -> \"EFL Cup\"",
+  "replace": "    | \"EFL League One\" -> \"EFL Cup\"",
+  "caughtBy": "all three EFL leagues",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-colours-registry-leaks",
+  "file": "src/TeamColours.fs",
+  "claim": "every league reads the EFL registry",
+  "find": "    | other -> other",
+  "replace": "    | _ -> \"EFL Cup\"",
+  "caughtBy": "does not borrow",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-league-is-a-tournament",
+  "file": "src/Scout.fs",
+  "claim": "an EFL league fixture is a tournament match",
+  "find": "    | Sport.FACup | Sport.EFLCup | Sport.EFLTrophy | Sport.FIFAWorldCup\n",
+  "replace": "    | Sport.FACup | Sport.EFLCup | Sport.EFLTrophy | Sport.FIFAWorldCup | Sport.EFLChampionship\n",
+  "caughtBy": "Gate D: the three EFL leagues each answer no",
+  "origin": "field-tonight"
  }
 ]

@@ -7251,6 +7251,66 @@ let private splitsRows () =
           Sport.EPL
           Sport.NBA ]
 
+let private eflRows () =
+    let game (sport: Sport) (home: string) (away: string) : Desk.Game =
+        { Id = "efl"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "efl"; BsdEventId = None; FinalizedAt = None }
+    [ // ported from field-laboratory `5f881151` (the same three claims, with the counterexample being the bug itself: the label left unrecognised writes a neutral `vs`)
+      Verify.check "the EFL Championship, League One and League Two read home first, with a v"
+          (fun cases -> cases |> List.forall (fun (sport, home, away, expected) -> matchupText sport home away = expected))
+          [ (Sport.EFLChampionship, "Swansea", "Cardiff", "Swansea v Cardiff")
+            (Sport.EFLLeagueOne, "Peterborough", "Cambridge", "Peterborough v Cambridge")
+            (Sport.EFLLeagueTwo, "Bristol Rovers", "Tranmere", "Bristol Rovers v Tranmere") ]
+          [ (Sport.Unrecognised "EFL Championship", "Swansea", "Cardiff", "Swansea v Cardiff") ]
+
+      Verify.check "the relay's three EFL labels each resolve to their own modelled football case"
+          (fun pairs ->
+              pairs |> List.forall (fun (label, sport) -> sportOfString label = sport && (sportMeta sport).Label = label && (sportMeta sport).Modelled && (sportMeta sport).IsSoccer))
+          [ ("EFL Championship", Sport.EFLChampionship); ("EFL League One", Sport.EFLLeagueOne); ("EFL League Two", Sport.EFLLeagueTwo) ]
+          [ ("EFL Championship", Sport.EFLLeagueOne) ]
+
+      Verify.check "the EFL Championship, League One and League Two ask for the relay's keys eflchamp, eflone and efltwo"
+          (fun pairs -> pairs |> List.forall (fun (sport, key) -> LiveScore.liveSportKey sport = Some key))
+          [ (Sport.EFLChampionship, "eflchamp"); (Sport.EFLLeagueOne, "eflone"); (Sport.EFLLeagueTwo, "efltwo") ]
+          [ (Sport.EFLChampionship, "eflchampionship") ]
+
+      // The three leagues draw their colours from the EFL club registry (the rows filed under "EFL Cup"); any other league still reads only its own rows.
+      Verify.check "an EFL league's club has the colours the EFL registry holds for it (the cards were untinted)"
+          (fun (league: string, team: string) -> TeamColours.tryColours league team <> [] && TeamColours.tryColours league team = TeamColours.tryColours "EFL Cup" team)
+          ("EFL League One", "MK Dons")
+          ("EFL League One", "Nowhere Rovers")
+
+      Verify.check "all three EFL leagues read the registry, not only the first"
+          (fun (league: string) -> TeamColours.tryColours league "Swansea City" = TeamColours.tryColours "EFL Cup" "Swansea City" && TeamColours.tryColours league "Swansea City" <> [])
+          "EFL League Two"
+          "Premier League"
+
+      Verify.check "a league that is not an EFL league does not borrow the EFL registry (a spelling it has never seen is still no colour)"
+          (fun (league: string) -> TeamColours.tryColours league "MK Dons" = [])
+          "Premier League"
+          "EFL League One"
+
+      // Gate D: a league fixture is not a tournament match, like the Premier League's
+      Verify.check "Gate D: an EFL league fixture does not qualify as tournament stakes (a regular-season league fixture), and an EFL Cup one does"
+          (fun (sport: Sport, qualifies: bool) ->
+              match (Scout.gateTournamentStakes (game sport "A" "B")).Answer with
+              | Scout.Qualifies _ -> qualifies
+              | Scout.DoesNotQualify _ -> not qualifies
+              | Scout.Unanswerable _ -> false)
+          (Sport.EFLLeagueOne, false)
+          (Sport.EFLCup, false)
+
+      Verify.check "Gate D: the three EFL leagues each answer no, naming the competition"
+          (fun (sport: Sport) ->
+              match (Scout.gateTournamentStakes (game sport "A" "B")).Answer with
+              | Scout.DoesNotQualify why -> why.Contains (sportMeta sport).Label
+              | _ -> false)
+          Sport.EFLChampionship
+          Sport.EFLCup ]
+
 let private tablesRows () =
     let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
         { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -7532,6 +7592,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Command palette", finderRows ()
       "Game Dossier", dossierRows ()
       "Standings tables", tablesRows ()
+      "EFL leagues", eflRows ()
       "Matchup splits", splitsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
