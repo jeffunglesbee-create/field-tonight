@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01T00:40:45.482Z",
+  "generated_at": "2026-12-01T00:40:41.271Z",
   "mode": "full",
-  "sha": "9095003c571c31945237c471f244c5b588e15ad8",
+  "sha": "b3665d01d5b1f609806e247376054eca0dad5349",
   "dirty": false,
   "total": 14,
   "passed": 13,
@@ -29,7 +29,7 @@
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 12
+      "seconds": 17
     },
     {
       "id": "scaffold",
@@ -59,19 +59,19 @@
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 4
+      "seconds": 6
     },
     {
       "id": "fieldday",
       "name": "a raw string cannot be passed as FieldDay (compile the violation)",
       "outcome": "pass",
-      "seconds": 5
+      "seconds": 6
     },
     {
       "id": "harness-self-tests",
       "name": "the checkers' own logic (mutation engine, merge, outbox pairing, probes, this gate)",
       "outcome": "pass",
-      "seconds": 0
+      "seconds": 1
     },
     {
       "id": "mutation-anchors",
@@ -95,7 +95,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 45
+      "seconds": 47
     }
   ]
 }
