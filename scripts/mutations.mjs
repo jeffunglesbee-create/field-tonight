@@ -4449,5 +4449,77 @@ export const MUTATIONS = [
   "replace": "        { Name = name; Answer = Qualifies(sprintf \"a regular-season league fixture (%s)\" competition) }",
   "caughtBy": "regular-season",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-shortcut-works-in-fields",
+  "file": "src/Lens.fs",
+  "claim": "a digit typed in a field is not a lens key",
+  "find": "    if inField || modifier || drawerOpen then None",
+  "replace": "    if modifier || drawerOpen then None",
+  "caughtBy": "owns the key",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-shortcut-ignores-modifier",
+  "file": "src/Lens.fs",
+  "claim": "Ctrl-2 and Cmd-2 are the browser's tab keys",
+  "find": "    if inField || modifier || drawerOpen then None",
+  "replace": "    if inField || drawerOpen then None",
+  "caughtBy": "modifier held",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-shortcut-works-with-drawer-open",
+  "file": "src/Lens.fs",
+  "claim": "with the game drawer open the digits are left alone",
+  "find": "    if inField || modifier || drawerOpen then None",
+  "replace": "    if inField || modifier then None",
+  "caughtBy": "drawer open",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-default-is-edition",
+  "file": "src/Lens.fs",
+  "claim": "the default lens is the Board",
+  "find": "|> Option.defaultValue Board",
+  "replace": "|> Option.defaultValue Edition",
+  "caughtBy": "Board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-shortcut-zero-based",
+  "file": "src/Lens.fs",
+  "claim": "the keys are 1-4, not 0-3",
+  "find": "|> List.findIndex ((=) l) |> (+) 1 |> string",
+  "replace": "|> List.findIndex ((=) l) |> (+) 0 |> string",
+  "caughtBy": "Lens.shortcut",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-board-loses-draw",
+  "file": "src/Lens.fs",
+  "claim": "the draw is a Board section",
+  "find": "    | Board -> [ \"panel-attention\"; \"my-slate\"; \"panel-draw\"; \"panel-scoreboard\" ]",
+  "replace": "    | Board -> [ \"panel-attention\"; \"my-slate\"; \"panel-scoreboard\" ]",
+  "caughtBy": "exactly one lens",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-key-renamed",
+  "file": "src/Lens.fs",
+  "claim": "the URL value for Pick'em & Intel is pickem",
+  "find": "    | PickemIntel -> \"pickem\"",
+  "replace": "    | PickemIntel -> \"pickemintel\"",
+  "caughtBy": "URL values",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-lens-unknown-section-is-board",
+  "file": "src/Lens.fs",
+  "claim": "an id in no lens names no lens",
+  "find": "let lensOfSection (id: string) : Lens option = all |> List.tryFind (fun l -> sections l |> List.contains id)",
+  "replace": "let lensOfSection (id: string) : Lens option = all |> List.tryFind (fun l -> sections l |> List.contains id) |> Option.orElse (Some Board)",
+  "caughtBy": "in no lens",
+  "origin": "field-tonight"
  }
 ]

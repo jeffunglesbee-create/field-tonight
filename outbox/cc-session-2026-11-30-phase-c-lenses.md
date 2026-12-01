@@ -24,3 +24,7 @@ What happened to the two checks, neither silenced:
 ## Not done in this commit (Phase C continues)
 
 Global My TV control, Spoiler Shield upgrade (ribbon, persistence, masks), the filter pills, and the command palette are the next increments of Phase C and are not in this commit. The drawer-open case of the key rule has no browser check yet: the drawer is Phase D (the suite proves the rule).
+
+## Mutation entries (second commit)
+
+8 entries (525 -> 533), run locally: 8 of 8 CAUGHT. Anchors 533 of 533. Not triggered on a runner yet: the budget ruling is one sharded run at the END of each phase, so Phase C's single run covers every Phase C entry. Until it records them the gate's `mutation-record` row stays red (BELOW THE BAR BY DESIGN, precedent `4226a46`).
