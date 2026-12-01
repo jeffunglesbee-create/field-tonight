@@ -95,3 +95,20 @@ Today's Tuesday snapshot (`2026-12-01-1655Z.json`) had 0 EFL matches on Golazo (
   - Snapshot > 48h old or malformed JSON produces an empty overlay without throwing.
 - [ ] `scripts/render-check.mjs`: verify an EFL fixture renders with `v` separator, Watch/Free badge, and populates a morning/afternoon Deep Cuts window.
 - [ ] `node scripts/confidence.mjs` passes (≥ 95 conjunction); full mutation run recorded in `outbox/`.
+
+---
+
+## 5. Owner Ruling (2026-12-01) — Sport-Aware Streaming vs. National Classification
+
+Settles the open conflict flagged in `src/Scout.fs:121–127` and `outbox/cc-session-2026-12-01-efl-part2-golazo.md`.
+
+`Scout.broadcastOf` must classify **`(sport: Sport, streams: string)`** (explicit Rule 50 tables, no substring heuristics) instead of a flat outlet-only string list:
+
+1. **Always National / Marquee (any sport):** Linear national broadcast & cable networks (`ABC`, `CBS`, `NBC`, `FOX`/`Fox`, `CW`, `ESPN`, `ESPN2`, `ESPNU`, `TNT`, `TBS`, `truTV`, `FS1`, `USA Net`, `NBCSN`, `CBSSN`, `NFL Net`, `NBA TV`, `NHL Net`, `MLB Network`, `ESPN Deportes`, `FOX Deportes`, `Universo`, `Tele`, `CNBC`, `E!`, `SYFY`).
+2. **National / Marquee Streaming (US major pro leagues only — `NFL`, `NBA`, `WNBA`, `MLB`, `NHL`):** Exclusive streaming packages (`Prime Video`, `Netflix`, `Peacock`, `Paramount+`, `Apple TV+` / `Apple TV`, `Max`, and the `ESPN+` + `Disney+` + `Hulu` trio).
+3. **Discoverable / Scout-Eligible Streaming (all soccer — including `EPL`, `UEFA` competitions, `EFL Championship` / `League One` / `League Two` / `EFL Cup` / `EFL Trophy`, `Serie A`, `Bundesliga`, `La Liga`, `Ligue 1`, `FA Cup`, `MLS`):**
+   - Streaming-only soccer outlets (`Paramount+`, `Peacock`, `Golazo` / `CBS Sports Golazo`, `ESPN+`, `Fandango`, `Apple TV` / `Apple TV+`, `beIn Sports`) are **Discoverable** (non-marquee, eligible for Scout's Pick & Deep Cuts).
+   - **Linear simulcast still wins:** if a soccer match is also on a linear national network (e.g. `"CBS, Paramount+"`, `"NBC, Peacock"`, `"USA Net, Peacock"`, `"CBSSN, Paramount+"`, `"FOX, Apple TV"`), the linear network classifies it as **National / Marquee**.
+4. **`Broadcast.fs` unchanged in meaning:** `My TV` and `Watch Free` stay strictly about **viewer access** (so `Golazo` remains `IsFreeOTA = true` in Watch Free regardless of Scout's discoverability bucket).
+5. **`Scoreboard.isNationalTv` and `Edition.chooseLead`:** pass `g.Sport` into the sport-aware predicate so NFL on Prime Video/Netflix still counts as national TV, while streaming-only EFL/EPL/UCL does not falsely outrank a linear national broadcast.
+
