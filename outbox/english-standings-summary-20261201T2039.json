@@ -1,0 +1,695 @@
+{
+ "capturedAt": "2026-12-01T20:39:57.695Z",
+ "leagues": {
+  "eng.1": {
+   "status": 200,
+   "teams": 20,
+   "rows": [
+    {
+     "rank": 1,
+     "team": "Arsenal",
+     "points": 29,
+     "note": {
+      "description": "Champions League",
+      "rank": 1
+     }
+    },
+    {
+     "rank": 2,
+     "team": "Manchester City",
+     "points": 23,
+     "note": {
+      "description": "Champions League",
+      "rank": 2
+     }
+    },
+    {
+     "rank": 3,
+     "team": "Brighton & Hove Albion",
+     "points": 22,
+     "note": {
+      "description": "Champions League",
+      "rank": 3
+     }
+    },
+    {
+     "rank": 4,
+     "team": "Liverpool",
+     "points": 22,
+     "note": {
+      "description": "Champions League",
+      "rank": 4
+     }
+    },
+    {
+     "rank": 5,
+     "team": "AFC Bournemouth",
+     "points": 21,
+     "note": {
+      "description": "Europa League",
+      "rank": 5
+     }
+    },
+    {
+     "rank": 6,
+     "team": "Brentford",
+     "points": 20,
+     "note": null
+    },
+    {
+     "rank": 7,
+     "team": "Leeds United",
+     "points": 20,
+     "note": null
+    },
+    {
+     "rank": 8,
+     "team": "Tottenham Hotspur",
+     "points": 18,
+     "note": null
+    },
+    {
+     "rank": 9,
+     "team": "Hull City",
+     "points": 17,
+     "note": null
+    },
+    {
+     "rank": 10,
+     "team": "Everton",
+     "points": 17,
+     "note": null
+    },
+    {
+     "rank": 11,
+     "team": "Chelsea",
+     "points": 16,
+     "note": null
+    },
+    {
+     "rank": 12,
+     "team": "Newcastle United",
+     "points": 16,
+     "note": null
+    },
+    {
+     "rank": 13,
+     "team": "Aston Villa",
+     "points": 15,
+     "note": null
+    },
+    {
+     "rank": 14,
+     "team": "Nottingham Forest",
+     "points": 12,
+     "note": null
+    },
+    {
+     "rank": 15,
+     "team": "Ipswich Town",
+     "points": 12,
+     "note": null
+    },
+    {
+     "rank": 16,
+     "team": "Coventry City",
+     "points": 12,
+     "note": null
+    },
+    {
+     "rank": 17,
+     "team": "Fulham",
+     "points": 11,
+     "note": null
+    },
+    {
+     "rank": 18,
+     "team": "Sunderland",
+     "points": 9,
+     "note": {
+      "description": "Relegation",
+      "rank": 18
+     }
+    },
+    {
+     "rank": 19,
+     "team": "Manchester United",
+     "points": 8,
+     "note": {
+      "description": "Relegation",
+      "rank": 19
+     }
+    },
+    {
+     "rank": 20,
+     "team": "Crystal Palace",
+     "points": 7,
+     "note": {
+      "description": "Relegation",
+      "rank": 20
+     }
+    }
+   ]
+  },
+  "eng.2": {
+   "status": 200,
+   "teams": 24,
+   "rows": [
+    {
+     "rank": 1,
+     "team": "Middlesbrough",
+     "points": 35,
+     "note": {
+      "description": "Promotion",
+      "rank": 1
+     }
+    },
+    {
+     "rank": 2,
+     "team": "Wolverhampton Wanderers",
+     "points": 35,
+     "note": {
+      "description": "Promotion",
+      "rank": 2
+     }
+    },
+    {
+     "rank": 3,
+     "team": "West Bromwich Albion",
+     "points": 35,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 3
+     }
+    },
+    {
+     "rank": 4,
+     "team": "Stoke City",
+     "points": 35,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 4
+     }
+    },
+    {
+     "rank": 5,
+     "team": "Birmingham City",
+     "points": 32,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 5
+     }
+    },
+    {
+     "rank": 6,
+     "team": "Southampton",
+     "points": 31,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 6
+     }
+    },
+    {
+     "rank": 7,
+     "team": "Swansea City",
+     "points": 30,
+     "note": {
+      "description": "Promotion Playoffs",
+      "rank": 7
+     }
+    },
+    {
+     "rank": 8,
+     "team": "Queens Park Rangers",
+     "points": 29,
+     "note": {
+      "description": "Promotion Playoffs",
+      "rank": 8
+     }
+    },
+    {
+     "rank": 9,
+     "team": "Blackburn Rovers",
+     "points": 28,
+     "note": null
+    },
+    {
+     "rank": 10,
+     "team": "West Ham United",
+     "points": 27,
+     "note": null
+    },
+    {
+     "rank": 11,
+     "team": "Sheffield United",
+     "points": 27,
+     "note": null
+    },
+    {
+     "rank": 12,
+     "team": "Norwich City",
+     "points": 26,
+     "note": null
+    },
+    {
+     "rank": 13,
+     "team": "Portsmouth",
+     "points": 26,
+     "note": null
+    },
+    {
+     "rank": 14,
+     "team": "Wrexham",
+     "points": 25,
+     "note": null
+    },
+    {
+     "rank": 15,
+     "team": "Bolton Wanderers",
+     "points": 21,
+     "note": null
+    },
+    {
+     "rank": 16,
+     "team": "Charlton Athletic",
+     "points": 20,
+     "note": null
+    },
+    {
+     "rank": 17,
+     "team": "Bristol City",
+     "points": 19,
+     "note": null
+    },
+    {
+     "rank": 18,
+     "team": "Millwall",
+     "points": 18,
+     "note": null
+    },
+    {
+     "rank": 19,
+     "team": "Cardiff City",
+     "points": 18,
+     "note": null
+    },
+    {
+     "rank": 20,
+     "team": "Watford",
+     "points": 16,
+     "note": null
+    },
+    {
+     "rank": 21,
+     "team": "Lincoln City",
+     "points": 16,
+     "note": null
+    },
+    {
+     "rank": 22,
+     "team": "Burnley",
+     "points": 14,
+     "note": {
+      "description": "Relegation",
+      "rank": 22
+     }
+    },
+    {
+     "rank": 23,
+     "team": "Preston North End",
+     "points": 13,
+     "note": {
+      "description": "Relegation",
+      "rank": 23
+     }
+    },
+    {
+     "rank": 24,
+     "team": "Derby County",
+     "points": 11,
+     "note": {
+      "description": "Relegation",
+      "rank": 24
+     }
+    }
+   ]
+  },
+  "eng.3": {
+   "status": 200,
+   "teams": 24,
+   "rows": [
+    {
+     "rank": 1,
+     "team": "Stockport County",
+     "points": 32,
+     "note": {
+      "description": "Promotion",
+      "rank": 1
+     }
+    },
+    {
+     "rank": 2,
+     "team": "Huddersfield Town",
+     "points": 32,
+     "note": {
+      "description": "Promotion",
+      "rank": 2
+     }
+    },
+    {
+     "rank": 3,
+     "team": "Oxford United",
+     "points": 30,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 3
+     }
+    },
+    {
+     "rank": 4,
+     "team": "Luton Town",
+     "points": 28,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 4
+     }
+    },
+    {
+     "rank": 5,
+     "team": "Sheffield Wednesday",
+     "points": 27,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 5
+     }
+    },
+    {
+     "rank": 6,
+     "team": "Bradford City",
+     "points": 27,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 6
+     }
+    },
+    {
+     "rank": 7,
+     "team": "Leicester City",
+     "points": 26,
+     "note": null
+    },
+    {
+     "rank": 8,
+     "team": "Reading",
+     "points": 25,
+     "note": null
+    },
+    {
+     "rank": 9,
+     "team": "Cambridge United",
+     "points": 24,
+     "note": null
+    },
+    {
+     "rank": 10,
+     "team": "Plymouth Argyle",
+     "points": 24,
+     "note": null
+    },
+    {
+     "rank": 11,
+     "team": "Leyton Orient",
+     "points": 23,
+     "note": null
+    },
+    {
+     "rank": 12,
+     "team": "Milton Keynes Dons",
+     "points": 23,
+     "note": null
+    },
+    {
+     "rank": 13,
+     "team": "Stevenage",
+     "points": 21,
+     "note": null
+    },
+    {
+     "rank": 14,
+     "team": "Mansfield Town",
+     "points": 20,
+     "note": null
+    },
+    {
+     "rank": 15,
+     "team": "Wycombe Wanderers",
+     "points": 20,
+     "note": null
+    },
+    {
+     "rank": 16,
+     "team": "Burton Albion",
+     "points": 20,
+     "note": null
+    },
+    {
+     "rank": 17,
+     "team": "AFC Wimbledon",
+     "points": 19,
+     "note": null
+    },
+    {
+     "rank": 18,
+     "team": "Wigan Athletic",
+     "points": 18,
+     "note": null
+    },
+    {
+     "rank": 19,
+     "team": "Notts County",
+     "points": 15,
+     "note": null
+    },
+    {
+     "rank": 20,
+     "team": "Blackpool",
+     "points": 14,
+     "note": null
+    },
+    {
+     "rank": 21,
+     "team": "Doncaster Rovers",
+     "points": 13,
+     "note": {
+      "description": "Relegation",
+      "rank": 21
+     }
+    },
+    {
+     "rank": 22,
+     "team": "Peterborough United",
+     "points": 13,
+     "note": {
+      "description": "Relegation",
+      "rank": 22
+     }
+    },
+    {
+     "rank": 23,
+     "team": "Bromley",
+     "points": 13,
+     "note": {
+      "description": "Relegation",
+      "rank": 23
+     }
+    },
+    {
+     "rank": 24,
+     "team": "Barnsley",
+     "points": 9,
+     "note": {
+      "description": "Relegation",
+      "rank": 24
+     }
+    }
+   ]
+  },
+  "eng.4": {
+   "status": 200,
+   "teams": 24,
+   "rows": [
+    {
+     "rank": 1,
+     "team": "Salford City",
+     "points": 33,
+     "note": {
+      "description": "Promotion",
+      "rank": 1
+     }
+    },
+    {
+     "rank": 2,
+     "team": "Barnet",
+     "points": 30,
+     "note": {
+      "description": "Promotion",
+      "rank": 2
+     }
+    },
+    {
+     "rank": 3,
+     "team": "Chesterfield",
+     "points": 28,
+     "note": {
+      "description": "Promotion",
+      "rank": 3
+     }
+    },
+    {
+     "rank": 4,
+     "team": "Grimsby Town",
+     "points": 27,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 4
+     }
+    },
+    {
+     "rank": 5,
+     "team": "Walsall",
+     "points": 26,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 5
+     }
+    },
+    {
+     "rank": 6,
+     "team": "Tranmere Rovers",
+     "points": 25,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 6
+     }
+    },
+    {
+     "rank": 7,
+     "team": "York City",
+     "points": 24,
+     "note": {
+      "description": "Promotion playoffs",
+      "rank": 7
+     }
+    },
+    {
+     "rank": 8,
+     "team": "Exeter City",
+     "points": 24,
+     "note": null
+    },
+    {
+     "rank": 9,
+     "team": "Gillingham",
+     "points": 24,
+     "note": null
+    },
+    {
+     "rank": 10,
+     "team": "Crewe Alexandra",
+     "points": 24,
+     "note": null
+    },
+    {
+     "rank": 11,
+     "team": "Cheltenham Town",
+     "points": 24,
+     "note": null
+    },
+    {
+     "rank": 12,
+     "team": "Newport County",
+     "points": 22,
+     "note": null
+    },
+    {
+     "rank": 13,
+     "team": "Port Vale",
+     "points": 22,
+     "note": null
+    },
+    {
+     "rank": 14,
+     "team": "Accrington Stanley",
+     "points": 21,
+     "note": null
+    },
+    {
+     "rank": 15,
+     "team": "Fleetwood Town",
+     "points": 21,
+     "note": null
+    },
+    {
+     "rank": 16,
+     "team": "Shrewsbury Town",
+     "points": 21,
+     "note": null
+    },
+    {
+     "rank": 17,
+     "team": "Northampton Town",
+     "points": 19,
+     "note": null
+    },
+    {
+     "rank": 18,
+     "team": "Bristol Rovers",
+     "points": 19,
+     "note": null
+    },
+    {
+     "rank": 19,
+     "team": "Swindon Town",
+     "points": 19,
+     "note": null
+    },
+    {
+     "rank": 20,
+     "team": "Colchester United",
+     "points": 18,
+     "note": null
+    },
+    {
+     "rank": 21,
+     "team": "Rochdale",
+     "points": 18,
+     "note": null
+    },
+    {
+     "rank": 22,
+     "team": "Rotherham United",
+     "points": 16,
+     "note": null
+    },
+    {
+     "rank": 23,
+     "team": "Oldham Athletic",
+     "points": 16,
+     "note": {
+      "description": "Relegation",
+      "rank": 23
+     }
+    },
+    {
+     "rank": 24,
+     "team": "Crawley Town",
+     "points": 14,
+     "note": {
+      "description": "Relegation",
+      "rank": 24
+     }
+    }
+   ]
+  }
+ }
+}
