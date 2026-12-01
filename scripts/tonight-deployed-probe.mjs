@@ -207,6 +207,10 @@ const main = async () => {
     const pg = await browser.newPage({ viewport: { width: 1000, height: 900 } })
     const errs = []
     pg.on('pageerror', e => errs.push(String(e)))
+    // DIAGNOSTICS (added 2026-12-01 after the control draw stopped loading on the overhauled page while the relay served it): what the page asked for and what it said.
+    const drawReqs = [], consoleMsgs = []
+    pg.on('response', r => { if (/\/bsd\/tennis\/draw/.test(r.url())) drawReqs.push({ status: r.status(), url: r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120) }) })
+    pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') consoleMsgs.push(`${m.type()}: ${m.text().slice(0, 200)}`) })
     const before = relayLiveOf((await readRelay('/bsd/tennis/matches/live')).body, tid)
     await pg.goto(`${URL}/?draw=${tid}${tid === 77 ? '&season=2026' : ''}`, { waitUntil: 'load', timeout: 60000 })
     await pg.waitForSelector('#panel-draw .dv-head', { timeout: 45000 }).catch(() => {})
@@ -215,8 +219,11 @@ const main = async () => {
       finished: e.getAttribute('data-finished') !== null, line: (e.querySelector('.dv-live') || {}).textContent ?? null, title: (e.querySelector('.dv-head__title') || {}).textContent ?? null,
       head: (e.innerText || '').replace(/\s+/g, ' ').slice(0, 220) }))
     const after = relayLiveOf((await readRelay('/bsd/tennis/matches/live')).body, tid)
+    const diag = await pg.evaluate(() => ({ url: location.pathname + location.search, panelHidden: document.getElementById('panel-draw')?.hasAttribute('hidden') ?? null, panelText: (document.getElementById('panel-draw')?.innerText || '').replace(/\s+/g, ' ').slice(0, 300),
+      decodeStatus: (document.getElementById('decode-status') || {}).textContent ?? null, decodeState: document.getElementById('decode-status')?.getAttribute('data-state') ?? null, cards: document.querySelectorAll('.desk-card').length }))
+    if (!panel.loaded) await pg.screenshot({ path: `outbox/tonight-draw-${tid}-notloaded.png` }).catch(() => {})
     await pg.close()
-    return { tid, relayBefore: before, relayAfter: after, panel, pageErrors: errs, verdict: drawPageVerdict({ panel, before, after }) }
+    return { tid, relayBefore: before, relayAfter: after, panel, pageErrors: errs, diag, drawRequests: drawReqs, console: consoleMsgs.slice(0, 8), verdict: drawPageVerdict({ panel, before, after }) }
   }
   const drawLive = await readDrawPage(liveIds[0])
   const drawControl = liveIds.includes(77) ? { tid: 77, panel: { loaded: false }, note: 'the control tournament is itself live: not a control', verdict: 'NOT-A-CONTROL' } : await readDrawPage(77)

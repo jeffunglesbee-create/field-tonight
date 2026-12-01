@@ -40,7 +40,7 @@ jobs:
           git config user.email "claude@field.dev"
           git config user.name "FIELD CI"
           git rm -q --ignore-unmatch outbox/.trigger-tonight-deployed-probe
-          git add outbox/tonight-deployed-manifest-latest.json outbox/tonight-deployed-latest.png 2>/dev/null || true
+          git add outbox/tonight-deployed-manifest-latest.json outbox/tonight-deployed-latest.png outbox/tonight-draw-*-notloaded.png 2>/dev/null || true
           git diff --staged --quiet && exit 0
           git commit -m "probe: the deployed page against the relay's live feeds"
           for i in 1 2 3; do

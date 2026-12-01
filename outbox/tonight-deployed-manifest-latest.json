@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-11-29T05:47:46.047Z",
+  "generated_at": "2026-12-01T18:10:58.636Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
-    "text": "decoded 2 game(s) for 2026-11-29",
+    "text": "decoded 49 game(s) for 2026-12-01",
     "state": "ok"
   },
-  "cardCount": 2,
+  "cardCount": 49,
   "slateVerdict": "AGREE",
-  "briefCoverageText": "briefs: 0 / 2 games",
+  "briefCoverageText": "briefs: 41 / 49 games",
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "soccer feed updated <1m ago",
+    "text": "soccer feed updated 1m ago",
     "stale": "false"
   },
   "headers": {
@@ -25,45 +25,75 @@
   "headersVerdict": "AGREE",
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 1 live · BSD soccer: 4 live",
+  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 21 live · BSD soccer: 5 live",
   "sources": {
     "BSD tennis": {
-      "shown": 1,
-      "relayBefore": 1,
-      "relayAfter": 1,
+      "shown": 21,
+      "relayBefore": 21,
+      "relayAfter": 21,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 4,
-      "relayBefore": 4,
-      "relayAfter": 4,
+      "shown": 5,
+      "relayBefore": 5,
+      "relayAfter": 5,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
     "linkedIds": [
-      890
+      1,
+      216,
+      346,
+      367,
+      915,
+      917,
+      918,
+      919,
+      920,
+      921,
+      922
     ],
     "relayBefore": [
-      890
+      1,
+      216,
+      346,
+      367,
+      915,
+      917,
+      918,
+      919,
+      920,
+      921,
+      922
     ],
     "relayAfter": [
-      890
+      1,
+      216,
+      346,
+      367,
+      915,
+      917,
+      918,
+      919,
+      920,
+      921,
+      922
     ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 890,
+    "tid": 1,
     "relayBefore": 1,
     "relayAfter": 1,
     "panel": {
       "loaded": true,
       "live": "live",
       "collapse": null,
-      "finished": true,
+      "finished": false,
       "line": "Live now: 1 match of this tournament in play (BSD tennis)",
-      "title": "UTR PTT Melbourne Men 05",
-      "head": "UTR PTT Melbourne Men 05 Close draw 2026 15 matches · 10 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: Fin"
+      "title": "Angers, France",
+      "head": "Angers, France Close draw 2026 23 matches · 12 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 0 rounds comp"
     },
     "pageErrors": [],
     "verdict": "AGREE"
@@ -73,18 +103,18 @@
     "relayBefore": 0,
     "relayAfter": 0,
     "panel": {
-      "loaded": true,
-      "live": "not-live",
-      "collapse": "tournament finished",
-      "finished": true,
-      "line": "Not live now: no match of this tournament is in play (BSD tennis)",
-      "title": "Roland Garros",
+      "loaded": false,
+      "live": null,
+      "collapse": null,
+      "finished": false,
+      "line": null,
+      "title": null,
       "head": ""
     },
     "pageErrors": [],
-    "verdict": "AGREE"
+    "verdict": "DRAW-NOT-LOADED"
   },
   "pageErrors": [],
   "coverage": "checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget",
-  "verdict": "PASS"
+  "verdict": "NOT-PASS"
 }
