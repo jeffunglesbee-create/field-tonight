@@ -1162,6 +1162,13 @@ const main = async () => {
       check(`the reader's sport filter keeps only ${sport}`, f.briefs.length > 0 && f.briefs.length < e0.briefs.length && f.briefs.every(b => b.kicker.startsWith(sport)), JSON.stringify(f.briefs.map(b => b.kicker)))
       await E.page.click('#panel-briefs [data-reader-sport=""]')
     } else check('the reader offers a sport filter when the slate has more than one sport with a brief', e0.sportPills.length > 2, JSON.stringify(e0.sportPills))
+    // the reader sets each score in the order of the title ("Texas A&M @ Missouri" is away–home), and its market line is a few words with no capture time
+    const sc = e0.briefs.find(b => b.game === 'NBA_2026-10-10_e401902645')
+    const row = await E.page.evaluate(() => { const a = document.querySelector('[data-brief-game="NBA_2026-10-10_e401902645"]'); return { head: a.querySelector('.ed-brief__head').textContent, score: a.querySelector('.ed-brief__score').textContent, meta: a.querySelector('.ed-brief__meta')?.textContent ?? '' } })
+    check('a reader row\'s score is in the order of its title (Clippers @ Raptors 106–114: the Raptors won 114–106)', row.head === 'Clippers @ Raptors' && row.score === '106–114', JSON.stringify(row))
+    const metas = await E.page.$$eval('#panel-briefs .ed-brief__meta', ns => ns.map(n => n.textContent))
+    check('no reader row carries a capture timestamp or a data-source name (those are the Dossier\'s Market tab)', metas.length > 0 && metas.every(m => !/\d{4}-\d\d-\d\dT|draftkings|snapshot/i.test(m)) && metas.some(m => /[+-]\d{3} \/ .*[+-]\d{3}/.test(m)), JSON.stringify(metas))
+    void sc
     // a debrief only for a game that is Final on the board
     const finals = await E.page.evaluate(() => [...document.querySelectorAll('.desk-card')].filter(c => /final/i.test((c.querySelector('.desk-card__status') || {}).textContent || '')).map(c => c.getAttribute('data-game-id') || c.id))
     check('the Edition shows the slate\'s debriefs, and every game with one is a Final game (never a live or upcoming one)', e0.debriefs.length >= 2 && e0.debriefs.every(id => e0.briefs.some(b => b.game === id && /Final$/.test(b.kicker))), JSON.stringify({ debriefs: e0.debriefs, finals }))
@@ -1179,6 +1186,20 @@ const main = async () => {
     })
     check('with the Shield on there is no debrief, no after-the-whistle brief text, and the lead\'s status line is blurred', !sh.debriefs && sh.finalText === 0 && /blur/.test(sh.deck), JSON.stringify(sh))
     await S.page.close()
+    // the lead's own brief is its deck (first sentence) and its dispatch (the rest): the words are the brief's, none are written for it
+    {
+      const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+      const text = 'Minnesota arrives unbeaten at Allianz Field this month. St. Louis is not in this one, and Houston has not won away since July. Kickoff is the first of the slate.'
+      body.briefs.push({ id: 'game_brief_lead', date: DAY, brief_type: 'game_brief', sport: 'MLS', game_id: '2026-10-10-mls-min-hou', brief_text: text, model: 'm', quality_score: 100, word_count: 30, created_at: '2026-10-10 10:00:00', source: 'x' })
+      const H = await open(`/?date=${DAY}`, { lens: 'edition', contextBody: JSON.stringify(body) }); await H.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await H.page.waitForTimeout(300)
+      const h = await H.page.evaluate(() => ({ deck: document.querySelector('.ed-hero__deck')?.textContent ?? '', dispatch: document.querySelector('.ed-hero__dispatch')?.textContent ?? '', font: getComputedStyle(document.querySelector('.ed-hero__dispatch') || document.body).fontFamily }))
+      check('the lead\'s deck is the first sentence of its brief and the dispatch is the rest (the brief\'s own words, split after "month.", not after "St.")',
+        h.deck === 'Minnesota arrives unbeaten at Allianz Field this month.' && h.dispatch === 'St. Louis is not in this one, and Houston has not won away since July. Kickoff is the first of the slate.' && /Georgia|serif/.test(h.font), JSON.stringify(h))
+      await H.page.click('#shield-toggle'); await H.page.waitForTimeout(150)
+      const sh2 = await H.page.evaluate(() => ({ deck: getComputedStyle(document.querySelector('.ed-hero__deck')).filter, dispatch: getComputedStyle(document.querySelector('.ed-hero__dispatch')).filter, live: [...document.querySelectorAll('.ed-brief:not(.ed-brief--final) .ed-brief__text')].map(n => getComputedStyle(n).filter), score: [...document.querySelectorAll('.ed-brief__score')].map(n => getComputedStyle(n).filter) }))
+      check('with the Shield on, the lead\'s deck and dispatch, every score and every not-yet-final brief are blurred (a live brief can carry the score in its prose)', /blur/.test(sh2.deck) && /blur/.test(sh2.dispatch) && sh2.live.every(f => /blur/.test(f)) && sh2.score.every(f => /blur/.test(f)), JSON.stringify(sh2))
+      await H.page.close()
+    }
   }
 
   // AC. Phase E: Tonight's Matchup Splits inside the Dossier's Overview (CC-CMD 3i). NBA from ESPN (PPG, never a rating), NHL from NHL.com; a feed that fails says so and draws no numbers;

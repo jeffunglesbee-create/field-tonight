@@ -27,7 +27,7 @@ let private el (tag: string) (className: string) (text: string) : HTMLElement =
 ///
 /// Takes the whole row rather than its sport, because an event's score line is
 /// not built from the two side-columns. `Game` was already in scope here.
-let private scoreText (g: Game) (state: GameState) =
+let scoreText (g: Game) (state: GameState) =
     // `Desk.eventScoreText`, not a second copy: the rule for reading these two
     // columns belongs beside `matchupText`, which makes the same decision about
     // the other two.
@@ -139,7 +139,7 @@ let private postGameDramaText (zone: AmnestyZone) (g: Game) =
 /// composite; it would stop compiling.
 let private SPARK_BUCKETS = 30
 
-let private renderSparkline (zone: AmnestyZone) (g: Game) : HTMLElement option =
+let renderSparkline (zone: AmnestyZone) (g: Game) : HTMLElement option =
     match g.DramaArc with
     | NotPresent | Malformed _ -> None
     | Decoded arc ->

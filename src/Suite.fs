@@ -7089,6 +7089,26 @@ let private editionRows () =
           Edition.LiveNamedCondition
           Edition.LiveGame
 
+      Verify.check "Edition.splitLede: the first sentence is the lede and the rest follows, in the brief's own words"
+          (fun (text: string, want: string * string) -> Edition.splitLede text = want)
+          ("Missouri won 27-6. Texas A&M fell to 3-3. They meet again.", ("Missouri won 27-6.", "Texas A&M fell to 3-3. They meet again."))
+          ("Missouri won 27-6. Texas A&M fell to 3-3. They meet again.", ("Missouri won 27-6. Texas A&M fell to 3-3.", "They meet again."))
+
+      Verify.check "Edition.splitLede: an abbreviation or a decimal does not end the sentence"
+          (fun (text: string, want: string * string) -> Edition.splitLede text = want)
+          ("St. Louis host Houston. Kickoff is at eight.", ("St. Louis host Houston.", "Kickoff is at eight."))
+          ("St. Louis host Houston. Kickoff is at eight.", ("St.", "Louis host Houston. Kickoff is at eight."))
+
+      Verify.check "Edition.splitLede: one sentence, or no ending at all, is all lede and nothing is invented for the rest"
+          (fun (text: string) -> Edition.splitLede text = (text, ""))
+          "Arsenal won 2-1 over Leeds"
+          "Arsenal won. Leeds lost."
+
+      Verify.check "Edition.splitLede: a question or an exclamation ends a sentence too"
+          (fun (text: string, lede: string) -> fst (Edition.splitLede text) = lede)
+          ("Who saw that? Everyone did.", "Who saw that?")
+          ("Who saw that? Everyone did.", "Who saw that? Everyone did.")
+
       Verify.check "Edition.phaseLabel: Live, Upcoming, Final"
           (fun (labels: string list) -> [ Edition.phaseLabel live; Edition.phaseLabel Desk.Scheduled; Edition.phaseLabel fin ] = labels)
           [ "Live"; "Upcoming"; "Final" ]

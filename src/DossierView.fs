@@ -363,10 +363,11 @@ let rec private paint () =
         let title = el "h2" "dossier__title" (Dossier.title g)
         title.id <- "dossier-title"
         head.appendChild title |> ignore
+        // in the same order as the title (`presentByMatchup`), the card's own rule: "Clippers @ Raptors" reads away–home
         let scoreText =
             match state with
             | Scheduled -> ""
-            | InProgress(h, a) | Final(h, a, _) -> sprintf "%d–%d" h a
+            | InProgress _ | Final _ -> Scoreboard.scoreText g state
         if scoreText <> "" then head.appendChild (el "div" "dossier__score" scoreText) |> ignore
         d.appendChild head |> ignore
         // the tab bar

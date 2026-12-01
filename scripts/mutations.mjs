@@ -5160,5 +5160,41 @@ export const MUTATIONS = [
   "replace": "(List.concat (List.truncate (max 1 (List.length events - 1)) events)), List.length events",
   "caughtBy": "Calendar.toIcsSlate: one VCALENDAR",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-lede-abbreviation-ends-sentence",
+  "file": "src/Edition.fs",
+  "claim": "an abbreviation ends the sentence",
+  "find": "&& (t.[i] <> '.' || wordBefore i >= 3 || (i > 0 && not (System.Char.IsLetter t.[i - 1])))",
+  "replace": "&& true",
+  "caughtBy": "Edition.splitLede: an abbreviation",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-lede-ignores-question-marks",
+  "file": "src/Edition.fs",
+  "claim": "a question mark does not end a sentence",
+  "find": "(t.[i] = '.' || t.[i] = '!' || t.[i] = '?')",
+  "replace": "(t.[i] = '.' || t.[i] = '!')",
+  "caughtBy": "Edition.splitLede: a question",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-lede-loses-its-full-stop",
+  "file": "src/Edition.fs",
+  "claim": "the lede loses its final punctuation",
+  "find": "Some i -> (t.Substring(0, i + 1), t.Substring(i + 2).Trim())",
+  "replace": "Some i -> (t.Substring(0, i), t.Substring(i + 2).Trim())",
+  "caughtBy": "Edition.splitLede: the first sentence",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-edition-lede-no-ending-drops-text",
+  "file": "src/Edition.fs",
+  "claim": "a brief with no sentence end has an empty lede",
+  "find": "    | None -> (t, \"\")",
+  "replace": "    | None -> (\"\", t)",
+  "caughtBy": "Edition.splitLede: one sentence",
+  "origin": "field-tonight"
  }
 ]

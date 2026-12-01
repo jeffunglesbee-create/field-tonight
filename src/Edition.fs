@@ -110,6 +110,25 @@ let chooseLead (candidates: Candidate list) : (Candidate * Reason) option =
                         if byStart <> 0 then byStart else compare a.Game.Id b.Game.Id)
         ordered |> List.tryHead |> Option.map (fun (_, reason, c) -> (c, reason))
 
+// ── the lede ───────────────────────────────────────────────────────────
+
+/// A brief's first sentence and the rest of it, so the lead story can set the first sentence as its deck and the remainder as the dispatch. The words are the brief's own; nothing is
+/// written here. A sentence ends at `.`, `!` or `?` followed by a space and a capital, unless the word before it is under three letters (`St.`, `Mt.`, `Jr.`, an initial), so
+/// "St. Louis" and "5.1" do not split. No ending found: the whole text is the lede and the rest is empty.
+let splitLede (text: string) : string * string =
+    let t = text.Trim()
+    let wordBefore (i: int) =
+        let mutable j = i - 1
+        while j >= 0 && System.Char.IsLetter t.[j] do j <- j - 1
+        i - 1 - j
+    let ends (i: int) =
+        (t.[i] = '.' || t.[i] = '!' || t.[i] = '?')
+        && i + 2 < t.Length && t.[i + 1] = ' ' && System.Char.IsUpper t.[i + 2]
+        && (t.[i] <> '.' || wordBefore i >= 3 || (i > 0 && not (System.Char.IsLetter t.[i - 1])))
+    match seq { 0 .. t.Length - 1 } |> Seq.tryFind ends with
+    | Some i -> (t.Substring(0, i + 1), t.Substring(i + 2).Trim())
+    | None -> (t, "")
+
 // ── the continuous reader ──────────────────────────────────────────────
 
 /// "Live", "Upcoming" or "Final": the phase printed beside each brief.
