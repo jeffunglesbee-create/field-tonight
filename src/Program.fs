@@ -674,7 +674,7 @@ let private clearSlateOnFailure () =
     finderGames <- []
     statusLiveCards <- 0
     setRefreshButtonVisible false
-    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-stats"; "panel-weather" ] do
+    for id in [ "desk"; "desk-alt"; "my-slate"; "jump-bar"; "sb-controls"; "ambient-rail"; "panel-desk-note"; "panel-watch-free"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather" ] do
         match document.getElementById id with
         | null -> ()
         | el ->
@@ -942,6 +942,20 @@ let private start () =
                     | null -> ()
                     | sm -> StatsView.renderWithStates sm currentSchedule games st
                 onLivePanelsSync <- Some syncPickemAndStats
+
+                // The standings switcher (Lens 3): one pull per league, when its tab is shown or pressed, through the relay and this slate's epoch. A pinned capture reads nothing and says so.
+                match document.getElementById "panel-tables" with
+                | null -> ()
+                | tm ->
+                    let fetchTable (path: string) : Fable.Core.JS.Promise<Result<string, string>> =
+                        match queryParam "data" with
+                        | Some _ -> Promise.lift (Error "not fetched on a pinned capture")
+                        | None ->
+                            promise {
+                                let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + path)
+                                return r |> Result.map (fun resp -> resp.Body)
+                            }
+                    TablesView.render tm games fetchTable
 
                 // The live score. A page pinned to a capture never polls: it must not reach the network.
                 // The day asked is the day of the cards just drawn (`payloadDay`), not the URL's.

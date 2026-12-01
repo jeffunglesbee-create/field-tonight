@@ -257,6 +257,21 @@
   .amb-preview__excerpt, .amb-preview__odds { margin: .35rem 0; font-size: .8rem; color: var(--dim-text); }
   .amb-preview__open { margin-top: .4rem; }
   [data-shield="on"] .dossier__score, [data-shield="on"] .amb-preview__score { filter: blur(6px); user-select: none; }
+  /* STANDINGS (Lens 3). Tabular numbers; the Tonight pill is a real button; the one cutline is dashed. */
+  .tb__title { margin: 0 0 .5rem; font-size: 1rem; font-family: var(--font-identity); letter-spacing: .06em; text-transform: uppercase; }
+  .tb__tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .6rem; }
+  .tb__tab { font: inherit; font-size: .8rem; min-height: 32px; padding: .2rem .7rem; cursor: pointer; color: var(--text); background: var(--card2); border: 1px solid var(--edge-strong); border-radius: 999px; }
+  .tb__tab[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .tb__state { margin: 0; font-size: .85rem; color: var(--dim-text); }
+  .tb__state--failed { color: var(--red); }
+  .tb__heading { margin: .6rem 0 .25rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-text); }
+  .tb__section { overflow-x: auto; }   /* a wide table scrolls inside itself; the page never scrolls sideways (the 320 px check) */
+  .tb { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .tb th { text-align: right; font-weight: 600; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--dim-text); padding: .2rem .4rem; border-bottom: 1px solid var(--edge-strong); }
+  .tb td { text-align: right; padding: .22rem .4rem; border-bottom: 1px solid var(--rule); }
+  .tb th.tb__team, .tb td.tb__team { text-align: left; }
+  .tb__row--cut td { border-bottom: 2px dashed var(--edge-strong); }
+  .tb__tonight { font: inherit; font-size: .66rem; font-weight: 700; margin-left: .5rem; padding: .05rem .4rem; cursor: pointer; color: var(--discovery); background: transparent; border: 1px solid var(--discovery); border-radius: 999px; }
   .cmd { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 1rem 1rem; background: rgba(0, 0, 0, .45); }
   .cmd__panel { width: min(40rem, 100%); background: var(--card); border: 1px solid var(--edge-strong); border-radius: 10px; overflow: hidden; }
   .cmd__input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: .8rem 1rem; color: var(--text); background: var(--card); border: 0; border-bottom: 1px solid var(--rule); outline: none; }
@@ -1430,6 +1445,7 @@
       <section id="panel-deep-cuts" data-stack data-label="Deep Cuts" aria-label="Deep Cuts"></section>
       <section id="panel-desk-note" class="desk-note" data-label="Desk Briefs" aria-label="Desk Briefs" data-collapse="no slate or night owl briefs yet"></section>
       <section id="panel-pickem" data-stack data-label="Pick'em" aria-label="Pick'em"></section>
+      <section id="panel-tables" data-stack data-label="Standings" aria-label="Standings" data-collapse="no slate loaded yet"></section>
       <section id="panel-stats" data-stack data-label="Stats" aria-label="Stats"></section>
       <section id="panel-weather" data-stack data-label="Weather" aria-label="Weather"></section>
       <section id="panel-watch-free" class="watch-free" data-label="Watch Free Tonight" aria-label="Watch Free Tonight" data-collapse="no slate loaded yet"></section>

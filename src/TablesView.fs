@@ -1,0 +1,132 @@
+module TablesView
+
+open Browser
+open Browser.Types
+open Fable.Core
+open Desk
+
+// THE STANDINGS SWITCHER (Lens 3). One tab per league that has a decoded relay feed (`Tables.all`); the table is read when a tab is pressed, ONCE per slate, never on a timer (pull only).
+// A table that is loading says so, a table that did not load says why in the decoder's or the network's own words, and a table that decoded is drawn; there is no state in which
+// something else is drawn in its place. A team playing on tonight's slate carries a `Tonight ⤢` pill that opens its game's Dossier.
+
+let private el (tag: string) (className: string) (text: string) : HTMLElement =
+    let node = document.createElement tag
+    if className <> "" then node.className <- className
+    if text <> "" then node.textContent <- text
+    node
+
+/// Fetch a relay path and give back its body or the reason it could not be had. Bound to the slate's epoch by Program.fs.
+type Fetch = string -> JS.Promise<Result<string, string>>
+
+type private State =
+    | Loading
+    | Loaded of Tables.Section list
+    | Failed of string
+
+let mutable private games : Game list = []
+let mutable private fetchPath : Fetch = fun _ -> Promise.lift (Error "no fetch bound")
+let mutable private selected : Tables.League = Tables.Nba
+let mutable private cache : Map<Tables.League, State> = Map.empty
+let mutable private mount : HTMLElement = null
+/// Bumped on every `render`: an answer for an earlier slate finds a different number and is ignored.
+let mutable private generation = 0
+
+let private sectionTable (section: Tables.Section) : HTMLElement =
+    let wrap = el "div" "tb__section" ""
+    wrap.setAttribute ("data-testid", "table-section")
+    wrap.appendChild (el "h3" "tb__heading" section.Heading) |> ignore
+    let table = el "table" "tb" ""
+    let head = el "thead" "" ""
+    let hr = el "tr" "" ""
+    for c in "#" :: "Team" :: section.Columns do
+        let th = el "th" (if c = "Team" then "tb__team" else "tb__num") c
+        th.setAttribute ("scope", "col")
+        hr.appendChild th |> ignore
+    head.appendChild hr |> ignore
+    table.appendChild head |> ignore
+    let body = el "tbody" "" ""
+    for row in section.Rows do
+        let tr = el "tr" (if List.contains row.Rank section.CutlineAfter then "tb__row tb__row--cut" else "tb__row") ""
+        tr.appendChild (el "td" "tb__num" (string row.Rank)) |> ignore
+        let teamCell = el "td" "tb__team" row.Team
+        (match row.Tonight with
+         | Some gameId ->
+             let pill = el "button" "tb__tonight" "Tonight ⤢"
+             pill.setAttribute ("type", "button")
+             pill.setAttribute ("data-tonight-game", gameId)
+             pill.setAttribute ("aria-label", sprintf "%s play tonight: open the dossier" row.Team)
+             pill.addEventListener ("click", fun _ -> Scoreboard.inspectHook gameId)
+             teamCell.appendChild pill |> ignore
+         | None -> ())
+        tr.appendChild teamCell |> ignore
+        for c in row.Cells do tr.appendChild (el "td" "tb__num" c) |> ignore
+        body.appendChild tr |> ignore
+    table.appendChild body |> ignore
+    wrap.appendChild table |> ignore
+    wrap
+
+let rec private paint () =
+    if not (isNull mount) then
+        mount.innerHTML <- ""
+        mount.removeAttribute "data-collapse"
+        mount.appendChild (el "h2" "tb__title" "Standings") |> ignore
+        let bar = el "div" "tb__tabs" ""
+        bar.setAttribute ("role", "tablist")
+        for l in Tables.all do
+            let b = el "button" "tb__tab" (Tables.label l)
+            b.setAttribute ("type", "button")
+            b.setAttribute ("role", "tab")
+            b.setAttribute ("data-league", Tables.key l)
+            b.setAttribute ("aria-selected", if l = selected then "true" else "false")
+            b.addEventListener ("click", fun _ -> choose l)
+            bar.appendChild b |> ignore
+        mount.appendChild bar |> ignore
+        let panel = el "div" "tb__panel" ""
+        panel.setAttribute ("role", "tabpanel")
+        (match Map.tryFind selected cache with
+         | None | Some Loading -> panel.appendChild (el "p" "tb__state" (sprintf "Reading the %s table…" (Tables.label selected))) |> ignore
+         | Some(Failed why) ->
+             let p = el "p" "tb__state tb__state--failed" (sprintf "The %s table did not load: %s" (Tables.label selected) why)
+             p.setAttribute ("role", "status")
+             panel.appendChild p |> ignore
+         | Some(Loaded sections) -> for s in sections do panel.appendChild (sectionTable s) |> ignore)
+        mount.appendChild panel |> ignore
+
+and private load (league: Tables.League) =
+    let g = generation
+    cache <- Map.add league Loading cache
+    fetchPath (Tables.route league)
+    |> Promise.iter (fun result ->
+        if g = generation then
+            let state =
+                match result with
+                | Error why -> Failed why
+                | Ok body ->
+                    match Tables.build league games body with
+                    | Ok sections -> Loaded sections
+                    | Error why -> Failed(sprintf "unreadable: %s" why)
+            cache <- Map.add league state cache
+            if league = selected then paint ())
+
+and private choose (league: Tables.League) =
+    selected <- league
+    if not (Map.containsKey league cache) then load league
+    paint ()
+
+/// Draw the switcher for a slate. The default tab is the first league with a game tonight; its table is read now (a slate-load pull); the others are read when pressed.
+let render (m: HTMLElement) (slate: Game list) (fetch: Fetch) =
+    generation <- generation + 1
+    mount <- m
+    games <- slate
+    fetchPath <- fetch
+    cache <- Map.empty
+    selected <- Tables.defaultLeague slate
+    load selected
+    paint ()
+
+/// A failed slate empties the panel (nothing about last night's tables is shown beside a named failure).
+let clear (m: HTMLElement) =
+    generation <- generation + 1
+    cache <- Map.empty
+    m.innerHTML <- ""
+    m.setAttribute ("data-collapse", "no slate loaded")

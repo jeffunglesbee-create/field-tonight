@@ -1,0 +1,163 @@
+module Tables
+
+open Desk
+open Standings
+
+// STANDINGS TABLES for Lens 3 (owner 2026-11-30, CC-CMD 3f/3i): a switcher over the leagues whose tables this site decodes from a REAL, captured relay feed with a strict decoder,
+// and nothing else. A league without a decoded source has no tab (no placeholder, no fallback). This module is the pure part: which leagues, which relay routes, what each table's
+// columns and rows are, which rows are teams playing on tonight's slate, and where a cutline is drawn. `TablesView.fs` draws it.
+//
+// CUTLINES: only the one the owner stated. The UEFA league phase is 36 clubs and the first 8 go straight to the round of 16, 9 to 24 play the knockout play-offs (handoff 3.5). The other
+// leagues' qualification lines (the NBA's play-in, the NHL's wildcard, MLS's playoff places) are not in any of the five feeds and were not ruled, so no line is drawn for them: a
+// line that the page asserts and no source supplies is the thing this project refuses.
+
+type League =
+    | Nba
+    | Nhl
+    | Mls
+    | Epl
+    | Ucl
+
+/// In the order of the tabs.
+let all = [ Nba; Nhl; Mls; Epl; Ucl ]
+
+let key (l: League) =
+    match l with
+    | Nba -> "nba"
+    | Nhl -> "nhl"
+    | Mls -> "mls"
+    | Epl -> "epl"
+    | Ucl -> "ucl"
+
+let label (l: League) =
+    match l with
+    | Nba -> "NBA"
+    | Nhl -> "NHL"
+    | Mls -> "MLS"
+    | Epl -> "Premier League"
+    | Ucl -> "UEFA Table v1"
+
+/// The sport a league's games carry on the slate.
+let sportOf (l: League) : Sport =
+    match l with
+    | Nba -> Sport.NBA
+    | Nhl -> Sport.NHL
+    | Mls -> Sport.MLS
+    | Epl -> Sport.EPL
+    | Ucl -> Sport.UEFAChampionsLeague
+
+/// The relay route a league's table is read from (the same routes the captures of 2026-11-30 were taken from). Pulled when a tab is pressed, once per slate.
+let route (l: League) : string =
+    match l with
+    | Nba -> "/espn-standings/basketball/nba/standings"
+    | Nhl -> "/nhl/v1/standings/now"
+    | Mls -> "/espn-standings/soccer/usa.1/standings"
+    | Epl -> "/espn-standings/soccer/eng.1/standings"
+    | Ucl -> "/espn-standings/soccer/uefa.champions/standings"
+
+type Row =
+    { Rank: int
+      Team: string
+      Cells: string list
+      /// The game on tonight's slate this team is in, if any: the row's `Tonight ⤢` pill opens its Dossier.
+      Tonight: string option }
+
+type Section =
+    { Heading: string
+      Columns: string list
+      Rows: Row list
+      /// A dashed line is drawn after each of these ranks (1-based, within the section).
+      CutlineAfter: int list }
+
+/// Does a slate team name ("Heat", "Boston Celtics") name this table row's team? Equal, or a whole-word suffix of one another; nothing fuzzier.
+let teamMatches (gameTeam: string) (rowTeam: string) : bool =
+    let g = gameTeam.Trim().ToLowerInvariant()
+    let r = rowTeam.Trim().ToLowerInvariant()
+    g <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r))
+
+/// The slate game a team plays in tonight, if exactly one of this league's games names it.
+let tonightGame (league: League) (games: Game list) (team: string) : string option =
+    match games |> List.filter (fun g -> g.Sport = sportOf league && (teamMatches g.Home team || teamMatches g.Away team)) with
+    | [ g ] -> Some g.Id
+    | _ -> None
+
+let private signed (n: int) = if n > 0 then sprintf "+%d" n else string n
+
+/// A soccer league table (the EPL or a UEFA league phase) in the feed's own order (ESPN serves it ranked).
+let private soccer (league: League) (games: Game list) (heading: string) (cut: int list) (rows: Forecast.TableRow list) : Section list =
+    [ { Heading = heading
+        Columns = [ "P"; "GD"; "PTS" ]
+        CutlineAfter = cut
+        Rows =
+          rows
+          |> List.mapi (fun i r ->
+              { Rank = i + 1
+                Team = r.Team
+                Cells = [ string r.Played; signed (r.GoalsFor - r.GoalsAgainst); string r.Points ]
+                Tonight = tonightGame league games r.Team }) } ]
+
+let ofEpl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Epl games "Premier League" [] rows
+
+/// The UEFA league phase: 36 clubs, one table; the first 8 qualify directly for the round of 16 and 9 to 24 play the knockout play-offs (owner, handoff 3.5).
+let ofUcl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Ucl games "League phase" [ 8; 24 ] rows
+
+let ofNba (games: Game list) (rows: NbaRow list) : Section list =
+    rows
+    |> List.groupBy (fun r -> r.Conference)
+    |> List.map (fun (conf, rs) ->
+        { Heading = conf
+          Columns = [ "W-L"; "PCT"; "GB"; "DIFF"; "L10" ]
+          CutlineAfter = []
+          Rows =
+            rs
+            |> List.sortBy (fun r -> r.Seed)
+            |> List.map (fun r ->
+                { Rank = r.Seed
+                  Team = r.Team
+                  Cells = [ sprintf "%d-%d" r.Wins r.Losses; sprintf "%.3f" r.WinPct; sprintf "%g" r.GamesBehind; sprintf "%+.1f" r.Diff; r.LastTen ]
+                  Tonight = tonightGame Nba games r.Team }) })
+
+let ofNhl (games: Game list) (rows: NhlRow list) : Section list =
+    rows
+    |> List.groupBy (fun r -> r.Conference)
+    |> List.map (fun (conf, rs) ->
+        { Heading = conf
+          Columns = [ "GP"; "W-L-OT"; "PTS"; "GD"; "L10"; "STRK" ]
+          CutlineAfter = []
+          Rows =
+            rs
+            |> List.sortBy (fun r -> (-r.Points, r.GamesPlayed, r.Team))
+            |> List.mapi (fun i r ->
+                { Rank = i + 1
+                  Team = r.Team
+                  Cells = [ string r.GamesPlayed; sprintf "%d-%d-%d" r.Wins r.Losses r.OtLosses; string r.Points; signed r.GoalDiff; r.LastTen; r.Streak ]
+                  Tonight = tonightGame Nhl games r.Team }) })
+
+let ofMls (games: Game list) (rows: MlsRow list) : Section list =
+    rows
+    |> List.groupBy (fun r -> r.Conference)
+    |> List.map (fun (conf, rs) ->
+        { Heading = conf
+          Columns = [ "GP"; "W-D-L"; "GD"; "PTS" ]
+          CutlineAfter = []
+          Rows =
+            rs
+            |> List.sortBy (fun r -> r.Rank)
+            |> List.map (fun r ->
+                { Rank = r.Rank
+                  Team = r.Team
+                  Cells = [ string r.Played; sprintf "%d-%d-%d" r.Wins r.Ties r.Losses; signed r.GoalDiff; string r.Points ]
+                  Tonight = tonightGame Mls games r.Team }) })
+
+/// Decode a league's body and build its sections. A body that does not decode is an `Error` with the decoder's own reason, never an empty table.
+let build (league: League) (games: Game list) (body: string) : Result<Section list, string> =
+    match league with
+    | Nba -> nbaFromString body |> Result.map (ofNba games)
+    | Nhl -> nhlFromString body |> Result.map (ofNhl games)
+    | Mls -> mlsFromString body |> Result.map (ofMls games)
+    | Epl -> fromString body |> Result.map (ofEpl games)
+    | Ucl -> fromString body |> Result.map (ofUcl games)
+
+/// The tab to show first: the first league (in tab order) with a game on tonight's slate, else the first league. A reader's own choice replaces it.
+let defaultLeague (games: Game list) : League =
+    all |> List.tryFind (fun l -> games |> List.exists (fun g -> g.Sport = sportOf l)) |> Option.defaultValue Nba

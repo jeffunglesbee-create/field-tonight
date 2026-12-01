@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FIX = join(ROOT, 'test/fixtures')
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
 const DAY = '2026-10-10'
-export const SECTIONS = ['panel-scoreboard', 'panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-pickem', 'panel-stats', 'panel-weather']
+export const SECTIONS = ['panel-scoreboard', 'panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-pickem', 'panel-tables', 'panel-stats', 'panel-weather']
 
 /** A section is acceptable when it shows something OR says, in its own words, why it shows nothing. A blank one is the failure shape this repo has shipped green. Pure. */
 export const sectionVerdict = ({ id, textLength, collapse }) =>
@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200 } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200 } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
@@ -97,6 +97,10 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     // Scout's Gate C reads the NBA's ESPN standings and the NHL team summary (real captures of 2026-11-30); `clashStatus` makes both fail.
     if (p === '/espn-standings/basketball/nba/standings') return clashStatus === 200 ? json(route, fx('standings-nba-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
     if (p === '/nhl-stats/team/summary') return clashStatus === 200 ? json(route, fx('nhl-team-summary-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
+    // Phase E standings tabs: the real captures of 2026-11-30 (`tableStatus` makes every league's route fail).
+    if (p === '/nhl/v1/standings/now') return tableStatus === 200 ? json(route, fx('standings-nhl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
+    if (p === '/espn-standings/soccer/usa.1/standings') return tableStatus === 200 ? json(route, fx('standings-mls-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
+    if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     if (p.startsWith('/v2/games')) return json(route, { games: [] })
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
@@ -773,7 +777,7 @@ const main = async () => {
   // V. Phase C: the four lenses (owner 2026-11-30: the 4-lens workspace SUPERSEDES the 2026-11-27 ruling that every section is shown at once). A lens hides the sections that are not its own
   // by class, never removes them; `?lens=` is the state; 1-4 switch; nothing a live game does changes the lens.
   {
-    const LENSES = { board: ['panel-attention', 'my-slate', 'panel-draw', 'panel-scoreboard'], edition: ['panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-desk-note'], pickem: ['panel-pickem', 'panel-stats', 'panel-weather'], watch: ['panel-watch-free'] }
+    const LENSES = { board: ['panel-attention', 'my-slate', 'panel-draw', 'panel-scoreboard'], edition: ['panel-field-pick', 'panel-scout-pick', 'panel-deep-cuts', 'panel-desk-note'], pickem: ['panel-pickem', 'panel-tables', 'panel-stats', 'panel-weather'], watch: ['panel-watch-free'] }
     const ALL = Object.values(LENSES).flat()
     const state = page => page.evaluate(ids => ({
       shown: ids.filter(id => { const e = document.getElementById(id); return e && !e.classList.contains('lens-off') && getComputedStyle(e).display !== 'none' && !e.hasAttribute('hidden') }),
@@ -1068,6 +1072,42 @@ const main = async () => {
       check(`at ${w} px (${label}) the Dossier is ${full ? 'a full-width sheet' : 'a slide-over narrower than the page'}`, full ? dw === w : dw < w && dw >= 400, `width ${dw}`)
     }
     await L.page.close()
+  }
+
+  // AA. Phase E: the standings switcher (Lens 3). One tab per league with a decoded feed; the table is read when its tab is shown or pressed; a failure names itself; the one cutline the owner
+  // stated (UEFA 8 and 24) is drawn and no other; a team playing tonight carries a pill that opens its game's Dossier; nothing says "check back later".
+  {
+    const T = await open(`/?date=${DAY}`, { lens: 'pickem' }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
+    const tb = () => T.page.evaluate(() => ({
+      tabs: [...document.querySelectorAll('#panel-tables .tb__tab')].map(b => b.getAttribute('data-league') + ':' + b.getAttribute('aria-selected')),
+      sections: document.querySelectorAll('#panel-tables [data-testid="table-section"]').length, rows: document.querySelectorAll('#panel-tables .tb__row').length,
+      cuts: document.querySelectorAll('#panel-tables .tb__row--cut').length, pills: document.querySelectorAll('#panel-tables .tb__tonight').length,
+      state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '', heads: [...document.querySelectorAll('#panel-tables .tb__heading')].map(h => h.textContent),
+      text: document.getElementById('panel-tables').innerText }))
+    const pressed = async league => { await T.page.click(`#panel-tables .tb__tab[data-league="${league}"]`); await T.page.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 8000 }).catch(() => {}); await T.page.waitForTimeout(100); return tb() }
+    const nba = await tb()
+    check('the switcher offers the five decoded leagues and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,mls:false,epl:false,ucl:false', JSON.stringify(nba.tabs))
+    check('the NBA table is two conferences of 15 teams, with no cutline drawn (none is in the feed or ruled)', nba.sections === 2 && nba.rows === 30 && nba.cuts === 0 && nba.heads.length === 2, JSON.stringify({ s: nba.sections, r: nba.rows, c: nba.cuts, h: nba.heads }))
+    check('teams playing on the slate carry a Tonight pill (the 2026-10-10 slate has two NBA games, four teams)', nba.pills === 4, String(nba.pills))
+    await T.page.click('#panel-tables .tb__tonight'); await T.page.waitForTimeout(200)
+    const opened = await T.page.evaluate(() => ({ open: !document.getElementById('inspector-drawer').hasAttribute('hidden'), title: document.getElementById('dossier-title')?.textContent ?? '' }))
+    check('a Tonight pill opens that game\'s Dossier', opened.open && /Raptors|Clippers|Pacers|Hawks/.test(opened.title), JSON.stringify(opened)); await T.page.keyboard.press('Escape')
+    const nhl = await pressed('nhl')
+    check('the NHL tab reads its own feed: 32 teams in two conferences', nhl.sections === 2 && nhl.rows === 32 && nhl.tabs.includes('nhl:true'), JSON.stringify({ s: nhl.sections, r: nhl.rows }))
+    const ucl = await pressed('ucl')
+    check('the UEFA table is 36 clubs in one table with the dashed lines after 8 and 24, and only those', ucl.sections === 1 && ucl.rows === 36 && ucl.cuts === 2, JSON.stringify({ s: ucl.sections, r: ucl.rows, c: ucl.cuts }))
+    const lines = await T.page.$$eval('#panel-tables .tb__row', rs => rs.map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean))
+    check('...at ranks 8 and 24 exactly', lines.join() === '8,24', lines.join())
+    const mls = await pressed('mls'), epl = await pressed('epl')
+    check('MLS is 30 teams and the Premier League 20 clubs, each from its own route', mls.rows === 30 && epl.rows === 20, JSON.stringify({ mls: mls.rows, epl: epl.rows }))
+    check('nothing in the panel says "check back later" or promises a table that is not there', !/check back|next matchday|coming soon|not available yet|placeholder/i.test(epl.text + nba.text + ucl.text), '')
+    check('no page error', T.errors.length === 0, T.errors.join(' | '))
+    await T.page.close()
+    // a league whose route fails: named, no table, no other league's table in its place
+    const F = await open(`/?date=${DAY}`, { lens: 'pickem', tableStatus: 500, clashStatus: 500 })   // the NBA route is shared with Scout's Gate C, whose mock status is clashStatus; await F.page.waitForSelector('#panel-tables .tb__state', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+    const fl = await F.page.evaluate(() => ({ state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '', rows: document.querySelectorAll('#panel-tables .tb__row').length, role: document.querySelector('#panel-tables .tb__state')?.getAttribute('role') }))
+    check('a table that cannot be read says so with the reason and draws nothing in its place', fl.rows === 0 && /did not load/.test(fl.state) && fl.role === 'status', JSON.stringify(fl))
+    await F.page.close()
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

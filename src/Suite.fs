@@ -6733,7 +6733,7 @@ let private lensRows () =
       Verify.check "Lens.sections: every section belongs to exactly one lens (none invisible, none shown twice)"
           (fun (ids: string list) -> List.length ids = List.length (List.distinct ids) && ids = Lens.allSectionIds)
           [ "panel-attention"; "my-slate"; "panel-draw"; "panel-scoreboard"; "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note"
-            "panel-pickem"; "panel-stats"; "panel-weather"; "panel-watch-free" ]
+            "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather"; "panel-watch-free" ]
           [ "panel-scoreboard"; "panel-scoreboard" ]
 
       Verify.check "Lens.lensOfSection: a section names its lens, and an id that is in no lens names none"
@@ -6932,6 +6932,106 @@ let private dossierRows () =
           "when this game is final"
           "is live" ]
 
+let private tablesRows () =
+    let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
+        { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+    let slate = [ game "n1" Sport.NBA "Celtics" "Heat"; game "h1" Sport.NHL "Predators" "Ducks"; game "u1" Sport.UEFAChampionsLeague "Arsenal" "Bayern Munich" ]
+    let built league body = Tables.build league slate body
+    let sections league body = match built league body with Ok s -> s | Error why -> failwith why
+    let rowsOf (secs: Tables.Section list) = secs |> List.collect (fun s -> s.Rows)
+
+    [ Verify.check "Tables.build NBA: the real capture is two conferences of 15 teams, ranked by seed from 1"
+          (fun (conf: int, perConf: int) ->
+              let secs = sections Tables.Nba (Fixtures.standingsNba ())
+              List.length secs = conf && secs |> List.forall (fun s -> List.length s.Rows = perConf && (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. perConf ]))
+          (2, 15)
+          (3, 15)
+
+      Verify.check "Tables.build NHL: 32 teams in two conferences, ordered by points then fewer games played"
+          (fun (total: int) ->
+              let secs = sections Tables.Nhl (Fixtures.standingsNhl ())
+              List.length (rowsOf secs) = total
+              && secs |> List.forall (fun s -> s.Rows |> List.map (fun r -> r.Cells.[2] |> int) |> fun pts -> pts = List.sortDescending pts))
+          32
+          30
+
+      Verify.check "Tables.build MLS: 30 teams in two conferences, ranked from 1 within each"
+          (fun (total: int) ->
+              let secs = sections Tables.Mls (Fixtures.standingsMls ())
+              List.length (rowsOf secs) = total && secs |> List.forall (fun s -> (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. List.length s.Rows ]))
+          30
+          36
+
+      Verify.check "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8 and 24 (the owner's format), and no other league has a line"
+          (fun (cut: int list) ->
+              let ucl = sections Tables.Ucl (Fixtures.standingsUcl ())
+              List.length (rowsOf ucl) = 36 && (ucl |> List.collect (fun s -> s.CutlineAfter)) = cut
+              && ([ sections Tables.Nba (Fixtures.standingsNba ()); sections Tables.Nhl (Fixtures.standingsNhl ()); sections Tables.Mls (Fixtures.standingsMls ()); sections Tables.Epl (Fixtures.standingsEng1 ()) ]
+                  |> List.forall (fun secs -> secs |> List.forall (fun s -> s.CutlineAfter.IsEmpty))))
+          [ 8; 24 ]
+          [ 8 ]
+
+      Verify.check "Tables.build EPL: 20 clubs with played, signed goal difference and points"
+          (fun (cols: string list) ->
+              let epl = sections Tables.Epl (Fixtures.standingsEng1 ())
+              List.length (rowsOf epl) = 20 && (epl |> List.head).Columns = cols)
+          [ "P"; "GD"; "PTS" ]
+          [ "P"; "PTS" ]
+
+      Verify.check "Tables.build: a body that does not decode is an Error carrying the decoder's reason, never an empty table"
+          (fun (body: string) -> (match built Tables.Nba body with Error why -> why.Length > 0 | Ok _ -> false))
+          "{\"children\":[]}"
+          (Fixtures.standingsNba ())
+
+      Verify.check "MLS standings refuses a table with no entries, never returning an empty table"
+          (fun (body: string) -> (Standings.mlsFromString body).IsError)
+          "{\"children\":[]}"
+          (Fixtures.standingsMls ())
+
+      Verify.check "Tables.build: a table is for ITS league (an NHL body does not decode as the NBA's)"
+          (fun (league: Tables.League) -> (built league (Fixtures.standingsNhl ())).IsOk)
+          Tables.Nhl
+          Tables.Nba
+
+      Verify.check "Tables: a team playing on tonight's slate carries its game (NBA nickname matches the full name in the table)"
+          (fun (team: string) -> Tables.tonightGame Tables.Nba slate team = Some "n1")
+          "Miami Heat"
+          "Boston Bruins"
+
+      Verify.check "Tables: a Tonight pill is a game of THAT league (a Celtics game is not an NHL row)"
+          (fun (league: Tables.League) -> (Tables.tonightGame league slate "Boston Celtics").IsSome)
+          Tables.Nba
+          Tables.Nhl
+
+      Verify.check "Tables: a team that two of the slate's games both name has no pill (a pill that opens one of two games would be a guess)"
+          (fun (twice: bool) -> (Tables.tonightGame Tables.Nba (if twice then slate @ [ game "n2" Sport.NBA "Heat" "Knicks" ] else slate) "Miami Heat").IsSome)
+          false
+          true
+
+      Verify.check "Tables.teamMatches: whole-word suffix, not a substring"
+          (fun (a: string, b: string) -> Tables.teamMatches a b)
+          ("Heat", "Miami Heat")
+          ("eat", "Miami Heat")
+
+      Verify.check "Tables.defaultLeague: the first league (in tab order) with a game tonight, else the NBA"
+          (fun (games: Desk.Game list, want: Tables.League) -> Tables.defaultLeague games = want)
+          ([ game "h1" Sport.NHL "Predators" "Ducks"; game "u1" Sport.UEFAChampionsLeague "A" "B" ], Tables.Nhl)
+          ([ game "h1" Sport.NHL "Predators" "Ducks" ], Tables.Nba)
+
+      Verify.check "Tables: the goal difference column is signed (a leader's is +, never a bare number)"
+          (fun (prefix: string) -> ((sections Tables.Ucl (Fixtures.standingsUcl ())) |> List.head).Rows |> List.head |> fun r -> r.Cells.[1].StartsWith prefix)
+          "+"
+          "-"
+
+      Verify.check "Tables.defaultLeague: no game at all is the first tab"
+          (fun (league: Tables.League) -> Tables.defaultLeague [] = league)
+          Tables.Nba
+          Tables.Ucl ]
+
 let private multiLeagueStandings () =
     let nbaJson = Fixtures.standingsNba ()
     let nhlJson = Fixtures.standingsNhl ()
@@ -7102,6 +7202,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Spoiler Shield", shieldRows ()
       "Command palette", finderRows ()
       "Game Dossier", dossierRows ()
+      "Standings tables", tablesRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Amnesty after kickoff", amnestyAfterKickoff ()

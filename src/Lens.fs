@@ -42,7 +42,7 @@ let sections (l: Lens) : string list =
     match l with
     | Board -> [ "panel-attention"; "my-slate"; "panel-draw"; "panel-scoreboard" ]
     | Edition -> [ "panel-field-pick"; "panel-scout-pick"; "panel-deep-cuts"; "panel-desk-note" ]
-    | PickemIntel -> [ "panel-pickem"; "panel-stats"; "panel-weather" ]
+    | PickemIntel -> [ "panel-pickem"; "panel-tables"; "panel-stats"; "panel-weather" ]
     | Watch -> [ "panel-watch-free" ]
 
 let allSectionIds : string list = all |> List.collect sections

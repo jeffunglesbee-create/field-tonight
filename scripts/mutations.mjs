@@ -4737,5 +4737,158 @@ export const MUTATIONS = [
   "replace": "let sealedNote : string = \"The post-game debrief and drama trace stay sealed.\"",
   "caughtBy": "until the game is final",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-ucl-cut-moved",
+  "file": "src/Tables.fs",
+  "claim": "the UEFA cutlines are after 8 and 24",
+  "find": "soccer Ucl games \"League phase\" [ 8; 24 ] rows",
+  "replace": "soccer Ucl games \"League phase\" [ 8; 25 ] rows",
+  "caughtBy": "dashed lines after 8 and 24",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-nhl-sort-ascending",
+  "file": "src/Tables.fs",
+  "claim": "NHL rows are ordered by points, highest first",
+  "find": "            |> List.sortBy (fun r -> (-r.Points, r.GamesPlayed, r.Team))",
+  "replace": "            |> List.sortBy (fun r -> (r.Points, r.GamesPlayed, r.Team))",
+  "caughtBy": "ordered by points",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-nba-sorted-backwards",
+  "file": "src/Tables.fs",
+  "claim": "NBA rows run from seed 1",
+  "find": "            |> List.sortBy (fun r -> r.Seed)",
+  "replace": "            |> List.sortByDescending (fun r -> r.Seed)",
+  "caughtBy": "ranked by seed from 1",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-team-match-is-substring",
+  "file": "src/Tables.fs",
+  "claim": "a team name matches by whole word, not substring",
+  "find": "    g <> \"\" && (g = r || r.EndsWith(\" \" + g) || g.EndsWith(\" \" + r))",
+  "replace": "    g <> \"\" && (g = r || r.Contains g || g.Contains r)",
+  "caughtBy": "whole-word suffix",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-tonight-ignores-league",
+  "file": "src/Tables.fs",
+  "claim": "a Tonight pill is a game of that league",
+  "find": "    match games |> List.filter (fun g -> g.Sport = sportOf league && (teamMatches g.Home team || teamMatches g.Away team)) with",
+  "replace": "    match games |> List.filter (fun g -> (teamMatches g.Home team || teamMatches g.Away team)) with",
+  "caughtBy": "game of THAT league",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-tonight-picks-first-of-two",
+  "file": "src/Tables.fs",
+  "claim": "a team named by two games has no pill",
+  "find": "    | [ g ] -> Some g.Id\n    | _ -> None",
+  "replace": "    | g :: _ -> Some g.Id\n    | [] -> None",
+  "caughtBy": "two of the slate's games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-default-league-ucl",
+  "file": "src/Tables.fs",
+  "claim": "with no game at all the first tab is the NBA",
+  "find": "    all |> List.tryFind (fun l -> games |> List.exists (fun g -> g.Sport = sportOf l)) |> Option.defaultValue Nba",
+  "replace": "    all |> List.tryFind (fun l -> games |> List.exists (fun g -> g.Sport = sportOf l)) |> Option.defaultValue Ucl",
+  "caughtBy": "no game at all",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-gd-unsigned",
+  "file": "src/Tables.fs",
+  "claim": "the goal difference is signed",
+  "find": "let private signed (n: int) = if n > 0 then sprintf \"+%d\" n else string n",
+  "replace": "let private signed (n: int) = string n",
+  "caughtBy": "signed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-nba-empty-accepted",
+  "file": "src/Standings.fs",
+  "claim": "an NBA table with no entries is an error, never an empty table",
+  "find": "        | [], _ -> Decode.fail \"the NBA table has no entries\"",
+  "replace": "        | [], _ -> Decode.succeed []",
+  "caughtBy": "NBA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-nba-duplicates-accepted",
+  "file": "src/Standings.fs",
+  "claim": "two NBA rows answering to one name fail the whole table",
+  "find": "        | _, names -> Decode.fail (sprintf \"more than one NBA row answers to: %s\" (String.concat \", \" names)))",
+  "replace": "        | _, _ -> Decode.succeed rows)",
+  "caughtBy": "NBA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-nhl-empty-accepted",
+  "file": "src/Standings.fs",
+  "claim": "an NHL table with no entries is an error",
+  "find": "        | [], _ -> Decode.fail \"the NHL table has no entries\"",
+  "replace": "        | [], _ -> Decode.succeed []",
+  "caughtBy": "NHL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-nhl-duplicates-accepted",
+  "file": "src/Standings.fs",
+  "claim": "two NHL rows answering to one name fail the whole table",
+  "find": "        | _, names -> Decode.fail (sprintf \"more than one NHL row answers to: %s\" (String.concat \", \" names)))",
+  "replace": "        | _, _ -> Decode.succeed rows)",
+  "caughtBy": "NHL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-nhl-summary-empty-accepted",
+  "file": "src/Standings.fs",
+  "claim": "an NHL team summary with no entries is an error",
+  "find": "        | [], _ -> Decode.fail \"the NHL team summary has no entries\"",
+  "replace": "        | [], _ -> Decode.succeed []",
+  "caughtBy": "summary",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-nhl-summary-duplicates-accepted",
+  "file": "src/Standings.fs",
+  "claim": "two NHL summary rows answering to one name fail the whole table",
+  "find": "        | _, names -> Decode.fail (sprintf \"more than one NHL summary row answers to: %s\" (String.concat \", \" names)))",
+  "replace": "        | _, _ -> Decode.succeed rows)",
+  "caughtBy": "summary",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-mls-empty-accepted",
+  "file": "src/Standings.fs",
+  "claim": "an MLS table with no entries is an error",
+  "find": "        | [], _ -> Decode.fail \"the MLS table has no entries\"",
+  "replace": "        | [], _ -> Decode.succeed []",
+  "caughtBy": "MLS",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-mls-duplicates-accepted",
+  "file": "src/Standings.fs",
+  "claim": "two MLS rows answering to one name fail the whole table",
+  "find": "        | _, names -> Decode.fail (sprintf \"more than one MLS row answers to: %s\" (String.concat \", \" names)))",
+  "replace": "        | _, _ -> Decode.succeed rows)",
+  "caughtBy": "MLS",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-standings-missing-stat-is-zero",
+  "file": "src/Standings.fs",
+  "claim": "a missing stat is an error naming the stat, never zero (rich decoder)",
+  "find": "    | None -> Error(sprintf \"stat \\\"%s\\\" is missing\" name)",
+  "replace": "    | None -> Ok 0",
+  "caughtBy": "missing",
+  "origin": "field-tonight"
  }
 ]
