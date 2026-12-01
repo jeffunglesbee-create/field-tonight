@@ -787,6 +787,8 @@ let private start () =
             // The rail's pinned list redraws when a pin changes (a card's button, the Dossier's, My Slate's): a signal the pin code bumps, read by the rail's effect below.
             let pinTick, setPinTick = Solid.createSignal 0
             Scoreboard.onPinsChanged <- fun () -> setPinTick (pinTick () + 1)
+            // What has been read of each league's table (the Standings tab's decoded tables), for the Dossier's "In the standings" block.
+            let standingsState, setStandingsState = Solid.createSignal (Map.empty : Map<Tables.League, Splits.StandingsState>)
             let clashFeed, setClashFeed = Solid.createSignal Clash.NotRead
             let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
@@ -847,6 +849,7 @@ let private start () =
                           Services = userServices
                           TableOf = fun sport -> tableFor sport
                           TeamStats = clashFeed
+                          Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
                           OnPick = fun () ->
                             DossierView.refresh ()
@@ -973,15 +976,35 @@ let private start () =
                 match document.getElementById "panel-tables" with
                 | null -> ()
                 | tm ->
+                    // One pull per table per slate, whoever asks first: the tab and the Dossier read the SAME body.
+                    let pulled = System.Collections.Generic.Dictionary<string, Fable.Core.JS.Promise<Result<string, string>>>()
                     let fetchTable (path: string) : Fable.Core.JS.Promise<Result<string, string>> =
                         match queryParam "data" with
                         | Some _ -> Promise.lift (Error "not fetched on a pinned capture")
                         | None ->
-                            promise {
-                                let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + path)
-                                return r |> Result.map (fun resp -> resp.Body)
-                            }
+                            match pulled.TryGetValue path with
+                            | true, p -> p
+                            | _ ->
+                                let p =
+                                    promise {
+                                        let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + path)
+                                        return r |> Result.map (fun resp -> resp.Body)
+                                    }
+                                pulled.[path] <- p
+                                p
                     TablesView.render tm games fetchTable
+                    // The Dossier's "In the standings" reads the tables of the leagues that have a game on this slate (NBA's rows are already in its matchup block).
+                    for league in [ Tables.Nhl; Tables.Mls; Tables.Epl; Tables.Ucl ] do
+                        if games |> List.exists (fun g -> g.Sport = Tables.sportOf league) then
+                            fetchTable (Tables.route league)
+                            |> Promise.iter (fun body ->
+                                Epoch.commit epoch (fun () ->
+                                    let state =
+                                        match body |> Result.bind (Tables.build league games) with
+                                        | Ok sections -> Splits.StandingsLoaded sections
+                                        | Error why -> Splits.StandingsFailed why
+                                    setStandingsState (Map.add league state (standingsState ()))
+                                    DossierView.refresh ()))
 
                 // The live score. A page pinned to a capture never polls: it must not reach the network.
                 // The day asked is the day of the cards just drawn (`payloadDay`), not the URL's.

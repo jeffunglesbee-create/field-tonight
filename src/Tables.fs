@@ -69,11 +69,13 @@ type Section =
       /// A dashed line is drawn after each of these ranks (1-based, within the section).
       CutlineAfter: int list }
 
-/// Does a slate team name ("Heat", "Boston Celtics") name this table row's team? Equal, or a whole-word suffix of one another; nothing fuzzier.
+/// Does a slate team name ("Heat", "Boston Celtics", "Minnesota United FC") name this table row's team ("Miami Heat", "Minnesota")? Equal, or one is a whole-word suffix OR whole-word
+/// prefix of the other; nothing fuzzier. The prefix case is real: ESPN's table carries `shortDisplayName` ("Minnesota", "Houston", "Bayern") while the slate carries the club's full name
+/// ("Minnesota United FC"), and the suffix rule alone never matched them (found 2026-12-01 when the Dossier's standings block said "not in the table" for both MLS clubs).
 let teamMatches (gameTeam: string) (rowTeam: string) : bool =
     let g = gameTeam.Trim().ToLowerInvariant()
     let r = rowTeam.Trim().ToLowerInvariant()
-    g <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r))
+    g <> "" && r <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r) || r.StartsWith(g + " ") || g.StartsWith(r + " "))
 
 /// The slate game a team plays in tonight, if exactly one of this league's games names it.
 let tonightGame (league: League) (games: Game list) (team: string) : string option =
@@ -86,14 +88,14 @@ let private signed (n: int) = if n > 0 then sprintf "+%d" n else string n
 /// A soccer league table (the EPL or a UEFA league phase) in the feed's own order (ESPN serves it ranked).
 let private soccer (league: League) (games: Game list) (heading: string) (cut: int list) (rows: Forecast.TableRow list) : Section list =
     [ { Heading = heading
-        Columns = [ "P"; "GD"; "PTS" ]
+        Columns = [ "P"; "GD"; "PTS"; "GF-GA" ]
         CutlineAfter = cut
         Rows =
           rows
           |> List.mapi (fun i r ->
               { Rank = i + 1
                 Team = r.Team
-                Cells = [ string r.Played; signed (r.GoalsFor - r.GoalsAgainst); string r.Points ]
+                Cells = [ string r.Played; signed (r.GoalsFor - r.GoalsAgainst); string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
                 Tonight = tonightGame league games r.Team }) } ]
 
 let ofEpl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Epl games "Premier League" [] rows
@@ -138,7 +140,7 @@ let ofMls (games: Game list) (rows: MlsRow list) : Section list =
     |> List.groupBy (fun r -> r.Conference)
     |> List.map (fun (conf, rs) ->
         { Heading = conf
-          Columns = [ "GP"; "W-D-L"; "GD"; "PTS" ]
+          Columns = [ "GP"; "W-D-L"; "GD"; "PTS"; "GF-GA" ]
           CutlineAfter = []
           Rows =
             rs
@@ -146,7 +148,7 @@ let ofMls (games: Game list) (rows: MlsRow list) : Section list =
             |> List.map (fun r ->
                 { Rank = r.Rank
                   Team = r.Team
-                  Cells = [ string r.Played; sprintf "%d-%d-%d" r.Wins r.Ties r.Losses; signed r.GoalDiff; string r.Points ]
+                  Cells = [ string r.Played; sprintf "%d-%d-%d" r.Wins r.Ties r.Losses; signed r.GoalDiff; string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
                   Tonight = tonightGame Mls games r.Team }) })
 
 /// Decode a league's body and build its sections. A body that does not decode is an `Error` with the decoder's own reason, never an empty table.

@@ -166,7 +166,7 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Phase D: inspector rail preview and slide-over Dossier (`#inspector-drawer`, `[` `]`, four sub-tabs) | DONE (leftovers built 2026-12-01: Quick Pick'em, tap-a-card below 1024 px, venue weather); NOT built: the rail's pinned list with `.ics` | `cc-session-2026-12-01-phase-d-dossier.md`, `cc-session-2026-12-01-phase-d-leftovers.md` |
 | Phase E part 1: standings switcher (NBA, NHL, MLS, EPL, UEFA) with the UEFA cutlines and Tonight pills; mutation entries for the four standings decoders | DONE | `cc-session-2026-12-01-phase-e-standings-tables.md` |
 | Phase E part 2a: the Edition (lead hero, 3-column picks spread, Desk & Night Owl, continuous reader with sport filter, Final-only debriefs, five filter pills) | DONE (596 of 596 mutations recorded CAUGHT, run 46580211248) | `cc-session-2026-12-01-phase-e-edition.md` |
-| Phase E part 2b: Tonight's Matchup Splits in the Dossier (NBA record/L10/PPG/PPG allowed/diff; NHL PP%/PK%/GF/GA) | DONE for NBA and NHL; NOT built: NHL record/L10/streak, EPL/UEFA/MLS splits, Venue weather | `cc-session-2026-12-01-phase-e-matchup-splits.md` |
+| Phase E part 2b: Tonight's Matchup Splits in the Dossier (NBA record/L10/PPG/PPG allowed/diff; NHL PP%/PK%/GF/GA) and "In the standings" (NHL record/L10/streak; MLS, EPL, UEFA rank, record, GD, points, GF-GA); Venue weather is in the Dossier | DONE | `cc-session-2026-12-01-phase-e-matchup-splits.md`, `cc-session-2026-12-01-standings-splits.md` |
 | Relay: populate `note` from ESPN `notes[0].headline` | **NOT FILED** | own CC-CMD in field-relay-nba after a BUILD-ON-A search and a probe of a real NBA Cup date |
 | Phase F | deferred by ruling | |
 

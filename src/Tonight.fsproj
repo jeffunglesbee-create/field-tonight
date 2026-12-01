@@ -49,7 +49,6 @@
     <Compile Include="CardForecast.fs" />
     <Compile Include="Milestones.fs" />
     <Compile Include="Clash.fs" />
-    <Compile Include="Splits.fs" />
     <Compile Include="Scout.fs" />
     <Compile Include="Editorial.fs" />
     <Compile Include="DeepCuts.fs" />
@@ -62,6 +61,7 @@
     <Compile Include="Dossier.fs" />
     <Compile Include="Scoreboard.fs" />
     <Compile Include="Tables.fs" />
+    <Compile Include="Splits.fs" />
     <Compile Include="Edition.fs" />
     <Compile Include="BroadcastView.fs" />
     <Compile Include="PickemView.fs" />

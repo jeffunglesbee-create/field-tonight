@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0 } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn/.test(u.hostname), route => {
@@ -104,6 +104,11 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/espn-standings/basketball/nba/standings') return clashStatus === 200 ? json(route, fx('standings-nba-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
     if (p === '/nhl-stats/team/summary') return clashStatus === 200 ? json(route, fx('nhl-team-summary-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
     // Phase E standings tabs: the real captures of 2026-11-30 (`tableStatus` makes every league's route fail).
+    // a table that arrives late (tableDelay ms), so a Dossier can be open BEFORE it does
+    if (tableDelay && (p === '/nhl/v1/standings/now' || p === '/espn-standings/soccer/usa.1/standings' || p === '/espn-standings/soccer/uefa.champions/standings' || p.startsWith('/espn-standings/soccer/'))) {
+      const body = p === '/nhl/v1/standings/now' ? 'standings-nhl-2026-11-30.json' : p.endsWith('usa.1/standings') ? 'standings-mls-2026-11-30.json' : p.includes('uefa') ? 'standings-ucl-2026-11-30.json' : 'standings-eng1-2026-11-08.json'
+      return void setTimeout(() => { json(route, fx(body)) }, tableDelay)
+    }
     if (p === '/nhl/v1/standings/now') return tableStatus === 200 ? json(route, fx('standings-nhl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/usa.1/standings') return tableStatus === 200 ? json(route, fx('standings-mls-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
@@ -154,12 +159,12 @@ const main = async () => {
     // colorScheme: what the OS asks for (the page follows it until the viewer chooses). Every section but S runs on the default, light.
     // lens: which lens to open (`?lens=`). Left out, the page opens on the Board and EVERY lens is then shown, so the sections' content can be read whatever lens it lives in:
     // what a lens HIDES is proved in section V, not by every older check having to know which lens a panel is in.
-    const { colorScheme = 'light', lens, ...relayOpts } = opts
+    const { colorScheme = 'light', lens, waitUntil = 'networkidle', ...relayOpts } = opts
     if (lens) path += (path.includes('?') ? '&' : '?') + `lens=${lens}`
     const page = await browser.newPage({ viewport: { width: 1000, height: 1400 }, colorScheme })
     const errors = []; page.on('pageerror', e => errors.push(String(e)))
     const seen = await mockRelay(page, relayOpts)
-    await page.goto(base + path, { waitUntil: 'networkidle' })
+    await page.goto(base + path, { waitUntil })
     if (!lens) await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
     return { page, errors, seen }
   }
@@ -1210,6 +1215,9 @@ const main = async () => {
       const r = await P.page.evaluate(() => ({
         rows: [...document.querySelectorAll('#inspector-drawer [data-testid="dossier-splits"] tr')].map(tr => [...tr.children].map(c => c.textContent)),
         source: document.querySelector('#inspector-drawer .dossier__source')?.textContent ?? '', cannot: document.querySelector('#inspector-drawer [data-testid="dossier-splits-cannot"]')?.textContent ?? '',
+        stand: [...document.querySelectorAll('#inspector-drawer [data-testid="dossier-standings"] tr')].map(tr => [...tr.children].map(c => c.textContent)),
+        standTitle: document.querySelector('#inspector-drawer [data-testid="dossier-standings"] h3')?.textContent ?? '',
+        standSource: document.querySelector('#inspector-drawer [data-testid="dossier-standings"] .dossier__source')?.textContent ?? '', standCannot: document.querySelector('#inspector-drawer [data-testid="dossier-standings-cannot"]')?.textContent ?? '',
         block: !!document.querySelector('#inspector-drawer [data-testid="dossier-splits"]'), text: document.getElementById('inspector-drawer').innerText }))
       await P.page.close(); return r
     }
@@ -1220,10 +1228,30 @@ const main = async () => {
     const nhl = await splits('NHL_2026-10-10_e401892469')
     check('NHL Dossier: power play, penalty kill and goals for/against per game, credited to NHL.com',
       JSON.stringify(nhl.rows) === JSON.stringify([['', 'Bruins', 'Flyers'], ['Power play', '21.4%', '19.1%'], ['Penalty kill', '81.1%', '78.4%'], ['Goals for / game', '3.42', '2.62'], ['Goals against / game', '2.73', '3.38']]) && nhl.source === 'Source: NHL.com', JSON.stringify(nhl))
+    check('NHL Dossier: where the two teams stand: conference rank, record, last 10 and streak (NHL.com standings)',
+      JSON.stringify(nhl.stand) === JSON.stringify([['', 'Bruins', 'Flyers'], ['Table', '#5 Eastern', '#11 Eastern'], ['Played', '26', '29'], ['Record', '16-9-1', '10-13-6'], ['Points', '33', '26'], ['Goal diff', '+19', '-23'], ['Last 10', '5-5-0', '6-3-1'], ['Streak', 'W1', 'L1']]) && nhl.standSource === 'Source: NHL.com' && nhl.standTitle === 'In the standings', JSON.stringify(nhl.stand))
+    const mls = await splits('2026-10-10-mls-min-hou')
+    check('MLS Dossier: the clubs are found in the table by their short names ("Minnesota" for "Minnesota United FC") and show rank, record, goal difference, points, goals',
+      JSON.stringify(mls.stand) === JSON.stringify([['', 'Minnesota United FC', 'Houston Dynamo FC'], ['Table', '#10 Western Conference', '#5 Western Conference'], ['Played', '34', '34'], ['Record', '11-11-12', '14-9-11'], ['Goal diff', '-2', '0'], ['Points', '44', '51'], ['Goals for-against', '56-58', '43-43']]) && mls.standSource === 'Source: ESPN' && !mls.block, JSON.stringify(mls))
     const epl = await splits('EPL_2026-10-10_e401879268')
+    check('EPL Dossier: position, played, goal difference, points and goals for-against (ESPN)',
+      JSON.stringify(epl.stand) === JSON.stringify([['', 'Arsenal', 'Leeds'], ['Table', '#1', '#9'], ['Played', '10', '10'], ['Goal diff', '+10', '+2'], ['Points', '27', '14'], ['Goals for-against', '15-5', '10-8']]), JSON.stringify(epl.stand))
+    check('the NBA Dossier has no second standings block (its record and last 10 are in the matchup block)', nba.stand.length === 0 && nba.standCannot === '', JSON.stringify(nba.stand))
     check('a sport with no decoded team-stat feed has no matchup block and no note about one', !epl.block && epl.cannot === '', JSON.stringify(epl))
     const down = await splits('NBA_2026-10-10_e401902645', { clashStatus: 500 })
     check('when the stats cannot be read the Dossier says so and draws no numbers', !down.block && /Matchup stats unavailable/.test(down.cannot), JSON.stringify(down))
+    // the Dossier is open (by ?game=) when the table arrives 1.5 s later: it redraws and shows it, and the stats feeds' arrival does not have to do that for it
+    {
+      const L = await open(`/?date=${DAY}&game=2026-10-10-mls-min-hou`, { lens: 'board', tableDelay: 2500, waitUntil: 'domcontentloaded' }); await L.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {})
+      await L.page.waitForTimeout(500)
+      const before = await L.page.evaluate(() => ({ block: !!document.querySelector('[data-testid="dossier-standings"]'), note: document.querySelector('[data-testid="dossier-standings-cannot"]')?.textContent ?? '' }))
+      await L.page.waitForFunction(() => !!document.querySelector('[data-testid="dossier-standings"]'), null, { timeout: 8000 }).catch(() => {})
+      const after = await L.page.evaluate(() => !!document.querySelector('[data-testid="dossier-standings"]'))
+      check('a Dossier open before its table arrives says "not read yet", then shows the standings by itself when the table lands', !before.block && /not read yet/.test(before.note) && after, JSON.stringify({ before, after }))
+      await L.page.close()
+    }
+    const downT = await splits('NHL_2026-10-10_e401892469', { tableStatus: 500 })
+    check('when the standings cannot be read the Dossier says so and draws no standings numbers (the matchup block is unaffected)', downT.stand.length === 0 && /Standings unavailable/.test(downT.standCannot) && downT.rows.length > 0, JSON.stringify({ stand: downT.stand, cannot: downT.standCannot, rows: downT.rows.length }))
   }
 
   // AD. Phase D's three leftovers: Quick Pick'em in the Dossier (one storage with the Pick'em panel, locked once under way), the venue's weather in the Venue block (only when there is a

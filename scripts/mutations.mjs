@@ -4769,7 +4769,7 @@ export const MUTATIONS = [
   "id": "tonight-tables-team-match-is-substring",
   "file": "src/Tables.fs",
   "claim": "a team name matches by whole word, not substring",
-  "find": "    g <> \"\" && (g = r || r.EndsWith(\" \" + g) || g.EndsWith(\" \" + r))",
+  "find": "    g <> \"\" && r <> \"\" && (g = r || r.EndsWith(\" \" + g) || g.EndsWith(\" \" + r) || r.StartsWith(g + \" \") || g.StartsWith(r + \" \"))",
   "replace": "    g <> \"\" && (g = r || r.Contains g || g.Contains r)",
   "caughtBy": "whole-word suffix",
   "origin": "field-tonight"
@@ -5195,6 +5195,78 @@ export const MUTATIONS = [
   "find": "    | None -> (t, \"\")",
   "replace": "    | None -> (\"\", t)",
   "caughtBy": "Edition.splitLede: one sentence",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-standings-gives-nba-a-block",
+  "file": "src/Splits.fs",
+  "claim": "the NBA also gets a second standings block",
+  "find": "Tables.sportOf l = sport && l <> Tables.Nba",
+  "replace": "Tables.sportOf l = sport",
+  "caughtBy": "Splits.standingsFor: the NBA",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-standings-source-always-espn",
+  "file": "src/Splits.fs",
+  "claim": "the NHL standings are credited to ESPN",
+  "find": "match sport with Sport.NHL -> \"NHL.com\" | _ -> \"ESPN\"",
+  "replace": "\"ESPN\"",
+  "caughtBy": "Splits.standingsFor NHL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-standings-place-without-conference",
+  "file": "src/Splits.fs",
+  "claim": "a conference table's rank loses its conference",
+  "find": "if sections.Length > 1 then sprintf",
+  "replace": "if false then sprintf",
+  "caughtBy": "Splits.standingsFor NHL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-standings-failed-reason-lost",
+  "file": "src/Splits.fs",
+  "claim": "a failed table's own reason is dropped",
+  "find": "| StandingsFailed why -> Cannot(sprintf \"%s standings (%s)\" (Tables.label league) why)",
+  "replace": "| StandingsFailed _ -> Cannot(sprintf \"%s standings\" (Tables.label league))",
+  "caughtBy": "Splits.standingsFor: a failed table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-standings-unknown-team-unnamed",
+  "file": "src/Splits.fs",
+  "claim": "an unknown team is not named in the reason",
+  "find": "| [] -> Error(sprintf \"%s is not in the table\" team)",
+  "replace": "| [] -> Error \"not in the table\"",
+  "caughtBy": "Splits.standingsFor: an unknown team",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-teammatches-no-short-name",
+  "file": "src/Tables.fs",
+  "claim": "a slate's full club name no longer finds the table's short name",
+  "find": " || g.StartsWith(r + \" \"))",
+  "replace": ")",
+  "caughtBy": "Tables.teamMatches: the slate's full club name",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-teammatches-prefix-without-word-break",
+  "file": "src/Tables.fs",
+  "claim": "a club matches any name it merely starts with",
+  "find": "|| g.StartsWith(r + \" \"))",
+  "replace": "|| g.StartsWith r)",
+  "caughtBy": "Tables.teamMatches: the slate's full club name",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-soccer-goals-reversed",
+  "file": "src/Tables.fs",
+  "claim": "a soccer table's goals are printed against-for",
+  "find": "signed (r.GoalsFor - r.GoalsAgainst); string r.Points; sprintf \"%d-%d\" r.GoalsFor r.GoalsAgainst ]",
+  "replace": "signed (r.GoalsFor - r.GoalsAgainst); string r.Points; sprintf \"%d-%d\" r.GoalsAgainst r.GoalsFor ]",
+  "caughtBy": "Splits.standingsFor EPL",
   "origin": "field-tonight"
  }
 ]

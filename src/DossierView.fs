@@ -30,6 +30,8 @@ type Context =
       TableOf: Sport -> CardForecast.TableState
       /// The team-stat feeds Scout's Gate C reads; the Matchup block draws from them.
       TeamStats: unit -> Clash.Feed
+      /// What the page has read of each league's table (the Standings tab's own decoded tables), for the "In the standings" block.
+      Standings: Tables.League -> Splits.StandingsState
       /// The slate's date (ISO), the key the Pick'em panel stores this day's picks under.
       PickemDay: unit -> string
       /// Called after a pick is changed here, so the Pick'em panel and this drawer both redraw from the one storage.
@@ -42,6 +44,7 @@ let private emptyContext : Context =
       Services = fun () -> Set.empty
       TableOf = fun _ -> CardForecast.Unavailable "no slate yet"
       TeamStats = fun () -> Clash.NotRead
+      Standings = fun _ -> Splits.StandingsNotRead
       PickemDay = fun () -> ""
       OnPick = ignore }
 
@@ -130,6 +133,34 @@ let excerpt (text: string) : string =
 
 // ── the tabs ───────────────────────────────────────────────────────────
 
+/// A two-team table of stats with its source, or the named reason it is not there, or nothing when the sport has none (no placeholder).
+let private splitsBlock (panel: HTMLElement) (g: Game) (title: string) (testId: string) (cannotId: string) (cannotLead: string) (outcome: Splits.Outcome) =
+    match outcome with
+    | Splits.Splits(source, rows) ->
+        let block = el "div" "dossier__block dossier__splits" ""
+        block.setAttribute ("data-testid", testId)
+        block.appendChild (el "h3" "dossier__h" title) |> ignore
+        let table = el "table" "dossier__splits-table" ""
+        let head = el "tr" "" ""
+        head.appendChild (el "th" "" "") |> ignore
+        head.appendChild (el "th" "" g.Home) |> ignore
+        head.appendChild (el "th" "" g.Away) |> ignore
+        table.appendChild head |> ignore
+        for r in rows do
+            let tr = el "tr" "" ""
+            tr.appendChild (el "th" "" r.Label) |> ignore
+            tr.appendChild (el "td" "" r.Home) |> ignore
+            tr.appendChild (el "td" "" r.Away) |> ignore
+            table.appendChild tr |> ignore
+        block.appendChild table |> ignore
+        block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
+        panel.appendChild block |> ignore
+    | Splits.Cannot why ->
+        let note = el "p" "dossier__line dossier__line--move" (cannotLead + why)
+        note.setAttribute ("data-testid", cannotId)
+        panel.appendChild note |> ignore
+    | Splits.NotApplicable -> ()
+
 let private overviewTab (g: Game) : HTMLElement =
     let panel = el "div" "dossier__panel" ""
     let state = ctx.StateOf g
@@ -155,31 +186,8 @@ let private overviewTab (g: Game) : HTMLElement =
          let note = el "p" "dossier__sealed" Dossier.sealedNote
          note.setAttribute ("data-testid", "dossier-sealed")
          panel.appendChild note |> ignore)
-    (match Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away with
-     | Splits.Splits(source, rows) ->
-         let block = el "div" "dossier__block dossier__splits" ""
-         block.setAttribute ("data-testid", "dossier-splits")
-         block.appendChild (el "h3" "dossier__h" "Tonight's matchup") |> ignore
-         let table = el "table" "dossier__splits-table" ""
-         let head = el "tr" "" ""
-         head.appendChild (el "th" "" "") |> ignore
-         head.appendChild (el "th" "" g.Home) |> ignore
-         head.appendChild (el "th" "" g.Away) |> ignore
-         table.appendChild head |> ignore
-         for r in rows do
-             let tr = el "tr" "" ""
-             tr.appendChild (el "th" "" r.Label) |> ignore
-             tr.appendChild (el "td" "" r.Home) |> ignore
-             tr.appendChild (el "td" "" r.Away) |> ignore
-             table.appendChild tr |> ignore
-         block.appendChild table |> ignore
-         block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
-         panel.appendChild block |> ignore
-     | Splits.Cannot why ->
-         let note = el "p" "dossier__line dossier__line--move" ("Matchup stats unavailable: " + why)
-         note.setAttribute ("data-testid", "dossier-splits-cannot")
-         panel.appendChild note |> ignore
-     | Splits.NotApplicable -> ())
+    splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "In the standings" "dossier-standings" "dossier-standings-cannot" "Standings unavailable: " (Splits.standingsFor ctx.Standings g.Sport g.Home g.Away)
     (match PickemView.quickPick (ctx.PickemDay ()) g state (startTimePassed g) ctx.OnPick with
      | Some row ->
          let block = el "div" "dossier__block" ""

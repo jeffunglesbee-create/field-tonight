@@ -7141,6 +7141,9 @@ let private splitsRows () =
     let nhlFeed () = Clash.Answered(Clash.Failed "not asked", Clash.Loaded(Result.defaultWith failwith (Standings.nhlSummaryFromString (Fixtures.nhlTeamSummary ()))))
     let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
     let isCannot (o: Splits.Outcome) = match o with Splits.Cannot _ -> true | _ -> false
+    // a state function that answers for ONE league from its real capture and "not read" for the rest
+    let tableState (league: Tables.League) (body: string) : Tables.League -> Splits.StandingsState =
+        fun l -> if l = league then (match Tables.build l [] body with Ok sections -> Splits.StandingsLoaded sections | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
 
     [ Verify.check "Splits NBA: record, last 10, PPG, PPG allowed and point diff for both teams, from the real ESPN capture, labelled PPG and credited to ESPN"
           (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
@@ -7175,6 +7178,68 @@ let private splitsRows () =
               | _ -> false)
           (Clash.Answered(Clash.Failed "boom", Clash.Failed "bang"))
           (nbaFeed ())
+
+      // THE STANDINGS BLOCK: the same decoded tables as the Standings tab, real captures; expected values read from the raw JSON with a script, not through the decoder.
+      Verify.check "Splits.standingsFor NHL: rank in the conference, record, last 10 and streak for both teams (real NHL.com capture), credited to NHL.com"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (tableState Tables.Nhl (Fixtures.standingsNhl ())) Sport.NHL home away) = want)
+          ("Bruins", "Flyers",
+           Some("NHL.com", [ ("Table", "#5 Eastern", "#11 Eastern"); ("Played", "26", "29"); ("Record", "16-9-1", "10-13-6"); ("Points", "33", "26"); ("Goal diff", "+19", "-23"); ("Last 10", "5-5-0", "6-3-1"); ("Streak", "W1", "L1") ]))
+          ("Flyers", "Bruins",
+           Some("NHL.com", [ ("Table", "#5 Eastern", "#11 Eastern"); ("Played", "26", "29"); ("Record", "16-9-1", "10-13-6"); ("Points", "33", "26"); ("Goal diff", "+19", "-23"); ("Last 10", "5-5-0", "6-3-1"); ("Streak", "W1", "L1") ]))
+
+      Verify.check "Splits.standingsFor MLS: rank in the conference, record, goal difference, points and goals for-against (real ESPN capture)"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (tableState Tables.Mls (Fixtures.standingsMls ())) Sport.MLS home away) = want)
+          ("Minnesota United FC", "Houston Dynamo FC",
+           Some("ESPN", [ ("Table", "#10 Western Conference", "#5 Western Conference"); ("Played", "34", "34"); ("Record", "11-11-12", "14-9-11"); ("Goal diff", "-2", "0"); ("Points", "44", "51"); ("Goals for-against", "56-58", "43-43") ]))
+          ("Houston Dynamo FC", "Minnesota United FC",
+           Some("ESPN", [ ("Table", "#10 Western Conference", "#5 Western Conference"); ("Played", "34", "34"); ("Record", "11-11-12", "14-9-11"); ("Goal diff", "-2", "0"); ("Points", "44", "51"); ("Goals for-against", "56-58", "43-43") ]))
+
+      Verify.check "Splits.standingsFor EPL: table position, played, goal difference, points and goals for-against (real ESPN capture of 2026-11-08)"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (tableState Tables.Epl (Fixtures.standingsEng1 ())) Sport.EPL home away) = want)
+          ("Arsenal", "Leeds",
+           Some("ESPN", [ ("Table", "#1", "#9"); ("Played", "10", "10"); ("Goal diff", "+10", "+2"); ("Points", "27", "14"); ("Goals for-against", "15-5", "10-8") ]))
+          ("Leeds", "Arsenal",
+           Some("ESPN", [ ("Table", "#1", "#9"); ("Played", "10", "10"); ("Goal diff", "+10", "+2"); ("Points", "27", "14"); ("Goals for-against", "15-5", "10-8") ]))
+
+      Verify.check "Splits.standingsFor UEFA: league-phase position, played, goal difference, points and goals for-against (real ESPN capture)"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (tableState Tables.Ucl (Fixtures.standingsUcl ())) Sport.UEFAChampionsLeague home away) = want)
+          ("Arsenal", "Bayern Munich",
+           Some("ESPN", [ ("Table", "#7", "#15"); ("Played", "5", "5"); ("Goal diff", "+5", "+6"); ("Points", "11", "8"); ("Goals for-against", "9-4", "13-7") ]))
+          ("Bayern Munich", "Arsenal",
+           Some("ESPN", [ ("Table", "#7", "#15"); ("Played", "5", "5"); ("Goal diff", "+5", "+6"); ("Points", "11", "8"); ("Goals for-against", "9-4", "13-7") ]))
+
+      Verify.check "Splits.standingsFor: a table not read, or failed, or a team it cannot place is Cannot with the reason (never a row of blanks)"
+          (fun (state: Tables.League -> Splits.StandingsState) ->
+              match Splits.standingsFor state Sport.NHL "Bruins" "Flyers" with
+              | Splits.Cannot why -> why.Length > 0
+              | _ -> false)
+          (fun _ -> Splits.StandingsNotRead)
+          (tableState Tables.Nhl (Fixtures.standingsNhl ()))
+
+      Verify.check "Splits.standingsFor: a failed table carries the reason it gave"
+          (fun (given: string, shown: string) ->
+              match Splits.standingsFor (fun _ -> Splits.StandingsFailed given) Sport.EPL "Arsenal" "Leeds" with
+              | Splits.Cannot text -> text.Contains shown
+              | _ -> false)
+          ("boom", "boom")
+          ("boom", "bang")
+
+      Verify.check "Splits.standingsFor: an unknown team names itself in the reason"
+          (fun (home: string) ->
+              match Splits.standingsFor (tableState Tables.Nhl (Fixtures.standingsNhl ())) Sport.NHL home "Flyers" with
+              | Splits.Cannot text -> text.Contains home
+              | _ -> false)
+          "Nowhere Nobodies"
+          "Bruins"
+
+      Verify.check "Splits.standingsFor: the NBA (its record is in the matchup block) and sports with no decoded table have no standings block"
+          (fun (sport: Sport) -> Splits.standingsFor (tableState Tables.Nhl (Fixtures.standingsNhl ())) sport "Heat" "Celtics" = Splits.NotApplicable)
+          Sport.NBA
+          Sport.NHL
 
       Verify.check "Splits: the NBA answers only from the NBA table and the NHL only from the NHL table"
           (fun (sport: Sport, home: string, away: string) -> isCannot (Splits.splitsFor (nbaFeed ()) sport home away))
@@ -7229,12 +7294,12 @@ let private tablesRows () =
           [ 8; 24 ]
           [ 8 ]
 
-      Verify.check "Tables.build EPL: 20 clubs with played, signed goal difference and points"
+      Verify.check "Tables.build EPL: 20 clubs with played, signed goal difference, points and goals for-against"
           (fun (cols: string list) ->
               let epl = sections Tables.Epl (Fixtures.standingsEng1 ())
               List.length (rowsOf epl) = 20 && (epl |> List.head).Columns = cols)
+          [ "P"; "GD"; "PTS"; "GF-GA" ]
           [ "P"; "GD"; "PTS" ]
-          [ "P"; "PTS" ]
 
       Verify.check "Tables.build: a body that does not decode is an Error carrying the decoder's reason, never an empty table"
           (fun (body: string) -> (match built Tables.Nba body with Error why -> why.Length > 0 | Ok _ -> false))
@@ -7270,6 +7335,16 @@ let private tablesRows () =
           (fun (a: string, b: string) -> Tables.teamMatches a b)
           ("Heat", "Miami Heat")
           ("eat", "Miami Heat")
+
+      Verify.check "Tables.teamMatches: the slate's full club name matches the table's short name (a whole-word prefix), as the real MLS and UEFA captures name them"
+          (fun (a: string, b: string) -> Tables.teamMatches a b)
+          ("Minnesota United FC", "Minnesota")
+          ("Minnesota United FC", "Minn")
+
+      Verify.check "Tables.teamMatches: a different club that merely starts with the same word is not matched by a longer name"
+          (fun (a: string, b: string) -> not (Tables.teamMatches a b))
+          ("Manchester City", "Manchester United")
+          ("Minnesota United FC", "Minnesota")
 
       Verify.check "Tables.defaultLeague: the first league (in tab order) with a game tonight, else the NBA"
           (fun (games: Desk.Game list, want: Tables.League) -> Tables.defaultLeague games = want)
