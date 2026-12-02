@@ -1,5 +1,5 @@
 {
- "probedAt": "2026-12-02T15:09:10.594Z",
+ "probedAt": "2026-12-02T15:10:42.854Z",
  "date": "2026-12-02",
  "relay": {
   "rows": 40,
@@ -49,6 +49,18 @@
   },
   "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nDetroit Pistons vs Memphis Grizzlies\nprime time\nPhiladelphia 76ers vs Denver Nuggets\nprime time\nBoston Celtics vs Charlotte Hornets\nprime time",
   "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nMagic @ Mavericks\nlevel with 4 others on the same signals: Lakers @ Pelicans; Nets @ Thunder; Kings @ Suns; Timberwolves @ Clippers\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); the market had it level befo",
+  "soccerCards": [
+   "STAMFORD BRIDGE | Chelsea v C Palace | — | Scheduled 2:30 PM EST | 55°F · rain | draftkings ML -155 / +380 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Chelsea 58% · draw 22% · C Palace 20% | model table-v2 — Chelsea 58% · draw 27% · C Palace 15% | Wa",
+   "THE MKM STADIUM | Hull v Nottm Forest | — | Scheduled 2:30 PM EST | 48°F | draftkings ML +290 / +100 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Hull 25% · draw 27% · Nottm Forest 48% | model table-v2 — Hull 52% · draw 27% · Nottm Forest 21% | Watch ",
+   "ANFIELD | Liverpool v Sunderland | — | Scheduled 2:30 PM EST | 46°F | draftkings ML -330 / +900 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Liverpool 74% · draw 17% · Sunderland 10% | model table-v2 — Liverpool 62% · draw 27% · Sunderland 11% | Watch",
+   "ETIHAD STADIUM | Man City v Leeds | — | Scheduled 2:30 PM EST | 48°F | draftkings ML -145 / +370 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Man City 56% · draw 23% · Leeds 20% | model table-v2 — Man City 48% · draw 27% · Leeds 25% | Watch on Peacock",
+   "VITALITY STADIUM | Bournemouth v Brighton | — | Scheduled 3:15 PM EST | 55°F · rain | draftkings ML +115 / +230 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Bournemouth 44% · draw 27% · Brighton 29% | model table-v2 — Bournemouth 37% · draw 27% · Brig",
+   "VILLA PARK | Aston Villa v Everton | — | Scheduled 3:15 PM EST | 48°F · rain | draftkings ML -105 / +280 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Aston Villa 49% · draw 26% · Everton 25% | model table-v2 — Aston Villa 41% · draw 27% · Everton 32% ",
+   "GTECH COMMUNITY STADIUM | Brentford v Arsenal | — | Scheduled 3:15 PM EST | 55°F · rain | draftkings ML +275 / +100 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Brentford 26% · draw 27% · Arsenal 48% | model table-v2 — Brentford 33% · draw 27% · Arsen",
+   "ST. JAMES' PARK | Newcastle v Man Utd | — | Scheduled 3:15 PM EST | 44°F | draftkings ML +140 / +175 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Newcastle 40% · draw 25% · Man Utd 35% | model table-v2 — Newcastle 56% · draw 27% · Man Utd 17% | Watch ",
+   "REALE ARENA | Real Sociedad v Real Madrid | — | Scheduled 1:00 PM EST | 60°F | draftkings ML +550 / -255 (one snapshot, 2026-12-02T10:00:43.823Z) | win prob — Real Sociedad 15% · draw 17% · Real Madrid 69% | Watch on ESPN+ | BRIEF › | Show lineup | Inspect ⤢ |",
+   "SPOTIFY CAMP NOU | Barcelona v Atlético | — | Scheduled 3:30 PM EST | 59°F | draftkings ML -260 / +600 (one snapshot, 2026-12-02T10:00:43.823Z) | win prob — Barcelona 69% · draw 17% · Atlético 14% | Watch on ESPN+ | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | "
+  ],
   "eflCards": []
  },
  "errors": [],
