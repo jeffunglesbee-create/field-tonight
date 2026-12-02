@@ -1,5 +1,5 @@
 {
- "probedAt": "2026-12-01T22:45:19.950Z",
+ "probedAt": "2026-12-02T02:23:07.259Z",
  "date": "2026-12-01",
  "relay": {
   "rows": 49,
@@ -72,24 +72,31 @@
    "EPL · 1"
   ],
   "deepCuts": {
-   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 0 games\n\nNo games kick off in this window.\n\n2pm · 22 games\n\nNo deep cut in this window: none of its 22 games qualifies.\n\n4pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies.\n\n7:30pm · 11 games\nPacers @ Cavaliers\nlevel with 1 other on the same signals: Grizzlies @ 76ers\nJames Harden is 8 assists from 9,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nCavaliers 58%\nDAZN CLE\n10pm · 6 games\nClippers @ Suns\nKris Dunn is 11 assists from 2,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 68%\nSuns Live\n\nNot placed in a window: 8 no kickoff time.",
+   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 0 games\n\nNo games kick off in this window.\n\n2pm · 22 games\n\nNo deep cut in this window: none of its 22 games qualifies.\n\n4pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies.\n\n7:30pm · 11 games\nPacers @ Cavaliers\nlevel with 1 other on the same signals: Grizzlies @ 76ers\nJames Harden is 8 assists from 9,000 career assists (NBA.com); the market had it level before the game (Pacers 47%, Cavaliers 53%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (53/47)\nDAZN CLE\n10pm · 6 games\nClippers @ Suns\nKris Dunn is 11 assists from 2,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 69%\nSuns Live\n\nNot placed in a window: 8 no kickoff time.",
    "collapse": null,
    "hidden": false
   },
   "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Indiana Pacers\nprime time\nPhiladelphia 76ers vs Memphis Grizzlies\nprime time\nMiami Heat vs Atlanta Hawks\nprime time\nChi",
-  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPacers @ Cavaliers\nlevel with 2 others on the same signals: Grizzlies @ 76ers; Clippers @ Suns\nJames Harden is 8 assists from 9,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nC",
+  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPacers @ Cavaliers\nlevel with 2 others on the same signals: Grizzlies @ 76ers; Clippers @ Suns\nJames Harden is 8 assists from 9,000 career assists (NBA.com); the market had it level before the game (Pacers 47%, Cavaliers 53%)",
   "eflCards": [
-   "OAKWELL | Barnsley v Wycombe | 2–2 | Final | 58°F | draftkings ML +185 / +120 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +175 → +185 | win prob — Barnsley 33% · draw 24% · Wy",
-   "VALLEY PARADE | Bradford v MK Dons | 1–1 | Final | 56°F · rain | draftkings ML +105 / +235 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +115 → +105 | win prob — Bradford 46% · ",
-   "PIRELLI STADIUM | Burton Albion v Wigan | 1–1 | Final | 58°F | draftkings ML +210 / +125 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +205 → +210 | win prob — Burton Albion 31%",
-   "MEADOW LANE | Notts County v Wimbledon | 1–1 | Final | 58°F | draftkings ML -130 / +360 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML -135 → -130 | win prob — Notts County 53% ·",
-   "WHAM STADIUM | Accrington v Crewe | 0–2 | Final | 56°F · rain | draftkings ML +105 / +250 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | Move: ML +125 → +105 | win prob — Accrington 46% ·",
-   "RODNEY PARADE | Newport v Walsall | 2–2 | Final | 55°F | draftkings ML +135 / +185 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | Move: ML +160 → +135 | win prob — Newport 40% · draw 26% ",
-   "BOUNDARY PARK | Oldham v Bristol Rovers | 0–0 | Final | 56°F · rain | draftkings ML +145 / +170 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | win prob — Oldham 38% · draw 27% · Bristol R"
+   "OAKWELL | Barnsley v Wycombe | 2–2 | Final | 56°F · rain | draftkings ML +185 / +120 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +175 → +185 | win prob — Barnsley 33% · draw 2",
+   "VALLEY PARADE | Bradford v MK Dons | 1–1 | Final | 51°F · rain | draftkings ML +105 / +235 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +115 → +105 | win prob — Bradford 46% · ",
+   "MEADOW LANE | Notts County v Wimbledon | 1–1 | Final | 57°F · rain | draftkings ML -130 / +360 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML -135 → -130 | win prob — Notts Count",
+   "BOUNDARY PARK | Oldham v Bristol Rovers | 0–0 | Final | 48°F · rain | draftkings ML +145 / +170 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | win prob — Oldham 38% · draw 27% · Bristol R"
   ]
  },
  "errors": [],
  "englishTables": [
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68914
+  },
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68914
+  },
   {
    "url": "espn-standings/soccer/eng.4/standings",
    "status": 200,
@@ -99,17 +106,7 @@
    "url": "espn-standings/soccer/eng.3/standings",
    "status": 200,
    "bytes": 87924
-  },
-  {
-   "url": "espn-standings/soccer/eng.1/standings",
-   "status": 200,
-   "bytes": 68914
-  },
-  {
-   "url": "espn-standings/soccer/eng.1/standings",
-   "status": 200,
-   "bytes": 68914
   }
  ],
- "siteVersion": "3a1b833864112c50d99a61ff7e2e3b389fdee282"
+ "siteVersion": "176850b1af002889230213552dd72210ebe067c4"
 }
