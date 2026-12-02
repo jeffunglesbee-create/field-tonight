@@ -1,89 +1,55 @@
 {
- "probedAt": "2026-12-02T02:23:07.259Z",
- "date": "2026-12-01",
+ "probedAt": "2026-12-02T15:09:10.594Z",
+ "date": "2026-12-02",
  "relay": {
-  "rows": 49,
-  "withOdds": 44,
+  "rows": 40,
+  "withOdds": 30,
   "bySport": {
    "NBA": {
-    "n": 8,
-    "odds": 8
-   },
-   "NHL": {
-    "n": 9,
-    "odds": 9
-   },
-   "EPL": {
-    "n": 1,
-    "odds": 1
-   },
-   "EFL League One": {
-    "n": 12,
-    "odds": 12
-   },
-   "EFL League Two": {
     "n": 11,
     "odds": 11
    },
-   "MLS": {
-    "n": 8,
+   "NHL": {
+    "n": 3,
     "odds": 3
+   },
+   "EPL": {
+    "n": 8,
+    "odds": 8
+   },
+   "MLS": {
+    "n": 16,
+    "odds": 6
+   },
+   "La Liga": {
+    "n": 2,
+    "odds": 2
    }
   },
-  "efl": [
-   "EFL League One: Leyton Orient v Peterborough 2026-12-01T19:00Z",
-   "EFL League One: Barnsley v Wycombe 2026-12-01T19:45Z",
-   "EFL League One: Blackpool v Luton 2026-12-01T19:45Z",
-   "EFL League One: Bradford v MK Dons 2026-12-01T19:45Z",
-   "EFL League One: Burton Albion v Wigan 2026-12-01T19:45Z",
-   "EFL League One: Cambridge v Leicester 2026-12-01T19:45Z",
-   "EFL League One: Huddersfield v Stevenage 2026-12-01T19:45Z",
-   "EFL League One: Mansfield v Stockport 2026-12-01T19:45Z",
-   "EFL League One: Notts County v Wimbledon 2026-12-01T19:45Z",
-   "EFL League One: Oxford Utd v Sheffield Wed 2026-12-01T19:45Z",
-   "EFL League One: Plymouth v Bromley 2026-12-01T19:45Z",
-   "EFL League One: Reading v Doncaster 2026-12-01T20:00Z",
-   "EFL League Two: Accrington v Crewe 2026-12-01T19:45Z",
-   "EFL League Two: Barnet v Rotherham 2026-12-01T19:45Z",
-   "EFL League Two: Cheltenham v Rochdale 2026-12-01T19:45Z",
-   "EFL League Two: Chesterfield v Exeter 2026-12-01T19:45Z",
-   "EFL League Two: Crawley v Port Vale 2026-12-01T19:45Z",
-   "EFL League Two: Gillingham v Swindon 2026-12-01T19:45Z",
-   "EFL League Two: Grimsby v Colchester 2026-12-01T19:45Z",
-   "EFL League Two: Newport v Walsall 2026-12-01T19:45Z",
-   "EFL League Two: Northampton v Fleetwood Town 2026-12-01T19:45Z",
-   "EFL League Two: Oldham v Bristol Rovers 2026-12-01T19:45Z",
-   "EFL League Two: York City v Shrewsbury 2026-12-01T19:45Z"
-  ]
+  "efl": []
  },
  "page": {
-  "status": "decoded 49 game(s) for 2026-12-01",
+  "status": "decoded 33 game(s) for 2026-12-02 · 7 row(s) not drawn — the same match is drawn from its ESPN id",
   "state": "ok",
   "banner": false,
-  "cards": 49,
-  "cardsWithOdds": 44,
-  "noOdds": 5,
+  "cards": 33,
+  "cardsWithOdds": 27,
+  "noOdds": 6,
   "groups": [
-   "EFL League One · 12",
-   "EFL League Two · 11",
-   "NHL · 9",
-   "MLS · 8",
-   "NBA · 8",
-   "EPL · 1"
+   "NBA · 11",
+   "MLS · 9",
+   "EPL · 8",
+   "NHL · 3",
+   "La Liga · 2"
   ],
   "deepCuts": {
-   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 0 games\n\nNo games kick off in this window.\n\n2pm · 22 games\n\nNo deep cut in this window: none of its 22 games qualifies.\n\n4pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies.\n\n7:30pm · 11 games\nPacers @ Cavaliers\nlevel with 1 other on the same signals: Grizzlies @ 76ers\nJames Harden is 8 assists from 9,000 career assists (NBA.com); the market had it level before the game (Pacers 47%, Cavaliers 53%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (53/47)\nDAZN CLE\n10pm · 6 games\nClippers @ Suns\nKris Dunn is 11 assists from 2,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 69%\nSuns Live\n\nNot placed in a window: 8 no kickoff time.",
+   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 1 game\n\nNo deep cut in this window: none of its 1 game qualifies.\n\n2pm · 4 games\n\nNo deep cut in this window: none of its 4 games qualifies.\n\n4pm · 5 games\n\nNo deep cut in this window: none of its 5 games qualifies.\n\n7:30pm · 17 games\nMagic @ Mavericks\nlevel with 2 others on the same signals: Lakers @ Pelicans; Nets @ Thunder\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); the market had it level before the game (Magic 49%, Mavericks 51%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (51/49)\nKFAA-TV\n10pm · 5 games\nKings @ Suns\nlevel with 1 other on the same signals: Timberwolves @ Clippers\nDevin Booker is 16 points from 500 points this season (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 77%\nArizona's Family 3TV\n\nNot placed in a window: 1 no kickoff time.",
    "collapse": null,
    "hidden": false
   },
-  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Indiana Pacers\nprime time\nPhiladelphia 76ers vs Memphis Grizzlies\nprime time\nMiami Heat vs Atlanta Hawks\nprime time\nChi",
-  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPacers @ Cavaliers\nlevel with 2 others on the same signals: Grizzlies @ 76ers; Clippers @ Suns\nJames Harden is 8 assists from 9,000 career assists (NBA.com); the market had it level before the game (Pacers 47%, Cavaliers 53%)",
-  "eflCards": [
-   "OAKWELL | Barnsley v Wycombe | 2–2 | Final | 56°F · rain | draftkings ML +185 / +120 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +175 → +185 | win prob — Barnsley 33% · draw 2",
-   "VALLEY PARADE | Bradford v MK Dons | 1–1 | Final | 51°F · rain | draftkings ML +105 / +235 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML +115 → +105 | win prob — Bradford 46% · ",
-   "MEADOW LANE | Notts County v Wimbledon | 1–1 | Final | 57°F · rain | draftkings ML -130 / +360 — open/close NOT SEQUENCED (2026-12-01T19:30:29.420Z vs 2026-12-01T11:55:37Z) | Move: ML -135 → -130 | win prob — Notts Count",
-   "BOUNDARY PARK | Oldham v Bristol Rovers | 0–0 | Final | 48°F · rain | draftkings ML +145 / +170 — open/close NOT SEQUENCED (2026-12-01T19:30:29.770Z vs 2026-12-01T11:55:37Z) | win prob — Oldham 38% · draw 27% · Bristol R"
-  ]
+  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nDetroit Pistons vs Memphis Grizzlies\nprime time\nPhiladelphia 76ers vs Denver Nuggets\nprime time\nBoston Celtics vs Charlotte Hornets\nprime time",
+  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nMagic @ Mavericks\nlevel with 4 others on the same signals: Lakers @ Pelicans; Nets @ Thunder; Kings @ Suns; Timberwolves @ Clippers\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); the market had it level befo",
+  "eflCards": []
  },
  "errors": [],
  "englishTables": [
@@ -96,17 +62,7 @@
    "url": "espn-standings/soccer/eng.1/standings",
    "status": 200,
    "bytes": 68914
-  },
-  {
-   "url": "espn-standings/soccer/eng.4/standings",
-   "status": 200,
-   "bytes": 87761
-  },
-  {
-   "url": "espn-standings/soccer/eng.3/standings",
-   "status": 200,
-   "bytes": 87924
   }
  ],
- "siteVersion": "176850b1af002889230213552dd72210ebe067c4"
+ "siteVersion": "4e8d86cb59eab2ab6539498c5fc1cd845baaed08"
 }
