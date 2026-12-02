@@ -1,6 +1,6 @@
 # The mutation table against the F# suite, sharded (scripts/mutation-check.mjs). Each shard breaks its mutations one at a time and requires the suite to go red.
 # The merge job refuses to pass unless EVERY id in the table was run, every verdict is CAUGHT, and each tree was restored clean (scripts/mutation-merge.mjs).
-# Triggers: a push of outbox/.trigger-mutation-run, or workflow_dispatch. No schedule: about 40 s a mutation x 205, an Actions cost, so it is run when asked.
+# Triggers: a push of outbox/.trigger-mutation-run, or workflow_dispatch. No schedule: about 37 s a mutation x 685 (about 420 runner-minutes), an Actions cost, so it is run when asked.
 name: mutation-run
 
 on:
@@ -19,7 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/10', '2/10', '3/10', '4/10', '5/10', '6/10', '7/10', '8/10', '9/10', '10/10']
+        # 14 shards, not 10 (2026-12-02): shard i of n takes the ids whose index k has k % n == i-1, and the recorded seconds of the 685-entry table predict 54.3 min for the
+        # heaviest of ten against the 60-minute timeout above (a past run's shard reached 59.2 min) and 32.9 min for the heaviest of fourteen. A shard killed at the timeout
+        # leaves its ids unrun and the merge refuses the run. The merge takes whatever shard files it is given and requires every id, so the count is free to change.
+        shard: ['1/14', '2/14', '3/14', '4/14', '5/14', '6/14', '7/14', '8/14', '9/14', '10/14', '11/14', '12/14', '13/14', '14/14']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
