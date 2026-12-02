@@ -15,7 +15,7 @@ out.relay = { rows: rows.length, withOdds: rows.filter(priced).length, bySport: 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } })
 const errors = []; page.on('pageerror', e => errors.push(String(e)))
-const tables = []; page.on('response', async r => { const u = r.url(); if (/espn-standings\/soccer\/eng\.\d/.test(u)) tables.push({ url: u.replace(/^.*espn-standings/, 'espn-standings'), status: r.status(), bytes: (await r.body().catch(() => Buffer.alloc(0))).length }) })
+const tables = []; page.on('response', async r => { const u = r.url(); if (!/espn-standings\/soccer\/eng\.\d/.test(u)) return; const body = await r.body().catch(() => Buffer.alloc(0)); if (!globalThis.__bodies) globalThis.__bodies = {}; globalThis.__bodies[u.replace(/^.*espn-standings\/soccer\//, '').replace(/\/.*$/, '')] = body.toString('utf8'); tables.push({ url: u.replace(/^.*espn-standings/, 'espn-standings'), status: r.status(), bytes: body.length }) })
 await page.goto(`${SITE}/?date=${today}`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
 await page.waitForTimeout(4000)
@@ -31,9 +31,11 @@ out.page = await page.evaluate(() => {
     groups: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent),
     deepCuts: { text: dc ? dc.innerText : null, collapse: dc ? dc.getAttribute('data-collapse') : null, hidden: dc ? getComputedStyle(dc).display === 'none' : null },
     fieldsPick: (document.getElementById('panel-field-pick')?.innerText ?? '').slice(0, 400), scoutPick: (document.getElementById('panel-scout-pick')?.innerText ?? '').slice(0, 400),
+    soccerCards: cards.filter(c => /^(EPL|La Liga|EFL|MLS)/i.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '') && !/^MLS/.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '')).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 260)),
     eflCards: cards.filter(c => /EFL|MK Dons|Notts|Swansea|Derby|Bristol|Wrexham|Charlton/.test(c.textContent)).slice(0, 12).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 220)) }
 })
 out.errors = errors
+for (const [k, v] of Object.entries(globalThis.__bodies || {})) writeFileSync(`outbox/tonight-slate-standings-${k}-latest.json`, v)
 out.englishTables = tables
 out.siteVersion = (await fetch(`${SITE}/version.txt`).then(r => r.text()).catch(e => String(e))).trim()
 mkdirSync('outbox', { recursive: true })
