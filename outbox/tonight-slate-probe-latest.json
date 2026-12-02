@@ -1,8 +1,8 @@
 {
- "probedAt": "2026-12-02T15:11:44.078Z",
+ "probedAt": "2026-12-02T21:38:10.632Z",
  "date": "2026-12-02",
  "relay": {
-  "rows": 40,
+  "rows": 111,
   "withOdds": 30,
   "bySport": {
    "NBA": {
@@ -24,18 +24,27 @@
    "La Liga": {
     "n": 2,
     "odds": 2
+   },
+   "CBB": {
+    "n": 71,
+    "odds": 0
    }
   },
-  "efl": []
+  "efl": [],
+  "cbb": {
+   "rows": 71,
+   "withEspnId": 71
+  }
  },
  "page": {
-  "status": "decoded 33 game(s) for 2026-12-02 · 7 row(s) not drawn — the same match is drawn from its ESPN id",
+  "status": "decoded 70 game(s) for 2026-12-02 · 7 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 37 of 71 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
   "state": "ok",
   "banner": false,
-  "cards": 33,
+  "cards": 70,
   "cardsWithOdds": 27,
-  "noOdds": 6,
+  "noOdds": 43,
   "groups": [
+   "CBB · 37",
    "NBA · 11",
    "MLS · 9",
    "EPL · 8",
@@ -43,24 +52,44 @@
    "La Liga · 2"
   ],
   "deepCuts": {
-   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 1 game\n\nNo deep cut in this window: none of its 1 game qualifies.\n\n2pm · 4 games\n\nNo deep cut in this window: none of its 4 games qualifies.\n\n4pm · 5 games\n\nNo deep cut in this window: none of its 5 games qualifies.\n\n7:30pm · 17 games\nMagic @ Mavericks\nlevel with 2 others on the same signals: Lakers @ Pelicans; Nets @ Thunder\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); the market had it level before the game (Magic 49%, Mavericks 51%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (51/49)\nKFAA-TV\n10pm · 5 games\nKings @ Suns\nlevel with 1 other on the same signals: Timberwolves @ Clippers\nDevin Booker is 16 points from 500 points this season (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 77%\nArizona's Family 3TV\n\nNot placed in a window: 1 no kickoff time.",
+   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies.\n\n2pm · 4 games\n\nNo deep cut in this window: none of its 4 games qualifies.\n\n4pm · 5 games\n\nNo deep cut in this window: none of its 5 games qualifies.\n\n7:30pm · 43 games\nMagic @ Mavericks\nlevel with 2 others on the same signals: Lakers @ Pelicans; Nets @ Thunder\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); the market had it level before the game (Magic 49%, Mavericks 51%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (51/49)\nKFAA-TV\n10pm · 15 games\nKings @ Suns\nlevel with 1 other on the same signals: Timberwolves @ Clippers\nDevin Booker is 16 points from 500 points this season (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 77%\nArizona's Family 3TV\n\nNot placed in a window: 1 no kickoff time.",
    "collapse": null,
    "hidden": false
   },
   "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nDetroit Pistons vs Memphis Grizzlies\nprime time\nPhiladelphia 76ers vs Denver Nuggets\nprime time\nBoston Celtics vs Charlotte Hornets\nprime time",
   "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nMagic @ Mavericks\nlevel with 4 others on the same signals: Lakers @ Pelicans; Nets @ Thunder; Kings @ Suns; Timberwolves @ Clippers\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); the market had it level befo",
   "soccerCards": [
-   "STAMFORD BRIDGE | Chelsea v C Palace | — | Scheduled 2:30 PM EST | 55°F · rain | draftkings ML -155 / +380 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Chelsea 58% · draw 22% · C Palace 20% | model table-v2 — Chelsea 58% · draw 27% · C Palace 15% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "THE MKM STADIUM | Hull v Nottm Forest | — | Scheduled 2:30 PM EST | 48°F | draftkings ML +290 / +100 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Hull 25% · draw 27% · Nottm Forest 48% | model table-v2 — Hull 52% · draw 27% · Nottm Forest 21% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "ANFIELD | Liverpool v Sunderland | — | Scheduled 2:30 PM EST | 46°F | draftkings ML -330 / +900 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Liverpool 74% · draw 17% · Sunderland 10% | model table-v2 — Liverpool 62% · draw 27% · Sunderland 11% | Watch on USA Network | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "ETIHAD STADIUM | Man City v Leeds | — | Scheduled 2:30 PM EST | 48°F | draftkings ML -145 / +370 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Man City 56% · draw 23% · Leeds 20% | model table-v2 — Man City 48% · draw 27% · Leeds 25% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "VITALITY STADIUM | Bournemouth v Brighton | — | Scheduled 3:15 PM EST | 55°F · rain | draftkings ML +115 / +230 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Bournemouth 44% · draw 27% · Brighton 29% | model table-v2 — Bournemouth 37% · draw 27% · Brighton 36% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "VILLA PARK | Aston Villa v Everton | — | Scheduled 3:15 PM EST | 48°F · rain | draftkings ML -105 / +280 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Aston Villa 49% · draw 26% · Everton 25% | model table-v2 — Aston Villa 41% · draw 27% · Everton 32% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "GTECH COMMUNITY STADIUM | Brentford v Arsenal | — | Scheduled 3:15 PM EST | 55°F · rain | draftkings ML +275 / +100 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Brentford 26% · draw 27% · Arsenal 48% | model table-v2 — Brentford 33% · draw 27% · Arsenal 40% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "ST. JAMES' PARK | Newcastle v Man Utd | — | Scheduled 3:15 PM EST | 44°F | draftkings ML +140 / +175 (one snapshot, 2026-12-02T10:00:43.029Z) | win prob — Newcastle 40% · draw 25% · Man Utd 35% | model table-v2 — Newcastle 56% · draw 27% · Man Utd 17% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "REALE ARENA | Real Sociedad v Real Madrid | — | Scheduled 1:00 PM EST | 60°F | draftkings ML +550 / -255 (one snapshot, 2026-12-02T10:00:43.823Z) | win prob — Real Sociedad 15% · draw 17% · Real Madrid 69% | Watch on ESPN+ | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "SPOTIFY CAMP NOU | Barcelona v Atlético | — | Scheduled 3:30 PM EST | 59°F | draftkings ML -260 / +600 (one snapshot, 2026-12-02T10:00:43.823Z) | win prob — Barcelona 69% · draw 17% · Atlético 14% | Watch on ESPN+ | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics"
+   "STAMFORD BRIDGE | Chelsea v C Palace | 2–1 | Final | 49°F · rain | draftkings ML -155 / +380 -> -150 / +370 (home -0.8 pts implied) | Move: ML -155 → -150 | win prob — Chelsea 57% · draw 23% · C Palace 20% | Watch on Peacock | SWEAT | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE MKM STADIUM | Hull v Nottm Forest | 1–1 | In progress | Full time | 43°F | draftkings ML +290 / +100 -> +320 / -110 (home -1.8 pts implied) | Move: ML +290 → +320 | win prob — Hull 23% · draw 27% · Nottm Forest 50% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ANFIELD | Liverpool v Sunderland | 2–1 | Final | 43°F | draftkings ML -330 / +900 -> -320 / +900 (home -0.6 pts implied) | Move: ML -330 → -320 | win prob — Liverpool 73% · draw 17% · Sunderland 10% | Watch on USA Network | SWEAT | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ETIHAD STADIUM | Man City v Leeds | 2–0 | Final | 41°F | draftkings ML -145 / +370 -> -180 / +475 (home +5.1 pts implied) | Move: ML -145 → -180 | win prob — Man City 62% · draw 22% · Leeds 17% | Watch on Peacock | CHALK | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "VITALITY STADIUM | Bournemouth v Brighton | 0–0 | In progress | 67' | 47°F · rain | draftkings ML +115 / +230 -> +145 / +185 (home -5.7 pts implied) | Move: ML +115 → +145 | win prob — Bournemouth 39% · draw 28% · Brighton 33% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "VILLA PARK | Aston Villa v Everton | 1–1 | In progress | 63' | 43°F | draftkings ML -105 / +280 -> -110 / +295 (home +1.2 pts implied) | Move: ML -105 → -110 | win prob — Aston Villa 50% · draw 26% · Everton 24% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "GTECH COMMUNITY STADIUM | Brentford v Arsenal | 0–1 | In progress | 65' | 48°F · rain | draftkings ML +275 / +100 -> +265 / +100 (home +0.7 pts implied) | Move: ML +275 → +265 | win prob — Brentford 26% · draw 26% · Arsenal 48% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ST. JAMES' PARK | Newcastle v Man Utd | 1–0 | In progress | 66' | 40°F | draftkings ML +140 / +175 (line unmoved) | win prob — Newcastle 40% · draw 25% · Man Utd 35% | Watch on Peacock | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "REALE ARENA | Real Sociedad v Real Madrid | 0–4 | Final | 48°F | draftkings ML +550 / -260 (line unmoved) | win prob — Real Sociedad 15% · draw 17% · Real Madrid 68% | Watch on ESPN+ | CHALK | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "SPOTIFY CAMP NOU | Barcelona v Atlético | 1–0 | In progress | 47' | 49°F | draftkings ML -260 / +600 -> -240 / +500 (home -1.6 pts implied) | Move: ML -260 → -240 | win prob — Barcelona 67% · draw 17% · Atlético 16% | Watch on ESPN+ | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics"
   ],
+  "cbb": {
+   "group": "CBB · 37",
+   "cards": 37,
+   "valuesLines": [
+    "Jackson St: SWAC · net rating -10.9 (rank 324)  |  Memphis: American · net rating +9.7 (rank 66)",
+    "UMass Lowell: Am. East · net rating +4.0 (rank 117)  |  Georgetown: Big East · net rating +7.0 (rank 92)",
+    "Minnesota: Big Ten · net rating +17.0 (rank 21)  |  Michigan St: Big Ten · net rating +12.5 (rank 41) · No. 8",
+    "Presbyterian: Big South · net rating -9.2 (rank 303)  |  Butler: Big East · net rating +12.0 (rank 45)",
+    "Texas Southern: SWAC · net rating -16.4 (rank 353)  |  Xavier: Big East · net rating +8.8 (rank 77)",
+    "American: Patriot · net rating -0.8 (rank 169)  |  Maryland: Big Ten · net rating +5.6 (rank 105)",
+    "West Florida: ASUN · net rating -5.0 (rank 246)  |  South Florida: American · net rating +9.4 (rank 70)",
+    "George Mason: A-10 · net rating +11.2 (rank 53)  |  High Point: Big South · net rating +9.1 (rank 74)",
+    "Dartmouth: Ivy · net rating -4.4 (rank 232)  |  Davidson: A-10 · net rating +10.3 (rank 61)",
+    "Loyola MD: Patriot · net rating -13.7 (rank 339)  |  Dayton: A-10 · net rating -1.9 (rank 191)",
+    "Monmouth: CAA · net rating -4.7 (rank 239)  |  Cincinnati: Big 12 · net rating +15.6 (rank 29)",
+    "Valparaiso: MVC · net rating +1.1 (rank 151)  |  UIC: MVC · net rating -2.1 (rank 200)"
+   ],
+   "valuesLineCount": 37,
+   "credit": "Data provided by CollegeBasketballData.com."
+  },
   "eflCards": []
  },
  "errors": [],
@@ -68,13 +97,13 @@
   {
    "url": "espn-standings/soccer/eng.1/standings",
    "status": 200,
-   "bytes": 68914
+   "bytes": 68920
   },
   {
    "url": "espn-standings/soccer/eng.1/standings",
    "status": 200,
-   "bytes": 68914
+   "bytes": 68920
   }
  ],
- "siteVersion": "4e8d86cb59eab2ab6539498c5fc1cd845baaed08"
+ "siteVersion": "4077aa47f951a3d1fa68ea5b2d29b25c376b7022"
 }
