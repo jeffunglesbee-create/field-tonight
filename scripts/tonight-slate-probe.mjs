@@ -31,7 +31,7 @@ out.page = await page.evaluate(() => {
     groups: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent),
     deepCuts: { text: dc ? dc.innerText : null, collapse: dc ? dc.getAttribute('data-collapse') : null, hidden: dc ? getComputedStyle(dc).display === 'none' : null },
     fieldsPick: (document.getElementById('panel-field-pick')?.innerText ?? '').slice(0, 400), scoutPick: (document.getElementById('panel-scout-pick')?.innerText ?? '').slice(0, 400),
-    soccerCards: cards.filter(c => /^(EPL|La Liga|EFL|MLS)/i.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '') && !/^MLS/.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '')).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 260)),
+    soccerCards: cards.filter(c => /^(EPL|La Liga|EFL|MLS)/i.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '') && !/^MLS/.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '')).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 700)),
     eflCards: cards.filter(c => /EFL|MK Dons|Notts|Swansea|Derby|Bristol|Wrexham|Charlton/.test(c.textContent)).slice(0, 12).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 220)) }
 })
 out.errors = errors
