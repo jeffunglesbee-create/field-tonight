@@ -8,10 +8,12 @@ const SITE = 'https://field-tonight.jeffunglesbee.workers.dev'
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
 const out = { probedAt: new Date().toISOString(), date: today }
-const rel = await fetch(`${RELAY}/context/date/${today}`).then(r => r.json()).catch(e => ({ error: String(e) }))
+const rel = await fetch(`${RELAY}/context/date/${today}?include=cbb`).then(r => r.json()).catch(e => ({ error: String(e) }))
 const rows = [...(rel.games?.regular || []), ...(rel.games?.postseason || [])]
 const priced = r => !!(r.opening_odds || r.closing_odds) && !/^\s*(null|\{\}|)\s*$/.test(String(r.opening_odds ?? '') + String(r.closing_odds ?? ''))
 out.relay = { rows: rows.length, withOdds: rows.filter(priced).length, bySport: Object.fromEntries(Object.entries(rows.reduce((m, r) => ((m[r.sport] = m[r.sport] || { n: 0, odds: 0 }), m[r.sport].n++, priced(r) && m[r.sport].odds++, m), {}))), efl: rows.filter(r => /^EFL/.test(r.sport)).map(r => `${r.sport}: ${r.home} v ${r.away} ${r.start_time}`) }
+// College basketball (CC-CMD-2026-12-02-cbb-client-step-2): the archive's CBB rows for the day, to be read beside the CBB cards the page drew.
+out.relay.cbb = { rows: rows.filter(r => r.sport === 'CBB').length, withEspnId: rows.filter(r => r.sport === 'CBB' && r.espn_event_id).length }
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } })
 const errors = []; page.on('pageerror', e => errors.push(String(e)))
@@ -32,6 +34,9 @@ out.page = await page.evaluate(() => {
     deepCuts: { text: dc ? dc.innerText : null, collapse: dc ? dc.getAttribute('data-collapse') : null, hidden: dc ? getComputedStyle(dc).display === 'none' : null },
     fieldsPick: (document.getElementById('panel-field-pick')?.innerText ?? '').slice(0, 400), scoutPick: (document.getElementById('panel-scout-pick')?.innerText ?? '').slice(0, 400),
     soccerCards: cards.filter(c => /^(EPL|La Liga|EFL|MLS)/i.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '') && !/^MLS/.test(c.closest('.sport-group')?.querySelector('.sport-group__title')?.textContent ?? '')).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 700)),
+    // The CBB group: its heading, how many cards were drawn (only the owner's conference set), each card's values line (a drawn card has one: it was drawn BECAUSE a side's conference is in the set) and the credit line.
+    cbb: (() => { const g = [...document.querySelectorAll('.sport-group')].find(s => s.getAttribute('data-sport') === 'CBB'); const cs = g ? [...g.querySelectorAll('.desk-card')] : []
+      return { group: g?.querySelector('.sport-group__title')?.textContent ?? null, cards: cs.length, valuesLines: cs.map(c => (c.querySelector('.desk-card__cbb')?.textContent ?? '').trim()).filter(t => t !== '').slice(0, 12), valuesLineCount: cs.filter(c => (c.querySelector('.desk-card__cbb')?.textContent ?? '').trim() !== '').length, credit: g?.querySelector('[data-testid="cbb-credit"]')?.textContent ?? null } })(),
     eflCards: cards.filter(c => /EFL|MK Dons|Notts|Swansea|Derby|Bristol|Wrexham|Charlton/.test(c.textContent)).slice(0, 12).map(c => c.innerText.replace(/\n+/g, ' | ').slice(0, 220)) }
 })
 out.errors = errors
@@ -42,4 +47,4 @@ mkdirSync('outbox', { recursive: true })
 await page.locator('#panel-deep-cuts').screenshot({ path: 'outbox/tonight-slate-deepcuts-latest.png' }).catch(() => {})
 await browser.close()
 writeFileSync('outbox/tonight-slate-probe-latest.json', JSON.stringify(out, null, 1))
-console.log(JSON.stringify({ relayRows: out.relay.rows, relayWithOdds: out.relay.withOdds, cards: out.page.cards, cardsWithOdds: out.page.cardsWithOdds, deepCutsCollapse: out.page.deepCuts.collapse, banner: out.page.banner, errors: errors.length }))
+console.log(JSON.stringify({ relayRows: out.relay.rows, relayWithOdds: out.relay.withOdds, cards: out.page.cards, cardsWithOdds: out.page.cardsWithOdds, deepCutsCollapse: out.page.deepCuts.collapse, banner: out.page.banner, errors: errors.length, cbbRows: out.relay.cbb.rows, cbbCards: out.page.cbb.cards, cbbValuesLines: out.page.cbb.valuesLineCount, cbbCredit: out.page.cbb.credit }))

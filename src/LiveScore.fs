@@ -76,6 +76,8 @@ let liveSportKey (sport: Sport) : string option =
     | Sport.MLB -> Some "mlb"
     | Sport.NFL -> Some "nfl"
     | Sport.CFB -> Some "cfb"
+    // College basketball: field-relay-nba `V2_LEAGUES.cbb` (`/v2/games?sport=cbb`, deployed 2026-12-02; the relay reads ESPN's Division I board with groups=50&limit=400). Its live words are H1, H2, OT, OT2 (not quarters).
+    | Sport.CBB -> Some "cbb"
     | Sport.AFL -> Some "afl"
     // AFLW is not on ESPN: the relay serves it from the AFL's own API (field-relay-nba `/v2/games?sport=aflw`, deployed 2026-11-23; docs/CC-CMD-2026-11-22-aflw-live-source.md). Its feed games carry no `espnEventId`, so they join by the two club names, as NHL's do.
     | Sport.AFLW -> Some "aflw"
@@ -118,6 +120,8 @@ let liveWindowFor (sport: Sport) : TimeSpan =
     | Sport.AFL -> TimeSpan.FromHours 3.5
     // AFLW: four 17-minute quarters, the last two minutes of each with time on, "the whole match is done and dusted in two hours" with the breaks (AFL.com.au's AFLW rules page, read 2026-11-22; a club page says about 90 minutes). CHOSEN, not measured: 3 hours, the soccer window, because no AFLW row with both a start and a finalisation has been read.
     | Sport.AFLW -> TimeSpan.FromHours 3.0
+    // College basketball: two 20-minute halves with the broadcast's timeouts is a game of about two hours, and overtime adds ten minutes or so. CHOSEN, not measured: 3 hours, as AFLW, because no CBB row with both a start and a final exists yet (the archive began holding them on 2026-12-01).
+    | Sport.CBB -> TimeSpan.FromHours 3.0
     | Sport.NFL -> TimeSpan.FromHours 4.0
     | Sport.MLB
     | Sport.CFB -> TimeSpan.FromHours 4.5

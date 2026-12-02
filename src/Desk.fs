@@ -235,6 +235,11 @@ type Sport =
     /// (field-relay-nba `c52f496`) rather than on first observation, which is
     /// the exception this comment exists to justify -- see the registry entry.
     | CFB
+    /// NCAA Division I men's basketball. The relay archives it under the label "CBB" (field-relay-nba `seedCbbArchive`, a seeder of its own because ESPN's default
+    /// board is a featured subset: 2026-12-02, docs/CC-CMD-2026-12-02-cbb-client-step-2.md) and serves its live board as `/v2/games?sport=cbb`, which is also where each
+    /// side's conference and the vendor's net rating come from (`Cbb`). Modelled on the day it was seeded, as CFB was: American basketball names the game "Away at Home"
+    /// (ESPN's own event name for the board is "Louisville Cardinals at Creighton Bluejays").
+    | CBB
     /// Spanish top-flight association football. The relay labels it "La Liga",
     /// with the space, and the drift sentinel reported it unmodelled from
     /// 2026-08-16.
@@ -373,7 +378,7 @@ type SportMeta =
 /// cases in this file's Sport DU, subtracts the payload-carrying one, and
 /// requires the two numbers to agree -- so a case added above and forgotten
 /// here fails the run.
-let allSports = [ Sport.AFL; Sport.AFLW; Sport.MLB; Sport.MLS; Sport.WNBA; Sport.EFLCup; Sport.NFL; Sport.CFL; Sport.CFB; Sport.LaLiga; Sport.Bundesliga; Sport.EPL; Sport.Ligue1; Sport.SerieA; Sport.UEFAChampionsLeague; Sport.UEFAChampionsLeagueQualifying; Sport.UEFAEuropaLeague; Sport.UEFAEuropaLeagueQualifying; Sport.UEFAEuropaConferenceLeague; Sport.UEFAEuropaConferenceLeagueQualifying; Sport.FIFAWorldCup; Sport.EFLTrophy; Sport.FACup; Sport.EFLChampionship; Sport.EFLLeagueOne; Sport.EFLLeagueTwo; Sport.NBA; Sport.NHL; Sport.Golf; Sport.PGATour; Sport.IPL; Sport.UFL ]
+let allSports = [ Sport.AFL; Sport.AFLW; Sport.MLB; Sport.MLS; Sport.WNBA; Sport.EFLCup; Sport.NFL; Sport.CFL; Sport.CFB; Sport.CBB; Sport.LaLiga; Sport.Bundesliga; Sport.EPL; Sport.Ligue1; Sport.SerieA; Sport.UEFAChampionsLeague; Sport.UEFAChampionsLeagueQualifying; Sport.UEFAEuropaLeague; Sport.UEFAEuropaLeagueQualifying; Sport.UEFAEuropaConferenceLeague; Sport.UEFAEuropaConferenceLeagueQualifying; Sport.FIFAWorldCup; Sport.EFLTrophy; Sport.FACup; Sport.EFLChampionship; Sport.EFLLeagueOne; Sport.EFLLeagueTwo; Sport.NBA; Sport.NHL; Sport.Golf; Sport.PGATour; Sport.IPL; Sport.UFL ]
 
 let sportMeta (sport: Sport) : SportMeta =
     match sport with
@@ -428,6 +433,9 @@ let sportMeta (sport: Sport) : SportMeta =
     // archive serves, it reports `unmodelled: CFB` within a day, exactly as it
     // reported NFL, CFL and golf on 2026-08-14.
     | Sport.CFB -> { Label = "CFB"; Matchup = AwayAtHome; IsSoccer = false; Modelled = true; Omission = None }
+    // College basketball, "Away at Home" as the NBA and WNBA (US basketball's own convention, and ESPN's event name for the board reads "Louisville Cardinals at Creighton Bluejays").
+    // The label is the relay's archive label verbatim (seedCbbArchive writes sport and league `CBB`, not ESPN's `NCAAM`), asserted over the real route on the relay side.
+    | Sport.CBB -> { Label = "CBB"; Matchup = AwayAtHome; IsSoccer = false; Modelled = true; Omission = None }
     // Association football, so the same convention as MLS and EFL Cup above.
     // This is read off the data rather than assumed: `data/brief-join-corpus.json`
     // carries four fixtures whose ids list the home side first and agree with
@@ -547,6 +555,8 @@ let sportOfString (raw: string) : Sport =
     // section HEADING in the client, never a sport key, and accepting a
     // spelling the archive has never served is how a normaliser starts.
     | "CFB" -> Sport.CFB
+    // The relay's own label, verbatim (field-relay-nba `seedCbbArchive`): no case fold and no alias, like every other entry.
+    | "CBB" -> Sport.CBB
     // The relay's own label, with the space, matched verbatim for the same
     // reason "EFL Cup" is.
     | "La Liga" -> Sport.LaLiga

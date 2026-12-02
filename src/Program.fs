@@ -17,6 +17,10 @@ open Units
 
 let private RELAY_DATE = "https://field-relay-nba.jeffunglesbee.workers.dev/context/date/"
 
+/// College basketball rows are in a table of their own on the relay and are served on `/context/date/<day>` ONLY to a caller that asks (field-relay-nba CONTRACTS.md, "cbb rows on `/context/date?include=cbb`"):
+/// every other row of the response is as it was. Sent on every slate load, because the page cannot know before it reads the slate whether the day has a college game.
+let private CBB_INCLUDE = "?include=cbb"
+
 /// Field's Pick lives on a different route from the slate: the analytics
 /// newspaper bundle, whose `pick` field the relay side shipped on 2026-07-07.
 /// Fetched separately and allowed to fail on its own.
@@ -56,7 +60,7 @@ let private viewedDate () : string = FieldDay.iso (viewedDay ())
 let private dataUrl () =
     match queryParam "data" with
     | Some name -> sprintf "./data/%s.json" name
-    | None -> RELAY_DATE + FieldDay.iso (viewedDay ())
+    | None -> RELAY_DATE + FieldDay.iso (viewedDay ()) + CBB_INCLUDE
 
 /// Where the table comes from. A page pinned to `?data=` renders a committed
 /// capture and must not reach the network — that is what keeps every render
@@ -698,6 +702,10 @@ let private EFL_LISTINGS_URL = "https://raw.githubusercontent.com/jeffunglesbee-
 /// The listings are pulled IN PARALLEL with the slate and given this long; past it, or on any failure, the slate is drawn with the relay's own outlets, silently (no banner, no placeholder).
 let private EFL_LISTINGS_TIMEOUT_MS = 2500
 
+/// The college basketball board (`/v2/games?sport=cbb`): read once per slate load, and only for a slate with a CBB card. The relay answers from caches (its own KV join, ESPN's board cached at the edge), so a normal
+/// answer is fast; the bound is the page's own, longer than the EFL overlay's because without these values no CBB card is drawn at all.
+let private CBB_TIMEOUT_MS = 8000
+
 let private start () =
     promise {
         let epoch = replaceSlateEpoch ()
@@ -762,6 +770,29 @@ let private start () =
             // The EFL's US outlets, added to `Streams` BEFORE anything is drawn, so the cards, Watch Free, the picks and the Dossier all read the same outlets. An empty overlay changes nothing.
             let games = games |> List.map (EflListings.withStreams listings)
 
+            // College basketball (docs/CC-CMD-2026-12-02-cbb-client-step-2.md): the board's vendor values, read ONCE per slate load and ONLY when the slate has a CBB card (a day with none reads nothing), BEFORE anything
+            // is drawn, because the page draws only the games with a side in the owner's conference set (`Cbb.applyToSlate`). When the values cannot be read no CBB card is drawn and the status line says why: there is
+            // no fallback slate (owner rule), and drawing every game would be drawing the set the owner did not choose. A page pinned to a capture reads nothing.
+            let cbbWanted = games |> List.exists (fun g -> g.Sport = Sport.CBB)
+            let! cbbResult =
+                if not cbbWanted || (queryParam "data").IsSome then Promise.lift (Ok Cbb.notServed)
+                else
+                    promise {
+                        match FieldDay.ofIso (viewedDate ()) with
+                        | None -> return Error "the viewed date is not a day"
+                        | Some day ->
+                            let! r = Epoch.fetchText epoch CBB_TIMEOUT_MS (RELAY_BASE + LiveFeed.feedPath "cbb" day)
+                            return
+                                (match r with
+                                 | Ok http -> Cbb.decode http.Body
+                                 | Error why -> Error why)
+                    }
+            let games, cbbNote = Cbb.applyToSlate cbbResult games
+            let cbbOverlay =
+                match cbbResult with
+                | Ok overlay -> overlay
+                | Error _ -> Cbb.notServed
+
             // The unnamed count is APPENDED, never folded into the game count.
             // `decoded N` is what every check parses, and a payload where one
             // row could not be drawn must still report the number that were —
@@ -786,7 +817,7 @@ let private start () =
             finderGames <- games
             report
                 "decode-status"
-                (sprintf "decoded %d game(s) for %s%s%s" (List.length games) payload.Date unnamed twinsNote)
+                (sprintf "decoded %d game(s) for %s%s%s%s" (List.length games) payload.Date unnamed twinsNote cbbNote)
             if (queryParam "data").IsNone then
                 report "viewed-date" (viewedDate ())
                 // A live region announcing an unparseable string is half a fix.
@@ -863,7 +894,7 @@ let private start () =
 
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    let handles = Scoreboard.renderSlate mount games briefs tableFor userServices
+                    let handles = Scoreboard.renderSlate mount games briefs tableFor userServices cbbOverlay
                     cardHandles.Value <- handles
                     // The Dossier reads the SAME live readings, services and tables the board does.
                     let briefMap = briefsByGame games briefs

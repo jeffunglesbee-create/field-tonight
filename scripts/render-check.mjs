@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -117,7 +117,8 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     // the English tables WITH the zones ESPN names (real captures of 2026-12-01), read by Scout's table-stakes gate
     { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) }
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
-    if (p.startsWith('/v2/games')) return json(route, { games: [] })
+    // the college basketball board (`cbb`: a body, or 'fail' for a 502), answered only when a section asks; every other sport's feed is empty
+    if (p.startsWith('/v2/games')) return u.searchParams.get('sport') === 'cbb' && cbb !== null ? (cbb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cbb)) : json(route, { games: [] })
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
     if (p === '/bsd/events/live') return json(route, fx('live-capture-bsd-events-live-20261126-2338Z.json'))
     if (p === '/bsd/tennis/draw') return draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
@@ -1441,6 +1442,65 @@ const main = async () => {
     check('listings that fail (500) are silent: the slate draws, nothing is added, there is no banner', F.cards >= 14 && F.status === 'ok' && !F.banner && !/Paramount\+/.test(F.mk) && F.errors.length === 0, JSON.stringify({ cards: F.cards, status: F.status, banner: F.banner, errors: F.errors }))
     const U = await run(null)
     check('listings that cannot be reached at all are silent too', U.status === 'ok' && !U.banner && U.errors.length === 0 && !/Paramount\+/.test(U.mk), JSON.stringify({ status: U.status, banner: U.banner, errors: U.errors }))
+  }
+
+  // AH. College basketball (CC-CMD-2026-12-02-cbb-client-step-2, the owner's option C and conference set 2). The BOARD BODY IS SYNTHETIC: the relay's shape (field-relay-nba CONTRACTS.md, "The vendor's values") with invented
+  // values, because no real capture of a board carrying the vendor block exists until the relay that serves it is deployed; the SLATE ROWS are the archive's own shape. What this proves: only the games with a side in the owner's
+  // conference set are drawn, each with its values line and the credit line once on the group; and that when the values cannot be read NO CBB card is drawn and the status line says why (no fallback slate).
+  {
+    const board = (cbbd, games) => ({ sport: 'cbb', date: DAY, games, count: games.length, source: 'espn-wc', ...(cbbd ? { cbbd } : {}), ts: 1 })
+    const side = (poll, vals, attached = true) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, ...(attached ? { cbbd: vals } : {}) })
+    const v = (conference, netRating, netRank) => ({ conference, netRating, netRank })
+    const ev = (id, home, away) => ({ id: `espn:${id}`, espnEventId: id, sport: 'cbb', league: 'NCAAM', state: 'pre', periodLabel: 'NS', home, away })
+    const attached = { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 8, joined: 6 }
+    const games = [
+      ev('401900001', side(3, v('ACC', 26.1, 4)), side(99, v('America East', -3.4, 210))),
+      ev('401900002', side(99, v('Big South', -8.0, 300)), side(99, v('Horizon', -5.5, 250))),
+      ev('401900003', side(99, null), side(99, v('Mountain West', 9.2, 60))),
+      ev('401900004', side(99, v('Big Ten', 12.0, 40)), side(99, v('SEC', 11.5, 44)))]
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const proto = body.games.regular.find(g => g.sport === 'NBA')
+    const row = (id, home, away) => ({ ...proto, id: `CBB_${DAY}_e${id}`, sport: 'CBB', league: 'CBB', home, away, home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null,
+      opening_odds: null, closing_odds: null, start_time: '2026-10-10T23:00:00.000Z', venue: 'Arena', streams: null, espn_event_id: id })
+    const otherCards = body.games.regular.length // the fixture's own games (MLS, NBA, NHL, EPL, CFB: 2 each), before any CBB row is added: what must still be drawn when no CBB card is
+    body.games.regular.push(row('401900001', 'Duke', 'Hartford'), row('401900002', 'Furman', 'Valparaiso'), row('401900003', 'Wagner', 'Boise State'), row('401900004', 'Michigan', 'Auburn'), row('401900005', 'Ghost', 'Missing'))
+    const run = async (cbb) => {
+      const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body), cbb: cbb === undefined ? JSON.stringify(board(attached, games)) : cbb })
+      await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+      const r = await F.page.evaluate(() => {
+        const cards = [...document.querySelectorAll('.desk-card')]
+        const cbbCard = t => cards.find(c => c.textContent.includes(t))
+        const line = t => cbbCard(t)?.querySelector('.desk-card__cbb')?.textContent ?? null
+        return { headings: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent), status: document.getElementById('decode-status')?.textContent ?? '', state: document.getElementById('decode-status')?.getAttribute('data-state'),
+          credits: [...document.querySelectorAll('.sport-group__credit')].map(c => ({ text: c.textContent, inCbb: c.closest('section')?.getAttribute('data-sport') })),
+          drawn: ['Duke', 'Furman', 'Wagner', 'Michigan', 'Ghost'].map(t => !!cbbCard(t)), duke: line('Duke'), wagner: line('Wagner'), michigan: line('Michigan'), furman: line('Furman'),
+          cards: cards.length, banner: !document.getElementById('failure-banner')?.hidden }
+      })
+      const asked = F.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cbb'))
+      const slateAsked = F.seen.filter(u => u.includes('/context/date/'))
+      await F.page.close(); return { ...r, errors: F.errors, asked, slateAsked }
+    }
+    const A = await run()
+    check('the page asks the relay for the college basketball board once, for the viewed day (pull only)', A.asked.length === 1 && A.asked[0].endsWith(`/v2/games?sport=cbb&date=${DAY}`) && A.errors.length === 0, JSON.stringify({ asked: A.asked, errors: A.errors }))
+    check('the page asks the relay for the day slate WITH the college basketball rows, which the relay serves only on request: one slate request, ending ?include=cbb',
+      A.slateAsked.length === 1 && A.slateAsked[0].endsWith(`/context/date/${DAY}?include=cbb`), JSON.stringify(A.slateAsked))
+    check('only the CBB games with a side in the owner\'s conference set are drawn: the ACC game, the Mountain West game (its other side has no vendor team) and the Big Ten v SEC game; not two unlisted conferences, not a game the board does not list',
+      JSON.stringify(A.drawn) === JSON.stringify([true, false, true, true, false]) && A.headings.some(h => h === 'CBB · 3'), JSON.stringify({ drawn: A.drawn, headings: A.headings }))
+    check('the status line says how many CBB games were drawn and names the set, and stays ok', / · CBB: 3 of 5 drawn \(a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC\)/.test(A.status) && A.state === 'ok', JSON.stringify({ s: A.status.slice(0, 300), state: A.state }))
+    check('a CBB card carries its values line: away side first, conference, net rating rounded to one decimal with its sign and rank, ESPN\'s poll rank where a side is ranked',
+      A.duke === 'Hartford: America East · net rating -3.4 (rank 210)  |  Duke: ACC · net rating +26.1 (rank 4) · No. 3', JSON.stringify(A.duke))
+    check('a side the vendor has no team for contributes nothing (the Wagner side is blank, the Boise State side is read) and an unranked side shows no poll rank', A.wagner === 'Boise State: Mountain West · net rating +9.2 (rank 60)' && A.michigan === 'Auburn: SEC · net rating +11.5 (rank 44)  |  Michigan: Big Ten · net rating +12.0 (rank 40)', JSON.stringify({ w: A.wagner, m: A.michigan }))
+    check('the credit line is shown once, on the CBB group, in the relay\'s own words', A.credits.length === 1 && A.credits[0].text === 'Data provided by CollegeBasketballData.com.' && A.credits[0].inCbb === 'CBB', JSON.stringify(A.credits))
+    const F = await run('fail')
+    check('when the board does not load NO CBB card is drawn and the status line says so, with every other sport still drawn and no banner (no fallback slate)',
+      !F.headings.some(h => h.startsWith('CBB')) && F.drawn.every(d => !d) && / · CBB: 5 not drawn — the board did not load \(/.test(F.status) && F.state === 'ok' && F.cards === otherCards && F.credits.length === 0 && !F.banner && F.errors.length === 0, JSON.stringify({ h: F.headings, s: F.status.slice(0, 300), cards: F.cards, errors: F.errors }))
+    const N = await run(JSON.stringify(board({ ok: false, why: 'ratings-429', season: 2027 }, games.map(g => ({ ...g, home: { ...g.home, cbbd: undefined }, away: { ...g.away, cbbd: undefined } })))))
+    check('when the relay says it attached no vendor values, NO CBB card is drawn and the reason is named', !N.headings.some(h => h.startsWith('CBB')) && N.drawn.every(d => !d) && / · CBB: 5 not drawn — the relay attached no conference data \(ratings-429\)/.test(N.status) && N.credits.length === 0 && N.errors.length === 0, JSON.stringify({ s: N.status.slice(0, 300), errors: N.errors }))
+    const M = await run(JSON.stringify({ sport: 'cbb', date: DAY, games: [], count: 0, ts: 1 }))
+    check('a board with no vendor block at all (an older relay) draws no CBB card either, and says the relay served none', M.drawn.every(d => !d) && / · CBB: 5 not drawn — the relay served no vendor block/.test(M.status) && M.errors.length === 0, JSON.stringify({ s: M.status.slice(0, 300) }))
+    const base0 = await open(`/?date=${DAY}`); await base0.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
+    check('a day with no CBB game reads no board and says nothing about CBB', base0.seen.filter(u => u.includes('sport=cbb')).length === 0 && !/CBB/.test(await base0.page.evaluate(() => document.getElementById('decode-status')?.textContent ?? '')) && base0.errors.length === 0, JSON.stringify(base0.seen.filter(u => u.includes('sport=cbb'))))
+    await base0.page.close()
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

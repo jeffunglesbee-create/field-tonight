@@ -873,7 +873,7 @@ let private watchNode (game: Game) (userServices: unit -> Set<Broadcast.Service>
 
 /// Builds the card and mounts it. Returns its handle so scores can be pushed
 /// reactively without re-rendering the card — the whole point of an island.
-let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) : CardHandle =
+let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) (cbbValues: Cbb.GameValues option) : CardHandle =
     let state, setState = Solid.createSignal (gameState game)
     // The feed's reading, and what the card SHOWS: the archive's state with the reading folded over it. The archive's `Final`
     // always wins and a reading never makes a game Final (LiveScore.foldReading), so the amnesty zone stays closed until the
@@ -956,6 +956,11 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
           if CardForecast.isModelledSport game.Sport then
               forecastNode game shownNow table
           staticNode "desk-card__desk" "desk" (deskText game)
+          // College basketball: the vendor's conference and net rating per side, ESPN's poll rank where a side is ranked (`Cbb.valuesLine`; the relay forwards them as sent). Only a CBB card whose board
+          // gave it something to say has the node, so every other card keeps its structure byte for byte.
+          match cbbValues |> Option.bind (Cbb.valuesLine game) with
+          | Some line -> staticNode "desk-card__cbb" "cbb" line
+          | None -> ()
           if not (List.isEmpty (Broadcast.parseStreams game.Streams)) then
               watchNode game userServices
           // Where an AFLW card's data came from (Desk.sourceLineFor). Only an AFLW card has the node, so every other card keeps its structure byte for byte.
@@ -1314,7 +1319,7 @@ let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
         |> List.length
     briefed, List.length games
 
-let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (tableFor: Sport -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) =
+let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (tableFor: Sport -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) (cbb: Cbb.Overlay) =
     initPersonalization ()
     servicesNow <- userServices
     let handles = ResizeArray<CardHandle>()
@@ -1350,9 +1355,18 @@ let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (ta
         let title = el "h2" "sport-group__title" heading
         section.appendChild title |> ignore
 
+        // The credit line the vendor's terms ask to be shown beside its data, as the relay served it: on the college basketball group, and only when the values were attached.
+        if sport = Sport.CBB then
+            match Cbb.creditOf cbb with
+            | Some credit ->
+                let line = el "p" "sport-group__credit" credit
+                line.setAttribute("data-testid", "cbb-credit")
+                section.appendChild line |> ignore
+            | None -> ()
+
         let grid = el "div" "sport-group__grid" ""
         for game in gs do
-            handles.Add(render grid game (Map.tryFind game.Id byGame) (fun () -> tableFor sport) userServices)
+            handles.Add(render grid game (Map.tryFind game.Id byGame) (fun () -> tableFor sport) userServices (Cbb.valuesFor cbb game))
         section.appendChild grid |> ignore
 
         mount.appendChild section |> ignore

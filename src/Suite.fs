@@ -7251,6 +7251,155 @@ let private splitsRows () =
           Sport.EPL
           Sport.NBA ]
 
+// College basketball (docs/CC-CMD-2026-12-02-cbb-client-step-2.md): the sport, its feed key, the board's vendor values (`Cbb.decode`), which games are drawn (the owner's conference set 2) and the card's line.
+// THE BOARD BODIES ARE SYNTHETIC: the relay's shape (field-relay-nba CONTRACTS.md, "The vendor's values") with invented values, because the relay's board carried no vendor block until the day this was written; a real
+// capture replaces them in test/fixtures/ when one exists. What is real: the ESPN event ids' form (a bare number), the field names, and the vendor's own conference spellings.
+let private cbbRows () =
+    let game (id: string) (home: string) (away: string) (sport: Sport) : Desk.Game =
+        { Id = "cbb-" + id; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+    let vals (conference: string) (rating: string) (rank: string) =
+        sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
+    let side (poll: string) (cbbd: string) =
+        sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "curatedRank": %s, "cbbd": %s }""" poll cbbd
+    let ev (id: string) (home: string) (away: string) =
+        sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cbb", "state": "pre", "home": %s, "away": %s }""" id id home away
+    let attached =
+        """"cbbd": { "ok": true, "season": 2027, "at": "2026-12-02T10:01:00.000Z", "source": "api.collegebasketballdata.com", "credit": "Data provided by CollegeBasketballData.com.", "sides": 8, "joined": 7 }"""
+    let board (block: string) (games: string list) =
+        sprintf """{ "sport": "cbb", "date": "2026-12-02", "games": [ %s ], "count": %d, "source": "espn-wc"%s, "ts": 1 }""" (String.concat ", " games) (List.length games) (if block = "" then "" else ", " + block)
+    // Game 1: an ACC side ranked 3rd by ESPN's poll at home to a Summit side. Game 2: two conferences the owner did not list. Game 3: a side the vendor has no team for (null) at a Mountain West side.
+    // Game 4: a Big Ten side (poll 99: unranked) against an SEC side.
+    let g1 = ev "1" (side "3" (vals "\"ACC\"" "26.1" "4")) (side "99" (vals "\"Summit\"" "-3.4" "210"))
+    let g2 = ev "2" (side "99" (vals "\"Big South\"" "-8.0" "300")) (side "99" (vals "\"Horizon\"" "-5.5" "250"))
+    let g3 = ev "3" (side "null" "null") (side "99" (vals "\"Mountain West\"" "9.2" "60"))
+    let g4 = ev "4" (side "99" (vals "\"Big Ten\"" "12.0" "40")) (side "99" (vals "\"SEC\"" "11.5" "44"))
+    let good = board attached [ g1; g2; g3; g4 ]
+    let decoded (text: string) = match Cbb.decode text with | Ok o -> Some o | Error _ -> None
+    let overlay = (decoded good).Value
+    let slate = [ game "1" "Duke" "Hartford" Sport.CBB; game "2" "Furman" "Valpo" Sport.CBB; game "3" "Wagner" "Boise State" Sport.CBB; game "4" "Michigan" "Auburn" Sport.CBB; game "7" "Ghost" "Missing" Sport.CBB; game "9" "Lakers" "Celtics" Sport.NBA ]
+    let ids (gs: Desk.Game list) = gs |> List.map (fun g -> g.Id)
+    [ Verify.check "the relay's label CBB resolves to the modelled Away-at-Home basketball case, not soccer, and ESPN's own label NCAAM is not the archive's"
+          (fun (label: string) ->
+              sportOfString label = Sport.CBB
+              && (sportMeta Sport.CBB).Label = label
+              && (sportMeta Sport.CBB).Modelled
+              && not (sportMeta Sport.CBB).IsSoccer
+              && matchupText Sport.CBB "Creighton" "Louisville" = "Louisville @ Creighton")
+          "CBB"
+          "NCAAM"
+
+      Verify.check "a CBB card asks the relay's cbb board, and stays in its window for three hours from the start"
+          (fun (sport: Sport, key: string, hours: float) -> LiveScore.liveSportKey sport = Some key && LiveScore.liveWindowFor sport = System.TimeSpan.FromHours hours)
+          (Sport.CBB, "cbb", 3.0)
+          (Sport.CBB, "ncaam", 3.0)
+
+      Verify.check "Cbb.decode reads an attached board: the credit line and when the ratings were read, each side's conference, net rating and rank, ESPN's poll rank where a side is ranked (99 is unranked), and nothing for a side with no vendor team"
+          (fun (text: string) ->
+              match Cbb.decode text with
+              | Ok o ->
+                  o.Block = Cbb.Attached("Data provided by CollegeBasketballData.com.", Some "2026-12-02T10:01:00.000Z")
+                  && (match Map.tryFind "1" o.ByEventId with
+                      | Some v ->
+                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4 } }: Cbb.Side)
+                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210 } }: Cbb.Side)
+                      | None -> false)
+                  && (match Map.tryFind "3" o.ByEventId with
+                      | Some v -> v.Home = ({ PollRank = None; Values = None }: Cbb.Side)
+                      | None -> false)
+                  && Map.count o.ByEventId = 4
+              | Error _ -> false)
+          good
+          (board """"cbbd": { "ok": true, "at": "2026-12-02T10:01:00.000Z" }""" [ g1 ])
+
+      // The relay owns the contract: a shape it does not allow is NAMED, never a card quietly without its values.
+      Verify.check "Cbb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cbbd key, a rating sent as a string, a fractional rank, a game with no espnEventId, one event twice, an empty credit line)"
+          (fun (texts: string list) -> texts |> List.forall (fun t -> Result.isError (Cbb.decode t)))
+          [ board attached [ ev "1" """{ "name": "x", "curatedRank": 3 }""" (side "99" "null") ]
+            board attached [ ev "1" (side "3" (vals "\"ACC\"" "\"26.1\"" "4")) (side "99" "null") ]
+            board attached [ ev "1" (side "3" (vals "\"ACC\"" "26.1" "4.5")) (side "99" "null") ]
+            board attached [ """{ "id": "espn:1", "sport": "cbb", "state": "pre", "home": {}, "away": {} }""" ]
+            board attached [ g1; g1 ]
+            board """"cbbd": { "ok": true, "credit": "" }""" [ g1 ]
+            "{}" ]
+          [ good ]
+
+      Verify.check "Cbb.decode reads a board whose block says the values were NOT attached (its reason kept, the sides carry no cbbd key) and a board with no block at all"
+          (fun (text: string, want: Cbb.Block) ->
+              match Cbb.decode text with
+              | Ok o -> o.Block = want
+              | Error _ -> false)
+          (board """"cbbd": { "ok": false, "why": "ratings-429", "season": 2027 }""" [ ev "1" """{ "name": "x", "curatedRank": 3 }""" """{ "name": "y", "curatedRank": 99 }""" ], Cbb.NotAttached "ratings-429")
+          (board "" [ g1 ], Cbb.NotAttached "ratings-429")
+
+      Verify.check "Cbb.applyToSlate draws a CBB game when EITHER side is in the owner's conference set (the ACC side at a Summit side, the Mountain West side against a side the vendor has no team for, two listed sides), not two unlisted conferences, not a game the board does not list, and never touches another sport"
+          (fun (gs: Desk.Game list, want: string list) ->
+              let kept, _ = Cbb.applyToSlate (Ok overlay) gs
+              ids kept = want)
+          (slate, [ "cbb-1"; "cbb-3"; "cbb-4"; "cbb-9" ])
+          (slate, [ "cbb-1"; "cbb-2"; "cbb-3"; "cbb-4"; "cbb-9" ])
+
+      Verify.check "Cbb.applyToSlate says how many of the CBB games it drew, and names the set"
+          (fun (gs: Desk.Game list, want: string) ->
+              let _, note = Cbb.applyToSlate (Ok overlay) gs
+              note.StartsWith want && note.Contains "ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC")
+          (slate, " · CBB: 3 of 5 drawn")
+          (slate, " · CBB: 5 of 5 drawn")
+
+      Verify.check "Cbb.applyToSlate says nothing and changes nothing for a slate with no CBB game (no board is read for it either)"
+          (fun (gs: Desk.Game list) -> Cbb.applyToSlate (Error "never read") gs = (gs, ""))
+          [ game "9" "Lakers" "Celtics" Sport.NBA ]
+          slate
+
+      // No fallback slate: when the values cannot be read no CBB card is drawn, and the status line says why.
+      Verify.check "when the vendor's values cannot be read (the board did not load, the relay attached none, the relay served no block) NO CBB game is drawn, every other sport is kept, and the note gives the reason"
+          (fun (result: Result<Cbb.Overlay, string>, reason: string) ->
+              let kept, note = Cbb.applyToSlate result slate
+              ids kept = [ "cbb-9" ] && note.StartsWith " · CBB: 5 not drawn" && note.Contains reason)
+          (Error "HTTP 502", "HTTP 502")
+          (Ok overlay, "HTTP 502")
+
+      Verify.check "the same holds when the relay says it attached nothing (its reason is named) and when it served no vendor block"
+          (fun (overlays: (Cbb.Overlay * string) list) ->
+              overlays
+              |> List.forall (fun (o, reason) ->
+                  let kept, note = Cbb.applyToSlate (Ok o) slate
+                  ids kept = [ "cbb-9" ] && note.Contains reason))
+          [ ({ Block = Cbb.NotAttached "not-the-current-season"; ByEventId = Map.empty }, "not-the-current-season"); (Cbb.notServed, "no vendor block") ]
+          [ ({ Block = Cbb.NotAttached "x"; ByEventId = overlay.ByEventId }, "will not be there") ]
+
+      Verify.check "the owner's conference set is the vendor's own spellings, matched exactly: no case fold, no alias, no suffix"
+          (fun (name: string) ->
+              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None } }
+              Cbb.isShown { Home = side name; Away = side "Summit" })
+          "Big Ten"
+          "big ten"
+
+      Verify.check "the conference set is exactly the six major and five mid-major conferences the owner named"
+          (fun (want: string list) -> List.sort Cbb.shownConferences = List.sort want)
+          [ "ACC"; "Big 12"; "Big East"; "Big Ten"; "Pac-12"; "SEC"; "A-10"; "American"; "Mountain West"; "WCC"; "MVC" ]
+          [ "ACC"; "Big 12"; "Big East"; "Big Ten"; "Pac-12"; "SEC"; "A-10"; "American"; "Mountain West"; "WCC" ]
+
+      Verify.check "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+          (fun (gameId: string, want: string option) ->
+              let g = slate |> List.find (fun x -> x.Id = "cbb-" + gameId)
+              Cbb.valuesFor overlay g |> Option.bind (Cbb.valuesLine g) = want)
+          ("1", Some "Hartford: Summit · net rating -3.4 (rank 210)  |  Duke: ACC · net rating +26.1 (rank 4) · No. 3")
+          ("3", Some "Wagner: ACC")
+
+      Verify.check "a card whose game has no ESPN event id, or whose event the board does not list, has no values (the card is not drawn at all when it is CBB: see applyToSlate)"
+          (fun (g: Desk.Game) -> Cbb.valuesFor overlay g = None)
+          { game "7" "Ghost" "Missing" Sport.CBB with EspnEventId = None }
+          (game "1" "Duke" "Hartford" Sport.CBB)
+
+      Verify.check "the credit line is the relay's own words and exists only when the values were attached"
+          (fun (o: Cbb.Overlay) -> Cbb.creditOf o = Some "Data provided by CollegeBasketballData.com.")
+          overlay
+          Cbb.notServed ]
+
 let private eflRows () =
     let game (sport: Sport) (home: string) (away: string) : Desk.Game =
         { Id = "efl"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
@@ -7992,6 +8141,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Game Dossier", dossierRows ()
       "Standings tables", tablesRows ()
       "EFL leagues", eflRows ()
+      "College basketball", cbbRows ()
       "EFL listings overlay", eflListingsRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

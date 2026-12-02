@@ -314,6 +314,8 @@ let gateTournamentStakes (game: Game) : Gate =
         { Name = name; Answer = Qualifies(sprintf "a tournament competition match (%s)" competition) }
     | Sport.NBA -> embedded "the NBA Cup is played inside the league season"
     | Sport.CFB -> embedded "playoff and bowl stages are played inside the college season"
+    // College basketball: the early-season events (the SEC/ACC challenge, the multi-team tournaments) and the NCAA tournament are played inside the season, and the relay writes no note for a CBB row (it serves one for the NBA only), so the gate cannot answer.
+    | Sport.CBB -> embedded "early-season events and the NCAA tournament are played inside the college season"
     | Sport.AFL | Sport.AFLW | Sport.MLB | Sport.MLS | Sport.WNBA | Sport.NFL | Sport.CFL
     | Sport.LaLiga | Sport.Bundesliga | Sport.EPL | Sport.Ligue1 | Sport.SerieA | Sport.EFLChampionship | Sport.EFLLeagueOne | Sport.EFLLeagueTwo | Sport.NHL | Sport.IPL | Sport.UFL ->
         { Name = name; Answer = DoesNotQualify(sprintf "a regular-season league fixture (%s)" competition) }

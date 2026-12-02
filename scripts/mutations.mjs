@@ -5709,5 +5709,185 @@ export const MUTATIONS = [
   "replace": ")",
   "caughtBy": "a slate name longer than the table's short name",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-label-resolves-to-ncaam",
+  "file": "src/Desk.fs",
+  "claim": "the relay's label CBB is not the one the page resolves (ESPN's NCAAM is)",
+  "find": "    | \"CBB\" -> Sport.CBB",
+  "replace": "    | \"NCAAM\" -> Sport.CBB",
+  "caughtBy": "the relay's label CBB resolves",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-convention-flipped",
+  "file": "src/Desk.fs",
+  "claim": "college basketball is written home first with a v",
+  "find": "    | Sport.CBB -> { Label = \"CBB\"; Matchup = AwayAtHome;",
+  "replace": "    | Sport.CBB -> { Label = \"CBB\"; Matchup = HomeVersusAway;",
+  "caughtBy": "the relay's label CBB resolves",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-live-key-wrong",
+  "file": "src/LiveScore.fs",
+  "claim": "a CBB card asks the relay for a key it does not serve",
+  "find": "    | Sport.CBB -> Some \"cbb\"",
+  "replace": "    | Sport.CBB -> Some \"ncaam\"",
+  "caughtBy": "a CBB card asks the relay's cbb board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-live-window-long",
+  "file": "src/LiveScore.fs",
+  "claim": "a CBB card is asked about for four and a half hours, the football window",
+  "find": "    | Sport.CBB -> TimeSpan.FromHours 3.0",
+  "replace": "    | Sport.CBB -> TimeSpan.FromHours 4.5",
+  "caughtBy": "a CBB card asks the relay's cbb board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-poll-rank-99-kept",
+  "file": "src/Cbb.fs",
+  "claim": "ESPN's 99 (unranked) is read as a poll rank",
+  "find": "          PollRank = poll |> Option.filter (fun n -> n >= 1 && n <= 25)",
+  "replace": "          PollRank = poll",
+  "caughtBy": "Cbb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-missing-cbbd-key-tolerated",
+  "file": "src/Cbb.fs",
+  "claim": "an attached board whose side has no cbbd key reads as a side the vendor has no team for",
+  "find": "            if attached then get.Required.Field \"cbbd\" (Decode.option sideValues)\n            else get.Optional.Field \"cbbd\" sideValues })",
+  "replace": "            get.Optional.Field \"cbbd\" sideValues })",
+  "caughtBy": "Cbb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-fractional-rank-truncated",
+  "file": "src/Cbb.fs",
+  "claim": "a fractional net rank is truncated to a whole one instead of refused",
+  "find": "          NetRank = get.Required.Field \"netRank\" (Decode.option LiveFeed.wholeScore) })",
+  "replace": "          NetRank = get.Required.Field \"netRank\" (Decode.option (Decode.float |> Decode.map int)) })",
+  "caughtBy": "Cbb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-empty-credit-accepted",
+  "file": "src/Cbb.fs",
+  "claim": "an attached block with an empty credit line is accepted",
+  "find": "Attached(get.Required.Field \"credit\" words, get.Optional.Field \"at\" Decode.string)",
+  "replace": "Attached(get.Required.Field \"credit\" Decode.string, get.Optional.Field \"at\" Decode.string)",
+  "caughtBy": "Cbb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-duplicate-event-kept",
+  "file": "src/Cbb.fs",
+  "claim": "one event listed twice silently keeps the second",
+  "find": "                if List.length (List.distinct ids) <> List.length ids then",
+  "replace": "                if false then",
+  "caughtBy": "Cbb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-set-loses-wcc",
+  "file": "src/Cbb.fs",
+  "claim": "the owner's conference set loses the WCC",
+  "find": "\"Mountain West\"; \"WCC\"; \"MVC\" ]",
+  "replace": "\"Mountain West\"; \"MVC\" ]",
+  "caughtBy": "the conference set is exactly",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-both-sides-required",
+  "file": "src/Cbb.fs",
+  "claim": "a game is drawn only when BOTH sides are in the set",
+  "find": "let isShown (v: GameValues) : bool = sideShown v.Home || sideShown v.Away",
+  "replace": "let isShown (v: GameValues) : bool = sideShown v.Home && sideShown v.Away",
+  "caughtBy": "Cbb.applyToSlate draws a CBB game when EITHER side",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-unlisted-board-game-drawn",
+  "file": "src/Cbb.fs",
+  "claim": "a CBB game the board does not list is drawn",
+  "find": "                | Some v -> isShown v\n                | None -> false",
+  "replace": "                | Some v -> isShown v\n                | None -> true",
+  "caughtBy": "Cbb.applyToSlate draws a CBB game when EITHER side",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-load-failure-draws-all",
+  "file": "src/Cbb.fs",
+  "claim": "when the board did not load every CBB game is drawn",
+  "find": "        | Error why -> none (sprintf \"the board did not load (%s)\" why)",
+  "replace": "        | Error _ -> games, \"\"",
+  "caughtBy": "when the vendor's values cannot be read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-not-attached-draws-all",
+  "file": "src/Cbb.fs",
+  "claim": "when the relay attached nothing every CBB game is drawn",
+  "find": "        | Ok { Block = NotAttached why } -> none (sprintf \"the relay attached no conference data (%s)\" why)",
+  "replace": "        | Ok { Block = NotAttached _ } -> games, \"\"",
+  "caughtBy": "the same holds when the relay says it attached nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-rating-two-decimals",
+  "file": "src/Cbb.fs",
+  "claim": "the net rating is shown to two decimals",
+  "find": "(if r >= 0.0 then \"+\" else \"\") + r.ToString(\"F1\")",
+  "replace": "(if r >= 0.0 then \"+\" else \"\") + r.ToString(\"F2\")",
+  "caughtBy": "a card's values line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-rating-unsigned",
+  "file": "src/Cbb.fs",
+  "claim": "a positive net rating is shown without its sign",
+  "find": "(if r >= 0.0 then \"+\" else \"\")",
+  "replace": "\"\"",
+  "caughtBy": "a card's values line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-line-sides-swapped",
+  "file": "src/Cbb.fs",
+  "claim": "the values line names the home side first",
+  "find": "    match List.choose id [ sideText game.Away v.Away; sideText game.Home v.Home ] with",
+  "replace": "    match List.choose id [ sideText game.Home v.Home; sideText game.Away v.Away ] with",
+  "caughtBy": "a card's values line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-poll-rank-not-shown",
+  "file": "src/Cbb.fs",
+  "claim": "ESPN's poll rank is dropped from the values line",
+  "find": "                  side.PollRank |> Option.map (sprintf \"No. %d\") ]",
+  "replace": "                  None ]",
+  "caughtBy": "a card's values line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-credit-without-values",
+  "file": "src/Cbb.fs",
+  "claim": "the credit line is served when no values were attached",
+  "find": "    | Attached(credit, _) -> Some credit\n    | NotAttached _ | NotServed -> None",
+  "replace": "    | Attached(credit, _) -> Some credit\n    | NotAttached _ | NotServed -> Some \"Data provided by CollegeBasketballData.com.\"",
+  "caughtBy": "the credit line is the relay",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-values-joined-to-event-1",
+  "file": "src/Cbb.fs",
+  "claim": "every card is given the first event's values",
+  "find": "    game.EspnEventId |> Option.bind (fun id -> Map.tryFind id overlay.ByEventId)",
+  "replace": "    Map.tryFind \"1\" overlay.ByEventId",
+  "caughtBy": "a card whose game has no ESPN event id",
+  "origin": "field-tonight"
  }
 ]

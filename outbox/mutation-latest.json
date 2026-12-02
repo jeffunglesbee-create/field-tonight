@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-01T22:11:39.169Z",
-  "shards": 10,
+  "generated_at": "2026-12-02T20:13:44.019Z",
+  "shards": 4,
   "ok": true,
   "tally": {
-    "CAUGHT": 665
+    "CAUGHT": 685
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 665 of 665 mutations in the table",
+  "coverage": "checked 685 of 685 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -9152,6 +9152,274 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 27
+    },
+    {
+      "id": "tonight-cbb-label-resolves-to-ncaam",
+      "file": "src/Desk.fs",
+      "claim": "the relay's label CBB is not the one the page resolves (ESPN's NCAAM is)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's label CBB resolves to the modelled Away-at-Home basketball case, not soccer, and ESPN's own label NCAAM is not the archive's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 142
+    },
+    {
+      "id": "tonight-cbb-convention-flipped",
+      "file": "src/Desk.fs",
+      "claim": "college basketball is written home first with a v",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's label CBB resolves to the modelled Away-at-Home basketball case, not soccer, and ESPN's own label NCAAM is not the archive's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 131
+    },
+    {
+      "id": "tonight-cbb-live-key-wrong",
+      "file": "src/LiveScore.fs",
+      "claim": "a CBB card asks the relay for a key it does not serve",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a CBB card asks the relay's cbb board, and stays in its window for three hours from the start"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 125
+    },
+    {
+      "id": "tonight-cbb-live-window-long",
+      "file": "src/LiveScore.fs",
+      "claim": "a CBB card is asked about for four and a half hours, the football window",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a CBB card asks the relay's cbb board, and stays in its window for three hours from the start"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 117
+    },
+    {
+      "id": "tonight-cbb-poll-rank-99-kept",
+      "file": "src/Cbb.fs",
+      "claim": "ESPN's 99 (unranked) is read as a poll rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.decode reads an attached board: the credit line and when the ratings were read, each side's conference, net rating and rank, ESPN's poll rank where a side is ranked (99 is unranked), and nothing for a side with no vendor team",
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 123
+    },
+    {
+      "id": "tonight-cbb-missing-cbbd-key-tolerated",
+      "file": "src/Cbb.fs",
+      "claim": "an attached board whose side has no cbbd key reads as a side the vendor has no team for",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cbbd key, a rating sent as a string, a fractional rank, a game with no espnEventId, one event twice, an empty credit line)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 143
+    },
+    {
+      "id": "tonight-cbb-fractional-rank-truncated",
+      "file": "src/Cbb.fs",
+      "claim": "a fractional net rank is truncated to a whole one instead of refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cbbd key, a rating sent as a string, a fractional rank, a game with no espnEventId, one event twice, an empty credit line)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-cbb-empty-credit-accepted",
+      "file": "src/Cbb.fs",
+      "claim": "an attached block with an empty credit line is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cbbd key, a rating sent as a string, a fractional rank, a game with no espnEventId, one event twice, an empty credit line)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 146
+    },
+    {
+      "id": "tonight-cbb-duplicate-event-kept",
+      "file": "src/Cbb.fs",
+      "claim": "one event listed twice silently keeps the second",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cbbd key, a rating sent as a string, a fractional rank, a game with no espnEventId, one event twice, an empty credit line)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 130
+    },
+    {
+      "id": "tonight-cbb-set-loses-wcc",
+      "file": "src/Cbb.fs",
+      "claim": "the owner's conference set loses the WCC",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.applyToSlate says how many of the CBB games it drew, and names the set",
+        "the conference set is exactly the six major and five mid-major conferences the owner named"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 124
+    },
+    {
+      "id": "tonight-cbb-both-sides-required",
+      "file": "src/Cbb.fs",
+      "claim": "a game is drawn only when BOTH sides are in the set",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.applyToSlate draws a CBB game when EITHER side is in the owner's conference set (the ACC side at a Summit side, the Mountain West side against a side the vendor has no team for, two listed sides), not two unlisted conferences, not a game the board does not list, and never touches another sport",
+        "Cbb.applyToSlate says how many of the CBB games it drew, and names the set",
+        "the owner's conference set is the vendor's own spellings, matched exactly: no case fold, no alias, no suffix"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 119
+    },
+    {
+      "id": "tonight-cbb-unlisted-board-game-drawn",
+      "file": "src/Cbb.fs",
+      "claim": "a CBB game the board does not list is drawn",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.applyToSlate draws a CBB game when EITHER side is in the owner's conference set (the ACC side at a Summit side, the Mountain West side against a side the vendor has no team for, two listed sides), not two unlisted conferences, not a game the board does not list, and never touches another sport",
+        "Cbb.applyToSlate says how many of the CBB games it drew, and names the set"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 122
+    },
+    {
+      "id": "tonight-cbb-load-failure-draws-all",
+      "file": "src/Cbb.fs",
+      "claim": "when the board did not load every CBB game is drawn",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.applyToSlate says nothing and changes nothing for a slate with no CBB game (no board is read for it either)",
+        "when the vendor's values cannot be read (the board did not load, the relay attached none, the relay served no block) NO CBB game is drawn, every other sport is kept, and the note gives the reason"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 141
+    },
+    {
+      "id": "tonight-cbb-not-attached-draws-all",
+      "file": "src/Cbb.fs",
+      "claim": "when the relay attached nothing every CBB game is drawn",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the same holds when the relay says it attached nothing (its reason is named) and when it served no vendor block"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 95
+    },
+    {
+      "id": "tonight-cbb-rating-two-decimals",
+      "file": "src/Cbb.fs",
+      "claim": "the net rating is shown to two decimals",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 140
+    },
+    {
+      "id": "tonight-cbb-rating-unsigned",
+      "file": "src/Cbb.fs",
+      "claim": "a positive net rating is shown without its sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 133
+    },
+    {
+      "id": "tonight-cbb-line-sides-swapped",
+      "file": "src/Cbb.fs",
+      "claim": "the values line names the home side first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 124
+    },
+    {
+      "id": "tonight-cbb-poll-rank-not-shown",
+      "file": "src/Cbb.fs",
+      "claim": "ESPN's poll rank is dropped from the values line",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 119
+    },
+    {
+      "id": "tonight-cbb-credit-without-values",
+      "file": "src/Cbb.fs",
+      "claim": "the credit line is served when no values were attached",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the credit line is the relay's own words and exists only when the values were attached"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 120
+    },
+    {
+      "id": "tonight-cbb-values-joined-to-event-1",
+      "file": "src/Cbb.fs",
+      "claim": "every card is given the first event's values",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.applyToSlate draws a CBB game when EITHER side is in the owner's conference set (the ACC side at a Summit side, the Mountain West side against a side the vendor has no team for, two listed sides), not two unlisted conferences, not a game the board does not list, and never touches another sport",
+        "Cbb.applyToSlate says how many of the CBB games it drew, and names the set",
+        "a card whose game has no ESPN event id, or whose event the board does not list, has no values (the card is not drawn at all when it is CBB: see applyToSlate)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 139
     }
   ]
 }
