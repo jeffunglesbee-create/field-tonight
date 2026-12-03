@@ -1,0 +1,42 @@
+# One tennis tournament id the relay draw route refuses with 409 (scripts/tennis-series-probe.mjs): its census row, its match days, any idle day between two events.
+# CI-as-proxy: the authoring sandbox cannot reach *.workers.dev. Output: outbox/tennis-series-probe-latest.json.
+# Triggers: a push of outbox/.trigger-tennis-series-probe, or workflow_dispatch. No schedule (a monitor is a recurring Actions cost).
+# The workflow's own commit removes the trigger file so a later merge cannot re-fire it. outbox/** is in verify's paths-ignore, so this commit costs no verify run.
+name: tennis-series-probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-tennis-series-probe'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tennis-series-probe.mjs --self-test
+      - name: Read the relay
+        id: probe
+        continue-on-error: true
+        run: |
+          node scripts/tennis-series-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        # scripts/commit-record.sh: adds only the paths that exist, wins a conflict with a newer record, and FAILS unless this run's record is the one on the branch.
+        run: |
+          bash scripts/commit-record.sh "probe: tennis series 216 (census row, match days, gaps)" "outbox/.trigger-tennis-series-probe" "outbox/tennis-series-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "tennis-series-probe did not PASS: see the step summary and the manifest"
+          exit 1
