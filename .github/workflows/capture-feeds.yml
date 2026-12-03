@@ -1,0 +1,31 @@
+# Dispatch only: captures the relay feeds the NFL, soccer, CBB and CFB consumers read (scripts/capture-feeds.mjs) into outbox/captures/<stamp>/, with a manifest of their shapes.
+# The sandbox cannot reach *.workers.dev. The record is committed by scripts/commit-record.sh, which fails unless the record landed.
+name: capture-feeds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture
+        id: cap
+        continue-on-error: true
+        run: node scripts/capture-feeds.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: |
+          m=$(ls -d outbox/captures/*/manifest.json 2>/dev/null | tail -1)
+          bash scripts/commit-record.sh "capture: the relay feeds the consumers read, verbatim, with their shapes" "" "$m" "outbox/captures/*/*.json"
+      - name: Fail if the capture failed
+        if: steps.cap.outcome == 'failure'
+        run: exit 1
