@@ -43,13 +43,23 @@ export const linksVerdict = (linked, before, after) => {
   return same(linked, before) || same(linked, after) ? 'AGREE' : 'DISAGREE'
 }
 
+/** Why the links disagree: for each tournament id in only one of the two lists, the relay's live rows for it (id, status, date). Pure. */
+export const linkDiff = (linked, relayBody) => {
+  const relayIds = relayLiveTournaments(relayBody) ?? []
+  const rowsOf = tid => (Array.isArray(relayBody) ? relayBody : []).filter(r => r && r.tournament && r.tournament.id === tid).map(r => ({ id: r.id, status: r.status, date: r.match_date }))
+  return { onlyRelay: relayIds.filter(t => !linked.includes(t)).map(t => ({ tid: t, rows: rowsOf(t) })), onlyPage: linked.filter(t => !relayIds.includes(t)) }
+}
+
 /** Live matches of one tournament in a tennis body (null when it is not a bare array). Pure. */
 export const relayLiveOf = (body, tid) =>
   Array.isArray(body) ? body.filter(r => r && r.status === 'live' && r.tournament && r.tournament.id === tid).length : null
 
 /** One draw page's verdict. `panel` is what the page's #panel-draw said; `before`/`after` are the relay's live-match counts for that tournament around the read. Pure.
  *  Live: the panel must say live AND its sentence must carry a count equal to either reading. Not live: the panel must say not-live. */
-export const drawPageVerdict = ({ panel, before, after }) => {
+export const drawPageVerdict = ({ panel, before, after, relayNodes }) => {
+  // The relay served this tournament's draw with NO nodes (e.g. UTR rows with a blank round name: 346 on 2026-12-03, 51 matches, mainDrawMatches 0): no bracket exists, so the
+  // page's honest answer is "No draw in this payload." Judged against the relay's own state, not against an assumption that every linked tournament has a bracket.
+  if (relayNodes === 0) return panel && !panel.loaded && /No draw in this payload/.test(String(panel.head ?? '')) ? 'AGREE-NO-BRACKET' : 'DISAGREE'
   if (!panel || !panel.loaded) return 'DRAW-NOT-LOADED'
   if (panel.live === null || panel.live === undefined) return 'NO-LIVENESS-LINE'
   if (before === null || after === null) return 'RELAY-UNREADABLE'
@@ -101,7 +111,7 @@ export const slateVerdictOf = (slate, cards) => {
 /** The whole verdict. NOT-DEPLOYED when the line is absent; PASS only when BOTH sources, the draw links AND both draw pages (a live tournament, and a control with none in play) agree. Pure. */
 export const verdictOf = ({ present, tennis, soccer, draws, drawLive, drawControl }) => {
   if (!present) return 'NOT-DEPLOYED'
-  return [tennis, soccer, draws, drawLive, drawControl].every(v => v === 'AGREE') ? 'PASS' : 'NOT-PASS'
+  return [tennis, soccer, draws, drawLive, drawControl].every(v => v === 'AGREE' || v === 'AGREE-NO-BRACKET') ? 'PASS' : 'NOT-PASS'
 }
 
 const selfTest = () => {
@@ -136,6 +146,14 @@ const selfTest = () => {
   eq('a panel that says not-live while the relay has live matches disagrees', drawPageVerdict({ panel: { loaded: true, live: 'not-live', line: 'Not live now' }, before: 2, after: 2 }), 'DISAGREE')
   eq('a control with no live matches agrees when the panel says not-live', drawPageVerdict({ panel: { loaded: true, live: 'not-live', line: 'Not live now' }, before: 0, after: 0 }), 'AGREE')
   eq('a control the panel calls live disagrees', drawPageVerdict({ panel: { loaded: true, live: 'live', line: 'Live now: 1 match' }, before: 0, after: 0 }), 'DISAGREE')
+  const noBracket = { loaded: false, live: null, head: 'Draw Close draw No draw in this payload.' }
+  eq('a draw the relay serves with no nodes agrees when the page says there is no draw', drawPageVerdict({ panel: noBracket, before: 1, after: 1, relayNodes: 0 }), 'AGREE-NO-BRACKET')
+  eq('...but the SAME panel is not-loaded when the relay served nodes', drawPageVerdict({ panel: noBracket, before: 1, after: 1, relayNodes: 40 }), 'DRAW-NOT-LOADED')
+  eq('...and a page that drew a bracket the relay does not have disagrees', drawPageVerdict({ panel: { loaded: true, live: 'live', line: 'Live now: 1 match', head: 'x' }, before: 1, after: 1, relayNodes: 0 }), 'DISAGREE')
+  eq('...and a panel that failed for another reason is not excused as no-bracket', drawPageVerdict({ panel: { loaded: false, live: null, head: 'Draw Close draw The relay refused it (HTTP 409): x.' }, before: 1, after: 1, relayNodes: 0 }), 'DISAGREE')
+  eq('a no-bracket tournament does not turn the whole probe red', verdictOf({ present: true, tennis: 'AGREE', soccer: 'AGREE', draws: 'AGREE', drawLive: 'AGREE-NO-BRACKET', drawControl: 'AGREE' }), 'PASS')
+  eq('link diff names the tournament only the relay has, with its rows', JSON.stringify(linkDiff([346], [{ id: 1, status: 'live', match_date: 'd', tournament: { id: 346 } }, { id: 2, status: 'live', match_date: 'e', tournament: { id: 906 } }])), JSON.stringify({ onlyRelay: [{ tid: 906, rows: [{ id: 2, status: 'live', date: 'e' }] }], onlyPage: [] }))
+  eq('link diff names a tournament only the page links', JSON.stringify(linkDiff([346, 5], [{ id: 1, status: 'live', match_date: 'd', tournament: { id: 346 } }])), JSON.stringify({ onlyRelay: [], onlyPage: [5] }))
   eq('a panel that never drew is DRAW-NOT-LOADED', drawPageVerdict({ panel: { loaded: false }, before: 2, after: 2 }), 'DRAW-NOT-LOADED')
   eq('a drawn panel with no liveness line is named, not guessed', drawPageVerdict({ panel: { loaded: true, live: null }, before: 2, after: 2 }), 'NO-LIVENESS-LINE')
   eq('one disagrees', verdictOf({ present: true, tennis: 'AGREE', soccer: 'DISAGREE', draws: 'AGREE', drawLive: 'AGREE', drawControl: 'AGREE' }), 'NOT-PASS')
@@ -198,6 +216,9 @@ const main = async () => {
     await page.waitForFunction(() => { const e = document.getElementById('live-now'); return e.getAttribute('data-kind') === 'polled' && !/not read yet/.test(e.textContent) }, null, { timeout: 40000 }).catch(() => {})
     ;({ text, kind } = await page.$eval('#live-now', e => ({ text: e.textContent, kind: e.getAttribute('data-kind') })))
   }
+  // THE LINKS ARE READ IN THE SAME WINDOW AS THE TEXT, before the second relay reading. (They were read after the two draw pages had loaded, minutes later, by which time the page had
+  // re-polled: a link list compared with relay readings it was not taken between. Moved 2026-12-03 after a DISAGREE on 906 that this ordering could have produced.)
+  const linkHrefs = present ? await page.$$eval('#live-now-draws a', as => as.map(a => a.getAttribute('href'))) : []
   const afterT = await readRelay('/bsd/tennis/matches/live'), afterS = await readRelay('/bsd/events/live')
   // THE DRAW PAGES. One for a tournament the relay says is in play (the lowest live id, found now), one control that the relay says has nothing in play: Roland Garros 2026,
   // id 77, a finished draw. Each is a real page load of `?draw=<id>&tab=draw`; nothing is mocked.
@@ -212,6 +233,8 @@ const main = async () => {
     pg.on('response', r => { if (/\/bsd\/tennis\/draw/.test(r.url())) drawReqs.push({ status: r.status(), url: r.url().replace(/^https?:\/\/[^/]+/, '').slice(0, 120) }) })
     pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') consoleMsgs.push(`${m.type()}: ${m.text().slice(0, 200)}`) })
     const before = relayLiveOf((await readRelay('/bsd/tennis/matches/live')).body, tid)
+    const relayDraw = await readRelay(`/bsd/tennis/draw?tournament=${tid}${tid === 77 ? '&season=2026' : ''}`)
+    const relayNodes = relayDraw.status === 200 && relayDraw.body && Array.isArray(relayDraw.body.nodes) ? relayDraw.body.nodes.length : null
     await pg.goto(`${URL}/?draw=${tid}${tid === 77 ? '&season=2026' : ''}`, { waitUntil: 'load', timeout: 60000 })
     await pg.waitForSelector('#panel-draw .dv-head', { timeout: 45000 }).catch(() => {})
     await pg.waitForFunction(() => document.getElementById('panel-draw').getAttribute('data-live') !== null, null, { timeout: 45000 }).catch(() => {})
@@ -223,11 +246,10 @@ const main = async () => {
       decodeStatus: (document.getElementById('decode-status') || {}).textContent ?? null, decodeState: document.getElementById('decode-status')?.getAttribute('data-state') ?? null, cards: document.querySelectorAll('.desk-card').length }))
     if (!panel.loaded) await pg.screenshot({ path: `outbox/tonight-draw-${tid}-notloaded.png` }).catch(() => {})
     await pg.close()
-    return { tid, relayBefore: before, relayAfter: after, panel, pageErrors: errs, diag, drawRequests: drawReqs, console: consoleMsgs.slice(0, 8), verdict: drawPageVerdict({ panel, before, after }) }
+    return { tid, relayBefore: before, relayAfter: after, relayDrawStatus: relayDraw.status, relayNodes, panel, pageErrors: errs, diag, drawRequests: drawReqs, console: consoleMsgs.slice(0, 8), verdict: drawPageVerdict({ panel, before, after, relayNodes }) }
   }
   const drawLive = await readDrawPage(liveIds[0])
   const drawControl = liveIds.includes(77) ? { tid: 77, panel: { loaded: false }, note: 'the control tournament is itself live: not a control', verdict: 'NOT-A-CONTROL' } : await readDrawPage(77)
-  const linkHrefs = present ? await page.$$eval('#live-now-draws a', as => as.map(a => a.getAttribute('href'))) : []
   const freshness = await page.$eval('#live-now-freshness', e => ({ text: e.textContent, stale: e.getAttribute('data-stale') })).catch(() => ({ text: null, stale: null }))
   const bundleSrc = await page.$eval('script[type="module"]', e => e.getAttribute('src')).catch(() => null)
   const headOf = async path => { try { const r = await fetch(URL + path, { method: 'HEAD', signal: AbortSignal.timeout(15000) }); return { status: r.status, cache: r.headers.get('cache-control'), nosniff: r.headers.get('x-content-type-options') } } catch { return { status: null, cache: null, nosniff: null } } }
@@ -243,6 +265,7 @@ const main = async () => {
   for (const s of Object.values(sources)) s.verdict = sourceVerdict(s.shown, s.relayBefore, s.relayAfter)
   const drawLinks = { linkedIds: pageLinkIds(linkHrefs), relayBefore: relayLiveTournaments(beforeT.body), relayAfter: relayLiveTournaments(afterT.body) }
   drawLinks.verdict = linksVerdict(drawLinks.linkedIds, drawLinks.relayBefore, drawLinks.relayAfter)
+  if (drawLinks.verdict !== 'AGREE') drawLinks.diff = { before: linkDiff(drawLinks.linkedIds, beforeT.body), after: linkDiff(drawLinks.linkedIds, afterT.body) }
   const verdict0 = verdictOf({ present, tennis: sources['BSD tennis'].verdict, soccer: sources['BSD soccer'].verdict, draws: drawLinks.verdict, drawLive: drawLive.verdict, drawControl: drawControl.verdict })
   const verdict = verdict0 === 'PASS' && (slateVerdict !== 'AGREE' || briefCoverageVerdict !== 'AGREE' || headersVerdict !== 'AGREE') ? 'NOT-PASS' : verdict0
   const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
