@@ -957,6 +957,38 @@ let private liveFeed () =
 // rule, so a condition that stopped being read fails here instead of passing.
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// A draw the relay refuses says why, in the relay's words (CC-CMD 2026-12-03-tennis-draw-409-live-link in field-relay-nba). The 409 body below is verbatim from
+// /bsd/tennis/draw?tournament=367 on 2026-12-03 (two Semifinal rows, both `scheduled`, for the same pairing), trimmed to its `error` field plus a duplicate list.
+// ---------------------------------------------------------------------------
+
+let private drawRefusalRows () =
+    let verbatim409 =
+        """{"error":"a player appears twice in one round","tournament":367,"season":"2026","duplicates":[{"round":"Semifinals","playerId":6986,"matches":[62439,62435]}],"mainDrawMatches":11}"""
+    let plain = "409 Conflict for URL https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/draw?tournament=367"
+    let html = "<html>Bad gateway</html>"
+    let say (status, message, body) = Draw.explainFailure status message body
+    [ Verify.check "a refused draw shows the relay's own error text and the status, not a bare status line"
+          (fun input -> say input = "The relay refused it (HTTP 409): a player appears twice in one round.")
+          (409, plain, verbatim409)
+          (409, plain, html)
+      Verify.check "a failure whose body is not the relay's JSON keeps the plain message"
+          (fun (status, message, body) -> say (status, message, body) = message)
+          (502, "502 Bad Gateway for URL u", html)
+          (409, plain, verbatim409)
+      Verify.check "an empty error string is not shown as a reason"
+          (fun (status, message, body) -> say (status, message, body) = message)
+          (409, plain, """{"error":"  "}""")
+          (409, plain, verbatim409)
+      Verify.check "no response at all (status 0) keeps the network's message even when a body is present"
+          (fun (status, message, body) -> say (status, message, body) = message)
+          (0, "The operation was aborted", verbatim409)
+          (409, "The operation was aborted", verbatim409)
+      Verify.check "the reason's own trailing full stop is not doubled"
+          (fun input -> say input = "The relay refused it (HTTP 404): no matches for that tournament and season.")
+          (404, "x", """{"error":"no matches for that tournament and season."}""")
+          (404, "x", """{"error":"something else"}""") ]
+
 let private twinRows () =
     let decode (json: string) =
         match Thoth.Json.Decode.fromString gameDecoder json with
@@ -8153,6 +8185,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Live feed", liveFeed ()
       "Live sources", liveSources ()
       "Twin rows", twinRows ()
+      "Tennis draw refusals", drawRefusalRows ()
       "Live scores, other sports", otherSports ()
       "Tennis scorelines", tennis ()
       "Tennis draws", draw ()

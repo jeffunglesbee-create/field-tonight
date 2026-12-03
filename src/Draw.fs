@@ -536,6 +536,14 @@ let private nodeDecoder : Decoder<Result<int * RoundName * Player option * Playe
 /// of a list the exceptions had been removed from — a check whose subject is
 /// chosen by the check. The relay already excludes qualifying; this is the
 /// second lock, not the first.
+/// What to tell the viewer when the draw request failed. The relay answers a refusal with JSON `{"error": "<why>", ...}` (409 `a player appears twice
+/// in one round`, 404 `no matches for that tournament and season`, 502 ...); when the body carries that string it is shown AS SERVED, with the status,
+/// and nothing is added to it (the relay owns the wording). Any other failure keeps the plain message.
+let explainFailure (status: int) (plainMessage: string) (body: string) : string =
+    match Decode.fromString (Decode.field "error" Decode.string) body with
+    | Ok why when status > 0 && why.Trim() <> "" -> sprintf "The relay refused it (HTTP %d): %s." status (why.Trim().TrimEnd('.'))
+    | _ -> plainMessage
+
 let decodeResponse (json: string) : Result<Draw, DrawError> =
     let meta =
         Decode.object (fun get ->

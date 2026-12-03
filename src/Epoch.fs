@@ -63,6 +63,13 @@ type HttpText =
       ReceivedAt: DateTimeOffset
       ETag: string option }
 
+/// A fetch that did not produce a body to decode: the status (0 when no response arrived), the same one-line message `fetchText` has always
+/// returned, and whatever body the server sent with it (the relay answers a refusal with JSON that says why).
+type HttpFailure =
+    { Status: int
+      Message: string
+      Body: string }
+
 /// Outcome of a conditional (`If-None-Match`) fetch.
 type ConditionalFetch =
     | Modified of HttpText
@@ -117,17 +124,22 @@ let commit (e: Epoch) (action: unit -> unit) : unit =
 let signal (e: Epoch) (timeoutMs: int) : AbortSignal =
     combinedSignal e.Controller timeoutMs
 
-/// Fetch text inside `e` with hard deadline `timeoutMs`, returning response headers alongside body.
-let fetchText (e: Epoch) (timeoutMs: int) (url: string) : JS.Promise<Result<HttpText, string>> =
+/// Like `fetchText`, but a failure keeps the status and the server's body, so a caller can show the server's own reason.
+let fetchTextOrFailure (e: Epoch) (timeoutMs: int) (url: string) : JS.Promise<Result<HttpText, HttpFailure>> =
     promise {
         if e.DisposedRef.Value then
-            return Error "epoch disposed"
+            return Error { Status = 0; Message = "epoch disposed"; Body = "" }
         else
             try
                 let! res = fetchUnsafe url [ Signal(signal e timeoutMs) ]
                 let receivedAt = DateTimeOffset.UtcNow
                 if not res.Ok then
-                    return Error(sprintf "%d %s for URL %s" res.Status res.StatusText url)
+                    let! failBody = promise { try return! res.text () with _ -> return "" }
+                    return
+                        Error
+                            { Status = res.Status
+                              Message = sprintf "%d %s for URL %s" res.Status res.StatusText url
+                              Body = failBody }
                 else
                     let! body = res.text ()
                     let sourceTime = Freshness.sourceTimeFromHeaders (tryHeader res "date") (tryHeader res "age")
@@ -138,7 +150,14 @@ let fetchText (e: Epoch) (timeoutMs: int) (url: string) : JS.Promise<Result<Http
                               ReceivedAt = receivedAt
                               ETag = tryHeader res "etag" }
             with ex ->
-                return Error ex.Message
+                return Error { Status = 0; Message = ex.Message; Body = "" }
+    }
+
+/// Fetch text inside `e` with hard deadline `timeoutMs`, returning response headers alongside body.
+let fetchText (e: Epoch) (timeoutMs: int) (url: string) : JS.Promise<Result<HttpText, string>> =
+    promise {
+        let! r = fetchTextOrFailure e timeoutMs url
+        return r |> Result.mapError (fun f -> f.Message)
     }
 
 /// Conditional fetch inside `e`: sends `If-None-Match` when an `ETag` is supplied,

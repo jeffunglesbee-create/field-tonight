@@ -398,10 +398,10 @@ let setLiveness (mount: HTMLElement) (word: string) (text: string) =
 let load (epoch: Epoch.Epoch) (mount: HTMLElement) (url: string) : JS.Promise<unit> =
     promise {
         renderIdle mount
-        let! payload = Epoch.fetchText epoch DRAW_TIMEOUT_MS url
+        let! payload = Epoch.fetchTextOrFailure epoch DRAW_TIMEOUT_MS url
         Epoch.commit epoch (fun () ->
             match payload with
-            | Error e -> renderError mount (sprintf "The draw did not load. %s" e)
+            | Error f -> renderError mount (sprintf "The draw did not load. %s" (Draw.explainFailure f.Status f.Message f.Body))
             | Ok http ->
                 match decodeResponse http.Body with
                 | Error e -> renderError mount (errorLine e)
