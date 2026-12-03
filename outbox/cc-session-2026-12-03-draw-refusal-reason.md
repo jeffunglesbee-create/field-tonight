@@ -8,3 +8,6 @@ Also not changed: the relay's 409 `likelyCause` text ("two events under one tour
 
 ## Addendum: the mutation entries and the full run
 The owner delegated to the stated recommendation: commit the 4 entries (anchors 689 of 689 exactly once) with the trigger for the full sharded run. THE GATE IS 13 OF 14 AT THIS COMMIT BY NAME: `mutation-record` (685 recorded ids against 689 in the table: the 4 new ids), and cannot be otherwise, because only a full run completes `outbox/mutation-latest.json`. The other 13 rows pass. Done condition: the run lands a record with 689 of 689 CAUGHT and `node scripts/mutation-record-check.mjs` says 0 problems.
+
+## Final state: the Live now links after tournament 367 cleared
+Mutation record 689 of 689 CAUGHT (run 21:02Z), gate 14 of 14 at a848bb2. Relay 367 now answers 200 (62439 went live; four stale scheduled twins excluded and reported). The deployed probe is re-run by this commit; the wording of the relay's 409 (a2ba77f) could not be checked live because no draw is refused now.
