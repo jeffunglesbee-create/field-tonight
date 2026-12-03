@@ -1,0 +1,348 @@
+{
+  "generated_at": "2026-12-03T18:37:11.366Z",
+  "end": "2026-12-03",
+  "days": 7,
+  "dayStat": [
+    {
+      "day": "2026-12-03",
+      "status": 200,
+      "truncated": false,
+      "n": 168
+    },
+    {
+      "day": "2026-12-02",
+      "status": 200,
+      "truncated": false,
+      "n": 166
+    },
+    {
+      "day": "2026-12-01",
+      "status": 200,
+      "truncated": false,
+      "n": 208
+    },
+    {
+      "day": "2026-11-30",
+      "status": 200,
+      "truncated": false,
+      "n": 186
+    },
+    {
+      "day": "2026-11-29",
+      "status": 200,
+      "truncated": false,
+      "n": 149
+    },
+    {
+      "day": "2026-11-28",
+      "status": 200,
+      "truncated": false,
+      "n": 100
+    },
+    {
+      "day": "2026-11-27",
+      "status": 200,
+      "truncated": false,
+      "n": 98
+    }
+  ],
+  "activeIds": 39,
+  "tally": {
+    "200": 36,
+    "409:same-fixture-twice": 2,
+    "409:scheduled-twin": 1
+  },
+  "results": [
+    {
+      "id": 1,
+      "name": "Angers, France",
+      "category": "wta_250",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 215,
+      "name": "Buenos Aires, Argentina",
+      "category": "wta_250",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 216,
+      "name": "WTA 125k Quito, Ecuador Women Singles",
+      "category": "wta_250",
+      "status": 409,
+      "error": "a player appears twice in one round",
+      "shapes": [
+        "scheduled-twin"
+      ]
+    },
+    {
+      "id": 346,
+      "name": "UTR PTT Buenos Aires Men 02",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 367,
+      "name": "UTR PTT Buenos Aires Women 02",
+      "category": "utr",
+      "status": 409,
+      "error": "a player appears twice in one round",
+      "shapes": [
+        "same-fixture-twice",
+        "same-fixture-twice",
+        "same-fixture-twice",
+        "same-fixture-twice",
+        "same-fixture-twice",
+        "same-fixture-twice",
+        "same-fixture-twice",
+        "same-fixture-twice"
+      ]
+    },
+    {
+      "id": 446,
+      "name": "Davis Cup",
+      "category": "other",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 890,
+      "name": "UTR PTT Melbourne Men 05",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 891,
+      "name": "UTR PTT Barcelona Men 01",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 892,
+      "name": "UTR PTT Buenos Aires Men 01",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 893,
+      "name": "UTR Gyor M03",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 894,
+      "name": "UTR PTT Barcelona Women 01",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 895,
+      "name": "UTR PTT Buenos Aires Women 01",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 896,
+      "name": "UTR Gyor W02",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 897,
+      "name": "Playford City,  Australia ",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 898,
+      "name": "Yokohama, Japan",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 899,
+      "name": "Ankara, Turkiye",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 900,
+      "name": "Hersonissos 4, Greece",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 901,
+      "name": "Monastir 2, Tunisia",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 902,
+      "name": "Florianopolis, Brazil",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 903,
+      "name": "UTR PTT Melbourne Women 05",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 904,
+      "name": "San Salvador, El Salvador",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 905,
+      "name": "UTR PTT Newport Beach Men 28",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 906,
+      "name": "UTR PTT Newport Beach Women 28",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 907,
+      "name": "UTR PTT Barcelona Men 02",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 908,
+      "name": "UTR PTT Gyor Men 04",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 909,
+      "name": "UTR PTT Melbourne Men 06",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 910,
+      "name": "UTR PTT Gyor Women 03",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 911,
+      "name": "UTR PTT Krakow Women 04",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 912,
+      "name": "UTR PTT Melbourne Women 06",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 913,
+      "name": "Chisinau Indoors, Moldova",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 914,
+      "name": "Soma Bay 2, Egypt",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 915,
+      "name": "Hersonissos 5, Greece",
+      "category": "challenger",
+      "status": 409,
+      "error": "a player appears twice in one round",
+      "shapes": [
+        "same-fixture-twice",
+        "same-fixture-twice"
+      ]
+    },
+    {
+      "id": 916,
+      "name": "Trnava, Slovakia Men Singles",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 917,
+      "name": "Temuco, Chile",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 918,
+      "name": "UTR PTT Miami Men 03",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 919,
+      "name": "UTR Winston-Salem M02",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 920,
+      "name": "UTR PTT Miami Women 03",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 921,
+      "name": "UTR Winston-Salem W02",
+      "category": "utr",
+      "status": 200,
+      "error": null
+    },
+    {
+      "id": 922,
+      "name": "Bogota (Los Lagartos), Colombia",
+      "category": "challenger",
+      "status": 200,
+      "error": null
+    }
+  ],
+  "coverage": "checked 39 of 39 tournaments active in the last 7 days (not the 794-tournament census); 7 of 7 days complete"
+}
