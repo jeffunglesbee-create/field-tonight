@@ -65,4 +65,4 @@ Coverage line the proof prints (Rule 91): `git version 2.43.0; control 1 of 1; 8
 
 The compiler crash that stopped attempt 1 (an F# compiler internal error during a restore rebuild on the runner's SDK, not reproduced locally) is recorded in `outbox/cc-session-2026-12-02-mutation-run-fourteen-shards.md`.
 
-**RESULT: pending** (the verify and deploy runs for this commit are recorded by a later docs commit).
+**RESULT:** `a44db86`: `verify` #47003640953 success (push, 00:29:06Z to 00:32:11Z, which includes the step "The mutation record's commit step (proof)" on the runner's git 2.56.1), then `deploy` #47004082448 success (workflow_run, 00:32:14Z to 00:33:12Z). Both read from the Actions API on 2026-12-03. The new step has not yet run in a real merge job: that is the STAGED item above.

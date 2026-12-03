@@ -50,4 +50,4 @@ In the end-to-end run the engine exited 0 although it printed `STOP` and the ent
 - **Unblocked when:** the next `mutation-run` finishes.
 - **Verify:** `gh api repos/jeffunglesbee-create/field-tonight/actions/runs/<id>/jobs` then each shard job's log (`gh api repos/jeffunglesbee-create/field-tonight/actions/jobs/<job id>/logs`) searched for `compiler crash retried` and `STOP:`; the merge job's summary for `builds retried after a compiler crash`; `git show origin/main:outbox/mutation-latest.json | node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(j.records.filter(r=>r.buildCrashes||r.restoreCrashes).map(r=>[r.id,r.buildAttempts,r.restoreAttempts]))'`. A run with no crash prints none of these, which is the normal case.
 
-**RESULT: pending** (the verify and deploy runs for this commit are recorded by a later docs commit).
+**RESULT:** `d9186a4`: `verify` #47006144670 success (push, 00:47:18Z to 00:50:42Z), then `deploy` #47006619664 success (workflow_run, 00:50:46Z to 00:52:03Z). Both read from the Actions API on 2026-12-03. The new log lines and record fields have not yet appeared in a real run: that is the STAGED item above.
