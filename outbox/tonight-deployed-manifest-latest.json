@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-03T19:33:57.750Z",
+  "generated_at": "2026-12-03T22:12:14.041Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
-    "text": "decoded 30 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+    "text": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
     "state": "ok"
   },
-  "cardCount": 30,
+  "cardCount": 31,
   "slateVerdict": "AGREE",
-  "briefCoverageText": "briefs: 17 / 30 games",
+  "briefCoverageText": "briefs: 17 / 31 games",
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "soccer feed updated <1m ago",
-    "stale": "false"
+    "text": "",
+    "stale": null
   },
   "headers": {
     "homeCache": "no-cache",
@@ -25,50 +25,41 @@
   "headersVerdict": "AGREE",
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 18 live, 1 with a status word not seen before (interrupted) · BSD soccer: 3 live, 2 already finished",
+  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 10 live · BSD soccer: 0 live",
   "sources": {
     "BSD tennis": {
-      "shown": 18,
-      "relayBefore": 18,
-      "relayAfter": 18,
+      "shown": 10,
+      "relayBefore": 10,
+      "relayAfter": 10,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 3,
-      "relayBefore": 3,
-      "relayAfter": 3,
+      "shown": 0,
+      "relayBefore": 0,
+      "relayAfter": 0,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
     "linkedIds": [
-      1,
       346,
-      367,
-      905,
-      906,
+      917,
       918,
       919,
       920,
       921
     ],
     "relayBefore": [
-      1,
       346,
-      367,
-      905,
-      906,
+      917,
       918,
       919,
       920,
       921
     ],
     "relayAfter": [
-      1,
       346,
-      367,
-      905,
-      906,
+      917,
       918,
       919,
       920,
@@ -77,40 +68,44 @@
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 1,
+    "tid": 346,
     "relayBefore": 1,
     "relayAfter": 1,
+    "relayDrawStatus": 200,
+    "relayNodes": 0,
     "panel": {
-      "loaded": true,
-      "live": "live",
+      "loaded": false,
+      "live": null,
       "collapse": null,
       "finished": false,
-      "line": "Live now: 1 match of this tournament in play (BSD tennis)",
-      "title": "Angers, France",
-      "head": "Angers, France Close draw 2026 28 matches · 22 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 1 round compa"
+      "line": null,
+      "title": null,
+      "head": "Draw Close draw No draw in this payload."
     },
     "pageErrors": [],
     "diag": {
-      "url": "/?draw=1",
+      "url": "/?draw=346",
       "panelHidden": false,
-      "panelText": "Angers, France Close draw 2026 28 matches · 22 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 1 round compared, none short. 2 exempt. Entered without winning a match in the round before: ",
-      "decodeStatus": "decoded 30 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "panelText": "Draw Close draw No draw in this payload.",
+      "decodeStatus": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 30
+      "cards": 31
     },
     "drawRequests": [
       {
         "status": 200,
-        "url": "/bsd/tennis/draw?tournament=1"
+        "url": "/bsd/tennis/draw?tournament=346"
       }
     ],
     "console": [],
-    "verdict": "AGREE"
+    "verdict": "AGREE-NO-BRACKET"
   },
   "drawControl": {
     "tid": 77,
     "relayBefore": 0,
     "relayAfter": 0,
+    "relayDrawStatus": 200,
+    "relayNodes": 127,
     "panel": {
       "loaded": true,
       "live": "not-live",
@@ -125,9 +120,9 @@
       "url": "/?draw=77&season=2026",
       "panelHidden": false,
       "panelText": "",
-      "decodeStatus": "decoded 30 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "decodeStatus": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 30
+      "cards": 31
     },
     "drawRequests": [
       {
