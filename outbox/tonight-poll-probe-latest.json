@@ -1,0 +1,792 @@
+{
+  "probedAt": "2026-12-03T01:30:48.712Z",
+  "siteVersion": "c42d051a9d014e4e31d5fb18ef06ba6f5eb604bc",
+  "date": "2026-12-02",
+  "pollMs": 60000,
+  "watchMsAsked": 135000,
+  "watchMsMeasured": 135009,
+  "verdict": "PASS",
+  "counts": {
+    "cards": 37,
+    "inPlayAtFirstRead": 23,
+    "matchedAtSecondRead": 23,
+    "scoreChanged": 17,
+    "clockChanged": 20,
+    "requestsInWindow": 2,
+    "answered200": 2,
+    "reloads": 0
+  },
+  "changes": [
+    {
+      "id": "CBB_2026-12-02_e401921877",
+      "score": [
+        "63–75",
+        "66–77"
+      ],
+      "live": [
+        "H2 0:45",
+        "H2 0:27"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401902283",
+      "score": [
+        "41–47",
+        "43–48"
+      ],
+      "live": [
+        "H2 11:07",
+        "H2 10:01"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401909546",
+      "score": [
+        "52–75",
+        "52–75"
+      ],
+      "live": [
+        "H2 7:04",
+        "H2 7:03"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401912216",
+      "score": [
+        "50–63",
+        "52–63"
+      ],
+      "live": [
+        "H2 10:41",
+        "H2 10:23"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401918997",
+      "score": [
+        "39–62",
+        "39–63"
+      ],
+      "live": [
+        "H2 13:43",
+        "H2 12:42"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401920078",
+      "score": [
+        "40–64",
+        "41–64"
+      ],
+      "live": [
+        "H2 7:34",
+        "H2 7:34"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401920239",
+      "score": [
+        "41–50",
+        "41–52"
+      ],
+      "live": [
+        "H2 11:38",
+        "H2 11:17"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401921268",
+      "score": [
+        "31–74",
+        "34–77"
+      ],
+      "live": [
+        "H2 7:42",
+        "H2 6:02"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401921749",
+      "score": [
+        "29–47",
+        "29–49"
+      ],
+      "live": [
+        "H2 11:57",
+        "H2 11:16"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401922510",
+      "score": [
+        "53–46",
+        "56–48"
+      ],
+      "live": [
+        "H2 11:19",
+        "H2 10:18"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401923264",
+      "score": [
+        "62–49",
+        "66–49"
+      ],
+      "live": [
+        "H2 14:28",
+        "H2 13:45"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401926146",
+      "score": [
+        "51–51",
+        "51–51"
+      ],
+      "live": [
+        "H2 7:32",
+        "H2 6:47"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401921647",
+      "score": [
+        "52–43",
+        "52–46"
+      ],
+      "live": [
+        "H2 15:30",
+        "H2 14:06"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401919022",
+      "score": [
+        "41–41",
+        "45–44"
+      ],
+      "live": [
+        "H2 17:43",
+        "H2 16:36"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401911256",
+      "score": [
+        "18–25",
+        "20–25"
+      ],
+      "live": [
+        "H1 8:10",
+        "H1 7:30"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401911401",
+      "score": [
+        "12–24",
+        "13–25"
+      ],
+      "live": [
+        "H1 7:37",
+        "H1 7:10"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401919738",
+      "score": [
+        "10–26",
+        "10–30"
+      ],
+      "live": [
+        "H1 9:22",
+        "H1 9:18"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401925822",
+      "score": [
+        "21–16",
+        "21–16"
+      ],
+      "live": [
+        "H1 7:41",
+        "H1 7:02"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401925867",
+      "score": [
+        "16–54",
+        "17–58"
+      ],
+      "live": [
+        "H1 5:27",
+        "H1 4:33"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401926070",
+      "score": [
+        "24–20",
+        "24–20"
+      ],
+      "live": [
+        "H1 7:33",
+        "H1 6:54"
+      ]
+    },
+    {
+      "id": "CBB_2026-12-02_e401928469",
+      "score": [
+        "16–28",
+        "20–28"
+      ],
+      "live": [
+        "H1 6:37",
+        "H1 5:53"
+      ]
+    }
+  ],
+  "requestsForCbb": [
+    {
+      "atMs": -14701,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": -14530,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": 45620,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": 105517,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    }
+  ],
+  "allBoardRequests": [
+    {
+      "atMs": -14701,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": -14530,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": -14296,
+      "status": 200,
+      "url": "/v2/games?sport=nba&date=2026-12-02"
+    },
+    {
+      "atMs": -14244,
+      "status": 200,
+      "url": "/v2/games?sport=nhl&date=2026-12-02"
+    },
+    {
+      "atMs": -14152,
+      "status": 200,
+      "url": "/v2/games?sport=mls&date=2026-12-02"
+    },
+    {
+      "atMs": 45568,
+      "status": 200,
+      "url": "/v2/games?sport=nhl&date=2026-12-02"
+    },
+    {
+      "atMs": 45620,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": 45810,
+      "status": 200,
+      "url": "/v2/games?sport=nba&date=2026-12-02"
+    },
+    {
+      "atMs": 45812,
+      "status": 200,
+      "url": "/v2/games?sport=mls&date=2026-12-02"
+    },
+    {
+      "atMs": 105517,
+      "status": 200,
+      "url": "/v2/games?sport=cbb&date=2026-12-02"
+    },
+    {
+      "atMs": 105735,
+      "status": 200,
+      "url": "/v2/games?sport=nhl&date=2026-12-02"
+    },
+    {
+      "atMs": 105735,
+      "status": 200,
+      "url": "/v2/games?sport=nba&date=2026-12-02"
+    },
+    {
+      "atMs": 105842,
+      "status": 200,
+      "url": "/v2/games?sport=mls&date=2026-12-02"
+    }
+  ],
+  "failedBoardRequests": [],
+  "pageErrors": [],
+  "firstRead": [
+    {
+      "id": "CBB_2026-12-02_e401918989",
+      "score": "57–83",
+      "status": "Final",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401909518",
+      "score": "82–93",
+      "status": "Final",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921877",
+      "score": "63–75",
+      "status": "In progress",
+      "live": "H2 0:45"
+    },
+    {
+      "id": "CBB_2026-12-02_e401902283",
+      "score": "41–47",
+      "status": "In progress",
+      "live": "H2 11:07"
+    },
+    {
+      "id": "CBB_2026-12-02_e401909546",
+      "score": "52–75",
+      "status": "In progress",
+      "live": "H2 7:04"
+    },
+    {
+      "id": "CBB_2026-12-02_e401912216",
+      "score": "50–63",
+      "status": "In progress",
+      "live": "H2 10:41"
+    },
+    {
+      "id": "CBB_2026-12-02_e401918997",
+      "score": "39–62",
+      "status": "In progress",
+      "live": "H2 13:43"
+    },
+    {
+      "id": "CBB_2026-12-02_e401920078",
+      "score": "40–64",
+      "status": "In progress",
+      "live": "H2 7:34"
+    },
+    {
+      "id": "CBB_2026-12-02_e401920239",
+      "score": "41–50",
+      "status": "In progress",
+      "live": "H2 11:38"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921268",
+      "score": "31–74",
+      "status": "In progress",
+      "live": "H2 7:42"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921749",
+      "score": "29–47",
+      "status": "In progress",
+      "live": "H2 11:57"
+    },
+    {
+      "id": "CBB_2026-12-02_e401922510",
+      "score": "53–46",
+      "status": "In progress",
+      "live": "H2 11:19"
+    },
+    {
+      "id": "CBB_2026-12-02_e401923264",
+      "score": "62–49",
+      "status": "In progress",
+      "live": "H2 14:28"
+    },
+    {
+      "id": "CBB_2026-12-02_e401926146",
+      "score": "51–51",
+      "status": "In progress",
+      "live": "H2 7:32"
+    },
+    {
+      "id": "CBB_2026-12-02_e401920430",
+      "score": "45–49",
+      "status": "In progress",
+      "live": "H2 15:17"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921647",
+      "score": "52–43",
+      "status": "In progress",
+      "live": "H2 15:30"
+    },
+    {
+      "id": "CBB_2026-12-02_e401919022",
+      "score": "41–41",
+      "status": "In progress",
+      "live": "H2 17:43"
+    },
+    {
+      "id": "CBB_2026-12-02_e401911256",
+      "score": "18–25",
+      "status": "In progress",
+      "live": "H1 8:10"
+    },
+    {
+      "id": "CBB_2026-12-02_e401911401",
+      "score": "12–24",
+      "status": "In progress",
+      "live": "H1 7:37"
+    },
+    {
+      "id": "CBB_2026-12-02_e401917921",
+      "score": "17–21",
+      "status": "In progress",
+      "live": "H1 7:04"
+    },
+    {
+      "id": "CBB_2026-12-02_e401919738",
+      "score": "10–26",
+      "status": "In progress",
+      "live": "H1 9:22"
+    },
+    {
+      "id": "CBB_2026-12-02_e401925822",
+      "score": "21–16",
+      "status": "In progress",
+      "live": "H1 7:41"
+    },
+    {
+      "id": "CBB_2026-12-02_e401925867",
+      "score": "16–54",
+      "status": "In progress",
+      "live": "H1 5:27"
+    },
+    {
+      "id": "CBB_2026-12-02_e401926070",
+      "score": "24–20",
+      "status": "In progress",
+      "live": "H1 7:33"
+    },
+    {
+      "id": "CBB_2026-12-02_e401928469",
+      "score": "16–28",
+      "status": "In progress",
+      "live": "H1 6:37"
+    },
+    {
+      "id": "CBB_2026-12-02_e401919008",
+      "score": "—",
+      "status": "Start time passed, no score served",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921878",
+      "score": "—",
+      "status": "Start time passed, no score served",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401917955",
+      "score": "—",
+      "status": "Scheduled 9:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401918058",
+      "score": "—",
+      "status": "Scheduled 9:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401906763",
+      "score": "—",
+      "status": "Scheduled 9:15 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401906795",
+      "score": "—",
+      "status": "Scheduled 9:15 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401920811",
+      "score": "—",
+      "status": "Scheduled 9:15 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401911460",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401917556",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921066",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401929187",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921879",
+      "score": "—",
+      "status": "Scheduled 10:30 PM EST",
+      "live": ""
+    }
+  ],
+  "secondRead": [
+    {
+      "id": "CBB_2026-12-02_e401918989",
+      "score": "57–83",
+      "status": "Final",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401909518",
+      "score": "82–93",
+      "status": "Final",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921877",
+      "score": "66–77",
+      "status": "In progress",
+      "live": "H2 0:27"
+    },
+    {
+      "id": "CBB_2026-12-02_e401902283",
+      "score": "43–48",
+      "status": "In progress",
+      "live": "H2 10:01"
+    },
+    {
+      "id": "CBB_2026-12-02_e401909546",
+      "score": "52–75",
+      "status": "In progress",
+      "live": "H2 7:03"
+    },
+    {
+      "id": "CBB_2026-12-02_e401912216",
+      "score": "52–63",
+      "status": "In progress",
+      "live": "H2 10:23"
+    },
+    {
+      "id": "CBB_2026-12-02_e401918997",
+      "score": "39–63",
+      "status": "In progress",
+      "live": "H2 12:42"
+    },
+    {
+      "id": "CBB_2026-12-02_e401920078",
+      "score": "41–64",
+      "status": "In progress",
+      "live": "H2 7:34"
+    },
+    {
+      "id": "CBB_2026-12-02_e401920239",
+      "score": "41–52",
+      "status": "In progress",
+      "live": "H2 11:17"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921268",
+      "score": "34–77",
+      "status": "In progress",
+      "live": "H2 6:02"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921749",
+      "score": "29–49",
+      "status": "In progress",
+      "live": "H2 11:16"
+    },
+    {
+      "id": "CBB_2026-12-02_e401922510",
+      "score": "56–48",
+      "status": "In progress",
+      "live": "H2 10:18"
+    },
+    {
+      "id": "CBB_2026-12-02_e401923264",
+      "score": "66–49",
+      "status": "In progress",
+      "live": "H2 13:45"
+    },
+    {
+      "id": "CBB_2026-12-02_e401926146",
+      "score": "51–51",
+      "status": "In progress",
+      "live": "H2 6:47"
+    },
+    {
+      "id": "CBB_2026-12-02_e401920430",
+      "score": "45–49",
+      "status": "In progress",
+      "live": "H2 15:17"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921647",
+      "score": "52–46",
+      "status": "In progress",
+      "live": "H2 14:06"
+    },
+    {
+      "id": "CBB_2026-12-02_e401919022",
+      "score": "45–44",
+      "status": "In progress",
+      "live": "H2 16:36"
+    },
+    {
+      "id": "CBB_2026-12-02_e401911256",
+      "score": "20–25",
+      "status": "In progress",
+      "live": "H1 7:30"
+    },
+    {
+      "id": "CBB_2026-12-02_e401911401",
+      "score": "13–25",
+      "status": "In progress",
+      "live": "H1 7:10"
+    },
+    {
+      "id": "CBB_2026-12-02_e401917921",
+      "score": "17–21",
+      "status": "In progress",
+      "live": "H1 7:04"
+    },
+    {
+      "id": "CBB_2026-12-02_e401919738",
+      "score": "10–30",
+      "status": "In progress",
+      "live": "H1 9:18"
+    },
+    {
+      "id": "CBB_2026-12-02_e401925822",
+      "score": "21–16",
+      "status": "In progress",
+      "live": "H1 7:02"
+    },
+    {
+      "id": "CBB_2026-12-02_e401925867",
+      "score": "17–58",
+      "status": "In progress",
+      "live": "H1 4:33"
+    },
+    {
+      "id": "CBB_2026-12-02_e401926070",
+      "score": "24–20",
+      "status": "In progress",
+      "live": "H1 6:54"
+    },
+    {
+      "id": "CBB_2026-12-02_e401928469",
+      "score": "20–28",
+      "status": "In progress",
+      "live": "H1 5:53"
+    },
+    {
+      "id": "CBB_2026-12-02_e401919008",
+      "score": "2–0",
+      "status": "In progress",
+      "live": "H1 19:38"
+    },
+    {
+      "id": "CBB_2026-12-02_e401921878",
+      "score": "—",
+      "status": "Start time passed, no score served",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401917955",
+      "score": "—",
+      "status": "Scheduled 9:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401918058",
+      "score": "—",
+      "status": "Scheduled 9:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401906763",
+      "score": "—",
+      "status": "Scheduled 9:15 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401906795",
+      "score": "—",
+      "status": "Scheduled 9:15 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401920811",
+      "score": "—",
+      "status": "Scheduled 9:15 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401911460",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401917556",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921066",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401929187",
+      "score": "—",
+      "status": "Scheduled 10:00 PM EST",
+      "live": ""
+    },
+    {
+      "id": "CBB_2026-12-02_e401921879",
+      "score": "—",
+      "status": "Scheduled 10:30 PM EST",
+      "live": ""
+    }
+  ],
+  "coverage": "one pair of reads of the page's CBB cards, 135 s apart, with no reload and no input; 37 card(s) drawn, 23 in play at the first read, 23 of those found again at the second; 2 of 2 board request(s) for sport=cbb in the window answered 200. NOT covered: a second pair, any other sport's poll, the BSD live feeds, a card outside the drawn conference set, a hidden tab."
+}
