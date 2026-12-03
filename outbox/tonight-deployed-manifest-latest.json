@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T21:49:39.860Z",
+  "generated_at": "2026-12-03T22:12:14.041Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
     "text": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
@@ -11,8 +11,8 @@
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "soccer feed updated 1m ago",
-    "stale": "false"
+    "text": "",
+    "stale": null
   },
   "headers": {
     "homeCache": "no-cache",
@@ -25,7 +25,7 @@
   "headersVerdict": "AGREE",
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 1 live · BSD tennis: 10 live · BSD soccer: 6 live, 1 already finished",
+  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 10 live · BSD soccer: 0 live",
   "sources": {
     "BSD tennis": {
       "shown": 10,
@@ -34,9 +34,9 @@
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 6,
-      "relayBefore": 6,
-      "relayAfter": 6,
+      "shown": 0,
+      "relayBefore": 0,
+      "relayAfter": 0,
       "verdict": "AGREE"
     }
   },
@@ -51,7 +51,6 @@
     ],
     "relayBefore": [
       346,
-      906,
       917,
       918,
       919,
@@ -60,19 +59,20 @@
     ],
     "relayAfter": [
       346,
-      906,
       917,
       918,
       919,
       920,
       921
     ],
-    "verdict": "DISAGREE"
+    "verdict": "AGREE"
   },
   "drawLive": {
     "tid": 346,
     "relayBefore": 1,
     "relayAfter": 1,
+    "relayDrawStatus": 200,
+    "relayNodes": 0,
     "panel": {
       "loaded": false,
       "live": null,
@@ -98,12 +98,14 @@
       }
     ],
     "console": [],
-    "verdict": "DRAW-NOT-LOADED"
+    "verdict": "AGREE-NO-BRACKET"
   },
   "drawControl": {
     "tid": 77,
     "relayBefore": 0,
     "relayAfter": 0,
+    "relayDrawStatus": 200,
+    "relayNodes": 127,
     "panel": {
       "loaded": true,
       "live": "not-live",
@@ -133,5 +135,5 @@
   },
   "pageErrors": [],
   "coverage": "checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget",
-  "verdict": "NOT-PASS"
+  "verdict": "PASS"
 }
