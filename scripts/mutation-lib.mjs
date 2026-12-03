@@ -22,6 +22,30 @@ export const HARNESS_ROWS = new Set(['broken', 'toothless'])
 /** The Fable compiler crashed in 1 of 400 builds in field-laboratory (a null reference inside the compiler, not an F# error in the source): a build that says so is retried once. */
 export const isCompilerCrash = output => /internal error: Object reference not set|FableError|System\.NullReferenceException/.test(String(output))
 
+/** The first thing worth reading in a failed build's output: the line that carries the compiler's crash and the two after it, else the first error line, else the first line; on one line,
+ *  at most 300 characters. Kept for every failed attempt, because a crash kept only as its stack frames cannot be told from any other failure (the 2026-12-02 stop recorded two frames and no message). */
+export const failureHead = output => {
+  const lines = String(output).replace(/\x1b\[[0-9;]*m/g, '').split('\n').map(l => l.trim()).filter(l => l !== '')
+  const at = lines.findIndex(l => isCompilerCrash(l))
+  const picked = at >= 0 ? lines.slice(at, at + 3) : [lines.find(l => /error/i.test(l)) ?? lines[0]]
+  return picked[0] === undefined ? null : picked.join(' | ').slice(0, 300)
+}
+
+/** What the log says next to an entry whose build needed more than one attempt. The harness retries a compiler crash without a word; a retry nobody sees is a crash nobody counts. */
+export const retryNote = rec => {
+  const said = []
+  if (rec.buildAttempts > 1) said.push(`mutated build ${rec.buildAttempts} attempts`)
+  if (rec.restoreAttempts > 1) said.push(`restore build ${rec.restoreAttempts} attempts`)
+  return said.length ? `  [compiler crash retried: ${said.join('; ')}]` : ''
+}
+
+/** The line a run stops on, with what the failed restore build said, attempt by attempt (the 2026-12-02 stop printed neither). The first line is what the logs and the docs search for. */
+export const stopLine = (id, rec) => {
+  const n = rec.notClean ?? {}
+  const heads = rec.restoreCrashes ?? []
+  return `STOP: after ${id} the tree is not provably clean (source or compiled output differs from the baseline): restore build ${n.rebuilt ? 'built' : 'FAILED'} after ${rec.restoreAttempts ?? 1} attempt(s), source back ${n.sourceBack}, output back ${n.digestBack}${heads.map((h, i) => `\n  attempt ${i + 1}: ${h ?? '(no output)'}`).join('')}`
+}
+
 /** The names of the red rows in the suite's output: FAIL (the predicate did not hold) and NO TEETH (it also held on the input that must fail). Both are red. */
 export const failingRows = output =>
   String(output).split('\n').map(l => l.replace(/\x1b\[[0-9;]*m/g, '')).filter(l => /^(FAIL|NO TEETH)\s/.test(l)).map(l => l.replace(/^(FAIL|NO TEETH)\s+/, '').trim()).filter(n => !HARNESS_ROWS.has(n))

@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sha, anchorCount, applyOnce, failingRows, isCompilerCrash, HARNESS_ROWS, verdictOf, GOOD, shardOf, parseShard, planHeal, coverageLine } from './mutation-lib.mjs'
+import { sha, anchorCount, applyOnce, failingRows, isCompilerCrash, failureHead, retryNote, stopLine, HARNESS_ROWS, verdictOf, GOOD, shardOf, parseShard, planHeal, coverageLine } from './mutation-lib.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -34,9 +34,11 @@ const run = (ctx, cmd) => {
 const BUILD_ATTEMPTS = 3   // measured 2026-12-01: the compiler's "internal error: Object reference not set" (SDK 10.0.404 on the runners) crashed one shard's RESTORE rebuild twice running; one retry was not enough
 const build = ctx => {
   let r = run(ctx, ctx.buildCmd), attempts = 1
+  const heads = []   // what each FAILED attempt said (failureHead), in order: all the evidence a retried or failed build leaves behind
   // After a compiler crash the incremental output may be partial, so each retry starts from an empty output directory (a full compile) rather than trusting what is left.
-  while (r.status !== 0 && isCompilerCrash(r.out) && attempts < BUILD_ATTEMPTS) { attempts++; rmSync(join(ctx.root, ctx.outDir), { recursive: true, force: true }); r = run(ctx, ctx.buildCmd) }
-  return { ...r, retried: attempts > 1, attempts }
+  while (r.status !== 0 && isCompilerCrash(r.out) && attempts < BUILD_ATTEMPTS) { heads.push(failureHead(r.out)); attempts++; rmSync(join(ctx.root, ctx.outDir), { recursive: true, force: true }); r = run(ctx, ctx.buildCmd) }
+  if (r.status !== 0) heads.push(failureHead(r.out))
+  return { ...r, retried: attempts > 1, attempts, heads }
 }
 
 const digestDir = (ctx) => {
@@ -68,7 +70,7 @@ export const runMutation = (ctx, m) => {
     const failing = failingRows(t.out)
     const compilerError = !built && /error (FS|FABLE)|error FSHARP/i.test(b.out)
     Object.assign(rec, { verdict: verdictOf({ built, compilerError, expectCompileError: m.expectCompileError === true, digestChanged, exitCode: t.status, failing, caughtBy: m.caughtBy }), failingRows: failing.slice(0, 5), failingCount: failing.length })
-    if (b.retried) { rec.buildRetried = true; rec.buildAttempts = b.attempts }
+    if (b.retried) { rec.buildRetried = true; rec.buildAttempts = b.attempts; rec.buildCrashes = b.heads }
     if (rec.verdict === 'CRASHED') rec.crashTail = t.out.slice(-800)
     if (!built) rec.buildNote = b.out.split('\n').filter(l => /error/i.test(l)).slice(0, 2).join(' | ').slice(0, 300)
   } finally { restore() }
@@ -77,6 +79,7 @@ export const runMutation = (ctx, m) => {
   const digestBack = digestDir(ctx) === ctx.baseline
   const clean = r.status === 0 && digestBack && sourceBack
   rec.restoredClean = clean
+  if (r.retried || r.status !== 0) { rec.restoreAttempts = r.attempts; rec.restoreCrashes = r.heads }   // the restore build is retried like the mutated one; until 2026-12-03 nothing said so
   if (!clean) rec.notClean = { rebuilt: r.status === 0, sourceBack, digestBack, tail: r.out.split('\n').filter(l => /error/i.test(l)).slice(0, 2).join(' | ').slice(0, 300) }
   rmSync(join(ctx.stateDir, 'active.json'), { force: true })
   return rec
@@ -107,6 +110,17 @@ const selfTest = () => {
   }
   eq('NO TEETH rows are red too, the harness self-test rows are not', failingRows('NO TEETH  toothless\nFAIL      broken\nNO TEETH  a real row\nPASS  x'), ['a real row'])
   eq('a compiler crash is recognised, an F# error is not', [isCompilerCrash('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'), isCompilerCrash('error FS0001: type mismatch')], [true, false])
+  // what a failed build leaves as evidence (2026-12-02: a restore build crashed and the record kept two stack frames and no message)
+  const crashOut = 'Fable: starting\nerror FSHARP: internal error: Object reference not set to an instance of an object. (code 193)\n   at FSharp.Compiler.A in a.fs:line 1\n   at FSharp.Compiler.B in b.fs:line 2\n   at FSharp.Compiler.C in c.fs:line 3'
+  eq('failureHead keeps the crash line and the two lines after it', failureHead(crashOut), 'error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | at FSharp.Compiler.A in a.fs:line 1 | at FSharp.Compiler.B in b.fs:line 2')
+  eq('failureHead of an ordinary failure is its first error line', failureHead('restoring\nerror FS0001: type mismatch\nmore'), 'error FS0001: type mismatch')
+  eq('failureHead of nothing is null', failureHead(''), null)
+  eq('failureHead is at most 300 characters and drops colour codes', [failureHead('error FS0001: ' + 'x'.repeat(500)).length, failureHead('\x1b[31merror FS0001: red\x1b[0m')], [300, 'error FS0001: red'])
+  eq('retryNote says nothing about a build that needed one attempt', [retryNote({ buildAttempts: 1, restoreAttempts: 1 }), retryNote({})], ['', ''])
+  eq('retryNote names the build that was retried', [retryNote({ buildAttempts: 2 }), retryNote({ restoreAttempts: 3 }), retryNote({ buildAttempts: 2, restoreAttempts: 2 })], ['  [compiler crash retried: mutated build 2 attempts]', '  [compiler crash retried: restore build 3 attempts]', '  [compiler crash retried: mutated build 2 attempts; restore build 2 attempts]'])
+  const stop = stopLine('x', { restoreAttempts: 3, restoreCrashes: ['h1', 'h2', null], notClean: { rebuilt: false, sourceBack: true, digestBack: false } })
+  eq('stopLine starts with the line the logs and docs search for', stop.startsWith('STOP: after x the tree is not provably clean (source or compiled output differs from the baseline)'), true)
+  eq('stopLine says the restore build failed, after how many attempts, and what each said', [/restore build FAILED after 3 attempt\(s\)/.test(stop), stop.includes('attempt 1: h1'), stop.includes('attempt 3: (no output)')], [true, true, true])
   eq('failing rows skip broken and colour codes', failingRows('PASS  a\nFAIL      broken\n\x1b[31mFAIL\x1b[0m      row one\nFAIL  row two\n3/5'), ['row one', 'row two'])
   const base = { built: true, digestChanged: true, exitCode: 1, failing: ['r'] }
   eq('caught', verdictOf(base), 'CAUGHT')
@@ -142,6 +156,23 @@ const selfTest = () => {
     eq('engine: red on the wrong row is named', r4.verdict, 'CAUGHT-WRONG-ROW')
     eq('engine: every record says the tree was restored clean', [r1, r2, r4].map(r => r.restoredClean), [true, true, true])
     eq('engine: the source is byte-identical afterwards', readFileSync(join(dir, 'src.txt'), 'utf8'), before)
+    // a build that crashes on chosen invocations (counted from the mutation's first build): what a retried or a failed build leaves behind, for the mutated build and for the restore build
+    writeFileSync(join(dir, 'build-flaky.mjs'), [
+      "import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs'",
+      "const on = JSON.parse(readFileSync('crash-plan.json', 'utf8')).on",
+      "const n = Number(readFileSync('count.txt', 'utf8')) + 1",
+      "writeFileSync('count.txt', String(n))",
+      "if (on.includes(n)) { console.log('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'); console.log('   at FSharp.Compiler.Fake in nowhere.fs:line ' + n); process.exit(1) }",
+      "mkdirSync('out', { recursive: true }); copyFileSync('src.txt', 'out/x.js')", ''].join('\n'))
+    const flaky = crashOn => { writeFileSync(join(dir, 'crash-plan.json'), JSON.stringify({ on: crashOn })); writeFileSync(join(dir, 'count.txt'), '0'); return { ...ctx, buildCmd: 'node build-flaky.mjs' } }
+    const rA = runMutation(flaky([1]), entry('mutated-build-crashes-once', 'beta', 'BAD'))
+    eq('crash evidence: a mutated build that crashed once is retried, and says so', [rA.verdict, rA.buildRetried, rA.buildAttempts, rA.buildCrashes?.length, /internal error/.test(rA.buildCrashes?.[0] ?? ''), rA.restoredClean, rA.restoreAttempts], ['CAUGHT', true, 2, 1, true, true, undefined])
+    const rB = runMutation(flaky([2]), entry('restore-build-crashes-once', 'beta', 'BAD'))
+    eq('crash evidence: a restore build that crashed once is retried, and says so', [rB.verdict, rB.buildRetried, rB.restoreAttempts, rB.restoreCrashes?.length, /internal error/.test(rB.restoreCrashes?.[0] ?? ''), rB.restoredClean], ['CAUGHT', undefined, 2, 1, true, true])
+    const rC = runMutation(flaky(Array.from({ length: BUILD_ATTEMPTS }, (_, i) => i + 2)), entry('restore-build-crashes-every-attempt', 'beta', 'BAD'))   // invocation 1 is the mutated build; the restore build crashes on every attempt it is allowed
+    eq('crash evidence: a restore build that crashes on every attempt keeps every attempt\'s head and is not clean', [rC.restoredClean, rC.restoreAttempts, rC.restoreCrashes?.length, (rC.restoreCrashes ?? []).every(h => /internal error/.test(h ?? '')), rC.notClean?.rebuilt, rC.notClean?.sourceBack, stopLine('c', rC).includes(`attempt ${BUILD_ATTEMPTS}: `)], [false, BUILD_ATTEMPTS, BUILD_ATTEMPTS, true, false, true, true])
+    eq('crash evidence: the source is byte-identical even when the restore build never succeeded', readFileSync(join(dir, 'src.txt'), 'utf8'), before)
+    mkdirSync(join(dir, 'out'), { recursive: true }); run(ctx, ctx.buildCmd)   // the failed restore left no output; whatever runs after this expects the baseline's
     // a killed run: marker left behind with the file still mutated
     mkdirSync(ctx.stateDir, { recursive: true })
     writeFileSync(join(ctx.stateDir, 'backup'), before); writeFileSync(join(dir, 'src.txt'), 'BAD')
@@ -189,8 +220,8 @@ const main = async () => {
     const rec = runMutation(ctx, m)
     rec.seconds = Math.round((Date.now() - t) / 1000)
     records.push(rec)
-    console.log(`${rec.verdict.padEnd(18)} ${m.id}${rec.failingCount ? `  (${rec.failingCount} row${rec.failingCount === 1 ? '' : 's'}: ${rec.failingRows[0]})` : ''}${rec.note ? '  ' + rec.note : ''}`)
-    if (!rec.restoredClean) { console.error(`STOP: after ${m.id} the tree is not provably clean (source or compiled output differs from the baseline)`); break }
+    console.log(`${rec.verdict.padEnd(18)} ${m.id}${rec.failingCount ? `  (${rec.failingCount} row${rec.failingCount === 1 ? '' : 's'}: ${rec.failingRows[0]})` : ''}${rec.note ? '  ' + rec.note : ''}${retryNote(rec)}`)
+    if (!rec.restoredClean) { console.error(stopLine(m.id, rec)); break }
   }
   const tally = {}
   for (const r of records) tally[r.verdict] = (tally[r.verdict] ?? 0) + 1

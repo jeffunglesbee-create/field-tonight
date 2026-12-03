@@ -19,6 +19,12 @@ export const mergeShards = (shards, tableIds) => {
   return { ok, tally, missing, unknown, notGood, coverage: `checked ${seen.size} of ${tableIds.length} mutations in the table` }
 }
 
+/** Pure. The entries whose build needed a second attempt after a compiler crash. A crash the harness absorbed is still an event, and this is the only place a run counts them. */
+export const retryCounts = records => ({
+  mutated: records.filter(r => r.buildAttempts > 1).map(r => r.id),
+  restore: records.filter(r => r.restoreAttempts > 1).map(r => r.id),
+})
+
 const selfTest = () => {
   const bad = []
   const eq = (n, g, w) => { if (JSON.stringify(g) !== JSON.stringify(w)) bad.push(`${n}: got ${JSON.stringify(g)} want ${JSON.stringify(w)}`) }
@@ -30,6 +36,7 @@ const selfTest = () => {
   eq('an id the table does not hold is not ok', mergeShards([{ records: [rec('a'), rec('z')] }], ['a']).ok, false)
   eq('two shards merge', mergeShards([{ records: [rec('a')] }, { records: [rec('b')] }], ['a', 'b']).coverage, 'checked 2 of 2 mutations in the table')
   eq('no shards is not ok', mergeShards([], ['a']).ok, false)
+  eq('retry counts name the entries whose build needed a second attempt, per build', retryCounts([{ id: 'a', buildAttempts: 2 }, { id: 'b', restoreAttempts: 3 }, { id: 'c' }, { id: 'd', restoreAttempts: 1 }, { id: 'e', buildAttempts: 2, restoreAttempts: 2 }]), { mutated: ['a', 'e'], restore: ['b', 'e'] })
   const n0 = bad.length; eq('MUST-FAIL', mergeShards([{ records: [rec('a', 'SURVIVED')] }], ['a']).ok, true)
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
@@ -48,6 +55,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, JSON.stringify(out, null, 2) + '\n')
     console.log(JSON.stringify({ ok: m.ok, tally: m.tally, missing: m.missing.length, notGood: m.notGood }, null, 1), '\n' + m.coverage)
+    const rc = retryCounts(out.records)
+    console.log(`builds retried after a compiler crash: mutated ${rc.mutated.length}${rc.mutated.length ? ` (${rc.mutated.join(', ')})` : ''}, restore ${rc.restore.length}${rc.restore.length ? ` (${rc.restore.join(', ')})` : ''}`)
     process.exit(m.ok ? 0 : 1)
   }
 }
