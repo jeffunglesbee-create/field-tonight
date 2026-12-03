@@ -28,13 +28,4 @@ jobs:
       - name: Commit
         if: always()
         run: |
-          git config user.email "claude@field.dev"
-          git config user.name "FIELD CI"
-          git add outbox/tonight-slate-probe-latest.json outbox/tonight-slate-deepcuts-latest.png outbox/tonight-slate-standings-*-latest.json 2>/dev/null || true
-          git diff --staged --quiet && exit 0
-          git commit -m "probe: the deployed slate (odds, Deep Cuts)"
-          for i in 1 2 3; do
-            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 5))
-          done
+          bash scripts/commit-record.sh "probe: the deployed slate (odds, Deep Cuts)" "" "outbox/tonight-slate-probe-latest.json" outbox/tonight-slate-deepcuts-latest.png 'outbox/tonight-slate-standings-*-latest.json'

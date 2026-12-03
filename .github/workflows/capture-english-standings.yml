@@ -23,13 +23,4 @@ jobs:
       - name: Commit
         if: always()
         run: |
-          git config user.email "claude@field.dev"
-          git config user.name "FIELD CI"
-          git add outbox/english-standings-*.json 2>/dev/null || true
-          git diff --staged --quiet && exit 0
-          git commit -m "capture: the English league tables as the relay serves them"
-          for i in 1 2 3; do
-            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 5))
-          done
+          bash scripts/commit-record.sh "capture: the English league tables as the relay serves them" "" "outbox/english-standings-*.json"

@@ -13,7 +13,7 @@ msg="$1"; trigger="$2"; main="$3"; shift 3
 ref="${GITHUB_REF_NAME:-main}"
 git config user.email "claude@field.dev"
 git config user.name "FIELD CI"
-git rm -q --ignore-unmatch "$trigger"
+[ -n "$trigger" ] && git rm -q --ignore-unmatch "$trigger"
 for pattern in "$main" "$@"; do
   for f in $pattern; do [ -e "$f" ] && git add "$f"; done
 done
