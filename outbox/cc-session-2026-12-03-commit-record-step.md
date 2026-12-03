@@ -4,19 +4,27 @@
 
 ## The defect, measured
 
-The run was `mutation-run` 46988985363 (fourteen shards; the table is 685 ids). Attempt 1 stopped on one shard and landed a red record on `main`. The re-run of failed jobs kept the run's original SHA. When the merge job's commit step ran, the branch's copy of the record had changed after that SHA. Each commit's record, read with `git show <sha>:outbox/mutation-latest.json`:
+The run was `mutation-run` 46988985363 (fourteen shards; the table is 685 ids), and all three of its attempts ran on the same commit, `0152bca` (a re-run keeps the SHA). From the Actions API (`/runs/46988985363/attempts/N`):
+
+| attempt | window (UTC) | what ran | outcome | what its "Commit the result" step landed |
+|---|---|---|---|---|
+| 1 | 2026-12-02 22:50:35 to 23:29:41 | all 14 shards | shard 2/14 failed after 24.8 min (a compiler crash, see the fourteen-shards entry); merge job red | `4959293`, a red record (ok false, 15 missing) |
+| 2 | 23:31:47 to 00:07:22 | `rerun-failed-jobs`: shard 2/14 again (35.3 min), the other 13 shards' artifacts kept | success | **`4963d2e`, the hybrid** (`generated_at` 00:07:17Z) |
+| 3 | 2026-12-03 00:14:53 to 00:15:08 | the merge job alone, after the branch was repaired | success | `241ba18`, the valid record (`generated_at` 00:15:03Z) |
+
+When attempt 2's commit step ran, the branch's copy of the record (attempt 1's red record) had changed after that SHA. Each commit's record, read with `git show <sha>:outbox/mutation-latest.json`:
 
 | commit | what it is | shards | ok | tally | missing | coverage line | records | unique ids |
 |---|---|---|---|---|---|---|---|---|
 | `0152bca` | my local merge of the first four-shard run | 4 | true | 685 CAUGHT | 0 | checked 685 of 685 | 685 | 685 |
 | `4959293` | attempt 1's red record | 14 | **false** | 670 CAUGHT | 15 | checked 670 of 685 | 670 | 670 |
-| `4963d2e` | **the step's result for attempt 3** | 14 | **true** | **670** CAUGHT | **15** | **checked 670 of 685** | **688** | **671** |
+| `4963d2e` | **attempt 2's merge step: the hybrid** | 14 | **true** | **670** CAUGHT | **15** | **checked 670 of 685** | **688** | **671** |
 | `3a1b92a` | repair: the file restored to `0152bca`'s content | 4 | true | 685 CAUGHT | 0 | checked 685 of 685 | 685 | 685 |
-| `241ba18` | the merge job re-run alone, on the repaired branch | 14 | true | 685 CAUGHT | 0 | checked 685 of 685 | 685 | 685 |
+| `241ba18` | attempt 3: the merge job re-run alone, on the repaired branch | 14 | true | 685 CAUGHT | 0 | checked 685 of 685 | 685 | 685 |
 
 `4963d2e` is a file no run wrote: `ok: true` over a header of 670 and 15 missing, with 688 records of which 17 ids are duplicates. The merge step had printed `ok true` over 685 of 685. Nothing failed.
 
-**Mechanism.** Read from the merge job's log: the step ran `git pull --rebase -X theirs --autostash`, pushed, and its closing check passed. Two holes, both left by the 2026-12-01 fix (`outbox/cc-session-2026-12-01-ci-red-since-phase-d.md`, which added `-X theirs`, `git rebase --abort` and the closing diff):
+**Mechanism.** Read from attempt 2's merge job log: the step committed (`[main b052680]`), ran `git pull --rebase -X theirs --autostash`, which printed `Successfully rebased and updated refs/heads/main.` with no `CONFLICT` line, pushed, and its closing check passed. Two holes, both left by the 2026-12-01 fix (`outbox/cc-session-2026-12-01-ci-red-since-phase-d.md`, which added `-X theirs`, `git rebase --abort` and the closing diff):
 
 1. `-X theirs` decides CONFLICTS only. A generated JSON file is merged line by line, and when the branch's copy and the run's copy changed different lines there is no conflict, so git mixes the two files.
 2. The closing check `git diff --quiet origin/<branch> -- outbox/mutation-latest.json` runs after the push. The working-tree file is then the file that was pushed, so it compares the file with itself and cannot fail. (A check that re-derives its subject verifies the copy: Rule 100.)
