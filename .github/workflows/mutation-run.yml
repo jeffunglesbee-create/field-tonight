@@ -80,23 +80,10 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Commit the result
         if: always()
-        run: |
-          git config user.email "claude@field.dev"
-          git config user.name "FIELD CI"
-          git rm -q --ignore-unmatch outbox/.trigger-mutation-run
-          git add outbox/mutation-latest.json 2>/dev/null || true
-          git diff --staged --quiet && exit 0
-          git commit -m "mutation run: the table against the F# suite"
-          # `-X theirs` while rebasing = THIS run's commit: the record is a generated file, and a run that started on an older commit (a re-run of failed jobs does) must not lose to the newer record
-          # it conflicts with. Found 2026-12-01: a re-run's merge said ok:true over 616 and its commit step "succeeded" while the rebase sat in conflict and nothing was pushed.
-          for i in 1 2 3; do
-            git pull --rebase -X theirs --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            git rebase --abort 2>/dev/null || true
-            sleep $((i * 5))
-          done
-          git fetch -q origin "${GITHUB_REF_NAME}"
-          # The record on the branch must BE this run's record (an ancestor check alone passes in the middle of a conflicted rebase).
-          git diff --quiet "origin/${GITHUB_REF_NAME}" -- outbox/mutation-latest.json || { echo "FAIL: the record on ${GITHUB_REF_NAME} is not this run's record"; exit 1; }
+        # Lands THIS run's record on the branch byte for byte and fails unless the branch then holds exactly that file. A script, not inline git, because it has a proof:
+        # scripts/proof-commit-record.mjs reproduces the hybrid the previous inline step landed (2026-12-03, run 46988985363: a textual rebase of a generated file) and runs this on
+        # eight scenarios (verify.yml, and the harness-self-tests row of the gate). It also fails if this step stops calling the script.
+        run: bash scripts/commit-mutation-record.sh "${GITHUB_REF_NAME}"
       - name: The merge decides the job
         if: steps.merge.outcome != 'success'
         run: |

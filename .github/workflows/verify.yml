@@ -90,6 +90,10 @@ jobs:
           node scripts/mutation-check.mjs --self-test
           node scripts/mutation-merge.mjs --self-test
           node scripts/mutation-check.mjs --anchors
+      # The step that lands mutation-run.yml's record (scripts/commit-mutation-record.sh): the old inline step's hybrid reproduced, the script on eight scenarios in a depth-1 clone,
+      # six broken copies of it and two of the workflow each caught. About 12 s.
+      - name: The mutation record's commit step (proof)
+        run: node scripts/proof-commit-record.mjs
       - name: Install Chromium
         timeout-minutes: 5
         run: npx playwright install chromium
