@@ -73,7 +73,8 @@ let private hasMarket (g: Game) : bool =
 let private facts (g: Game) : Dossier.Facts =
     { HasMarket = hasMarket g
       HasLineup = (match Scoreboard.lineupStateOf g with Scoreboard.Joined _ -> true | _ -> false)
-      HasVenue = (match g.Venue with Some v -> v.Trim() <> "" | None -> false) }
+      HasVenue = (match g.Venue with Some v -> v.Trim() <> "" | None -> false)
+      HasAvailability = (g.Sport = Sport.NFL) }
 
 // ── the pieces ─────────────────────────────────────────────────────────
 
@@ -255,6 +256,7 @@ let private lineupsTab (g: Game) : HTMLElement =
          block.appendChild body |> ignore
          panel.appendChild block |> ignore
      | _ -> ())
+    splitsBlock panel g "Unavailable / Injury Watch" "dossier-nfl-injuries" "dossier-nfl-injuries-cannot" "NFL injury report unavailable: " (Splits.nflAvailabilityFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     (match g.Venue with
      | Some v when v.Trim() <> "" ->
          let block = el "div" "dossier__block" ""

@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-03T22:25:25.111Z",
+  "generated_at": "2026-12-03T23:22:55.869Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 729
+    "CAUGHT": 752
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 729 of 729 mutations in the table",
+  "coverage": "checked 752 of 752 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -90,7 +90,7 @@
         "a Scheduled row whose start time has passed says so, and does not read as Scheduled",
         "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte",
         "a row with a raw start time that did not parse is 'Scheduled <raw> (UNPARSED)', byte for byte",
-        "a row with no start time at all is 'Scheduled \u2014 no start time', byte for byte"
+        "a row with no start time at all is 'Scheduled — no start time', byte for byte"
       ],
       "failingCount": 4,
       "restoredClean": true,
@@ -454,7 +454,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
       ],
@@ -1002,7 +1002,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -1655,7 +1655,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -4488,7 +4488,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)",
         "withStreams adds the outlets AFTER what the relay already served, repeats none, and never touches the kickoff (Paramount+'s streamStart is 40 minutes early)"
@@ -5176,7 +5176,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -5862,7 +5862,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -6527,7 +6527,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "the path asks for the sport key and the ET day",
         "Weather.eligibilityFor permits live Open-Meteo conditions only when the slate date equals today"
@@ -6631,20 +6631,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 33
-    },
-    {
-      "id": "tonight-dossier-lineups-needs-both",
-      "file": "src/Dossier.fs",
-      "claim": "Lineups & Venue needs a lineup OR a venue",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tabsFor: Lineups & Venue is hidden only when a game has NEITHER a lineup nor a venue",
-        "Dossier.tabsFor: a lineup alone is enough for the tab"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 36
     },
     {
       "id": "tonight-tables-gd-unsigned",
@@ -7328,19 +7314,6 @@
       "failingCount": 3,
       "restoredClean": true,
       "seconds": 50
-    },
-    {
-      "id": "tonight-dossier-lineups-ignores-lineup",
-      "file": "src/Dossier.fs",
-      "claim": "a lineup alone is enough",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tabsFor: a lineup alone is enough for the tab"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 49
     },
     {
       "id": "tonight-standings-nba-empty-accepted",
@@ -8438,7 +8411,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant \u2014 January is UTC-5",
+        "the offset is not a constant — January is UTC-5",
         "an absent start time is not read as 'has not started'",
         "a started game without finalized_at is In Progress, not Final",
         "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
@@ -9676,19 +9649,6 @@
       "seconds": 54
     },
     {
-      "id": "tonight-nfl-pinned-reads-a-file",
-      "file": "src/Nfl.fs",
-      "claim": "a pinned page claims to have read a file",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a page pinned to a capture reads nothing and every source says so"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 54
-    },
-    {
       "id": "tonight-nfl-splits-defense-rank-direction",
       "file": "src/Splits.fs",
       "claim": "a defense is ranked on the highest EPA allowed",
@@ -10031,7 +9991,380 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-inj-status-unknown-accepted",
+      "file": "src/Nfl.fs",
+      "claim": "a status that is none of the three is read as no designation",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "nfl-injuries.json refuses a status that is none of Out, Doubtful, Questionable or empty, naming it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-inj-doubtful-read-as-questionable",
+      "file": "src/Nfl.fs",
+      "claim": "a Doubtful status is read as Questionable",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "nfl-injuries.json reads every status: 108 Out, 1 Doubtful (an older report), 210 Questionable and 949 with no game-day designation, counted over the 1268 rows"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-out-read-as-none",
+      "file": "src/Nfl.fs",
+      "claim": "an Out status is read as no designation",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "nfl-injuries.json reads every status: 108 Out, 1 Doubtful (an older report), 210 Questionable and 949 with no game-day designation, counted over the 1268 rows",
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report",
+        "a club the report does not list has no availability, and the file order does not decide the order of the names",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-inj-week-zero-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "week 0 is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "nfl-injuries.json refuses week 0 and a week that is not whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-blank-name-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "a player with no name is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "nfl-injuries.json refuses a player with no name, naming the field"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-nfl-inj-empty-report-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "a report with no players is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "nfl-injuries.json refuses an empty report, never returning one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-club-earliest-week",
+      "file": "src/Nfl.fs",
+      "claim": "a club is read at its earliest report week",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report",
+        "a club on a bye is read at ITS latest week: the Ravens' report is week 12 while the Chiefs' is week 13",
+        "26 clubs report week 13 and 6 (the byes) week 12, counted over all 32 clubs",
+        "a player whose only row is older than his club's latest week is not on the report (Gillikin, week 6, Cardinals' latest week 13)"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-older-rows-kept",
+      "file": "src/Nfl.fs",
+      "claim": "a player who has left the report is still on it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report",
+        "a player whose only row is older than his club's latest week is not on the report (Gillikin, week 6, Cardinals' latest week 13)",
+        "a club the report does not list has no availability, and the file order does not decide the order of the names",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-inj-file-order-decides",
+      "file": "src/Nfl.fs",
+      "claim": "the names come out in the file's order",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "a club the report does not list has no availability, and the file order does not decide the order of the names",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-inj-not-designated-counts-designated",
+      "file": "src/Nfl.fs",
+      "claim": "the count of others is the count of designated players",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-doubtful-list-reads-out",
+      "file": "src/Nfl.fs",
+      "claim": "the Doubtful list holds the Out players",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "a Doubtful player is drawn in his own row, named, and a Doubtful row appears only then (a hand-built report: the real file has none at any club's latest week)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-inj-questionable-list-reads-out",
+      "file": "src/Nfl.fs",
+      "claim": "the Questionable list holds the Out players",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report",
+        "a player whose only row is older than his club's latest week is not on the report (Gillikin, week 6, Cardinals' latest week 13)",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-inj-out-list-reads-questionable",
+      "file": "src/Nfl.fs",
+      "claim": "the Out list holds the Questionable players",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)",
+        "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report",
+        "a club the report does not list has no availability, and the file order does not decide the order of the names",
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "a designated player whose report gives no cause is printed by name and position alone, with no dangling separator"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-inj-splits-empty-rows-always-drawn",
+      "file": "src/Splits.fs",
+      "claim": "a designation row neither club has is drawn",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows",
+        "a Doubtful player is drawn in his own row, named, and a Doubtful row appears only then (a hand-built report: the real file has none at any club's latest week)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-splits-no-none-row",
+      "file": "src/Splits.fs",
+      "claim": "two clubs with no designation draw no row saying so",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-nfl-inj-splits-week-hidden",
+      "file": "src/Splits.fs",
+      "claim": "the report's week is not shown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "a club on a bye shows its own week beside the other's (Ravens v Chiefs: week 12 and week 13)",
+        "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-inj-splits-others-count-wrong",
+      "file": "src/Splits.fs",
+      "claim": "the count of others is the count of Out players",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-nfl-inj-splits-cause-dropped",
+      "file": "src/Splits.fs",
+      "claim": "the cause is not printed beside the name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "a Doubtful player is drawn in his own row, named, and a Doubtful row appears only then (a hand-built report: the real file has none at any club's latest week)",
+        "a designated player whose report gives no cause is printed by name and position alone, with no dangling separator"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-nfl-inj-splits-dangling-separator",
+      "file": "src/Splits.fs",
+      "claim": "a player with no cause is printed with a trailing separator",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a designated player whose report gives no cause is printed by name and position alone, with no dangling separator"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 63
+    },
+    {
+      "id": "tonight-nfl-inj-splits-missing-home-names-away",
+      "file": "src/Splits.fs",
+      "claim": "a report missing the home club names the away club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a report that does not list the home club names the home club"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-inj-splits-missing-away-names-home",
+      "file": "src/Splits.fs",
+      "claim": "a report missing the away club names the home club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a report that does not list a club makes the block Cannot, naming THAT club (the away club, then the home club)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-inj-doubtful-row-reads-questionable",
+      "file": "src/Splits.fs",
+      "claim": "the Doubtful row shows the Questionable players",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one",
+        "a Doubtful player is drawn in his own row, named, and a Doubtful row appears only then (a hand-built report: the real file has none at any club's latest week)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-inj-facts-availability-ignored",
+      "file": "src/Dossier.fs",
+      "claim": "an availability report does not give a game the Lineups & Venue tab",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an availability report alone gives a game the Lineups & Venue tab, and without one (and no lineup or venue) the tab is not offered"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-dossier-lineups-needs-both",
+      "file": "src/Dossier.fs",
+      "claim": "Lineups & Venue needs a lineup OR a venue",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tabsFor: Lineups & Venue is hidden only when a game has NEITHER a lineup nor a venue",
+        "Dossier.tabsFor: a lineup alone is enough for the tab"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-dossier-lineups-ignores-lineup",
+      "file": "src/Dossier.fs",
+      "claim": "a lineup alone is enough",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tabsFor: a lineup alone is enough for the tab"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-pinned-reads-a-file",
+      "file": "src/Nfl.fs",
+      "claim": "a pinned page claims to have read a file",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a page pinned to a capture reads nothing and every source says so"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 62
     }
   ],
-  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). 'shards: 2' counts these two inputs, not runner shards. A full runner run re-records all 729."
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). 'shards: 2' counts the inputs of this merge (the previous record without those 3 rows, then the 26), not runner shards. A full runner run re-records all 752."
 }

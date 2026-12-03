@@ -222,3 +222,31 @@ let nflPlayersFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: string) 
         | _, [] -> Splits("nflverse Next Gen Stats, the club's leader by attempts or targets", rows)
         | _, _ -> Splits(sprintf "nflverse Next Gen Stats, the club's leader by attempts or targets; unavailable: %s" (String.concat "; " failures), rows))
         feed sport home away
+
+/// A listed player as the block prints him: the name, the position and the cause as the report words it ("Omarr Norman-Lott (DT) · Not injury related - personal matter").
+let private listedText (p: Nfl.Listed) = if p.Injury.Trim() = "" then sprintf "%s (%s)" p.Name p.Position else sprintf "%s (%s) · %s" p.Name p.Position p.Injury
+
+/// Who is Out, Doubtful or Questionable in each club's latest report, with the report's week (clubs differ: a bye leaves a club's report a week behind). A designation row is drawn only when a club
+/// has someone in it; when neither does, one row says "none". The players on the practice report with no game-day designation are counted, never listed as if they were out.
+let nflAvailabilityFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: string) : Outcome =
+    nflBlock "NFL injury report" (fun s -> s.Injuries) (fun (report: Nfl.InjuryReport) h a ->
+        match Nfl.availabilityOf report.Rows h.Code, Nfl.availabilityOf report.Rows a.Code with
+        | Some hv, Some av ->
+            let row label (f: Nfl.Availability -> string) = { Label = label; Home = f hv; Away = f av }
+            let names (xs: Nfl.Listed list) = if List.isEmpty xs then "none" else xs |> List.map listedText |> String.concat "; "
+            let designated =
+                [ "Out", (fun (v: Nfl.Availability) -> v.Out)
+                  "Doubtful", (fun (v: Nfl.Availability) -> v.Doubtful)
+                  "Questionable", (fun (v: Nfl.Availability) -> v.Questionable) ]
+                |> List.filter (fun (_, pick) -> not (List.isEmpty (pick hv)) || not (List.isEmpty (pick av)))
+                |> List.map (fun (label, pick) -> row label (fun v -> names (pick v)))
+            let designationRows = if List.isEmpty designated then [ row "Out, doubtful or questionable" (fun _ -> "none") ] else designated
+            Splits(
+                sprintf "nflverse injury reports, updated %s" (stampDay report.Updated),
+                [ row "Report" (fun v -> sprintf "week %d" v.Week) ]
+                @ designationRows
+                @ [ row "Others on the report" (fun v -> sprintf "%d, no game designation" v.NotDesignated) ]
+            )
+        | None, _ -> Cannot(sprintf "NFL injury report (%s is not in the report)" h.Name)
+        | _, None -> Cannot(sprintf "NFL injury report (%s is not in the report)" a.Name))
+        feed sport home away

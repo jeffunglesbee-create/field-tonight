@@ -844,7 +844,7 @@ let private start () =
             // What has been read of each league's table (the Standings tab's decoded tables), for the Dossier's "In the standings" block.
             let standingsState, setStandingsState = Solid.createSignal (Map.empty : Map<Tables.League, Splits.StandingsState>)
             let clashFeed, setClashFeed = Solid.createSignal Clash.NotRead
-            // The NFL's Dossier blocks read five nflverse files (`Nfl.fs`); `Nfl.NotRead` until the slate has an NFL game and the pulls land.
+            // The NFL's Dossier blocks read six nflverse files (`Nfl.fs`); `Nfl.NotRead` until the slate has an NFL game and the pulls land.
             let nflFeed, setNflFeed = Solid.createSignal Nfl.NotRead
             // Scout's Gate F reads the English league tables (the zones ESPN states); the Scout panels redraw as each one lands.
             let stakesFeed, setStakesFeed = Solid.createSignal Stakes.NotRead
@@ -1158,7 +1158,7 @@ let private start () =
                                 // a Dossier opened before the stats arrived (`?game=` on load) shows them now
                                 DossierView.refresh ())))
 
-            // The NFL's Dossier blocks (`Nfl.fs`): the five nflverse files through the relay, once per slate load and only when the slate has an NFL game; the other sports spend nothing. A pinned
+            // The NFL's Dossier blocks (`Nfl.fs`): the six nflverse files through the relay, once per slate load and only when the slate has an NFL game; the other sports spend nothing. A pinned
             // capture reads nothing and says so in every source; each file fails on its own, named. No timer and no retry: the next date navigation asks again, which is a reader's action (ADR-002 Rule A).
             if games |> List.exists (fun g -> g.Sport = Sport.NFL) then
                 match queryParam "data" with
@@ -1169,20 +1169,22 @@ let private start () =
                             let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + "/nflverse/" + file)
                             return r |> Result.map (fun resp -> resp.Body)
                         }
-                    // all five requests are in flight before the first is awaited
+                    // all six requests are in flight before the first is awaited
                     let season = pull "team_epa.json"
                     let recent = pull "team_epa_recent.json"
                     let passing = pull "ngs-passing.json"
                     let rushing = pull "ngs-rushing.json"
                     let receiving = pull "ngs-receiving.json"
+                    let injuries = pull "nfl-injuries.json"
                     promise {
                         let! a = season
                         let! b = recent
                         let! c = passing
                         let! d = rushing
                         let! e = receiving
+                        let! f = injuries
                         Epoch.commit epoch (fun () ->
-                            setNflFeed (Nfl.ofBodies a b c d e)
+                            setNflFeed (Nfl.ofBodies a b c d e f)
                             DossierView.refresh ())
                     }
                     |> ignore

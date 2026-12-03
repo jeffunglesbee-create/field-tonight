@@ -35,14 +35,16 @@ type Facts =
       /// A lineup the relay can serve for this game (soccer, joined to a BSD event).
       HasLineup: bool
       /// A venue named on the game.
-      HasVenue: bool }
+      HasVenue: bool
+      /// An availability (injury) report the page reads for this game's sport (the NFL). It is a fact of the SPORT, so the tab exists whether the report loads or the block says why it did not.
+      HasAvailability: bool }
 
 /// The tabs for a game. Overview and Provenance & Share always exist (a game always has a status, and a deep link and a calendar file to give). Market & Model exists only when
-/// there is a price or a forecast; Lineups & Venue only when there is a lineup OR a venue (the tab is hidden only when a game has neither).
+/// there is a price or a forecast; Lineups & Venue only when there is a lineup, a venue OR an availability report (the tab is hidden only when a game has none of the three).
 let tabsFor (f: Facts) : Tab list =
     [ yield Overview
       if f.HasMarket then yield Market
-      if f.HasLineup || f.HasVenue then yield LineupsVenue
+      if f.HasLineup || f.HasVenue || f.HasAvailability then yield LineupsVenue
       yield Provenance ]
 
 /// The index Prev (-1) and Next (+1) lead to, wrapping at both ends. With nothing to step through it is 0.

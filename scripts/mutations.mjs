@@ -4679,8 +4679,8 @@ export const MUTATIONS = [
   "id": "tonight-dossier-lineups-needs-both",
   "file": "src/Dossier.fs",
   "claim": "Lineups & Venue needs a lineup OR a venue",
-  "find": "      if f.HasLineup || f.HasVenue then yield LineupsVenue",
-  "replace": "      if f.HasLineup && f.HasVenue then yield LineupsVenue",
+  "find": "      if f.HasLineup || f.HasVenue || f.HasAvailability then yield LineupsVenue",
+  "replace": "      if f.HasLineup && f.HasVenue || f.HasAvailability then yield LineupsVenue",
   "caughtBy": "hidden only when a game has NEITHER",
   "origin": "field-tonight"
  },
@@ -4688,8 +4688,8 @@ export const MUTATIONS = [
   "id": "tonight-dossier-lineups-ignores-lineup",
   "file": "src/Dossier.fs",
   "claim": "a lineup alone is enough",
-  "find": "      if f.HasLineup || f.HasVenue then yield LineupsVenue",
-  "replace": "      if f.HasVenue then yield LineupsVenue",
+  "find": "      if f.HasLineup || f.HasVenue || f.HasAvailability then yield LineupsVenue",
+  "replace": "      if f.HasVenue || f.HasAvailability then yield LineupsVenue",
   "caughtBy": "lineup alone",
   "origin": "field-tonight"
  },
@@ -6101,8 +6101,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-pinned-reads-a-file",
   "file": "src/Nfl.fs",
   "claim": "a pinned page claims to have read a file",
-  "find": "Passing = why; Rushing = why; Receiving = why }",
-  "replace": "Passing = why; Rushing = Ok []; Receiving = why }",
+  "find": "Passing = why; Rushing = why; Receiving = why; Injuries = why }",
+  "replace": "Passing = why; Rushing = Ok []; Receiving = why; Injuries = why }",
   "caughtBy": "a page pinned to a capture reads nothing",
   "origin": "field-tonight"
  },
@@ -6284,6 +6284,213 @@ export const MUTATIONS = [
   "find": "| _, None -> Cannot(sprintf \"NFL recent EPA (%s is not in the table)\" a.Name))",
   "replace": "| _, None -> Cannot(sprintf \"NFL recent EPA (%s is not in the table)\" h.Name))",
   "caughtBy": "a recent table that lacks the away club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-status-unknown-accepted",
+  "file": "src/Nfl.fs",
+  "claim": "a status that is none of the three is read as no designation",
+  "find": "| other -> Decode.fail (sprintf \"status \\\"%s\\\" is none of Out, Doubtful, Questionable or empty\" other))",
+  "replace": "| _ -> Decode.succeed None)",
+  "caughtBy": "refuses a status that is none of Out, Doubtful",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-doubtful-read-as-questionable",
+  "file": "src/Nfl.fs",
+  "claim": "a Doubtful status is read as Questionable",
+  "find": "| \"Doubtful\" -> Decode.succeed (Some Doubtful)",
+  "replace": "| \"Doubtful\" -> Decode.succeed (Some Questionable)",
+  "caughtBy": "nfl-injuries.json reads every status",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-out-read-as-none",
+  "file": "src/Nfl.fs",
+  "claim": "an Out status is read as no designation",
+  "find": "| \"Out\" -> Decode.succeed (Some Out)",
+  "replace": "| \"Out\" -> Decode.succeed None",
+  "caughtBy": "nfl-injuries.json reads every status",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-week-zero-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "week 0 is accepted",
+  "find": "if w >= 1 then Decode.succeed w",
+  "replace": "if w >= 0 then Decode.succeed w",
+  "caughtBy": "refuses week 0 and a week that is not whole",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-blank-name-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "a player with no name is accepted",
+  "find": "if v.Trim() = \"\" then Decode.fail (sprintf \"%s is empty\" label)",
+  "replace": "if false then Decode.fail (sprintf \"%s is empty\" label)",
+  "caughtBy": "refuses a player with no name",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-empty-report-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "a report with no players is accepted",
+  "find": "| [] -> Error \"nfl-injuries has no players\"",
+  "replace": "| [] -> Ok { Updated = updated; Season = season; Rows = [] }",
+  "caughtBy": "refuses an empty report",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-club-earliest-week",
+  "file": "src/Nfl.fs",
+  "claim": "a club is read at its earliest report week",
+  "find": "let latestWeek = mine |> List.map (fun r -> r.Week) |> List.max",
+  "replace": "let latestWeek = mine |> List.map (fun r -> r.Week) |> List.min",
+  "caughtBy": "Chiefs: week 13",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-older-rows-kept",
+  "file": "src/Nfl.fs",
+  "claim": "a player who has left the report is still on it",
+  "find": "let latest = mine |> List.filter (fun r -> r.Week = latestWeek) |> List.sortBy (fun r -> r.Name)",
+  "replace": "let latest = mine |> List.sortBy (fun r -> r.Name)",
+  "caughtBy": "a player whose only row is older",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-file-order-decides",
+  "file": "src/Nfl.fs",
+  "claim": "the names come out in the file's order",
+  "find": "|> List.filter (fun r -> r.Week = latestWeek) |> List.sortBy (fun r -> r.Name)",
+  "replace": "|> List.filter (fun r -> r.Week = latestWeek)",
+  "caughtBy": "a club the report does not list has no availability",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-not-designated-counts-designated",
+  "file": "src/Nfl.fs",
+  "claim": "the count of others is the count of designated players",
+  "find": "NotDesignated = latest |> List.filter (fun r -> r.Designation.IsNone) |> List.length }",
+  "replace": "NotDesignated = latest |> List.filter (fun r -> r.Designation.IsSome) |> List.length }",
+  "caughtBy": "Chiefs: week 13",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-doubtful-list-reads-out",
+  "file": "src/Nfl.fs",
+  "claim": "the Doubtful list holds the Out players",
+  "find": "Doubtful = by Doubtful",
+  "replace": "Doubtful = by Out",
+  "caughtBy": "Chiefs: week 13",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-questionable-list-reads-out",
+  "file": "src/Nfl.fs",
+  "claim": "the Questionable list holds the Out players",
+  "find": "Questionable = by Questionable",
+  "replace": "Questionable = by Out",
+  "caughtBy": "Chiefs: week 13",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-out-list-reads-questionable",
+  "file": "src/Nfl.fs",
+  "claim": "the Out list holds the Questionable players",
+  "find": "Out = by Out\n",
+  "replace": "Out = by Questionable\n",
+  "caughtBy": "Chiefs: week 13",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-empty-rows-always-drawn",
+  "file": "src/Splits.fs",
+  "claim": "a designation row neither club has is drawn",
+  "find": "|> List.filter (fun (_, pick) -> not (List.isEmpty (pick hv)) || not (List.isEmpty (pick av)))",
+  "replace": "|> List.filter (fun (_, pick) -> true)",
+  "caughtBy": "Unavailable / Injury Watch (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-no-none-row",
+  "file": "src/Splits.fs",
+  "claim": "two clubs with no designation draw no row saying so",
+  "find": "let designationRows = if List.isEmpty designated then [ row \"Out, doubtful or questionable\" (fun _ -> \"none\") ] else designated",
+  "replace": "let designationRows = designated",
+  "caughtBy": "when neither club has a designation one row says none",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-week-hidden",
+  "file": "src/Splits.fs",
+  "claim": "the report's week is not shown",
+  "find": "[ row \"Report\" (fun v -> sprintf \"week %d\" v.Week) ]",
+  "replace": "[]",
+  "caughtBy": "Unavailable / Injury Watch (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-others-count-wrong",
+  "file": "src/Splits.fs",
+  "claim": "the count of others is the count of Out players",
+  "find": "sprintf \"%d, no game designation\" v.NotDesignated",
+  "replace": "sprintf \"%d, no game designation\" (List.length v.Out)",
+  "caughtBy": "Unavailable / Injury Watch (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-cause-dropped",
+  "file": "src/Splits.fs",
+  "claim": "the cause is not printed beside the name",
+  "find": "else sprintf \"%s (%s) · %s\" p.Name p.Position p.Injury",
+  "replace": "else sprintf \"%s (%s)\" p.Name p.Position",
+  "caughtBy": "Unavailable / Injury Watch (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-dangling-separator",
+  "file": "src/Splits.fs",
+  "claim": "a player with no cause is printed with a trailing separator",
+  "find": "if p.Injury.Trim() = \"\" then sprintf \"%s (%s)\" p.Name p.Position else",
+  "replace": "if false then sprintf \"%s (%s)\" p.Name p.Position else",
+  "caughtBy": "a designated player whose report gives no cause",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-missing-home-names-away",
+  "file": "src/Splits.fs",
+  "claim": "a report missing the home club names the away club",
+  "find": "| None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name)",
+  "replace": "| None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" a.Name)",
+  "caughtBy": "a report that does not list the home club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-splits-missing-away-names-home",
+  "file": "src/Splits.fs",
+  "claim": "a report missing the away club names the home club",
+  "find": "| _, None -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" a.Name))",
+  "replace": "| _, None -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name))",
+  "caughtBy": "a report that does not list a club makes the block Cannot",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-doubtful-row-reads-questionable",
+  "file": "src/Splits.fs",
+  "claim": "the Doubtful row shows the Questionable players",
+  "find": "\"Doubtful\", (fun (v: Nfl.Availability) -> v.Doubtful)",
+  "replace": "\"Doubtful\", (fun (v: Nfl.Availability) -> v.Questionable)",
+  "caughtBy": "a Doubtful player is drawn in his own row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-inj-facts-availability-ignored",
+  "file": "src/Dossier.fs",
+  "claim": "an availability report does not give a game the Lineups & Venue tab",
+  "find": "if f.HasLineup || f.HasVenue || f.HasAvailability then yield LineupsVenue",
+  "replace": "if f.HasLineup || f.HasVenue then yield LineupsVenue",
+  "caughtBy": "an availability report alone gives a game",
   "origin": "field-tonight"
  }
 ]

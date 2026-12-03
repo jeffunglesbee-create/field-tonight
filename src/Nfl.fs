@@ -10,6 +10,7 @@ open Thoth.Json
 //   ngs-passing.json       59 passers:    cpoe, avgTimeToThrow, attempts                                    (Next Gen Stats, keyed by player id)
 //   ngs-rushing.json       70 rushers:    rushYdsOverExp, rushYdsOverExpPerAtt, efficiency, rushAttempts
 //   ngs-receiving.json     184 receivers: avgSeparation, avgYACAboveExp, targets
+//   nfl-injuries.json      1,268 players, one row each (his latest report): name, team, position, week, status, injury   (the practice and game-day report)
 //
 // A VALUE THAT IS NOT THERE IS AN ERROR, NEVER A ZERO, and a table that cannot be joined unambiguously is not a table. Same contract as `Standings.fs` (whose header names the shape that
 // shipped before: `epa_table.json`, every lookup missed and returned `?? 0`): a missing, null or non-finite value fails the whole table and names the club (or, in the player files, the player's id) and the field; a
@@ -298,6 +299,88 @@ let leadReceiver (rows: Receiver list) (club: string) : Receiver option =
 let rankOf (higherIsBetter: bool) (value: float) (all: float list) : int =
     1 + (all |> List.filter (fun v -> if higherIsBetter then v > value else v < value) |> List.length)
 
+// ── the injury report ──────────────────────────────────────────────────
+//
+// `nfl-injuries.json` is keyed by player id and holds ONE row per player: his most recent report. A club's "latest week" is therefore the club's OWN (measured on the 2026-12-03 capture: 26 clubs
+// report week 13 and six, on a bye, week 12), and only the rows at that week count; an older row is a player who has since left the report. `status` is the game-day designation and is empty for a
+// player who is only on the practice report (272 of the 279 week-13 rows): that is not a designation and is counted, never listed as one.
+
+type Designation =
+    | Out
+    | Doubtful
+    | Questionable
+
+type Listed =
+    { Name: string
+      Club: string
+      Position: string
+      Week: int
+      /// What the game-day report says; `None` for a player on the practice report only.
+      Designation: Designation option
+      /// The cause the report gives, as written (it is empty on a practice-report row).
+      Injury: string }
+
+type InjuryReport =
+    { Updated: string
+      Season: int
+      Rows: Listed list }
+
+let private nonBlank (label: string) : Decoder<string> =
+    Decode.string
+    |> Decode.andThen (fun v -> if v.Trim() = "" then Decode.fail (sprintf "%s is empty" label) else Decode.succeed v)
+
+let private designation : Decoder<Designation option> =
+    Decode.string
+    |> Decode.andThen (fun v ->
+        match v with
+        | "" -> Decode.succeed None
+        | "Out" -> Decode.succeed (Some Out)
+        | "Doubtful" -> Decode.succeed (Some Doubtful)
+        | "Questionable" -> Decode.succeed (Some Questionable)
+        | other -> Decode.fail (sprintf "status \"%s\" is none of Out, Doubtful, Questionable or empty" other))
+
+let private week : Decoder<int> =
+    count "week" |> Decode.andThen (fun w -> if w >= 1 then Decode.succeed w else Decode.fail (sprintf "week is %d, not a week of the season" w))
+
+let injuriesFromString (json: string) : Result<InjuryReport, string> =
+    let row : Decoder<Listed> =
+        Decode.object (fun get ->
+            { Name = get.Required.Field "name" (nonBlank "name")
+              Club = get.Required.Field "team" clubCode
+              Position = get.Required.Field "position" (nonBlank "position")
+              Week = get.Required.Field "week" week
+              Designation = get.Required.Field "status" designation
+              Injury = get.Required.Field "injury" Decode.string })
+    Decode.fromString (envelope row) json
+    |> Result.bind (fun (updated, season, pairs) ->
+        match pairs with
+        | [] -> Error "nfl-injuries has no players"
+        | _ -> Ok { Updated = updated; Season = season; Rows = pairs |> List.map snd })
+
+/// One club's report at ITS latest week: the players with a game-day designation, by designation and by name (the file's order is not relied on), and how many more are on the report with none.
+type Availability =
+    { Club: string
+      Week: int
+      Out: Listed list
+      Doubtful: Listed list
+      Questionable: Listed list
+      NotDesignated: int }
+
+let availabilityOf (rows: Listed list) (club: string) : Availability option =
+    match rows |> List.filter (fun r -> r.Club = club) with
+    | [] -> None
+    | mine ->
+        let latestWeek = mine |> List.map (fun r -> r.Week) |> List.max
+        let latest = mine |> List.filter (fun r -> r.Week = latestWeek) |> List.sortBy (fun r -> r.Name)
+        let by (d: Designation) = latest |> List.filter (fun r -> r.Designation = Some d)
+        Some
+            { Club = club
+              Week = latestWeek
+              Out = by Out
+              Doubtful = by Doubtful
+              Questionable = by Questionable
+              NotDesignated = latest |> List.filter (fun r -> r.Designation.IsNone) |> List.length }
+
 // ── what the page has read ─────────────────────────────────────────────
 
 /// Each file is read on its own and fails on its own: a good EPA table is not thrown away because the Next Gen Stats file did not load.
@@ -306,19 +389,21 @@ type Sources =
       RecentEpa: Result<RecentTable, string>
       Passing: Result<Passer list, string>
       Rushing: Result<Rusher list, string>
-      Receiving: Result<Receiver list, string> }
+      Receiving: Result<Receiver list, string>
+      Injuries: Result<InjuryReport, string> }
 
 type Feed =
     | NotRead
     | Answered of Sources
 
-/// Decode the five bodies (or the reasons they were not fetched).
+/// Decode the six bodies (or the reasons they were not fetched).
 let ofBodies
     (season: Result<string, string>)
     (recent: Result<string, string>)
     (passing: Result<string, string>)
     (rushing: Result<string, string>)
     (receiving: Result<string, string>)
+    (injuries: Result<string, string>)
     : Feed =
     let go (decode: string -> Result<'a, string>) (body: Result<string, string>) = body |> Result.bind decode
     Answered
@@ -326,9 +411,10 @@ let ofBodies
           RecentEpa = go recentFromString recent
           Passing = go passingFromString passing
           Rushing = go rushingFromString rushing
-          Receiving = go receivingFromString receiving }
+          Receiving = go receivingFromString receiving
+          Injuries = go injuriesFromString injuries }
 
 /// A page pinned to a capture reads nothing, and says so in every source.
 let pinned : Feed =
     let why = Error "not fetched on a pinned capture"
-    Answered { SeasonEpa = why; RecentEpa = why; Passing = why; Rushing = why; Receiving = why }
+    Answered { SeasonEpa = why; RecentEpa = why; Passing = why; Rushing = why; Receiving = why; Injuries = why }

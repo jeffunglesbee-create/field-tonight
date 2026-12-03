@@ -57,6 +57,7 @@ let paths =
       "fixtures/nfl-ngs-passing-2026-12-03.json"
       "fixtures/nfl-ngs-rushing-2026-12-03.json"
       "fixtures/nfl-ngs-receiving-2026-12-03.json"
+      "fixtures/nfl-injuries-2026-12-03.json"
       "fixtures/standings-nfl-2026-12-03.json"
       "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
@@ -97,13 +98,14 @@ let nhlTeamSummary () : string = read "fixtures/nhl-team-summary-2026-11-30.json
 let standingsUcl () : string = read "fixtures/standings-ucl-2026-11-30.json"
 let standingsMls () : string = read "fixtures/standings-mls-2026-11-30.json"
 
-/// Real relay captures of 2026-12-03 for the NFL consumers (`outbox/captures/20261203T2106Z/`, taken on a runner by `capture-feeds.yml`, run 47203030698): the five `/nflverse/` files the
+/// Real relay captures of 2026-12-03 for the NFL consumers (`outbox/captures/20261203T2106Z/`, taken on a runner by `capture-feeds.yml`, run 47203030698): the six `/nflverse/` files the
 /// Dossier's NFL blocks read (all `x-source: r2`) and ESPN's NFL standings, whose 32 abbreviations and names `Nfl.clubs` must equal.
 let nflTeamEpa () : string = read "fixtures/nfl-team-epa-2026-12-03.json"
 let nflTeamEpaRecent () : string = read "fixtures/nfl-team-epa-recent-2026-12-03.json"
 let nflNgsPassing () : string = read "fixtures/nfl-ngs-passing-2026-12-03.json"
 let nflNgsRushing () : string = read "fixtures/nfl-ngs-rushing-2026-12-03.json"
 let nflNgsReceiving () : string = read "fixtures/nfl-ngs-receiving-2026-12-03.json"
+let nflInjuries () : string = read "fixtures/nfl-injuries-2026-12-03.json"
 let standingsNfl () : string = read "fixtures/standings-nfl-2026-12-03.json"
 
 /// The EFL US streaming listings, field-laboratory's capture of 2026-12-01 17:22Z (`data/efl-listings/2026-12-01-1722Z.json`, all seven sources `ok`), copied whole.

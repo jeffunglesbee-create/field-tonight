@@ -52,6 +52,33 @@ Verified, with the command that shows it:
 
 NOT verified: the deployed page (nothing is deployed from this commit; `tonight-deployed-probe.mjs` is the check that reads the live page), the live relay from this sandbox (it cannot reach `*.workers.dev`; the captures were taken on a runner), and a full 729-entry mutation run on a runner (the 689 older entries are the runner's verdicts of run 47195075596, which ran on `9f2b7d1` and was recorded by `6b15a26`; the 40 new ones were run in this container). A full runner run re-records all of them.
 
+## Slice 1b: the NFL injury report (Lineups & Venue tab, "Unavailable / Injury Watch")
+
+Probes first (each one command against `nfl-injuries.json`, the runner capture of 2026-12-03):
+
+- "The latest week is the report's week" is refuted: the file is a season of rows with a different latest week per club (Chiefs 13, Rams 13, Ravens 12). `availabilityOf` takes the club's OWN maximum week and reads only the rows at that week.
+- "A row on the report is an injury designation" is refuted: most rows carry no game designation (practice-only). The block lists Out, Doubtful and Questionable by name and cause, and counts the rest (`Others on the report`, "N, no game designation") instead of listing them.
+- "Every status is Out, Doubtful or Questionable" is not assumed: an empty status is no designation, and any other status string fails the decode naming it.
+- The real file has no Doubtful at any club's latest week and no designated row with an empty cause, so the rows for those two cases are exercised with hand-built reports, labelled so in the suite.
+
+Built:
+
+- `src/Nfl.fs`: `Designation`, `Listed`, `InjuryReport`, `injuriesFromString` (an empty report is `nfl-injuries has no players`), `Availability`, `availabilityOf`; `Sources.Injuries` and a sixth argument to `ofBodies`; `pinned` sets it.
+- `src/Splits.fs`: `nflAvailabilityFor` builds the `Report`, `Out`, `Doubtful`, `Questionable` and `Others on the report` rows for the two clubs; a club that is not in the report is a named `Cannot`.
+- `src/Dossier.fs`, `src/DossierView.fs`: `Facts.HasAvailability` makes the Lineups & Venue tab exist for an NFL game; the block sits between Lineups and Venue, as in the prototype.
+- `src/Program.fs`: the injury file is the sixth of the NFL slate pull (still once per slate load, only when the slate has an NFL game, no timer, no retry).
+- Fixture: `test/fixtures/nfl-injuries-2026-12-03.json` (the capture, 178,885 bytes, unedited).
+
+Verified, with the command that shows it:
+
+- Suite: 987 of 987 (`node build/VerifyMain.js`); the NFL group grew by 24 rows, each with a counterexample (a status outside the three, week 0, a blank name, an empty report, the club's earliest week, older rows kept, file order deciding, the designated count, each list reading the wrong designation, empty rows always drawn, no "none" row, week hidden, wrong "others" count, cause dropped, dangling separator, either club's names on the other side). Pinned values were read from the capture by a one-off script, not through the decoder: Chiefs week 13 (Out Jalen Royals, Jaylon Moore, Omarr Norman-Lott, Trey Smith; Questionable Joshua Ezeudu, Peter Woods; 7 others), Rams week 13 (Out Coleman Shelton; 9 others), Ravens week 12, an older Cardinals row (Blake Gillikin, week 6) that must not appear.
+- Rule 90, suite: 23 new entries (`tonight-nfl-inj-*`) and 3 older ones re-anchored by the same edit. Anchors unique and applied (`node scripts/mutation-check.mjs --anchors`: 752 of 752). All 26 run locally and CAUGHT, each on a named row (`outbox/mutation-latest.json`: 752 of 752 CAUGHT, one row per id; `node scripts/mutation-record-check.mjs`: 0 problems).
+- Browser: `scripts/render-check.mjs` section AI grew from 6 checks to 9 (the Lineups & Venue block with the real rows and source, six files each asked once, all-fail names the injury file too, the injury file failing alone leaves the other blocks drawn, and an NFL game with no venue keeps its tab): 251 of 251.
+- Rule 90, browser: two breaks, one at a time, sources restored byte for byte (`md5sum -c`) and recompiled before each clean run. Pulling the wrong file for the injuries turned the injury-block check and the "six files asked once" check red (248 of 250). Setting `HasAvailability = false` did NOT turn anything red the first time (250 of 250): the Rams-Chiefs row has a venue, so the tab exists without the fact. That is a gap in the check, found by the break, not by reading. The check that closes it (the same game with its venue removed) was added and the break repeated: exactly that check went red (250 of 251), clean 251 of 251.
+- One slip, caught at once: after the second break I restored the source but ran the browser check against the build of the break, which showed three red checks on clean source. `build-site.mjs` assembles from `build/`, so a restored source needs a recompile first (the same lesson as `CLAUDE.md`'s fifth instance).
+
+NOT verified: the deployed page (nothing is deployed from this commit), the live relay (the captures were taken on a runner), a full 752-entry mutation run on a runner (the 26 new/re-anchored records were run in this container; a full runner run re-records all of them).
+
 ## Still to do in slice 1 (NFL)
 
-1b injuries (`nfl-injuries.json`, latest week only, Out/Doubtful/Questionable, the report's week shown) in the Dossier; 1c NFL standings (seed, home, road, PF, PA, streak, from the ESPN capture already in `test/fixtures`) in the Standings tab and "In the standings"; 1d Gate C EPA clash in `Clash.fs` (needs games played from ESPN standings for the 10-game floor); 1e Stats-tab rows. Slices 2 to 4 are unchanged above.
+1c NFL standings (seed, home, road, PF, PA, streak, from the ESPN capture already in `test/fixtures`) in the Standings tab and "In the standings"; 1d Gate C EPA clash in `Clash.fs` (needs games played from ESPN standings for the 10-game floor); 1e Stats-tab rows. Slices 2 to 4 are unchanged above.

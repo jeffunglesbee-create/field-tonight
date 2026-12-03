@@ -124,11 +124,11 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/bsd/tennis/draw') return drawRefusal ? json(route, drawRefusal, 409) : draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
     // stats.nba.com leagueLeaders through the relay (Scout's Gate B), answered from the real captures of 2026-11-30 only when asked: every other section runs with it unmocked (aborted).
     if (nbaStats && p === '/nba-stats/leagueLeaders') return json(route, fx(u.searchParams.get('Season') === 'All Time' ? 'nba-stats-leaders-career-20261130.json' : 'nba-stats-leaders-season-2026-27-20261130.json'))
-    // the nflverse files through the relay (the NFL's Dossier blocks), real captures of 2026-12-03, answered only when a section asks (`nfl`: true for all five, 'fail' for a 500 on every one, or the
+    // the nflverse files through the relay (the NFL's Dossier blocks), real captures of 2026-12-03, answered only when a section asks (`nfl`: true for all six, 'fail' for a 500 on every one, or the
     // list of file names that 500 while the rest answer); otherwise unmocked (aborted) like the other services this check does not mock.
     if (p.startsWith('/nflverse/')) {
       const file = p.slice('/nflverse/'.length)
-      const captures = { 'team_epa.json': 'nfl-team-epa-2026-12-03.json', 'team_epa_recent.json': 'nfl-team-epa-recent-2026-12-03.json', 'ngs-passing.json': 'nfl-ngs-passing-2026-12-03.json', 'ngs-rushing.json': 'nfl-ngs-rushing-2026-12-03.json', 'ngs-receiving.json': 'nfl-ngs-receiving-2026-12-03.json' }
+      const captures = { 'team_epa.json': 'nfl-team-epa-2026-12-03.json', 'team_epa_recent.json': 'nfl-team-epa-recent-2026-12-03.json', 'ngs-passing.json': 'nfl-ngs-passing-2026-12-03.json', 'ngs-rushing.json': 'nfl-ngs-rushing-2026-12-03.json', 'ngs-receiving.json': 'nfl-ngs-receiving-2026-12-03.json', 'nfl-injuries.json': 'nfl-injuries-2026-12-03.json' }
       if (nfl === null) return route.abort()
       if (nfl === 'fail' || (Array.isArray(nfl) && nfl.includes(file))) return json(route, { error: 'down' }, 500)
       return captures[file] ? json(route, fx(captures[file])) : json(route, { error: 'not mocked' }, 404)
@@ -1592,8 +1592,18 @@ const main = async () => {
         const note = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)?.textContent ?? ''
         return { season: block('dossier-nfl-season'), recent: block('dossier-nfl-recent'), players: block('dossier-nfl-players'),
           seasonNote: note('dossier-nfl-season-cannot'), recentNote: note('dossier-nfl-recent-cannot'), playersNote: note('dossier-nfl-players-cannot'), open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
+      // the injury block is on the Lineups & Venue tab (the prototype's "Unavailable / Injury Watch")
+      const lineupsTab = await P.page.$('.dossier__tab[data-tab="lineups"]')
+      let lineups = { tab: false, injuries: null, injuriesNote: '' }
+      if (lineupsTab) {
+        await lineupsTab.click(); await P.page.waitForTimeout(300)
+        lineups = { tab: true, ...(await P.page.evaluate(() => {
+          const b = document.querySelector('#inspector-drawer [data-testid="dossier-nfl-injuries"]')
+          return { injuries: b ? { title: b.querySelector('h3')?.textContent ?? '', rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: b.querySelector('.dossier__source')?.textContent ?? '' } : null,
+            injuriesNote: document.querySelector('#inspector-drawer [data-testid="dossier-nfl-injuries-cannot"]')?.textContent ?? '' } })) }
+      }
       const asked = P.seen.map(u => new URL(u)).filter(u => u.pathname.startsWith('/nflverse/')).map(u => u.pathname.slice('/nflverse/'.length)).sort()
-      await P.page.close(); return { ...r, asked, errors: P.errors }
+      await P.page.close(); return { ...r, lineups, asked, errors: P.errors }
     }
     const ok = await dossier({ nfl: true })
     check('NFL Dossier: the Rams and the Chiefs on EPA per play and success rate, each with its rank of 32 (defense: lowest allowed is 1), credited to nflverse',
@@ -1607,7 +1617,11 @@ const main = async () => {
       JSON.stringify(ok.players?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Quarterback', 'Matthew Stafford · CPOE +0.5 · 2.70 s to throw', 'Patrick Mahomes · CPOE -0.5 · 2.73 s to throw'],
         ['Lead rusher', 'Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61', 'Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38'], ['Lead receiver', 'Puka Nacua · separation 3.2 yd · YAC+ +1.1', 'Josh Downs · separation 2.9 yd · YAC+ +0.6']])
         && ok.players?.source === "Source: nflverse Next Gen Stats, the club's leader by attempts or targets", JSON.stringify(ok.players))
-    check('the five nflverse files are each asked for exactly once, and the page has no error', JSON.stringify(ok.asked) === JSON.stringify(['ngs-passing.json', 'ngs-receiving.json', 'ngs-rushing.json', 'team_epa.json', 'team_epa_recent.json']) && ok.errors.length === 0, JSON.stringify({ asked: ok.asked, errors: ok.errors }))
+    check('NFL Dossier, Lineups & Venue tab: Unavailable / Injury Watch gives each club\'s report week, who is Out and Questionable by name and cause, and how many more are listed with no game designation',
+      ok.lineups.tab && ok.lineups.injuries?.title === 'Unavailable / Injury Watch' && JSON.stringify(ok.lineups.injuries?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Report', 'week 13', 'week 13'], ['Out', 'Coleman Shelton (C) · Hamstring', 'Jalen Royals (WR) · Ankle; Jaylon Moore (T) · Ankle; Omarr Norman-Lott (DT) · Not injury related - personal matter; Trey Smith (G) · Ankle'],
+        ['Questionable', 'none', 'Joshua Ezeudu (G) · Foot; Peter Woods (DT) · Neck'], ['Others on the report', '9, no game designation', '7, no game designation']])
+        && ok.lineups.injuries?.source === 'Source: nflverse injury reports, updated 2026-12-03', JSON.stringify(ok.lineups))
+    check('the six nflverse files are each asked for exactly once, and the page has no error', JSON.stringify(ok.asked) === JSON.stringify(['nfl-injuries.json', 'ngs-passing.json', 'ngs-receiving.json', 'ngs-rushing.json', 'team_epa.json', 'team_epa_recent.json']) && ok.errors.length === 0, JSON.stringify({ asked: ok.asked, errors: ok.errors }))
     // a slate with no NFL game spends nothing on the NFL feeds
     {
       const none = await open(`/?date=${DAY}`, { nfl: true })
@@ -1615,13 +1629,21 @@ const main = async () => {
       await none.page.close()
     }
     const down = await dossier({ nfl: 'fail' })
-    check('when every nflverse file fails each block says so, in its own words, and draws no numbers',
+    check('when every nflverse file fails each block (the injury report included) says so, in its own words, and draws no numbers',
       down.season === null && down.recent === null && down.players === null && /^NFL team stats unavailable: NFL team EPA \(.+\)$/.test(down.seasonNote) && /^NFL recent form unavailable: NFL recent EPA \(.+\)$/.test(down.recentNote)
-        && /^NFL key players unavailable: NFL Next Gen Stats \(.+\)$/.test(down.playersNote) && down.errors.length === 0, JSON.stringify(down))
+        && /^NFL key players unavailable: NFL Next Gen Stats \(.+\)$/.test(down.playersNote) && down.lineups.injuries === null && /^NFL injury report unavailable: NFL injury report \(.+\)$/.test(down.lineups.injuriesNote) && down.errors.length === 0, JSON.stringify(down))
     const one = await dossier({ nfl: ['ngs-passing.json'] })
     check('one failed file does not take the others down: the passing file is named beside the rusher and receiver rows, and the EPA blocks still draw',
       one.season?.rows.length === 4 && one.recent?.rows.length === 5 && one.players?.rows.length === 3 && one.players.rows[1][0] === 'Lead rusher' && one.players.rows[2][0] === 'Lead receiver'
         && /unavailable: quarterback: .+/.test(one.players?.source ?? '') && one.errors.length === 0, JSON.stringify(one.players))
+    const inj = await dossier({ nfl: ['nfl-injuries.json'] })
+    check('a failed injury file is named on the Lineups & Venue tab and draws no players, while the EPA and Next Gen Stats blocks still draw',
+      inj.lineups.injuries === null && /^NFL injury report unavailable: NFL injury report \(.+\)$/.test(inj.lineups.injuriesNote) && inj.season?.rows.length === 4 && inj.recent?.rows.length === 5 && inj.players?.rows.length === 4 && inj.errors.length === 0, JSON.stringify({ lineups: inj.lineups, season: inj.season?.rows.length, players: inj.players?.rows.length }))
+    // The Rams-Chiefs row has a venue, so its Lineups & Venue tab exists without the availability fact; with the venue taken off the row only the fact keeps the tab (found by Rule 90: a break of the fact stayed green).
+    const noVenue = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) g.venue = null; return JSON.stringify(b) })()
+    const nv = await dossier({ nfl: true, contextBody: noVenue })
+    check('an NFL game with no venue and no lineup still has its Lineups & Venue tab, because the injury report is on it',
+      nv.lineups.tab && nv.lineups.injuries?.title === 'Unavailable / Injury Watch' && nv.lineups.injuries?.rows.length === 5 && nv.errors.length === 0, JSON.stringify(nv.lineups))
   }
 
   console.log(`\n${pass}/${total} checks passed`)

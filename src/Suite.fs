@@ -6934,7 +6934,7 @@ let private finderRows () =
           3 ]
 
 let private dossierRows () =
-    let facts m l v : Dossier.Facts = { HasMarket = m; HasLineup = l; HasVenue = v }
+    let facts m l v : Dossier.Facts = { HasMarket = m; HasLineup = l; HasVenue = v; HasAvailability = false }
     [ Verify.check "Dossier.tabsFor: a game with everything offers all four tabs, in order"
           (fun (f: Dossier.Facts) -> Dossier.tabsFor f = [ Dossier.Overview; Dossier.Market; Dossier.LineupsVenue; Dossier.Provenance ])
           (facts true true true)
@@ -8168,7 +8168,8 @@ let private nflRows () =
     let passing = Fixtures.nflNgsPassing ()
     let rushing = Fixtures.nflNgsRushing ()
     let receiving = Fixtures.nflNgsReceiving ()
-    let feed () = Nfl.ofBodies (Ok season) (Ok recent) (Ok passing) (Ok rushing) (Ok receiving)
+    let injuries = Fixtures.nflInjuries ()
+    let feed () = Nfl.ofBodies (Ok season) (Ok recent) (Ok passing) (Ok rushing) (Ok receiving) (Ok injuries)
     let sources () : Nfl.Sources = match feed () with Nfl.Answered s -> s | Nfl.NotRead -> failwith "ofBodies answered nothing"
     let cells (o: Splits.Outcome) =
         match o with
@@ -8427,10 +8428,231 @@ let private nflRows () =
           empty
           rushing
 
+      // ── nfl-injuries.json: one row per player, his latest report ─────────────────────────────────────
+      Verify.check "nfl-injuries.json decodes to the 1268 players under ESPN's codes (37 for LAR, 49 for WSH, none under LA or WAS), the latest report being week 13"
+          (fun (json: string) ->
+              match Nfl.injuriesFromString json with
+              | Ok r ->
+                  List.length r.Rows = 1268
+                  && (r.Rows |> List.filter (fun p -> p.Club = "LAR") |> List.length) = 37
+                  && (r.Rows |> List.filter (fun p -> p.Club = "WSH") |> List.length) = 49
+                  && not (r.Rows |> List.exists (fun p -> p.Club = "LA" || p.Club = "WAS"))
+                  && r.Season = 2026
+                  && (r.Rows |> List.map (fun p -> p.Week) |> List.max) = 13
+              | Error _ -> false)
+          injuries
+          "{}"
+
+      Verify.check "nfl-injuries.json reads every status: 108 Out, 1 Doubtful (an older report), 210 Questionable and 949 with no game-day designation, counted over the 1268 rows"
+          (fun (json: string) ->
+              match Nfl.injuriesFromString json with
+              | Ok r ->
+                  let n (d: Nfl.Designation option) = r.Rows |> List.filter (fun p -> p.Designation = d) |> List.length
+                  n (Some Nfl.Out) = 108 && n (Some Nfl.Doubtful) = 1 && n (Some Nfl.Questionable) = 210 && n None = 949
+              | Error _ -> false)
+          injuries
+          (injuries.Replace("\"status\": \"Out\"", "\"status\": \"\""))
+
+      Verify.check "nfl-injuries.json refuses a status that is none of Out, Doubtful, Questionable or empty, naming it"
+          (failsWith Nfl.injuriesFromString [ "Probable" ])
+          (injuries.Replace("\"status\": \"Questionable\"", "\"status\": \"Probable\""))
+          injuries
+
+      Verify.check "nfl-injuries.json refuses a null status rather than reading it as no designation, naming the field"
+          (failsWith Nfl.injuriesFromString [ "status"; "null" ])
+          (injuries.Replace("\"status\": \"\"", "\"status\": null"))
+          injuries
+
+      Verify.check "nfl-injuries.json refuses week 0 and a week that is not whole"
+          (fun (json: string) ->
+              failsWith Nfl.injuriesFromString [ "not a week of the season" ] (json.Replace("\"week\": 13,", "\"week\": 0,"))
+              && failsWith Nfl.injuriesFromString [ "not a whole count" ] (json.Replace("\"week\": 13,", "\"week\": 13.5,")))
+          injuries
+          "{}"
+
+      Verify.check "nfl-injuries.json refuses a player with no name, naming the field"
+          (failsWith Nfl.injuriesFromString [ "name is empty" ])
+          (injuries.Replace("\"name\": \"Josh Sweat\"", "\"name\": \"\""))
+          injuries
+
+      Verify.check "nfl-injuries.json refuses a club that is none of the 32, naming it"
+          (failsWith Nfl.injuriesFromString [ "ARX" ])
+          (injuries.Replace("\"name\": \"Josh Sweat\", \"team\": \"ARI\"", "\"name\": \"Josh Sweat\", \"team\": \"ARX\""))
+          injuries
+
+      Verify.check "nfl-injuries.json refuses an empty report, never returning one"
+          (failsWith Nfl.injuriesFromString [ "no players" ])
+          empty
+          injuries
+
+      // ── a club's report at ITS latest week ──────────────────────────────────────────────────────────
+      Verify.check "Chiefs: week 13, four Out and two Questionable by name, seven more on the report with no game designation (the real file)"
+          (fun (undesignated: int) ->
+              match Nfl.injuriesFromString injuries with
+              | Ok r ->
+                  match Nfl.availabilityOf r.Rows "KC" with
+                  | Some v ->
+                      v.Week = 13
+                      && (v.Out |> List.map (fun p -> p.Name)) = [ "Jalen Royals"; "Jaylon Moore"; "Omarr Norman-Lott"; "Trey Smith" ]
+                      && (v.Questionable |> List.map (fun p -> p.Name)) = [ "Joshua Ezeudu"; "Peter Woods" ]
+                      && List.isEmpty v.Doubtful
+                      && v.NotDesignated = undesignated
+                  | None -> false
+              | Error _ -> false)
+          7
+          8
+
+      Verify.check "Rams (LA in the file): week 13, Shelton Out, nobody else designated, nine more on the report"
+          (fun (undesignated: int) ->
+              match Nfl.injuriesFromString injuries with
+              | Ok r ->
+                  match Nfl.availabilityOf r.Rows "LAR" with
+                  | Some v -> v.Week = 13 && (v.Out |> List.map (fun p -> p.Name)) = [ "Coleman Shelton" ] && List.isEmpty v.Questionable && v.NotDesignated = undesignated
+                  | None -> false
+              | Error _ -> false)
+          9
+          10
+
+      Verify.check "a club on a bye is read at ITS latest week: the Ravens' report is week 12 while the Chiefs' is week 13"
+          (fun (club: string, week: int) ->
+              match Nfl.injuriesFromString injuries with
+              | Ok r -> (Nfl.availabilityOf r.Rows club |> Option.map (fun v -> v.Week)) = Some week
+              | Error _ -> false)
+          ("BAL", 12)
+          ("BAL", 13)
+
+      Verify.check "26 clubs report week 13 and 6 (the byes) week 12, counted over all 32 clubs"
+          (fun (rows: Nfl.Listed list) ->
+              let weeks = Nfl.clubs |> List.map (fun c -> Nfl.availabilityOf rows c.Code |> Option.map (fun v -> v.Week))
+              (weeks |> List.filter (fun w -> w = Some 13) |> List.length) = 26 && (weeks |> List.filter (fun w -> w = Some 12) |> List.length) = 6)
+          (match Nfl.injuriesFromString injuries with Ok r -> r.Rows | Error _ -> [])
+          (match Nfl.injuriesFromString injuries with Ok r -> r.Rows |> List.map (fun p -> { p with Week = 13 }) | Error _ -> [])
+
+      Verify.check "a player whose only row is older than his club's latest week is not on the report (Gillikin, week 6, Cardinals' latest week 13)"
+          (fun (rows: Nfl.Listed list) ->
+              (rows |> List.exists (fun p -> p.Name = "Blake Gillikin" && p.Week = 6))
+              && (match Nfl.availabilityOf rows "ARI" with
+                  | Some v -> not (v.Questionable |> List.exists (fun p -> p.Name = "Blake Gillikin"))
+                  | None -> false))
+          (match Nfl.injuriesFromString injuries with Ok r -> r.Rows | Error _ -> [])
+          (match Nfl.injuriesFromString injuries with Ok r -> r.Rows |> List.filter (fun p -> p.Club <> "ARI" || p.Week <= 6) | Error _ -> [])
+
+      Verify.check "a club the report does not list has no availability, and the file order does not decide the order of the names"
+          (fun (rows: Nfl.Listed list, club: string) ->
+              (Nfl.availabilityOf rows club).IsNone
+              && (match Nfl.availabilityOf (List.rev rows) "KC" with
+                  | Some v -> (v.Out |> List.map (fun p -> p.Name)) = [ "Jalen Royals"; "Jaylon Moore"; "Omarr Norman-Lott"; "Trey Smith" ]
+                  | None -> false))
+          ((match Nfl.injuriesFromString injuries with Ok r -> r.Rows | Error _ -> []), "KX")
+          ((match Nfl.injuriesFromString injuries with Ok r -> r.Rows | Error _ -> []), "KC")
+
+      // ── the Dossier's availability block ────────────────────────────────────────────────────────────
+      Verify.check "Unavailable / Injury Watch (Rams v Chiefs): the report's week, who is Out and Questionable by name and cause, and how many more are listed, from the real capture; no Doubtful row when neither club has one"
+          (fun (home: string, away: string) ->
+              let got = cells (Splits.nflAvailabilityFor (feed ()) Sport.NFL home away)
+              got = Some(
+                  "nflverse injury reports, updated 2026-12-03",
+                  [ ("Report", "week 13", "week 13")
+                    ("Out", "Coleman Shelton (C) · Hamstring", "Jalen Royals (WR) · Ankle; Jaylon Moore (T) · Ankle; Omarr Norman-Lott (DT) · Not injury related - personal matter; Trey Smith (G) · Ankle")
+                    ("Questionable", "none", "Joshua Ezeudu (G) · Foot; Peter Woods (DT) · Neck")
+                    ("Others on the report", "9, no game designation", "7, no game designation") ]
+              ))
+          (rams, chiefs)
+          (chiefs, rams)
+
+      Verify.check "a club on a bye shows its own week beside the other's (Ravens v Chiefs: week 12 and week 13)"
+          (fun (home: string, away: string) ->
+              match cells (Splits.nflAvailabilityFor (feed ()) Sport.NFL home away) with
+              | Some(_, rows) -> rows |> List.exists (fun r -> r = ("Report", "week 12", "week 13"))
+              | None -> false)
+          ("Ravens", chiefs)
+          (chiefs, "Ravens")
+
+      Verify.check "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows"
+          (fun (home: string, away: string) ->
+              let got = cells (Splits.nflAvailabilityFor (feed ()) Sport.NFL home away)
+              got = Some(
+                  "nflverse injury reports, updated 2026-12-03",
+                  [ ("Report", "week 13", "week 13")
+                    ("Out, doubtful or questionable", "none", "none")
+                    ("Others on the report", "11, no game designation", "4, no game designation") ]
+              ))
+          ("Cardinals", "Bills")
+          (rams, chiefs)
+
+      Verify.check "a Doubtful player is drawn in his own row, named, and a Doubtful row appears only then (a hand-built report: the real file has none at any club's latest week)"
+          (fun (club: string) ->
+              let player name club' d : Nfl.Listed = { Name = name; Club = club'; Position = "WR"; Week = 13; Designation = d; Injury = "Knee" }
+              let report : Nfl.InjuryReport =
+                  { Updated = "2026-12-03T00:00:00Z"
+                    Season = 2026
+                    Rows = [ player "Pat Doubtful" club (Some Nfl.Doubtful); player "Sam Chief" "KC" None ] }
+              let f = Nfl.Answered { sources () with Injuries = Ok report }
+              match cells (Splits.nflAvailabilityFor f Sport.NFL rams chiefs) with
+              | Some(_, rows) -> rows |> List.exists (fun r -> r = ("Doubtful", "Pat Doubtful (WR) · Knee", "none")) && not (rows |> List.exists (fun (l, _, _) -> l = "Out" || l = "Questionable"))
+              | None -> false)
+          "LAR"
+          "MIN"
+
+      Verify.check "a designated player whose report gives no cause is printed by name and position alone, with no dangling separator"
+          (fun (cause: string) ->
+              let player name club d inj : Nfl.Listed = { Name = name; Club = club; Position = "WR"; Week = 13; Designation = d; Injury = inj }
+              let report : Nfl.InjuryReport =
+                  { Updated = "2026-12-03T00:00:00Z"
+                    Season = 2026
+                    Rows = [ player "Pat Plain" "LAR" (Some Nfl.Out) cause; player "Sam Chief" "KC" None "" ] }
+              let f = Nfl.Answered { sources () with Injuries = Ok report }
+              match cells (Splits.nflAvailabilityFor f Sport.NFL rams chiefs) with
+              | Some(_, rows) -> rows |> List.exists (fun r -> r = ("Out", "Pat Plain (WR)", "none"))
+              | None -> false)
+          ""
+          "Knee"
+
+      Verify.check "a report that does not list a club makes the block Cannot, naming THAT club (the away club, then the home club)"
+          (fun (club: string, named: string) ->
+              match Nfl.injuriesFromString injuries with
+              | Error _ -> false
+              | Ok full ->
+                  let f = Nfl.Answered { sources () with Injuries = Ok { full with Rows = full.Rows |> List.filter (fun p -> p.Club <> club) } }
+                  cannotText (Splits.nflAvailabilityFor f Sport.NFL rams chiefs) = sprintf "NFL injury report (%s is not in the report)" named)
+          ("KC", "Kansas City Chiefs")
+          ("MIN", "Kansas City Chiefs")
+
+      Verify.check "a report that does not list the home club names the home club"
+          (fun (club: string, named: string) ->
+              match Nfl.injuriesFromString injuries with
+              | Error _ -> false
+              | Ok full ->
+                  let f = Nfl.Answered { sources () with Injuries = Ok { full with Rows = full.Rows |> List.filter (fun p -> p.Club <> club) } }
+                  cannotText (Splits.nflAvailabilityFor f Sport.NFL rams chiefs) = sprintf "NFL injury report (%s is not in the report)" named)
+          ("LAR", "Los Angeles Rams")
+          ("MIN", "Los Angeles Rams")
+
+      Verify.check "an injury report not read yet, and one that failed with its own reason, are Cannot and say so; another sport gets no block"
+          (fun (f: Nfl.Feed) ->
+              isCannot (Splits.nflAvailabilityFor Nfl.NotRead Sport.NFL rams chiefs)
+              && (cannotText (Splits.nflAvailabilityFor f Sport.NFL rams chiefs)).Contains "boom"
+              && Splits.nflAvailabilityFor (feed ()) Sport.NBA rams chiefs = Splits.NotApplicable)
+          (Nfl.Answered { sources () with Injuries = Error "boom" })
+          (feed ())
+
+      Verify.check "an availability report alone gives a game the Lineups & Venue tab, and without one (and no lineup or venue) the tab is not offered"
+          (fun (f: Dossier.Facts) -> List.contains Dossier.LineupsVenue (Dossier.tabsFor f))
+          { HasMarket = false; HasLineup = false; HasVenue = false; HasAvailability = true }
+          { HasMarket = false; HasLineup = false; HasVenue = false; HasAvailability = false }
+
+      Verify.check "the injury file fails on its own: a failed injury body leaves the EPA and Next Gen Stats sources intact"
+          (fun (injuryBody: Result<string, string>) ->
+              match Nfl.ofBodies (Ok season) (Ok recent) (Ok passing) (Ok rushing) (Ok receiving) injuryBody with
+              | Nfl.Answered s -> s.SeasonEpa.IsOk && s.RecentEpa.IsOk && s.Passing.IsOk && s.Rushing.IsOk && s.Receiving.IsOk && (match s.Injuries with Error why -> why = "injury-boom" | Ok _ -> false)
+              | Nfl.NotRead -> false)
+          (Error "injury-boom")
+          (Ok injuries)
+
       // ── what the page has read ─────────────────────────────────────────────────────────────────────
       Verify.check "each file is decoded on its own: one failed body fails only its own source"
           (fun (recentBody: Result<string, string>) ->
-              match Nfl.ofBodies (Ok season) recentBody (Ok passing) (Ok rushing) (Ok receiving) with
+              match Nfl.ofBodies (Ok season) recentBody (Ok passing) (Ok rushing) (Ok receiving) (Ok injuries) with
               | Nfl.Answered s ->
                   s.SeasonEpa.IsOk && s.Passing.IsOk && s.Rushing.IsOk && s.Receiving.IsOk
                   && (match s.RecentEpa with Error why -> why = "boom" | Ok _ -> false)
@@ -8442,7 +8664,7 @@ let private nflRows () =
           (fun (f: Nfl.Feed) ->
               match f with
               | Nfl.Answered s ->
-                  [ s.SeasonEpa.IsError; s.RecentEpa.IsError; s.Passing.IsError; s.Rushing.IsError; s.Receiving.IsError ] |> List.forall id
+                  [ s.SeasonEpa.IsError; s.RecentEpa.IsError; s.Passing.IsError; s.Rushing.IsError; s.Receiving.IsError; s.Injuries.IsError ] |> List.forall id
                   && (match s.SeasonEpa with Error why -> why.Contains "pinned capture" | Ok _ -> false)
               | Nfl.NotRead -> false)
           Nfl.pinned
