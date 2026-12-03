@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { GOOD } from './mutation-lib.mjs'
+import { GOOD, runExitStatus } from './mutation-lib.mjs'
 
 /** Pure. `shards`: parsed shard files. `tableIds`: every id the table holds. */
 export const mergeShards = (shards, tableIds) => {
@@ -37,6 +37,9 @@ const selfTest = () => {
   eq('two shards merge', mergeShards([{ records: [rec('a')] }, { records: [rec('b')] }], ['a', 'b']).coverage, 'checked 2 of 2 mutations in the table')
   eq('no shards is not ok', mergeShards([], ['a']).ok, false)
   eq('retry counts name the entries whose build needed a second attempt, per build', retryCounts([{ id: 'a', buildAttempts: 2 }, { id: 'b', restoreAttempts: 3 }, { id: 'c' }, { id: 'd', restoreAttempts: 1 }, { id: 'e', buildAttempts: 2, restoreAttempts: 2 }]), { mutated: ['a', 'e'], restore: ['b', 'e'] })
+  // a shard's own exit status and the merge's judgment of the same records must not disagree (2026-12-03: a stop on a shard's last entry exited 0 while the merge refused the run)
+  const sets = [[rec('a'), rec('b')], [rec('a'), rec('b', 'SURVIVED')], [rec('a'), rec('b', 'CAUGHT', false)], [rec('a', 'CAUGHT', false), rec('b')]]
+  eq('a shard exits non-zero exactly when the merge refuses its records (all good; a survivor; the last, then the first, not restored clean)', sets.map(rs => [runExitStatus(rs, rs.length), mergeShards([{ records: rs }], rs.map(r => r.id)).ok ? 0 : 1]), [[0, 0], [1, 1], [1, 1], [1, 1]])
   const n0 = bad.length; eq('MUST-FAIL', mergeShards([{ records: [rec('a', 'SURVIVED')] }], ['a']).ok, true)
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }

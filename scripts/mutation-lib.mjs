@@ -67,6 +67,13 @@ export const verdictOf = ({ built, compilerError, expectCompileError, digestChan
 /** Verdicts that mean "the suite defends this claim". Everything else is a failure of the table or of the suite. */
 export const GOOD = new Set(['CAUGHT', 'COMPILER-CAUGHT'])
 
+/** The exit status of a run, 1 or 0. 1 when any entry's verdict is not good, when the run stopped before every selected entry ran, or when ANY entry left the tree not restored clean.
+ *  The last clause is the one the count cannot see: a stop on the LAST selected entry leaves `records.length === selectedCount`, so until 2026-12-03 the engine printed STOP, wrote
+ *  `restoredClean: false` and exited 0 (measured on the real engine with a compiler crash injected). The merge applies this same rule to the same records (mergeShards: notGood),
+ *  so a shard's own job and the merge agree about what a pass is. */
+export const runExitStatus = (records, selectedCount) =>
+  records.some(r => !GOOD.has(r.verdict) || r.restoredClean === false) || records.length !== selectedCount ? 1 : 0
+
 /** Every id in exactly one of n shards (positions i-1, i-1+n, ...). */
 export const shardOf = (ids, i, n) => ids.filter((_, k) => k % n === i - 1)
 export const parseShard = text => {

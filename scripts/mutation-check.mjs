@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync
 import { tmpdir } from 'node:os'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sha, anchorCount, applyOnce, failingRows, isCompilerCrash, failureHead, retryNote, stopLine, HARNESS_ROWS, verdictOf, GOOD, shardOf, parseShard, planHeal, coverageLine } from './mutation-lib.mjs'
+import { sha, anchorCount, applyOnce, failingRows, isCompilerCrash, failureHead, retryNote, stopLine, HARNESS_ROWS, verdictOf, GOOD, runExitStatus, shardOf, parseShard, planHeal, coverageLine } from './mutation-lib.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
@@ -132,6 +132,12 @@ const selfTest = () => {
   eq('red for the named reason', verdictOf({ ...base, failing: ['the named row'], caughtBy: 'named' }), 'CAUGHT')
   eq('a crash with no failing row is not a catch', verdictOf({ ...base, failing: [] }), 'CRASHED')
   eq('only CAUGHT and COMPILER-CAUGHT are good', [...GOOD].sort(), ['CAUGHT', 'COMPILER-CAUGHT'])
+  // the exit status of a run (2026-12-03: a stop on the LAST selected entry left records.length === selected.length, and the engine printed STOP, wrote restoredClean false, and exited 0)
+  const good = id => ({ id, verdict: 'CAUGHT', restoredClean: true })
+  eq('runExitStatus: every selected entry caught and restored clean is 0', runExitStatus([good('a'), good('b')], 2), 0)
+  eq('runExitStatus: an entry that was not caught is 1', runExitStatus([good('a'), { ...good('b'), verdict: 'SURVIVED' }], 2), 1)
+  eq('runExitStatus: a run that stopped before every selected entry ran is 1', runExitStatus([good('a')], 2), 1)
+  eq('runExitStatus: a tree not restored clean is 1, on the only entry, the last one and the first', [runExitStatus([{ ...good('a'), restoredClean: false }], 1), runExitStatus([good('a'), { ...good('b'), restoredClean: false }], 2), runExitStatus([{ ...good('a'), restoredClean: false }, good('b')], 2)], [1, 1, 1])   // the lone entry is what a reversed test cannot satisfy: with a clean neighbour, flagging the neighbour looks the same
   eq('shards cover every id once', [1, 2, 3].flatMap(i => shardOf(['a', 'b', 'c', 'd', 'e'], i, 3)).sort(), ['a', 'b', 'c', 'd', 'e'])
   eq('heal plan: clean', planHeal({ originalSha: 'x' }, 'x'), 'clear-marker')
   eq('heal plan: mutated', planHeal({ originalSha: 'x' }, 'y'), 'restore-from-backup')
@@ -231,7 +237,7 @@ const main = async () => {
   mkdirSync(dirname(resolve(ROOT, outFile)), { recursive: true })
   writeFileSync(resolve(ROOT, outFile), JSON.stringify(out, null, 2) + '\n')
   console.log(JSON.stringify(tally), '\n' + out.coverage)
-  process.exit(bad.length || records.length !== selected.length ? 1 : 0)
+  process.exit(runExitStatus(records, selected.length))
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

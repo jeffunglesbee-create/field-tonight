@@ -37,7 +37,7 @@ No behaviour of the retry changed: still `BUILD_ATTEMPTS` 3, each retry from an 
   fi
   exec "/usr/bin/dotnet" "$@"
   ```
-- **Not covered (Rule 91):** a REAL compiler crash cannot be provoked on demand, so what a real crash's text looks like is exactly what the next event will show; the two print calls in `main()` are covered by the one-off end-to-end run above and by the `retryNote` and `stopLine` unit checks, not by a committed self-test (a self-test does not run `main`).
+- **Not covered (Rule 91):** a REAL compiler crash cannot be provoked on demand, so what a real crash's text looks like is exactly what the next event will show; the two print calls in `main()` were covered by the one-off end-to-end run above and by the `retryNote` and `stopLine` unit checks, not by a committed self-test (a self-test does not run `main`). **Closed later the same day:** `scripts/proof-engine-main.mjs` (`outbox/cc-session-2026-12-03-engine-exit-status.md`) now runs the real `main` against a fake compiler in `verify` and the gate, with a scenario and a broken copy of the engine for each print call.
 
 ## Observed, not changed (TOUCH-ONLY-A, Rule 69)
 

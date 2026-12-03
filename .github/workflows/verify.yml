@@ -94,6 +94,10 @@ jobs:
       # six broken copies of it and two of the workflow each caught. About 12 s.
       - name: The mutation record's commit step (proof)
         run: node scripts/proof-commit-record.mjs
+      # What mutation-check.mjs's main() does, run end to end against a fake compiler (a shim in front of dotnet): its exit status (a stop on the LAST selected entry used to exit 0),
+      # the STOP line, the entry's retry note. Five scenarios and five broken copies of the engine, each caught. About 3 s.
+      - name: The mutation engine's main (proof)
+        run: node scripts/proof-engine-main.mjs
       - name: Install Chromium
         timeout-minutes: 5
         run: npx playwright install chromium
