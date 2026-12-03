@@ -62,6 +62,14 @@ crash-safe lock files and watch builder, and the laboratory's row-confidence and
 Each is a task with its own done condition, not a promise. **Also added 2026-11-28:** `scripts/confidence.mjs` and `scripts/mutation-record-check.mjs` (the gate); the
 outbox-pairing rule enforced three ways (`scripts/staged-outbox-check.mjs`: git hook, Claude hook, and a `verify.yml` step over every commit in a push).
 
+## Data jobs: this repo writes one file to the relay's R2
+
+`nfl-team-epa-recent.yml` (Mondays 07:30 UTC, and on dispatch) runs `scripts/build-team-epa-recent.py`: each NFL team's EPA per play over the last 4 weeks beside its season to date, written to the relay's
+R2 bucket and served at `GET /nflverse/team_epa_recent.json`. Ported 2026-12-03 from jubilant-bassoon (owner: "port ... everything built in jubilant bassoon to field-tonight"; the relay's
+`docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md` item 2). R2 is the ONLY sink: no committed copy and no fallback, so a missing credential, an unsuccessful write, an empty table or a read-back that
+differs fails the job. `CLOUDFLARE_API_TOKEN` can write R2 (tested: run 47194484461 wrote and read back `nfl/2026/team_epa_recent.json`). The self-test, `scripts/test-team-epa-recent.py` (30 checks, 31 mutants),
+runs in `verify.yml` and in the gate's `harness-self-tests` row. This repo does NOT yet have a consumer of that file: `src/` has no NFL EPA decoder (`outbox/cc-session-2026-12-03-nfl-recent-epa-port.md`).
+
 ## Standing instructions (owner, in force in every FIELD repo)
 
 - Every commit goes directly to `main`. No feature branch, no PR: a PR waits on a human merge, which is not automated.
