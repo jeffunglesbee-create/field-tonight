@@ -48,6 +48,9 @@ jobs:
         run: |
           node scripts/check-record-commits.mjs --self-test
           node scripts/check-record-commits.mjs
+      # The NFL recent-EPA builder (scripts/build-team-epa-recent.py) and its loud-failing R2 publish, with the mutants of both. Offline; a stub stands in for pyarrow.
+      - name: The NFL recent-EPA builder (self-test and mutants)
+        run: python3 scripts/test-team-epa-recent.py
       - name: The scaffold check's own logic, before it judges anything
         run: node scripts/check-scaffold.mjs --self-test
       - name: Restore the F# tools

@@ -1,0 +1,35 @@
+# NFL team EPA/play, the last 4 weeks against season-to-date -> the relay's R2 bucket (served at GET /nflverse/team_epa_recent.json).
+#
+# PORTED 2026-12-03 from jubilant-bassoon's nfl-ngs-update.yml (section 7b of build-ngs-data.py), at the owner's direction: the builds belong in field-tonight
+# (field-relay-nba docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md item 2). One sink, R2, and no committed copy: a missing credential, a refused write or a
+# read-back that differs fails this job. Monday 07:30Z, thirty minutes after jubilant's weekly nflverse job, so the two never write at the same minute.
+#
+# CLOUDFLARE_API_TOKEN is this repo's deploy token. Whether it may WRITE to R2 is not known until this runs: the first dispatch is that test, and a 403 fails the job
+# with Cloudflare's own error. If it does, the fix is a token with R2 write on the field-relay-data bucket (the owner's to issue), not a fallback.
+name: nfl-team-epa-recent
+
+on:
+  schedule:
+    - cron: '30 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pyarrow
+        run: pip install pyarrow -q
+      - name: Self-test the builder (aggregation, publish, loud failure, with its mutants)
+        run: python3 scripts/test-team-epa-recent.py
+      - name: Build the table and write it to R2
+        env:
+          CLOUDFLARE_ACCOUNT_ID: b57e9af57ab46c52ca9215804e689c29
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 scripts/build-team-epa-recent.py
