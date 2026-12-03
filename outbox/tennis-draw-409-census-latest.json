@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T18:37:11.366Z",
+  "generated_at": "2026-12-03T18:43:21.594Z",
   "end": "2026-12-03",
   "days": 7,
   "dayStat": [
@@ -75,6 +75,34 @@
       "error": "a player appears twice in one round",
       "shapes": [
         "scheduled-twin"
+      ],
+      "twins": [
+        {
+          "round": "Round of 32",
+          "playerId": 63,
+          "rows": [
+            {
+              "id": 62220,
+              "p1": 7501,
+              "p2": 63,
+              "n1": "V.  Vargas",
+              "n2": "L. Pigossi",
+              "status": "finished",
+              "date": "2026-11-30T19:00:00+00:00",
+              "round": "Round of 32"
+            },
+            {
+              "id": 62207,
+              "p1": 1983,
+              "p2": 63,
+              "n1": "V. Vargas",
+              "n2": "L. Pigossi",
+              "status": "scheduled",
+              "date": "2026-11-30T17:20:00+00:00",
+              "round": "Round of 32"
+            }
+          ]
+        }
       ]
     },
     {
@@ -99,6 +127,216 @@
         "same-fixture-twice",
         "same-fixture-twice",
         "same-fixture-twice"
+      ],
+      "twins": [
+        {
+          "round": "Semifinals",
+          "playerId": 1982,
+          "rows": [
+            {
+              "id": 62441,
+              "p1": 1982,
+              "p2": 2150,
+              "n1": "M. Bulbarella",
+              "n2": "M. Maruca",
+              "status": "finished",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62437,
+              "p1": 1982,
+              "p2": 2150,
+              "n1": "M. Bulbarella",
+              "n2": "M. Maruca",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 2150,
+          "rows": [
+            {
+              "id": 62441,
+              "p1": 1982,
+              "p2": 2150,
+              "n1": "M. Bulbarella",
+              "n2": "M. Maruca",
+              "status": "finished",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62437,
+              "p1": 1982,
+              "p2": 2150,
+              "n1": "M. Bulbarella",
+              "n2": "M. Maruca",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 2151,
+          "rows": [
+            {
+              "id": 62440,
+              "p1": 2151,
+              "p2": 2153,
+              "n1": "A. D. Duarte",
+              "n2": "C. C. Sosa",
+              "status": "finished",
+              "date": "2026-12-03T15:20:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62436,
+              "p1": 2151,
+              "p2": 2153,
+              "n1": "A. D. Duarte",
+              "n2": "C. C. Sosa",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 2153,
+          "rows": [
+            {
+              "id": 62440,
+              "p1": 2151,
+              "p2": 2153,
+              "n1": "A. D. Duarte",
+              "n2": "C. C. Sosa",
+              "status": "finished",
+              "date": "2026-12-03T15:20:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62436,
+              "p1": 2151,
+              "p2": 2153,
+              "n1": "A. D. Duarte",
+              "n2": "C. C. Sosa",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 6986,
+          "rows": [
+            {
+              "id": 62439,
+              "p1": 6986,
+              "p2": 2149,
+              "n1": "S. Meabe",
+              "n2": "H. Doldan",
+              "status": "scheduled",
+              "date": "2026-12-03T18:40:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62435,
+              "p1": 6986,
+              "p2": 2149,
+              "n1": "S. Meabe",
+              "n2": "H. Doldan",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 2149,
+          "rows": [
+            {
+              "id": 62439,
+              "p1": 6986,
+              "p2": 2149,
+              "n1": "S. Meabe",
+              "n2": "H. Doldan",
+              "status": "scheduled",
+              "date": "2026-12-03T18:40:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62435,
+              "p1": 6986,
+              "p2": 2149,
+              "n1": "S. Meabe",
+              "n2": "H. Doldan",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 7385,
+          "rows": [
+            {
+              "id": 62438,
+              "p1": 7385,
+              "p2": 2142,
+              "n1": "M. Sarno",
+              "n2": "A. V. Gobbi Monllau",
+              "status": "finished",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62434,
+              "p1": 7385,
+              "p2": 2142,
+              "n1": "M. Sarno",
+              "n2": "A. V. Gobbi Monllau",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "playerId": 2142,
+          "rows": [
+            {
+              "id": 62438,
+              "p1": 7385,
+              "p2": 2142,
+              "n1": "M. Sarno",
+              "n2": "A. V. Gobbi Monllau",
+              "status": "finished",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            },
+            {
+              "id": 62434,
+              "p1": 7385,
+              "p2": 2142,
+              "n1": "M. Sarno",
+              "n2": "A. V. Gobbi Monllau",
+              "status": "scheduled",
+              "date": "2026-12-03T13:00:00+00:00",
+              "round": "Semifinals"
+            }
+          ]
+        }
       ]
     },
     {
@@ -292,6 +530,60 @@
       "shapes": [
         "same-fixture-twice",
         "same-fixture-twice"
+      ],
+      "twins": [
+        {
+          "round": "Round of 32",
+          "playerId": 829,
+          "rows": [
+            {
+              "id": 62311,
+              "p1": 829,
+              "p2": 1299,
+              "n1": "M. Geerts",
+              "n2": "J. Vasamì",
+              "status": "scheduled",
+              "date": "2026-12-03T08:00:00+00:00",
+              "round": "Round of 32"
+            },
+            {
+              "id": 61891,
+              "p1": 829,
+              "p2": 1299,
+              "n1": "M. Geerts",
+              "n2": "J. Vasamì",
+              "status": "finished",
+              "date": "2026-12-01T12:40:00+00:00",
+              "round": "Round of 32"
+            }
+          ]
+        },
+        {
+          "round": "Round of 32",
+          "playerId": 1299,
+          "rows": [
+            {
+              "id": 62311,
+              "p1": 829,
+              "p2": 1299,
+              "n1": "M. Geerts",
+              "n2": "J. Vasamì",
+              "status": "scheduled",
+              "date": "2026-12-03T08:00:00+00:00",
+              "round": "Round of 32"
+            },
+            {
+              "id": 61891,
+              "p1": 829,
+              "p2": 1299,
+              "n1": "M. Geerts",
+              "n2": "J. Vasamì",
+              "status": "finished",
+              "date": "2026-12-01T12:40:00+00:00",
+              "round": "Round of 32"
+            }
+          ]
+        }
       ]
     },
     {
