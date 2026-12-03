@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -121,7 +121,7 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p.startsWith('/v2/games')) return u.searchParams.get('sport') === 'cbb' && cbb !== null ? (cbb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cbb)) : json(route, { games: [] })
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
     if (p === '/bsd/events/live') return json(route, fx('live-capture-bsd-events-live-20261126-2338Z.json'))
-    if (p === '/bsd/tennis/draw') return draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
+    if (p === '/bsd/tennis/draw') return drawRefusal ? json(route, drawRefusal, 409) : draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
     // stats.nba.com leagueLeaders through the relay (Scout's Gate B), answered from the real captures of 2026-11-30 only when asked: every other section runs with it unmocked (aborted).
     if (nbaStats && p === '/nba-stats/leagueLeaders') return json(route, fx(u.searchParams.get('Season') === 'All Time' ? 'nba-stats-leaders-career-20261130.json' : 'nba-stats-leaders-season-2026-27-20261130.json'))
     return route.abort()   // weather, the MLB schedule: unmocked on purpose; the page must name that, not crash
@@ -218,6 +218,17 @@ const main = async () => {
       status.state === 'failed' && /^FETCH FAILED/.test(status.text) && /Nothing is shown in its place/.test(status.text) && drawer.open && drawer.state === 'failed',
       JSON.stringify({ status, drawer }))
     check('...and no slate is shown in its place: no cards, and no request for a committed capture', (await page.$$eval('.desk-card', c => c.length)) === 0 && !seen.some(u => new URL(u).pathname.startsWith('/data/')))
+    check('...without a page error', errors.length === 0, errors.join(' | '))
+    await page.close()
+  }
+
+  // C2. a draw the relay refuses says why, in the relay's words (the 409 body is verbatim from /bsd/tennis/draw?tournament=367, 2026-12-03)
+  {
+    const refusal = { error: 'a player appears twice in one round', tournament: 367, season: '2026', duplicates: [{ round: 'Semifinals', playerId: 6986, matches: [62439, 62435] }], mainDrawMatches: 11 }
+    const { page, errors } = await open(`/?date=${DAY}&draw=367`, { drawRefusal: refusal })
+    await page.waitForFunction(() => /did not load/.test((document.getElementById('panel-draw') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {})
+    const t = await page.$eval('#panel-draw', e => e.textContent.replace(/\s+/g, ' ').trim())
+    check("a refused draw shows the relay's own reason and the status, and no URL", /The draw did not load\. The relay refused it \(HTTP 409\): a player appears twice in one round\./.test(t) && !/for URL/.test(t), t)
     check('...without a page error', errors.length === 0, errors.join(' | '))
     await page.close()
   }
