@@ -8153,6 +8153,452 @@ let private multiLeagueStandings () =
           (mlsJson.Replace("\"shortDisplayName\":\"Chicago\"", "\"shortDisplayName\":\"Columbus\""))
           mlsJson ]
 
+// ---------------------------------------------------------------------------
+// The NFL feeds and the Dossier's three NFL blocks (outbox/cc-session-2026-12-03-consumers-from-the-dossier-prototype.md)
+// ---------------------------------------------------------------------------
+//
+// The bodies are the REAL captures of 2026-12-03 (`test/fixtures/nfl-*-2026-12-03.json` and `standings-nfl-2026-12-03.json`, taken on a runner by `capture-feeds.yml`, run 47203030698; the five
+// nflverse files all answered `x-source: r2`). Literal values pinned below were read from those files by a one-off script, NOT computed by the code under test. The three files are formatted
+// differently (the team EPA and NGS files with ", " and ": ", the recent file compact), so each replacement below is anchored to its own file's text; a replacement that matched nothing would
+// leave the good body in the "must hold" slot and the row would report it, which is what `Verify.check` is for.
+
+let private nflRows () =
+    let season = Fixtures.nflTeamEpa ()
+    let recent = Fixtures.nflTeamEpaRecent ()
+    let passing = Fixtures.nflNgsPassing ()
+    let rushing = Fixtures.nflNgsRushing ()
+    let receiving = Fixtures.nflNgsReceiving ()
+    let feed () = Nfl.ofBodies (Ok season) (Ok recent) (Ok passing) (Ok rushing) (Ok receiving)
+    let sources () : Nfl.Sources = match feed () with Nfl.Answered s -> s | Nfl.NotRead -> failwith "ofBodies answered nothing"
+    let cells (o: Splits.Outcome) =
+        match o with
+        | Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away)))
+        | _ -> None
+    let isCannot (o: Splits.Outcome) = match o with Splits.Cannot _ -> true | _ -> false
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> why | _ -> ""
+    let failsWith (decode: string -> Result<'a, string>) (needles: string list) (json: string) =
+        match decode json with
+        | Error why -> needles |> List.forall (fun n -> why.Contains n)
+        | Ok _ -> false
+    let espnPairs () =
+        let d = Thoth.Json.Decode.field "abbreviation" Thoth.Json.Decode.string
+        let n = Thoth.Json.Decode.field "displayName" Thoth.Json.Decode.string
+        let team = Thoth.Json.Decode.field "team" (Thoth.Json.Decode.map2 (fun a b -> (a, b)) d n)
+        let entries = Thoth.Json.Decode.at [ "standings"; "entries" ] (Thoth.Json.Decode.list team)
+        Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "children" (Thoth.Json.Decode.list entries)) (Fixtures.standingsNfl ())
+        |> Result.map (List.concat >> List.sort)
+    let rams, chiefs = "Rams", "Chiefs"
+    let ari = "\"ARI\": {\"team\": \"ARI\""
+    let ariRow = "\"ARI\": {\"team\": \"ARI\", \"season\": 2026, \"offEpaPerPlay\": -0.05, \"defEpaPerPlay\": 0.107, \"offSuccessRate\": 0.441, \"offPlays\": 783}, "
+    let seaRecent = "\"SEA\":{\"team\":\"SEA\",\"window\":{\"fromWeek\":9,\"toWeek\":12,\"games\":3},\"recent\":{\"offEpaPerPlay\":0.022,"
+    let empty = "{\"updated\":\"x\",\"season\":2026,\"data\":{}}"
+
+    [ // ── the club table and the one vocabulary ──────────────────────────────────────────────────────────
+      Verify.check "Nfl.clubs is the 32 (abbreviation, name) pairs of ESPN's NFL standings capture, no more and no fewer"
+          (fun (clubs: Nfl.Club list) -> espnPairs () = Ok(clubs |> List.map (fun c -> c.Code, c.Name) |> List.sort))
+          Nfl.clubs
+          (List.tail Nfl.clubs)
+
+      Verify.check "Nfl.canonicalCode spells every club ESPN's way: LA is LAR, WAS is WSH, every other club is itself"
+          (fun (cases: (string * string) list) -> cases |> List.forall (fun (raw, want) -> Nfl.canonicalCode raw = Ok want))
+          [ ("LA", "LAR"); ("WAS", "WSH"); ("LAR", "LAR"); ("WSH", "WSH"); ("KC", "KC") ]
+          [ ("LA", "LA") ]
+
+      Verify.check "Nfl.canonicalCode refuses a code that is none of the 32 and names it"
+          (fun (raw: string) -> match Nfl.canonicalCode raw with Error why -> why.Contains raw | Ok _ -> false)
+          "XYZ"
+          "KC"
+
+      Verify.check "Nfl.canonicalCode refuses an empty code"
+          (fun (raw: string) -> (Nfl.canonicalCode raw).IsError)
+          ""
+          "LA"
+
+      // ── team_epa.json ──────────────────────────────────────────────────────────────────────────────
+      Verify.check "team_epa.json decodes to the 32 clubs under ESPN's codes (LAR and WSH, never LA and WAS), with ARI's real numbers"
+          (fun (json: string) ->
+              match Nfl.seasonFromString json with
+              | Ok t ->
+                  Map.count t.Rows = 32
+                  && Map.containsKey "LAR" t.Rows && Map.containsKey "WSH" t.Rows
+                  && not (Map.containsKey "LA" t.Rows) && not (Map.containsKey "WAS" t.Rows)
+                  && t.Season = 2026
+                  && t.Rows.["ARI"].OffEpaPerPlay = -0.05 && t.Rows.["ARI"].OffPlays = 783
+              | Error _ -> false)
+          season
+          "{}"
+
+      Verify.check "team_epa.json refuses a missing value, naming the club and the field, never reading zero"
+          (failsWith Nfl.seasonFromString [ "offEpaPerPlay"; "ARI" ])
+          (season.Replace("\"offEpaPerPlay\"", "\"offEpaPerPlayX\""))
+          season
+
+      Verify.check "team_epa.json refuses a null value, naming the club"
+          (failsWith Nfl.seasonFromString [ "ARI" ])
+          (season.Replace(ari + ", \"season\": 2026, \"offEpaPerPlay\": -0.05,", ari + ", \"season\": 2026, \"offEpaPerPlay\": null,"))
+          season
+
+      Verify.check "team_epa.json refuses a value that is not finite"
+          (failsWith Nfl.seasonFromString [ "not finite" ])
+          (season.Replace("\"offEpaPerPlay\": -0.05,", "\"offEpaPerPlay\": 1e999,"))
+          season
+
+      Verify.check "team_epa.json refuses a play count that is not whole"
+          (failsWith Nfl.seasonFromString [ "not a whole count" ])
+          (season.Replace("\"offPlays\": 783}", "\"offPlays\": 783.5}"))
+          season
+
+      Verify.check "team_epa.json refuses a negative play count"
+          (failsWith Nfl.seasonFromString [ "not a whole count" ])
+          (season.Replace("\"offPlays\": 783}", "\"offPlays\": -783}"))
+          season
+
+      Verify.check "team_epa.json refuses a club that is none of the 32, naming it"
+          (failsWith Nfl.seasonFromString [ "ARX" ])
+          (season.Replace(ari, "\"ARX\": {\"team\": \"ARX\""))
+          season
+
+      Verify.check "team_epa.json refuses one club twice (LAR beside its alias LA) rather than choosing by position"
+          (failsWith Nfl.seasonFromString [ "appears twice" ])
+          (season.Replace(ari, "\"LAR\": {\"team\": \"LAR\""))
+          season
+
+      Verify.check "team_epa.json refuses a row that says it is another club than its key"
+          (failsWith Nfl.seasonFromString [ "keyed ARI"; "LAC" ])
+          (season.Replace(ari, "\"ARI\": {\"team\": \"LAC\""))
+          season
+
+      Verify.check "team_epa.json refuses 31 clubs, naming the one that is missing"
+          (failsWith Nfl.seasonFromString [ "31 clubs"; "missing ARI" ])
+          (season.Replace(ariRow, ""))
+          season
+
+      Verify.check "team_epa.json refuses an empty table, never returning one"
+          (failsWith Nfl.seasonFromString [ "0 clubs" ])
+          empty
+          season
+
+      // ── team_epa_recent.json ───────────────────────────────────────────────────────────────────────
+      Verify.check "team_epa_recent.json decodes to the 32 clubs: the window by weeks (9-12), 3 games for SEA and 4 for KC, and SEA's real numbers"
+          (fun (json: string) ->
+              match Nfl.recentFromString json with
+              | Ok t ->
+                  Map.count t.Rows = 32
+                  && Map.containsKey "LAR" t.Rows && Map.containsKey "WSH" t.Rows
+                  && t.Rows.["SEA"].Window = { FromWeek = 9; ToWeek = 12; Games = 3 }
+                  && t.Rows.["KC"].Window.Games = 4
+                  && t.Rows.["SEA"].Last.OffEpaPerPlay = 0.022 && t.Rows.["SEA"].ToDate.OffPlays = 705
+                  && t.Rows.["SEA"].Delta.OffEpa = 0.039
+              | Error _ -> false)
+          recent
+          "{}"
+
+      Verify.check "team_epa_recent.json: the builder's delta is recent minus season on every club and every field of the real capture (within 0.0011)"
+          (fun (json: string) ->
+              match Nfl.recentFromString json with
+              | Ok t ->
+                  t.Rows
+                  |> Map.forall (fun _ r ->
+                      abs (r.Delta.OffEpa - (r.Last.OffEpaPerPlay - r.ToDate.OffEpaPerPlay)) <= 0.0011
+                      && abs (r.Delta.DefEpa - (r.Last.DefEpaPerPlay - r.ToDate.DefEpaPerPlay)) <= 0.0011
+                      && abs (r.Delta.OffSuccess - (r.Last.OffSuccessRate - r.ToDate.OffSuccessRate)) <= 0.0011)
+              | Error _ -> false)
+          recent
+          (recent.Replace("\"delta\":{\"offEpaPerPlay\":0.039,", "\"delta\":{\"offEpaPerPlay\":0.939,"))
+
+      Verify.check "team_epa_recent.json refuses a null value, naming the club"
+          (failsWith Nfl.recentFromString [ "SEA" ])
+          (recent.Replace(seaRecent, seaRecent.Replace("\"offEpaPerPlay\":0.022,", "\"offEpaPerPlay\":null,")))
+          recent
+
+      Verify.check "team_epa_recent.json refuses a window that ends before it starts"
+          (failsWith Nfl.recentFromString [ "weeks 12-9" ])
+          (recent.Replace("\"fromWeek\":9,\"toWeek\":12,\"games\":3}", "\"fromWeek\":12,\"toWeek\":9,\"games\":3}"))
+          recent
+
+      Verify.check "team_epa_recent.json refuses a window over no games"
+          (failsWith Nfl.recentFromString [ "over 0 games" ])
+          (recent.Replace("\"fromWeek\":9,\"toWeek\":12,\"games\":3}", "\"fromWeek\":9,\"toWeek\":12,\"games\":0}"))
+          recent
+
+      Verify.check "team_epa_recent.json refuses one club twice (LAR beside its alias LA)"
+          (failsWith Nfl.recentFromString [ "appears twice" ])
+          (recent.Replace("\"SEA\":{\"team\":\"SEA\"", "\"LAR\":{\"team\":\"LAR\""))
+          recent
+
+      Verify.check "team_epa_recent.json refuses a club that is none of the 32, naming it"
+          (failsWith Nfl.recentFromString [ "SEX" ])
+          (recent.Replace("\"SEA\":{\"team\":\"SEA\"", "\"SEX\":{\"team\":\"SEX\""))
+          recent
+
+      Verify.check "team_epa_recent.json refuses a row that says it is another club than its key"
+          (failsWith Nfl.recentFromString [ "keyed SEA"; "LAC" ])
+          (recent.Replace("\"SEA\":{\"team\":\"SEA\"", "\"SEA\":{\"team\":\"LAC\""))
+          recent
+
+      // ── Next Gen Stats ─────────────────────────────────────────────────────────────────────────────
+      Verify.check "ngs-passing.json decodes to 59 passers; KC's lead is Mahomes (366 attempts), LAR's Stafford, and the three WAS rows are held as WSH"
+          (fun (json: string) ->
+              match Nfl.passingFromString json with
+              | Ok rows ->
+                  List.length rows = 59
+                  && (Nfl.leadPasser rows "KC" |> Option.map (fun p -> p.Name, p.Attempts)) = Some("Patrick Mahomes", 366)
+                  && (Nfl.leadPasser rows "LAR" |> Option.map (fun p -> p.Name)) = Some "Matthew Stafford"
+                  && (rows |> List.filter (fun p -> p.Club = "WSH") |> List.length) = 3
+                  && not (rows |> List.exists (fun p -> p.Club = "WAS"))
+              | Error _ -> false)
+          passing
+          "{}"
+
+      Verify.check "ngs-rushing.json decodes to 70 rushers; KC's lead is Walker (159 attempts), LAR's Williams, WAS held as WSH"
+          (fun (json: string) ->
+              match Nfl.rushingFromString json with
+              | Ok rows ->
+                  List.length rows = 70
+                  && (Nfl.leadRusher rows "KC" |> Option.map (fun p -> p.Name, p.Attempts)) = Some("Kenneth Walker III", 159)
+                  && (Nfl.leadRusher rows "LAR" |> Option.map (fun p -> p.Name)) = Some "Kyren Williams"
+                  && not (rows |> List.exists (fun p -> p.Club = "WAS"))
+              | Error _ -> false)
+          rushing
+          "{}"
+
+      Verify.check "ngs-receiving.json decodes to 184 receivers; KC's lead is Downs (71 targets), LAR's Nacua, WAS held as WSH"
+          (fun (json: string) ->
+              match Nfl.receivingFromString json with
+              | Ok rows ->
+                  List.length rows = 184
+                  && (Nfl.leadReceiver rows "KC" |> Option.map (fun p -> p.Name, p.Targets)) = Some("Josh Downs", 71)
+                  && (Nfl.leadReceiver rows "LAR" |> Option.map (fun p -> p.Name)) = Some "Puka Nacua"
+                  && not (rows |> List.exists (fun p -> p.Club = "WAS"))
+              | Error _ -> false)
+          receiving
+          "{}"
+
+      Verify.check "Nfl.rankOf ranks 1 on the highest value when higher is better and on the lowest when it is not, and ties share the better rank"
+          (fun (all: float list) ->
+              Nfl.rankOf true 3.0 all = 1 && Nfl.rankOf true 2.0 all = 2 && Nfl.rankOf true 1.0 all = 3
+              && Nfl.rankOf false 1.0 all = 1 && Nfl.rankOf false 2.0 all = 3 && Nfl.rankOf false 3.0 all = 4)
+          [ 3.0; 2.0; 1.0; 1.0 ]
+          [ 3.0; 2.0; 2.0; 1.0 ]
+
+      Verify.check "the lead of every club is the player with the most attempts, targets or carries among that club's rows (the real files, all 32 clubs)"
+          (fun (decoded: Result<Nfl.Passer list, string> * Result<Nfl.Rusher list, string> * Result<Nfl.Receiver list, string>) ->
+              match decoded with
+              | Ok pass, Ok rush, Ok rec' ->
+                  Nfl.clubs
+                  |> List.forall (fun c ->
+                      (match Nfl.leadPasser pass c.Code with
+                       | Some l -> pass |> List.filter (fun p -> p.Club = c.Code) |> List.forall (fun p -> l.Attempts >= p.Attempts)
+                       | None -> false)
+                      && (match Nfl.leadRusher rush c.Code with
+                          | Some l -> rush |> List.filter (fun p -> p.Club = c.Code) |> List.forall (fun p -> l.Attempts >= p.Attempts)
+                          | None -> false)
+                      && (match Nfl.leadReceiver rec' c.Code with
+                          | Some l -> rec' |> List.filter (fun p -> p.Club = c.Code) |> List.forall (fun p -> l.Targets >= p.Targets)
+                          | None -> false))
+              | _ -> false)
+          (Nfl.passingFromString passing, Nfl.rushingFromString rushing, Nfl.receivingFromString receiving)
+          (Ok [], Ok [], Ok [])
+
+      Verify.check "a tie in volume is broken by name, so the lead never depends on the order of the file"
+          (fun (a: Nfl.Passer, b: Nfl.Passer) ->
+              (Nfl.leadPasser [ a; b ] "KC" |> Option.map (fun p -> p.Name)) = Some "A Able"
+              && (Nfl.leadPasser [ b; a ] "KC" |> Option.map (fun p -> p.Name)) = Some "A Able")
+          ({ Name = "A Able"; Club = "KC"; Cpoe = 0.0; TimeToThrow = 2.5; Attempts = 10 }, { Name = "B Baker"; Club = "KC"; Cpoe = 0.0; TimeToThrow = 2.5; Attempts = 10 })
+          ({ Name = "A Able"; Club = "KC"; Cpoe = 0.0; TimeToThrow = 2.5; Attempts = 10 }, { Name = "B Baker"; Club = "KC"; Cpoe = 0.0; TimeToThrow = 2.5; Attempts = 11 })
+
+      Verify.check "ngs-passing.json refuses a club that is none of the 32, naming it"
+          (failsWith Nfl.passingFromString [ "KX" ])
+          (passing.Replace("\"name\": \"Patrick Mahomes\", \"team\": \"KC\"", "\"name\": \"Patrick Mahomes\", \"team\": \"KX\""))
+          passing
+
+      Verify.check "ngs-passing.json refuses a null value rather than reading zero"
+          (fun (json: string) -> (Nfl.passingFromString json).IsError)
+          (passing.Replace("\"cpoe\": -0.526", "\"cpoe\": null"))
+          passing
+
+      Verify.check "ngs-passing.json refuses a fractional attempt count"
+          (failsWith Nfl.passingFromString [ "not a whole count" ])
+          (passing.Replace("\"attempts\": 366,", "\"attempts\": 366.5,"))
+          passing
+
+      Verify.check "ngs-rushing.json and ngs-receiving.json refuse an empty player list, never returning one"
+          (fun (json: string) -> failsWith Nfl.rushingFromString [ "no players" ] json && failsWith Nfl.receivingFromString [ "no players" ] json)
+          empty
+          rushing
+
+      // ── what the page has read ─────────────────────────────────────────────────────────────────────
+      Verify.check "each file is decoded on its own: one failed body fails only its own source"
+          (fun (recentBody: Result<string, string>) ->
+              match Nfl.ofBodies (Ok season) recentBody (Ok passing) (Ok rushing) (Ok receiving) with
+              | Nfl.Answered s ->
+                  s.SeasonEpa.IsOk && s.Passing.IsOk && s.Rushing.IsOk && s.Receiving.IsOk
+                  && (match s.RecentEpa with Error why -> why = "boom" | Ok _ -> false)
+              | Nfl.NotRead -> false)
+          (Error "boom")
+          (Ok recent)
+
+      Verify.check "a page pinned to a capture reads nothing and every source says so"
+          (fun (f: Nfl.Feed) ->
+              match f with
+              | Nfl.Answered s ->
+                  [ s.SeasonEpa.IsError; s.RecentEpa.IsError; s.Passing.IsError; s.Rushing.IsError; s.Receiving.IsError ] |> List.forall id
+                  && (match s.SeasonEpa with Error why -> why.Contains "pinned capture" | Ok _ -> false)
+              | Nfl.NotRead -> false)
+          Nfl.pinned
+          (feed ())
+
+      // ── the Dossier's three blocks ─────────────────────────────────────────────────────────────────
+      Verify.check "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture"
+          (fun (home: string, away: string) ->
+              let got = cells (Splits.nflSeasonFor (feed ()) Sport.NFL home away)
+              got = Some(
+                  "nflverse play-by-play, 2026 season, updated 2026-12-03",
+                  [ ("Offense EPA/play", "+0.075 (#8)", "+0.115 (#5)")
+                    ("Defense EPA/play allowed", "-0.079 (#2)", "-0.078 (#3)")
+                    ("Offense success rate", "50.2% (#4)", "48.8% (#6)") ]
+              ))
+          (rams, chiefs)
+          (chiefs, rams)
+
+      Verify.check "a defense ranks 1 on the LOWEST EPA allowed (Vikings, -0.085), not the highest"
+          (fun (home: string) ->
+              match Splits.nflSeasonFor (feed ()) Sport.NFL home chiefs with
+              | Splits.Splits(_, rows) -> rows |> List.exists (fun r -> r.Label = "Defense EPA/play allowed" && r.Home = "-0.085 (#1)")
+              | _ -> false)
+          "Vikings"
+          rams
+
+      Verify.check "a club the 32 do not place makes the block Cannot, naming it"
+          (fun (home: string) ->
+              let t = cannotText (Splits.nflSeasonFor (feed ()) Sport.NFL home chiefs)
+              t.Contains home && t.Contains "NFL team EPA")
+          "Dragons"
+          rams
+
+      Verify.check "a season table that lacks a club makes the block Cannot, naming THAT club (the away club, then the home club)"
+          (fun (club: string, named: string) ->
+              match Nfl.seasonFromString season with
+              | Error _ -> false
+              | Ok full ->
+                  let f = Nfl.Answered { sources () with SeasonEpa = Ok { full with Rows = full.Rows |> Map.remove club } }
+                  cannotText (Splits.nflSeasonFor f Sport.NFL rams chiefs) = sprintf "NFL team EPA (%s is not in the table)" named)
+          ("KC", "Kansas City Chiefs")
+          ("MIN", "Kansas City Chiefs")
+
+      Verify.check "a season table that lacks the home club names the home club"
+          (fun (club: string, named: string) ->
+              match Nfl.seasonFromString season with
+              | Error _ -> false
+              | Ok full ->
+                  let f = Nfl.Answered { sources () with SeasonEpa = Ok { full with Rows = full.Rows |> Map.remove club } }
+                  cannotText (Splits.nflSeasonFor f Sport.NFL rams chiefs) = sprintf "NFL team EPA (%s is not in the table)" named)
+          ("LAR", "Los Angeles Rams")
+          ("MIN", "Los Angeles Rams")
+
+      Verify.check "a recent table that lacks the away club, and one that lacks the home club, name that club"
+          (fun (club: string, named: string) ->
+              match Nfl.recentFromString recent with
+              | Error _ -> false
+              | Ok full ->
+                  let f = Nfl.Answered { sources () with RecentEpa = Ok { full with Rows = full.Rows |> Map.remove club } }
+                  cannotText (Splits.nflRecentFor f Sport.NFL rams chiefs) = sprintf "NFL recent EPA (%s is not in the table)" named)
+          ("KC", "Kansas City Chiefs")
+          ("MIN", "Kansas City Chiefs")
+
+      Verify.check "a recent table that lacks the home club names the home club"
+          (fun (club: string, named: string) ->
+              match Nfl.recentFromString recent with
+              | Error _ -> false
+              | Ok full ->
+                  let f = Nfl.Answered { sources () with RecentEpa = Ok { full with Rows = full.Rows |> Map.remove club } }
+                  cannotText (Splits.nflRecentFor f Sport.NFL rams chiefs) = sprintf "NFL recent EPA (%s is not in the table)" named)
+          ("LAR", "Los Angeles Rams")
+          ("MIN", "Los Angeles Rams")
+
+      Verify.check "a feed not yet read, and a source that failed, are Cannot with their reason, for each of the three blocks"
+          (fun (f: Nfl.Feed) ->
+              isCannot (Splits.nflSeasonFor f Sport.NFL rams chiefs)
+              && isCannot (Splits.nflRecentFor f Sport.NFL rams chiefs)
+              && isCannot (Splits.nflPlayersFor f Sport.NFL rams chiefs))
+          Nfl.NotRead
+          (feed ())
+
+      Verify.check "a failed source's own reason reaches its block (season: 'boom'), and the other blocks still draw"
+          (fun (f: Nfl.Feed) ->
+              let t = cannotText (Splits.nflSeasonFor f Sport.NFL rams chiefs)
+              let recentDraws = (cells (Splits.nflRecentFor f Sport.NFL rams chiefs)).IsSome
+              let playersDraw = (cells (Splits.nflPlayersFor f Sport.NFL rams chiefs)).IsSome
+              t.Contains "boom" && recentDraws && playersDraw)
+          (Nfl.Answered { sources () with SeasonEpa = Error "boom" })
+          (feed ())
+
+      Verify.check "the three NFL blocks draw nothing for a game of any other sport"
+          (fun (sport: Sport) ->
+              Splits.nflSeasonFor (feed ()) sport rams chiefs = Splits.NotApplicable
+              && Splits.nflRecentFor (feed ()) sport rams chiefs = Splits.NotApplicable
+              && Splits.nflPlayersFor (feed ()) sport rams chiefs = Splits.NotApplicable)
+          Sport.NBA
+          Sport.NFL
+
+      Verify.check "Recent weeks (Rams v Chiefs): the window by weeks and games (a bye shows 3 against 4), each figure beside its season and the builder's own difference"
+          (fun (home: string, away: string) ->
+              let got = cells (Splits.nflRecentFor (feed ()) Sport.NFL home away)
+              got = Some(
+                  "nflverse play-by-play, recent weeks against the season, updated 2026-12-03",
+                  [ ("Window", "weeks 9-12, 3 games", "weeks 9-12, 4 games")
+                    ("Offense EPA/play", "+0.097 (season +0.075, +0.023)", "+0.146 (season +0.115, +0.031)")
+                    ("Defense EPA/play allowed", "-0.218 (season -0.079, -0.138)", "-0.194 (season -0.078, -0.116)")
+                    ("Offense success rate", "48.9% (season 50.2%, -1.3 pts)", "49.4% (season 48.8%, +0.6 pts)") ]
+              ))
+          (rams, chiefs)
+          (chiefs, rams)
+
+      Verify.check "Key players (Rams v Chiefs): each club's lead passer, rusher and receiver with the Next Gen Stats that were asked for"
+          (fun (home: string, away: string) ->
+              let got = cells (Splits.nflPlayersFor (feed ()) Sport.NFL home away)
+              got = Some(
+                  "nflverse Next Gen Stats, the club's leader by attempts or targets",
+                  [ ("Quarterback", "Matthew Stafford · CPOE +0.5 · 2.70 s to throw", "Patrick Mahomes · CPOE -0.5 · 2.73 s to throw")
+                    ("Lead rusher", "Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61", "Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38")
+                    ("Lead receiver", "Puka Nacua · separation 3.2 yd · YAC+ +1.1", "Josh Downs · separation 2.9 yd · YAC+ +0.6") ]
+              ))
+          (rams, chiefs)
+          (chiefs, rams)
+
+      Verify.check "a club that Next Gen Stats does not list in a file says so in its cell, and a row neither club has is not drawn"
+          (fun (s: Nfl.Sources) ->
+              match Splits.nflPlayersFor (Nfl.Answered s) Sport.NFL rams chiefs with
+              | Splits.Splits(_, rows) ->
+                  (rows |> List.exists (fun r -> r.Label = "Quarterback" && r.Home = "not on the NGS list" && r.Away.StartsWith "Patrick Mahomes"))
+                  && not (rows |> List.exists (fun r -> r.Label = "Lead rusher"))
+              | _ -> false)
+          { sources () with
+              Passing = Nfl.passingFromString passing |> Result.map (List.filter (fun p -> p.Club <> "LAR"))
+              Rushing = Ok [] }
+          (sources ())
+
+      Verify.check "a Next Gen Stats file that failed is named in the source line beside the rows of the files that loaded"
+          (fun (s: Nfl.Sources) ->
+              match Splits.nflPlayersFor (Nfl.Answered s) Sport.NFL rams chiefs with
+              | Splits.Splits(src, rows) ->
+                  src.Contains "boom" && src.Contains "quarterback" && not (rows |> List.exists (fun r -> r.Label = "Quarterback")) && rows |> List.exists (fun r -> r.Label = "Lead rusher")
+              | _ -> false)
+          { sources () with Passing = Error "boom" }
+          (sources ())
+
+      Verify.check "when neither club is on any of the three Next Gen Stats lists the block says so, and draws no rows"
+          (fun (s: Nfl.Sources) -> cannotText (Splits.nflPlayersFor (Nfl.Answered s) Sport.NFL rams chiefs) = "NFL Next Gen Stats (neither club is on any of the three lists)")
+          { sources () with Passing = Ok []; Rushing = Ok []; Receiving = Ok [] }
+          (sources ())
+
+      Verify.check "when every Next Gen Stats file failed the block is Cannot and carries all three reasons"
+          (fun (s: Nfl.Sources) ->
+              let t = cannotText (Splits.nflPlayersFor (Nfl.Answered s) Sport.NFL rams chiefs)
+              t.Contains "pass-boom" && t.Contains "rush-boom" && t.Contains "recv-boom")
+          { sources () with Passing = Error "pass-boom"; Rushing = Error "rush-boom"; Receiving = Error "recv-boom" }
+          (sources ()) ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -8177,6 +8623,7 @@ let groups () : (string * Verify.Sealed list) list =
       "EFL listings overlay", eflListingsRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()
+      "NFL feeds and Dossier blocks", nflRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

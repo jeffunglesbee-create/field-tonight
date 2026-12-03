@@ -30,6 +30,8 @@ type Context =
       TableOf: Sport -> CardForecast.TableState
       /// The team-stat feeds Scout's Gate C reads; the Matchup block draws from them.
       TeamStats: unit -> Clash.Feed
+      /// The nflverse feeds the NFL blocks of the Overview read (`Nfl.fs`); `Nfl.NotRead` until the page has asked.
+      Nfl: unit -> Nfl.Feed
       /// What the page has read of each league's table (the Standings tab's own decoded tables), for the "In the standings" block.
       Standings: Tables.League -> Splits.StandingsState
       /// The slate's date (ISO), the key the Pick'em panel stores this day's picks under.
@@ -44,6 +46,7 @@ let private emptyContext : Context =
       Services = fun () -> Set.empty
       TableOf = fun _ -> CardForecast.Unavailable "no slate yet"
       TeamStats = fun () -> Clash.NotRead
+      Nfl = fun () -> Nfl.NotRead
       Standings = fun _ -> Splits.StandingsNotRead
       PickemDay = fun () -> ""
       OnPick = ignore }
@@ -187,6 +190,9 @@ let private overviewTab (g: Game) : HTMLElement =
          note.setAttribute ("data-testid", "dossier-sealed")
          panel.appendChild note |> ignore)
     splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "Tonight's matchup" "dossier-nfl-season" "dossier-nfl-season-cannot" "NFL team stats unavailable: " (Splits.nflSeasonFor (ctx.Nfl ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "Recent weeks against the season" "dossier-nfl-recent" "dossier-nfl-recent-cannot" "NFL recent form unavailable: " (Splits.nflRecentFor (ctx.Nfl ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "Key players" "dossier-nfl-players" "dossier-nfl-players-cannot" "NFL key players unavailable: " (Splits.nflPlayersFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "In the standings" "dossier-standings" "dossier-standings-cannot" "Standings unavailable: " (Splits.standingsFor ctx.Standings g.Sport g.Home g.Away)
     (match PickemView.quickPick (ctx.PickemDay ()) g state (startTimePassed g) ctx.OnPick with
      | Some row ->

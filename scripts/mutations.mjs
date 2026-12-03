@@ -5066,8 +5066,8 @@ export const MUTATIONS = [
   "id": "tonight-splits-other-sports-claim-a-block",
   "file": "src/Splits.fs",
   "claim": "a sport with no feed gets a block that says nothing",
-  "find": "    | _ -> NotApplicable",
-  "replace": "    | _ -> Cannot \"no feed\"",
+  "find": "        | Clash.Answered(_, Clash.Loaded rows) -> nhl rows home away\n    | _ -> NotApplicable",
+  "replace": "        | Clash.Answered(_, Clash.Loaded rows) -> nhl rows home away\n    | _ -> Cannot \"no feed\"",
   "caughtBy": "no decoded team-stat feed",
   "origin": "field-tonight"
  },
@@ -5924,6 +5924,366 @@ export const MUTATIONS = [
   "find": "why.Trim().TrimEnd('.')",
   "replace": "why.Trim()",
   "caughtBy": "the reason's own trailing full stop is not doubled",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-alias-la-dropped",
+  "file": "src/Nfl.fs",
+  "claim": "LA is no longer read as LAR",
+  "find": "let private aliases = [ \"LA\", \"LAR\"; \"WAS\", \"WSH\" ]",
+  "replace": "let private aliases = [ \"WAS\", \"WSH\" ]",
+  "caughtBy": "Nfl.canonicalCode spells every club ESPN's way",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-alias-la-to-lac",
+  "file": "src/Nfl.fs",
+  "claim": "LA is read as the wrong club",
+  "find": "let private aliases = [ \"LA\", \"LAR\"; \"WAS\", \"WSH\" ]",
+  "replace": "let private aliases = [ \"LA\", \"LAC\"; \"WAS\", \"WSH\" ]",
+  "caughtBy": "Nfl.canonicalCode spells every club ESPN's way",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-finite-guard-dropped",
+  "file": "src/Nfl.fs",
+  "claim": "a value that is not finite is accepted",
+  "find": "if System.Double.IsNaN v || System.Double.IsInfinity v then Decode.fail (sprintf \"%s is not finite\" label)",
+  "replace": "if false then Decode.fail (sprintf \"%s is not finite\" label)",
+  "caughtBy": "refuses a value that is not finite",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-count-fraction-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "a count that is not whole is accepted",
+  "find": "if v = System.Math.Floor v && v >= 0.0 && v < 1000000.0 then",
+  "replace": "if v >= 0.0 && v < 1000000.0 then",
+  "caughtBy": "refuses a play count that is not whole",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-count-negative-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "a negative count is accepted",
+  "find": "if v = System.Math.Floor v && v >= 0.0 && v < 1000000.0 then",
+  "replace": "if v = System.Math.Floor v && v < 1000000.0 then",
+  "caughtBy": "refuses a negative play count",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-season-key-vs-team-dropped",
+  "file": "src/Nfl.fs",
+  "claim": "a team_epa row that says it is another club than its key is accepted",
+  "find": "team <> key) with\n        | Some(key, (team, _)) -> Error(sprintf \"team_epa: the row keyed",
+  "replace": "false) with\n        | Some(key, (team, _)) -> Error(sprintf \"team_epa: the row keyed",
+  "caughtBy": "refuses a row that says it is another club than its key",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-recent-key-vs-team-dropped",
+  "file": "src/Nfl.fs",
+  "claim": "a team_epa_recent row that says it is another club than its key is accepted",
+  "find": "team <> key) with\n        | Some(key, (team, _)) -> Error(sprintf \"team_epa_recent: the row keyed",
+  "replace": "false) with\n        | Some(key, (team, _)) -> Error(sprintf \"team_epa_recent: the row keyed",
+  "caughtBy": "refuses a row that says it is another club than its key",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-duplicate-club-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "one club under two spellings is accepted",
+  "find": "if Map.containsKey code m then Error(sprintf \"%s: %s appears twice (as %s and as its alias)\" what code key)",
+  "replace": "if false then Error(sprintf \"%s: %s appears twice (as %s and as its alias)\" what code key)",
+  "caughtBy": "refuses one club twice",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-club-count-dropped",
+  "file": "src/Nfl.fs",
+  "claim": "a table of fewer than 32 clubs is accepted",
+  "find": "| Ok m when Map.count m <> List.length clubs ->",
+  "replace": "| Ok m when false ->",
+  "caughtBy": "refuses 31 clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-empty-players-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "an empty Next Gen Stats file is accepted",
+  "find": "| [] -> Error(sprintf \"%s has no players\" what)",
+  "replace": "| [] -> Ok []",
+  "caughtBy": "refuse an empty player list",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-passer-tiebreak-dropped",
+  "file": "src/Nfl.fs",
+  "claim": "a tie in attempts is broken by the order of the file",
+  "find": "let leadPasser (rows: Passer list) (club: string) : Passer option =\n    rows |> List.filter (fun p -> p.Club = club) |> List.sortBy (fun p -> -p.Attempts, p.Name)",
+  "replace": "let leadPasser (rows: Passer list) (club: string) : Passer option =\n    rows |> List.filter (fun p -> p.Club = club) |> List.sortBy (fun p -> -p.Attempts)",
+  "caughtBy": "a tie in volume is broken by name",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-receiver-lead-by-fewest",
+  "file": "src/Nfl.fs",
+  "claim": "the lead receiver is the one with the fewest targets",
+  "find": "List.sortBy (fun p -> -p.Targets, p.Name)",
+  "replace": "List.sortBy (fun p -> p.Targets, p.Name)",
+  "caughtBy": "the lead of every club is the player with the most",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-rusher-lead-by-fewest",
+  "file": "src/Nfl.fs",
+  "claim": "the lead rusher is the one with the fewest carries",
+  "find": "let leadRusher (rows: Rusher list) (club: string) : Rusher option =\n    rows |> List.filter (fun p -> p.Club = club) |> List.sortBy (fun p -> -p.Attempts",
+  "replace": "let leadRusher (rows: Rusher list) (club: string) : Rusher option =\n    rows |> List.filter (fun p -> p.Club = club) |> List.sortBy (fun p -> p.Attempts",
+  "caughtBy": "ngs-rushing.json decodes to 70 rushers",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-rank-direction-flipped",
+  "file": "src/Nfl.fs",
+  "claim": "rank 1 goes to the lowest value when higher is better",
+  "find": "if higherIsBetter then v > value else v < value",
+  "replace": "if higherIsBetter then v < value else v > value",
+  "caughtBy": "Nfl.rankOf ranks 1 on the highest",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-rank-counts-itself",
+  "file": "src/Nfl.fs",
+  "claim": "a value is ranked behind itself",
+  "find": "if higherIsBetter then v > value else v < value",
+  "replace": "if higherIsBetter then v >= value else v <= value",
+  "caughtBy": "Nfl.rankOf ranks 1 on the highest",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-club-code-not-canonical",
+  "file": "src/Nfl.fs",
+  "claim": "a Next Gen Stats club is held under the file's own spelling",
+  "find": "        | Ok code -> Decode.succeed code",
+  "replace": "        | Ok _ -> Decode.succeed raw",
+  "caughtBy": "ngs-passing.json decodes to 59 passers",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-window-reversed-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "a window that ends before it starts is accepted",
+  "find": "r.Window.ToWeek < r.Window.FromWeek || r.Window.Games = 0",
+  "replace": "r.Window.Games = 0",
+  "caughtBy": "refuses a window that ends before it starts",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-window-no-games-allowed",
+  "file": "src/Nfl.fs",
+  "claim": "a window over no games is accepted",
+  "find": "r.Window.ToWeek < r.Window.FromWeek || r.Window.Games = 0",
+  "replace": "r.Window.ToWeek < r.Window.FromWeek",
+  "caughtBy": "refuses a window over no games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-recent-source-reads-season",
+  "file": "src/Nfl.fs",
+  "claim": "the recent table is decoded from the season body",
+  "find": "RecentEpa = go recentFromString recent",
+  "replace": "RecentEpa = go recentFromString season",
+  "caughtBy": "each file is decoded on its own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-pinned-reads-a-file",
+  "file": "src/Nfl.fs",
+  "claim": "a pinned page claims to have read a file",
+  "find": "Passing = why; Rushing = why; Receiving = why }",
+  "replace": "Passing = why; Rushing = Ok []; Receiving = why }",
+  "caughtBy": "a page pinned to a capture reads nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-defense-rank-direction",
+  "file": "src/Splits.fs",
+  "claim": "a defense is ranked on the highest EPA allowed",
+  "find": "row \"Defense EPA/play allowed\" (fun e -> e.DefEpaPerPlay) false signedEpa",
+  "replace": "row \"Defense EPA/play allowed\" (fun e -> e.DefEpaPerPlay) true signedEpa",
+  "caughtBy": "Tonight's matchup (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-success-not-a-percentage",
+  "file": "src/Splits.fs",
+  "claim": "a success rate is drawn as a fraction",
+  "find": "(fun v -> sprintf \"%.1f%%\" (v * 100.0))",
+  "replace": "(fun v -> sprintf \"%.1f%%\" v)",
+  "caughtBy": "Tonight's matchup (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-home-and-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "the home column shows the away club",
+  "find": "Home = cell f higherIsBetter fmt he; Away = cell f higherIsBetter fmt ae",
+  "replace": "Home = cell f higherIsBetter fmt ae; Away = cell f higherIsBetter fmt he",
+  "caughtBy": "Tonight's matchup (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-stamp-day-short",
+  "file": "src/Splits.fs",
+  "claim": "the updated day is cut short",
+  "find": "stamp.Substring(0, 10)",
+  "replace": "stamp.Substring(0, 9)",
+  "caughtBy": "Tonight's matchup (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-recent-order",
+  "file": "src/Splits.fs",
+  "claim": "the recent figure and the season figure trade places",
+  "find": "(signedEpa last) (signedEpa season) (signedEpa delta)",
+  "replace": "(signedEpa season) (signedEpa last) (signedEpa delta)",
+  "caughtBy": "Recent weeks (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-recent-success-delta-unscaled",
+  "file": "src/Splits.fs",
+  "claim": "the success-rate delta is drawn as a fraction",
+  "find": "(r.Delta.OffSuccess * 100.0)",
+  "replace": "r.Delta.OffSuccess",
+  "caughtBy": "Recent weeks (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-ryoe-decimals",
+  "file": "src/Splits.fs",
+  "claim": "rushing yards over expected is drawn to a decimal",
+  "find": "RYOE %+.0f (%+.2f/att)",
+  "replace": "RYOE %+.1f (%+.2f/att)",
+  "caughtBy": "Key players (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-players-lead-swapped",
+  "file": "src/Splits.fs",
+  "claim": "each club is given the other club's leader",
+  "find": "match lead rows h.Code, lead rows a.Code with",
+  "replace": "match lead rows a.Code, lead rows h.Code with",
+  "caughtBy": "Key players (Rams v Chiefs)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-not-listed-blank",
+  "file": "src/Splits.fs",
+  "claim": "a club NGS does not list is shown as a blank cell",
+  "find": "let notListed = \"not on the NGS list\"",
+  "replace": "let notListed = \"\"",
+  "caughtBy": "a club that Next Gen Stats does not list",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-all-files-failed-silent",
+  "file": "src/Splits.fs",
+  "claim": "three failed Next Gen Stats files draw nothing and say nothing",
+  "find": "| [], _ -> Cannot(sprintf \"NFL Next Gen Stats (%s)\" (String.concat \"; \" failures))",
+  "replace": "| [], _ -> NotApplicable",
+  "caughtBy": "when every Next Gen Stats file failed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-neither-club-listed-silent",
+  "file": "src/Splits.fs",
+  "claim": "a game neither club of which is on any NGS list draws nothing and says nothing",
+  "find": "| [], [] -> Cannot \"NFL Next Gen Stats (neither club is on any of the three lists)\"",
+  "replace": "| [], [] -> NotApplicable",
+  "caughtBy": "when neither club is on any of the three Next Gen Stats lists",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-failed-file-unnamed",
+  "file": "src/Splits.fs",
+  "claim": "a failed Next Gen Stats file is not named beside the rows that loaded",
+  "find": "| _, _ -> Splits(sprintf \"nflverse Next Gen Stats, the club's leader by attempts or targets; unavailable: %s\" (String.concat \"; \" failures), rows))",
+  "replace": "| _, _ -> Splits(\"nflverse Next Gen Stats, the club's leader by attempts or targets\", rows))",
+  "caughtBy": "a Next Gen Stats file that failed is named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-sport-guard-widened",
+  "file": "src/Splits.fs",
+  "claim": "the NFL blocks draw for a basketball game",
+  "find": "    | Sport.NFL ->\n        match feed with",
+  "replace": "    | Sport.NFL | Sport.NBA ->\n        match feed with",
+  "caughtBy": "the three NFL blocks draw nothing for a game of any other sport",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-club-failure-unnamed",
+  "file": "src/Splits.fs",
+  "claim": "a club the 32 do not place is not named",
+  "find": "            | Ok loaded ->\n                match nflClubs home away with\n                | Error why -> Cannot(sprintf \"%s (%s)\" what why)",
+  "replace": "            | Ok loaded ->\n                match nflClubs home away with\n                | Error _ -> Cannot what",
+  "caughtBy": "a club the 32 do not place",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-source-failure-unnamed",
+  "file": "src/Splits.fs",
+  "claim": "a failed source's reason does not reach its block",
+  "find": "            | Error why -> Cannot(sprintf \"%s (%s)\" what why)\n            | Ok loaded ->",
+  "replace": "            | Error _ -> Cannot what\n            | Ok loaded ->",
+  "caughtBy": "a failed source's own reason reaches its block",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-not-read-silent",
+  "file": "src/Splits.fs",
+  "claim": "a feed not yet read draws nothing and says nothing",
+  "find": "| Nfl.NotRead -> Cannot(sprintf \"%s (not read yet)\" what)",
+  "replace": "| Nfl.NotRead -> NotApplicable",
+  "caughtBy": "a feed not yet read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-season-missing-home-names-away",
+  "file": "src/Splits.fs",
+  "claim": "a season table missing the home club names the away club",
+  "find": "| None, _ -> Cannot(sprintf \"NFL team EPA (%s is not in the table)\" h.Name)",
+  "replace": "| None, _ -> Cannot(sprintf \"NFL team EPA (%s is not in the table)\" a.Name)",
+  "caughtBy": "a season table that lacks the home club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-season-missing-away-names-home",
+  "file": "src/Splits.fs",
+  "claim": "a season table missing the away club names the home club",
+  "find": "| _, None -> Cannot(sprintf \"NFL team EPA (%s is not in the table)\" a.Name))",
+  "replace": "| _, None -> Cannot(sprintf \"NFL team EPA (%s is not in the table)\" h.Name))",
+  "caughtBy": "a season table that lacks a club makes the block Cannot",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-recent-missing-home-names-away",
+  "file": "src/Splits.fs",
+  "claim": "a recent table missing the home club names the away club",
+  "find": "| None, _ -> Cannot(sprintf \"NFL recent EPA (%s is not in the table)\" h.Name)",
+  "replace": "| None, _ -> Cannot(sprintf \"NFL recent EPA (%s is not in the table)\" a.Name)",
+  "caughtBy": "a recent table that lacks the home club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-splits-recent-missing-away-names-home",
+  "file": "src/Splits.fs",
+  "claim": "a recent table missing the away club names the home club",
+  "find": "| _, None -> Cannot(sprintf \"NFL recent EPA (%s is not in the table)\" a.Name))",
+  "replace": "| _, None -> Cannot(sprintf \"NFL recent EPA (%s is not in the table)\" h.Name))",
+  "caughtBy": "a recent table that lacks the away club",
   "origin": "field-tonight"
  }
 ]

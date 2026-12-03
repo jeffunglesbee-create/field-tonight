@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-03T21:02:09.957Z",
-  "shards": 14,
+  "generated_at": "2026-12-03T22:25:25.111Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 689
+    "CAUGHT": 729
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 689 of 689 mutations in the table",
+  "coverage": "checked 729 of 729 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -90,7 +90,7 @@
         "a Scheduled row whose start time has passed says so, and does not read as Scheduled",
         "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte",
         "a row with a raw start time that did not parse is 'Scheduled <raw> (UNPARSED)', byte for byte",
-        "a row with no start time at all is 'Scheduled — no start time', byte for byte"
+        "a row with no start time at all is 'Scheduled \u2014 no start time', byte for byte"
       ],
       "failingCount": 4,
       "restoredClean": true,
@@ -454,7 +454,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
       ],
@@ -1002,7 +1002,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -1655,7 +1655,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -4488,7 +4488,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)",
         "withStreams adds the outlets AFTER what the relay already served, repeats none, and never touches the kickoff (Paramount+'s streamStart is 40 minutes early)"
@@ -5176,7 +5176,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -5862,7 +5862,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
         "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
@@ -6527,7 +6527,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "midday UTC is the same calendar day in ET",
         "the path asks for the sport key and the ET day",
         "Weather.eligibilityFor permits live Open-Meteo conditions only when the slate date equals today"
@@ -8438,7 +8438,7 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
-        "the offset is not a constant — January is UTC-5",
+        "the offset is not a constant \u2014 January is UTC-5",
         "an absent start time is not read as 'has not started'",
         "a started game without finalized_at is In Progress, not Final",
         "FieldDay.at resolves late-evening UTC instants to the preceding ET day (after 19:00 EST / 20:00 EDT)"
@@ -9483,6 +9483,555 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 33
+    },
+    {
+      "id": "tonight-nfl-finite-guard-dropped",
+      "file": "src/Nfl.fs",
+      "claim": "a value that is not finite is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa.json refuses a value that is not finite"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-count-fraction-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "a count that is not whole is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa.json refuses a play count that is not whole",
+        "ngs-passing.json refuses a fractional attempt count"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-count-negative-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "a negative count is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa.json refuses a negative play count"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-season-key-vs-team-dropped",
+      "file": "src/Nfl.fs",
+      "claim": "a team_epa row that says it is another club than its key is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa.json refuses a row that says it is another club than its key"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-recent-key-vs-team-dropped",
+      "file": "src/Nfl.fs",
+      "claim": "a team_epa_recent row that says it is another club than its key is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa_recent.json refuses a row that says it is another club than its key"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-duplicate-club-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "one club under two spellings is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa.json refuses one club twice (LAR beside its alias LA) rather than choosing by position",
+        "team_epa_recent.json refuses one club twice (LAR beside its alias LA)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-club-count-dropped",
+      "file": "src/Nfl.fs",
+      "claim": "a table of fewer than 32 clubs is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa.json refuses 31 clubs, naming the one that is missing",
+        "team_epa.json refuses an empty table, never returning one"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-empty-players-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "an empty Next Gen Stats file is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ngs-rushing.json and ngs-receiving.json refuse an empty player list, never returning one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-passer-tiebreak-dropped",
+      "file": "src/Nfl.fs",
+      "claim": "a tie in attempts is broken by the order of the file",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a tie in volume is broken by name, so the lead never depends on the order of the file"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-rank-direction-flipped",
+      "file": "src/Nfl.fs",
+      "claim": "rank 1 goes to the lowest value when higher is better",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Nfl.rankOf ranks 1 on the highest value when higher is better and on the lowest when it is not, and ties share the better rank",
+        "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture",
+        "a defense ranks 1 on the LOWEST EPA allowed (Vikings, -0.085), not the highest"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-rank-counts-itself",
+      "file": "src/Nfl.fs",
+      "claim": "a value is ranked behind itself",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Nfl.rankOf ranks 1 on the highest value when higher is better and on the lowest when it is not, and ties share the better rank",
+        "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture",
+        "a defense ranks 1 on the LOWEST EPA allowed (Vikings, -0.085), not the highest"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-window-reversed-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "a window that ends before it starts is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa_recent.json refuses a window that ends before it starts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-window-no-games-allowed",
+      "file": "src/Nfl.fs",
+      "claim": "a window over no games is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "team_epa_recent.json refuses a window over no games"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-recent-source-reads-season",
+      "file": "src/Nfl.fs",
+      "claim": "the recent table is decoded from the season body",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "each file is decoded on its own: one failed body fails only its own source",
+        "a failed source's own reason reaches its block (season: 'boom'), and the other blocks still draw",
+        "Recent weeks (Rams v Chiefs): the window by weeks and games (a bye shows 3 against 4), each figure beside its season and the builder's own difference"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-nfl-pinned-reads-a-file",
+      "file": "src/Nfl.fs",
+      "claim": "a pinned page claims to have read a file",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a page pinned to a capture reads nothing and every source says so"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-nfl-splits-defense-rank-direction",
+      "file": "src/Splits.fs",
+      "claim": "a defense is ranked on the highest EPA allowed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture",
+        "a defense ranks 1 on the LOWEST EPA allowed (Vikings, -0.085), not the highest"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-nfl-splits-success-not-a-percentage",
+      "file": "src/Splits.fs",
+      "claim": "a success rate is drawn as a fraction",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-splits-home-and-away-swapped",
+      "file": "src/Splits.fs",
+      "claim": "the home column shows the away club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture",
+        "a defense ranks 1 on the LOWEST EPA allowed (Vikings, -0.085), not the highest"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 52
+    },
+    {
+      "id": "tonight-nfl-splits-stamp-day-short",
+      "file": "src/Splits.fs",
+      "claim": "the updated day is cut short",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tonight's matchup (Rams v Chiefs): each club's EPA, defense EPA allowed and success rate with its rank of 32, from the real capture",
+        "Recent weeks (Rams v Chiefs): the window by weeks and games (a bye shows 3 against 4), each figure beside its season and the builder's own difference"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-splits-recent-order",
+      "file": "src/Splits.fs",
+      "claim": "the recent figure and the season figure trade places",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Recent weeks (Rams v Chiefs): the window by weeks and games (a bye shows 3 against 4), each figure beside its season and the builder's own difference"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-nfl-splits-recent-success-delta-unscaled",
+      "file": "src/Splits.fs",
+      "claim": "the success-rate delta is drawn as a fraction",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Recent weeks (Rams v Chiefs): the window by weeks and games (a bye shows 3 against 4), each figure beside its season and the builder's own difference"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-nfl-splits-ryoe-decimals",
+      "file": "src/Splits.fs",
+      "claim": "rushing yards over expected is drawn to a decimal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Key players (Rams v Chiefs): each club's lead passer, rusher and receiver with the Next Gen Stats that were asked for"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-splits-all-files-failed-silent",
+      "file": "src/Splits.fs",
+      "claim": "three failed Next Gen Stats files draw nothing and say nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "when every Next Gen Stats file failed the block is Cannot and carries all three reasons"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-splits-neither-club-listed-silent",
+      "file": "src/Splits.fs",
+      "claim": "a game neither club of which is on any NGS list draws nothing and says nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "when neither club is on any of the three Next Gen Stats lists the block says so, and draws no rows"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-splits-failed-file-unnamed",
+      "file": "src/Splits.fs",
+      "claim": "a failed Next Gen Stats file is not named beside the rows that loaded",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a Next Gen Stats file that failed is named in the source line beside the rows of the files that loaded"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-splits-sport-guard-widened",
+      "file": "src/Splits.fs",
+      "claim": "the NFL blocks draw for a basketball game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the three NFL blocks draw nothing for a game of any other sport"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-splits-club-failure-unnamed",
+      "file": "src/Splits.fs",
+      "claim": "a club the 32 do not place is not named",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a club the 32 do not place makes the block Cannot, naming it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-splits-source-failure-unnamed",
+      "file": "src/Splits.fs",
+      "claim": "a failed source's reason does not reach its block",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a failed source's own reason reaches its block (season: 'boom'), and the other blocks still draw"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-splits-not-read-silent",
+      "file": "src/Splits.fs",
+      "claim": "a feed not yet read draws nothing and says nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a feed not yet read, and a source that failed, are Cannot with their reason, for each of the three blocks"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-alias-la-dropped",
+      "file": "src/Nfl.fs",
+      "claim": "LA is no longer read as LAR",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Nfl.canonicalCode spells every club ESPN's way: LA is LAR, WAS is WSH, every other club is itself",
+        "Nfl.canonicalCode refuses an empty code",
+        "team_epa.json decodes to the 32 clubs under ESPN's codes (LAR and WSH, never LA and WAS), with ARI's real numbers",
+        "team_epa.json refuses one club twice (LAR beside its alias LA) rather than choosing by position",
+        "team_epa.json refuses 31 clubs, naming the one that is missing"
+      ],
+      "failingCount": 18,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-alias-la-to-lac",
+      "file": "src/Nfl.fs",
+      "claim": "LA is read as the wrong club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Nfl.canonicalCode spells every club ESPN's way: LA is LAR, WAS is WSH, every other club is itself",
+        "team_epa.json decodes to the 32 clubs under ESPN's codes (LAR and WSH, never LA and WAS), with ARI's real numbers",
+        "team_epa.json refuses one club twice (LAR beside its alias LA) rather than choosing by position",
+        "team_epa.json refuses 31 clubs, naming the one that is missing",
+        "team_epa_recent.json decodes to the 32 clubs: the window by weeks (9-12), 3 games for SEA and 4 for KC, and SEA's real numbers"
+      ],
+      "failingCount": 17,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-receiver-lead-by-fewest",
+      "file": "src/Nfl.fs",
+      "claim": "the lead receiver is the one with the fewest targets",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ngs-receiving.json decodes to 184 receivers; KC's lead is Downs (71 targets), LAR's Nacua, WAS held as WSH",
+        "the lead of every club is the player with the most attempts, targets or carries among that club's rows (the real files, all 32 clubs)",
+        "Key players (Rams v Chiefs): each club's lead passer, rusher and receiver with the Next Gen Stats that were asked for"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-nfl-rusher-lead-by-fewest",
+      "file": "src/Nfl.fs",
+      "claim": "the lead rusher is the one with the fewest carries",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ngs-rushing.json decodes to 70 rushers; KC's lead is Walker (159 attempts), LAR's Williams, WAS held as WSH",
+        "the lead of every club is the player with the most attempts, targets or carries among that club's rows (the real files, all 32 clubs)",
+        "Key players (Rams v Chiefs): each club's lead passer, rusher and receiver with the Next Gen Stats that were asked for"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-club-code-not-canonical",
+      "file": "src/Nfl.fs",
+      "claim": "a Next Gen Stats club is held under the file's own spelling",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ngs-passing.json decodes to 59 passers; KC's lead is Mahomes (366 attempts), LAR's Stafford, and the three WAS rows are held as WSH",
+        "ngs-rushing.json decodes to 70 rushers; KC's lead is Walker (159 attempts), LAR's Williams, WAS held as WSH",
+        "ngs-receiving.json decodes to 184 receivers; KC's lead is Downs (71 targets), LAR's Nacua, WAS held as WSH",
+        "the lead of every club is the player with the most attempts, targets or carries among that club's rows (the real files, all 32 clubs)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-splits-players-lead-swapped",
+      "file": "src/Splits.fs",
+      "claim": "each club is given the other club's leader",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Key players (Rams v Chiefs): each club's lead passer, rusher and receiver with the Next Gen Stats that were asked for",
+        "a club that Next Gen Stats does not list in a file says so in its cell, and a row neither club has is not drawn"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-splits-not-listed-blank",
+      "file": "src/Splits.fs",
+      "claim": "a club NGS does not list is shown as a blank cell",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a club that Next Gen Stats does not list in a file says so in its cell, and a row neither club has is not drawn"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-splits-season-missing-home-names-away",
+      "file": "src/Splits.fs",
+      "claim": "a season table missing the home club names the away club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a season table that lacks the home club names the home club"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-splits-season-missing-away-names-home",
+      "file": "src/Splits.fs",
+      "claim": "a season table missing the away club names the home club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a season table that lacks a club makes the block Cannot, naming THAT club (the away club, then the home club)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-splits-recent-missing-home-names-away",
+      "file": "src/Splits.fs",
+      "claim": "a recent table missing the home club names the away club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a recent table that lacks the home club names the home club"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-splits-recent-missing-away-names-home",
+      "file": "src/Splits.fs",
+      "claim": "a recent table missing the away club names the home club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a recent table that lacks the away club, and one that lacks the home club, name that club"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
     }
-  ]
+  ],
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). 'shards: 2' counts these two inputs, not runner shards. A full runner run re-records all 729."
 }

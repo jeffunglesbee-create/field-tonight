@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -124,6 +124,15 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/bsd/tennis/draw') return drawRefusal ? json(route, drawRefusal, 409) : draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
     // stats.nba.com leagueLeaders through the relay (Scout's Gate B), answered from the real captures of 2026-11-30 only when asked: every other section runs with it unmocked (aborted).
     if (nbaStats && p === '/nba-stats/leagueLeaders') return json(route, fx(u.searchParams.get('Season') === 'All Time' ? 'nba-stats-leaders-career-20261130.json' : 'nba-stats-leaders-season-2026-27-20261130.json'))
+    // the nflverse files through the relay (the NFL's Dossier blocks), real captures of 2026-12-03, answered only when a section asks (`nfl`: true for all five, 'fail' for a 500 on every one, or the
+    // list of file names that 500 while the rest answer); otherwise unmocked (aborted) like the other services this check does not mock.
+    if (p.startsWith('/nflverse/')) {
+      const file = p.slice('/nflverse/'.length)
+      const captures = { 'team_epa.json': 'nfl-team-epa-2026-12-03.json', 'team_epa_recent.json': 'nfl-team-epa-recent-2026-12-03.json', 'ngs-passing.json': 'nfl-ngs-passing-2026-12-03.json', 'ngs-rushing.json': 'nfl-ngs-rushing-2026-12-03.json', 'ngs-receiving.json': 'nfl-ngs-receiving-2026-12-03.json' }
+      if (nfl === null) return route.abort()
+      if (nfl === 'fail' || (Array.isArray(nfl) && nfl.includes(file))) return json(route, { error: 'down' }, 500)
+      return captures[file] ? json(route, fx(captures[file])) : json(route, { error: 'not mocked' }, 404)
+    }
     return route.abort()   // weather, the MLB schedule: unmocked on purpose; the page must name that, not crash
   })
   return seen
@@ -1568,6 +1577,51 @@ const main = async () => {
     const cup = await scoutText(craft('NBA', 'Arsenal', 'Chelsea').replace('"sport":"NBA"', '"sport":"FA Cup"'))
     check('Scout\'s Pick qualifies an FA Cup game on its competition alone (Gate D), with no feed',
       /tournament competition match \(FA Cup\)/.test(cup.scout) && cup.errors.length === 0, JSON.stringify(cup))
+  }
+
+  // AI. The NFL's Dossier blocks (consumers slice 1a, from the plan's section 1 and the Phase D prototype): the five nflverse files through the relay, the REAL captures of 2026-12-03 (Chiefs at Rams, the slate
+  // row is the capture's own, cut out with scripts/subset-fixture.mjs). Values are read from the capture files by a one-off script, not through the decoder. What this proves: three blocks with their sources;
+  // each file asked for once, and only when the slate has an NFL game; a failed file is named and draws no numbers; one failed file does not take the others down.
+  {
+    const NFLID = 'NFL_2026-12-03_e401873096'
+    const nflBody = fx('context-2026-12-03-nfl-subset.json')
+    const dossier = async (opts = {}) => {
+      const P = await open(`/?date=2026-12-03&game=${NFLID}`, { lens: 'board', contextBody: nflBody, ...opts }); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(700)
+      const r = await P.page.evaluate(() => {
+        const block = id => { const b = document.querySelector(`#inspector-drawer [data-testid="${id}"]`); return b ? { rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: b.querySelector('.dossier__source')?.textContent ?? '' } : null }
+        const note = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)?.textContent ?? ''
+        return { season: block('dossier-nfl-season'), recent: block('dossier-nfl-recent'), players: block('dossier-nfl-players'),
+          seasonNote: note('dossier-nfl-season-cannot'), recentNote: note('dossier-nfl-recent-cannot'), playersNote: note('dossier-nfl-players-cannot'), open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
+      const asked = P.seen.map(u => new URL(u)).filter(u => u.pathname.startsWith('/nflverse/')).map(u => u.pathname.slice('/nflverse/'.length)).sort()
+      await P.page.close(); return { ...r, asked, errors: P.errors }
+    }
+    const ok = await dossier({ nfl: true })
+    check('NFL Dossier: the Rams and the Chiefs on EPA per play and success rate, each with its rank of 32 (defense: lowest allowed is 1), credited to nflverse',
+      ok.open && JSON.stringify(ok.season?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Offense EPA/play', '+0.075 (#8)', '+0.115 (#5)'], ['Defense EPA/play allowed', '-0.079 (#2)', '-0.078 (#3)'], ['Offense success rate', '50.2% (#4)', '48.8% (#6)']])
+        && ok.season?.source === 'Source: nflverse play-by-play, 2026 season, updated 2026-12-03', JSON.stringify(ok.season))
+    check('NFL Dossier: the last four weeks beside the season, the window by weeks and games (a bye shows 3 games against 4), with the builder\'s own difference',
+      JSON.stringify(ok.recent?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Window', 'weeks 9-12, 3 games', 'weeks 9-12, 4 games'], ['Offense EPA/play', '+0.097 (season +0.075, +0.023)', '+0.146 (season +0.115, +0.031)'],
+        ['Defense EPA/play allowed', '-0.218 (season -0.079, -0.138)', '-0.194 (season -0.078, -0.116)'], ['Offense success rate', '48.9% (season 50.2%, -1.3 pts)', '49.4% (season 48.8%, +0.6 pts)']])
+        && ok.recent?.source === 'Source: nflverse play-by-play, recent weeks against the season, updated 2026-12-03', JSON.stringify(ok.recent))
+    check('NFL Dossier: each club\'s lead quarterback, rusher and receiver with the Next Gen Stats that were asked for',
+      JSON.stringify(ok.players?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Quarterback', 'Matthew Stafford · CPOE +0.5 · 2.70 s to throw', 'Patrick Mahomes · CPOE -0.5 · 2.73 s to throw'],
+        ['Lead rusher', 'Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61', 'Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38'], ['Lead receiver', 'Puka Nacua · separation 3.2 yd · YAC+ +1.1', 'Josh Downs · separation 2.9 yd · YAC+ +0.6']])
+        && ok.players?.source === "Source: nflverse Next Gen Stats, the club's leader by attempts or targets", JSON.stringify(ok.players))
+    check('the five nflverse files are each asked for exactly once, and the page has no error', JSON.stringify(ok.asked) === JSON.stringify(['ngs-passing.json', 'ngs-receiving.json', 'ngs-rushing.json', 'team_epa.json', 'team_epa_recent.json']) && ok.errors.length === 0, JSON.stringify({ asked: ok.asked, errors: ok.errors }))
+    // a slate with no NFL game spends nothing on the NFL feeds
+    {
+      const none = await open(`/?date=${DAY}`, { nfl: true })
+      check('a slate with no NFL game never asks for an nflverse file', none.seen.every(u => !new URL(u).pathname.startsWith('/nflverse/')) && none.errors.length === 0, none.seen.filter(u => u.includes('nflverse')).join(' '))
+      await none.page.close()
+    }
+    const down = await dossier({ nfl: 'fail' })
+    check('when every nflverse file fails each block says so, in its own words, and draws no numbers',
+      down.season === null && down.recent === null && down.players === null && /^NFL team stats unavailable: NFL team EPA \(.+\)$/.test(down.seasonNote) && /^NFL recent form unavailable: NFL recent EPA \(.+\)$/.test(down.recentNote)
+        && /^NFL key players unavailable: NFL Next Gen Stats \(.+\)$/.test(down.playersNote) && down.errors.length === 0, JSON.stringify(down))
+    const one = await dossier({ nfl: ['ngs-passing.json'] })
+    check('one failed file does not take the others down: the passing file is named beside the rusher and receiver rows, and the EPA blocks still draw',
+      one.season?.rows.length === 4 && one.recent?.rows.length === 5 && one.players?.rows.length === 3 && one.players.rows[1][0] === 'Lead rusher' && one.players.rows[2][0] === 'Lead receiver'
+        && /unavailable: quarterback: .+/.test(one.players?.source ?? '') && one.errors.length === 0, JSON.stringify(one.players))
   }
 
   console.log(`\n${pass}/${total} checks passed`)

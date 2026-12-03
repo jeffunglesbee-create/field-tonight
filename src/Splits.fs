@@ -109,3 +109,116 @@ let standingsFor (state: Tables.League -> StandingsState) (sport: Sport) (home: 
                     { Label = "Table"; Home = place hs hr; Away = place as' ar }
                     :: [ for c in columns -> { Label = columnLabel c; Home = Map.find c hc; Away = Map.find c ac } ]
                 )
+
+// ── NFL: the nflverse feeds (`Nfl.fs`), as three blocks of the Dossier's Overview ─────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+//   Tonight's matchup       offense EPA/play, defense EPA/play allowed, offense success rate, each with the club's rank of 32            (`team_epa.json`)
+//   Recent weeks            the same three over the recent window beside the season, and the builder's own difference                   (`team_epa_recent.json`)
+//   Key players             each club's lead passer (CPOE, time to throw), rusher (yards over expected, efficiency), receiver (separation, YAC above expected)   (Next Gen Stats)
+//
+// Each block is its own source and fails on its own, named: a feed that was not read, or could not be read, is `Cannot` with its reason; a game whose clubs the 32 do not place is `Cannot`
+// too, never a row of blanks and never a number from another club. A sport that is not the NFL is `NotApplicable` (nothing drawn). Commodity figures only (ADR-002 Rule F): nothing
+// here says whom to watch, and the ranks are arithmetic over the feed's own 32 rows.
+
+/// The two clubs a game's team names place among the 32, or why not. The slate says "Chiefs", the table "Kansas City Chiefs": `Clash.findRow`'s whole-word rule joins them.
+let private nflClubs (home: string) (away: string) : Result<Nfl.Club * Nfl.Club, string> =
+    match Clash.findRow (fun (c: Nfl.Club) -> c.Name) Nfl.clubs home, Clash.findRow (fun (c: Nfl.Club) -> c.Name) Nfl.clubs away with
+    | Ok h, Ok a -> Ok(h, a)
+    | Error why, _
+    | _, Error why -> Error why
+
+let private stampDay (stamp: string) = if stamp.Length >= 10 then stamp.Substring(0, 10) else stamp
+
+let private nflBlock
+    (what: string)
+    (pick: Nfl.Sources -> Result<'t, string>)
+    (build: 't -> Nfl.Club -> Nfl.Club -> Outcome)
+    (feed: Nfl.Feed)
+    (sport: Sport)
+    (home: string)
+    (away: string)
+    : Outcome =
+    match sport with
+    | Sport.NFL ->
+        match feed with
+        | Nfl.NotRead -> Cannot(sprintf "%s (not read yet)" what)
+        | Nfl.Answered sources ->
+            match pick sources with
+            | Error why -> Cannot(sprintf "%s (%s)" what why)
+            | Ok loaded ->
+                match nflClubs home away with
+                | Error why -> Cannot(sprintf "%s (%s)" what why)
+                | Ok(h, a) -> build loaded h a
+    | _ -> NotApplicable
+
+let private signedEpa (v: float) = sprintf "%+.3f" v
+
+/// Season EPA, with each club's rank of the 32 (1 is best: highest on offense, LOWEST on defense, where the figure is EPA allowed).
+let nflSeasonFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: string) : Outcome =
+    nflBlock "NFL team EPA" (fun s -> s.SeasonEpa) (fun (t: Nfl.SeasonTable) h a ->
+        match Map.tryFind h.Code t.Rows, Map.tryFind a.Code t.Rows with
+        | Some he, Some ae ->
+            let all (f: Nfl.Epa -> float) = t.Rows |> Map.toList |> List.map (snd >> f)
+            let cell (f: Nfl.Epa -> float) (higherIsBetter: bool) (fmt: float -> string) (e: Nfl.Epa) =
+                sprintf "%s (#%d)" (fmt (f e)) (Nfl.rankOf higherIsBetter (f e) (all f))
+            let row label f higherIsBetter fmt = { Label = label; Home = cell f higherIsBetter fmt he; Away = cell f higherIsBetter fmt ae }
+            Splits(
+                sprintf "nflverse play-by-play, %d season, updated %s" t.Season (stampDay t.Updated),
+                [ row "Offense EPA/play" (fun e -> e.OffEpaPerPlay) true signedEpa
+                  row "Defense EPA/play allowed" (fun e -> e.DefEpaPerPlay) false signedEpa
+                  row "Offense success rate" (fun e -> e.OffSuccessRate) true (fun v -> sprintf "%.1f%%" (v * 100.0)) ]
+            )
+        | None, _ -> Cannot(sprintf "NFL team EPA (%s is not in the table)" h.Name)
+        | _, None -> Cannot(sprintf "NFL team EPA (%s is not in the table)" a.Name))
+        feed sport home away
+
+/// The recent window beside the season. The window is by weeks, so a club on a bye shows fewer games than weeks and the row says so.
+let nflRecentFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: string) : Outcome =
+    nflBlock "NFL recent EPA" (fun s -> s.RecentEpa) (fun (t: Nfl.RecentTable) h a ->
+        match Map.tryFind h.Code t.Rows, Map.tryFind a.Code t.Rows with
+        | Some hr, Some ar ->
+            let epa (last: float) (season: float) (delta: float) = sprintf "%s (season %s, %s)" (signedEpa last) (signedEpa season) (signedEpa delta)
+            let row label (f: Nfl.Recent -> string) = { Label = label; Home = f hr; Away = f ar }
+            Splits(
+                sprintf "nflverse play-by-play, recent weeks against the season, updated %s" (stampDay t.Updated),
+                [ row "Window" (fun r -> sprintf "weeks %d-%d, %d games" r.Window.FromWeek r.Window.ToWeek r.Window.Games)
+                  row "Offense EPA/play" (fun r -> epa r.Last.OffEpaPerPlay r.ToDate.OffEpaPerPlay r.Delta.OffEpa)
+                  row "Defense EPA/play allowed" (fun r -> epa r.Last.DefEpaPerPlay r.ToDate.DefEpaPerPlay r.Delta.DefEpa)
+                  row "Offense success rate" (fun r ->
+                      sprintf "%.1f%% (season %.1f%%, %+.1f pts)" (r.Last.OffSuccessRate * 100.0) (r.ToDate.OffSuccessRate * 100.0) (r.Delta.OffSuccess * 100.0)) ]
+            )
+        | None, _ -> Cannot(sprintf "NFL recent EPA (%s is not in the table)" h.Name)
+        | _, None -> Cannot(sprintf "NFL recent EPA (%s is not in the table)" a.Name))
+        feed sport home away
+
+/// Each club's lead passer, rusher and receiver from Next Gen Stats. A club NGS does not list in a file has "not on the NGS list" in that cell; a row neither club has is not drawn; a file that
+/// failed is named in the source line beside the rows of the files that loaded, and when every file failed the block is `Cannot` with all three reasons.
+let nflPlayersFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: string) : Outcome =
+    nflBlock "NFL Next Gen Stats" (fun s -> Ok s) (fun (s: Nfl.Sources) h a ->
+        let notListed = "not on the NGS list"
+        let part (label: string) (source: Result<'p list, string>) (lead: 'p list -> string -> 'p option) (text: 'p -> string) : Result<Row option, string> =
+            match source with
+            | Error why -> Error(sprintf "%s: %s" (label.ToLowerInvariant()) why)
+            | Ok rows ->
+                match lead rows h.Code, lead rows a.Code with
+                | None, None -> Ok None
+                | l, r ->
+                    Ok(
+                        Some
+                            { Label = label
+                              Home = l |> Option.map text |> Option.defaultValue notListed
+                              Away = r |> Option.map text |> Option.defaultValue notListed }
+                    )
+        let parts =
+            [ part "Quarterback" s.Passing Nfl.leadPasser (fun p -> sprintf "%s · CPOE %+.1f · %.2f s to throw" p.Name p.Cpoe p.TimeToThrow)
+              part "Lead rusher" s.Rushing Nfl.leadRusher (fun p ->
+                  sprintf "%s · RYOE %+.0f (%+.2f/att) · efficiency %.2f" p.Name p.YardsOverExpected p.YardsOverExpectedPerAttempt p.Efficiency)
+              part "Lead receiver" s.Receiving Nfl.leadReceiver (fun p -> sprintf "%s · separation %.1f yd · YAC+ %+.1f" p.Name p.Separation p.YacAboveExpected) ]
+        let rows = parts |> List.choose (fun p -> match p with Ok(Some r) -> Some r | _ -> None)
+        let failures = parts |> List.choose (fun p -> match p with Error why -> Some why | _ -> None)
+        match rows, failures with
+        | [], [] -> Cannot "NFL Next Gen Stats (neither club is on any of the three lists)"
+        | [], _ -> Cannot(sprintf "NFL Next Gen Stats (%s)" (String.concat "; " failures))
+        | _, [] -> Splits("nflverse Next Gen Stats, the club's leader by attempts or targets", rows)
+        | _, _ -> Splits(sprintf "nflverse Next Gen Stats, the club's leader by attempts or targets; unavailable: %s" (String.concat "; " failures), rows))
+        feed sport home away

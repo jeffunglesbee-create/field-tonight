@@ -49,6 +49,7 @@
     <Compile Include="Standings.fs" />
     <Compile Include="CardForecast.fs" />
     <Compile Include="Milestones.fs" />
+    <Compile Include="Nfl.fs" />
     <Compile Include="Clash.fs" />
     <Compile Include="Stakes.fs" />
     <Compile Include="Scout.fs" />
