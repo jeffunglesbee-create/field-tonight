@@ -1,0 +1,482 @@
+{
+  "tid": 216,
+  "from": "2026-11-26",
+  "to": "2026-12-05",
+  "generated_at": "2026-12-03T17:31:52.062Z",
+  "draw": {
+    "status": 409,
+    "error": "a player appears twice in one round",
+    "duplicates": [
+      {
+        "round": "Round of 32",
+        "playerId": 63,
+        "matches": [
+          62220,
+          62207
+        ]
+      }
+    ],
+    "matchDateRange": {
+      "first": "2026-11-30",
+      "last": "2026-12-04"
+    },
+    "mainDrawMatches": 27
+  },
+  "census": {
+    "status": 200,
+    "read": 794,
+    "declaredCount": 794,
+    "truncated": false,
+    "row": {
+      "id": 216,
+      "name": "WTA 125k Quito, Ecuador Women Singles",
+      "category": "wta_250",
+      "circuit": "WTA",
+      "surface": "clay"
+    }
+  },
+  "dayStat": [
+    {
+      "day": "2026-11-26",
+      "status": 200,
+      "returned": 119,
+      "declared": 119,
+      "truncated": false,
+      "forThisId": 0
+    },
+    {
+      "day": "2026-11-27",
+      "status": 200,
+      "returned": 98,
+      "declared": 98,
+      "truncated": false,
+      "forThisId": 0
+    },
+    {
+      "day": "2026-11-28",
+      "status": 200,
+      "returned": 100,
+      "declared": 100,
+      "truncated": false,
+      "forThisId": 0
+    },
+    {
+      "day": "2026-11-29",
+      "status": 200,
+      "returned": 149,
+      "declared": 149,
+      "truncated": false,
+      "forThisId": 0
+    },
+    {
+      "day": "2026-11-30",
+      "status": 200,
+      "returned": 186,
+      "declared": 186,
+      "truncated": false,
+      "forThisId": 9
+    },
+    {
+      "day": "2026-12-01",
+      "status": 200,
+      "returned": 208,
+      "declared": 208,
+      "truncated": false,
+      "forThisId": 12
+    },
+    {
+      "day": "2026-12-02",
+      "status": 200,
+      "returned": 166,
+      "declared": 166,
+      "truncated": false,
+      "forThisId": 3
+    },
+    {
+      "day": "2026-12-03",
+      "status": 200,
+      "returned": 164,
+      "declared": 164,
+      "truncated": false,
+      "forThisId": 5
+    },
+    {
+      "day": "2026-12-04",
+      "status": 200,
+      "returned": 130,
+      "declared": 130,
+      "truncated": false,
+      "forThisId": 2
+    },
+    {
+      "day": "2026-12-05",
+      "status": 200,
+      "returned": 1,
+      "declared": 1,
+      "truncated": false,
+      "forThisId": 0
+    }
+  ],
+  "matches": [
+    {
+      "id": 62208,
+      "day": "2026-11-30",
+      "date": "2026-11-30T15:00:00+00:00",
+      "round": "Qualification Round 1",
+      "status": "finished",
+      "p1": 1914,
+      "p2": 7498,
+      "n1": "A. Osborne",
+      "n2": "A. I. M. Morales"
+    },
+    {
+      "id": 62209,
+      "day": "2026-11-30",
+      "date": "2026-11-30T15:00:00+00:00",
+      "round": "Qualification Round 1",
+      "status": "finished",
+      "p1": 1145,
+      "p2": 7499,
+      "n1": "F. Labraña",
+      "n2": "R. Bernal"
+    },
+    {
+      "id": 62210,
+      "day": "2026-11-30",
+      "date": "2026-11-30T15:00:00+00:00",
+      "round": "Qualification Round 1",
+      "status": "finished",
+      "p1": 3590,
+      "p2": 1986,
+      "n1": "M. Vogt",
+      "n2": "T. Varela-Alvarado"
+    },
+    {
+      "id": 62204,
+      "day": "2026-11-30",
+      "date": "2026-11-30T16:05:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1075,
+      "p2": 102,
+      "n1": "L. Ma",
+      "n2": "P. Hercog"
+    },
+    {
+      "id": 62205,
+      "day": "2026-11-30",
+      "date": "2026-11-30T16:05:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1069,
+      "p2": 1180,
+      "n1": "Z. Kulambayeva",
+      "n2": "M. Colmegna"
+    },
+    {
+      "id": 62211,
+      "day": "2026-11-30",
+      "date": "2026-11-30T16:35:00+00:00",
+      "round": "Qualification Round 1",
+      "status": "finished",
+      "p1": 4734,
+      "p2": 7500,
+      "n1": "A. Rencheli",
+      "n2": "D. M. Villarreal"
+    },
+    {
+      "id": 62207,
+      "day": "2026-11-30",
+      "date": "2026-11-30T17:20:00+00:00",
+      "round": "Round of 32",
+      "status": "scheduled",
+      "p1": 1983,
+      "p2": 63,
+      "n1": "V. Vargas",
+      "n2": "L. Pigossi"
+    },
+    {
+      "id": 62220,
+      "day": "2026-11-30",
+      "date": "2026-11-30T19:00:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 7501,
+      "p2": 63,
+      "n1": "V.  Vargas",
+      "n2": "L. Pigossi"
+    },
+    {
+      "id": 62206,
+      "day": "2026-11-30",
+      "date": "2026-11-30T21:50:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 3595,
+      "p2": 34,
+      "n1": "A. Teixido Garcia",
+      "n2": "C. Alves"
+    },
+    {
+      "id": 62215,
+      "day": "2026-12-01",
+      "date": "2026-12-01T15:00:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 65,
+      "p2": 1634,
+      "n1": "I. Oz",
+      "n2": "B. J. Fernandez"
+    },
+    {
+      "id": 62216,
+      "day": "2026-12-01",
+      "date": "2026-12-01T15:00:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 35,
+      "p2": 3570,
+      "n1": "J. Riera",
+      "n2": "J. Gonzalez Daniele"
+    },
+    {
+      "id": 62212,
+      "day": "2026-12-01",
+      "date": "2026-12-01T15:05:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1064,
+      "p2": 635,
+      "n1": "A. Zolotareva",
+      "n2": "L. Samson"
+    },
+    {
+      "id": 62273,
+      "day": "2026-12-01",
+      "date": "2026-12-01T15:10:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1145,
+      "p2": 7162,
+      "n1": "F. Labraña",
+      "n2": "L. Ayala"
+    },
+    {
+      "id": 62214,
+      "day": "2026-12-01",
+      "date": "2026-12-01T16:10:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 5055,
+      "p2": 44,
+      "n1": "D. Egorova",
+      "n2": "D. Semenistaja"
+    },
+    {
+      "id": 62218,
+      "day": "2026-12-01",
+      "date": "2026-12-01T16:15:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 334,
+      "p2": 1422,
+      "n1": "T. Maria",
+      "n2": "S. Larraya Guidi"
+    },
+    {
+      "id": 62213,
+      "day": "2026-12-01",
+      "date": "2026-12-01T17:05:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1022,
+      "p2": 1094,
+      "n1": "A. Akli",
+      "n2": "D. Cherubini"
+    },
+    {
+      "id": 62274,
+      "day": "2026-12-01",
+      "date": "2026-12-01T17:35:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1,
+      "p2": 4734,
+      "n1": "V. Lepchenko",
+      "n2": "A. Rencheli"
+    },
+    {
+      "id": 62275,
+      "day": "2026-12-01",
+      "date": "2026-12-01T18:00:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 3590,
+      "p2": 1988,
+      "n1": "M. Vogt",
+      "n2": "C. Romero"
+    },
+    {
+      "id": 62217,
+      "day": "2026-12-01",
+      "date": "2026-12-01T18:40:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1080,
+      "p2": 52,
+      "n1": "M. Tona",
+      "n2": "D. Papamichail"
+    },
+    {
+      "id": 62219,
+      "day": "2026-12-01",
+      "date": "2026-12-01T19:20:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1100,
+      "p2": 48,
+      "n1": "V. Wolff",
+      "n2": "V. Strakhova"
+    },
+    {
+      "id": 62276,
+      "day": "2026-12-01",
+      "date": "2026-12-01T19:55:00+00:00",
+      "round": "Round of 32",
+      "status": "finished",
+      "p1": 1989,
+      "p2": 1914,
+      "n1": "M. E. Reasco Gonzalez",
+      "n2": "A. Osborne"
+    },
+    {
+      "id": 62287,
+      "day": "2026-12-02",
+      "date": "2026-12-02T15:30:00+00:00",
+      "round": "Round of 16",
+      "status": "finished",
+      "p1": 65,
+      "p2": 102,
+      "n1": "I. Oz",
+      "n2": "P. Hercog"
+    },
+    {
+      "id": 62288,
+      "day": "2026-12-02",
+      "date": "2026-12-02T15:30:00+00:00",
+      "round": "Round of 16",
+      "status": "finished",
+      "p1": 1069,
+      "p2": 1064,
+      "n1": "Z. Kulambayeva",
+      "n2": "A. Zolotareva"
+    },
+    {
+      "id": 62286,
+      "day": "2026-12-02",
+      "date": "2026-12-02T17:10:00+00:00",
+      "round": "Round of 16",
+      "status": "finished",
+      "p1": 35,
+      "p2": 34,
+      "n1": "J. Riera",
+      "n2": "C. Alves"
+    },
+    {
+      "id": 62340,
+      "day": "2026-12-03",
+      "date": "2026-12-03T15:00:00+00:00",
+      "round": "Round of 16",
+      "status": "finished",
+      "p1": 4734,
+      "p2": 1094,
+      "n1": "A. Rencheli",
+      "n2": "D. Cherubini"
+    },
+    {
+      "id": 62341,
+      "day": "2026-12-03",
+      "date": "2026-12-03T15:00:00+00:00",
+      "round": "Round of 16",
+      "status": "finished",
+      "p1": 1145,
+      "p2": 44,
+      "n1": "F. Labraña",
+      "n2": "D. Semenistaja"
+    },
+    {
+      "id": 62342,
+      "day": "2026-12-03",
+      "date": "2026-12-03T15:00:00+00:00",
+      "round": "Round of 16",
+      "status": "live",
+      "p1": 3590,
+      "p2": 1080,
+      "n1": "M. Vogt",
+      "n2": "M. Tona"
+    },
+    {
+      "id": 62350,
+      "day": "2026-12-03",
+      "date": "2026-12-03T15:00:00+00:00",
+      "round": "Round of 16",
+      "status": "live",
+      "p1": 48,
+      "p2": 1989,
+      "n1": "V. Strakhova",
+      "n2": "M. E. Reasco Gonzalez"
+    },
+    {
+      "id": 62285,
+      "day": "2026-12-03",
+      "date": "2026-12-03T16:10:00+00:00",
+      "round": "Round of 16",
+      "status": "interrupted",
+      "p1": 334,
+      "p2": 63,
+      "n1": "T. Maria",
+      "n2": "L. Pigossi"
+    },
+    {
+      "id": 62431,
+      "day": "2026-12-04",
+      "date": "2026-12-04T16:00:00+00:00",
+      "round": "Quarterfinals",
+      "status": "scheduled",
+      "p1": 35,
+      "p2": 65,
+      "n1": "J. Riera",
+      "n2": "I. Oz"
+    },
+    {
+      "id": 62432,
+      "day": "2026-12-04",
+      "date": "2026-12-04T16:00:00+00:00",
+      "round": "Quarterfinals",
+      "status": "scheduled",
+      "p1": 5856,
+      "p2": 1064,
+      "n1": "Qf7",
+      "n2": "A. Zolotareva"
+    }
+  ],
+  "activeDays": [
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04"
+  ],
+  "gaps": [],
+  "repeats": [
+    {
+      "round": "Round of 32",
+      "playerId": 63,
+      "matches": [
+        62207,
+        62220
+      ]
+    }
+  ],
+  "coverage": "checked 10 of 10 days complete; census complete"
+}
