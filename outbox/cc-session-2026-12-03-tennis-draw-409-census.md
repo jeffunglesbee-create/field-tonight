@@ -5,3 +5,6 @@ Rule 90: the self-test tells the 216 shape from another; breaking the id compari
 
 ## Update: the census now records both rows of every twin
 Owner chose decision 1 (the relay rule). The census run found shapes only, not which row is the stale one for ids 367 and 915. The script now stores status, date and round for every row and writes `twins` (both rows per duplicate) plus a printed `twinRows` list, so the keep rule is chosen from the rows. Self-test unchanged (it covers `classify`; the added fields are recording only and are checked by the run's own output). Not verified yet: the new run.
+
+## Result after the relay deploy (6983a9f, success; 9b57662 success)
+probe_relay_route, 2026-12-03 after deploy: draw 216 -> 200, `anomalies` `supersededScheduledRowsExcluded` rows `[{id:62207, supersededBy:62220}]`, Round of 32 = 16 matches; draw 915 -> 200, same anomaly `[{id:62311, supersededBy:61891}]` (and the existing `cancelledRowsExcluded` 2); draw 367 -> 409 as designed (62439 and 62435 both `scheduled`). The deployed page probe is re-triggered by this commit.
