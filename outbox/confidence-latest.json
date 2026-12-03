@@ -1,17 +1,15 @@
 {
-  "generated_at": "2026-12-01T00:40:41.271Z",
+  "generated_at": "2026-12-03T14:00:25.348Z",
   "mode": "full",
-  "sha": "b3665d01d5b1f609806e247376054eca0dad5349",
+  "sha": "72597c2e76b5bd6e4735ef279f5cb0c13ed6cb0c",
   "dirty": false,
   "total": 14,
-  "passed": 13,
-  "failed": [
-    "mutation-record"
-  ],
+  "passed": 14,
+  "failed": [],
   "notApplicable": [],
-  "percent": 93,
-  "pass": false,
-  "atOrAboveBar": false,
+  "percent": 100,
+  "pass": true,
+  "atOrAboveBar": true,
   "rows": [
     {
       "id": "tree-not-mutated",
@@ -23,13 +21,13 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 28
+      "seconds": 25
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 17
+      "seconds": 13
     },
     {
       "id": "scaffold",
@@ -59,7 +57,7 @@
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 6
+      "seconds": 5
     },
     {
       "id": "fieldday",
@@ -69,9 +67,9 @@
     },
     {
       "id": "harness-self-tests",
-      "name": "the checkers' own logic (mutation engine, merge, outbox pairing, probes, this gate)",
+      "name": "the checkers' own logic (mutation engine and its main, merge, the record's commit step, outbox pairing, probes, this gate)",
       "outcome": "pass",
-      "seconds": 1
+      "seconds": 13
     },
     {
       "id": "mutation-anchors",
@@ -82,7 +80,7 @@
     {
       "id": "mutation-record",
       "name": "the latest mutation run covers every id in the current table and caught them all",
-      "outcome": "fail",
+      "outcome": "pass",
       "seconds": 0
     },
     {
@@ -95,7 +93,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 47
+      "seconds": 100
     }
   ]
 }
