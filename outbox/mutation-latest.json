@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-02T23:29:37.628Z",
+  "generated_at": "2026-12-03T00:07:17.497Z",
   "shards": 14,
-  "ok": false,
+  "ok": true,
   "tally": {
     "CAUGHT": 670
   },
@@ -4052,8 +4052,10 @@
         "U.S. Bank Stadium is a fixed-roof row at Minneapolis, in America/Chicago"
       ],
       "failingCount": 2,
+      "buildRetried": true,
+      "buildAttempts": 2,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 65
     },
     {
       "id": "venue-names-at-ignores-coordinate",
@@ -4068,7 +4070,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 44
+      "seconds": 39
     },
     {
       "id": "forecast-card-final-draws",
@@ -4082,7 +4084,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 38
     },
     {
       "id": "forecast-card-draw-shows-home-share",
@@ -4095,7 +4097,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 39
     },
     {
       "id": "aflw-source-line-on-every-sport",
@@ -4109,7 +4111,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 43
     },
     {
       "id": "status-pre-kickoff-text-moves",
@@ -4122,7 +4124,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 37
     },
     {
       "id": "draw-line-words-swapped",
@@ -4148,7 +4150,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 38
     },
     {
       "id": "live-work-ahead-ends-before-the-last-instant",
@@ -4162,7 +4164,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 42
     },
     {
       "id": "feed-null-away-score-decodes-as-zero",
@@ -4175,7 +4177,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 39
     },
     {
       "id": "live-halftime-flag-from-stoppage",
@@ -4188,7 +4190,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 38
     },
     {
       "id": "twin-unreadable-day-matches",
@@ -4203,7 +4205,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 60
     },
     {
       "id": "stopped-window-end-inclusive",
@@ -4217,7 +4219,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 39
     },
     {
       "id": "other-note-drops-the-period",
@@ -4234,7 +4236,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 45
+      "seconds": 40
     },
     {
       "id": "tonight-feedtext-names-unknown-word",
@@ -4247,7 +4249,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 42
     },
     {
       "id": "tonight-soccer-notstarted-is-unknown",
@@ -4260,7 +4262,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 45
     },
     {
       "id": "bc-free-pass-first",
@@ -4277,7 +4279,7 @@
       ],
       "failingCount": 11,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 41
     },
     {
       "id": "cal-end-is-not-start",
@@ -4290,7 +4292,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 47
+      "seconds": 60
     },
     {
       "id": "db-american-plus",
@@ -4303,7 +4305,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 40
     },
     {
       "id": "at-game-seven-tag",
@@ -4316,7 +4318,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 46
     },
     {
       "id": "ed-aggregate-cut",
@@ -4329,7 +4331,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 39
     },
     {
       "id": "ms-season-sentence",
@@ -4342,7 +4344,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 42
     },
     {
       "id": "fieldday-ofiso-checks-the-calendar",
@@ -4369,7 +4371,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 42
     },
     {
       "id": "freshness-effective-time-falls-back-to-receipt",
@@ -4382,7 +4384,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 41
     },
     {
       "id": "lattice-higher-rank-wins",
@@ -4398,7 +4400,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 41
     },
     {
       "id": "lattice-stamped-keeps-the-current-stamp-when-nothing-changes",
@@ -4413,7 +4415,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 41
     },
     {
       "id": "canonical-tennis-walkover",
@@ -4426,7 +4428,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 46
+      "seconds": 41
     },
     {
       "id": "canonical-reading-soccer-final-is-full-time",
@@ -4452,7 +4454,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 41
     },
     {
       "id": "canonical-suffix-bc-is-dropped",
@@ -4465,7 +4467,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 39
     },
     {
       "id": "fieldday-at-pads-the-day",
@@ -4482,7 +4484,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 39
     },
     {
       "id": "freshness-note-aging-minutes-are-whole",
@@ -4495,7 +4497,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 40
     },
     {
       "id": "canonical-club-value-is-the-canonical-name",
@@ -4507,14 +4509,214 @@
         "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
       ],
       "failingCount": 1,
-      "restoredClean": false,
-      "notClean": {
-        "rebuilt": false,
-        "sourceBack": true,
-        "digestBack": false,
-        "tail": "   at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000 |    at FSharp.Compiler.Diagnostics.FSharpDiagnostic.CreateFromException(PhasedDiag"
-      },
-      "seconds": 27
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "canonical-soccer-cancelled-spelling",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the spelling cancelled is Cancelled for BSD soccer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "epoch-ondispose-checks-the-flag",
+      "file": "src/Epoch.fs",
+      "claim": "a cleanup is run at once only on an epoch that is already disposed, and kept otherwise",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called",
+        "Epoch.onDispose on an already-disposed epoch runs the cleanup at once and keeps nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 38
+    },
+    {
+      "id": "tonight-palette-stored-garbage-is-daylight",
+      "file": "src/Palette.fs",
+      "claim": "a stored value that is not a theme is not a theme",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a stored value that is not a theme is NOT a theme"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "tonight-clash-nhl-penalty-kill-ascending",
+      "file": "src/Clash.fs",
+      "claim": "a HIGHER penalty-kill percentage is better",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C: the NHL's best power play against its best penalty kill is a clash (real NHL.com capture)",
+        "Gate C: the NHL's best power play against its WORST penalty kill is a clash too"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "tonight-shield-any-stored-value-is-on",
+      "file": "src/Shield.fs",
+      "claim": "only the exact word on is on",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Shield.parseStored: only the exact word \"on\" is on; a missing value, a typo or anything else is off",
+        "Shield.parseStored: a stored \"off\" and an empty value are off"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "tonight-filter-watchable-counts-add-ons",
+      "file": "src/Scoreboard.fs",
+      "claim": "a game that needs a service the viewer lacks is not watchable",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.matchesFilter Watchable: a free over-the-air game is watchable with no services at all",
+        "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not",
+        "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "tonight-tables-tonight-ignores-league",
+      "file": "src/Tables.fs",
+      "claim": "a Tonight pill is a game of that league",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: a Tonight pill is a game of THAT league (a Celtics game is not an NHL row)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "tonight-edition-final-leads-without-debrief",
+      "file": "src/Edition.fs",
+      "claim": "a final with nothing to say can lead",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Edition.chooseLead: a final leads only when it has a debrief, and then the most recently finished one leads",
+        "Edition.chooseLead: no games, or only finals with nothing to say, is no lead (nothing is invented to fill the slot)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "tonight-splits-nhl-pk-reads-pp",
+      "file": "src/Splits.fs",
+      "claim": "the NHL's penalty-kill row shows the power play",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Splits NHL: power play, penalty kill and goals for/against per game from the real NHL.com capture, credited to NHL.com"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "tonight-calendar-slate-drops-last-event",
+      "file": "src/Calendar.fs",
+      "claim": "the slate file drops its last event",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar.toIcsSlate: one VCALENDAR holding one VEVENT per game with a kickoff, and the count it wrote"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "tonight-efl-league-one-label-resolves-wrong",
+      "file": "src/Desk.fs",
+      "claim": "the relay's \"EFL League One\" resolves to the League Two case",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's three EFL labels each resolve to their own modelled football case"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 42
+    },
+    {
+      "id": "tonight-efl-unlisted-defaults-to-paramount",
+      "file": "src/EflListings.fs",
+      "claim": "a match no source lists is given Paramount+",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a game the overlay does not list is returned unchanged (the same record)",
+        "only the EFL competitions are touched: an EPL game with the same clubs and day is returned unchanged"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 44
+    },
+    {
+      "id": "tonight-scout-streaming-only-disqualifies",
+      "file": "src/Scout.fs",
+      "claim": "a streaming-only game is disqualified as easy to find",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout Gate 0: a streaming-only game qualifies (not already easy to find), a CBS Sports Network game does not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 46
+    },
+    {
+      "id": "tonight-zones-note-ignored",
+      "file": "src/Standings.fs",
+      "claim": "the zone ESPN names is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the zones decoder reads each English league's entries in rank order with the zone ESPN names, verbatim",
+        "the zones decoder reads the Premier League and the other EFL tables the same way",
+        "the lines of the four English tables, after which rank each runs",
+        "the lines of the Premier League, League One and League Two",
+        "League Two's lines (promotion, play-offs, relegation) as the feed states them"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 41
+    },
+    {
+      "id": "tonight-cbb-duplicate-event-kept",
+      "file": "src/Cbb.fs",
+      "claim": "one event listed twice silently keeps the second",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Cbb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cbbd key, a rating sent as a string, a fractional rank, a game with no espnEventId, one event twice, an empty credit line)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 40
     },
     {
       "id": "venue-us-bank-stadium-roof-open",
@@ -4698,7 +4900,7 @@
       "failingRows": [
         "a row with no start time has no window to end"
       ],
-      "failingCount": 1,
+      "failingCount": 38,
       "restoredClean": true,
       "seconds": 35
     },
@@ -4744,14 +4946,28 @@
     {
       "id": "bc-covered-label-names-the-bundle",
       "file": "src/Broadcast.fs",
-      "claim": "a bundle-covered outlet reads \"X via Y\", a directly held one just \"X\"",
+      "claim": "empty entries of the streams column are dropped",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Broadcast: an outlet a bundle covers reads 'X via Y'",
-        "Broadcast: an outlet held directly reads just its own name"
+        "Broadcast: empty entries of the streams column are dropped, not parsed as outlets"
       ],
-      "failingCount": 2,
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 37
+    },
+    {
+      "id": "cal-no-start-no-file",
+      "file": "src/Calendar.fs",
+      "claim": "a game with no parsed kickoff yields no calendar event (nothing is fabricated)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Calendar: a game with no parsed kickoff yields no calendar event at all",
+        "Calendar.toIcsSlate: a game with no kickoff is left out and counted, never given an invented time",
+        "Calendar.toIcsSlate: nothing with a kickoff is no file at all"
+      ],
+      "failingCount": 3,
       "restoredClean": true,
       "seconds": 42
     },
@@ -4945,19 +5161,18 @@
       "seconds": 41
     },
     {
-      "id": "fieldday-at-year-is-four-digits",
+      "id": "fieldday-at-pads-the-month",
       "file": "src/FieldDay.fs",
-      "claim": "the year is written in four digits",
+      "claim": "a one-digit month keeps its leading zero",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
         "an instant in US prime time is the ET day, not the UTC day",
         "the offset is not a constant — January is UTC-5",
         "midday UTC is the same calendar day in ET",
-        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
-        "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
+        "FieldDay.at follows daylight saving: the zone is named, not a fixed offset"
       ],
-      "failingCount": 10,
+      "failingCount": 4,
       "restoredClean": true,
       "seconds": 34
     },
@@ -4981,7 +5196,21 @@
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called",
+        "Epoch.dispose marks the epoch disposed, aborts its signal, and from then on commits nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 40
+    },
+    {
+      "id": "tonight-palette-daylight-must-undarkened",
+      "file": "src/Palette.fs",
+      "claim": "Daylight's must clears 4.5 as text on card2",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "every colour read as TEXT clears 4.5 on bg, card and card2 [Daylight]"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -7901,13 +8130,13 @@
       "seconds": 35
     },
     {
-      "id": "venue-manadon-moved",
-      "file": "src/Venues.fs",
-      "claim": "Manadon Sports Hub is at the point its evidence gives",
-      "origin": "field-laboratory",
+      "id": "tonight-efl-alias-barnet-missing",
+      "file": "src/EflListings.fs",
+      "claim": "Barnet F.C. is not Barnet",
+      "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Manadon Sports Hub is an open-air row at Plymouth, in Europe/London"
+        "Barnet F.C. (World Soccer Talk's spelling) is Barnet"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -8251,9 +8480,9 @@
       "seconds": 29
     },
     {
-      "id": "lattice-stopped-does-not-return-to-half-time",
+      "id": "lattice-first-game-over-stands",
       "file": "src/LiveScore.fs",
-      "claim": "a stop is not undone by a later half-time reading",
+      "claim": "a second game-over reading does not replace the first",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -8296,9 +8525,10 @@
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "CanonicalFeed.unrecognizedWords lists each unseen (source, word) pair once and none of the known phases"
+        "CanonicalFeed.canonicalClub keeps different clubs apart, including clubs told apart by a number",
+        "CanonicalFeed.canonicalClubValue is the canonical name a club is compared by"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
       "seconds": 28
     },
@@ -8316,9 +8546,9 @@
       "seconds": 30
     },
     {
-      "id": "canonical-join-by-pair-skips-entries-with-an-id",
+      "id": "canonical-join-keeps-the-orientation",
       "file": "src/CanonicalFeed.fs",
-      "claim": "a club-pair join only considers feed entries that carry no ESPN id",
+      "claim": "a club-pair join keeps home as home",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -8385,17 +8615,15 @@
       "seconds": 28
     },
     {
-      "id": "tonight-palette-evening-lift-stops-early",
+      "id": "tonight-palette-cap-from-one-theme",
       "file": "src/Palette.fs",
-      "claim": "the Evening lift runs until the tint clears 4.5",
+      "claim": "the saturation cap is the minimum across BOTH themes",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "the tint clears AA ON THE CARD, which is where it renders [Evening]",
-        "the derived tint clears AA where the brand hex does not [Evening]",
-        "a tint is only moved as far as it must be [Evening]"
+        "the saturation cap is below every chromatic semantic of EITHER theme"
       ],
-      "failingCount": 3,
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 29
     },
@@ -8454,11 +8682,11 @@
     {
       "id": "tonight-standings-nhl-empty-accepted",
       "file": "src/Standings.fs",
-      "claim": "an NHL table with no entries is an error",
+      "claim": "an NHL team summary with no entries is an error",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "NHL standings refuses empty standings array"
+        "NHL team summary refuses empty data array"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -8512,14 +8740,14 @@
       "failingRows": [
         "Golazo is a free service with the CBS watch link, never selectable and never priced"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
       "seconds": 40
     },
     {
-      "id": "tonight-efl-golazo-constant-wrong",
+      "id": "tonight-efl-home-away-interchangeable",
       "file": "src/EflListings.fs",
-      "claim": "Roku and Pluto add the wrong outlet",
+      "claim": "home and away are interchangeable",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -8575,13 +8803,26 @@
       "seconds": 38
     },
     {
-      "id": "venue-manadon-zone-changed",
+      "id": "tonight-cbb-line-sides-swapped",
+      "file": "src/Cbb.fs",
+      "claim": "the values line names the home side first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 45
+    },
+    {
+      "id": "venue-hand-row-roof-covered",
       "file": "src/Venues.fs",
-      "claim": "Manadon Sports Hub is declared in the zone its point lies in",
+      "claim": "Allianz Stadium is an open-air row",
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Manadon Sports Hub is an open-air row at Plymouth, in Europe/London"
+        "the hand rows of 2026-11-12 are held at the roof, zone and point their evidence gives"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -8642,13 +8883,17 @@
       "seconds": 46
     },
     {
-      "id": "live-work-ahead-counts-non-soccer",
+      "id": "live-key-for-epl-is-wrong",
       "file": "src/LiveScore.fs",
-      "claim": "a slate with no soccer card has no live work ahead",
+      "claim": "the EPL feed key is the relay's: epl",
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "a slate with no card of a sport the feed is asked about has no live work ahead"
+        "the keys are the relay's: EPL is epl",
+        "each of the sixteen soccer sports asks for the relay's key for it",
+        "one key per sport with a card in its window, and none for a card outside it",
+        "a card is asked about from its kickoff and not a second before it",
+        "a card the archive has finalised is not asked about, though it is inside its window"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -8710,18 +8955,18 @@
         "a real NFL game at halftime (2026-11-22, after the relay fix) is a break, not a clock: HalfTime, Jets 17 at Chargers 10, joined by its ESPN id",
         "a real NBA game at halftime (2026-11-23, after the relay flag) is a break, not a clock: HalfTime, Nuggets 72 at Bulls 70, joined by its ESPN id"
       ],
-      "failingCount": 5,
+      "failingCount": 2,
       "restoredClean": true,
       "seconds": 46
     },
     {
-      "id": "twin-one-club-is-enough",
+      "id": "twin-reused",
       "file": "src/Desk.fs",
-      "claim": "two rows are one fixture only when BOTH clubs match",
+      "claim": "one row with an ESPN id takes one stub: a second stub for the same match stays drawn",
       "origin": "field-laboratory",
       "verdict": "CAUGHT",
       "failingRows": [
-        "a stub is matched on both clubs, not on one"
+        "one twin takes one stub: a second stub for the same match stays"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -8848,16 +9093,15 @@
       "seconds": 45
     },
     {
-      "id": "ms-career-rebound-cap",
+      "id": "ms-team-matches-the-end",
       "file": "src/Milestones.fs",
-      "claim": "a career rebound milestone must be within 22 rebounds",
+      "claim": "a team name matches by the whole nickname at its end",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "Milestones: today's career candidates include Harden 8,992 of 9,000 assists and Washington 997 of 1,000, and number eight in all",
-        "Gate B: a game where nobody is near a milestone is a defined NO, once both scopes were read"
+        "Milestones: a name that merely ends in a nickname's letters is not that team"
       ],
-      "failingCount": 2,
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 44
     },
@@ -8917,13 +9161,13 @@
       "seconds": 45
     },
     {
-      "id": "lattice-first-full-time-stands",
+      "id": "lattice-stamped-equal-source-is-not-newer",
       "file": "src/LiveScore.fs",
-      "claim": "a second full-time reading does not replace the first",
+      "claim": "an equal source time is not newer",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
-        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
       ],
       "failingCount": 1,
       "restoredClean": true,
@@ -8986,9 +9230,9 @@
       "seconds": 40
     },
     {
-      "id": "canonical-join-needs-both-clubs",
+      "id": "canonical-join-ambiguous",
       "file": "src/CanonicalFeed.fs",
-      "claim": "a club-pair join needs the home and the away club to match",
+      "claim": "several club-pair matches are ambiguous, never picked",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -9052,9 +9296,9 @@
       "seconds": 41
     },
     {
-      "id": "tonight-palette-tint-measures-bg-not-card2",
+      "id": "tonight-palette-evening-dimtext-too-dark",
       "file": "src/Palette.fs",
-      "claim": "a tint is measured against the card it sits on, not the page",
+      "claim": "DimText is text and clears 4.5 on Evening",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -9124,9 +9368,9 @@
       "seconds": 45
     },
     {
-      "id": "tonight-standings-nhl-duplicates-accepted",
+      "id": "tonight-standings-mls-duplicates-accepted",
       "file": "src/Standings.fs",
-      "claim": "two NHL rows answering to one name fail the whole table",
+      "claim": "two MLS rows answering to one name fail the whole table",
       "origin": "field-tonight",
       "verdict": "CAUGHT",
       "failingRows": [
@@ -9160,7 +9404,7 @@
       "failingRows": [
         "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier"
       ],
-      "failingCount": 1,
+      "failingCount": 2,
       "restoredClean": true,
       "seconds": 46
     },
