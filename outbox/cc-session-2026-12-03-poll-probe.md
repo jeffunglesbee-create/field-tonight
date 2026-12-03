@@ -1,6 +1,6 @@
 # 2026-12-03: a probe for the second half of the CBB STAGED item (does the deployed page's own poll update a live card's score?)
 
-**Result.** `scripts/tonight-poll-probe.mjs` and `.github/workflows/tonight-poll-probe.yml` (dispatch only) read the DEPLOYED page's CBB cards twice, with no reload and no input between the reads, count the board requests the page itself made in between, and name one of eight verdicts. Only `PASS` exits 0. The logic is proven by a 32-check self-test and a break harness (25 of 25 mutations caught, each by the check that guards the property); the browser half is proven against a local fake page on five behaviours. The first run on the deployed page is the RESULT line at the end.
+**Result.** `scripts/tonight-poll-probe.mjs` and `.github/workflows/tonight-poll-probe.yml` (dispatch only) read the DEPLOYED page's CBB cards twice, with no reload and no input between the reads, count the board requests the page itself made in between, and name one of eight verdicts. Only `PASS` exits 0. The logic is proven by a 32-check self-test and a break harness (25 of 25 mutations caught, each by the check that guards the property); the browser half is proven against a local fake page on five behaviours. **The first run on the deployed page was `PASS`** (run 47012112339, probed 01:30:48Z, site version `c42d051`): 23 CBB cards in play at the first read, 17 of them with a different score 135 s later, 2 of 2 board requests in the window answered 200, no reload, no page error.
 
 ## Why this and not another CC-CMD (BUILD-ON-A)
 
@@ -46,8 +46,27 @@ Cards are matched by id, never by position. Requests before the first read and a
 
 ## Verify on the deployed page (Rule 74)
 
-- **Staged until the run below fills in.** Done condition: `outbox/tonight-poll-probe-latest.json` with `verdict` `PASS`, read from the runner's commit, with `counts.answered200 >= 1` and `counts.scoreChanged >= 1`.
-- **Blocked by:** nothing in the page; the probe only means something while a CBB card is in play (a CBB slate runs about 19:00 to midnight Eastern).
+- **Done 2026-12-03.** The done condition was `outbox/tonight-poll-probe-latest.json` with `verdict` `PASS`, read from the runner's commit, with `counts.answered200 >= 1` and `counts.scoreChanged >= 1`. It read `PASS`, `answered200` 2, `scoreChanged` 17 (below).
+- **To repeat it:** the probe only means something while a CBB card is in play (a CBB slate runs about 19:00 to midnight Eastern); outside that it says `NO-LIVE-CARDS` and exits 1, which is the honest answer rather than a failure of the page.
 - **Command:** `gh workflow run tonight-poll-probe.yml` (inputs optional), then `git show origin/main:outbox/tonight-poll-probe-latest.json | node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(j.verdict, JSON.stringify(j.counts))'`.
 
-**RESULT:** pending: the commit and the first run are recorded below once they exist.
+## The first run on the deployed page
+
+`tonight-poll-probe` run 47012112339 (workflow_dispatch, 01:30:27Z to 01:33:26Z, success), manifest `outbox/tonight-poll-probe-latest.json` at the runner's commit `a9c9c15`, read back from `origin/main` (not from the job's green tick):
+
+| field | value |
+|---|---|
+| `verdict` | `PASS` |
+| `siteVersion` | `c42d051a9d014e4e31d5fb18ef06ba6f5eb604bc` |
+| `date`, `pollMs` | `2026-12-02`, 60000 (read from `src/LiveScore.fs`) |
+| watch asked, measured | 135000 ms, 135009 ms |
+| `counts` | cards 37; in play at the first read 23; matched at the second 23; **score changed 17**; clock changed 20; requests in the window 2; **answered 200: 2**; reloads 0 |
+| page's `sport=cbb` requests (ms from the first read, status) | -14701 (200), -14530 (200), +45620 (200), +105517 (200) |
+| `pageErrors`, `failedBoardRequests` | none, none |
+| board requests for other sports | the page also requested the `nba`, `nhl` and `mls` boards (all sports are in the manifest's `allBoardRequests`; only the `sport=cbb` ones feed the verdict) |
+
+The two requests inside the window are 59.9 s apart and the first of them is about 60 s after the requests made at the load: the page's timer, as `LiveScore.LivePollMs` sets it. Examples from `changes`: one card 63–75 with the note `H2 0:45` became 66–77 with `H2 0:27`; another 41–47 `H2 11:07` became 43–48 `H2 10:01`. A card can show a moved clock and the same score (52–75, `H2 7:04` to `H2 7:03`), which is why the verdict asks for a score.
+
+**What this shows, and what it does not (Rule 91).** One pair of reads, in one run, on one evening: on the deployed page, with nobody touching it, the page's own 60 s poll updated the score of 17 of 23 CBB cards that were in play. It does not show the poll for any other sport (the NBA, NHL and MLS requests were observed, their cards were not read), the BSD feeds, a hidden tab, or a card outside the conference set.
+
+**RESULT:** `83ad123` (the probe, its workflow, the gate row, this entry): `verify` #47012104602 success (push, 01:30:24Z to 01:33:46Z), then `deploy` #47012589101 success (workflow_run at the tip `a9c9c15`, 01:33:49Z to 01:35:00Z). Both read from the Actions API on 2026-12-03. The probe's first run is the section above. The STAGED item it closes is the second half of the live-card item in `outbox/cc-session-2026-12-02-cbb.md`, updated in the same docs commit as this line.
