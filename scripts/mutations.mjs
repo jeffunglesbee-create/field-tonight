@@ -5889,5 +5889,41 @@ export const MUTATIONS = [
   "replace": "    Map.tryFind \"1\" overlay.ByEventId",
   "caughtBy": "a card whose game has no ESPN event id",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-draw-refusal-reads-error-field",
+  "file": "src/Draw.fs",
+  "claim": "the relay's `error` field is no longer read",
+  "find": "Decode.field \"error\" Decode.string",
+  "replace": "Decode.field \"message\" Decode.string",
+  "caughtBy": "a refused draw shows the relay's own error text",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-draw-refusal-empty-reason",
+  "file": "src/Draw.fs",
+  "claim": "an empty error string is shown as a reason",
+  "find": "why.Trim() <> \"\"",
+  "replace": "true",
+  "caughtBy": "an empty error string is not shown as a reason",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-draw-refusal-no-status-zero",
+  "file": "src/Draw.fs",
+  "claim": "a body is explained even when no response arrived",
+  "find": "status > 0 && why",
+  "replace": "true && why",
+  "caughtBy": "no response at all (status 0) keeps the network's message",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-draw-refusal-double-stop",
+  "file": "src/Draw.fs",
+  "claim": "the reason's own trailing full stop is doubled",
+  "find": "why.Trim().TrimEnd('.')",
+  "replace": "why.Trim()",
+  "caughtBy": "the reason's own trailing full stop is not doubled",
+  "origin": "field-tonight"
  }
 ]
