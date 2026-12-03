@@ -1,0 +1,71 @@
+# The DEPLOYED page's own live poll, watched in a real Chromium (scripts/tonight-poll-probe.mjs): with nobody touching the page, does a live college-basketball card's score change?
+# CI-as-proxy: the authoring sandbox cannot reach *.workers.dev. Output: outbox/tonight-poll-probe-latest.json (verdict, counts, the two reads and the page's own board requests).
+# Dispatch only, no schedule (a monitor is a recurring Actions cost). A run is about 4 minutes, of which the watch is 135 s by default. It only means something while a CBB game is in play.
+# The step that decides the job is the probe's exit status: PASS is 0, every named non-pass is 1 (see VERDICTS in the script). outbox/** is in verify's paths-ignore, so the commit costs no verify run.
+name: tonight-poll-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      watch:
+        description: 'Seconds between the two reads (empty: two poll periods and 15 s; the probe refuses less than one period and 30 s)'
+        required: false
+        default: ''
+      date:
+        description: 'The New York day to open, YYYY-MM-DD (empty: today in New York)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tonight-poll-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tonight-poll-probe.mjs --self-test
+      - name: Watch the poll
+        id: probe
+        continue-on-error: true
+        env:
+          WATCH: ${{ inputs.watch }}
+          DAY: ${{ inputs.date }}
+        run: |
+          args=()
+          [ -n "$WATCH" ] && args+=(--watch "$WATCH")
+          [ -n "$DAY" ] && args+=(--date "$DAY")
+          node scripts/tonight-poll-probe.mjs "${args[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          git config user.email "claude@field.dev"
+          git config user.name "FIELD CI"
+          git add outbox/tonight-poll-probe-latest.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "probe: the deployed page's live poll on a CBB card"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land after retries"; exit 1; }
+      - name: The probe's result decides the job
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "tonight-poll-probe did not PASS: see the step summary and the manifest"
+          exit 1
