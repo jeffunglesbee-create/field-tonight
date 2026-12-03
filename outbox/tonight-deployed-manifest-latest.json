@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T17:22:02.011Z",
+  "generated_at": "2026-12-03T19:33:57.750Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
     "text": "decoded 30 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
@@ -11,7 +11,7 @@
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "soccer feed updated 1m ago",
+    "text": "soccer feed updated <1m ago",
     "stale": "false"
   },
   "headers": {
@@ -25,89 +25,87 @@
   "headersVerdict": "AGREE",
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 17 live, 1 with a status word not seen before (interrupted) · BSD soccer: 1 live",
+  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 18 live, 1 with a status word not seen before (interrupted) · BSD soccer: 3 live, 2 already finished",
   "sources": {
     "BSD tennis": {
-      "shown": 17,
-      "relayBefore": 17,
-      "relayAfter": 17,
+      "shown": 18,
+      "relayBefore": 18,
+      "relayAfter": 18,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 1,
-      "relayBefore": 1,
-      "relayAfter": 1,
+      "shown": 3,
+      "relayBefore": 3,
+      "relayAfter": 3,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
     "linkedIds": [
-      216,
+      1,
       346,
       367,
-      917,
+      905,
+      906,
       918,
       919,
       920,
-      921,
-      922
+      921
     ],
     "relayBefore": [
-      216,
+      1,
       346,
       367,
-      917,
+      905,
+      906,
       918,
       919,
       920,
-      921,
-      922
+      921
     ],
     "relayAfter": [
-      216,
+      1,
       346,
       367,
-      917,
+      905,
+      906,
       918,
       919,
       920,
-      921,
-      922
+      921
     ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 216,
-    "relayBefore": 3,
-    "relayAfter": 2,
+    "tid": 1,
+    "relayBefore": 1,
+    "relayAfter": 1,
     "panel": {
-      "loaded": false,
-      "live": null,
+      "loaded": true,
+      "live": "live",
       "collapse": null,
       "finished": false,
-      "line": null,
-      "title": null,
-      "head": "Draw Close draw The draw did not load. 409 for URL https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/draw?tournament=216"
+      "line": "Live now: 1 match of this tournament in play (BSD tennis)",
+      "title": "Angers, France",
+      "head": "Angers, France Close draw 2026 28 matches · 22 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 1 round compa"
     },
     "pageErrors": [],
     "diag": {
-      "url": "/?draw=216",
+      "url": "/?draw=1",
       "panelHidden": false,
-      "panelText": "Draw Close draw The draw did not load. 409 for URL https://field-relay-nba.jeffunglesbee.workers.dev/bsd/tennis/draw?tournament=216",
+      "panelText": "Angers, France Close draw 2026 28 matches · 22 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 1 round compared, none short. 2 exempt. Entered without winning a match in the round before: ",
       "decodeStatus": "decoded 30 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
       "cards": 30
     },
     "drawRequests": [
       {
-        "status": 409,
-        "url": "/bsd/tennis/draw?tournament=216"
+        "status": 200,
+        "url": "/bsd/tennis/draw?tournament=1"
       }
     ],
-    "console": [
-      "error: Failed to load resource: the server responded with a status of 409 ()"
-    ],
-    "verdict": "DRAW-NOT-LOADED"
+    "console": [],
+    "verdict": "AGREE"
   },
   "drawControl": {
     "tid": 77,
@@ -142,5 +140,5 @@
   },
   "pageErrors": [],
   "coverage": "checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget",
-  "verdict": "NOT-PASS"
+  "verdict": "PASS"
 }
