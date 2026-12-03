@@ -39,14 +39,16 @@ for (const day of dayList) {
   for (const m of r.j?.results ?? []) {
     if (m.is_doubles || !m.tournament?.id) continue;
     const t = m.tournament.id; if (!active.has(t)) active.set(t, { id: t, name: m.tournament.name, category: m.tournament.category });
-    (byIdAll[t] ??= {})[m.id] = { id: m.id, p1: m.player1?.id, p2: m.player2?.id, n1: m.player1?.short_name, n2: m.player2?.short_name, status: m.status };
+    (byIdAll[t] ??= {})[m.id] = { id: m.id, p1: m.player1?.id, p2: m.player2?.id, n1: m.player1?.short_name, n2: m.player2?.short_name, status: m.status, date: m.match_date, round: m.round_name };
   }
 }
 const ids = [...active.keys()], results = [];
 let next = 0;
 const worker = async () => { while (next < ids.length) { const tid = ids[next++]; const r = await get('/bsd/tennis/draw?tournament=' + tid);
   const row = { ...active.get(tid), status: r.status, error: r.j?.error ?? null };
-  if (r.status === 409) row.shapes = (r.j.duplicates ?? []).map((d) => classify(d, byIdAll[tid] ?? {}));
+  if (r.status === 409) { row.shapes = (r.j.duplicates ?? []).map((d) => classify(d, byIdAll[tid] ?? {}));
+    // BOTH ROWS of every twin, so a keep rule is chosen from what the rows say, not from the shape label.
+    row.twins = (r.j.duplicates ?? []).map((d) => ({ round: d.round, playerId: d.playerId, rows: d.matches.map((id) => byIdAll[tid]?.[id] ?? { id, missing: true }) })); }
   results.push(row); } };
 await Promise.all([worker(), worker()]);
 const tally = {}; for (const r of results) { const k = r.status === 409 ? '409:' + [...new Set(r.shapes)].sort().join('+') : String(r.status); tally[k] = (tally[k] || 0) + 1; }
@@ -54,5 +56,6 @@ const out = { generated_at: new Date().toISOString(), end, days, dayStat, active
   coverage: `checked ${results.length} of ${ids.length} tournaments active in the last ${days} days (not the 794-tournament census); ${dayStat.filter((d) => d.status === 200 && d.truncated === false).length} of ${days} days complete` };
 fs.mkdirSync('outbox', { recursive: true });
 fs.writeFileSync('outbox/tennis-draw-409-census-latest.json', JSON.stringify(out, null, 2));
-console.log(JSON.stringify({ tally, coverage: out.coverage, refused: results.filter((r) => r.status === 409).map((r) => `${r.id} ${r.name} ${r.shapes.join(',')}`) }, null, 2));
+console.log(JSON.stringify({ tally, coverage: out.coverage, refused: results.filter((r) => r.status === 409).map((r) => `${r.id} ${r.name} ${r.shapes.join(',')}`),
+  twinRows: results.filter((r) => r.twins).flatMap((r) => r.twins.map((t) => `${r.id} ${t.round}: ` + t.rows.map((x) => `${x.id} ${x.status} ${x.date} ${x.n1} v ${x.n2} (${x.p1},${x.p2})`).join('  ||  '))) }, null, 2));
 process.exit(dayStat.every((d) => d.status === 200 && d.truncated === false) ? 0 : 1);
