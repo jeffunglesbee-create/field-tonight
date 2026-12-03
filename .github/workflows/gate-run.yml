@@ -33,21 +33,11 @@ jobs:
         id: gate
         continue-on-error: true
         run: node scripts/confidence.mjs --record 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
-      - name: Commit the record
+      - name: Commit
         if: always()
+        # scripts/commit-record.sh: adds only the paths that exist, wins a conflict with a newer record, and FAILS unless this run's record is the one on the branch.
         run: |
-          git config user.email "claude@field.dev"
-          git config user.name "FIELD CI"
-          git rm -q --ignore-unmatch outbox/.trigger-gate-run
-          git add outbox/confidence-latest.json 2>/dev/null || true
-          git diff --staged --quiet && exit 0
-          git commit -m "gate: the full confidence gate, recorded"
-          for i in 1 2 3; do
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            sleep $((i * 5))
-          done
-          git fetch -q origin "${GITHUB_REF_NAME}"
-          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land"; exit 1; }
+          bash scripts/commit-record.sh "gate: the full confidence gate, recorded" "outbox/.trigger-gate-run" "outbox/confidence-latest.json"
       - name: The gate decides the job
         if: steps.gate.outcome != 'success'
         run: |

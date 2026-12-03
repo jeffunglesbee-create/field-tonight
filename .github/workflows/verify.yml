@@ -43,6 +43,11 @@ jobs:
           else
             echo "not a push: range not checked"
           fi
+      # A workflow's record must not be lost while its run shows green (scripts/commit-record.sh says how it was lost twice on 2026-12-01).
+      - name: No workflow commits its record in a way that can lose it
+        run: |
+          node scripts/check-record-commits.mjs --self-test
+          node scripts/check-record-commits.mjs
       - name: The scaffold check's own logic, before it judges anything
         run: node scripts/check-scaffold.mjs --self-test
       - name: Restore the F# tools

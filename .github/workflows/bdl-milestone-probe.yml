@@ -32,19 +32,9 @@ jobs:
           exit ${PIPESTATUS[0]}
       - name: Commit
         if: always()
+        # scripts/commit-record.sh: adds only the paths that exist, wins a conflict with a newer record, and FAILS unless this run's record is the one on the branch.
         run: |
-          git config user.email "claude@field.dev"
-          git config user.name "FIELD CI"
-          git rm -q --ignore-unmatch outbox/.trigger-bdl-milestone-probe
-          git add outbox/bdl-milestone-probe-latest.json 2>/dev/null || true
-          git diff --staged --quiet && exit 0
-          git commit -m "probe: the BDL milestone probe"
-          for i in 1 2 3; do
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            sleep $((i * 5))
-          done
-          git fetch -q origin "${GITHUB_REF_NAME}"
-          git merge-base --is-ancestor HEAD "origin/${GITHUB_REF_NAME}" || { echo "FAIL: push did not land after retries"; exit 1; }
+          bash scripts/commit-record.sh "probe: the BDL milestone probe" "outbox/.trigger-bdl-milestone-probe" "outbox/bdl-milestone-probe-latest.json"
       - name: The probe's result decides the job
         if: steps.probe.outcome != 'success'
         run: |
