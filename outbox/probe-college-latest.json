@@ -1,0 +1,2697 @@
+{
+ "capturedAt": "2026-12-04T12:25:08.638Z",
+ "coverage": {
+  "days": [
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-29",
+   "2026-11-30",
+   "2026-12-01",
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-06",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10"
+  ],
+  "slate": {
+   "CFB": 72,
+   "CBB": 307
+  },
+  "note": "slate window 2026-11-26..2026-12-10 (15 days): CFB 72 rows (18 with both team ids), CBB 307 rows (307 with both team ids); summaries: CFB 8 of 8 answered, 0 with seasonseries, 0 with lastFiveGames; CBB 8 of 8 answered, 0 with seasonseries, 0 with lastFiveGames (the first 8 slate rows with an event id per sport, not every game)"
+ },
+ "perDay": [
+  {
+   "day": "2026-11-26",
+   "status": 200,
+   "CFB": {
+    "rows": 1,
+    "withBothTeamIds": 0,
+    "withEventId": 1
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-11-27",
+   "status": 200,
+   "CFB": {
+    "rows": 13,
+    "withBothTeamIds": 0,
+    "withEventId": 13
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-11-28",
+   "status": 200,
+   "CFB": {
+    "rows": 53,
+    "withBothTeamIds": 13,
+    "withEventId": 53
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-11-29",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-11-30",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-12-01",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 65,
+    "withBothTeamIds": 65,
+    "withEventId": 65
+   }
+  },
+  {
+   "day": "2026-12-02",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 71,
+    "withBothTeamIds": 71,
+    "withEventId": 71
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 29,
+    "withBothTeamIds": 29,
+    "withEventId": 29
+   }
+  },
+  {
+   "day": "2026-12-04",
+   "status": 200,
+   "CFB": {
+    "rows": 5,
+    "withBothTeamIds": 5,
+    "withEventId": 5
+   },
+   "CBB": {
+    "rows": 21,
+    "withBothTeamIds": 21,
+    "withEventId": 21
+   }
+  },
+  {
+   "day": "2026-12-05",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 121,
+    "withBothTeamIds": 121,
+    "withEventId": 121
+   }
+  },
+  {
+   "day": "2026-12-06",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-12-07",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-12-08",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-12-09",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  },
+  {
+   "day": "2026-12-10",
+   "status": 200,
+   "CFB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   },
+   "CBB": {
+    "rows": 0,
+    "withBothTeamIds": 0,
+    "withEventId": 0
+   }
+  }
+ ],
+ "standings": {
+  "CFB": {
+   "path": "/espn-standings/football/college-football/standings",
+   "status": 200,
+   "bytes": 2590530,
+   "groups": [
+    {
+     "name": "American",
+     "entries": 14
+    },
+    {
+     "name": "acc",
+     "entries": 17
+    },
+    {
+     "name": "big12",
+     "entries": 16
+    },
+    {
+     "name": "big10",
+     "entries": 18
+    },
+    {
+     "name": "usa",
+     "entries": 10
+    },
+    {
+     "name": "ind",
+     "entries": 2
+    },
+    {
+     "name": "midam",
+     "entries": 13
+    },
+    {
+     "name": "mwest",
+     "entries": 10
+    },
+    {
+     "name": "pac12",
+     "entries": 8
+    },
+    {
+     "name": "sec",
+     "entries": 16
+    },
+    {
+     "name": "belt",
+     "entries": 14
+    }
+   ],
+   "teams": 138,
+   "season": {
+    "year": 2026,
+    "startDate": "2026-02-01T08:00Z",
+    "endDate": "2027-01-28T07:59Z",
+    "displayName": "2026"
+   },
+   "uniqueTeamIds": 138,
+   "statTypes": {
+    "gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 138
+    },
+    "leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.875",
+     "numericValue": 138
+    },
+    "playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 138
+    },
+    "pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "+56",
+     "numericValue": 138
+    },
+    "pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "323",
+     "numericValue": 138
+    },
+    "pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "379",
+     "numericValue": 138
+    },
+    "streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W3",
+     "numericValue": 138
+    },
+    "wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "10",
+     "numericValue": 138
+    },
+    "divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "total": {
+     "entries": 138,
+     "name": "overall",
+     "abbreviation": "overall",
+     "sample": "10-2",
+     "numericValue": 0
+    },
+    "homerecord_gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 138
+    },
+    "homerecord_leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "1.000",
+     "numericValue": 138
+    },
+    "homerecord_playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 138
+    },
+    "homerecord_pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "+79",
+     "numericValue": 138
+    },
+    "homerecord_pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "157",
+     "numericValue": 138
+    },
+    "homerecord_pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "236",
+     "numericValue": 138
+    },
+    "homerecord_streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W3",
+     "numericValue": 138
+    },
+    "homerecord_wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "6",
+     "numericValue": 138
+    },
+    "homerecord_divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "homerecord_divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "homerecord_divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "homerecord_lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "homerecord": {
+     "entries": 138,
+     "name": "Home",
+     "abbreviation": "Home",
+     "sample": "6-0",
+     "numericValue": 0
+    },
+    "awayrecord_gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 138
+    },
+    "awayrecord_leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.750",
+     "numericValue": 138
+    },
+    "awayrecord_playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 138
+    },
+    "awayrecord_pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "-23",
+     "numericValue": 138
+    },
+    "awayrecord_pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "166",
+     "numericValue": 138
+    },
+    "awayrecord_pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "143",
+     "numericValue": 138
+    },
+    "awayrecord_streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W3",
+     "numericValue": 138
+    },
+    "awayrecord_wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "4",
+     "numericValue": 138
+    },
+    "awayrecord_divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "awayrecord_divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "awayrecord_divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "awayrecord_lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "awayrecord": {
+     "entries": 138,
+     "name": "Away",
+     "abbreviation": "Away",
+     "sample": "4-2",
+     "numericValue": 0
+    },
+    "vsdivision_gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 138
+    },
+    "vsdivision_leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsdivision_playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision_pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision_pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision_pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision_streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "-",
+     "numericValue": 138
+    },
+    "vsdivision_wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision_divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision_divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsdivision_divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsdivision_lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsdivision": {
+     "entries": 138,
+     "name": "vs Division",
+     "abbreviation": "VS Div",
+     "sample": "0-0",
+     "numericValue": 0
+    },
+    "vsconf_gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 138
+    },
+    "vsconf_leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.875",
+     "numericValue": 138
+    },
+    "vsconf_playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 138
+    },
+    "vsconf_pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "+32",
+     "numericValue": 138
+    },
+    "vsconf_pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "206",
+     "numericValue": 138
+    },
+    "vsconf_pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "238",
+     "numericValue": 138
+    },
+    "vsconf_streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W3",
+     "numericValue": 138
+    },
+    "vsconf_wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "7",
+     "numericValue": 138
+    },
+    "vsconf_divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsconf_divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsconf_divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsconf_lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsconf": {
+     "entries": 138,
+     "name": "vs. Conf.",
+     "abbreviation": "CONF",
+     "sample": "7-1",
+     "numericValue": 0
+    },
+    "vsaprankedteams_gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "0.5",
+     "numericValue": 138
+    },
+    "vsaprankedteams_leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsaprankedteams_playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 138
+    },
+    "vsaprankedteams_pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "-24",
+     "numericValue": 138
+    },
+    "vsaprankedteams_pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "30",
+     "numericValue": 138
+    },
+    "vsaprankedteams_pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "6",
+     "numericValue": 138
+    },
+    "vsaprankedteams_streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W3",
+     "numericValue": 138
+    },
+    "vsaprankedteams_wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsaprankedteams_divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsaprankedteams_divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsaprankedteams_divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsaprankedteams_lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsaprankedteams": {
+     "entries": 138,
+     "name": "vs AP Top 25",
+     "abbreviation": "AP",
+     "sample": "0-1",
+     "numericValue": 0
+    },
+    "vsusarankedteams_gamesbehind": {
+     "entries": 138,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "0.5",
+     "numericValue": 138
+    },
+    "vsusarankedteams_leaguewinpercent": {
+     "entries": 138,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsusarankedteams_playoffseed": {
+     "entries": 138,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 138
+    },
+    "vsusarankedteams_pointdifferential": {
+     "entries": 138,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "-24",
+     "numericValue": 138
+    },
+    "vsusarankedteams_pointsagainst": {
+     "entries": 138,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "30",
+     "numericValue": 138
+    },
+    "vsusarankedteams_pointsfor": {
+     "entries": 138,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "6",
+     "numericValue": 138
+    },
+    "vsusarankedteams_streak": {
+     "entries": 138,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W3",
+     "numericValue": 138
+    },
+    "vsusarankedteams_wins": {
+     "entries": 138,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsusarankedteams_divisionlosses": {
+     "entries": 138,
+     "name": "divisionLosses",
+     "abbreviation": "DL",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsusarankedteams_divisionties": {
+     "entries": 138,
+     "name": "divisionTies",
+     "abbreviation": "DT",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsusarankedteams_divisionwins": {
+     "entries": 138,
+     "name": "divisionWins",
+     "abbreviation": "DW",
+     "sample": "0.000",
+     "numericValue": 138
+    },
+    "vsusarankedteams_lockeddivrank": {
+     "entries": 138,
+     "name": "lockedDivRank",
+     "abbreviation": "LDR",
+     "sample": "0",
+     "numericValue": 138
+    },
+    "vsusarankedteams": {
+     "entries": 138,
+     "name": "vs USA ranked teams",
+     "abbreviation": "USA",
+     "sample": "0-1",
+     "numericValue": 0
+    }
+   },
+   "statTypeCount": 91,
+   "typesOnEveryEntry": [
+    "gamesbehind",
+    "leaguewinpercent",
+    "playoffseed",
+    "pointdifferential",
+    "pointsagainst",
+    "pointsfor",
+    "streak",
+    "wins",
+    "divisionlosses",
+    "divisionties",
+    "divisionwins",
+    "lockeddivrank",
+    "total",
+    "homerecord_gamesbehind",
+    "homerecord_leaguewinpercent",
+    "homerecord_playoffseed",
+    "homerecord_pointdifferential",
+    "homerecord_pointsagainst",
+    "homerecord_pointsfor",
+    "homerecord_streak",
+    "homerecord_wins",
+    "homerecord_divisionlosses",
+    "homerecord_divisionties",
+    "homerecord_divisionwins",
+    "homerecord_lockeddivrank",
+    "homerecord",
+    "awayrecord_gamesbehind",
+    "awayrecord_leaguewinpercent",
+    "awayrecord_playoffseed",
+    "awayrecord_pointdifferential",
+    "awayrecord_pointsagainst",
+    "awayrecord_pointsfor",
+    "awayrecord_streak",
+    "awayrecord_wins",
+    "awayrecord_divisionlosses",
+    "awayrecord_divisionties",
+    "awayrecord_divisionwins",
+    "awayrecord_lockeddivrank",
+    "awayrecord",
+    "vsdivision_gamesbehind",
+    "vsdivision_leaguewinpercent",
+    "vsdivision_playoffseed",
+    "vsdivision_pointdifferential",
+    "vsdivision_pointsagainst",
+    "vsdivision_pointsfor",
+    "vsdivision_streak",
+    "vsdivision_wins",
+    "vsdivision_divisionlosses",
+    "vsdivision_divisionties",
+    "vsdivision_divisionwins",
+    "vsdivision_lockeddivrank",
+    "vsdivision",
+    "vsconf_gamesbehind",
+    "vsconf_leaguewinpercent",
+    "vsconf_playoffseed",
+    "vsconf_pointdifferential",
+    "vsconf_pointsagainst",
+    "vsconf_pointsfor",
+    "vsconf_streak",
+    "vsconf_wins",
+    "vsconf_divisionlosses",
+    "vsconf_divisionties",
+    "vsconf_divisionwins",
+    "vsconf_lockeddivrank",
+    "vsconf",
+    "vsaprankedteams_gamesbehind",
+    "vsaprankedteams_leaguewinpercent",
+    "vsaprankedteams_playoffseed",
+    "vsaprankedteams_pointdifferential",
+    "vsaprankedteams_pointsagainst",
+    "vsaprankedteams_pointsfor",
+    "vsaprankedteams_streak",
+    "vsaprankedteams_wins",
+    "vsaprankedteams_divisionlosses",
+    "vsaprankedteams_divisionties",
+    "vsaprankedteams_divisionwins",
+    "vsaprankedteams_lockeddivrank",
+    "vsaprankedteams",
+    "vsusarankedteams_gamesbehind",
+    "vsusarankedteams_leaguewinpercent",
+    "vsusarankedteams_playoffseed",
+    "vsusarankedteams_pointdifferential",
+    "vsusarankedteams_pointsagainst",
+    "vsusarankedteams_pointsfor",
+    "vsusarankedteams_streak",
+    "vsusarankedteams_wins",
+    "vsusarankedteams_divisionlosses",
+    "vsusarankedteams_divisionties",
+    "vsusarankedteams_divisionwins",
+    "vsusarankedteams_lockeddivrank",
+    "vsusarankedteams"
+   ],
+   "typesOnSomeEntries": [],
+   "join": {
+    "slateRows": 72,
+    "withBothIds": 18,
+    "bothFoundById": 18,
+    "missing": []
+   },
+   "subsetFile": "standings-cfb-subset.json",
+   "subsetBytes": 227744,
+   "subsetTeams": 12
+  },
+  "CBB": {
+   "path": "/espn-standings/basketball/mens-college-basketball/standings",
+   "status": 200,
+   "bytes": 6139108,
+   "groups": [
+    {
+     "name": "aeast",
+     "entries": 9
+    },
+    {
+     "name": "American",
+     "entries": 13
+    },
+    {
+     "name": "atl10",
+     "entries": 14
+    },
+    {
+     "name": "acc",
+     "entries": 18
+    },
+    {
+     "name": "ASUN",
+     "entries": 8
+    },
+    {
+     "name": "big12",
+     "entries": 16
+    },
+    {
+     "name": "bige",
+     "entries": 11
+    },
+    {
+     "name": "bsky",
+     "entries": 11
+    },
+    {
+     "name": "bsou",
+     "entries": 9
+    },
+    {
+     "name": "big10",
+     "entries": 18
+    },
+    {
+     "name": "bigw",
+     "entries": 12
+    },
+    {
+     "name": "col",
+     "entries": 13
+    },
+    {
+     "name": "usa",
+     "entries": 10
+    },
+    {
+     "name": "hor",
+     "entries": 12
+    },
+    {
+     "name": "ivy",
+     "entries": 8
+    },
+    {
+     "name": "Metro",
+     "entries": 13
+    },
+    {
+     "name": "midam",
+     "entries": 12
+    },
+    {
+     "name": "meac",
+     "entries": 8
+    },
+    {
+     "name": "mvc",
+     "entries": 11
+    },
+    {
+     "name": "mwest",
+     "entries": 10
+    },
+    {
+     "name": "neast",
+     "entries": 9
+    },
+    {
+     "name": "ovc",
+     "entries": 9
+    },
+    {
+     "name": "pac12",
+     "entries": 9
+    },
+    {
+     "name": "pat",
+     "entries": 10
+    },
+    {
+     "name": "sec",
+     "entries": 16
+    },
+    {
+     "name": "south",
+     "entries": 11
+    },
+    {
+     "name": "land",
+     "entries": 12
+    },
+    {
+     "name": "swac",
+     "entries": 12
+    },
+    {
+     "name": "summ",
+     "entries": 8
+    },
+    {
+     "name": "belt",
+     "entries": 14
+    },
+    {
+     "name": "UAC",
+     "entries": 9
+    },
+    {
+     "name": "wcc",
+     "entries": 10
+    }
+   ],
+   "teams": 365,
+   "season": {
+    "year": 2027,
+    "startDate": "2026-07-13T07:00Z",
+    "endDate": "2027-04-07T06:59Z",
+    "displayName": "2026-27"
+   },
+   "uniqueTeamIds": 365,
+   "statTypes": {
+    "avgpointsagainst": {
+     "entries": 365,
+     "name": "avgPointsAgainst",
+     "abbreviation": "OPP PPG",
+     "sample": "68.1",
+     "numericValue": 365
+    },
+    "avgpointsfor": {
+     "entries": 365,
+     "name": "avgPointsFor",
+     "abbreviation": "PPG",
+     "sample": "69.0",
+     "numericValue": 365
+    },
+    "gamesbehind": {
+     "entries": 365,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "leaguewinpercent": {
+     "entries": 365,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 365
+    },
+    "losses": {
+     "entries": 365,
+     "name": "losses",
+     "abbreviation": "L",
+     "sample": "4",
+     "numericValue": 365
+    },
+    "playoffseed": {
+     "entries": 365,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 365
+    },
+    "pointdifferential": {
+     "entries": 365,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "+9",
+     "numericValue": 365
+    },
+    "pointsagainst": {
+     "entries": 365,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "681",
+     "numericValue": 365
+    },
+    "pointsfor": {
+     "entries": 365,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "690",
+     "numericValue": 365
+    },
+    "streak": {
+     "entries": 365,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W1",
+     "numericValue": 365
+    },
+    "winpercent": {
+     "entries": 365,
+     "name": "winPercent",
+     "abbreviation": "PCT",
+     "sample": ".600",
+     "numericValue": 365
+    },
+    "wins": {
+     "entries": 365,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "6",
+     "numericValue": 365
+    },
+    "gamesahead": {
+     "entries": 365,
+     "name": "gamesAhead",
+     "abbreviation": "GA",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "total": {
+     "entries": 365,
+     "name": "overall",
+     "abbreviation": "Season",
+     "sample": "6-4",
+     "numericValue": 0
+    },
+    "home_avgpointsagainst": {
+     "entries": 365,
+     "name": "avgPointsAgainst",
+     "abbreviation": "OPP PPG",
+     "sample": "54.5",
+     "numericValue": 365
+    },
+    "home_avgpointsfor": {
+     "entries": 365,
+     "name": "avgPointsFor",
+     "abbreviation": "PPG",
+     "sample": "71.0",
+     "numericValue": 365
+    },
+    "home_gamesbehind": {
+     "entries": 365,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "1",
+     "numericValue": 365
+    },
+    "home_leaguewinpercent": {
+     "entries": 365,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 365
+    },
+    "home_losses": {
+     "entries": 365,
+     "name": "losses",
+     "abbreviation": "L",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "home_playoffseed": {
+     "entries": 365,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 365
+    },
+    "home_pointdifferential": {
+     "entries": 365,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "+33",
+     "numericValue": 365
+    },
+    "home_pointsagainst": {
+     "entries": 365,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "109",
+     "numericValue": 365
+    },
+    "home_pointsfor": {
+     "entries": 365,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "142",
+     "numericValue": 365
+    },
+    "home_streak": {
+     "entries": 365,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W1",
+     "numericValue": 365
+    },
+    "home_winpercent": {
+     "entries": 365,
+     "name": "winPercent",
+     "abbreviation": "PCT",
+     "sample": "1.000",
+     "numericValue": 365
+    },
+    "home_wins": {
+     "entries": 365,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "2",
+     "numericValue": 365
+    },
+    "home_gamesahead": {
+     "entries": 365,
+     "name": "gamesAhead",
+     "abbreviation": "GA",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "home": {
+     "entries": 365,
+     "name": "Home",
+     "abbreviation": "Home",
+     "sample": "2-0",
+     "numericValue": 0
+    },
+    "road_avgpointsagainst": {
+     "entries": 365,
+     "name": "avgPointsAgainst",
+     "abbreviation": "OPP PPG",
+     "sample": "71.5",
+     "numericValue": 365
+    },
+    "road_avgpointsfor": {
+     "entries": 365,
+     "name": "avgPointsFor",
+     "abbreviation": "PPG",
+     "sample": "68.5",
+     "numericValue": 365
+    },
+    "road_gamesbehind": {
+     "entries": 365,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "0.5",
+     "numericValue": 365
+    },
+    "road_leaguewinpercent": {
+     "entries": 365,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 365
+    },
+    "road_losses": {
+     "entries": 365,
+     "name": "losses",
+     "abbreviation": "L",
+     "sample": "4",
+     "numericValue": 365
+    },
+    "road_playoffseed": {
+     "entries": 365,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "1",
+     "numericValue": 365
+    },
+    "road_pointdifferential": {
+     "entries": 365,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "-24",
+     "numericValue": 365
+    },
+    "road_pointsagainst": {
+     "entries": 365,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "572",
+     "numericValue": 365
+    },
+    "road_pointsfor": {
+     "entries": 365,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "548",
+     "numericValue": 365
+    },
+    "road_streak": {
+     "entries": 365,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "W1",
+     "numericValue": 365
+    },
+    "road_winpercent": {
+     "entries": 365,
+     "name": "winPercent",
+     "abbreviation": "PCT",
+     "sample": ".500",
+     "numericValue": 365
+    },
+    "road_wins": {
+     "entries": 365,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "4",
+     "numericValue": 365
+    },
+    "road_gamesahead": {
+     "entries": 365,
+     "name": "gamesAhead",
+     "abbreviation": "GA",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "road": {
+     "entries": 365,
+     "name": "Road",
+     "abbreviation": "AWAY",
+     "sample": "4-4",
+     "numericValue": 0
+    },
+    "vsaprankedteams_avgpointsagainst": {
+     "entries": 365,
+     "name": "avgPointsAgainst",
+     "abbreviation": "OPP PPG",
+     "sample": "0.0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_avgpointsfor": {
+     "entries": 365,
+     "name": "avgPointsFor",
+     "abbreviation": "PPG",
+     "sample": "0.0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_gamesbehind": {
+     "entries": 365,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsaprankedteams_leaguewinpercent": {
+     "entries": 365,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 365
+    },
+    "vsaprankedteams_losses": {
+     "entries": 365,
+     "name": "losses",
+     "abbreviation": "L",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_playoffseed": {
+     "entries": 365,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_pointdifferential": {
+     "entries": 365,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_pointsagainst": {
+     "entries": 365,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_pointsfor": {
+     "entries": 365,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_streak": {
+     "entries": 365,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsaprankedteams_winpercent": {
+     "entries": 365,
+     "name": "winPercent",
+     "abbreviation": "PCT",
+     "sample": ".000",
+     "numericValue": 365
+    },
+    "vsaprankedteams_wins": {
+     "entries": 365,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsaprankedteams_gamesahead": {
+     "entries": 365,
+     "name": "gamesAhead",
+     "abbreviation": "GA",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsaprankedteams": {
+     "entries": 365,
+     "name": "vs AP Top 25",
+     "abbreviation": "VS AP",
+     "sample": "0-0",
+     "numericValue": 0
+    },
+    "vsusarankedteams_avgpointsagainst": {
+     "entries": 365,
+     "name": "avgPointsAgainst",
+     "abbreviation": "OPP PPG",
+     "sample": "0.0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_avgpointsfor": {
+     "entries": 365,
+     "name": "avgPointsFor",
+     "abbreviation": "PPG",
+     "sample": "0.0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_gamesbehind": {
+     "entries": 365,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsusarankedteams_leaguewinpercent": {
+     "entries": 365,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 365
+    },
+    "vsusarankedteams_losses": {
+     "entries": 365,
+     "name": "losses",
+     "abbreviation": "L",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_playoffseed": {
+     "entries": 365,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_pointdifferential": {
+     "entries": 365,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_pointsagainst": {
+     "entries": 365,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_pointsfor": {
+     "entries": 365,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_streak": {
+     "entries": 365,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsusarankedteams_winpercent": {
+     "entries": 365,
+     "name": "winPercent",
+     "abbreviation": "PCT",
+     "sample": ".000",
+     "numericValue": 365
+    },
+    "vsusarankedteams_wins": {
+     "entries": 365,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsusarankedteams_gamesahead": {
+     "entries": 365,
+     "name": "gamesAhead",
+     "abbreviation": "GA",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsusarankedteams": {
+     "entries": 365,
+     "name": "vs USA ranked teams",
+     "abbreviation": "VS USA",
+     "sample": "0-0",
+     "numericValue": 0
+    },
+    "vsconf_avgpointsagainst": {
+     "entries": 365,
+     "name": "avgPointsAgainst",
+     "abbreviation": "OPP PPG",
+     "sample": "0.0",
+     "numericValue": 365
+    },
+    "vsconf_avgpointsfor": {
+     "entries": 365,
+     "name": "avgPointsFor",
+     "abbreviation": "PPG",
+     "sample": "0.0",
+     "numericValue": 365
+    },
+    "vsconf_gamesbehind": {
+     "entries": 365,
+     "name": "gamesBehind",
+     "abbreviation": "GB",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsconf_leaguewinpercent": {
+     "entries": 365,
+     "name": "leagueWinPercent",
+     "abbreviation": "LPCT",
+     "sample": "0.000",
+     "numericValue": 365
+    },
+    "vsconf_losses": {
+     "entries": 365,
+     "name": "losses",
+     "abbreviation": "L",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsconf_playoffseed": {
+     "entries": 365,
+     "name": "playoffSeed",
+     "abbreviation": "SEED",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsconf_pointdifferential": {
+     "entries": 365,
+     "name": "pointDifferential",
+     "abbreviation": "DIFF",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsconf_pointsagainst": {
+     "entries": 365,
+     "name": "pointsAgainst",
+     "abbreviation": "PA",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsconf_pointsfor": {
+     "entries": 365,
+     "name": "pointsFor",
+     "abbreviation": "PF",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsconf_streak": {
+     "entries": 365,
+     "name": "streak",
+     "abbreviation": "STRK",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsconf_winpercent": {
+     "entries": 365,
+     "name": "winPercent",
+     "abbreviation": "PCT",
+     "sample": ".000",
+     "numericValue": 365
+    },
+    "vsconf_wins": {
+     "entries": 365,
+     "name": "wins",
+     "abbreviation": "W",
+     "sample": "0",
+     "numericValue": 365
+    },
+    "vsconf_gamesahead": {
+     "entries": 365,
+     "name": "gamesAhead",
+     "abbreviation": "GA",
+     "sample": "-",
+     "numericValue": 365
+    },
+    "vsconf": {
+     "entries": 365,
+     "name": "vs. Conf.",
+     "abbreviation": "VS CONF",
+     "sample": "0-0",
+     "numericValue": 0
+    }
+   },
+   "statTypeCount": 84,
+   "typesOnEveryEntry": [
+    "avgpointsagainst",
+    "avgpointsfor",
+    "gamesbehind",
+    "leaguewinpercent",
+    "losses",
+    "playoffseed",
+    "pointdifferential",
+    "pointsagainst",
+    "pointsfor",
+    "streak",
+    "winpercent",
+    "wins",
+    "gamesahead",
+    "total",
+    "home_avgpointsagainst",
+    "home_avgpointsfor",
+    "home_gamesbehind",
+    "home_leaguewinpercent",
+    "home_losses",
+    "home_playoffseed",
+    "home_pointdifferential",
+    "home_pointsagainst",
+    "home_pointsfor",
+    "home_streak",
+    "home_winpercent",
+    "home_wins",
+    "home_gamesahead",
+    "home",
+    "road_avgpointsagainst",
+    "road_avgpointsfor",
+    "road_gamesbehind",
+    "road_leaguewinpercent",
+    "road_losses",
+    "road_playoffseed",
+    "road_pointdifferential",
+    "road_pointsagainst",
+    "road_pointsfor",
+    "road_streak",
+    "road_winpercent",
+    "road_wins",
+    "road_gamesahead",
+    "road",
+    "vsaprankedteams_avgpointsagainst",
+    "vsaprankedteams_avgpointsfor",
+    "vsaprankedteams_gamesbehind",
+    "vsaprankedteams_leaguewinpercent",
+    "vsaprankedteams_losses",
+    "vsaprankedteams_playoffseed",
+    "vsaprankedteams_pointdifferential",
+    "vsaprankedteams_pointsagainst",
+    "vsaprankedteams_pointsfor",
+    "vsaprankedteams_streak",
+    "vsaprankedteams_winpercent",
+    "vsaprankedteams_wins",
+    "vsaprankedteams_gamesahead",
+    "vsaprankedteams",
+    "vsusarankedteams_avgpointsagainst",
+    "vsusarankedteams_avgpointsfor",
+    "vsusarankedteams_gamesbehind",
+    "vsusarankedteams_leaguewinpercent",
+    "vsusarankedteams_losses",
+    "vsusarankedteams_playoffseed",
+    "vsusarankedteams_pointdifferential",
+    "vsusarankedteams_pointsagainst",
+    "vsusarankedteams_pointsfor",
+    "vsusarankedteams_streak",
+    "vsusarankedteams_winpercent",
+    "vsusarankedteams_wins",
+    "vsusarankedteams_gamesahead",
+    "vsusarankedteams",
+    "vsconf_avgpointsagainst",
+    "vsconf_avgpointsfor",
+    "vsconf_gamesbehind",
+    "vsconf_leaguewinpercent",
+    "vsconf_losses",
+    "vsconf_playoffseed",
+    "vsconf_pointdifferential",
+    "vsconf_pointsagainst",
+    "vsconf_pointsfor",
+    "vsconf_streak",
+    "vsconf_winpercent",
+    "vsconf_wins",
+    "vsconf_gamesahead",
+    "vsconf"
+   ],
+   "typesOnSomeEntries": [],
+   "join": {
+    "slateRows": 307,
+    "withBothIds": 307,
+    "bothFoundById": 270,
+    "missing": [
+     "2026-12-01 Champ Chrstn @ Southern (3134/2582)",
+     "2026-12-01 Wash Adventist @ NC A&T (50024/2448)",
+     "2026-12-01 Maine Augusta @ Maine (126890/311)",
+     "2026-12-01 Vassar @ Bryant (185/2803)",
+     "2026-12-01 Carolina U @ App State (108942/2026)",
+     "2026-12-01 Winston-Salem @ William & Mary (2736/2729)",
+     "2026-12-01 Kutztown @ Penn (2315/219)",
+     "2026-12-01 VA Lynchburg @ ETSU (3229/2193)",
+     "2026-12-01 Ecclesia @ N'Western St (3120/2466)",
+     "2026-12-01 Toccoa Falls @ NC Central (2648/2428)",
+     "2026-12-01 Loras @ Bradley (263/71)",
+     "2026-12-01 Mount Marty @ Omaha (573/2437)",
+     "2026-12-01 Waldorf @ North Dakota (3080/155)",
+     "2026-12-02 Bob Jones @ Gardner-Webb (3243/2241)",
+     "2026-12-02 Piedmont @ W Carolina (2496/2717)",
+     "2026-12-02 Trinity Co Jax @ Stetson (3174/56)",
+     "2026-12-02 PSU Scranton @ Lehigh (130198/2329)",
+     "2026-12-02 PSU York @ Towson (112706/119)",
+     "2026-12-02 Haskell @ Tulsa (535/202)",
+     "2026-12-02 Randall @ Tarleton St (3090/2627)",
+     "2026-12-02 Eastern Oregon @ Gonzaga (2202/2250)",
+     "2026-12-03 St Francis IL @ Fordham (2595/2230)",
+     "2026-12-03 VA Lynchburg @ Radford (3229/2515)",
+     "2026-12-03 Mitchell @ C Connecticut (108838/2115)",
+     "2026-12-03 Mission @ SE Missouri (405/2546)",
+     "2026-12-03 N Central (MN) @ St Thomas (121894/2900)",
+     "2026-12-04 Jarvis Chrstn @ Prairie View (2299/2504)",
+     "2026-12-04 Wartburg @ Northern Iowa (2685/2460)",
+     "2026-12-04 Augustana (IL) @ Loyola Chicago (2042/2350)",
+     "2026-12-05 Johnson C Smth @ GA Southern (2304/290)",
+     "2026-12-05 Christendom @ Liberty (111180/2335)",
+     "2026-12-05 Kansas Chrstn @ C Arkansas (123410/2110)",
+     "2026-12-05 Brescia @ Chattanooga (2855/236)",
+     "2026-12-05 Florida Polyte @ North Florida (134752/2454)",
+     "2026-12-05 Pensacola Chrs @ West Florida (3173/2697)",
+     "2026-12-05 Alfred St @ Binghamton (108820/2066)",
+     "2026-12-05 Rhodes @ Lipscomb (2519/288)"
+    ]
+   },
+   "subsetFile": "standings-cbb-subset.json",
+   "subsetBytes": 214990,
+   "subsetTeams": 12
+  }
+ },
+ "summaries": {
+  "CFB": {
+   "relay": {
+    "status": 403,
+    "bytes": 29,
+    "body": "ESPN Summary path not allowed"
+   },
+   "requested": 8,
+   "answered": 8,
+   "withSeasonseries": 0,
+   "withLastFiveGames": 0,
+   "results": [
+    {
+     "day": "2026-11-26",
+     "id": "401856879",
+     "game": "TCU @ Texas Tech",
+     "status": 200,
+     "bytes": 582169,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "scoringPlays",
+      "news",
+      "winprobability",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2641",
+       "abbreviation": "TTU",
+       "homeAway": "home",
+       "winner": true,
+       "score": "48"
+      },
+      {
+       "id": "2628",
+       "abbreviation": "TCU",
+       "homeAway": "away",
+       "winner": false,
+       "score": "27"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401856762",
+     "game": "Mississippi St @ Ole Miss",
+     "status": 200,
+     "bytes": 534614,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "header",
+      "scoringPlays",
+      "winprobability",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "145",
+       "abbreviation": "MISS",
+       "homeAway": "home",
+       "winner": true,
+       "score": "41"
+      },
+      {
+       "id": "344",
+       "abbreviation": "MSST",
+       "homeAway": "away",
+       "winner": false,
+       "score": "17"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401862840",
+     "game": "Tulsa @ UTSA",
+     "status": 200,
+     "bytes": 512237,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "article",
+      "scoringPlays",
+      "videos",
+      "news",
+      "winprobability",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2636",
+       "abbreviation": "UTSA",
+       "homeAway": "home",
+       "winner": true,
+       "score": "28"
+      },
+      {
+       "id": "202",
+       "abbreviation": "TLSA",
+       "homeAway": "away",
+       "winner": false,
+       "score": "22"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401866472",
+     "game": "Buffalo @ Akron",
+     "status": 200,
+     "bytes": 409075,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "scoringPlays",
+      "news",
+      "winprobability",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2006",
+       "abbreviation": "AKR",
+       "homeAway": "home",
+       "winner": false,
+       "score": "9"
+      },
+      {
+       "id": "2084",
+       "abbreviation": "BUFF",
+       "homeAway": "away",
+       "winner": true,
+       "score": "17"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401866473",
+     "game": "Toledo @ Ohio",
+     "status": 200,
+     "bytes": 568707,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "scoringPlays",
+      "news",
+      "winprobability",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "195",
+       "abbreviation": "OHIO",
+       "homeAway": "home",
+       "winner": false,
+       "score": "31"
+      },
+      {
+       "id": "2649",
+       "abbreviation": "TOL",
+       "homeAway": "away",
+       "winner": true,
+       "score": "34"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401858536",
+     "game": "Nebraska @ Iowa",
+     "status": 200,
+     "bytes": 484276,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "scoringPlays",
+      "news",
+      "header",
+      "winprobability",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2294",
+       "abbreviation": "IOWA",
+       "homeAway": "home",
+       "winner": true,
+       "score": "31"
+      },
+      {
+       "id": "158",
+       "abbreviation": "NEB",
+       "homeAway": "away",
+       "winner": false,
+       "score": "7"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401869930",
+     "game": "App State @ South Alabama",
+     "status": 200,
+     "bytes": 515245,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "scoringPlays",
+      "news",
+      "winprobability",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "6",
+       "abbreviation": "USA",
+       "homeAway": "home",
+       "winner": true,
+       "score": "20"
+      },
+      {
+       "id": "2026",
+       "abbreviation": "APP",
+       "homeAway": "away",
+       "winner": false,
+       "score": "13"
+      }
+     ]
+    },
+    {
+     "day": "2026-11-27",
+     "id": "401856759",
+     "game": "Florida @ Florida St",
+     "status": 200,
+     "bytes": 562853,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "drives",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "scoringPlays",
+      "news",
+      "winprobability",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "52",
+       "abbreviation": "FSU",
+       "homeAway": "home",
+       "winner": false,
+       "score": "10"
+      },
+      {
+       "id": "57",
+       "abbreviation": "FLA",
+       "homeAway": "away",
+       "winner": true,
+       "score": "26"
+      }
+     ]
+    }
+   ]
+  },
+  "CBB": {
+   "relay": {
+    "status": 403,
+    "bytes": 29,
+    "body": "ESPN Summary path not allowed"
+   },
+   "requested": 8,
+   "answered": 8,
+   "withSeasonseries": 0,
+   "withLastFiveGames": 0,
+   "results": [
+    {
+     "day": "2026-12-01",
+     "id": "401917906",
+     "game": "S Indiana @ West Georgia",
+     "status": 200,
+     "bytes": 390528,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "article",
+      "videos",
+      "plays",
+      "winprobability",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2698",
+       "abbreviation": "WGA",
+       "homeAway": "home",
+       "winner": true,
+       "score": "84"
+      },
+      {
+       "id": "88",
+       "abbreviation": "USI",
+       "homeAway": "away",
+       "winner": false,
+       "score": "68"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401928361",
+     "game": "Champ Chrstn @ Southern",
+     "status": 200,
+     "bytes": 344646,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "plays",
+      "winprobability",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2582",
+       "abbreviation": "SOU",
+       "homeAway": "home",
+       "winner": true,
+       "score": "109"
+      },
+      {
+       "id": "3134",
+       "abbreviation": "CHCC",
+       "homeAway": "away",
+       "winner": false,
+       "score": "57"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401921159",
+     "game": "Wash Adventist @ NC A&T",
+     "status": 200,
+     "bytes": 353885,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "plays",
+      "winprobability",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2448",
+       "abbreviation": "NCAT",
+       "homeAway": "home",
+       "winner": true,
+       "score": "90"
+      },
+      {
+       "id": "50024",
+       "abbreviation": "WAU",
+       "homeAway": "away",
+       "winner": false,
+       "score": "67"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401906785",
+     "game": "Boston College @ Georgia",
+     "status": 200,
+     "bytes": 400950,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "winprobability",
+      "plays",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "61",
+       "abbreviation": "UGA",
+       "homeAway": "home",
+       "winner": true,
+       "score": "68"
+      },
+      {
+       "id": "103",
+       "abbreviation": "BC",
+       "homeAway": "away",
+       "winner": false,
+       "score": "61"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401911819",
+     "game": "UNC Greensboro @ VMI",
+     "status": 200,
+     "bytes": 436561,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "plays",
+      "winprobability",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2678",
+       "abbreviation": "VMI",
+       "homeAway": "home",
+       "winner": true,
+       "score": "83"
+      },
+      {
+       "id": "2430",
+       "abbreviation": "UNCG",
+       "homeAway": "away",
+       "winner": false,
+       "score": "80"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401923307",
+     "game": "Maine Augusta @ Maine",
+     "status": 200,
+     "bytes": 405079,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "plays",
+      "winprobability",
+      "header",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "311",
+       "abbreviation": "ME",
+       "homeAway": "home",
+       "winner": true,
+       "score": "97"
+      },
+      {
+       "id": "126890",
+       "abbreviation": "UMA",
+       "homeAway": "away",
+       "winner": false,
+       "score": "60"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401929615",
+     "game": "Vassar @ Bryant",
+     "status": 200,
+     "bytes": 365899,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "plays",
+      "winprobability",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2803",
+       "abbreviation": "BRY",
+       "homeAway": "home",
+       "winner": true,
+       "score": "88"
+      },
+      {
+       "id": "185",
+       "abbreviation": "VC",
+       "homeAway": "away",
+       "winner": false,
+       "score": "55"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-01",
+     "id": "401920683",
+     "game": "Columbia @ St John's",
+     "status": 200,
+     "bytes": 393798,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "winprobability",
+      "plays",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "2599",
+       "abbreviation": "SJU",
+       "homeAway": "home",
+       "winner": true,
+       "score": "92"
+      },
+      {
+       "id": "171",
+       "abbreviation": "COLU",
+       "homeAway": "away",
+       "winner": false,
+       "score": "57"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
