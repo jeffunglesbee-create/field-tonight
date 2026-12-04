@@ -2185,11 +2185,19 @@ const main = async () => {
       JSON.stringify(summaryAsks(pvS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079']) && ps.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && pvS.errors.length === 0,
       JSON.stringify({ asked: summaryAsks(pvS), note: ps.h2hNote, errors: pvS.errors }))
     await pvS.page.close()
-    // a college game the mock holds no capture of (Duke v Harvard answers 404) is named in the block's own words and draws no figure
+    // Duke v Harvard, the third real capture (read through the relay on a runner, 2026-12-04, `capture-summary`): Duke's fourth game, a 77-63 win over UConn, is listed with Duke as the AWAY side and `atVs` "vs" (a neutral-site
+    // game at T-Mobile Arena). The decoder refused this whole summary on the live page until that day, so the Dossier drew "Last five games unavailable" for the game. Expected values were summed from the capture by a one-off script.
     const dukeS = await opened(CBBID, cbbBody, { cbb: board, summary: true }); const ds = await readSummary(dukeS)
-    check('a college game whose summary cannot be read says so in the Last five games block and draws no figure, and the ESPN standings blocks beside it still draw',
-      ds.recent === null && /^Last five games unavailable: ESPN match summary \(.+\)$/.test(ds.recentNote) && dukeS.errors.length === 0 && (await readBlocks(dukeS)).standings?.rows.length === 7, JSON.stringify({ note: ds.recentNote, errors: dukeS.errors }))
+    check('CBB Dossier, a neutral-site game among the last five (`vs` with the club listed away): Last five games gives Duke W L W W W (4-1, 397-346) and Harvard L W L L L (1-4, 326-338) with each latest game, no note, one request, no page error',
+      JSON.stringify(ds.recent?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Results (oldest first)', 'W L W W W', 'L W L L L'], ['Record', '4-1', '1-4'], ['Scored-conceded', '397-346', '326-338'],
+        ['Latest game', 'W 74-63 @ Florida Gators (2026-12-02, NCAAM)', 'L 48-55 @ New Hampshire Wildcats (2026-12-02, NCAAM)']]) && ds.recent?.source === 'Source: ESPN match summary' && ds.recentNote === ''
+        && JSON.stringify(summaryAsks(dukeS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401909569']) && dukeS.errors.length === 0, JSON.stringify({ recent: ds.recent, note: ds.recentNote, asked: summaryAsks(dukeS), errors: dukeS.errors }))
     await dukeS.page.close()
+    // a college game whose summary the relay cannot serve (the mock answers THIS game's summary with a 500; the Duke capture above is the same game answered) is named in the block's own words and draws no figure
+    const downS = await opened(CBBID, cbbBody, { cbb: board, summary: ['mens-college-basketball-401909569'] }); const unread = await readSummary(downS)
+    check('a college game whose summary cannot be read says so in the Last five games block and draws no figure, and the ESPN standings blocks beside it still draw',
+      unread.recent === null && /^Last five games unavailable: ESPN match summary \(.+\)$/.test(unread.recentNote) && downS.errors.length === 0 && (await readBlocks(downS)).standings?.rows.length === 7, JSON.stringify({ note: unread.recentNote, errors: downS.errors }))
+    await downS.page.close()
 
     // a table that lands AFTER the Dossier opened: "not read yet" first, then both blocks by themselves, one request
     const late = await open(`/?date=${DAY4}&game=${CFBID}`, { lens: 'board', contextBody: cfbBody, collegeDelay: 2500, waitUntil: 'domcontentloaded' }); await late.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await late.page.waitForTimeout(900)

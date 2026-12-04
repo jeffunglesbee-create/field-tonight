@@ -55,7 +55,7 @@ export const classifyRecent = ({ rows, note }) => {
     const cellsOk = rows.slice(1).every(r => r.length === 3 && r[1] !== '' && r[2] !== '')
     return labelsOk && cellsOk ? 'ROWS' : 'NEITHER'
   }
-  if (!hasRows && hasNote) return /^Last five games unavailable: ESPN match summary \((?!reading it now|not read yet).+\)$/.test(note) ? 'NAMED' : 'NEITHER'
+  if (!hasRows && hasNote) return /^Last five games unavailable: ESPN match summary \((?!reading it now|not read yet).+\)$/s.test(note) ? 'NAMED' : 'NEITHER'
   return 'NEITHER'
 }
 
@@ -87,6 +87,7 @@ const selfTest = () => {
   eq('no block and ESPN\'s named reason is NAMED', classifyRecent({ rows: null, note: 'Last five games unavailable: ESPN match summary (ESPN\'s summary carries no lastFiveGames)' }), 'NAMED')
   eq('no block and a fetch failure is NAMED', classifyRecent({ rows: null, note: 'Last five games unavailable: ESPN match summary (HTTP 502)' }), 'NAMED')
   eq('the "reading it now" and "not read yet" notes are NOT a final answer', ['reading it now', 'not read yet'].map(w => classifyRecent({ rows: null, note: `Last five games unavailable: ESPN match summary (${w})` })), ['NEITHER', 'NEITHER'])
+  eq('a named reason that spans two lines (the decoder\'s failure text does: "Error at: ..." then a newline) is NAMED, not NEITHER (the second live run, 2026-12-04, classified Duke v Harvard NEITHER for this)', classifyRecent({ rows: null, note: 'Last five games unavailable: ESPN match summary (Error at: $.lastFiveGames.[0].events.[3]\nThe following `failure` occurred with the decoder: event 1: atVs is "x")' }), 'NAMED')
   eq('no block and no note is NEITHER', classifyRecent({ rows: null, note: '' }), 'NEITHER')
   eq('a block AND a note is NEITHER (the page contradicts itself)', classifyRecent({ rows: good, note: 'Last five games unavailable: ESPN match summary (x)' }), 'NEITHER')
   eq('a note that is not the block\'s own wording is NEITHER', classifyRecent({ rows: null, note: 'something else' }), 'NEITHER')

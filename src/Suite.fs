@@ -9602,7 +9602,7 @@ let private espnSummaryRows () =
     let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
     let allReal = Fixtures.espnSummaryNames |> List.map real
 
-    [ Verify.check "ESPN summary: every one of the 14 real captures decodes (the NFL's three, nine soccer games, a college football game and a college basketball game), and an empty object does not"
+    [ Verify.check "ESPN summary: every one of the 15 real captures decodes (the NFL's three, nine soccer games, a college football game and two college basketball games), and an empty object does not"
           (fun (bodies: string list) -> bodies |> List.forall (fun b -> not (isErr b)))
           allReal
           (allReal @ [ "{}" ])
@@ -9671,6 +9671,23 @@ let private espnSummaryRows () =
       Verify.check "ESPN summary, last five: `atVs` that disagrees with which side the club was is an Error"
           (fun (b: string) -> mentions "atVs is \"@\" but team 1 is the home side" (formError b))
           (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "@" "2026-11-01T15:00Z" "1" "9" "2" "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: `vs` for a club ESPN lists as the AWAY side is a neutral-site game, read with the club's own score first and kept apart from a road game (the shape of Duke 77, UConn 63: 25 of 25 such past games said neutralSite true in ESPN's own header, `outbox/capture-summary-latest.json`)"
+          (fun (b: string) -> (match recentOf b false with Some r -> r.Games |> List.map (fun g -> g.Played, g.For, g.Against) | None -> []) = [ (EspnSummary.NeutralSite, 1, 0) ])
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ game "h1" "vs" "2026-11-02T15:00Z" "8" "2" "0" "1" "W" "8" "Other" ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: `vs` for the home side stays AtHome and `@` for the away side stays OnRoad (the two cases the guard always allowed are not blurred into the new one)"
+          (fun (b: string) ->
+              (match recentOf b true with Some r -> r.Games |> List.map (fun g -> g.Played) | None -> []) = [ EspnSummary.AtHome ]
+              && (match recentOf b false with Some r -> r.Games |> List.map (fun g -> g.Played) | None -> []) = [ EspnSummary.OnRoad ])
+          good
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ game "h1" "vs" "2026-11-02T15:00Z" "8" "2" "1" "0" "L" "8" "Other" ] ] ])
+
+      Verify.check "ESPN summary, last five: an `atVs` that is neither \"vs\" nor \"@\" is an Error naming the word (a club listed as away used to pass any word at all)"
+          (fun (b: string) -> mentions "event h1: atVs is \"away\", not \"vs\" or \"@\"" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ game "h1" "away" "2026-11-02T15:00Z" "8" "2" "1" "0" "L" "8" "Other" ] ] ])
           good
 
       Verify.check "ESPN summary, last five: an event that is not a game of the club it is listed under is an Error"
@@ -9985,12 +10002,33 @@ let private espnSummaryRows () =
           (real "mens-college-basketball-401926079")
           rams
 
-      Verify.check "ESPN summary, for a game: each college capture is read for the slate row's own ESPN team ids (Liberty 2335 at home to Jacksonville State 55; Prairie View 2504 at home to Jarvis Christian 2299), and the clubs the other way round are refused"
+      Verify.check "Dossier, last five games, college basketball, with a neutral-site game in them: Duke (home) reads W L W W W, 4-1, 397-346 and Harvard L W L L L, 1-4, 326-338, Duke's fourth game (a 77-63 win over UConn at T-Mobile Arena, listed with Duke as the AWAY side and `atVs` \"vs\") counted; the live decoder refused this whole summary until 2026-12-04 (the oracle is the raw capture, summed outside this code)"
+          (fun (b: string) ->
+              let got = rowsOf (Splits.recentGamesFor (readFeed b) Sport.CBB)
+              let want =
+                  [ ("Results (oldest first)", "W L W W W", "L W L L L")
+                    ("Record", "4-1", "1-4")
+                    ("Scored-conceded", "397-346", "326-338")
+                    ("Latest game", "W 74-63 @ Florida Gators (2026-12-02, NCAAM)", "L 48-55 @ New Hampshire Wildcats (2026-12-02, NCAAM)") ]
+              got = Some want)
+          (real "mens-college-basketball-401909569")
+          (real "mens-college-basketball-401926079")
+
+      Verify.check "Dossier, last five games: a latest game ESPN writes as `vs` while listing the club as the away side is shown as \"vs\" (ESPN's word), never \"@\""
+          (fun (b: string) ->
+              match rowsOf (Splits.recentGamesFor (readFeed b) Sport.CBB) with
+              | Some rows -> rows |> List.exists (fun (label, home, away) -> label = "Latest game" && away = "W 1-0 vs Other (2026-11-02, Cup)" && home = "W 2-0 vs Opp (2026-11-01, Cup)")
+              | None -> false)
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ game "h1" "vs" "2026-11-02T15:00Z" "8" "2" "0" "1" "W" "8" "Other" ] ] ])
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ game "h1" "@" "2026-11-02T15:00Z" "8" "2" "0" "1" "W" "8" "Other" ] ] ])
+
+      Verify.check "ESPN summary, for a game: each college capture is read for the slate row's own ESPN team ids (Liberty 2335 at home to Jacksonville State 55; Prairie View 2504 at home to Jarvis Christian 2299; Duke 150 at home to Harvard 108), and the clubs the other way round are refused"
           (fun (cases: (string * string * string) list) ->
               cases
               |> List.forall (fun (b, h, a) -> match EspnSummary.forGame (Some h) (Some a) b with Ok s -> s.Home.Id = h && s.Away.Id = a | Error _ -> false))
           [ real "college-football-401869535", "2335", "55"
-            real "mens-college-basketball-401926079", "2504", "2299" ]
+            real "mens-college-basketball-401926079", "2504", "2299"
+            real "mens-college-basketball-401909569", "150", "108" ]
           [ real "college-football-401869535", "55", "2335" ]
 
       Verify.check "Dossier, head-to-head, college: neither captured game carries a seasonseries, and the block says so in ESPN's own words (a regular-season game has no rematch), not an empty list"

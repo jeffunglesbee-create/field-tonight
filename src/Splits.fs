@@ -305,7 +305,7 @@ let private lastGameText (r: EspnSummary.Recent) : string =
     match List.tryLast r.Games with
     | None -> "none listed"
     | Some g ->
-        sprintf "%s %d-%d %s %s (%s, %s)" (EspnSummary.markLetter g.Mark) g.For g.Against (match g.Played with EspnSummary.AtHome -> "vs" | EspnSummary.OnRoad -> "@") g.Opponent (stampDay g.Date) g.Competition
+        sprintf "%s %d-%d %s %s (%s, %s)" (EspnSummary.markLetter g.Mark) g.For g.Against (match g.Played with EspnSummary.AtHome | EspnSummary.NeutralSite -> "vs" | EspnSummary.OnRoad -> "@") g.Opponent (stampDay g.Date) g.Competition
 
 /// Each club's last five games, from ESPN's match summary: the results oldest first, the record, what was scored and conceded, and the latest game.
 let recentGamesFor (feed: EspnSummary.Feed) (sport: Sport) : Outcome =

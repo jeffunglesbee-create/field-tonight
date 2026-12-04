@@ -39,9 +39,14 @@ let markLetter (m: Mark) : string =
     | Drawn -> "D"
     | Lost -> "L"
 
+/// Where a game was, in ESPN's own word for it (`atVs`). "@" is a road game: the club was at the OTHER side's ground. "vs" is every other game, and ESPN lists a nominal home and away side for those too:
+/// `AtHome` is "vs" with the club listed as the home side (some of these are neutral-site games, with a nominal home side: Duke v Washington State at Acrisure Arena, neutralSite true), and `NeutralSite`
+/// is "vs" with the club listed as the AWAY side. Read live on 2026-12-04 (`capture-summary`, run 47364956190, `outbox/capture-summary-latest.json`): 25 of 25 such past games carry `neutralSite: true` in ESPN's own
+/// header, and no "@" entry had the club at home (0 of 87), so the page shows "vs" for both and never "@".
 type Played =
     | AtHome
     | OnRoad
+    | NeutralSite
 
 /// One of a club's last five games, from that club's point of view. `Date` is ESPN's full stamp ("2026-10-24T16:30Z"), kept so the order can be checked; the day is its first ten characters.
 type RecentGame =
@@ -164,7 +169,7 @@ let private rawGame : Decoder<RawGame> =
           ROpponent = get.Required.At [ "opponent"; "displayName" ] Decode.string
           RCompetition = get.Required.Field "leagueAbbreviation" Decode.string })
 
-/// One game of the club `teamId`. Fails when the event is not that club's, when `atVs` or the opponent disagrees with the home and away ids, and when ESPN's own result letter disagrees with
+/// One game of the club `teamId`. Fails when the event is not that club's, when `atVs` says "@" for the home side or says neither "vs" nor "@", when the opponent disagrees with the home and away ids, and when ESPN's own result letter disagrees with
 /// the scores it also sent: a payload that says two things about one game is not read as either.
 let private gameDecoder (teamId: string) : Decoder<RecentGame> =
     rawGame
@@ -182,9 +187,18 @@ let private gameDecoder (teamId: string) : Decoder<RecentGame> =
                 | "D" -> Some Drawn
                 | "L" -> Some Lost
                 | _ -> None
-            if (played = AtHome) <> (r.RAtVs = "vs") then Decode.fail (sprintf "event %s: atVs is \"%s\" but team %s is the %s side" r.RId r.RAtVs teamId (if played = AtHome then "home" else "away"))
-            elif r.ROpponentId <> opponentId then Decode.fail (sprintf "event %s: the opponent is %s but the other side is %s" r.RId r.ROpponentId opponentId)
-            else
+            // `atVs` against the side the club was: "@" needs the away side (a road game is the other side's ground); "vs" is accepted on either (see `Played`); any other word is a payload this does not understand.
+            let shown =
+                match r.RAtVs, played with
+                | "vs", AtHome -> Ok AtHome
+                | "vs", _ -> Ok NeutralSite
+                | "@", OnRoad -> Ok OnRoad
+                | "@", _ -> Error(sprintf "event %s: atVs is \"@\" but team %s is the home side" r.RId teamId)
+                | other, _ -> Error(sprintf "event %s: atVs is \"%s\", not \"vs\" or \"@\"" r.RId other)
+            match shown with
+            | Error why -> Decode.fail why
+            | Ok _ when r.ROpponentId <> opponentId -> Decode.fail (sprintf "event %s: the opponent is %s but the other side is %s" r.RId r.ROpponentId opponentId)
+            | Ok shown ->
                 match said with
                 | None -> Decode.fail (sprintf "event %s: gameResult is \"%s\", not W, D or L" r.RId r.RResult)
                 | Some m when m <> markOf mine theirs ->
@@ -193,7 +207,7 @@ let private gameDecoder (teamId: string) : Decoder<RecentGame> =
                     Decode.succeed
                         { Id = r.RId
                           Date = r.RDate
-                          Played = played
+                          Played = shown
                           Opponent = r.ROpponent
                           For = mine
                           Against = theirs

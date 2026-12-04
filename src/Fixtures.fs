@@ -77,6 +77,7 @@ let paths =
       "fixtures/summary-eng.1-401879217-subset.json"
       "fixtures/summary-eng.2-401880128-subset.json"
       "fixtures/summary-mens-college-basketball-401926079-subset.json"
+      "fixtures/summary-mens-college-basketball-401909569-subset.json"
       "fixtures/summary-esp.1-401882700-subset.json"
       "fixtures/summary-fra.1-401876389-subset.json"
       "fixtures/summary-ger.1-401884727-subset.json"
@@ -160,12 +161,14 @@ let collegeTable (key: string) : string =
 /// "<league>-<event>": nfl-401873096 (Chiefs at Rams, scheduled: lastFiveGames, no seasonseries), nfl-401873094 and nfl-401873086 (finished: neither), eng.1-401878749 (Spurs v Fulham) and ten more soccer games;
 /// and, from 2026-12-04, the two college summaries read from ESPN by `probe-college` (`outbox/captures/probe-college/summary-cfb-401869535.json` and `summary-cbb-401926079.json`), cut the same way:
 /// college-football-401869535 (Jax State at Liberty, scheduled: lastFiveGames, no seasonseries) and mens-college-basketball-401926079 (Jarvis Chrstn at Prairie View, scheduled: lastFiveGames, in which
-/// Jarvis Christian's entry lists NO games in this capture, and no seasonseries).
+/// Jarvis Christian's entry lists NO games in this capture, and no seasonseries); and, from the second live run of the college Dossier probe, mens-college-basketball-401909569 (Harvard at Duke, 2026-12-04, scheduled: lastFiveGames,
+/// no seasonseries), read through the relay on a runner by `capture-summary` (`outbox/captures/capture-summary/summary-mens-college-basketball-401909569.json`, run 47364956190): Duke's fourth game, event 401909568 (a 77-63 win
+/// over UConn at T-Mobile Arena), is listed with Duke as the AWAY side and `atVs` \"vs\", the first real `vs`-while-away the decoder met.
 let espnSummary (name: string) : string = read (sprintf "fixtures/summary-%s-subset.json" name)
 
 /// The names `espnSummary` has, in capture order.
 let espnSummaryNames : string list =
-    [ "eng.1-401878749"; "eng.1-401878750"; "eng.1-401879217"; "eng.2-401880128"; "esp.1-401882700"; "fra.1-401876389"; "ger.1-401884727"; "ita.1-401875019"; "nfl-401873086"; "nfl-401873094"; "nfl-401873096"; "usa.1-401933715"; "college-football-401869535"; "mens-college-basketball-401926079" ]
+    [ "eng.1-401878749"; "eng.1-401878750"; "eng.1-401879217"; "eng.2-401880128"; "esp.1-401882700"; "fra.1-401876389"; "ger.1-401884727"; "ita.1-401875019"; "nfl-401873086"; "nfl-401873094"; "nfl-401873096"; "usa.1-401933715"; "college-football-401869535"; "mens-college-basketball-401926079"; "mens-college-basketball-401909569" ]
 
 /// The EFL US streaming listings, field-laboratory's capture of 2026-12-01 17:22Z (`data/efl-listings/2026-12-01-1722Z.json`, all seven sources `ok`), copied whole.
 let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"

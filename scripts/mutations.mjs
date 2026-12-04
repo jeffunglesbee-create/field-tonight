@@ -7180,9 +7180,9 @@ export const MUTATIONS = [
  {
   "id": "tonight-espn-summary-atvs-unchecked",
   "file": "src/EspnSummary.fs",
-  "claim": "atVs may disagree with which side the club was",
-  "find": "if (played = AtHome) <> (r.RAtVs = \"vs\") then",
-  "replace": "if false then",
+  "claim": "atVs \"@\" may be written for the club's home side",
+  "find": "| \"@\", _ -> Error(sprintf \"event %s: atVs is \\\"@\\\" but team %s is the home side\" r.RId teamId)",
+  "replace": "| \"@\", _ -> Ok OnRoad",
   "caughtBy": "atVs` that disagrees",
   "origin": "field-tonight"
  },
@@ -7190,8 +7190,8 @@ export const MUTATIONS = [
   "id": "tonight-espn-summary-opponent-unchecked",
   "file": "src/EspnSummary.fs",
   "claim": "the opponent id may differ from the game's other side",
-  "find": "elif r.ROpponentId <> opponentId then",
-  "replace": "elif false then",
+  "find": "| Ok _ when r.ROpponentId <> opponentId -> Decode.fail",
+  "replace": "| Ok _ when false -> Decode.fail",
   "caughtBy": "an opponent id that is not the game's other side",
   "origin": "field-tonight"
  },
@@ -7424,8 +7424,8 @@ export const MUTATIONS = [
   "id": "tonight-espn-summary-latest-venue-word-swapped",
   "file": "src/Splits.fs",
   "claim": "a home game is shown with the road word",
-  "find": "(match g.Played with EspnSummary.AtHome -> \"vs\" | EspnSummary.OnRoad -> \"@\")",
-  "replace": "(match g.Played with EspnSummary.AtHome -> \"@\" | EspnSummary.OnRoad -> \"vs\")",
+  "find": "(match g.Played with EspnSummary.AtHome | EspnSummary.NeutralSite -> \"vs\" | EspnSummary.OnRoad -> \"@\")",
+  "replace": "(match g.Played with EspnSummary.AtHome | EspnSummary.NeutralSite -> \"@\" | EspnSummary.OnRoad -> \"vs\")",
   "caughtBy": "Dossier, last five games, NFL",
   "origin": "field-tonight"
  },
@@ -9308,6 +9308,60 @@ export const MUTATIONS = [
   "find": "Some \"basketball/mens-college-basketball\"",
   "replace": "Some \"football/mens-college-basketball\"",
   "caughtBy": "the sports it is read for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-vs-away-refused",
+  "file": "src/EspnSummary.fs",
+  "claim": "a \"vs\" game with the club listed as the away side is refused (the decoder as it was until 2026-12-04: Duke v Harvard lost all ten games to it)",
+  "find": "| \"vs\", _ -> Ok NeutralSite",
+  "replace": "| \"vs\", _ -> Error(sprintf \"event %s: atVs is \\\"vs\\\" but team %s is the away side\" r.RId teamId)",
+  "caughtBy": "for a club ESPN lists as the AWAY side",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-vs-away-is-road",
+  "file": "src/EspnSummary.fs",
+  "claim": "a neutral-site game is read as a road game",
+  "find": "| \"vs\", _ -> Ok NeutralSite",
+  "replace": "| \"vs\", _ -> Ok OnRoad",
+  "caughtBy": "for a club ESPN lists as the AWAY side",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-vs-home-is-neutral",
+  "file": "src/EspnSummary.fs",
+  "claim": "a \"vs\" game with the club listed home is no longer told apart from a neutral-site one",
+  "find": "                | \"vs\", AtHome -> Ok AtHome\n",
+  "replace": "",
+  "caughtBy": "stays AtHome",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-at-away-is-neutral",
+  "file": "src/EspnSummary.fs",
+  "claim": "a road game (\"@\" with the club listed away) is read as a neutral-site game",
+  "find": "| \"@\", OnRoad -> Ok OnRoad",
+  "replace": "| \"@\", OnRoad -> Ok NeutralSite",
+  "caughtBy": "stays OnRoad",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-atvs-unknown-word-accepted",
+  "file": "src/EspnSummary.fs",
+  "claim": "an atVs word that is neither \"vs\" nor \"@\" is accepted",
+  "find": "| other, _ -> Error(sprintf \"event %s: atVs is \\\"%s\\\", not \\\"vs\\\" or \\\"@\\\"\" r.RId other)",
+  "replace": "| _ -> Ok played",
+  "caughtBy": "that is neither",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-neutral-shown-as-road",
+  "file": "src/Splits.fs",
+  "claim": "a neutral-site game is shown with the road word",
+  "find": "(match g.Played with EspnSummary.AtHome | EspnSummary.NeutralSite -> \"vs\" | EspnSummary.OnRoad -> \"@\")",
+  "replace": "(match g.Played with EspnSummary.AtHome -> \"vs\" | EspnSummary.NeutralSite | EspnSummary.OnRoad -> \"@\")",
+  "caughtBy": "a latest game ESPN writes as",
   "origin": "field-tonight"
  }
 ]

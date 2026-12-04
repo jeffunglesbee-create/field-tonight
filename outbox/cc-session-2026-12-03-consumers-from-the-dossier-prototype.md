@@ -397,6 +397,34 @@ Why the guard was wrong, from the captures: the 14 committed summaries hold 115 
 
 NOT yet known, and not claimed: why ESPN writes "vs" for a nominal away side (a neutral-site game is the obvious reading and is a HYPOTHESIS: the summary's own `header.competitions[0].neutralSite` is the field that would say so, and the lastFiveGames entry does not carry it). The browser tool cannot read espn.com (Access Denied), so `capture-summary` (dispatch only, `scripts/capture-summary.mjs`, self-test with four mutations that each turn it red, in the gate's `harness-self-tests` row) reads the summaries through the relay on a runner: it writes the named events verbatim (the fixture source for a real Duke v Harvard capture), tallies every lastFiveGames entry's `atVs` against the side the club was across today's and tomorrow's CBB slate (the denominator is printed beside the answer), and reads `neutralSite` on each past game that breaks the guard. The fix is written from its record, not from this paragraph.
 
+(Settled by the record, in the next section.)
+
+
+### The record, and the fix (slice 4e)
+
+`capture-summary` ran as workflow run 47364956190 (tool at `2588357`). Coverage, as its own printed line says it: scanned 25 of 25 requested CBB summaries (2 named, 142 slate rows over 2026-12-04 and 12-05, capped at 25), 213 distinct `lastFiveGames` events, and `neutralSite` read on 41 of the 213 past games looked up. Every `lastFiveGames` entry in those 25 summaries (225 in all), by `atVs` against the side the club was:
+
+| pairing | entries | distinct past games | past games whose own header was read | `neutralSite` in ESPN's own header |
+|---|---|---|---|---|
+| `vs` / club listed home | 113 | 106 | 8 | false 7, true 1 (Duke v Washington State, Acrisure Arena) |
+| `vs` / club listed AWAY | 25 | 25 | 25 | **true 25 of 25** |
+| `@` / club listed away | 87 | 82 | 8 | false 8 of 8 |
+| `@` / club listed home | 0 | 0 | 0 | none seen |
+
+In all 41 past games read, the entry's home id equals the home team of that game's own header, so the entry's home and away ids are ESPN's nominal sides, and a neutral-site game still has a nominal home and away side. The hypothesis written above is now measured for the `vs`/away case: it is a neutral-site game. What the table does NOT show: whether the 98 unread `vs`/home games include more neutral ones (1 of the 8 read did), and nothing here covers any sport but college basketball.
+
+The decoder's guard `(played = AtHome) <> (atVs = "vs")` was therefore wrong for `vs` and right for `@`. Now (`src/EspnSummary.fs`): `@` is accepted only for the away side (an `@` for the home side is still the Error it was); `vs` is accepted on either side; and `Played` has a third case, `NeutralSite`, for `vs` with the club listed away. The page shows ESPN's own word, `vs`, for it (`src/Splits.fs`), never `@`. One more change that the old expression hid: an `atVs` word that is neither `vs` nor `@` was accepted silently for an away club (`false <> false`); it is now an Error naming the word. No live occurrence of an unknown word is known.
+
+Checked how:
+
+- Suite 1222 to 1227. Added: the live shape (a `vs` game with the club listed away decodes, club's score first, as `NeutralSite`); `vs`/home stays `AtHome` and `@`/away stays `OnRoad`; an unknown word is an Error; the real Duke v Harvard capture's four rows summed outside the decoder (Duke W L W W W, 4-1, 397-346; Harvard L W L L L, 1-4, 326-338, with the neutral game counted); and the latest-game word. Changed: the "every real capture decodes" row (15 captures now) and the slate-id join row (Duke 150 at home to Harvard 108). Fixture `test/fixtures/summary-mens-college-basketball-401909569-subset.json` (26,499 bytes) is the third college capture, cut to `header` and `lastFiveGames` (the capture has no `seasonseries`) verbatim from `outbox/captures/capture-summary/`.
+- Render check 340 of 340 (was 339). One check added (Duke's Dossier draws the five rows). One check REWRITTEN: "a college game whose summary cannot be read" used Duke v Harvard as its game with no capture, which stopped being true the moment Duke had one; it now has the mock answer Duke's summary with a 500. A browser break on a copy of the tree with the old refusal restored: 339 of 340, and the one red check is the new Duke check.
+- Mutations: 9 run, 9 CAUGHT, each restored byte-identical (3 re-anchored: the guard, the opponent check, the venue word; 6 new). The record is 1071 of 1071.
+- Probe (`scripts/tonight-college-dossier-probe.mjs`): a named reason that spans two lines now classifies `NAMED`, not `NEITHER` (the regular expression's `.` stopped at the newline in Thoth's error text). Self-test row added; with the flag removed the self-test fails.
+- `capture-summary`'s own self-test: the first draft's test data counted every pairing once, so a mutation that stopped accumulating counts was NOT caught; the data now repeats one pairing and that mutation goes red (four mutations, all red).
+
+Not checked, and what would settle each: the deployed page (the done condition below, re-run after the deploy); `NeutralSite` for the other sports sharing this decoder (an NFL game abroad, a soccer cup final): the guard now accepts `vs` on either side for them too, and no live capture of such a game has been read; the unread `vs`/home games; the render check cannot see a `vs`-while-away game as the LATEST game (Duke's latest is `@`), so the display word for that case is held by the suite row and its mutation, not by a browser check.
+
 
 ## Still to do
 
