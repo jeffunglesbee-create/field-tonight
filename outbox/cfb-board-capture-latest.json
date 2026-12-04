@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-12-04T21:54:13.603Z",
+  "day": "2026-12-04",
+  "path": "/v2/games?sport=cfb&date=2026-12-04",
+  "verdict": "CAPTURED",
+  "why": "",
+  "attempts": 1,
+  "status": 200,
+  "bytes": 3418,
+  "headers": {
+    "contentType": "application/json",
+    "xSource": null,
+    "cacheControl": "public, max-age=15"
+  },
+  "file": "outbox/captures/cfb-board-2026-12-04.json",
+  "sha256": "fd92464aad010a0a184adbb9ef38badd9fd2fd36ac05e74891f7c4e3668b3122",
+  "counts": {
+    "games": 5,
+    "sides": 10,
+    "joined": 10,
+    "nullSides": 0
+  },
+  "eventIds": [
+    "401869535",
+    "401869546",
+    "401869533",
+    "401869542",
+    "401874049"
+  ],
+  "envelope": {
+    "ok": true,
+    "season": 2026,
+    "at": "2026-12-04T20:24:07.913Z",
+    "source": "api.collegefootballdata.com",
+    "credit": "Data provided by CollegeFootballData.com.",
+    "sides": 10,
+    "joined": 10
+  },
+  "coverage": "captured 1 board, day 2026-12-04: 5 games, 10 sides, 10 with vendor values, 0 with none; attempts 1. NOT captured: another day, any other sport's board, how the board changes over the day (this is the one moment 2026-12-04T21:54:13.603Z)."
+}
