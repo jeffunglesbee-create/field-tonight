@@ -375,9 +375,11 @@ Each log shows `Node.js v22.23.4`: `build-site.mjs` refuses to stamp a commit in
 
 A change you may not have expected: the Last-five and Head-to-head blocks now appear on every CFB and CBB Dossier, because the relay admits the routes now. A scheduled game carries `lastFiveGames`; a finished one does not, and says so in ESPN's words.
 
-### Done condition (Rule 87.2), to be filled after deploy
+### Done condition (Rule 87.2)
 
-On the deployed page, a CFB or CBB Dossier opened with `?date=<day>&game=<id>` shows the "Last five games" block with rows, or the named reason it has none. The result is recorded in a follow-up outbox entry.
+Deployed first: `verify` run 47357921993 passed and the `workflow_run` deploy 47358998846 succeeded; the live `version.txt` read `8f9ebf7f34e280eb80e26f6dd014f758e7a2aaa2`, the commit. (A `schedule` deploy run at 14:49 also shows success; it finished in 8 seconds, before `verify` ended, and is not the deploy of this commit.)
+
+The proof the page itself needs: on the live page, a CFB and a CBB Dossier show "Last five games" WITH ROWS, or say in words why they have none. The authoring sandbox cannot open `*.workers.dev`, so `.github/workflows/tonight-college-dossier-probe.yml` (dispatch only) runs `scripts/tonight-college-dossier-probe.mjs` in a real Chromium: it takes the first askable CFB row and the first askable CBB row of the relay's slate for today and tomorrow, opens each Dossier, and writes `outbox/tonight-college-dossier-probe-latest.json` (verdict, a `coverage` line that says it opened two games, the block or the note each Dossier drew, and every `/espn-summary` and `/espn-standings` request with its status). Verdicts: PASS only when both Dossiers drew the block with its four rows; NAMED when a reason was drawn instead (exit 1, read by a person); NO-GAME; FAIL. Its own logic has a self-test with a deliberately wrong expectation, and nine mutations of that logic were each caught (the pending notes counted as an answer, the row order unchecked, an empty cell allowed, a block and a note both allowed, NAMED counted as PASS, the drawer ignored, NO-GAME dropped, a row picked without ids, every row picked). The self-test runs in the gate's `harness-self-tests` row. The result is recorded below, from the manifest, once the run has finished.
 
 ## Still to do
 

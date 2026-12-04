@@ -1,0 +1,39 @@
+# The DEPLOYED page's college Dossier in a real Chromium (scripts/tonight-college-dossier-probe.mjs): does a CFB and a CBB Dossier show "Last five games" with rows (or say in words why not)?
+# Consumers slice 4's done condition. The sandbox cannot reach *.workers.dev. Output: outbox/tonight-college-dossier-probe-latest.json (verdict, coverage, per-game blocks, the summary and standings requests with their statuses).
+# Dispatch only, no schedule (a monitor is a recurring Actions cost). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+name: tonight-college-dossier-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tonight-college-dossier-probe.mjs --self-test
+      - name: Read the deployed college Dossier
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-college-dossier-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed college Dossier (Last five games)" "" "outbox/tonight-college-dossier-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "tonight-college-dossier-probe did not PASS: see the step summary and the manifest"
+          exit 1
