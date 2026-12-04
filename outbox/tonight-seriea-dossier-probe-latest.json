@@ -1,0 +1,712 @@
+{
+ "probedAt": "2026-12-04T17:22:02.694Z",
+ "today": "2026-12-04",
+ "days": [
+  "2026-12-05",
+  "2026-12-04",
+  "2026-12-03",
+  "2026-12-02",
+  "2026-12-01",
+  "2026-11-30",
+  "2026-11-29",
+  "2026-11-28",
+  "2026-11-27",
+  "2026-11-26",
+  "2026-11-25",
+  "2026-11-24"
+ ],
+ "lookback": 10,
+ "perDay": {
+  "2026-12-05": {
+   "contextStatus": 200,
+   "rows": 123,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  },
+  "2026-12-04": {
+   "contextStatus": 200,
+   "rows": 40,
+   "serieARows": 1,
+   "pageLoaded": true,
+   "cards": {
+    "all": 27,
+    "serieA": 1
+   }
+  },
+  "2026-12-03": {
+   "contextStatus": 200,
+   "rows": 55,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  },
+  "2026-12-02": {
+   "contextStatus": 200,
+   "rows": 111,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  },
+  "2026-12-01": {
+   "contextStatus": 200,
+   "rows": 114,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  },
+  "2026-11-30": {
+   "contextStatus": 200,
+   "rows": 17,
+   "serieARows": 2,
+   "pageLoaded": true,
+   "cards": {
+    "all": 17,
+    "serieA": 2
+   }
+  },
+  "2026-11-29": {
+   "contextStatus": 200,
+   "rows": 49,
+   "serieARows": 4,
+   "pageLoaded": true,
+   "cards": {
+    "all": 45,
+    "serieA": 4
+   }
+  },
+  "2026-11-28": {
+   "contextStatus": 200,
+   "rows": 137,
+   "serieARows": 3,
+   "pageLoaded": true,
+   "cards": {
+    "all": 132,
+    "serieA": 3
+   }
+  },
+  "2026-11-27": {
+   "contextStatus": 200,
+   "rows": 57,
+   "serieARows": 1,
+   "pageLoaded": true,
+   "cards": {
+    "all": 49,
+    "serieA": 1
+   }
+  },
+  "2026-11-26": {
+   "contextStatus": 200,
+   "rows": 41,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  },
+  "2026-11-25": {
+   "contextStatus": 200,
+   "rows": 46,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  },
+  "2026-11-24": {
+   "contextStatus": 200,
+   "rows": 37,
+   "serieARows": 0,
+   "pageLoaded": false,
+   "cards": null
+  }
+ },
+ "seen": {
+  "rows": 11,
+  "drawn": 11,
+  "withMilan": 1,
+  "withInter": 1,
+  "drawnWithMilan": 1,
+  "drawnWithInter": 1
+ },
+ "siteVersion": "a938d8d628ac11916f6810dfcc83d9aeccead529",
+ "coverage": "opened 3 of 11 Serie A rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); 11 of them had a card on the page (pickable only then); rows naming Milan 1 (1 drawn), naming Inter Milan 1 (1 drawn); opened: milan Cagliari v Milan 2026-11-30; inter Inter Milan v Genoa 2026-11-28; control Bologna v AS Roma 2026-12-04. Read per game: the Dossier's standings block against the relay's own table, the goals-per-game block, and (Milan/Inter Milan games only) the Standings tab's Tonight pills on the Milan and Inter Milan rows. NOT checked: every other Serie A game, other clubs' pills, other leagues, other browsers, phone widths, the page on any day this window did not reach.",
+ "games": [
+  {
+   "day": "2026-11-30",
+   "id": "Serie A_2026-11-30_e401875019",
+   "home": "Cagliari",
+   "away": "Milan",
+   "why": "milan",
+   "eventId": "401875019",
+   "homeTeamId": "2925",
+   "awayTeamId": "103",
+   "pair": true,
+   "drawerOpen": true,
+   "deepLinkOpened": false,
+   "standings": "ROWS",
+   "placement": "OK",
+   "goals": "ROWS",
+   "pills": "OK",
+   "pillDetail": {
+    "milan": {
+     "expected": "Serie A_2026-11-30_e401875019",
+     "actual": "Serie A_2026-11-30_e401875019",
+     "ok": true
+    },
+    "inter milan": {
+     "expected": null,
+     "actual": null,
+     "ok": true
+    }
+   },
+   "cells": [
+    "#12",
+    "#4"
+   ],
+   "oracles": {
+    "home": [
+     12,
+     12
+    ],
+    "away": [
+     4,
+     4
+    ]
+   },
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "read": {
+    "standings": [
+     [
+      "",
+      "Cagliari",
+      "Milan"
+     ],
+     [
+      "Table",
+      "#12",
+      "#4"
+     ],
+     [
+      "Played",
+      "13",
+      "13"
+     ],
+     [
+      "Goal diff",
+      "-8",
+      "+15"
+     ],
+     [
+      "Points",
+      "16",
+      "30"
+     ],
+     [
+      "Goals for-against",
+      "10-18",
+      "29-14"
+     ]
+    ],
+    "standingsNote": "",
+    "goals": [
+     [
+      "",
+      "Cagliari",
+      "Milan"
+     ],
+     [
+      "Goals for / game",
+      "0.77 (#18 of 20)",
+      "2.23 (#4 of 20)"
+     ],
+     [
+      "Goals against / game",
+      "1.38 (#9 of 20)",
+      "1.08 (#4 of 20)"
+     ]
+    ],
+    "goalsNote": "",
+    "title": "Cagliari v Milan"
+   },
+   "requests": [
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc",
+     "status": 200,
+     "bytes": 158126
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc",
+     "status": 200,
+     "bytes": 158126
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-summary/sports/soccer/ita.1/summary?event=401875019",
+     "status": 200,
+     "bytes": 451402
+    }
+   ],
+   "errors": []
+  },
+  {
+   "day": "2026-11-28",
+   "id": "Serie A_2026-11-28_e401874977",
+   "home": "Inter Milan",
+   "away": "Genoa",
+   "why": "inter",
+   "eventId": "401874977",
+   "homeTeamId": null,
+   "awayTeamId": null,
+   "pair": true,
+   "drawerOpen": true,
+   "deepLinkOpened": false,
+   "standings": "ROWS",
+   "placement": "OK",
+   "goals": "NAMED-NO-IDS",
+   "pills": "OK",
+   "pillDetail": {
+    "milan": {
+     "expected": null,
+     "actual": null,
+     "ok": true
+    },
+    "inter milan": {
+     "expected": "Serie A_2026-11-28_e401874977",
+     "actual": "Serie A_2026-11-28_e401874977",
+     "ok": true
+    }
+   },
+   "cells": [
+    "#3",
+    "#11"
+   ],
+   "oracles": {
+    "home": [
+     3,
+     3
+    ],
+    "away": [
+     11,
+     11
+    ]
+   },
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "read": {
+    "standings": [
+     [
+      "",
+      "Inter Milan",
+      "Genoa"
+     ],
+     [
+      "Table",
+      "#3",
+      "#11"
+     ],
+     [
+      "Played",
+      "13",
+      "13"
+     ],
+     [
+      "Goal diff",
+      "+19",
+      "-7"
+     ],
+     [
+      "Points",
+      "32",
+      "16"
+     ],
+     [
+      "Goals for-against",
+      "36-17",
+      "13-20"
+     ]
+    ],
+    "standingsNote": "",
+    "goals": null,
+    "goalsNote": "Goals per game unavailable: Goals per game (the slate row carries no team ids to match the table's clubs against)",
+    "title": "Inter Milan v Genoa"
+   },
+   "requests": [
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/eng.1/standings",
+     "status": 200,
+     "bytes": 68922
+    },
+    {
+     "path": "/espn-standings/soccer/usa.1/standings",
+     "status": 200,
+     "bytes": 137549
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/eng.1/standings",
+     "status": 200,
+     "bytes": 68922
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/soccer/eng.4/standings",
+     "status": 200,
+     "bytes": 87761
+    },
+    {
+     "path": "/espn-standings/soccer/eng.3/standings",
+     "status": 200,
+     "bytes": 87924
+    },
+    {
+     "path": "/espn-standings/football/college-football/standings",
+     "status": 200,
+     "bytes": 2590530
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/usa.1/standings",
+     "status": 200,
+     "bytes": 137549
+    },
+    {
+     "path": "/espn-standings/soccer/eng.1/standings",
+     "status": 200,
+     "bytes": 68922
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/soccer/eng.3/standings",
+     "status": 200,
+     "bytes": 87924
+    },
+    {
+     "path": "/espn-standings/soccer/eng.4/standings",
+     "status": 200,
+     "bytes": 87761
+    },
+    {
+     "path": "/espn-standings/soccer/eng.1/standings",
+     "status": 200,
+     "bytes": 68922
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/football/college-football/standings",
+     "status": 200,
+     "bytes": 2590530
+    }
+   ],
+   "errors": []
+  },
+  {
+   "day": "2026-12-04",
+   "id": "Serie A_2026-12-04_e401874984",
+   "home": "Bologna",
+   "away": "AS Roma",
+   "why": "control",
+   "eventId": "401874984",
+   "homeTeamId": "107",
+   "awayTeamId": "104",
+   "pair": false,
+   "drawerOpen": true,
+   "deepLinkOpened": false,
+   "standings": "ROWS",
+   "placement": "OK",
+   "goals": "ROWS",
+   "pills": "NA",
+   "pillDetail": null,
+   "cells": [
+    "#9",
+    "#2"
+   ],
+   "oracles": {
+    "home": [
+     9,
+     9
+    ],
+    "away": [
+     2,
+     2
+    ]
+   },
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "read": {
+    "standings": [
+     [
+      "",
+      "Bologna",
+      "AS Roma"
+     ],
+     [
+      "Table",
+      "#9",
+      "#2"
+     ],
+     [
+      "Played",
+      "13",
+      "13"
+     ],
+     [
+      "Goal diff",
+      "+2",
+      "+29"
+     ],
+     [
+      "Points",
+      "19",
+      "33"
+     ],
+     [
+      "Goals for-against",
+      "17-15",
+      "40-11"
+     ]
+    ],
+    "standingsNote": "",
+    "goals": [
+     [
+      "",
+      "Bologna",
+      "AS Roma"
+     ],
+     [
+      "Goals for / game",
+      "1.31 (#11 of 20)",
+      "3.08 (#1 of 20)"
+     ],
+     [
+      "Goals against / game",
+      "1.15 (#6 of 20)",
+      "0.85 (#3 of 20)"
+     ]
+    ],
+    "goalsNote": "",
+    "title": "Bologna v AS Roma"
+   },
+   "requests": [
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/football/college-football/standings",
+     "status": 200,
+     "bytes": 2590530
+    },
+    {
+     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "status": 200,
+     "bytes": 6139108
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/football/college-football/standings",
+     "status": 200,
+     "bytes": 2590530
+    },
+    {
+     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "status": 200,
+     "bytes": 6139108
+    },
+    {
+     "path": "/espn-summary/sports/soccer/ita.1/summary?event=401874984",
+     "status": 200,
+     "bytes": 203488
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "deepLinks": [
+  {
+   "id": "Serie A_2026-11-30_e401875019",
+   "opened": false
+  },
+  {
+   "id": "Serie A_2026-11-28_e401874977",
+   "opened": false
+  },
+  {
+   "id": "Serie A_2026-12-04_e401874984",
+   "opened": false
+  }
+ ],
+ "verdict": "PASS"
+}
