@@ -4391,8 +4391,8 @@ export const MUTATIONS = [
   "id": "tonight-clash-one-direction-only",
   "file": "src/Clash.fs",
   "claim": "the clash is read in both directions (NBA)",
-  "find": "        match best (List.choose id [ go h a; go a h ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense",
-  "replace": "        match best (List.choose id [ go h a ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense",
+  "find": "        match best (List.choose id [ go h a; go a h ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
+  "replace": "        match best (List.choose id [ go h a ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
   "caughtBy": "BOTH directions",
   "origin": "field-tonight"
  },
@@ -6707,6 +6707,222 @@ export const MUTATIONS = [
   "find": "| \"W-L\" | \"W-L-OT\" | \"W-D-L\" | \"W-L-T\" -> \"Record\"",
   "replace": "| \"W-L\" | \"W-L-OT\" | \"W-D-L\" -> \"Record\"",
   "caughtBy": "Splits.standingsFor NFL: seed in the conference",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-defence-higher-is-better",
+  "file": "src/Clash.fs",
+  "claim": "the best defense is the one that allows the MOST EPA per play",
+  "find": "(fun (t: NflTeam) -> t.OffEpa) (fun (t: NflTeam) -> t.DefEpa) true false (fun (t: NflTeam) -> t.Played)",
+  "replace": "(fun (t: NflTeam) -> t.OffEpa) (fun (t: NflTeam) -> t.DefEpa) true true (fun (t: NflTeam) -> t.Played)",
+  "caughtBy": "Rams v Chiefs is the Chiefs' #5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-attack-lowest-is-best",
+  "file": "src/Clash.fs",
+  "claim": "the best offense is the one with the LOWEST EPA per play",
+  "find": "(fun (t: NflTeam) -> t.OffEpa) (fun (t: NflTeam) -> t.DefEpa) true false (fun (t: NflTeam) -> t.Played)",
+  "replace": "(fun (t: NflTeam) -> t.OffEpa) (fun (t: NflTeam) -> t.DefEpa) false false (fun (t: NflTeam) -> t.Played)",
+  "caughtBy": "Rams v Chiefs is the Chiefs' #5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-offence-and-defence-swapped",
+  "file": "src/Clash.fs",
+  "claim": "a club's offense EPA is read from its defense column and the reverse",
+  "find": "OffEpa = e.OffEpaPerPlay; DefEpa = e.DefEpaPerPlay; Played = g }",
+  "replace": "OffEpa = e.DefEpaPerPlay; DefEpa = e.OffEpaPerPlay; Played = g }",
+  "caughtBy": "Rams v Chiefs is the Chiefs' #5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-defence-prints-offense",
+  "file": "src/Clash.fs",
+  "claim": "the defense's printed EPA is its offense EPA",
+  "find": "(possessive def.Who.Name) dRank def.DefEpa)",
+  "replace": "(possessive def.Who.Name) dRank def.OffEpa)",
+  "caughtBy": "Rams v Chiefs is the Chiefs' #5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-clash-text-drops-source",
+  "file": "src/Clash.fs",
+  "claim": "the clash line does not credit nflverse",
+  "find": "EPA/play allowed) (nflverse)\"",
+  "replace": "EPA/play allowed)\"",
+  "caughtBy": "Rams v Chiefs is the Chiefs' #5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-no-clash-text-drops-source",
+  "file": "src/Clash.fs",
+  "claim": "the no-clash line does not credit nflverse",
+  "find": "in this matchup (nflverse)\"",
+  "replace": "in this matchup\"",
+  "caughtBy": "no top-5 offense against a top-5 or bottom-5 defense is a defined NO",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-one-direction-only",
+  "file": "src/Clash.fs",
+  "claim": "only the home side's offense is tried against the visitor's defense",
+  "find": "match best (List.choose id [ go h a; go a h ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense meets a top-5 or bottom-5 defense in this matchup (nflverse)\"",
+  "replace": "match best (List.choose id [ go h a ]) with\n        | Some text -> Clash text\n        | None -> NoClash \"no top-5 offense meets a top-5 or bottom-5 defense in this matchup (nflverse)\"",
+  "caughtBy": "Rams v Chiefs is the Chiefs' #5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-played-ignores-ties",
+  "file": "src/Clash.fs",
+  "claim": "games played leaves the ties out",
+  "find": "Result.map (fun code -> code, r.GamesPlayed))",
+  "replace": "Result.map (fun code -> code, r.Wins + r.Losses))",
+  "caughtBy": "games played counts ties",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-played-always-high",
+  "file": "src/Clash.fs",
+  "claim": "every club has played enough games",
+  "find": "Played = g }",
+  "replace": "Played = 99 }",
+  "caughtBy": "a clash between clubs with fewer than 10 games and no outlier is NOT reported",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-duplicate-club-allowed",
+  "file": "src/Clash.fs",
+  "claim": "two standings rows for one club are resolved by position",
+  "find": "|> List.filter (fun (_, n) -> n > 1) |> List.map fst with",
+  "replace": "|> List.filter (fun (_, n) -> n > 2) |> List.map fst with",
+  "caughtBy": "two standings rows for one club are Cannot and named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-unknown-abbrev-not-refused",
+  "file": "src/Clash.fs",
+  "claim": "a standings abbreviation that is no club of the 32 is skipped",
+  "find": "match keyed |> List.tryPick (function Error why -> Some why | Ok _ -> None) with",
+  "replace": "match (None: string option) with",
+  "caughtBy": "a standings abbreviation that is none of the 32 is Cannot and named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-missing-epa-is-zero",
+  "file": "src/Clash.fs",
+  "claim": "a club missing from the EPA table is a row of zeros",
+  "find": "| None, _ -> Error(sprintf \"%s is not in the EPA table\" c.Name)",
+  "replace": "| None, _ -> Ok { Who = c; OffEpa = 0.0; DefEpa = 0.0; Played = 0 }",
+  "caughtBy": "a club missing from the EPA table is Cannot and named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-missing-standings-is-zero",
+  "file": "src/Clash.fs",
+  "claim": "a club missing from the standings has played no games",
+  "find": "| _, None -> Error(sprintf \"%s is not in the standings\" c.Name))",
+  "replace": "| _, None -> Ok { Who = c; OffEpa = 0.0; DefEpa = 0.0; Played = 0 })",
+  "caughtBy": "a club missing from the standings is Cannot and named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-unknown-club-is-no-clash",
+  "file": "src/Clash.fs",
+  "claim": "a club the 32 cannot place is a no-clash",
+  "find": "Cannot(sprintf \"the NFL club table (%s)\" why)",
+  "replace": "NoClash(sprintf \"the NFL club table (%s)\" why)",
+  "caughtBy": "a club the 32 cannot place is named",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-not-read-is-no-clash",
+  "file": "src/Clash.fs",
+  "claim": "nothing read yet is a no-clash",
+  "find": "| NflNotRead -> Cannot \"NFL team stats",
+  "replace": "| NflNotRead -> NoClash \"NFL team stats",
+  "caughtBy": "nothing read yet is Cannot, not a no",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-epa-failure-reason-lost",
+  "file": "src/Clash.fs",
+  "claim": "the reason an EPA file failed is not carried",
+  "find": "Cannot(sprintf \"NFL team EPA (%s)\" e)",
+  "replace": "Cannot(sprintf \"NFL team EPA (%s)\" \"failed\")",
+  "caughtBy": "an EPA file that failed is Cannot and carries its reason",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-standings-failure-reason-lost",
+  "file": "src/Clash.fs",
+  "claim": "the reason the standings failed is not carried",
+  "find": "Cannot(sprintf \"NFL standings, for games played (%s)\" st)",
+  "replace": "Cannot(sprintf \"NFL standings, for games played (%s)\" \"failed\")",
+  "caughtBy": "standings that failed are Cannot",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-both-failures-one-reason",
+  "file": "src/Clash.fs",
+  "claim": "when both failed only the EPA reason is carried",
+  "find": "Cannot(sprintf \"NFL team stats (EPA: %s; standings: %s)\" e st)",
+  "replace": "Cannot(sprintf \"NFL team stats (EPA: %s; standings: %s)\" e e)",
+  "caughtBy": "when both failed, both reasons are carried",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-scout-nfl-branch-dropped",
+  "file": "src/Scout.fs",
+  "claim": "an NFL game is judged by the NBA/NHL feed, not its own",
+  "find": "| Sport.NFL -> Clash.nflClashFor nfl game.Home game.Away",
+  "replace": "| Sport.NFL -> Clash.clashFor feed game.Sport game.Home game.Away",
+  "caughtBy": "an NFL game reads the NFL feed and qualifies",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-scout-every-game-is-nfl",
+  "file": "src/Scout.fs",
+  "claim": "every game is judged by the NFL feed",
+  "find": "match game.Sport with\n        | Sport.NFL -> Clash.nflClashFor nfl game.Home game.Away",
+  "replace": "match Sport.NFL with\n        | Sport.NFL -> Clash.nflClashFor nfl game.Home game.Away",
+  "caughtBy": "an NFL game is not judged by the NBA and NHL feeds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-nofeeds-nfl-answered",
+  "file": "src/Scout.fs",
+  "claim": "a caller that predates the NFL feed gets an answered, failed feed",
+  "find": "NflClash = Clash.NflNotRead; Stakes",
+  "replace": "NflClash = Clash.NflAnswered(Clash.Failed \"x\", Clash.Failed \"x\"); Stakes",
+  "caughtBy": "Scout.noFeeds reads nothing for the NFL either",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
+  "file": "src/Scout.fs",
+  "claim": "the gate list is built without the NFL feed",
+  "find": "gateClashFor feeds.Clash feeds.NflClash game",
+  "replace": "gateClashFor feeds.Clash Clash.NflNotRead game",
+  "caughtBy": "the NFL feed in the Feeds record reaches Gate C",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-tableof-ok-is-failed",
+  "file": "src/Clash.fs",
+  "claim": "tableOf says a value failed",
+  "find": "match r with\n    | Ok v -> Loaded v\n    | Error why -> Failed why",
+  "replace": "match r with\n    | Ok v -> Failed (string v)\n    | Error why -> Failed why",
+  "caughtBy": "tableOf: a value is Loaded with that value",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-clash-tableof-error-is-loaded",
+  "file": "src/Clash.fs",
+  "claim": "tableOf says an error loaded",
+  "find": "match r with\n    | Ok v -> Loaded v\n    | Error why -> Failed why",
+  "replace": "match r with\n    | Ok v -> Loaded v\n    | Error _ -> Loaded Unchecked.defaultof<_>",
+  "caughtBy": "tableOf: an error is Failed with its reason, never Loaded",
   "origin": "field-tonight"
  }
 ]

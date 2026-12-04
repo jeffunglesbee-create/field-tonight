@@ -13,10 +13,11 @@ open Standings
 //
 //   NBA  a team's offence (points scored per game) against the other's defence (points allowed per game)
 //   NHL  a team's power play against the other's penalty kill
+//   NFL  a club's offense (EPA per play) against the other's defense (EPA per play allowed), nflverse, with games played from ESPN's standings (consumers slice 1d, 2026-12-04)
 //
 // QUALIFYING: the attacking side is in the top 5 of the league on its measure, and the defending side is either in the top 5 on ITS measure (strength against
 // strength) or in the bottom 5 (strength against weakness). Both directions are tried. No score, no sum, no threshold on a composite: ranks and averages, each
-// printed with its source (ESPN for NBA, NHL.com for NHL; ADR-003). Pull only, like every Scout gate.
+// printed with its source (ESPN for NBA, NHL.com for NHL, nflverse for NFL; ADR-003). Pull only, like every Scout gate.
 //
 // EARLY-SEASON GUARD (not printed in the copy): a ranking over a handful of games is noise. A clash counts when BOTH teams have played at least MIN_GAMES, or when
 // one of the two teams in the clash sits at least SIGMA standard deviations from the league mean on its measure (a real outlier is a clash at any game count).
@@ -33,6 +34,18 @@ type Table<'a> =
 type Feed =
     | NotRead
     | Answered of nba: Table<NbaRow list> * nhl: Table<NhlSummaryRow list>
+
+/// What the NFL clash reads: the season EPA table (nflverse, `Nfl.fs`) and every club's games played (ESPN's standings, `Standings.nflFromString`: the EPA file carries plays, not games, and the
+/// early-season guard is in games). Each fails on its own and is named. `NflNotRead` until BOTH have been asked for and answered (or failed): the gate says "not read yet", never "no".
+type NflFeed =
+    | NflNotRead
+    | NflAnswered of epa: Table<Nfl.SeasonTable> * standings: Table<NflRow list>
+
+/// A result as a table: the value, or why not.
+let tableOf (r: Result<'a, string>) : Table<'a> =
+    match r with
+    | Ok v -> Loaded v
+    | Error why -> Failed why
 
 /// Decode the two bodies (or the reasons they were not fetched) into a Feed. Each table fails on its own: a good NBA table is not thrown away because the NHL one did not load.
 let ofBodies (nba: Result<string, string>) (nhl: Result<string, string>) : Feed =
@@ -154,7 +167,67 @@ let private nhlClash (rows: NhlSummaryRow list) (home: string) (away: string) : 
         | Some text -> Clash text
         | None -> NoClash "no top-5 power play meets a top-5 or bottom-5 penalty kill in this matchup (NHL.com)"
 
-/// The gate's answer for one game (`sport`, the two team names as the slate says them).
+// ── NFL ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+// The attacking side's measure is `offEpaPerPlay` (higher is better); the defending side's is `defEpaPerPlay`, the EPA the defense ALLOWS per play, so the best defense is rank 1 on the
+// LOWEST value (the same direction `Splits.nflSeasonFor` ranks it, and `Nfl.rankOf` with higherIsBetter = false). Ranks are of the 32; ties share a rank (`better` counts the strictly better).
+// Both tables are joined on the canonical club code (`Nfl.canonicalCode`: ESPN says LAR and WSH, the EPA file LA and WAS); a club missing from either, or two standings rows for one club,
+// is an error naming it, never a row of zeros. Commodity statistics only (ADR-002 Rule F): ranks and averages, each printed with its source.
+
+type private NflTeam =
+    { Who: Nfl.Club
+      OffEpa: float
+      DefEpa: float
+      /// wins + losses + ties, from the standings.
+      Played: int }
+
+let private nflTeams (epa: Nfl.SeasonTable) (standings: NflRow list) : Result<NflTeam list, string> =
+    let keyed = standings |> List.map (fun r -> Nfl.canonicalCode r.Abbrev |> Result.map (fun code -> code, r.GamesPlayed))
+    match keyed |> List.tryPick (function Error why -> Some why | Ok _ -> None) with
+    | Some why -> Error(sprintf "the standings name a club the 32 do not (%s)" why)
+    | None ->
+        let pairs = keyed |> List.choose (function Ok kv -> Some kv | Error _ -> None)
+        match pairs |> List.countBy fst |> List.filter (fun (_, n) -> n > 1) |> List.map fst with
+        | _ :: _ as twice -> Error(sprintf "more than one standings row answers to: %s" (String.concat ", " twice))
+        | [] ->
+            let played = Map.ofList pairs
+            let joined =
+                Nfl.clubs
+                |> List.map (fun c ->
+                    match Map.tryFind c.Code epa.Rows, Map.tryFind c.Code played with
+                    | Some e, Some g -> Ok { Who = c; OffEpa = e.OffEpaPerPlay; DefEpa = e.DefEpaPerPlay; Played = g }
+                    | None, _ -> Error(sprintf "%s is not in the EPA table" c.Name)
+                    | _, None -> Error(sprintf "%s is not in the standings" c.Name))
+            match joined |> List.tryPick (function Error why -> Some why | Ok _ -> None) with
+            | Some why -> Error why
+            | None -> Ok(joined |> List.choose (function Ok t -> Some t | Error _ -> None))
+
+let private nflClash (teams: NflTeam list) (home: string) (away: string) : Outcome =
+    match findRow (fun (t: NflTeam) -> t.Who.Name) teams home, findRow (fun (t: NflTeam) -> t.Who.Name) teams away with
+    | Error why, _ | _, Error why -> Cannot(sprintf "the NFL club table (%s)" why)
+    | Ok h, Ok a ->
+        let go (att: NflTeam) (def: NflTeam) =
+            direction (fun (t: NflTeam) -> t.OffEpa) (fun (t: NflTeam) -> t.DefEpa) true false (fun (t: NflTeam) -> t.Played) teams att def
+            |> Option.map (fun (kind, aRank, dRank) ->
+                (kind, aRank, dRank,
+                 sprintf "%s #%d offense (%+.3f EPA/play) against %s #%d defense (%+.3f EPA/play allowed) (nflverse)" (possessive att.Who.Name) aRank att.OffEpa (possessive def.Who.Name) dRank def.DefEpa))
+        match best (List.choose id [ go h a; go a h ]) with
+        | Some text -> Clash text
+        | None -> NoClash "no top-5 offense meets a top-5 or bottom-5 defense in this matchup (nflverse)"
+
+/// The NFL gate's answer for one game (the two team names as the slate says them). An input that was not read, or could not be read, is `Cannot` with its reason, never a `NoClash`.
+let nflClashFor (feed: NflFeed) (home: string) (away: string) : Outcome =
+    match feed with
+    | NflNotRead -> Cannot "NFL team stats (nflverse EPA and ESPN standings via the relay; not read yet)"
+    | NflAnswered(Failed e, Failed st) -> Cannot(sprintf "NFL team stats (EPA: %s; standings: %s)" e st)
+    | NflAnswered(Failed e, _) -> Cannot(sprintf "NFL team EPA (%s)" e)
+    | NflAnswered(_, Failed st) -> Cannot(sprintf "NFL standings, for games played (%s)" st)
+    | NflAnswered(Loaded epa, Loaded standings) ->
+        match nflTeams epa standings with
+        | Error why -> Cannot(sprintf "NFL team stats (%s)" why)
+        | Ok teams -> nflClash teams home away
+
+/// The gate's answer for one game (`sport`, the two team names as the slate says them). The NFL has its own feed (`nflClashFor`).
 let clashFor (feed: Feed) (sport: Sport) (home: string) (away: string) : Outcome =
     match sport with
     | Sport.NBA ->

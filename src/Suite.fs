@@ -9052,6 +9052,187 @@ let private nflStandingsRows () =
           ("Zebras", "NFL standings (Zebras is not in the table)")
           ("Chiefs", "NFL standings (Zebras is not in the table)") ]
 
+// ── NFL Gate C (consumers slice 1d): a club's offense EPA per play against the other's defense EPA per play allowed, games played from ESPN's standings ───────────────────────────────────
+//
+// Expected values come from a one-off script that re-implemented the rule over the raw capture files (not through `Clash`): the ranks of the 32 (offense: highest is 1; defense: LOWEST
+// allowed is 1), the pairs that qualify, and the pairs that qualify only by the games floor or only by an outlier. Home and away are the slate's own words ("Rams", "Chiefs").
+
+let private nflClashRows () =
+    let body = Fixtures.standingsNfl ()
+    let epaTable = Nfl.seasonFromString (Fixtures.nflTeamEpa ())
+    let feedOf (standingsJson: string) : Clash.NflFeed = Clash.NflAnswered(Clash.tableOf epaTable, Clash.tableOf (Standings.nflFromString standingsJson))
+    let real () = feedOf body
+    let said (o: Clash.Outcome) =
+        match o with
+        | Clash.Clash t -> "CLASH " + t
+        | Clash.NoClash why -> "NO " + why
+        | Clash.Cannot m -> "CANNOT " + m
+    let isClash (o: Clash.Outcome) = match o with Clash.Clash _ -> true | _ -> false
+    // the standings with some clubs' records replaced: (short name, wins, losses, ties)
+    let withRecords (changes: (string * int * int * int) list) : string =
+        let table = changes |> List.map (fun (c, w, l, t) -> sprintf "\"%s\":[%d,%d,%d]" c w l t) |> String.concat ","
+        editJson body (sprintf "var m={%s};o.children.forEach(function(c){c.standings.entries.forEach(function(e){var r=m[e.team.shortDisplayName];if(r){var v=function(n){return e.stats.find(function(s){return s.name===n})};v('wins').value=r[0];v('losses').value=r[1];v('ties').value=r[2]}})})" table)
+    let atGames (clubs: string list) (games: int) = withRecords (clubs |> List.map (fun c -> (c, games, 0, 0)))
+    let rows () : Standings.NflRow list = match Standings.nflFromString body with Ok r -> r | Error _ -> []
+    let game (home: string) (away: string) (sport: Sport) : Desk.Game =
+        { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
+    let chiefsAtRams = "CLASH Kansas City Chiefs' #5 offense (+0.115 EPA/play) against Los Angeles Rams' #2 defense (-0.079 EPA/play allowed) (nflverse)"
+    let cowboysAtCardinals = "CLASH Dallas Cowboys' #3 offense (+0.143 EPA/play) against Arizona Cardinals' #30 defense (+0.107 EPA/play allowed) (nflverse)"
+    let cowboysAtChiefs = "CLASH Dallas Cowboys' #3 offense (+0.143 EPA/play) against Kansas City Chiefs' #3 defense (-0.078 EPA/play allowed) (nflverse)"
+    let cowboysAtLions = "CLASH Dallas Cowboys' #3 offense (+0.143 EPA/play) against Detroit Lions' #28 defense (+0.078 EPA/play allowed) (nflverse)"
+    let noClash = "NO no top-5 offense meets a top-5 or bottom-5 defense in this matchup (nflverse)"
+    let said2 (feed: Clash.NflFeed) (h: string) (a: string) = said (Clash.nflClashFor feed h a)
+
+    [ Verify.check "Clash NFL: Rams v Chiefs is the Chiefs' #5 offense against the Rams' #2 defense (strength against strength), credited to nflverse, from the real capture"
+          (fun (h: string, a: string, want: string) -> said2 (real ()) h a = want)
+          ("Rams", "Chiefs", chiefsAtRams)
+          ("Rams", "Chiefs", chiefsAtRams.Replace("#5 offense", "#4 offense"))
+
+      Verify.check "Clash NFL: the order of the two names does not change the answer when only one direction qualifies"
+          (fun (h: string, a: string, want: string) -> said2 (real ()) h a = want)
+          ("Chiefs", "Rams", chiefsAtRams)
+          ("Chiefs", "Rams", cowboysAtChiefs)
+
+      Verify.check "Clash NFL: a top-5 offense against a BOTTOM-5 defense is a clash too (Cowboys #3 offense against the Cardinals' #30 defense, the defense ranked on the LOWEST EPA allowed)"
+          (fun (h: string, a: string, want: string) -> said2 (real ()) h a = want)
+          ("Cardinals", "Cowboys", cowboysAtCardinals)
+          ("Cardinals", "Cowboys", cowboysAtCardinals.Replace("#30 defense (+0.107", "#3 defense (+0.107"))
+
+      Verify.check "Clash NFL: when both directions qualify, strength against strength is reported first (Cowboys against the Chiefs' #3 defense, not the Chiefs against the Cowboys' #32)"
+          (fun (h: string, a: string, want: string) -> said2 (real ()) h a = want)
+          ("Cowboys", "Chiefs", cowboysAtChiefs)
+          ("Cowboys", "Chiefs", "CLASH Kansas City Chiefs' #5 offense (+0.115 EPA/play) against Dallas Cowboys' #32 defense (+0.125 EPA/play allowed) (nflverse)")
+
+      Verify.check "Clash NFL: when both directions are strength against weakness the lower rank sum is reported (Cowboys #3 against the Lions' #28, not the Lions #4 against the Cowboys' #32)"
+          (fun (h: string, a: string, want: string) -> said2 (real ()) h a = want)
+          ("Lions", "Cowboys", cowboysAtLions)
+          ("Lions", "Cowboys", "CLASH Detroit Lions' #4 offense (+0.135 EPA/play) against Dallas Cowboys' #32 defense (+0.125 EPA/play allowed) (nflverse)")
+
+      Verify.check "Clash NFL: no top-5 offense against a top-5 or bottom-5 defense is a defined NO, naming nflverse (Cardinals v Chargers)"
+          (fun (h: string, a: string, want: string) -> said2 (real ()) h a = want)
+          ("Cardinals", "Chargers", noClash)
+          ("Rams", "Chiefs", noClash)
+
+      // THE GAMES FLOOR, both sides of its `and`: ten games each, counting ties.
+      Verify.check "Clash NFL: a clash between clubs with fewer than 10 games and no outlier is NOT reported (the Chiefs at 9 games against the Raiders)"
+          (fun (games: int) -> isClash (Clash.nflClashFor (feedOf (atGames [ "Chiefs" ] games)) "Chiefs" "Raiders"))
+          10
+          9
+
+      Verify.check "Clash NFL: BOTH clubs need 10 games (the Raiders at 9 against the Chiefs at 11 is not a clash)"
+          (fun (games: int) -> isClash (Clash.nflClashFor (feedOf (atGames [ "Raiders" ] games)) "Chiefs" "Raiders"))
+          10
+          9
+
+      Verify.check "Clash NFL: games played counts ties (the Chiefs at 9-0-1 have played 10, at 9-0-0 only 9)"
+          (fun (w: int, l: int, t: int) -> isClash (Clash.nflClashFor (feedOf (withRecords [ ("Chiefs", w, l, t) ])) "Chiefs" "Raiders"))
+          (9, 0, 1)
+          (9, 0, 0)
+
+      Verify.check "Clash NFL: an outlier attacker is a clash at any game count (Cowboys, 1.65 standard deviations on offense, against the Raiders, both at 5 games)"
+          (fun (att: string) -> isClash (Clash.nflClashFor (feedOf (atGames [ att; "Raiders" ] 5)) att "Raiders"))
+          "Cowboys"
+          "Chiefs"
+
+      Verify.check "Clash NFL: an outlier defense is a clash at any game count (the Rams, 1.62 standard deviations on defense, against the Chiefs, both at 5 games)"
+          (fun (def: string) -> isClash (Clash.nflClashFor (feedOf (atGames [ "Chiefs"; def ] 5)) "Chiefs" def))
+          "Rams"
+          "Seahawks"
+
+      // CANNOT TELL is its own answer.
+      Verify.check "Clash NFL: nothing read yet is Cannot, not a no"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL team stats (nflverse EPA and ESPN standings via the relay; not read yet)")
+          Clash.NflNotRead
+          (real ())
+
+      Verify.check "Clash NFL: an EPA file that failed is Cannot and carries its reason"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL team EPA (boom)")
+          (Clash.NflAnswered(Clash.Failed "boom", Clash.tableOf (Standings.nflFromString body)))
+          (real ())
+
+      Verify.check "Clash NFL: standings that failed are Cannot, say they are for games played, and carry their reason"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL standings, for games played (boom)")
+          (Clash.NflAnswered(Clash.tableOf epaTable, Clash.Failed "boom"))
+          (real ())
+
+      Verify.check "Clash NFL: when both failed, both reasons are carried"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL team stats (EPA: boom; standings: bust)")
+          (Clash.NflAnswered(Clash.Failed "boom", Clash.Failed "bust"))
+          (Clash.NflAnswered(Clash.Failed "boom", Clash.Failed "boom"))
+
+      Verify.check "Clash NFL: a club the 32 cannot place is named, not guessed (the slate says Zebras)"
+          (fun (away: string) -> said2 (real ()) "Rams" away = "CANNOT the NFL club table (Zebras is not in the table)")
+          "Zebras"
+          "Chiefs"
+
+      Verify.check "Clash NFL: a club missing from the standings is Cannot and named (the two tables cannot be joined)"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL team stats (Kansas City Chiefs is not in the standings)")
+          (Clash.NflAnswered(Clash.tableOf epaTable, Clash.Loaded(rows () |> List.filter (fun r -> r.Team <> "Chiefs"))))
+          (real ())
+
+      Verify.check "Clash NFL: a club missing from the EPA table is Cannot and named"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL team stats (Kansas City Chiefs is not in the EPA table)")
+          (match epaTable with
+           | Ok e -> Clash.NflAnswered(Clash.Loaded { e with Rows = Map.remove "KC" e.Rows }, Clash.tableOf (Standings.nflFromString body))
+           | Error why -> Clash.NflAnswered(Clash.Failed why, Clash.Failed why))
+          (real ())
+
+      Verify.check "Clash NFL: two standings rows for one club are Cannot and named, never resolved by position (Bills spelled LAR beside the Rams)"
+          (fun (feed: Clash.NflFeed) -> said2 feed "Rams" "Chiefs" = "CANNOT NFL team stats (more than one standings row answers to: LAR)")
+          (Clash.NflAnswered(Clash.tableOf epaTable, Clash.Loaded(rows () |> List.map (fun r -> if r.Team = "Bills" then { r with Abbrev = "LAR" } else r))))
+          (real ())
+
+      Verify.check "Clash NFL: a standings abbreviation that is none of the 32 is Cannot and named (Bills spelled XYZ)"
+          (fun (feed: Clash.NflFeed) ->
+              let t = said2 feed "Rams" "Chiefs"
+              t.StartsWith "CANNOT NFL team stats (the standings name a club the 32 do not" && t.Contains "XYZ")
+          (Clash.NflAnswered(Clash.tableOf epaTable, Clash.Loaded(rows () |> List.map (fun r -> if r.Team = "Bills" then { r with Abbrev = "XYZ" } else r))))
+          (real ())
+
+      Verify.check "Clash.tableOf: a value is Loaded with that value"
+          (fun (r: Result<int, string>, want: Clash.Table<int>) -> Clash.tableOf r = want)
+          (Ok 5, Clash.Loaded 5)
+          (Ok 5, Clash.Failed "5")
+
+      Verify.check "Clash.tableOf: an error is Failed with its reason, never Loaded"
+          (fun (r: Result<int, string>, want: Clash.Table<int>) -> Clash.tableOf r = want)
+          (Error "x", Clash.Failed "x")
+          (Error "x", Clash.Loaded 0)
+
+      Verify.check "Scout.gateClashFor: an NFL game reads the NFL feed and qualifies with the clash text; with nothing read it is Unanswerable, never a no"
+          (fun (feed: Clash.NflFeed) ->
+              match (Scout.gateClashFor Clash.NotRead feed (game "Rams" "Chiefs" Sport.NFL)).Answer with
+              | Scout.Qualifies t -> t = chiefsAtRams.Substring 6
+              | _ -> false)
+          (real ())
+          Clash.NflNotRead
+
+      Verify.check "Scout.gateClashFor: an NFL game is not judged by the NBA and NHL feeds (both failed here), and an NBA game is not judged by the NFL feed"
+          (fun (sport: Sport) ->
+              match (Scout.gateClashFor (Clash.Answered(Clash.Failed "x", Clash.Failed "y")) (real ()) (game "Rams" "Chiefs" sport)).Answer with
+              | Scout.Qualifies _ -> true
+              | _ -> false)
+          Sport.NFL
+          Sport.NBA
+
+      Verify.check "Scout.gatesWith: the NFL feed in the Feeds record reaches Gate C for an NFL game (the Chiefs at the Rams qualifies; with nothing read the gate is Unanswerable)"
+          (fun (feed: Clash.NflFeed) ->
+              let gates = Scout.gatesWith { Scout.noFeeds with NflClash = feed } (game "Rams" "Chiefs" Sport.NFL) 0
+              match gates |> List.tryFind (fun (g: Scout.Gate) -> g.Name = "Gate C — a matchup clash") with
+              | Some g -> (match g.Answer with Scout.Qualifies t -> t = chiefsAtRams.Substring 6 | _ -> false)
+              | None -> false)
+          (real ())
+          Clash.NflNotRead
+
+      Verify.check "Scout.noFeeds reads nothing for the NFL either (NflNotRead), so a caller that predates the feed gets Unanswerable"
+          (fun (feeds: Scout.Feeds) -> feeds.NflClash = Clash.NflNotRead)
+          Scout.noFeeds
+          { Scout.noFeeds with NflClash = real () } ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -9078,6 +9259,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Matchup splits", splitsRows ()
       "NFL feeds and Dossier blocks", nflRows ()
       "NFL standings (the Standings tab and the Dossier's In the standings)", nflStandingsRows ()
+      "NFL Gate C (a matchup clash)", nflClashRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

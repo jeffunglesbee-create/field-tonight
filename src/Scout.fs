@@ -37,7 +37,7 @@ open Desk
 //   Gate 0  ANSWERABLE, differently — see `Broadcast` below.
 //   Gate A  ANSWERABLE from league/series.
 //   Gate B  NOT ANSWERABLE — no milestone or player data in this payload.
-//   Gate C  ANSWERABLE since 2026-11-30, from two relay feeds (NBA ESPN standings, NHL team summary) read once per slate; see `Clash.fs`.
+//   Gate C  ANSWERABLE since 2026-11-30, from two relay feeds (NBA ESPN standings, NHL team summary) read once per slate; see `Clash.fs`. The NFL (2026-12-04) reads nflverse EPA and ESPN standings.
 //   Gate D  ANSWERABLE since 2026-11-30 for tournament competitions from `Game.Sport`; the NBA Cup needs `note`, which is not served yet.
 //   Gate E  ANSWERABLE — added 2026-11-15, not in the architecture doc: a
 //           coin-flip market, from the moneylines (see `gateCoinFlip`).
@@ -280,11 +280,15 @@ let gateMilestoneFor (feed: Milestones.Feed) (game: Game) : Gate =
                     // One scope could not be read, so "no" cannot be said for it.
                     { Name = name; Answer = Unanswerable(sprintf "NBA milestone data (%s)" why) }
 
-/// Gate C, a MATCHUP CLASH (owner ruling 2026-11-30; `Clash.fs` states the rule and why the old `deviation >= 0.25` could never fire). NBA and NHL only; a feed that was not
-/// read or could not be read is `Unanswerable` with its reason, never a "no".
-let gateClashFor (feed: Clash.Feed) (game: Game) : Gate =
+/// Gate C, a MATCHUP CLASH (owner ruling 2026-11-30; `Clash.fs` states the rule and why the old `deviation >= 0.25` could never fire). NBA, NHL and (2026-12-04) NFL; a feed that was not
+/// read or could not be read is `Unanswerable` with its reason, never a "no". The NFL reads its own feed (EPA and games played).
+let gateClashFor (feed: Clash.Feed) (nfl: Clash.NflFeed) (game: Game) : Gate =
     let name = "Gate C — a matchup clash"
-    match Clash.clashFor feed game.Sport game.Home game.Away with
+    let outcome =
+        match game.Sport with
+        | Sport.NFL -> Clash.nflClashFor nfl game.Home game.Away
+        | _ -> Clash.clashFor feed game.Sport game.Home game.Away
+    match outcome with
     | Clash.Clash text -> { Name = name; Answer = Qualifies text }
     | Clash.NoClash why -> { Name = name; Answer = DoesNotQualify why }
     | Clash.Cannot missing -> { Name = name; Answer = Unanswerable missing }
@@ -446,11 +450,13 @@ let verdictOf (gates: Gate list) : ScoutVerdict =
 type Feeds =
     { Milestones: Milestones.Feed
       Clash: Clash.Feed
+      /// The NFL's EPA table and games played, for Gate C.
+      NflClash: Clash.NflFeed
       /// The English league tables (the zones the feed states), for Gate F.
       Stakes: Stakes.Feed }
 
 /// Nothing read: what every caller that predates the feeds, and the suite, passes.
-let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead; Stakes = Stakes.NotRead }
+let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead; NflClash = Clash.NflNotRead; Stakes = Stakes.NotRead }
 
 /// Gate F: TABLE STAKES. A club within six points of a line the league table states (owner ruling 2026-12-01; the module `Stakes` has the rule and its reasons). A sport it does not read is
 /// a defined no, a table not read is `Unanswerable` (never a no).
@@ -472,7 +478,7 @@ let gatesWith (feeds: Feeds) (game: Game) (seriesEntries: int) : Gate list =
     [ gateBroadcast game.Streams
       gateSeries (Some game.League) seriesEntries
       gateMilestoneFor feeds.Milestones game
-      gateClashFor feeds.Clash game
+      gateClashFor feeds.Clash feeds.NflClash game
       gateTournamentStakes game
       gateTableStakesFor feeds.Stakes game
       gateCoinFlip game ]

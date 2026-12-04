@@ -1692,6 +1692,39 @@ const main = async () => {
       check('the Standings tab names a failed NFL table and draws no rows in its place', fl.rows === 0 && /^The NFL table did not load: .+/.test(fl.state) && F.errors.length === 0, JSON.stringify(fl))
       await F.page.close()
     }
+    {
+      // Scout's Gate C for the NFL (consumers slice 1d): the Chiefs' #5 offense against the Rams' #2 defense, read from the nflverse EPA file and ESPN's standings (games played), both REAL captures of
+      // 2026-12-03. The slate's one game has its odds taken out, so Gate A cannot qualify it, and its broadcast is set to a listed LOCAL outlet (MSG, as section U does): the real game is on Prime Video, a national
+      // outlet, and Gate 0 vetoes a national game before any other gate is read (found 2026-12-04: the first version of these checks left it on Prime Video, so the panel was empty and the two failure checks passed
+      // for the wrong reason). With both changes the clash is the only reason the game can be picked. Expected text from a one-off script over the raw captures.
+      const craftedNfl = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) Object.assign(g, { opening_odds: null, closing_odds: null, streams: 'MSG' }); return JSON.stringify(b) })()
+      const nationalNfl = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) Object.assign(g, { opening_odds: null, closing_odds: null }); return JSON.stringify(b) })()
+      const scoutNfl = async (opts = {}) => {
+        const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+        const errors = []; page.on('pageerror', e => errors.push(String(e)))
+        const seen = await mockRelay(page, { contextBody: craftedNfl, ...opts })
+        await page.clock.setFixedTime(new Date('2026-12-03T22:00:00Z'))
+        await page.goto(base + '/?date=2026-12-03&lens=edition', { waitUntil: 'networkidle' })
+        await page.waitForTimeout(600)
+        const t = await page.evaluate(() => ({ scout: (document.getElementById('panel-scout-pick') || {}).innerText || '', collapse: (document.getElementById('panel-scout-pick') || {}).getAttribute('data-collapse') }))
+        await page.close(); return { ...t, seen, errors }
+      }
+      const askedOf = (r, path) => r.seen.map(u => new URL(u)).filter(u => u.pathname === path).length
+      const ok = await scoutNfl({ nfl: true })
+      check("Scout's Pick names the NFL clash and credits nflverse when the EPA file and the standings both answer",
+        /Kansas City Chiefs' #5 offense \(\+0\.115 EPA\/play\) against Los Angeles Rams' #2 defense \(-0\.079 EPA\/play allowed\) \(nflverse\)/.test(ok.scout) && ok.errors.length === 0, JSON.stringify({ scout: ok.scout, errors: ok.errors }))
+      check('the NFL clash reads the EPA file and the standings once each (the same memoised pulls the Dossier and the Standings tab use)',
+        askedOf(ok, '/nflverse/team_epa.json') === 1 && askedOf(ok, '/espn-standings/football/nfl/standings') === 1, JSON.stringify(ok.seen.filter(u => u.includes('nfl'))))
+      const national = await scoutNfl({ nfl: true, contextBody: nationalNfl })
+      check("Gate 0 still vetoes a national NFL game: the real game on Prime Video is not picked although its clash qualifies (the same feeds that pick the MSG version)",
+        national.scout === '' && national.collapse !== null && national.errors.length === 0 && askedOf(national, '/nflverse/team_epa.json') === 1, JSON.stringify({ scout: national.scout, collapse: national.collapse }))
+      const noEpa = await scoutNfl({ nfl: ['team_epa.json'] })
+      check('when the EPA file cannot be read the game does not qualify on Gate C, and no clash is invented',
+        !/EPA\/play|offense/.test(noEpa.scout) && noEpa.collapse !== null && noEpa.errors.length === 0, JSON.stringify(noEpa.scout))
+      const noStandings = await scoutNfl({ nfl: true, tableStatus: 500 })
+      check('when the standings cannot be read the game does not qualify on Gate C either (games played are unknown), and no clash is invented',
+        !/EPA\/play|offense/.test(noStandings.scout) && noStandings.collapse !== null && noStandings.errors.length === 0, JSON.stringify(noStandings.scout))
+    }
   }
 
   console.log(`\n${pass}/${total} checks passed`)

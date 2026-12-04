@@ -848,7 +848,13 @@ let private start () =
             let nflFeed, setNflFeed = Solid.createSignal Nfl.NotRead
             // Scout's Gate F reads the English league tables (the zones ESPN states); the Scout panels redraw as each one lands.
             let stakesFeed, setStakesFeed = Solid.createSignal Stakes.NotRead
-            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); Stakes = stakesFeed () }
+            // The NFL's games played (ESPN standings, typed rows), for Gate C's early-season guard; `None` until the table has been asked for and has answered or failed.
+            let nflStandings, setNflStandings = Solid.createSignal (None : Result<Standings.NflRow list, string> option)
+            let nflClashFeed () : Clash.NflFeed =
+                match nflFeed (), nflStandings () with
+                | Nfl.Answered s, Some st -> Clash.NflAnswered(Clash.tableOf s.SeasonEpa, Clash.tableOf st)
+                | _ -> Clash.NflNotRead
+            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); NflClash = nflClashFeed (); Stakes = stakesFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
 
             let toggleService (svc: Broadcast.Service) =
@@ -1063,6 +1069,8 @@ let private start () =
                                         | Ok sections -> Splits.StandingsLoaded sections
                                         | Error why -> Splits.StandingsFailed why
                                     setStandingsState (Map.add league state (standingsState ()))
+                                    // the NFL's games played, for Scout's Gate C, from the same memoised body (decoded again into typed rows: the Standings tab's sections hold text)
+                                    if league = Tables.Nfl then setNflStandings (Some(body |> Result.bind Standings.nflFromString))
                                     DossierView.refresh ()))
                     // Scout's Gate F: the tables of the English leagues with a game on this slate, from the SAME memoised pull the tab and the Dossier use (one request per table per slate).
                     for key in games |> List.choose (fun g -> Stakes.leagueOf g.Sport) |> List.distinct do

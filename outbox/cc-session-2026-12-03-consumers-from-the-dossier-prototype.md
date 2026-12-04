@@ -106,6 +106,32 @@ Verified, with the command that shows it:
 
 NOT verified: the deployed page (nothing is deployed from this commit); the live relay (the capture was taken on a runner); what the route returns without its query parameters; a full 776-entry mutation run on a runner (the 25 new/re-anchored records were run in this container).
 
+## Slice 1d: Gate C for the NFL (offense EPA per play against the other club's defense EPA allowed)
+
+Probes first (each a one-off script over the raw capture files, not through the decoder; `clash-probe` re-implemented the rule independently of `Clash.fs`):
+
+- "Rank 1 on defense is the highest value" is refuted by direction: the defense's measure is the EPA it ALLOWS per play, so rank 1 is the LOWEST value (the direction `Splits.nflSeasonFor` already ranks it). The shared `direction` helper is called with `attackHigher = true`, `defenceHigher = false`; ties share a rank (the strictly better are counted).
+- "The two feeds name clubs the same way" is refuted: ESPN's standings say LAR and WSH, the EPA file LA and WAS. Both are joined on `Nfl.canonicalCode`; a standings abbreviation that is none of the 32, two standings rows for one club, a club missing from either table are each a named `Cannot`, never a row of zeros.
+- Games played comes from the typed standings row (wins + losses + ties, 1c), not parsed from table text.
+- All 32 clubs have played 11 or 12 games in the capture, so on the real data the 10-game floor and the outlier guard never engage. They are tested on edited records only (see NOT verified).
+- Expected values for the suite rows, from that script: Chiefs at Rams is the Chiefs' #5 offense (+0.115) against the Rams' #2 defense (-0.079); Cowboys v Cardinals the Cowboys' #3 (+0.143) against the Cardinals' #30 (+0.107); Cowboys v Chiefs qualifies in both directions and strength against strength is reported (Cowboys #3 against the Chiefs' #3 defense, -0.078); Cowboys v Lions qualifies in both as strength against weakness and the lower rank sum is reported (Cowboys #3 against the Lions' #28); Cardinals v Chargers has no clash.
+- A premise found only by the first browser run: the capture's one game is on Prime Video, a NATIONAL outlet, so Gate 0 vetoes it before any other gate is read (`verdictOf`; Prime Video is in the national list, MSG in the local one). My first browser check left it national, the panel was empty, the positive check failed, and the two failure checks passed for the wrong reason (an empty panel). The checks now craft the game onto a local outlet, as the NBA and NHL Scout checks do, and a fifth check pins that the real national game is still not picked.
+
+Built:
+
+- `src/Clash.fs`: `NflFeed` (`NflNotRead` | `NflAnswered of EPA table * standings table`), `tableOf`, `nflTeams` (the join), `nflClash`, `nflClashFor`. The copy is `<club>'s #5 offense (+0.115 EPA/play) against <club>'s #2 defense (-0.079 EPA/play allowed) (nflverse)`; the no-clash line names nflverse. `NflNotRead` and every failed input is `Cannot` with its reason (EPA, standings, or both), never a no.
+- `src/Scout.fs`: `gateClashFor feed nfl game` dispatches an NFL game to `Clash.nflClashFor` and every other sport to `Clash.clashFor`; `Feeds` gained `NflClash` (`noFeeds` reads `NflNotRead`).
+- `src/Program.fs`: a signal for the typed NFL standings, set in the Dossier-table loop from the SAME memoised body the Standings tab and the Dossier read; `nflClashFeed ()` is `NflAnswered` only once the nflverse files and the standings have both landed. No new request: the EPA file and the standings are each asked once per slate, only when the slate has an NFL game.
+
+Verified, with the command that shows it:
+
+- Suite: 1046 of 1046 (`node build/VerifyMain.js`); 26 new rows, each with a counterexample (the rows for the games floor break both sides of its `and`, and the two `tableOf` branches each have their own row because a single negative counterexample let a mutant through).
+- Rule 90, suite: 24 new entries (`tonight-nfl-clash-*`) and 1 re-anchored (`tonight-clash-one-direction-only`, whose anchor ended at a string the NFL clash now repeats). Anchors 800 of 800 unique and applied (`node scripts/mutation-check.mjs --anchors`; the first anchor run, before I re-anchored, found the one that was no longer unique). All 25 CAUGHT, none CRASHED. A run of the 25th was killed by a worker restart before it applied anything (exit 137); the engine's backup was byte-identical to `src/Clash.fs`, anchors and suite were clean, and it was run again. Record `outbox/mutation-latest.json`: 800 of 800 CAUGHT, one row per id (`node scripts/mutation-record-check.mjs`: 0 problems).
+- Browser: `scripts/render-check.mjs` 265 of 265 (5 new checks: the clash text in Scout's Pick on the real captures, the EPA file and the standings each asked once, Gate 0 still vetoing the national game, no clash when the EPA file fails, no clash when the standings fail).
+- Rule 90, browser: two breaks, one at a time, `src/Program.fs` restored byte for byte after each (same md5, `cmp` clean) and recompiled before each run. Dropping the `setNflStandings` call turned the Scout check red (264 of 265); passing `NflClash = Clash.NflNotRead` into the feeds turned the same check red (264 of 265). Both breaks land on the one check that has a positive clash; the two failure checks are meaningful only because the same crafted game IS picked when the feeds answer.
+
+NOT verified: the deployed page (nothing is deployed from this commit); the live relay (the captures were taken on a runner); the 10-game floor and the outlier guard against real early-season data (all 32 clubs have 11 or 12 games in the capture, so those branches ran on edited records only); a full 800-entry mutation run on a runner (the 25 new and re-anchored records were run in this container).
+
 ## Still to do in slice 1 (NFL)
 
-1d Gate C EPA clash in `Clash.fs` (needs games played from ESPN standings for the 10-game floor); 1e Stats-tab rows. Slices 2 to 4 are unchanged above.
+1e Stats-tab rows. Slices 2 to 4 are unchanged above.
