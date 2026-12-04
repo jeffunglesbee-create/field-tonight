@@ -456,6 +456,34 @@ Owner: "quickly decide how to differentiate Inter Milan (Often referred to as In
 
 **Not verified.** In a browser, and on the deployed page: no probe reads a Serie A Dossier, and the suite holds the logic against the real capture, not the rendered page. The `teams` list in the NBA, NHL, NFL and MLS builders: no real table of those has a pair, so a mutation giving them `[ r.Team ]` would survive, and none was added (a check that cannot fail does not go in). It is the same call the soccer builder makes, which is checked.
 
+## The Serie A Dossier probe (slice 4g, 2026-12-04)
+
+Owner: "yes, write the Serie A probe" (after the Milan fix, whose "Not verified" above named exactly this gap).
+
+**What it reads.** `scripts/tonight-seriea-dossier-probe.mjs`, run by `.github/workflows/tonight-seriea-dossier-probe.yml` (dispatch only, 15 minutes, record `outbox/tonight-seriea-dossier-probe-latest.json`). Against the DEPLOYED page it picks the first drawn Milan row, the first drawn Inter Milan row and one control Serie A row, opens each Dossier, and checks (1) the standings block's `Table` row against an oracle read from the relay's own Serie A table, by team id and else by exact name, (2) the goals block, (3) on the Standings tab's Serie A table, that the Tonight pill on the Milan row and on the Inter Milan row each point at their own game. Days searched: tomorrow, today, then back `PROBE_LOOKBACK` days (default 10), because the relay may hold no Serie A game for today or tomorrow (the 2026-12-03 capture had none for 12-01..12-06). Verdicts: `NO-GAME`, `FAIL`, `NO-MILAN-GAME` (opened games, none naming either club: the fix was not exercised), `NAMED` (every block either shows rows or says why, but something is unexplained), `PASS`. Exit 0 only on `PASS`. A goals block saying the slate row "carries no team ids" on a pick that really lacks an id is `NAMED-NO-IDS` and does not withhold `PASS` (the 2026-11-28 Inter Milan v Genoa row has none, so without this every run that picked it would be `NAMED`).
+
+**Checked how.**
+
+- Pure logic: `--self-test` (in the gate's `harness-self-tests` row), with three MUST-FAIL rows that assert the self-test refuses deliberately wrong expectations. 23 breaks of the probe's own functions, each made on a copy with the anchor asserted unique: 23 of 23 turned the self-test red, by assertion not by crash (two first went red by crashing on `null`, which proves nothing; the assertions were changed to `?.` and the breaks rerun).
+- Browser half, on the page this repo builds (`scripts/seriea-probe-dryrun.mjs`, the relay mocked from the real captures of 2026-12-03 and the real Serie A table): **PASS** on the current build (Milan `#4`/Inter Milan `#3` equal the oracle, both pills right in both directions, control Lecce v Atalanta `#15`/`#10`). **FAIL** on a build of `4057b19`, the commit before the fix: Milan's standings block said "Standings unavailable: Serie A standings (Milan names more than one row of the table)", Inter Milan's said the same, and the pills were WRONG both ways (the Inter Milan row carried the Milan game id and the reverse). So the browser half can fail on the original defect, not only pass on the fixed one.
+
+**A defect the probe's own run found, not fixed here: a `?game=<id>` deep link whose id contains a space does not open the Dossier.** `Desk.queryParamFrom` returns the value percent-encoded and `Program.fs` (the `queryParam "game"` read) hands it to `Scoreboard.jumpToGame` / `DossierView.openGame` undecoded, so `Serie A_2026-11-30_e401875095` arrives as `Serie%20A_...` and matches no card. Measured on the built page, same mocked day, drawer open or not after 20 s (artifact: the four lines below, from `node deeplink-probe.mjs` run in the session scratchpad, not committed):
+
+    Serie A (id has a space)  link   opened false   ?date=2026-11-30&game=Serie%20A_2026-11-30_e401875095
+    Serie A (id has a space)  click  opened true    (same URL; the page writes the encoded id itself)
+    MLS (id has none)         link   opened true    ?date=2026-12-02&game=MLS_2026-12-02_e401933719
+    MLS (id has none)         click  opened true
+
+It reaches every sport label with a space (Serie A, La Liga, Ligue 1, and any other such label) and a reload or share of the URL the page itself writes when a Dossier opens. The probe opens each pick by deep link first and records `deepLinkOpened`, then falls back to clicking the card, so the run records the defect each time without being blocked by it. Fix, when the owner asks for it: decode at the `game` read (Program.fs), or in `queryParamFrom`, which is cross-cutting and pinned by suite rows. Done condition for that change: `deepLinkOpened` true on the Serie A pick in the next runner record, and a suite row that is red on the encoded id.
+
+**Not verified, and what would settle each.**
+
+- Whether the LIVE relay still serves a past day's Serie A rows. Settled by the runner record: `NO-GAME` or `NO-MILAN-GAME` there would say so, and `coverage` and `perDay` in the manifest give the days and row counts.
+- Whether the deployed page is this build. The manifest records `siteVersion` (the page's `version.txt`); compare it with the commit the run was dispatched from.
+- Live ESPN behaviour the captures do not show (a table fetch that fails, a table whose names differ from the 2026-12-03 capture). The dry run mocks one real table.
+- Other browsers and widths: one Chromium, 1280 px wide.
+- The 23 breaks cover the pure functions. The browser half's selectors are checked by the pre-fix FAIL, which breaks the page rather than the probe, not by breaking each selector.
+
 ## Still to do
 
 Slices 1 (NFL), 2 (ESPN match summary), 3 (soccer) and 4 (college football and basketball) are built, and slice 4 is checked on the deployed page (the third live run above). Open: the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07, the first Monday recent-EPA run is 2026-12-07 07:30 UTC), and three owner decisions (a Standings `L5` column, whether to spend runner minutes on a full 14-shard mutation re-record, and the relay deploy's STRUCTURAL 6 timeout: re-run or wait for the next push to `src/`).

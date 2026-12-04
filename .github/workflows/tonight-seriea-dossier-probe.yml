@@ -1,0 +1,41 @@
+# The DEPLOYED page's Serie A Dossier in a real Chromium (scripts/tonight-seriea-dossier-probe.mjs): do Milan and Inter Milan each place on their own standings row, and does the Standings
+# tab's Tonight pill on each point at its own game? The Milan fix (a938d8d) was proven against captures; this reads the deployed page. The sandbox cannot reach *.workers.dev.
+# Output: outbox/tonight-seriea-dossier-probe-latest.json (verdict, coverage, per-game blocks and placements, the deep-link result, the site version).
+# Dispatch only, no schedule (a monitor is a recurring Actions cost). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+# PROBE_LOOKBACK is how many days back the probe may look for a drawn Milan / Inter Milan game after tomorrow and today (default 10).
+name: tonight-seriea-dossier-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tonight-seriea-dossier-probe.mjs --self-test
+      - name: Read the deployed Serie A Dossier
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-seriea-dossier-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed Serie A Dossier (Milan / Inter Milan)" "" "outbox/tonight-seriea-dossier-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "tonight-seriea-dossier-probe did not PASS: see the step summary and the manifest"
+          exit 1
