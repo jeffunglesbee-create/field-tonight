@@ -514,7 +514,9 @@ Owner: "formulate a plan and close this out fully ASAP", after the report above 
 - Mutations: 4 run, 4 CAUGHT (3 new: decode removed, malformed escape drops the parameter, decoded twice; and `tonight-query-exact-key-substring` re-anchored on the changed line). A fourth new variant, a malformed escape that throws, CRASHED the whole suite instead of failing a named row, which the checker does not count as a catch (a crash with no failing row), so it is not in the table. The record is 1080 of 1080, anchors 1080 of 1080 exactly once.
 - The probe now enforces the link: a pick whose `?game=` link opened nothing is a FAIL (it was only recorded). Self-test with two new rows; 24 breaks of the probe's own functions, 24 of 24 caught. On the built page with the fix: PASS, `deepLinkOpened` true on all three picks. On a build with the decode removed (the mutation applied, built, restored byte-identical): FAIL, `deepLinkOpened` false on all three while standings, placement and pills still read OK, so the FAIL is this clause alone.
 
-**Not verified until the runner run below:** the deployed page. **Not verified at all:** a malformed escape in a browser (the suite holds it, no probe loads such a URL); other browsers (one Chromium).
+**Live (probe run 47393321629, probe at `f463336`, live page `f46333690048980f98d043c765a14a84dc4c9e2e`, record `bf8f15d`): PASS, and the done condition holds.** `deepLinks` in the record: `opened: true` for all three picks (`Serie A_2026-11-30_e401875019`, `Serie A_2026-11-28_e401874977`, `Serie A_2026-12-04_e401874984`), where run 47386164187 had `false` for the same three. Standings ROWS and placement OK on all three, pills OK on both Milan games, goals ROWS, NAMED-NO-IDS and ROWS as before. The deploy of `f463336` is `deploy.yml` completed/success, and the record's `siteVersion` is that commit.
+
+**Not verified at all:** a malformed escape in a browser (the suite holds it, no probe loads such a URL); other browsers (one Chromium, 1280 px); a deep link to a sport label other than Serie A on the live page (La Liga, Ligue 1, the EFL labels share the cause and the fix, the probe reads only Serie A).
 
 ## Still to do
 
