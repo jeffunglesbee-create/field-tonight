@@ -65,6 +65,13 @@ NOT measured: whether the football board-read count would also have gone red onc
 - A side the vendor has no team for ("not in the vendor's ratings") and a value the vendor did not send ("not sent"): the real board has none (10 of 10 sides joined), so these two states are held by the F# suite and the deployed-page probe, as they were before. Not added here: that would be a doctored copy of a real capture, a different decision.
 - The deployed page, other days, other browsers.
 
+## Landed
+
+- `ee11cfc` (capture script, harness, workflow), `b16d285` (the capture, written by the runner), `8837291` (the gate reads the real board; the clock fix).
+- Local gate on the staged tree before `8837291`: `confidence 100% (14 of 14 rows) PASS` (`PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`; the browser row took 283 s).
+- On a runner: `verify.yml` run 47438137497 on `8837291`: success.
+- Relay docs corrected in field-relay-nba `d088aa9` (HANDOFF, the cfbd source-probe session doc, the cross-sport plan).
+
 ## Still to do
 
-Gate run, commit, push (below, when done).
+Nothing from this slice. Open and not this slice's to close: the vendor's three questions and the "reasonable portions" reading for anything beyond this one snapshot (Rule 45, a human); the armed tasks for 2026-12-06 14:00 UTC and 2026-12-07 09:00 UTC.
