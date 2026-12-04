@@ -1,0 +1,356 @@
+{
+ "probedAt": "2026-12-04T20:33:39.868Z",
+ "today": "2026-12-04",
+ "days": [
+  "2026-12-05",
+  "2026-12-04",
+  "2026-12-03",
+  "2026-12-02",
+  "2026-12-01",
+  "2026-11-30",
+  "2026-11-29",
+  "2026-11-28",
+  "2026-11-27",
+  "2026-11-26",
+  "2026-11-25",
+  "2026-11-24"
+ ],
+ "lookback": 10,
+ "perDay": {
+  "2026-12-05": {
+   "contextStatus": 200,
+   "rows": 123,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-04": {
+   "contextStatus": 200,
+   "rows": 40,
+   "cfbRows": 5,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 10,
+    "joined": 10
+   },
+   "drawnCards": 27
+  },
+  "2026-12-03": {
+   "contextStatus": 200,
+   "rows": 55,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-02": {
+   "contextStatus": 200,
+   "rows": 111,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-01": {
+   "contextStatus": 200,
+   "rows": 114,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-11-30": {
+   "contextStatus": 200,
+   "rows": 17,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-11-29": {
+   "contextStatus": 200,
+   "rows": 49,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-11-28": {
+   "contextStatus": 200,
+   "rows": 137,
+   "cfbRows": 53,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 106,
+    "joined": 106
+   },
+   "drawnCards": 132
+  },
+  "2026-11-27": {
+   "contextStatus": 200,
+   "rows": 57,
+   "cfbRows": 13,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 26,
+    "joined": 26
+   },
+   "drawnCards": 49
+  },
+  "2026-11-26": {
+   "contextStatus": 200,
+   "rows": 41,
+   "cfbRows": 1,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 2,
+    "joined": 2
+   },
+   "drawnCards": 41
+  },
+  "2026-11-25": {
+   "contextStatus": 200,
+   "rows": 46,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-11-24": {
+   "contextStatus": 200,
+   "rows": 37,
+   "cfbRows": 2,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 4,
+    "joined": 4
+   },
+   "drawnCards": 37
+  }
+ },
+ "seen": {
+  "rows": 74,
+  "drawn": 74,
+  "drawnWithoutVendorTeam": 0
+ },
+ "siteVersion": "ffa5ef0c62fd950bbc7dba5c342da0494dd8b248",
+ "coverage": "opened 2 of 74 CFB rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); 74 of them had a card on the page (pickable only then), 0 of those with a side the vendor has no team for; opened: both-sides Liberty v Jax State 2026-12-04; other GA Southern v Louisiana Tech 2026-12-04. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) against the relay's own board before and after. NOT checked: every other CFB game, the Stats card's rows, other sports, other browsers, phone widths, the page on any day this window did not reach.",
+ "games": [
+  {
+   "day": "2026-12-04",
+   "id": "CFB_2026-12-04_e401869535",
+   "home": "Liberty",
+   "away": "Jax State",
+   "why": "both-sides",
+   "eventId": "401869535",
+   "drawerOpen": true,
+   "deepLinkOpened": true,
+   "ratings": "ROWS-MATCH",
+   "read": {
+    "rows": [
+     [
+      "",
+      "Liberty",
+      "Jax State"
+     ],
+     [
+      "Elo",
+      "1819",
+      "1497"
+     ],
+     [
+      "SP+ rating",
+      "+19.7",
+      "+5.1"
+     ],
+     [
+      "SP+ rank",
+      "#14",
+      "#49"
+     ],
+     [
+      "FPI",
+      "+4.4",
+      "-5.1"
+     ]
+    ],
+    "source": "Source: Data provided by CollegeFootballData.com.",
+    "note": "",
+    "title": "Jax State @ Liberty"
+   },
+   "expects": [
+    {
+     "kind": "rows",
+     "cells": [
+      [
+       "Elo",
+       "1819",
+       "1497"
+      ],
+      [
+       "SP+ rating",
+       "+19.7",
+       "+5.1"
+      ],
+      [
+       "SP+ rank",
+       "#14",
+       "#49"
+      ],
+      [
+       "FPI",
+       "+4.4",
+       "-5.1"
+      ]
+     ],
+     "credit": "Data provided by CollegeFootballData.com."
+    },
+    {
+     "kind": "rows",
+     "cells": [
+      [
+       "Elo",
+       "1819",
+       "1497"
+      ],
+      [
+       "SP+ rating",
+       "+19.7",
+       "+5.1"
+      ],
+      [
+       "SP+ rank",
+       "#14",
+       "#49"
+      ],
+      [
+       "FPI",
+       "+4.4",
+       "-5.1"
+      ]
+     ],
+     "credit": "Data provided by CollegeFootballData.com."
+    }
+   ],
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  },
+  {
+   "day": "2026-12-04",
+   "id": "CFB_2026-12-04_e401869546",
+   "home": "GA Southern",
+   "away": "Louisiana Tech",
+   "why": "other",
+   "eventId": "401869546",
+   "drawerOpen": true,
+   "deepLinkOpened": true,
+   "ratings": "ROWS-MATCH",
+   "read": {
+    "rows": [
+     [
+      "",
+      "GA Southern",
+      "Louisiana Tech"
+     ],
+     [
+      "Elo",
+      "1723",
+      "1549"
+     ],
+     [
+      "SP+ rating",
+      "+7.8",
+      "+3.8"
+     ],
+     [
+      "SP+ rank",
+      "#41",
+      "#53"
+     ],
+     [
+      "FPI",
+      "+2.5",
+      "-0.1"
+     ]
+    ],
+    "source": "Source: Data provided by CollegeFootballData.com.",
+    "note": "",
+    "title": "Louisiana Tech @ GA Southern"
+   },
+   "expects": [
+    {
+     "kind": "rows",
+     "cells": [
+      [
+       "Elo",
+       "1723",
+       "1549"
+      ],
+      [
+       "SP+ rating",
+       "+7.8",
+       "+3.8"
+      ],
+      [
+       "SP+ rank",
+       "#41",
+       "#53"
+      ],
+      [
+       "FPI",
+       "+2.5",
+       "-0.1"
+      ]
+     ],
+     "credit": "Data provided by CollegeFootballData.com."
+    },
+    {
+     "kind": "rows",
+     "cells": [
+      [
+       "Elo",
+       "1723",
+       "1549"
+      ],
+      [
+       "SP+ rating",
+       "+7.8",
+       "+3.8"
+      ],
+      [
+       "SP+ rank",
+       "#41",
+       "#53"
+      ],
+      [
+       "FPI",
+       "+2.5",
+       "-0.1"
+      ]
+     ],
+     "credit": "Data provided by CollegeFootballData.com."
+    }
+   ],
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  }
+ ],
+ "verdict": "PASS"
+}
