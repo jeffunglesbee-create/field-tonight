@@ -1,0 +1,205 @@
+{
+ "probedAt": "2026-12-04T15:05:12.931Z",
+ "days": [
+  "2026-12-04",
+  "2026-12-05"
+ ],
+ "context_2026-12-04": {
+  "status": 200,
+  "rows": 40
+ },
+ "context_2026-12-05": {
+  "status": 200,
+  "rows": 123
+ },
+ "seen": {
+  "CFB": {
+   "rows": 5,
+   "askable": 5
+  },
+  "CBB": {
+   "rows": 142,
+   "askable": 142
+  }
+ },
+ "coverage": "opened 2 of 147 college rows on the slate for 2026-12-04 and 2026-12-05 (the first askable row of each sport only: CFB 5 askable of 5, CBB 142 askable of 142). NOT checked: every other college game, live or finished games, other browsers.",
+ "siteVersion": "8f9ebf7f34e280eb80e26f6dd014f758e7a2aaa2",
+ "games": [
+  {
+   "sport": "CFB",
+   "day": "2026-12-04",
+   "id": "CFB_2026-12-04_e401869535",
+   "home": "Liberty",
+   "away": "Jax State",
+   "eventId": "401869535",
+   "drawerOpen": true,
+   "klass": "ROWS",
+   "read": {
+    "recent": [
+     [
+      "",
+      "Liberty",
+      "Jax State"
+     ],
+     [
+      "Results (oldest first)",
+      "W W W W W",
+      "W W L W W"
+     ],
+     [
+      "Record",
+      "5-0",
+      "4-1"
+     ],
+     [
+      "Scored-conceded",
+      "204-90",
+      "148-82"
+     ],
+     [
+      "Latest game",
+      "W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)",
+      "W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)"
+     ]
+    ],
+    "recentSource": "Source: ESPN match summary",
+    "recentNote": "",
+    "h2hBlock": false,
+    "h2hNote": "Head to head unavailable: ESPN match summary (ESPN's summary carries no seasonseries)",
+    "standings": 7,
+    "standingsNote": "",
+    "points": 6,
+    "pointsNote": "",
+    "ratings": null,
+    "ratingsNote": "",
+    "title": "Jax State @ Liberty"
+   },
+   "requests": [
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "status": 200,
+     "bytes": 6139108
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-summary/sports/football/college-football/summary?event=401869535",
+     "status": 200,
+     "bytes": 124334
+    },
+    {
+     "path": "/espn-standings/football/college-football/standings",
+     "status": 200,
+     "bytes": 2590530
+    }
+   ],
+   "errors": []
+  },
+  {
+   "sport": "CBB",
+   "day": "2026-12-04",
+   "id": "CBB_2026-12-04_e401926079",
+   "home": "Prairie View",
+   "away": "Jarvis Chrstn",
+   "eventId": "401926079",
+   "drawerOpen": false,
+   "klass": "NEITHER",
+   "read": {
+    "recent": null,
+    "recentSource": null,
+    "recentNote": "",
+    "h2hBlock": false,
+    "h2hNote": "",
+    "standings": null,
+    "standingsNote": "",
+    "points": null,
+    "pointsNote": "",
+    "ratings": null,
+    "ratingsNote": "",
+    "title": null
+   },
+   "requests": [
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/football/college-football/standings",
+     "status": 200,
+     "bytes": 2590530
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/ita.1/standings",
+     "status": 200,
+     "bytes": 68521
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "status": 200,
+     "bytes": 6139108
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "verdict": "FAIL"
+}
