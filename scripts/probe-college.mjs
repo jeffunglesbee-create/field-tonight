@@ -98,14 +98,18 @@ for (const [s, cfg] of Object.entries(SPORTS)) {
 // ── 4. SUMMARY ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const summaries = {}
 for (const [s, cfg] of Object.entries(SPORTS)) {
-  const pick = rows[s].filter(x => x.id).slice(0, 8)
+  // The games a Dossier opens on are mostly NOT finals, and a final can lose keys a scheduled game carries (the NFL probe's one in-progress game had lost its `lastFiveGames`), so: up to 8 games not yet finalized, nearest day first,
+  // then up to 2 finals, newest first. The first run of this probe read only finals (16 of 16 carried neither key), which cannot answer the question for a scheduled game.
+  const open = rows[s].filter(x => x.id && x.state === 'open').sort((a, b) => a.day.localeCompare(b.day)).slice(0, 8)
+  const done = rows[s].filter(x => x.id && x.state === 'final').sort((a, b) => b.day.localeCompare(a.day)).slice(0, 2)
+  const pick = [...open, ...done]
   const recs = []
   let written = false
   // The relay first, for the first game only: is it still 403, and why? (one request answers the premise `espnSummaryAllowed` needs a hyphen)
   const viaRelay = pick[0] ? await get(`${RELAY}/espn-summary/sports/${cfg.path}/summary?event=${pick[0].id}`, 40000) : null
   for (const row of pick) {
     const r = await get(`${ESPN}/sports/${cfg.path}/summary?event=${row.id}`, 60000)
-    const rec = { day: row.day, id: row.id, game: `${row.away} @ ${row.home}`, status: r.status, bytes: Buffer.byteLength(r.text) }
+    const rec = { day: row.day, rowState: row.state, id: row.id, game: `${row.away} @ ${row.home}`, status: r.status, bytes: Buffer.byteLength(r.text) }
     const d = r.status === 200 ? json(r.text) : null
     if (d) {
       const ss = d.seasonseries
@@ -126,7 +130,7 @@ for (const [s, cfg] of Object.entries(SPORTS)) {
 const coverage = {
   days, slate: Object.fromEntries(Object.entries(rows).map(([s, r]) => [s, r.length])),
   note: `slate window ${days[0]}..${days[days.length - 1]} (${days.length} days): CFB ${rows.CFB.length} rows (${rows.CFB.filter(x => x.homeId && x.awayId).length} with both team ids), CBB ${rows.CBB.length} rows (${rows.CBB.filter(x => x.homeId && x.awayId).length} with both team ids); `
-    + `summaries: CFB ${summaries.CFB.answered} of ${summaries.CFB.requested} answered, ${summaries.CFB.withSeasonseries} with seasonseries, ${summaries.CFB.withLastFiveGames} with lastFiveGames; CBB ${summaries.CBB.answered} of ${summaries.CBB.requested} answered, ${summaries.CBB.withSeasonseries} with seasonseries, ${summaries.CBB.withLastFiveGames} with lastFiveGames (the first 8 slate rows with an event id per sport, not every game)`,
+    + `summaries: CFB ${summaries.CFB.answered} of ${summaries.CFB.requested} answered, ${summaries.CFB.withSeasonseries} with seasonseries, ${summaries.CFB.withLastFiveGames} with lastFiveGames; CBB ${summaries.CBB.answered} of ${summaries.CBB.requested} answered, ${summaries.CBB.withSeasonseries} with seasonseries, ${summaries.CBB.withLastFiveGames} with lastFiveGames (per sport: up to 8 not-yet-finalized slate rows, nearest day first, and up to 2 finals; not every game)`,
 }
 writeFileSync('outbox/probe-college-latest.json', JSON.stringify({ capturedAt: new Date().toISOString(), coverage, perDay, standings, summaries }, null, 1))
 
@@ -139,7 +143,7 @@ for (const [s, r] of Object.entries(standings)) {
 }
 for (const [s, r] of Object.entries(summaries)) {
   console.log(`${s} summaries: relay ${r.relay ? `${r.relay.status} (${r.relay.bytes} bytes: ${r.relay.body.replace(/\s+/g, ' ')})` : 'not requested'}; ESPN direct ${r.answered}/${r.requested} answered, seasonseries ${r.withSeasonseries}, lastFiveGames ${r.withLastFiveGames}`)
-  for (const x of r.results) console.log(`  ${x.day} ${x.game} ${x.id} status ${x.status} ${x.state ?? ''} seasonseries=${x.hasSeasonseries} lastFive=${x.hasLastFiveGames}${x.hasSeasonseries ? ' ' + JSON.stringify(x.seasonseries) : ''}`)
+  for (const x of r.results) console.log(`  ${x.day} [row ${x.rowState}] ${x.game} ${x.id} status ${x.status} ${x.state ?? ''} seasonseries=${x.hasSeasonseries} lastFive=${x.hasLastFiveGames}${x.hasSeasonseries ? ' ' + JSON.stringify(x.seasonseries) : ''}`)
 }
 const answered = Object.values(standings).filter(r => r.teams).length + Object.values(summaries).filter(r => r.answered).length
 if (answered === 0) process.exit(1)

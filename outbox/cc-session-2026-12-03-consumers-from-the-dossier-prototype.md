@@ -282,6 +282,18 @@ Premises, each with the ONE command that would refute it (Rule 100). Run before 
 | the CBB standings payload carries PPG, PPG allowed, vs Top 25 and Streak | not captured (6,138,720 bytes, over the 3 MB write cap); `probe-college` records every stat type and its coverage on every team | UNKNOWN until the probe runs |
 | the probe's own logic is right | run on this machine with `fetch` answered from the 2026-12-03 captures: CFB 138 teams, 138 unique ids, 91 types all on every entry, join 13 of 13 by id, a 12-team subset of 228 KB, the CBB 500 and the 404 days named and not counted | dry run passed; the live run is the dispatch |
 
+### What the first `probe-college` run found (run 47334025853, record commit `4413cbb`, 2026-12-04 12:25Z)
+
+Coverage, as the record prints it: slate window 2026-11-26 to 2026-12-10 (15 days), CFB 72 rows (18 with both team ids), CBB 307 rows (307 with both team ids); 8 summaries per sport read from ESPN directly, all of them FINALS.
+
+| question | answer |
+|---|---|
+| CFB slate rows carry team ids | Today's 5 rows (2026-12-04) carry both, 18 of 18 rows that carry ids join by id; the rows WITHOUT ids are all from 2026-11-26 to 11-28 (54 rows), before the relay stamped them. The id join needs no name fallback for any row a viewer can open today. |
+| CFB standings stat types | 138 teams, 138 unique ids, 91 stat types, every type on every team. Needed ones by type: `pointsfor`, `pointsagainst`, `pointdifferential`, `streak`, `total` ("10-2"), `homerecord`, `awayrecord`, `vsconf`, `vsaprankedteams` ("vs AP Top 25"). There is NO per-game average and NO `losses` stat: games played is the sum of the record string's numbers, and PPG is `pointsfor` / games. |
+| CBB standings payload | 6,139,108 bytes, 365 teams, 84 stat types, every type on every team. Season 2026-27. Needed ones: `avgpointsfor` (PPG), `avgpointsagainst` (OPP PPG), `streak`, `total`, `home`, `road` (the away record is `road`, not `away`), `vsaprankedteams`, `vsconf`. |
+| CBB slate rows join to the standings by id | 270 of 307 rows have both teams in the table. For the 37 that do not, a team is not in the table by id. Several of the names (`Loras`, `Waldorf`, `Haskell`, `Eastern Oregon`) look like schools outside Division I: that is a reading of the names, not a measurement, and which SIDE is missing in each row is NOT in the record, so neither is claimed. A missing side is a named `Unavailable: <team> is not in the standings`, never a name guess. |
+| ESPN's CFB and CBB summaries carry `seasonseries` / `lastFiveGames` | 0 of 8 CFB and 0 of 8 CBB carried either key. ALL 16 were finals (2026-11-26 to 12-01). That cannot answer the question for a scheduled game, so it is NOT concluded: the probe now reads up to 8 games not yet finalized, nearest day first, and 2 finals, and is re-dispatched. The relay's 403 body is "ESPN Summary path not allowed" (29 bytes), as read in its source. |
+
 ## Still to do
 
 Slices 1 (NFL), 2 (ESPN match summary) and 3 (EPL from FPL, soccer goals per game, the five league tabs, Gate C for soccer, the Stats card) are done. Slice 4 (college basketball and football) and the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07) are not.
