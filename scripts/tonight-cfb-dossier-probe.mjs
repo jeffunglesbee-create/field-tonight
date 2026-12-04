@@ -6,10 +6,15 @@
 // (`GET /v2/games?sport=cfb&date=<day>`, the raw JSON, read by this script immediately BEFORE and AFTER the page: the cells must equal either, so a ratings refresh between the reads is not a defect).
 // The oracle prints each number by its own rule (a whole-number Elo, a signed one-decimal SP+ rating and FPI, `#<rank>`), written here from the contract, not imported from the page.
 //
-// Verdicts, never mixed: PASS (at least one CFB game was opened and in EVERY opened game the block drew the four rows, each cell equal to what the relay's board says, with the vendor's credit line as the source),
-// NAMED (nothing wrong, but a block named a reason the relay's own board also gives, or the relay's board could not be read to compare: printed and read by a person, never counted as a pass), NO-GAME (no
-// CFB game with a card in the window), FAIL (a Dossier did not open, the block drew neither rows nor a reason, a cell differs from the board, the credit line is not the relay's, or the page named a reason
-// the board does not give). Exit status 0 only for PASS.
+// THE STATS TAB, added 2026-12-04 (the Dossier half had read PASS on the deployed page, run 47419780187; the Stats card's rows were the named gap): for the SAME games, the card on `?date=<day>&lens=pickem`
+// (`#panel-stats .st-card`, found by both team names) is read against the SAME board reads. It must hold the four ratings rows in the card's order (ELO, SP+ RATING, SP+ RANK, FPI), each value the visitor first
+// (`<away>: x | <home>: y`: college games are away-at-home), each row's publisher tag `CollegeFootballData.com` and the relay's credit line as the tag's title; or, when the relay gave no values, a note that
+// carries the relay's own reason. The Stats card's other rows (standings, points) are not read here.
+//
+// Verdicts, never mixed: PASS (at least one CFB game was opened and in EVERY opened game the Dossier's block AND the Stats card drew the four rows, each cell equal to what the relay's board says, with the vendor's
+// credit line as the source), NAMED (nothing wrong, but a block or card named a reason the relay's own board also gives, the relay's board could not be read to compare, or two cards matched the names: printed and
+// read by a person, never counted as a pass), NO-GAME (no CFB game with a card in the window), FAIL (a Dossier did not open, a block or card drew neither rows nor a reason, a cell differs from the board, the credit
+// line is not the relay's, the page named a reason the board does not give, or a game with a card on the scoreboard has no Stats card). Exit status 0 only for PASS.
 //
 // Which games (Rule 91, and the Serie A probe's lesson): a Dossier opens from a card, so only a row the page DREW A CARD FOR is pickable. The window is tomorrow, today, then back day by day (PROBE_LOOKBACK,
 // default 10). Up to three games are opened: the first with a side the vendor has no team for (an FCS side: the "not in the vendor's ratings" path), the first with both sides in the vendor's table, and a third.
@@ -25,6 +30,9 @@ export const SPORT = 'CFB'
 export const LABELS = ['Elo', 'SP+ rating', 'SP+ rank', 'FPI']
 export const NO_TEAM = "not in the vendor's ratings"
 export const NOT_SENT = 'not sent'
+// The Stats card's own wording (the page's markup, read from the deployed card by the gate, scripts/render-check.mjs): the four labels as the card prints them, and the publisher tag.
+export const STATS_LABELS = ['ELO', 'SP+ RATING', 'SP+ RANK', 'FPI']
+export const STATS_TAG = 'CollegeFootballData.com'
 
 /** The days to look at: tomorrow, today, then back one day at a time. `today`: an ISO day. Pure. */
 export const daysWindow = (today, lookback) => {
@@ -75,6 +83,32 @@ export const classify = (page, expects, names) => {
   return 'NEITHER'
 }
 
+/** What one row of the Stats card must say for expectation `e` (kind 'rows'): the visitor first, `<away>: <value> | <home>: <value>`. `names`: [home, away]. Pure. */
+export const statsValue = (e, names, i) => `${names[1]}: ${e.cells[i][2]} | ${names[0]}: ${e.cells[i][1]}`
+
+/** The Stats card against the oracle reads (before and after): STATS-MATCH, STATS-WRONG, STATS-SOURCE-WRONG, STATS-NAMED (the card's note carries a reason an oracle read also gives), STATS-NOTE-WRONG, UNCHECKED (no oracle read
+ *  could be read), STATS-NEITHER (neither the four rows nor a note about the ratings), NO-CARD (no card carries both names), CARD-AMBIGUOUS (more than one does).
+ *  `card`: { matches (how many cards carry both names), rows ([{ label, value, tag, title }], every row of the matched card), notes ([text]) }. `names`: [home, away]. Pure. */
+export const classifyStats = (card, expects, names) => {
+  if (!card || card.matches === 0) return 'NO-CARD'
+  if (card.matches > 1) return 'CARD-AMBIGUOUS'
+  const usable = expects.filter(e => e.kind !== 'unreadable')
+  const rated = card.rows.filter(r => STATS_LABELS.includes(r.label))
+  if (rated.length > 0) {
+    if (usable.length === 0) return 'UNCHECKED'
+    const ok = usable.filter(e => e.kind === 'rows' && rated.length === 4 && rated.every((r, i) => r.label === STATS_LABELS[i] && r.value === statsValue(e, names, i)))
+    if (ok.length === 0) return 'STATS-WRONG'
+    return ok.some(e => rated.every(r => r.tag === STATS_TAG && r.title === e.credit)) ? 'STATS-MATCH' : 'STATS-SOURCE-WRONG'
+  }
+  const notes = card.notes.filter(n => n.includes('College football ratings'))
+  if (notes.length > 0) {
+    if (usable.length === 0) return 'UNCHECKED'
+    const agrees = usable.some(e => notes.some(n => (e.kind === 'none' && (e.why === null ? n.includes('the relay attached none to this board') : n.includes(`: ${e.why})`))) || (e.kind === 'unlisted' && n.includes('the board does not list this game'))))
+    return agrees ? 'STATS-NAMED' : 'STATS-NOTE-WRONG'
+  }
+  return 'STATS-NEITHER'
+}
+
 /** Which games to open, from `contexts`: [{ day, rows (the CFB rows of that day), drawn (ids of the cards drawn, or null), board (the relay's board read for the day, or null) }]. Pure. */
 export const pickGames = contexts => {
   const picks = []
@@ -93,12 +127,13 @@ export const pickGames = contexts => {
   return { picks, seen }
 }
 
-/** The run's verdict from its games: [{ drawerOpen, deepLinkOpened, ratings }]. FAIL outranks NAMED outranks PASS; no game is NO-GAME. Pure. */
+/** The run's verdict from its games: [{ drawerOpen, deepLinkOpened, ratings, stats }]. FAIL outranks NAMED outranks PASS; no game is NO-GAME. A game with no `stats` verdict (the half did not run) is never a PASS. Pure. */
 export const verdictOf = games => {
   if (games.length === 0) return 'NO-GAME'
   const bad = ['ROWS-WRONG', 'SOURCE-WRONG', 'NOTE-WRONG', 'NEITHER']
-  if (games.some(g => !g.drawerOpen || !g.deepLinkOpened || bad.includes(g.ratings))) return 'FAIL'
-  if (games.some(g => g.ratings !== 'ROWS-MATCH')) return 'NAMED'
+  const statsBad = ['STATS-WRONG', 'STATS-SOURCE-WRONG', 'STATS-NOTE-WRONG', 'STATS-NEITHER', 'NO-CARD']
+  if (games.some(g => !g.drawerOpen || !g.deepLinkOpened || bad.includes(g.ratings) || statsBad.includes(g.stats))) return 'FAIL'
+  if (games.some(g => g.ratings !== 'ROWS-MATCH' || g.stats !== 'STATS-MATCH')) return 'NAMED'
   return 'PASS'
 }
 
@@ -130,8 +165,39 @@ const selfTest = () => {
   eq('classify: a note that carries the relay\'s own reason is NAMED', classify({ rows: null, source: null, note: 'College football ratings unavailable: College football ratings (the relay attached none to this board: building)' }, [{ kind: 'none', why: 'building' }], ['H', 'A']), 'NAMED')
   eq('classify: a note for a reason the board does not give is NOTE-WRONG', classify({ rows: null, source: null, note: 'College football ratings unavailable: College football ratings (the relay attached none to this board: building)' }, [e1], ['H', 'A']), 'NOTE-WRONG')
   eq('classify: a block that drew neither rows nor a note is NEITHER', classify({ rows: null, source: null, note: '' }, [e1], ['H', 'A']), 'NEITHER')
-  const g = over => ({ drawerOpen: true, deepLinkOpened: true, ratings: 'ROWS-MATCH', ...over })
+  // the Stats card: the visitor first, the card's own labels, the publisher tag and the credit as its title
+  const cardOf = (e, over = {}) => ({ matches: 1, rows: [...e.cells.map((c, i) => ({ label: STATS_LABELS[i], value: statsValue(e, ['H', 'A'], i), tag: STATS_TAG, title: credit })), { label: 'RECORD', value: 'A: 9-3 | H: 11-1', tag: 'ESPN', title: null }], notes: [], ...over })
+  eq('statsValue: the visitor first, then the home side', [0, 1, 2, 3].map(i => statsValue(e1, ['H', 'A'], i)), ['A: 1650 | H: 1830', 'A: -2.1 | H: +18.4', 'A: #71 | H: #22', 'A: -0.9 | H: +12.6'])
+  eq('statsValue: a side the vendor has no team for', statsValue(expectFrom(read, '2'), ['H', 'A'], 0), "A: 1500 | H: not in the vendor's ratings")
+  eq('statsValue: a value the vendor did not send', statsValue(expectFrom(read, '3'), ['H', 'A'], 0), 'A: not sent | H: not sent')
+  eq('classifyStats: the four rows equal to the board are STATS-MATCH', classifyStats(cardOf(e1), [e1], ['H', 'A']), 'STATS-MATCH')
+  eq('classifyStats: either read is enough (a refresh between the reads)', classifyStats(cardOf(e1), [{ kind: 'rows', cells: e1.cells.map(r => r.map(c => c === '1830' ? '1831' : c)), credit }, e1], ['H', 'A']), 'STATS-MATCH')
+  eq('classifyStats: a value that differs is STATS-WRONG', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.map((r, i) => i === 0 ? { ...r, value: 'A: 1650 | H: 1831' } : r) }), [e1], ['H', 'A']), 'STATS-WRONG')
+  eq('classifyStats: the home side named first is STATS-WRONG', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.map((r, i) => i === 0 ? { ...r, value: 'H: 1830 | A: 1650' } : r) }), [e1], ['H', 'A']), 'STATS-WRONG')
+  eq('classifyStats: a ratings row missing is STATS-WRONG', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.filter(r => r.label !== 'FPI') }), [e1], ['H', 'A']), 'STATS-WRONG')
+  eq('classifyStats: the rows in another order are STATS-WRONG', classifyStats(cardOf(e1, { rows: [...cardOf(e1).rows.slice(0, 4).reverse(), cardOf(e1).rows[4]] }), [e1], ['H', 'A']), 'STATS-WRONG')
+  eq('classifyStats: the right values under the wrong labels are STATS-WRONG', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.map((r, i) => i < 4 ? { ...r, label: STATS_LABELS[3 - i] } : r) }), [e1], ['H', 'A']), 'STATS-WRONG')
+  eq('classifyStats: another publisher tag is STATS-SOURCE-WRONG', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.map(r => r.label === 'ELO' ? { ...r, tag: 'ESPN' } : r) }), [e1], ['H', 'A']), 'STATS-SOURCE-WRONG')
+  eq('classifyStats: another credit line is STATS-SOURCE-WRONG', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.map(r => r.label === 'FPI' ? { ...r, title: 'Data from ESPN' } : r) }), [e1], ['H', 'A']), 'STATS-SOURCE-WRONG')
+  eq('classifyStats: no oracle read is UNCHECKED, never a match', classifyStats(cardOf(e1), [{ kind: 'unreadable' }], ['H', 'A']), 'UNCHECKED')
+  const noteCard = text => ({ matches: 1, rows: [{ label: 'RECORD', value: 'A: 9-3 | H: 11-1', tag: 'ESPN', title: null }], notes: ['Unavailable: College basketball nothing', text] })
+  eq('classifyStats: a note that carries the relay\'s own reason is STATS-NAMED', classifyStats(noteCard('Unavailable: College football ratings (the relay attached none to this board: building)'), [{ kind: 'none', why: 'building' }], ['H', 'A']), 'STATS-NAMED')
+  eq('classifyStats: a note for a reason the board does not give is STATS-NOTE-WRONG', classifyStats(noteCard('Unavailable: College football ratings (the relay attached none to this board: building)'), [e1], ['H', 'A']), 'STATS-NOTE-WRONG')
+  eq('classifyStats: the board not listing the game, said so, is STATS-NAMED', classifyStats(noteCard('Unavailable: College football ratings (the board does not list this game)'), [{ kind: 'unlisted' }], ['H', 'A']), 'STATS-NAMED')
+  eq('classifyStats: a card with neither the rows nor a note about the ratings is STATS-NEITHER', classifyStats({ matches: 1, rows: [{ label: 'RECORD', value: 'x', tag: 'ESPN', title: null }], notes: [] }, [e1], ['H', 'A']), 'STATS-NEITHER')
+  eq('classifyStats: no card for the game is NO-CARD', classifyStats({ matches: 0, rows: [], notes: [] }, [e1], ['H', 'A']), 'NO-CARD')
+  eq('classifyStats: two cards for the names are CARD-AMBIGUOUS', classifyStats(cardOf(e1, { matches: 2 }), [e1], ['H', 'A']), 'CARD-AMBIGUOUS')
+  const g = over => ({ drawerOpen: true, deepLinkOpened: true, ratings: 'ROWS-MATCH', stats: 'STATS-MATCH', ...over })
   eq('verdict: all rows match is PASS', verdictOf([g(), g()]), 'PASS')
+  eq('verdict: a game with no stats verdict at all is NAMED, never PASS', verdictOf([{ drawerOpen: true, deepLinkOpened: true, ratings: 'ROWS-MATCH' }]), 'NAMED')
+  eq('verdict: a named Stats reason is NAMED, not PASS', verdictOf([g(), g({ stats: 'STATS-NAMED' })]), 'NAMED')
+  eq('verdict: an ambiguous Stats card is NAMED, not PASS and not FAIL', verdictOf([g({ stats: 'CARD-AMBIGUOUS' })]), 'NAMED')
+  eq('verdict: an unchecked Stats card is NAMED', verdictOf([g({ stats: 'UNCHECKED' })]), 'NAMED')
+  eq('verdict: a wrong Stats value is FAIL', verdictOf([g({ stats: 'STATS-WRONG' })]), 'FAIL')
+  eq('verdict: a wrong Stats credit is FAIL', verdictOf([g({ stats: 'STATS-SOURCE-WRONG' })]), 'FAIL')
+  eq('verdict: a game with no Stats card is FAIL', verdictOf([g({ stats: 'NO-CARD' })]), 'FAIL')
+  eq('verdict: a Stats card with neither rows nor a note is FAIL', verdictOf([g({ stats: 'STATS-NEITHER' })]), 'FAIL')
+  eq('verdict: a Stats FAIL outranks a Dossier NAMED', verdictOf([g({ ratings: 'NAMED' }), g({ stats: 'STATS-WRONG' })]), 'FAIL')
   eq('verdict: no game is NO-GAME', verdictOf([]), 'NO-GAME')
   eq('verdict: a named reason is NAMED, not PASS', verdictOf([g(), g({ ratings: 'NAMED' })]), 'NAMED')
   eq('verdict: an unchecked block is NAMED, not PASS', verdictOf([g({ ratings: 'UNCHECKED' })]), 'NAMED')
@@ -150,7 +216,10 @@ const selfTest = () => {
   eq('MUST-FAIL (a NAMED block expected as PASS)', verdictOf([g({ ratings: 'NAMED' })]), 'PASS')
   eq('MUST-FAIL (swapped sides accepted)', classify(page(e1, { rows: [['', 'A', 'H'], ...e1.cells] }), [e1], ['H', 'A']), 'ROWS-MATCH')
   eq('MUST-FAIL (an unreadable oracle accepted as a match)', classify(page(e1), [{ kind: 'unreadable' }], ['H', 'A']), 'ROWS-MATCH')
-  if (bad.length === n0 + 3) { bad.pop(); bad.pop(); bad.pop() } else bad.push('a deliberately wrong expectation was accepted')
+  eq('MUST-FAIL (a Stats card with the home side first accepted)', classifyStats(cardOf(e1, { rows: cardOf(e1).rows.map((r, i) => i === 0 ? { ...r, value: 'H: 1830 | A: 1650' } : r) }), [e1], ['H', 'A']), 'STATS-MATCH')
+  eq('MUST-FAIL (no Stats card counted as a pass)', verdictOf([g({ stats: 'NO-CARD' })]), 'PASS')
+  eq('MUST-FAIL (an unreadable oracle accepted for the Stats card)', classifyStats(cardOf(e1), [{ kind: 'unreadable' }], ['H', 'A']), 'STATS-MATCH')
+  if (bad.length === n0 + 6) { for (let i = 0; i < 6; i++) bad.pop() } else bad.push('a deliberately wrong expectation was accepted')
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
   console.log('tonight-cfb-dossier-probe self-test: ok (the deliberately wrong expectations were refused)')
 }
@@ -198,8 +267,8 @@ export const probe = async (opts = {}) => {
   out.seen = seen
   out.siteVersion = (await fetch(`${site}/version.txt`).then(r => r.text()).catch(e => String(e))).trim()
   out.coverage = `opened ${picks.length} of ${seen.rows} CFB rows on the relay's slate over ${days.length} days (${days[days.length - 1]} to ${days[0]}); ${seen.drawn} of them had a card on the page (pickable only then), ${seen.drawnWithoutVendorTeam} of those with a side the vendor has no team for; `
-    + `opened: ${picks.map(p => `${p.why} ${p.home} v ${p.away} ${p.day}`).join('; ') || 'none'}. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) against the relay's own board before and after. `
-    + `NOT checked: every other CFB game, the Stats card's rows, other sports, other browsers, phone widths, the page on any day this window did not reach.`
+    + `opened: ${picks.map(p => `${p.why} ${p.home} v ${p.away} ${p.day}`).join('; ') || 'none'}. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) AND the Stats card's four ratings rows (the visitor first, the publisher tag, the credit as its title), each against the relay's own board before and after (the Stats tab is loaded once per day, so games opened on the same day share one load). `
+    + `NOT checked: every other CFB game, the Stats card's standings and points rows, other sports, other browsers, phone widths, the page on any day this window did not reach.`
   const games = []
   for (const pick of picks) {
     const page = await newPage({ viewport: { width: 1280, height: 1600 } })
@@ -229,12 +298,35 @@ export const probe = async (opts = {}) => {
     const ratings = classify(read, expects, [pick.home, pick.away])
     games.push({ ...pick, drawerOpen, deepLinkOpened, ratings, read, expects, oracleStatus: { before: before.status, after: after.status }, errors })
   }
+  // The Stats tab: one page load per day with an opened game; every opened game's card on that day is read from it, between two reads of the relay's board.
+  const statsByDay = new Map()
+  for (const day of [...new Set(picks.map(p => p.day))]) {
+    const sBefore = await getJson(boardPath(day))
+    const sp = await newPage({ viewport: { width: 1280, height: 1600 } })
+    const errors = []; sp.on('pageerror', e => errors.push(String(e)))
+    await sp.goto(`${site}/?date=${day}&lens=pickem`, { waitUntil: 'domcontentloaded' })
+    await sp.waitForSelector('#panel-stats .st-card', { timeout: 30000 }).catch(() => {})
+    await sp.waitForTimeout(6000)
+    const cards = await sp.evaluate(() => [...document.querySelectorAll('#panel-stats .st-card')].map(c => ({ matchup: c.getAttribute('data-matchup') ?? '',
+      rows: [...c.querySelectorAll('.st-row')].map(r => ({ label: r.querySelector('.st-row__label')?.textContent ?? '', value: r.querySelector('.st-row__value')?.textContent ?? '', tag: r.querySelector('.st-row__source')?.textContent ?? null, title: r.querySelector('.st-row__source')?.getAttribute('title') ?? null })),
+      notes: [...c.querySelectorAll('.st-card__note')].map(n => n.textContent) }))).catch(() => [])
+    const sAfter = await getJson(boardPath(day))
+    await sp.close()
+    statsByDay.set(day, { cards, sBefore, sAfter, errors })
+  }
+  for (const g of games) {
+    const s = statsByDay.get(g.day)
+    const m = s.cards.filter(c => c.matchup.includes(g.home) && c.matchup.includes(g.away))
+    const card = { matches: m.length, rows: m[0]?.rows ?? [], notes: m[0]?.notes ?? [] }
+    g.stats = classifyStats(card, [expectFrom(s.sBefore, g.eventId), expectFrom(s.sAfter, g.eventId)], [g.home, g.away])
+    g.statsRead = { cardsOnPage: s.cards.length, matches: m.length, matchup: m[0]?.matchup ?? null, rows: card.rows.filter(r => STATS_LABELS.includes(r.label)), notes: card.notes.filter(n => n.includes('College football ratings')), oracleStatus: { before: s.sBefore.status, after: s.sAfter.status }, errors: s.errors }
+  }
   await browser.close()
   out.games = games
-  out.verdict = verdictOf(games.map(g => ({ drawerOpen: g.drawerOpen, deepLinkOpened: g.deepLinkOpened, ratings: g.ratings })))
+  out.verdict = verdictOf(games.map(g => ({ drawerOpen: g.drawerOpen, deepLinkOpened: g.deepLinkOpened, ratings: g.ratings, stats: g.stats })))
   if (opts.write !== false) { mkdirSync('outbox', { recursive: true }); writeFileSync('outbox/tonight-cfb-dossier-probe-latest.json', JSON.stringify(out, null, 1) + '\n') }
   if (opts.noExit) return out
-  console.log(JSON.stringify({ verdict: out.verdict, siteVersion: out.siteVersion, coverage: out.coverage, perDay: out.perDay, games: games.map(g => ({ why: g.why, day: g.day, id: g.id, game: `${g.home} v ${g.away}`, drawerOpen: g.drawerOpen, deepLinkOpened: g.deepLinkOpened, ratings: g.ratings, rows: g.read.rows, source: g.read.source, note: g.read.note, errors: g.errors })) }, null, 1))
+  console.log(JSON.stringify({ verdict: out.verdict, siteVersion: out.siteVersion, coverage: out.coverage, perDay: out.perDay, games: games.map(g => ({ why: g.why, day: g.day, id: g.id, game: `${g.home} v ${g.away}`, drawerOpen: g.drawerOpen, deepLinkOpened: g.deepLinkOpened, ratings: g.ratings, rows: g.read.rows, source: g.read.source, note: g.read.note, stats: g.stats, statsRows: g.statsRead.rows, statsNotes: g.statsRead.notes, statsMatchup: g.statsRead.matchup, errors: g.errors })) }, null, 1))
   process.exit(out.verdict === 'PASS' ? 0 : 1)
 }
 

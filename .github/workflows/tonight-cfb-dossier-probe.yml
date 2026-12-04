@@ -1,5 +1,6 @@
 # The DEPLOYED page's college football ratings in a real Chromium (scripts/tonight-cfb-dossier-probe.mjs): does the Dossier's `Ratings` block on a CFB game show the relay's own Elo, SP+ rating,
-# SP+ rank and FPI for each side, with the vendor's credit line, and does a side the vendor has no team for say so? The consumer (src/Cfb.fs) was proven against synthetic boards; this reads the deployed
+# SP+ rank and FPI for each side, with the vendor's credit line, and does a side the vendor has no team for say so? Since 2026-12-04 it reads the Stats tab's card for the same games as well (the four ratings
+# rows, the visitor first, the publisher tag and the credit). The consumer (src/Cfb.fs) was proven against synthetic boards; this reads the deployed
 # page against the relay's real cfb board. The sandbox cannot reach *.workers.dev. Run it AFTER the relay deploy that serves the cfbd values (field-relay-nba `cfb-live-verify.yml` PASS first).
 # Output: outbox/tonight-cfb-dossier-probe-latest.json (verdict, coverage, per-game rows, the deep-link result, the site version).
 # Dispatch only, no schedule (a monitor is a recurring Actions cost). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.

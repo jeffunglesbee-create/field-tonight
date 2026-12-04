@@ -65,6 +65,40 @@ NOT measured: whether the football board-read count would also have gone red onc
 - A side the vendor has no team for ("not in the vendor's ratings") and a value the vendor did not send ("not sent"): the real board has none (10 of 10 sides joined), so these two states are held by the F# suite and the deployed-page probe, as they were before. Not added here: that would be a doctored copy of a real capture, a different decision.
 - The deployed page, other days, other browsers.
 
+## Slice 3: the page probe also reads the Stats tab (`scripts/tonight-cfb-dossier-probe.mjs`)
+
+The offer left open at the end of the relay close-out ("extend the probe: make the page probe also read the Stats-card rows"). Accepted by the owner: "extend the probe".
+
+**Premises read from source before writing** (not from memory): every game on a slate gets a Stats card (`StatsView.renderWithStates` renders one per game); a row is a label, `<visitor>: x | <home>: y` (`matchupRows` / `presentByMatchup`, college games are away-at-home), a publisher tag whose title is the credit; a state with no values is a note `Unavailable: College football ratings (...)` (`Splits.cfbValuesFor`). The deployed card's DOM is `#panel-stats .st-card[data-matchup]`, `.st-row__label`, `.st-row__value`, `.st-row__source` (the gate asserts the same selectors).
+
+**What it does now.** For the same up-to-three games, it loads `?date=<day>&lens=pickem` once per day, finds each game's card by both team names, and compares the four ratings rows (labels in the card's order, the visitor first, the tag `CollegeFootballData.com`, the relay's credit as the tag's title) with the relay's own board read before and after the page. A note about the ratings must carry the relay's own reason. A game with no card is FAIL; two cards matching the names is NAMED (a probe limit, not a page defect); PASS needs both halves in every opened game, and a game with no Stats verdict at all can never PASS.
+
+**Verified here (a Claude Code container), each to fail first:**
+
+- Self-test: 20 new rows plus 3 new MUST-FAIL rows (the deliberately wrong expectations are refused).
+- Mutation harness: 26 of 26 CAUGHT (13 older, 13 new: the visitor order, a wrong value, the row count, the labels, the tag, the credit, an unreadable oracle, a note for any reason, neither rows nor a note, no card, two cards, a wrong verdict not FAIL, Stats not required for PASS). Two older anchors were re-anchored because the probe's text moved; both still occur once.
+- Dry run on the page this repo builds, the relay mocked from the real captures (`scripts/tonight-cfb-probe-dryrun.mjs`, new; the probe's browser half is the same code):
+
+| run | page sees / oracle sees | verdict | Dossier | Stats |
+|---|---|---|---|---|
+| real board | real / real | PASS | ROWS-MATCH x2 | STATS-MATCH x2 (5 cards on the page; the card is titled `Jax State @ Liberty`) |
+| board with home and away swapped | swapped / real | FAIL | ROWS-WRONG | STATS-WRONG |
+| the relay attaching none (`building`) | building / real | FAIL | NOTE-WRONG | STATS-NOTE-WRONG |
+| a fault in the Stats DOM only: ELO row names the home side first | real / real | FAIL | ROWS-MATCH | STATS-WRONG |
+| a fault in the Stats DOM only: ELO tag says ESPN | real / real | FAIL | ROWS-MATCH | STATS-SOURCE-WRONG |
+| a fault in the Stats DOM only: FPI title says another credit | real / real | FAIL | ROWS-MATCH | STATS-SOURCE-WRONG |
+| a fault in the Stats DOM only: Liberty's card removed | real / real | FAIL | ROWS-MATCH | NO-CARD for Liberty, STATS-MATCH for the other game |
+| the probe cannot read the relay's board | real / unreadable | NAMED | UNCHECKED | UNCHECKED |
+| derived board, Jax State with no vendor team | derived / derived | PASS | ROWS-MATCH | STATS-MATCH on `Jax State: not in the vendor's ratings \| Liberty: 1819` |
+| derived board, the vendor sent Liberty no SP+ rating | derived / derived | PASS | ROWS-MATCH | STATS-MATCH on `Jax State: +5.1 \| Liberty: not sent` |
+| the LAST game's home Elo off by one, page only | elo+1 / real | PASS | ROWS-MATCH | STATS-MATCH |
+
+The last row is the coverage limit, kept on purpose: the probe opens at most three games, and that fault is in the fifth, so it passes. The derived boards are doctored copies of the real capture, used only to run the two absence wordings the real board does not have; nothing derived is committed.
+
+**A defect in my own harness, found and fixed:** the first versions of the `swap` and `tag` faults rewrote the DOM from inside the observer watching it, looped for ever, and hung two runs for 14 minutes before I looked. They are idempotent now and both runs came back FAIL as above.
+
+**NOT verified yet:** the deployed page (a runner run, below).
+
 ## Landed
 
 - `ee11cfc` (capture script, harness, workflow), `b16d285` (the capture, written by the runner), `8837291` (the gate reads the real board; the clock fix).

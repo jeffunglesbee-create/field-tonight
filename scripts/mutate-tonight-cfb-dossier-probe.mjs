@@ -18,11 +18,25 @@ const MUTANTS = [
   ['a row count not compared', " && body.length === 4", ""],
   ['the credit line not compared', "ok.some(e => page.source === 'Source: ' + e.credit) ? 'ROWS-MATCH' : 'SOURCE-WRONG'", "'ROWS-MATCH'"],
   ['an unreadable oracle counted as a match', "if (usable.length === 0) return 'UNCHECKED'\n    const head", "const head"],
-  ['a note for any reason accepted', "const agrees = usable.some(", "const agrees = true || usable.some("],
+  ['a note for any reason accepted', "const agrees = usable.some(e => (e.kind", "const agrees = true || usable.some(e => (e.kind"],
   ['a missing block named a pass', "return 'NEITHER'\n}", "return 'NAMED'\n}"],
-  ['FAIL does not outrank NAMED', "if (games.some(g => !g.drawerOpen || !g.deepLinkOpened || bad.includes(g.ratings))) return 'FAIL'", "if (games.some(g => g.ratings === 'NAMED')) return 'NAMED'\n  if (games.some(g => !g.drawerOpen || !g.deepLinkOpened || bad.includes(g.ratings))) return 'FAIL'"],
+  ['FAIL does not outrank NAMED', "if (games.some(g => !g.drawerOpen || !g.deepLinkOpened || bad.includes(g.ratings) || statsBad.includes(g.stats))) return 'FAIL'", "if (games.some(g => g.ratings === 'NAMED')) return 'NAMED'\n  if (games.some(g => !g.drawerOpen || !g.deepLinkOpened || bad.includes(g.ratings) || statsBad.includes(g.stats))) return 'FAIL'"],
   ['a deep link that opened nothing tolerated', "!g.drawerOpen || !g.deepLinkOpened ||", "!g.drawerOpen ||"],
   ['a row with no card pickable', "return (ctx.rows ?? []).filter(g => g.sport === SPORT && g.id && on.has(g.id)) }", "return (ctx.rows ?? []).filter(g => g.sport === SPORT && g.id) }"],
+  // the Stats card (added 2026-12-04)
+  ['a Stats value with the home side first', "`${names[1]}: ${e.cells[i][2]} | ${names[0]}: ${e.cells[i][1]}`", "`${names[0]}: ${e.cells[i][1]} | ${names[1]}: ${e.cells[i][2]}`"],
+  ['a Stats value that differs accepted', "r.value === statsValue(e, names, i)", "true"],
+  ['a Stats row count not compared', "rated.length === 4 && ", ""],
+  ['the Stats labels not compared', "r.label === STATS_LABELS[i] && ", ""],
+  ['the Stats publisher tag not compared', "r.tag === STATS_TAG && ", ""],
+  ['the Stats credit line not compared', " && r.title === e.credit", ""],
+  ['an unreadable oracle read as a Stats verdict', "if (usable.length === 0) return 'UNCHECKED'\n    const ok = usable.filter(e => e.kind === 'rows' && rated", "const ok = usable.filter(e => e.kind === 'rows' && rated"],
+  ['a Stats note for any reason accepted', "const agrees = usable.some(e => notes.some(", "const agrees = true || usable.some(e => notes.some("],
+  ['a Stats card with neither rows nor a note named', "return 'STATS-NEITHER'", "return 'STATS-NAMED'"],
+  ['no Stats card counted as a match', "if (!card || card.matches === 0) return 'NO-CARD'", "if (!card || card.matches === 0) return 'STATS-MATCH'"],
+  ['two Stats cards counted as a match', "if (card.matches > 1) return 'CARD-AMBIGUOUS'", "if (card.matches > 1) return 'STATS-MATCH'"],
+  ['a wrong Stats verdict not a FAIL', " || statsBad.includes(g.stats)", ""],
+  ['a Stats verdict not required for a PASS', " || g.stats !== 'STATS-MATCH'", ""],
 ]
 let caught = 0
 const problems = []
