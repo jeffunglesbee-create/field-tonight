@@ -14,10 +14,11 @@ open Standings
 //   NBA  a team's offence (points scored per game) against the other's defence (points allowed per game)
 //   NHL  a team's power play against the other's penalty kill
 //   NFL  a club's offense (EPA per play) against the other's defense (EPA per play allowed), nflverse, with games played from ESPN's standings (consumers slice 1d, 2026-12-04)
+//   Soccer  a club's attack (goals for per game played) against the other's defense (goals against per game played), ESPN's league table, the clubs placed by the slate row's team ids (consumers slice 3d, 2026-12-04)
 //
 // QUALIFYING: the attacking side is in the top 5 of the league on its measure, and the defending side is either in the top 5 on ITS measure (strength against
 // strength) or in the bottom 5 (strength against weakness). Both directions are tried. No score, no sum, no threshold on a composite: ranks and averages, each
-// printed with its source (ESPN for NBA, NHL.com for NHL, nflverse for NFL; ADR-003). Pull only, like every Scout gate.
+// printed with its source (ESPN for NBA and soccer, NHL.com for NHL, nflverse for NFL; ADR-003). Pull only, like every Scout gate.
 //
 // EARLY-SEASON GUARD (not printed in the copy): a ranking over a handful of games is noise. A clash counts when BOTH teams have played at least MIN_GAMES, or when
 // one of the two teams in the clash sits at least SIGMA standard deviations from the league mean on its measure (a real outlier is a clash at any game count).
@@ -227,7 +228,45 @@ let nflClashFor (feed: NflFeed) (home: string) (away: string) : Outcome =
         | Error why -> Cannot(sprintf "NFL team stats (%s)" why)
         | Ok teams -> nflClash teams home away
 
-/// The gate's answer for one game (`sport`, the two team names as the slate says them). The NFL has its own feed (`nflClashFor`).
+// ── Soccer ───────────────────────────────────────────────────────────────────────────────
+//
+// The attacking side's measure is goals FOR per game played (higher is better); the defending side's is goals AGAINST per game played, so the best defense is rank 1 on the LOWEST value (the same direction
+// `Soccer.ratesOf` and the Dossier's goals-per-game block rank it). Per game, because clubs have played different numbers of games; a club that has played none has no rate and is left out of the ranking, and
+// a game that is one of the two is `Cannot` (never a rate of zero). Ranks are of the clubs that have played; ties share a rank. The two clubs are placed by the slate row's ESPN team ids (`Soccer.clubsOf`). The
+// guard is the same as every other sport's: both clubs at MIN_GAMES, or an outlier by SIGMA. Commodity statistics only (ADR-002 Rule F): ranks and averages of the table's own counts, with the source printed.
+
+type private SoccerTeam =
+    { Club: SoccerRow
+      Attack: float
+      Defence: float }
+
+let private soccerClash (teams: SoccerTeam list) (home: SoccerTeam) (away: SoccerTeam) : Outcome =
+    let go (att: SoccerTeam) (def: SoccerTeam) =
+        direction (fun (t: SoccerTeam) -> t.Attack) (fun (t: SoccerTeam) -> t.Defence) true false (fun (t: SoccerTeam) -> t.Club.Played) teams att def
+        |> Option.map (fun (kind, aRank, dRank) ->
+            (kind, aRank, dRank,
+             sprintf "%s #%d attack (%.2f goals a game) against %s #%d defense (%.2f conceded a game) (ESPN)" (possessive att.Club.Team) aRank att.Attack (possessive def.Club.Team) dRank def.Defence))
+    match best (List.choose id [ go home away; go away home ]) with
+    | Some text -> Clash text
+    | None -> NoClash "no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)"
+
+/// The soccer gate's answer for one game: the two clubs placed by the slate row's team ids in the league's table. A table not read, or that could not be read, a row without ids, a club the table does not have and
+/// a club that has played no games are each `Cannot` with the reason, never a `NoClash`.
+let soccerClashFor (feed: Soccer.Feed) (game: Game) : Outcome =
+    let placed =
+        Soccer.rowsFor feed game.Sport
+        |> Result.bind (fun rows -> Soccer.clubsOf rows game |> Result.map (fun (h, a) -> rows, h, a))
+    match placed with
+    | Error why -> Cannot(sprintf "soccer goals per game (%s)" why)
+    | Ok(rows, h, a) ->
+        match Soccer.ratesOf rows h, Soccer.ratesOf rows a with
+        | Error why, _
+        | _, Error why -> Cannot(sprintf "soccer goals per game (%s)" why)
+        | Ok _, Ok _ ->
+            let team (r: SoccerRow) = { Club = r; Attack = float r.GoalsFor / float r.Played; Defence = float r.GoalsAgainst / float r.Played }
+            soccerClash (rows |> List.filter (fun r -> r.Played > 0) |> List.map team) (team h) (team a)
+
+/// The gate's answer for one game (`sport`, the two team names as the slate says them). The NFL has its own feed (`nflClashFor`) and the soccer leagues theirs (`soccerClashFor`).
 let clashFor (feed: Feed) (sport: Sport) (home: string) (away: string) : Outcome =
     match sport with
     | Sport.NBA ->
@@ -240,4 +279,4 @@ let clashFor (feed: Feed) (sport: Sport) (home: string) (away: string) : Outcome
         | NotRead -> Cannot "NHL team stats (NHL.com via the relay; not read yet)"
         | Answered(_, Failed why) -> Cannot(sprintf "NHL team stats (%s)" why)
         | Answered(_, Loaded rows) -> nhlClash rows home away
-    | _ -> NoClash "stat clashes are measured for NBA and NHL only"
+    | _ -> NoClash "stat clashes are measured for the NBA, NHL, NFL and the soccer leagues with a table only"

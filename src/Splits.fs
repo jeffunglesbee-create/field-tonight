@@ -336,3 +336,121 @@ let headToHeadFor (feed: EspnSummary.Feed) (sport: Sport) : Meetings =
             let line (m: EspnSummary.Meeting) =
                 sprintf "%s · %s %d-%d %s%s" (stampDay m.Date) m.HomeName m.HomeScore m.AwayScore m.AwayName (match m.Competition with Some c -> " · " + c | None -> "")
             Meetings("ESPN match summary", h.Summary, h.Meetings |> List.map line))
+
+// ── The Premier League's squads from Fantasy Premier League (`Fpl.fs`), three blocks (consumers slice 3b) ───────────────────────────────────────────────────────────────────────────────────
+//
+//   Squad, season to date   the players' expected goals and goals added up, each with the club's rank of the 20
+//   Key players             the club's top threat (expected goals + assists), top creator (expected assists) and in-form player
+//   Unavailable             the players FPL flags doubtful, injured, not available or suspended, with its own words
+//
+// Pull only, once per slate and only for a slate with a Premier League game. The clubs are placed by the slate row's ESPN team ids in ESPN's table (`Soccer.clubsOf`), and that table's
+// abbreviation names the FPL club (`Fpl.clubOfAbbrev`): one way to place a club, and a refusal naming the step that failed. A sport that is not the Premier League is `NotApplicable`.
+
+/// Leads with "FPL": the Stats tab prints a source's first word as the tag beside a row (`Stats.sourceTag`), and "Fantasy" alone names nothing.
+let private fplSource = "FPL (Fantasy Premier League), season to date"
+
+let private fplBlock (what: string) (build: Fpl.Squad -> Fpl.Squad -> Outcome) (fpl: Fpl.Feed) (soccer: Soccer.Feed) (g: Game) : Outcome =
+    match g.Sport with
+    | Sport.EPL ->
+        match fpl with
+        | Fpl.NotRead -> Cannot(sprintf "%s (not read yet)" what)
+        | Fpl.Answered(Error why) -> Cannot(sprintf "%s (%s)" what why)
+        | Fpl.Answered(Ok b) ->
+            match Soccer.rowsFor soccer g.Sport |> Result.bind (fun rows -> Soccer.clubsOf rows g) with
+            | Error why -> Cannot(sprintf "%s (placing the clubs: %s)" what why)
+            | Ok(h, a) ->
+                match Fpl.clubOfAbbrev b h.Abbrev, Fpl.clubOfAbbrev b a.Abbrev with
+                | Ok hc, Ok ac -> build (Fpl.squadFor b hc) (Fpl.squadFor b ac)
+                | Error why, _
+                | _, Error why -> Cannot(sprintf "%s (%s)" what why)
+    | _ -> NotApplicable
+
+/// Squad expected goals and the players' goals, with each club's rank of the 20 (1 is most). The goals are the PLAYERS' goals, which are not the table's goals for (see `Fpl.fs`).
+let eplSquadFor (fpl: Fpl.Feed) (soccer: Soccer.Feed) (g: Game) : Outcome =
+    fplBlock "Premier League squad numbers" (fun h a ->
+        let row label (f: Fpl.Squad -> string) = { Label = label; Home = f h; Away = f a }
+        Splits(
+            sprintf "%s; ranked among the 20 clubs" fplSource,
+            [ row "Squad xG" (fun s -> sprintf "%.2f (#%d)" s.Xg s.XgRank)
+              row "Players' goals" (fun s -> sprintf "%d (#%d)" s.Goals s.GoalsRank) ]
+        ))
+        fpl soccer g
+
+/// A player's availability as a trailing word, empty for an available player.
+let private fplFlag (p: Fpl.Player) : string =
+    match p.Status with
+    | Fpl.Doubtful -> " — doubtful"
+    | Fpl.Injured -> " — injured"
+    | Fpl.NotAvailable -> " — not available"
+    | Fpl.Suspended -> " — suspended"
+    | Fpl.Available
+    | Fpl.Left -> ""
+
+/// The players level at the top of a measure, named whole with the value; "none above 0" when no player is above zero.
+let private standoutText (fmt: float -> string) (s: Fpl.Standout option) : string =
+    match s with
+    | None -> "none above 0"
+    | Some top ->
+        let who = top.Who |> List.map (fun p -> sprintf "%s (%s)%s" p.Name (Fpl.positionLabel p.Position) (fplFlag p)) |> String.concat ", "
+        sprintf "%s · %s" who (fmt top.Value)
+
+/// Each club's top threat (expected goals + assists), top creator (expected assists) and in-form player, a tie named whole. A player FPL flags is marked so in the cell.
+let eplPlayersFor (fpl: Fpl.Feed) (soccer: Soccer.Feed) (g: Game) : Outcome =
+    fplBlock "Premier League key players" (fun h a ->
+        let row label (f: Fpl.Squad -> string) = { Label = label; Home = f h; Away = f a }
+        Splits(
+            sprintf "%s; players still at the club" fplSource,
+            [ row "Top threat (xG + xA)" (fun s -> standoutText (sprintf "%.2f") s.Threat)
+              row "Top creator (xA)" (fun s -> standoutText (sprintf "%.2f") s.Creator)
+              row "In form (points a game)" (fun s -> standoutText (sprintf "%.1f") s.InForm) ]
+        ))
+        fpl soccer g
+
+/// Who FPL flags for each club, most minutes first, with FPL's own words ("Hamstring injury - 75% chance of playing"). A club with no one flagged says "none flagged by FPL".
+let eplAvailabilityFor (fpl: Fpl.Feed) (soccer: Soccer.Feed) (g: Game) : Outcome =
+    fplBlock "Premier League availability" (fun h a ->
+        let names (s: Fpl.Squad) =
+            if List.isEmpty s.Unavailable then "none flagged by FPL"
+            else s.Unavailable |> List.map (fun p -> sprintf "%s (%s) · %s" p.Name (Fpl.positionLabel p.Position) (if p.News.Trim() = "" then "no reason given" else p.News.Trim())) |> String.concat "; "
+        Splits(fplSource, [ { Label = "Flagged"; Home = names h; Away = names a } ]))
+        fpl soccer g
+
+/// The same flags counted, for the Stats tab's scouting card (one row per card; the names and FPL's reasons are in the Dossier): "1 injured · 2 doubtful · 0 suspended · 0 not available" for each club.
+let eplAvailabilityCountsFor (fpl: Fpl.Feed) (soccer: Soccer.Feed) (g: Game) : Outcome =
+    fplBlock "Premier League availability" (fun h a ->
+        let counts (s: Fpl.Squad) =
+            let n (status: Fpl.Status) = s.Unavailable |> List.filter (fun p -> p.Status = status) |> List.length
+            sprintf "%d injured · %d doubtful · %d suspended · %d not available" (n Fpl.Injured) (n Fpl.Doubtful) (n Fpl.Suspended) (n Fpl.NotAvailable)
+        Splits(fplSource, [ { Label = "Flagged by FPL"; Home = counts h; Away = counts a } ]))
+        fpl soccer g
+
+// ── Goals per game, for every soccer league the page reads a table for (consumers slice 3c) ──────────────────────────────────────────────────────────────────────────────────────────────
+//
+// Each club's goals for and goals against PER GAME PLAYED from ESPN's league table, with its rank among the clubs that have played (1 is the most scored and the fewest conceded). Per game, because the
+// clubs have played different numbers of games and a season total is not comparable between them (`Soccer.fs`). The two clubs are placed by the slate row's ESPN team ids (`Soccer.clubsOf`); a row
+// without them, a table not read or failed, a club the table does not have and a club with no game played are each `Cannot` with the reason, never a row of blanks. A sport with no table read is
+// `NotApplicable`. Commodity figures only (ADR-002 Rule F): the table's own counts divided by games played.
+
+/// "1.54 (#3 of 20)": the rate to two places, the rank, and how many clubs are ranked.
+let private rateCell (value: float) (rank: int) (ofClubs: int) : string = sprintf "%.2f (#%d of %d)" value rank ofClubs
+
+let soccerGoalsFor (feed: Soccer.Feed) (g: Game) : Outcome =
+    match Soccer.leagueOf g.Sport with
+    | None -> NotApplicable
+    | Some _ ->
+        let placed =
+            Soccer.rowsFor feed g.Sport
+            |> Result.bind (fun rows -> Soccer.clubsOf rows g |> Result.map (fun (h, a) -> rows, h, a))
+        match placed with
+        | Error why -> Cannot(sprintf "Goals per game (%s)" why)
+        | Ok(rows, h, a) ->
+            match Soccer.ratesOf rows h, Soccer.ratesOf rows a with
+            | Ok hr, Ok ar ->
+                let row label (f: Soccer.Rates -> string) = { Label = label; Home = f hr; Away = f ar }
+                Splits(
+                    "ESPN league table, season to date; goals per game played, 1 is the most scored and the fewest conceded",
+                    [ row "Goals for / game" (fun r -> rateCell r.ForPerGame r.ForRank r.Of)
+                      row "Goals against / game" (fun r -> rateCell r.AgainstPerGame r.AgainstRank r.Of) ]
+                )
+            | Error why, _
+            | _, Error why -> Cannot(sprintf "Goals per game (%s)" why)

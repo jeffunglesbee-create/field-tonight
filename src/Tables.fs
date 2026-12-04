@@ -18,9 +18,14 @@ type League =
     | Mls
     | Epl
     | Ucl
+    | Championship
+    | LaLiga
+    | Bundesliga
+    | SerieA
+    | Ligue1
 
-/// In the order of the tabs.
-let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl ]
+/// In the order of the tabs. The five domestic soccer leagues of consumers slice 3c come last, so the tabs that were there keep their places (and `defaultLeague` still picks the first of them with a game).
+let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl; Championship; LaLiga; Bundesliga; SerieA; Ligue1 ]
 
 let key (l: League) =
     match l with
@@ -30,6 +35,11 @@ let key (l: League) =
     | Mls -> "mls"
     | Epl -> "epl"
     | Ucl -> "ucl"
+    | Championship -> "championship"
+    | LaLiga -> "laliga"
+    | Bundesliga -> "bundesliga"
+    | SerieA -> "seriea"
+    | Ligue1 -> "ligue1"
 
 let label (l: League) =
     match l with
@@ -39,6 +49,11 @@ let label (l: League) =
     | Mls -> "MLS"
     | Epl -> "Premier League"
     | Ucl -> "UEFA Table v1"
+    | Championship -> "EFL Championship"
+    | LaLiga -> "La Liga"
+    | Bundesliga -> "Bundesliga"
+    | SerieA -> "Serie A"
+    | Ligue1 -> "Ligue 1"
 
 /// The sport a league's games carry on the slate.
 let sportOf (l: League) : Sport =
@@ -49,6 +64,11 @@ let sportOf (l: League) : Sport =
     | Mls -> Sport.MLS
     | Epl -> Sport.EPL
     | Ucl -> Sport.UEFAChampionsLeague
+    | Championship -> Sport.EFLChampionship
+    | LaLiga -> Sport.LaLiga
+    | Bundesliga -> Sport.Bundesliga
+    | SerieA -> Sport.SerieA
+    | Ligue1 -> Sport.Ligue1
 
 /// The relay route a league's table is read from (the same routes the captures of 2026-11-30 were taken from). Pulled when a tab is pressed, once per slate.
 let route (l: League) : string =
@@ -60,6 +80,11 @@ let route (l: League) : string =
     | Mls -> "/espn-standings/soccer/usa.1/standings"
     | Epl -> "/espn-standings/soccer/eng.1/standings"
     | Ucl -> "/espn-standings/soccer/uefa.champions/standings"
+    | Championship -> "/espn-standings/soccer/eng.2/standings"
+    | LaLiga -> "/espn-standings/soccer/esp.1/standings"
+    | Bundesliga -> "/espn-standings/soccer/ger.1/standings"
+    | SerieA -> "/espn-standings/soccer/ita.1/standings"
+    | Ligue1 -> "/espn-standings/soccer/fra.1/standings"
 
 type Row =
     { Rank: int
@@ -108,6 +133,9 @@ let ofEpl (games: Game list) (rows: Forecast.TableRow list) : Section list = soc
 
 /// The UEFA league phase: 36 clubs, one table; the first 8 qualify directly for the round of 16 and 9 to 24 play the knockout play-offs (owner, handoff 3.5).
 let ofUcl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Ucl games "League phase" [ 8; 24 ] rows
+
+/// A domestic league of consumers slice 3c: one table, in the feed's own order, NO cutline (no feed here names the promotion, relegation or European places, and none was ruled: a line the page asserts and no source supplies is what this project refuses).
+let ofDomestic (league: League) (heading: string) (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer league games heading [] rows
 
 let ofNba (games: Game list) (rows: NbaRow list) : Section list =
     rows
@@ -185,6 +213,11 @@ let build (league: League) (games: Game list) (body: string) : Result<Section li
     | Mls -> mlsFromString body |> Result.map (ofMls games)
     | Epl -> fromString body |> Result.map (ofEpl games)
     | Ucl -> fromString body |> Result.map (ofUcl games)
+    | Championship -> fromString body |> Result.map (ofDomestic Championship "EFL Championship" games)
+    | LaLiga -> fromString body |> Result.map (ofDomestic LaLiga "La Liga" games)
+    | Bundesliga -> fromString body |> Result.map (ofDomestic Bundesliga "Bundesliga" games)
+    | SerieA -> fromString body |> Result.map (ofDomestic SerieA "Serie A" games)
+    | Ligue1 -> fromString body |> Result.map (ofDomestic Ligue1 "Ligue 1" games)
 
 /// The tab to show first: the first league (in tab order) with a game on tonight's slate, else the first league. A reader's own choice replaces it.
 let defaultLeague (games: Game list) : League =

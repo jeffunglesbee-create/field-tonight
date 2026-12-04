@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0 } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, fpl = null, fplDelay = 0 } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -116,7 +116,9 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/espn-standings/football/nfl/standings') return tableStatus === 200 ? json(route, fx('standings-nfl-2026-12-03.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     // the English tables WITH the zones ESPN names (real captures of 2026-12-01), read by Scout's table-stakes gate
-    { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) }
+    { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return tableStatus === 200 ? json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) : json(route, { error: 'down' }, tableStatus) }
+    // La Liga, the Bundesliga, Serie A and Ligue 1 (real captures of 2026-12-03), read by their Standings tabs and by the Dossier's goals per game
+    { const dom = p.match(/^\/espn-standings\/soccer\/(esp|ger|ita|fra)\.1\/standings$/); if (dom) return tableStatus === 200 ? json(route, fx(`standings-${dom[1]}1-2026-12-03.json`)) : json(route, { error: 'down' }, tableStatus) }
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     // the college basketball board (`cbb`: a body, or 'fail' for a 502), answered only when a section asks; every other sport's feed is empty
     if (p.startsWith('/v2/games')) return u.searchParams.get('sport') === 'cbb' && cbb !== null ? (cbb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cbb)) : json(route, { games: [] })
@@ -133,6 +135,14 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
       if (nfl === null) return route.abort()
       if (nfl === 'fail' || (Array.isArray(nfl) && nfl.includes(file))) return json(route, { error: 'down' }, 500)
       return captures[file] ? json(route, fx(captures[file])) : json(route, { error: 'not mocked' }, 404)
+    }
+    // Fantasy Premier League's bootstrap-static through the relay (`/fpl/bootstrap-static`): the real capture of 2026-12-03 cut to the twelve fields the page reads, answered only when a section asks
+    // (`fpl`: true, or 'fail' for a 500); a body that arrives late (fplDelay ms), so a Dossier can be open BEFORE it does; otherwise unmocked (aborted).
+    if (p === '/fpl/bootstrap-static') {
+      if (fpl === null) return route.abort()
+      if (fpl === 'fail') return json(route, { error: 'down' }, 500)
+      if (fplDelay) return void setTimeout(() => { json(route, fx('fpl-bootstrap-static-2026-12-03-subset.json')) }, fplDelay)
+      return json(route, fx('fpl-bootstrap-static-2026-12-03-subset.json'))
     }
     // ESPN's match summary through the relay (`/espn-summary/sports/<sport>/<league>/summary?event=<id>`), the real captures of 2026-12-03 cut to their three keys, answered only when a section asks
     // (`summary`: true answers each from its capture by "<league>-<event>", 'fail' answers every one with a 500, or a list of those names that 500); a name with no capture is a 404; otherwise unmocked.
@@ -1143,7 +1153,7 @@ const main = async () => {
       text: document.getElementById('panel-tables').innerText }))
     const pressed = async league => { await T.page.click(`#panel-tables .tb__tab[data-league="${league}"]`); await T.page.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 8000 }).catch(() => {}); await T.page.waitForTimeout(100); return tb() }
     const nba = await tb()
-    check('the switcher offers the six decoded leagues and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,nfl:false,mls:false,epl:false,ucl:false', JSON.stringify(nba.tabs))
+    check('the switcher offers the six decoded leagues and then the five domestic soccer leagues, and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,nfl:false,mls:false,epl:false,ucl:false,championship:false,laliga:false,bundesliga:false,seriea:false,ligue1:false', JSON.stringify(nba.tabs))
     check('the NBA table is two conferences of 15 teams, with no cutline drawn (none is in the feed or ruled)', nba.sections === 2 && nba.rows === 30 && nba.cuts === 0 && nba.heads.length === 2, JSON.stringify({ s: nba.sections, r: nba.rows, c: nba.cuts, h: nba.heads }))
     check('teams playing on the slate carry a Tonight pill (the 2026-10-10 slate has two NBA games, four teams)', nba.pills === 4, String(nba.pills))
     await T.page.click('#panel-tables .tb__tonight'); await T.page.waitForTimeout(200)
@@ -1686,7 +1696,7 @@ const main = async () => {
       })
       const asked = T.seen.map(u => new URL(u)).filter(u => u.pathname === '/espn-standings/football/nfl/standings').length
       check('the Standings tab opens on the NFL when it is the only league with a game: two conferences of 16 in seed order, the columns, no cutline, a Tonight pill on exactly the two clubs playing',
-        t.tabs === 'nba:false,nhl:false,nfl:true,mls:false,epl:false,ucl:false' && JSON.stringify(t.headings) === JSON.stringify(['American Football Conference', 'National Football Conference'])
+        t.tabs === 'nba:false,nhl:false,nfl:true,mls:false,epl:false,ucl:false,championship:false,laliga:false,bundesliga:false,seriea:false,ligue1:false' && JSON.stringify(t.headings) === JSON.stringify(['American Football Conference', 'National Football Conference'])
           && JSON.stringify(t.head) === JSON.stringify(['#', 'Team', 'W-L-T', 'PCT', 'HOME', 'ROAD', 'PF', 'PA', 'DIFF', 'STRK']) && t.rows.every(r => r.length === 16) && t.cuts === 0
           && JSON.stringify(t.pills.sort()) === JSON.stringify(['Chiefs', 'Rams']), JSON.stringify({ tabs: t.tabs, headings: t.headings, head: t.head, cuts: t.cuts, pills: t.pills }))
       check('NFL Standings tab: the first club of each conference is its seed 1 with ESPN\'s own text, and a club with a tie carries it (Bills 10-1; Giants 7-3-1 with a tied road record)',
@@ -1789,7 +1799,7 @@ const main = async () => {
         sOne.card !== null && JSON.stringify(pairs(sOne.card).map(p => p[0])) === JSON.stringify(WANT.map(w => w[0]).filter(l => l !== 'QUARTERBACK')) && JSON.stringify(older(sOne.card)) === JSON.stringify(['VENUE', 'MARKET', 'BROADCAST', 'TILT']) && /unavailable: quarterback: /.test(sOne.card.rows.find(r => r.label === 'LEAD RUSHER')?.title ?? '') && sOne.errors.length === 0,
         JSON.stringify(sOne.card?.rows.map(r => [r.label, r.title])))
       const sNone = await open(`/?date=${DAY}`, { lens: 'pickem', nfl: true }); await sNone.page.waitForSelector('#panel-stats .st-card', { timeout: 15000 }).catch(() => {}); await sNone.page.waitForTimeout(500)
-      const nflRows = await sNone.page.evaluate(() => document.querySelectorAll('#panel-stats .st-row__source').length)
+      const nflRows = await sNone.page.evaluate(() => [...document.querySelectorAll('#panel-stats .st-row')].filter(r => r.querySelector('.st-row__source')?.textContent === 'nflverse' || ['OFFENSE EPA/PLAY', 'QUARTERBACK', 'INJURIES', 'POINTS FOR'].includes(r.querySelector('.st-row__label')?.textContent ?? '')).length)
       check('a slate with no NFL game draws no NFL matchup row on the Stats tab and asks for no nflverse file', nflRows === 0 && sNone.seen.every(u => !new URL(u).pathname.startsWith('/nflverse/')) && sNone.errors.length === 0, JSON.stringify({ nflRows, errors: sNone.errors }))
       await sNone.page.close()
     }
@@ -1878,6 +1888,209 @@ const main = async () => {
     const down = await dossier(NFLID, nflBody, { summary: 'fail' })
     check('when the summary fails (a 500) both blocks say so in their own words, draw no numbers, and the page has no error',
       down.recent === null && down.h2h === null && /^Last five games unavailable: ESPN match summary \(.+\)$/.test(down.recentNote) && /^Head to head unavailable: ESPN match summary \(.+\)$/.test(down.h2hNote) && down.errors.length === 0, JSON.stringify({ r: down.recentNote, h: down.h2hNote }))
+  }
+
+  // AL. The Premier League's Dossier blocks from Fantasy Premier League (consumers slice 3b, the plan's EPL row: squad xG, top threat, top creator, in-form player, injury/suspension availability): the REAL
+  // capture of 2026-12-03 through the relay's /fpl/bootstrap-static route, joined to the Spurs v Fulham slate row by the row's ESPN team ids and ESPN's table (367 and 370). Every expected value was
+  // computed from the capture file by a one-off script that does not use the decoder. What this proves: the three blocks with their sources and the numbers, one request per slate and only for a slate with a
+  // Premier League game, a Dossier open before FPL answers says so and then draws by itself, a failed pull is named, a row with no team ids says why, and another sport's Dossier draws none of it.
+  {
+    const EPLID = 'EPL_2026-12-03_e401878749', eplBody = fx('context-2026-12-03-epl-subset.json'), nflBody = fx('context-2026-12-03-nfl-subset.json')
+    const read = P => P.page.evaluate(() => {
+      const block = id => { const b = document.querySelector(`#inspector-drawer [data-testid="${id}"]`); return b ? { title: b.querySelector('h3')?.textContent ?? '', rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: b.querySelector('.dossier__source')?.textContent ?? '' } : null }
+      const note = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)?.textContent ?? ''
+      return { squad: block('dossier-epl-squad'), players: block('dossier-epl-players'), squadNote: note('dossier-epl-squad-cannot'), playersNote: note('dossier-epl-players-cannot'),
+        injuries: block('dossier-epl-injuries'), injuriesNote: note('dossier-epl-injuries-cannot'), open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
+    // the availability block is on the Lineups & Venue tab (the prototype's "Unavailable / Injury Watch"): switch to it, read, and say whether the tab was there
+    const goTab = async (P, tab) => { const t = await P.page.$(`.dossier__tab[data-tab="${tab}"]`); if (t) { await t.click(); await P.page.waitForTimeout(300) } return !!t }
+    const readInj = async P => { const tab = await goTab(P, 'lineups'); const r = await read(P); return { tab, injuries: r.injuries, injuriesNote: r.injuriesNote } }
+    const fplAsked = P => P.seen.filter(u => new URL(u).pathname === '/fpl/bootstrap-static').length
+    const dossier = async (id, body, opts = {}, day = '2026-12-03', keep = false) => {
+      const P = await open(`/?date=${day}&game=${id}`, { lens: 'board', contextBody: body, summary: true, ...opts }); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(900)
+      const r = await read(P); const inj = await readInj(P); const out = { ...r, injuries: inj.injuries, injuriesNote: inj.injuriesNote, lineupsTab: inj.tab, asked: fplAsked(P), errors: P.errors, P: keep ? P : null }
+      if (!keep) await P.page.close()
+      return out
+    }
+    const FPL = 'Source: FPL (Fantasy Premier League), season to date'
+    const spurs = await dossier(EPLID, eplBody, { fpl: true }, '2026-12-03', true)
+    check('EPL Dossier: Squad, season to date gives each club\'s expected goals and the players\' goals with their rank of the 20 (Tottenham 16.70 #16 and 13 goals #16, Fulham 17.58 #13 and 11 goals #19), sourced to FPL',
+      spurs.open && spurs.squad?.title === 'Squad, season to date' && JSON.stringify(spurs.squad?.rows) === JSON.stringify([['', 'Spurs', 'Fulham'], ['Squad xG', '16.70 (#16)', '17.58 (#13)'], ['Players\' goals', '13 (#16)', '11 (#19)']])
+        && spurs.squad?.source === FPL + '; ranked among the 20 clubs' && spurs.squadNote === '', JSON.stringify(spurs.squad))
+    check('EPL Dossier: Key players gives each club\'s top threat, top creator and in-form player with position and value',
+      spurs.players?.title === 'Key players' && JSON.stringify(spurs.players?.rows) === JSON.stringify([['', 'Spurs', 'Fulham'], ['Top threat (xG + xA)', 'Solanke (FWD) · 3.45', 'Gonzalo (FWD) · 4.82'], ['Top creator (xA)', 'Robertson (DEF) · 1.97', 'Iwobi (MID) · 2.99'],
+        ['In form (points a game)', 'Maddison (MID) · 4.5', 'Muniz (FWD) · 7.2']]) && spurs.players?.source === FPL + '; players still at the club' && spurs.playersNote === '', JSON.stringify(spurs.players))
+    check('EPL Dossier: Unavailable / Injury Watch lists the players FPL flags with its own words, most minutes first (Tottenham 5, Fulham 4)',
+      spurs.injuries?.title === 'Unavailable / Injury Watch' && JSON.stringify(spurs.injuries?.rows) === JSON.stringify([['', 'Spurs', 'Fulham'], ['Flagged',
+        'Tel (MID) · Ankle injury - Expected back 6 Dec; Sávio (MID) · Hamstring injury - Unknown return date; Mudryk (MID) · Ankle injury - Unknown return date; Odobert (MID) · Knee injury - Unknown return date; Xavi (MID) · Knee injury - Unknown return date',
+        'Bobb (MID) · Groin injury - Expected back 16 Jan; Andersen (DEF) · Unspecified injury - Unknown return date; Smith Rowe (MID) · Hip injury - Expected back 12 Dec; Lecomte (GKP) · Achilles injury - Unknown return date']])
+        && spurs.injuries?.source === FPL && spurs.injuriesNote === '', JSON.stringify(spurs.injuries))
+    check('FPL is asked for once, for the slate, and the page has no error', spurs.asked === 1 && spurs.errors.length === 0, JSON.stringify({ asked: spurs.asked, errors: spurs.errors }))
+    // a second look at the same game asks nothing: close the Dossier and open it again from its card
+    await spurs.P.page.click('[data-testid="dossier-close"]'); await spurs.P.page.waitForTimeout(300)
+    await spurs.P.page.evaluate(id => document.querySelector(`[data-inspect-btn="${id}"]`).click(), EPLID); await spurs.P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 8000 }).catch(() => {}); await spurs.P.page.waitForTimeout(600)
+    await goTab(spurs.P, 'overview'); const again = await read(spurs.P); const againInj = await readInj(spurs.P)
+    check('a second look at the same game asks FPL nothing more and draws the same three blocks', fplAsked(spurs.P) === 1 && again.open && JSON.stringify(again.squad?.rows) === JSON.stringify(spurs.squad?.rows) && JSON.stringify(again.players?.rows) === JSON.stringify(spurs.players?.rows)
+      && JSON.stringify(againInj.injuries?.rows) === JSON.stringify(spurs.injuries?.rows) && spurs.P.errors.length === 0, JSON.stringify({ asked: fplAsked(spurs.P) }))
+    await spurs.P.page.close()
+    // FPL arrives AFTER the Dossier is open (the 2.5 s delay is longer than every other feed's answer): the blocks first say it is not read yet, then draw by themselves when it lands
+    {
+      const late = await open(`/?date=2026-12-03&game=${EPLID}`, { lens: 'board', contextBody: eplBody, summary: true, fpl: true, fplDelay: 2500, waitUntil: 'domcontentloaded' }); await late.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await late.page.waitForTimeout(900)
+      const early = await read(late); const earlyInj = await readInj(late)
+      await late.page.waitForSelector('#inspector-drawer [data-testid="dossier-epl-injuries"]', { timeout: 8000 }).catch(() => {})
+      const afterInj = await readInj(late); await goTab(late, 'overview'); const after = await read(late)
+      check('a Dossier open before FPL answers says "not read yet" in all three blocks, then draws all three by itself when it lands, and asks once',
+        early.squad === null && early.squadNote === 'Premier League squad numbers unavailable: Premier League squad numbers (not read yet)' && early.playersNote === 'Premier League key players unavailable: Premier League key players (not read yet)'
+          && earlyInj.injuriesNote === 'Premier League availability unavailable: Premier League availability (not read yet)' && after.squad?.rows.length === 3 && after.players?.rows.length === 4 && afterInj.injuries?.rows.length === 2
+          && after.squadNote === '' && after.playersNote === '' && afterInj.injuriesNote === '' && fplAsked(late) === 1 && late.errors.length === 0, JSON.stringify({ early: [early.squadNote, early.playersNote, earlyInj.injuriesNote], after: [after.squad?.rows.length, after.players?.rows.length, afterInj.injuries?.rows.length] }))
+      await late.page.close()
+    }
+    const down = await dossier(EPLID, eplBody, { fpl: 'fail' })
+    check('when FPL fails (a 500) all three blocks say so in their own words, draw no numbers, and the page has no error',
+      down.squad === null && down.players === null && down.injuries === null && /^Premier League squad numbers unavailable: Premier League squad numbers \(.+\)$/.test(down.squadNote) && /^Premier League key players unavailable: Premier League key players \(.+\)$/.test(down.playersNote)
+        && /^Premier League availability unavailable: Premier League availability \(.+\)$/.test(down.injuriesNote) && down.errors.length === 0, JSON.stringify({ s: down.squadNote, p: down.playersNote, i: down.injuriesNote }))
+    // a row with no team ids cannot be placed in ESPN's table (the 2026-10-10 capture predates the ids)
+    const noIds = await dossier('EPL_2026-10-10_e401879268', fx('context-2026-10-10-subset.json'), { fpl: true }, '2026-10-10')
+    check('a slate row with no team ids says why in all three blocks and draws no numbers',
+      noIds.squad === null && noIds.players === null && noIds.injuries === null
+        && noIds.squadNote === 'Premier League squad numbers unavailable: Premier League squad numbers (placing the clubs: the slate row carries no team ids to match the table\'s clubs against)'
+        && noIds.playersNote.endsWith('(placing the clubs: the slate row carries no team ids to match the table\'s clubs against)') && noIds.injuriesNote.endsWith('(placing the clubs: the slate row carries no team ids to match the table\'s clubs against)') && noIds.errors.length === 0,
+      JSON.stringify({ s: noIds.squadNote }))
+    // another sport's Dossier draws none of it, and a slate with no Premier League game never asks FPL
+    const rams = await dossier('NFL_2026-12-03_e401873096', nflBody, { fpl: true, nfl: true })
+    check('an NFL Dossier draws no Premier League block and note, and a slate with no Premier League game asks FPL nothing',
+      rams.open && rams.squad === null && rams.players === null && rams.injuries === null && rams.squadNote === '' && rams.playersNote === '' && rams.injuriesNote === '' && rams.asked === 0 && rams.errors.length === 0, JSON.stringify({ asked: rams.asked, note: rams.squadNote }))
+  }
+
+  // AM. The soccer leagues' tables and goals per game (consumers slice 3c, the plan's "Other Soccer" row: attack goals/gm against defense conceded/gm, Table/GD/Pts, surfaces Dossier and Standings): the five
+  // domestic leagues are Standings tabs of their own (real captures of 2026-12-01 and 2026-12-03 through the relay's routes), and every soccer game's Dossier gets a goals-per-game block from the SAME table the
+  // tab reads. Expected values were computed from the capture files by a one-off script that does not use the decoder. What this proves: each tab reads its own route and draws its league's clubs in the feed's order
+  // with no cutline, the block gives rate and rank among the clubs that have played with ESPN's table as its source, one request serves the tab, the Dossier and the block, a row without team ids says why, and a sport
+  // with no table draws nothing.
+  {
+    const KEYS = 'nba,nhl,nfl,mls,epl,ucl,championship,laliga,bundesliga,seriea,ligue1'
+    const T = await open(`/?date=${DAY}`, { lens: 'pickem' }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
+    const tabKeys = await T.page.evaluate(() => [...document.querySelectorAll('#panel-tables .tb__tab')].map(b => b.getAttribute('data-league')).join())
+    check('the Standings tabs are the six that were there and then the five domestic leagues, in that order', tabKeys === KEYS, tabKeys)
+    const press = async league => {
+      await T.page.click(`#panel-tables .tb__tab[data-league="${league}"]`)
+      await T.page.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 8000 }).catch(() => {})
+      await T.page.waitForTimeout(150)
+      return T.page.evaluate(() => { const secs = [...document.querySelectorAll('#panel-tables [data-testid="table-section"]')]; const rows = secs.flatMap(sec => [...sec.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(c => c.textContent)))
+        return { sections: secs.length, heading: secs[0]?.querySelector('.tb__heading')?.textContent ?? '', head: secs[0] ? [...secs[0].querySelectorAll('thead th')].map(th => th.textContent) : [], rows: rows.length, first: rows[0] ?? null, last: rows[rows.length - 1] ?? null,
+          cuts: document.querySelectorAll('#panel-tables .tb__row--cut').length, state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '' } })
+    }
+    const expected = { championship: ['EFL Championship', 24, ['1', 'Boro', '18', '+12', '35', '34-22'], ['24', 'Derby', '18', '-21', '11', '14-35']], laliga: ['La Liga', 20, ['1', 'Barcelona', '15', '+41', '42', '58-17'], ['20', 'Málaga', '14', '-16', '5', '12-28']],
+      bundesliga: ['Bundesliga', 18, ['1', 'Dortmund', '11', '+9', '24', '18-9'], ['18', 'Gladbach', '11', '-14', '5', '15-29']], seriea: ['Serie A', 20, ['1', 'Lazio', '13', '+20', '35', '30-10'], ['20', 'Venezia', '13', '-17', '7', '8-25']],
+      ligue1: ['Ligue 1', 18, ['1', 'PSG', '12', '+15', '29', '27-12'], ['18', 'Le Havre AC', '12', '-17', '2', '11-28']] }
+    for (const [league, [heading, n, first, last]] of Object.entries(expected)) {
+      const r = await press(league)
+      check(`the ${heading} tab reads its own route: ${n} clubs in the feed's order from ${first[1]} to ${last[1]}, played, goal difference, points and goals for-against, one section and no cutline`,
+        r.sections === 1 && r.heading === heading && r.rows === n && JSON.stringify(r.head) === JSON.stringify(['#', 'Team', 'P', 'GD', 'PTS', 'GF-GA']) && JSON.stringify(r.first) === JSON.stringify(first) && JSON.stringify(r.last) === JSON.stringify(last) && r.cuts === 0 && !/did not load/.test(r.state), JSON.stringify(r))
+    }
+    check('pressing five tabs made one request to each of their five routes and the page has no error',
+      ['eng.2', 'esp.1', 'ger.1', 'ita.1', 'fra.1'].every(k => T.seen.filter(u => new URL(u).pathname === `/espn-standings/soccer/${k}/standings`).length === 1) && T.errors.length === 0, JSON.stringify(T.errors))
+    await T.page.close()
+    // the Dossier's goals per game, on the Spurs v Fulham slate row (ESPN ids 367 and 370), from the 2026-12-01 Premier League table the mock serves
+    const EPLID = 'EPL_2026-12-03_e401878749', eplBody = fx('context-2026-12-03-epl-subset.json')
+    const readGoals = P => P.page.evaluate(() => { const b = document.querySelector('#inspector-drawer [data-testid="dossier-soccer-goals"]')
+      return { block: b ? { title: b.querySelector('h3')?.textContent ?? '', rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: b.querySelector('.dossier__source')?.textContent ?? '' } : null,
+        note: document.querySelector('#inspector-drawer [data-testid="dossier-soccer-goals-cannot"]')?.textContent ?? '', open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
+    const opened = async (id, body, day = '2026-12-03', opts = {}) => { const P = await open(`/?date=${day}&game=${id}`, { lens: 'board', contextBody: body, summary: true, fpl: true, ...opts }); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(900); return P }
+    const spurs = await opened(EPLID, eplBody); const g = await readGoals(spurs)
+    check('EPL Dossier: Goals per game gives Tottenham 1.17 for and 0.92 against and Fulham 1.00 for and 1.25 against, each with its rank of the 20 clubs that have played, sourced to ESPN\'s table',
+      g.open && g.block?.title === 'Goals per game' && JSON.stringify(g.block?.rows) === JSON.stringify([['', 'Spurs', 'Fulham'], ['Goals for / game', '1.17 (#13 of 20)', '1.00 (#18 of 20)'], ['Goals against / game', '0.92 (#4 of 20)', '1.25 (#8 of 20)']])
+        && g.block?.source === 'Source: ESPN league table, season to date; goals per game played, 1 is the most scored and the fewest conceded' && g.note === '', JSON.stringify(g.block))
+    // the model's forecast pull is its own request for the Premier League's table, outside the page's memo, so the Premier League's table is asked for twice on this slate (the memo's one, and the forecast's);
+    // the single request the memo makes for a league is measured on La Liga below, which has no forecast pull
+    const tableAsks = spurs.seen.filter(u => new URL(u).pathname === '/espn-standings/soccer/eng.1/standings').length
+    check('the Premier League table is asked for twice on a Premier League slate (the page\'s memo once, the card forecast\'s own pull once) and the page has no error', tableAsks === 2 && spurs.errors.length === 0, JSON.stringify({ tableAsks, errors: spurs.errors }))
+    await spurs.page.close()
+    // La Liga: a slate row retargeted from the Spurs v Fulham capture (ESPN ids 83 Barcelona and 86 Real Madrid, from the 2026-12-03 La Liga capture); the table is asked for ONCE by the page's memo for the tab, the
+    // Dossier's standings and the goals per game together
+    const laLigaBody = (() => { const b = JSON.parse(eplBody); for (const g of b.games.regular) { Object.assign(g, { id: 'LaLiga_2026-12-03_e900001', sport: 'La Liga', league: 'La Liga', home: 'Barcelona', away: 'Real Madrid', espn_event_id: '900001', home_team_id: '83', away_team_id: '86' }) } return JSON.stringify(b) })()
+    const liga = await opened('LaLiga_2026-12-03_e900001', laLigaBody); const lg = await readGoals(liga)
+    check('La Liga Dossier: Goals per game gives Barcelona 3.87 for (#1) and 1.13 against (#5) and Real Madrid 2.53 for (#2) and 0.87 against (#1), of the 20 clubs, from ESPN\'s La Liga table',
+      lg.open && JSON.stringify(lg.block?.rows) === JSON.stringify([['', 'Barcelona', 'Real Madrid'], ['Goals for / game', '3.87 (#1 of 20)', '2.53 (#2 of 20)'], ['Goals against / game', '1.13 (#5 of 20)', '0.87 (#1 of 20)']]) && lg.note === '', JSON.stringify({ block: lg.block, note: lg.note }))
+    const ligaAsks = liga.seen.filter(u => new URL(u).pathname === '/espn-standings/soccer/esp.1/standings').length
+    check('one request to the La Liga table serves the Standings tab, the Dossier\'s standings and the goals per game, and the page has no error', ligaAsks === 1 && liga.errors.length === 0, JSON.stringify({ ligaAsks, errors: liga.errors }))
+    await liga.page.close()
+    // a row with no team ids cannot be placed in the table (the 2026-10-10 capture predates the ids)
+    const noIds = await opened('EPL_2026-10-10_e401879268', fx('context-2026-10-10-subset.json'), '2026-10-10'); const ng = await readGoals(noIds)
+    check('a slate row with no team ids says why in the goals per game block and draws no numbers',
+      ng.block === null && ng.note === 'Goals per game unavailable: Goals per game (the slate row carries no team ids to match the table\'s clubs against)' && noIds.errors.length === 0, JSON.stringify({ note: ng.note }))
+    await noIds.page.close()
+    // a sport with no table read draws neither block nor note
+    const nba = await opened('NBA_2026-10-10_e401902645', fx('context-2026-10-10-subset.json'), '2026-10-10'); const nb = await readGoals(nba)
+    check('an NBA game draws neither a goals per game block nor a note', nb.open && nb.block === null && nb.note === '' && nba.errors.length === 0, JSON.stringify({ note: nb.note }))
+    await nba.page.close()
+    // Scout's Gate C for the soccer leagues on the page: a La Liga game (Barcelona 83 against Real Madrid 86, the 2026-12-03 La Liga capture) on a listed local outlet with no odds and no series, so Gate C is the one gate
+    // that can qualify it; the clash is the capture's own (Barcelona's #1 attack, 3.87 a game, against Real Madrid's #1 defense, 0.87 conceded), and when the table cannot be read no clash is invented
+    const craftLiga = () => {
+      const b = JSON.parse(fx('context-2026-10-10-subset.json')); const g = b.games.regular.find(x => x.sport === 'EPL')
+      Object.assign(g, { id: 'LaLiga_2026-10-10_e900002', sport: 'La Liga', league: 'La Liga', home: 'Barcelona', away: 'Real Madrid', espn_event_id: '900002', home_team_id: '83', away_team_id: '86', streams: 'MSG', home_score: null, away_score: null, finalized_at: null, went_to_ot: null,
+        drama_peak: null, drama_arc: null, opening_odds: null, closing_odds: null, start_time: '2026-10-10T23:00:00.000Z' })
+      return JSON.stringify(b)
+    }
+    const scoutOf = async (opts = {}) => {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } }); const errors = []; page.on('pageerror', e => errors.push(String(e)))
+      await mockRelay(page, { contextBody: craftLiga(), ...opts }); await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z')); await page.goto(base + `/?date=${DAY}&lens=edition`, { waitUntil: 'networkidle' }); await page.waitForTimeout(400)
+      const t = await page.evaluate(() => ({ scout: (document.getElementById('panel-scout-pick') || {}).innerText || '', collapse: (document.getElementById('panel-scout-pick') || {}).getAttribute('data-collapse') })); await page.close(); return { ...t, errors }
+    }
+    const liga2 = await scoutOf()
+    check('Scout\'s Pick names the La Liga clash and credits ESPN when the league table answers', /Barcelona's #1 attack \(3\.87 goals a game\) against Real Madrid's #1 defense \(0\.87 conceded a game\) \(ESPN\)/.test(liga2.scout) && liga2.errors.length === 0, JSON.stringify(liga2))
+    const ligaDown = await scoutOf({ tableStatus: 500 })
+    check('when the league table cannot be read the La Liga game does not qualify on Gate C, and no clash is invented', !/#1 attack|goals a game/.test(ligaDown.scout) && ligaDown.collapse !== null && ligaDown.errors.length === 0, JSON.stringify(ligaDown))
+  }
+
+  // AN. The soccer rows on the Stats tab's scouting card (consumers slice 3e, the plan's EPL and "Other Soccer" rows, surface Stats tab): the same figures the Dossier draws, one row each, the HOME club named first
+  // (soccer is home-versus-away), each with its publisher beside it. Expected text is read from the capture files by a one-off script that does not use the decoders: FPL's bootstrap of 2026-12-03 and ESPN's eng.1 table as this mock serves it, the capture of 2026-12-01
+  // (Spurs 8th and Fulham's goals against #8 there; the 2026-12-03 capture has them 11th and #10, and the suite pins that one). What this proves: the thirteen rows in the card's order, the FPL tag, no request the Dossier and Scout do not already make, a refused FPL named in three notes while ESPN's rows still draw,
+  // a failed table named, and FPL arriving after the table redrawing the card by itself.
+  {
+    const eplBody = fx('context-2026-12-03-epl-subset.json')
+    const statsEpl = async (opts = {}, settle = 1500) => {
+      const P = await open(`/?date=2026-12-03`, { lens: 'pickem', contextBody: eplBody, ...opts }); await P.page.waitForSelector('#panel-stats .st-card', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(settle)
+      const cards = await P.page.evaluate(() => [...document.querySelectorAll('#panel-stats .st-card')].map(c => ({ matchup: c.getAttribute('data-matchup') ?? '',
+        rows: [...c.querySelectorAll('.st-row')].map(r => ({ label: r.querySelector('.st-row__label')?.textContent ?? '', value: r.querySelector('.st-row__value')?.textContent ?? '', tag: r.querySelector('.st-row__source')?.textContent ?? null, title: r.querySelector('.st-row__source')?.getAttribute('title') ?? null })),
+        notes: [...c.querySelectorAll('.st-card__note')].map(n => n.textContent) })))
+      const card = cards.find(c => /Spurs/.test(c.matchup) && /Fulham/.test(c.matchup)) ?? null
+      const asked = path => P.seen.map(u => new URL(u)).filter(u => u.pathname === path).length
+      const out = { card, fplAsked: asked('/fpl/bootstrap-static'), tableAsked: asked('/espn-standings/soccer/eng.1/standings'), errors: P.errors }
+      await P.page.close(); return out
+    }
+    const WANT = [
+      ['TABLE', 'Spurs: #8 | Fulham: #17'], ['PLAYED', 'Spurs: 12 | Fulham: 12'], ['GOAL DIFF', 'Spurs: +3 | Fulham: -3'], ['POINTS', 'Spurs: 18 | Fulham: 11'], ['GOALS FOR-AGAINST', 'Spurs: 14-11 | Fulham: 12-15'],
+      ['GOALS FOR / GAME', 'Spurs: 1.17 (#13 of 20) | Fulham: 1.00 (#18 of 20)'], ['GOALS AGAINST / GAME', 'Spurs: 0.92 (#4 of 20) | Fulham: 1.25 (#8 of 20)'],
+      ['SQUAD XG', 'Spurs: 16.70 (#16) | Fulham: 17.58 (#13)'], ['PLAYERS\' GOALS', 'Spurs: 13 (#16) | Fulham: 11 (#19)'],
+      ['TOP THREAT (XG + XA)', 'Spurs: Solanke (FWD) · 3.45 | Fulham: Gonzalo (FWD) · 4.82'], ['TOP CREATOR (XA)', 'Spurs: Robertson (DEF) · 1.97 | Fulham: Iwobi (MID) · 2.99'], ['IN FORM (POINTS A GAME)', 'Spurs: Maddison (MID) · 4.5 | Fulham: Muniz (FWD) · 7.2'],
+      ['FLAGGED BY FPL', 'Spurs: 5 injured · 0 doubtful · 0 suspended · 0 not available | Fulham: 4 injured · 0 doubtful · 0 suspended · 0 not available']]
+    const matchupRows = card => (card?.rows ?? []).filter(r => r.tag !== null)
+    const pairs = card => matchupRows(card).map(r => [r.label, r.value])
+    const labelsOf = card => matchupRows(card).map(r => r.label)
+    const S = await statsEpl({ fpl: true })
+    check('Stats tab, Premier League: the scouting card has thirteen matchup rows in the card\'s order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts), the home club first, each figure the Dossier\'s own',
+      S.card !== null && JSON.stringify(pairs(S.card)) === JSON.stringify(WANT) && S.card.notes.length === 0 && S.errors.length === 0, JSON.stringify({ rows: pairs(S.card), notes: S.card?.notes, errors: S.errors }))
+    check('Stats tab, Premier League: each row names its publisher beside it (ESPN for the table and the goals, FPL for the squad, players and flag rows), the full source text in the tag\'s title',
+      S.card !== null && matchupRows(S.card).filter(r => ['TABLE', 'GOALS FOR / GAME'].includes(r.label)).every(r => r.tag === 'ESPN')
+        && matchupRows(S.card).filter(r => ['SQUAD XG', 'TOP THREAT (XG + XA)', 'FLAGGED BY FPL'].includes(r.label)).length === 3 && matchupRows(S.card).filter(r => ['SQUAD XG', 'TOP THREAT (XG + XA)', 'FLAGGED BY FPL'].includes(r.label)).every(r => r.tag === 'FPL')
+        && S.card.rows.find(r => r.label === 'SQUAD XG')?.title === 'FPL (Fantasy Premier League), season to date; ranked among the 20 clubs', JSON.stringify(S.card?.rows.map(r => [r.label, r.tag, r.title])))
+    check('Stats tab, Premier League: the card asks FPL once and the eng.1 table twice (the page\'s own two pulls, the card adds none), and the page has no error', S.fplAsked === 1 && S.tableAsked === 2 && S.errors.length === 0, JSON.stringify({ fpl: S.fplAsked, table: S.tableAsked, errors: S.errors }))
+    const sDown = await statsEpl({ fpl: 'fail' })
+    check('when FPL refuses, the card keeps the seven ESPN rows (table and goals) and names each FPL block that failed in a note, with no invented number',
+      sDown.card !== null && JSON.stringify(labelsOf(sDown.card)) === JSON.stringify(WANT.slice(0, 7).map(w => w[0])) && sDown.card.notes.length === 3
+        && /^Unavailable: Premier League squad numbers \(.+\)$/.test(sDown.card.notes[0]) && /^Unavailable: Premier League key players \(.+\)$/.test(sDown.card.notes[1]) && /^Unavailable: Premier League availability \(.+\)$/.test(sDown.card.notes[2]) && sDown.errors.length === 0, JSON.stringify({ rows: labelsOf(sDown.card), notes: sDown.card?.notes }))
+    const sTable = await statsEpl({ fpl: true, tableStatus: 500 })
+    check('when the league table fails the card draws no table or goals row, says so in a note for each block that needs it, and invents nothing', sTable.card !== null && labelsOf(sTable.card).length === 0 && sTable.card.notes.length === 5 && sTable.card.notes.every(n => /^Unavailable: /.test(n)) && sTable.errors.length === 0,
+      JSON.stringify({ rows: labelsOf(sTable.card), notes: sTable.card?.notes }))
+    // the table arriving AFTER FPL (every soccer table delayed 2.5 s, and the mock then serves its older capture for them, so the figures are not asserted, only which rows draw and where): the card first says
+    // the table is not read yet, then draws its table, goals, squad and players rows by itself when the table lands (found by Rule 90: dropping the redraw after the soccer tables left every other check green)
+    const sTableLate = await statsEpl({ fpl: true, tableDelay: 2500 }, 4500)
+    check('when the league table arrives after FPL the card draws its table, goals, squad, players and flag rows when it lands, in the same place, and drops the "not read yet" notes',
+      sTableLate.card !== null && JSON.stringify(labelsOf(sTableLate.card)) === JSON.stringify(WANT.map(w => w[0])) && sTableLate.card.notes.length === 0 && sTableLate.fplAsked === 1 && sTableLate.errors.length === 0, JSON.stringify({ rows: labelsOf(sTableLate.card), notes: sTableLate.card?.notes }))
+    // FPL arriving AFTER the table (a delayed route): the card first says FPL is not read yet, then draws its rows when FPL lands, with the table rows still in place
+    const sLate = await statsEpl({ fpl: true, fplDelay: 2500 }, 4500)
+    check('when FPL arrives after the table the card draws its squad, players and flag rows when it lands, in the same place, and drops the "not read yet" notes',
+      sLate.card !== null && JSON.stringify(pairs(sLate.card)) === JSON.stringify(WANT) && sLate.card.notes.length === 0 && sLate.fplAsked === 1 && sLate.errors.length === 0, JSON.stringify({ rows: labelsOf(sLate.card), notes: sLate.card?.notes }))
   }
 
   console.log(`\n${pass}/${total} checks passed`)

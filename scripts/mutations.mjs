@@ -6659,8 +6659,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-std-tables-tab-last",
   "file": "src/Tables.fs",
   "claim": "the NFL tab is last, not after the NHL",
-  "find": "let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl ]",
-  "replace": "let all = [ Nba; Nhl; Mls; Epl; Ucl; Nfl ]",
+  "find": "let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl; Championship; LaLiga; Bundesliga; SerieA; Ligue1 ]",
+  "replace": "let all = [ Nba; Nhl; Mls; Epl; Ucl; Championship; LaLiga; Bundesliga; SerieA; Ligue1; Nfl ]",
   "caughtBy": "the NFL is a tab of its own",
   "origin": "field-tonight"
  },
@@ -6893,8 +6893,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-clash-nofeeds-nfl-answered",
   "file": "src/Scout.fs",
   "claim": "a caller that predates the NFL feed gets an answered, failed feed",
-  "find": "NflClash = Clash.NflNotRead; Stakes",
-  "replace": "NflClash = Clash.NflAnswered(Clash.Failed \"x\", Clash.Failed \"x\"); Stakes",
+  "find": "NflClash = Clash.NflNotRead; Soccer",
+  "replace": "NflClash = Clash.NflAnswered(Clash.Failed \"x\", Clash.Failed \"x\"); Soccer",
   "caughtBy": "Scout.noFeeds reads nothing for the NFL either",
   "origin": "field-tonight"
  },
@@ -6902,8 +6902,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
   "file": "src/Scout.fs",
   "claim": "the gate list is built without the NFL feed",
-  "find": "gateClashFor feeds.Clash feeds.NflClash game",
-  "replace": "gateClashFor feeds.Clash Clash.NflNotRead game",
+  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer game",
+  "replace": "gateClashFor feeds.Clash Clash.NflNotRead feeds.Soccer game",
   "caughtBy": "the NFL feed in the Feeds record reaches Gate C",
   "origin": "field-tonight"
  },
@@ -7001,8 +7001,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-rows-before-payload",
   "file": "src/StatsView.fs",
   "claim": "the matchup rows come before the payload's own",
-  "find": "{ report with Rows = report.Rows @ rows }, notes",
-  "replace": "{ report with Rows = rows @ report.Rows }, notes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
+  "replace": "{ report with Rows = nflRows @ soccerRows @ report.Rows }, nflNotes @ soccerNotes",
   "caughtBy": "the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -7010,8 +7010,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-payload-rows-dropped",
   "file": "src/StatsView.fs",
   "claim": "the payload's own rows are replaced by the matchup rows",
-  "find": "{ report with Rows = report.Rows @ rows }, notes",
-  "replace": "{ report with Rows = rows }, notes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
+  "replace": "{ report with Rows = nflRows @ soccerRows }, nflNotes @ soccerNotes",
   "caughtBy": "the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -7028,8 +7028,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-is-pinned",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says it was pinned to a capture",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7037,8 +7037,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-standings-failed",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says its standings failed",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7580,6 +7580,1086 @@ export const MUTATIONS = [
   "find": "HomeTeamId = get.Optional.Field \"home_team_id\" Decode.string",
   "replace": "HomeTeamId = Some(get.Optional.Field \"home_team_id\" Decode.string |> Option.defaultValue \"\")",
   "caughtBy": "a null or an absent team id is None",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-first-child-only",
+  "file": "src/Standings.fs",
+  "claim": "a league table is read from its first conference or group only",
+  "find": "    Decode.field \"children\" (Decode.list (Decode.at [ \"standings\"; \"entries\" ] (Decode.list soccerEntryDecoder)))\n    |> Decode.map List.concat\n",
+  "replace": "    Decode.field \"children\" (Decode.index 0 (Decode.at [ \"standings\"; \"entries\" ] (Decode.list soccerEntryDecoder)))\n",
+  "caughtBy": "conferences are ONE list of clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-id-from-abbreviation",
+  "file": "src/Standings.fs",
+  "claim": "a club's team id is read from its abbreviation",
+  "find": "t.Required.Field \"id\" Decode.string,",
+  "replace": "t.Required.Field \"abbreviation\" Decode.string,",
+  "caughtBy": "the Premier League's first club is Arsenal",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-played-from-points",
+  "file": "src/Standings.fs",
+  "claim": "games played is read from the points stat",
+  "find": "                count \"gamesPlayed\" |> Result.bind (fun played ->\n",
+  "replace": "                count \"points\" |> Result.bind (fun played ->\n",
+  "caughtBy": "the Premier League's first club is Arsenal",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-goals-swapped",
+  "file": "src/Standings.fs",
+  "claim": "goals for and goals against are read from each other's stat",
+  "find": "                count \"pointsFor\" |> Result.bind (fun goalsFor ->\n                count \"pointsAgainst\" |> Result.map (fun goalsAgainst ->\n",
+  "replace": "                count \"pointsAgainst\" |> Result.bind (fun goalsFor ->\n                count \"pointsFor\" |> Result.map (fun goalsAgainst ->\n",
+  "caughtBy": "the Premier League's first club is Arsenal",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-negative-count-accepted",
+  "file": "src/Standings.fs",
+  "claim": "a count below zero is read as a count",
+  "find": "if n >= 0 then Ok n else Error(sprintf \"stat \\\"%s\\\" is %d, below zero\" name n))\n",
+  "replace": "Ok n)\n",
+  "caughtBy": "a payload that is not a table is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-blank-id-accepted",
+  "file": "src/Standings.fs",
+  "claim": "a blank team id is a team id",
+  "find": "if id.Trim() = \"\" then Error \"the team id is blank\"",
+  "replace": "if false then Error \"the team id is blank\"",
+  "caughtBy": "a payload that is not a table is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-duplicate-ids-accepted",
+  "file": "src/Standings.fs",
+  "claim": "two rows under one team id are a table",
+  "find": "            | ids -> Decode.fail (sprintf \"more than one row answers to team id: %s\" (String.concat \", \" ids)))",
+  "replace": "            | _ -> Decode.succeed rows)",
+  "caughtBy": "a payload that is not a table is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-table-empty-accepted",
+  "file": "src/Standings.fs",
+  "claim": "a table with no entries is a table",
+  "find": "        match rows with\n        | [] -> Decode.fail \"the table has no entries\"",
+  "replace": "        match rows with\n        | [] -> Decode.succeed rows",
+  "caughtBy": "a payload that is not a table is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-league-la-liga-is-serie-a",
+  "file": "src/Soccer.fs",
+  "claim": "La Liga is read through Serie A's table",
+  "find": "    | Sport.LaLiga -> Some \"esp.1\"",
+  "replace": "    | Sport.LaLiga -> Some \"ita.1\"",
+  "caughtBy": "the sports whose tables are read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-league-europa-league-read",
+  "file": "src/Soccer.fs",
+  "claim": "the Europa League is read through the Champions League table",
+  "find": "    | Sport.UEFAChampionsLeague -> Some \"uefa.champions\"\n    | _ -> None",
+  "replace": "    | Sport.UEFAChampionsLeague -> Some \"uefa.champions\"\n    | Sport.UEFAEuropaLeague -> Some \"uefa.champions\"\n    | _ -> None",
+  "caughtBy": "the sports whose tables are read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-route-path-changed",
+  "file": "src/Soccer.fs",
+  "claim": "the route is not the one the Standings tab pulls",
+  "find": "sprintf \"/espn-standings/soccer/%s/standings\" key",
+  "replace": "sprintf \"/espn-standings/soccer/%s/table\" key",
+  "caughtBy": "the route is the one the Standings tab already pulls",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rows-not-asked-is-empty-table",
+  "file": "src/Soccer.fs",
+  "claim": "a table that was not asked for is an empty table",
+  "find": "            | None -> Error(sprintf \"the %s table (not asked for)\" key)",
+  "replace": "            | None -> Ok []",
+  "caughtBy": "a sport's table is Ok when read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rows-failed-reason-lost",
+  "file": "src/Soccer.fs",
+  "claim": "a failed table's reason is replaced by a generic one",
+  "find": "            | Some(Failed why) -> Error(sprintf \"the %s table (%s)\" key why)",
+  "replace": "            | Some(Failed _) -> Error(sprintf \"the %s table (%s)\" key \"unreadable\")",
+  "caughtBy": "a sport's table is Ok when read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-tableof-failed-pull-is-empty",
+  "file": "src/Soccer.fs",
+  "claim": "a failed pull is an empty table",
+  "find": "    | Error why -> Failed why\n    | Ok text ->",
+  "replace": "    | Error _ -> Loaded []\n    | Ok text ->",
+  "caughtBy": "a body read from the relay becomes a Loaded table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-tableof-undecodable-is-empty",
+  "file": "src/Soccer.fs",
+  "claim": "a body that does not decode is an empty table",
+  "find": "        | Ok rows -> Loaded rows\n        | Error why -> Failed why",
+  "replace": "        | Ok rows -> Loaded rows\n        | Error _ -> Loaded []",
+  "caughtBy": "a body read from the relay becomes a Loaded table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clubs-same-id-both-sides-allowed",
+  "file": "src/Soccer.fs",
+  "claim": "a slate row naming one club on both sides is read",
+  "find": "    | Some h, Some a when h = a -> Error(sprintf \"the slate row names team id %s on both sides\" h)\n",
+  "replace": "",
+  "caughtBy": "a game's clubs are placed by the slate row's ESPN team ids",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clubs-home-away-swapped",
+  "file": "src/Soccer.fs",
+  "claim": "the home club is returned second",
+  "find": "        | Ok hr, Ok ar -> Ok(hr, ar)",
+  "replace": "        | Ok hr, Ok ar -> Ok(ar, hr)",
+  "caughtBy": "a game's clubs are placed by the slate row's ESPN team ids",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clubs-no-ids-reason-lost",
+  "file": "src/Soccer.fs",
+  "claim": "a slate row with no ids is refused without saying why",
+  "find": "    | _ -> Error noTeamIds\n\n/// One club",
+  "replace": "    | _ -> Error \"no ids\"\n\n/// One club",
+  "caughtBy": "a game's clubs are placed by the slate row's ESPN team ids",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rates-on-totals",
+  "file": "src/Soccer.fs",
+  "claim": "goals per game is the season total",
+  "find": "let perGame goals (r: SoccerRow) = float goals / float r.Played",
+  "replace": "let perGame goals (r: SoccerRow) = float goals",
+  "caughtBy": "goals per game are goals over games PLAYED",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rates-zero-played-not-refused",
+  "file": "src/Soccer.fs",
+  "claim": "a club with no games has a rate",
+  "find": "    if club.Played = 0 then",
+  "replace": "    if club.Played < 0 then",
+  "caughtBy": "a club that has played no games has no rate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rates-attack-ties-not-shared",
+  "file": "src/Soccer.fs",
+  "claim": "clubs level on goals for per game do not share a rank",
+  "find": "forOf r > forOf club",
+  "replace": "forOf r >= forOf club",
+  "caughtBy": "goals per game and the ranks of the clubs that have played",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rates-defence-reversed",
+  "file": "src/Soccer.fs",
+  "claim": "the most goals against per game is the best defence",
+  "find": "againstOf r < againstOf club",
+  "replace": "againstOf r > againstOf club",
+  "caughtBy": "goals per game and the ranks of the clubs that have played",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-rates-unplayed-clubs-ranked",
+  "file": "src/Soccer.fs",
+  "claim": "a club with no games is ranked among the rest",
+  "find": "let played = rows |> List.filter (fun r -> r.Played > 0)",
+  "replace": "let played = rows",
+  "caughtBy": "a club that has played no games has no rate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-decimal-exponent-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "a number written with an exponent is a plain decimal",
+  "find": "Regex(\"^-?[0-9]+(\\\\.[0-9]+)?$\")",
+  "replace": "Regex(\"^-?[0-9]+(\\\\.[0-9]+)?([eE][0-9]+)?$\")",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-negative-decimal-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "an expected value below zero is read",
+  "find": "if v >= 0.0 then Decode.succeed v",
+  "replace": "if v >= -1000.0 then Decode.succeed v",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-negative-count-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "a count below zero is read",
+  "find": "if n >= 0 then Decode.succeed n else Decode.fail (sprintf \"%s is %d, below zero\" label n)",
+  "replace": "Decode.succeed n",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-position-3-is-forward",
+  "file": "src/Fpl.fs",
+  "claim": "a midfielder is read as a forward",
+  "find": "| 3 -> Decode.succeed Midfielder",
+  "replace": "| 3 -> Decode.succeed Forward",
+  "caughtBy": "the players FPL flags",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-status-u-is-available",
+  "file": "src/Fpl.fs",
+  "claim": "a player who has left is available",
+  "find": "| \"u\" -> Decode.succeed Left",
+  "replace": "| \"u\" -> Decode.succeed Available",
+  "caughtBy": "a player who has left (status u)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-status-n-is-available",
+  "file": "src/Fpl.fs",
+  "claim": "a player not available is available",
+  "find": "| \"n\" -> Decode.succeed NotAvailable",
+  "replace": "| \"n\" -> Decode.succeed Available",
+  "caughtBy": "doubtful, injured, not available and suspended",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-status-unknown-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "a status FPL does not use is read as available",
+  "find": "| other -> Decode.fail (sprintf \"%s has status \\\"%s\\\", not one of a, d, i, n, s, u\" label other))",
+  "replace": "| _ -> Decode.succeed Available)",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-club-count-unchecked",
+  "file": "src/Fpl.fs",
+  "claim": "a table of any number of clubs is FPL's",
+  "find": "if List.length clubs <> CLUBS then",
+  "replace": "if false then",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-club-id-repeat-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "two clubs under one id are accepted",
+  "find": "repeated (fun (c: Club) -> c.Id) clubs",
+  "replace": "repeated (fun (c: Club) -> c.Id) (List.truncate 0 clubs)",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-club-short-repeat-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "two clubs under one short name are accepted",
+  "find": "repeated (fun (c: Club) -> c.Short) clubs",
+  "replace": "repeated (fun (c: Club) -> c.Short) (List.truncate 0 clubs)",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-player-id-repeat-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "two players under one id are accepted",
+  "find": "repeated (fun (p: Player) -> p.Id) players with",
+  "replace": "repeated (fun (p: Player) -> p.Id) (List.truncate 0 players) with",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-stranger-player-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "a player on no club of the table is accepted",
+  "find": "let strangers = players |> List.filter (fun p -> not (Set.contains p.Club ids))",
+  "replace": "let strangers = players |> List.filter (fun p -> false)",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-no-players-accepted",
+  "file": "src/Fpl.fs",
+  "claim": "a body with no players is FPL's",
+  "find": "| [], _ -> Decode.fail \"FPL lists no players\"",
+  "replace": "| [], _ -> Decode.succeed { Clubs = clubs; Players = players }",
+  "caughtBy": "a body that is not FPL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-abbrev-city-pair-lost",
+  "file": "src/Fpl.fs",
+  "claim": "ESPN's MNC is not joined to FPL's MCI",
+  "find": "[ (\"MNC\", \"MCI\"); (\"MAN\", \"MUN\") ]",
+  "replace": "[ (\"MAN\", \"MUN\") ]",
+  "caughtBy": "an ESPN abbreviation names its FPL club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-abbrev-united-pair-lost",
+  "file": "src/Fpl.fs",
+  "claim": "ESPN's MAN is not joined to FPL's MUN",
+  "find": "[ (\"MNC\", \"MCI\"); (\"MAN\", \"MUN\") ]",
+  "replace": "[ (\"MNC\", \"MCI\") ]",
+  "caughtBy": "an ESPN abbreviation names its FPL club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-abbrev-unplaced-guessed",
+  "file": "src/Fpl.fs",
+  "claim": "an abbreviation that names no club is given the first club",
+  "find": "| None -> Error(sprintf \"ESPN's abbreviation %s names no FPL club\" abbrev)",
+  "replace": "| None -> Ok(List.head b.Clubs)",
+  "caughtBy": "an ESPN abbreviation names its FPL club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-xg-truncated-not-rounded",
+  "file": "src/Fpl.fs",
+  "claim": "expected goals are cut to hundredths instead of rounded",
+  "find": "int (System.Math.Round(value p * 100.0))",
+  "replace": "int (value p * 100.0)",
+  "caughtBy": "each club's expected goals",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-xg-rank-ascending",
+  "file": "src/Fpl.fs",
+  "claim": "the club with the least expected goals ranks first",
+  "find": "xgOf c > xgOf club",
+  "replace": "xgOf c < xgOf club",
+  "caughtBy": "each club's expected goals",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-xg-rank-ties-not-shared",
+  "file": "src/Fpl.fs",
+  "claim": "clubs level on expected goals do not share a rank",
+  "find": "xgOf c > xgOf club",
+  "replace": "xgOf c >= xgOf club",
+  "caughtBy": "each club's expected goals",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-goals-rank-ascending",
+  "file": "src/Fpl.fs",
+  "claim": "the club with the fewest goals ranks first",
+  "find": "goalsOf c > goalsOf club",
+  "replace": "goalsOf c < goalsOf club",
+  "caughtBy": "each club's expected goals",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-goals-without-left",
+  "file": "src/Fpl.fs",
+  "claim": "a departed player's goals are not the club's",
+  "find": "let goalsOf (c: Club) = ofClub c |> List.sumBy (fun p -> p.Goals)",
+  "replace": "let goalsOf (c: Club) = ofClub c |> List.filter (fun p -> p.Status <> Left) |> List.sumBy (fun p -> p.Goals)",
+  "caughtBy": "a player who has left (status u)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-xg-without-left",
+  "file": "src/Fpl.fs",
+  "claim": "a departed player's expected goals are not the club's",
+  "find": "let xgOf (c: Club) = hundredths (fun p -> p.Xg) (ofClub c)",
+  "replace": "let xgOf (c: Club) = hundredths (fun p -> p.Xg) (ofClub c |> List.filter (fun p -> p.Status <> Left))",
+  "caughtBy": "a player who has left (status u)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-leaders-include-left",
+  "file": "src/Fpl.fs",
+  "claim": "a player who has left can lead his old club",
+  "find": "let here = mine |> List.filter (fun p -> p.Status <> Left)",
+  "replace": "let here = mine",
+  "caughtBy": "a player who has left (status u)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-standout-zero-allowed",
+  "file": "src/Fpl.fs",
+  "claim": "a player on zero can lead a measure",
+  "find": "List.filter (fun p -> value p > 0.0)",
+  "replace": "List.filter (fun p -> value p >= 0.0)",
+  "caughtBy": "a measure no player of the club is above zero on has no leader",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-standout-tie-first-only",
+  "file": "src/Fpl.fs",
+  "claim": "a tie at the top names one player",
+  "find": "candidates |> List.filter (fun p -> value p = top) |> List.sortBy (fun p -> -p.Minutes, p.Name)",
+  "replace": "candidates |> List.filter (fun p -> value p = top) |> List.sortBy (fun p -> -p.Minutes, p.Name) |> List.truncate 1",
+  "caughtBy": "a tie at the top is named whole",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-standout-tie-fewest-minutes-first",
+  "file": "src/Fpl.fs",
+  "claim": "a tie is ordered fewest minutes first",
+  "find": "candidates |> List.filter (fun p -> value p = top) |> List.sortBy (fun p -> -p.Minutes, p.Name)",
+  "replace": "candidates |> List.filter (fun p -> value p = top) |> List.sortBy (fun p -> p.Minutes, p.Name)",
+  "caughtBy": "a tie at the top is named whole",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-unavailable-fewest-minutes-first",
+  "file": "src/Fpl.fs",
+  "claim": "the flagged players are ordered fewest minutes first",
+  "find": "        |> List.filter (fun p -> p.Status = Doubtful || p.Status = Injured || p.Status = NotAvailable || p.Status = Suspended)\n        |> List.sortBy (fun p -> -p.Minutes, p.Name)",
+  "replace": "        |> List.filter (fun p -> p.Status = Doubtful || p.Status = Injured || p.Status = NotAvailable || p.Status = Suspended)\n        |> List.sortBy (fun p -> p.Minutes, p.Name)",
+  "caughtBy": "doubtful, injured, not available and suspended are flagged",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-unavailable-drops-suspended",
+  "file": "src/Fpl.fs",
+  "claim": "a suspended player is not flagged",
+  "find": " || p.Status = NotAvailable || p.Status = Suspended)",
+  "replace": " || p.Status = NotAvailable)",
+  "caughtBy": "doubtful, injured, not available and suspended are flagged",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-unavailable-drops-doubtful",
+  "file": "src/Fpl.fs",
+  "claim": "a doubtful player is not flagged",
+  "find": "p.Status = Doubtful || p.Status = Injured",
+  "replace": "p.Status = Injured",
+  "caughtBy": "doubtful, injured, not available and suspended are flagged",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-unavailable-includes-available",
+  "file": "src/Fpl.fs",
+  "claim": "an available player is flagged",
+  "find": "p.Status = Doubtful || p.Status = Injured",
+  "replace": "p.Status = Available || p.Status = Doubtful || p.Status = Injured",
+  "caughtBy": "doubtful, injured, not available and suspended are flagged",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-threat-from-xg-only",
+  "file": "src/Fpl.fs",
+  "claim": "the top threat is the expected goals alone",
+  "find": "Threat = standout (fun p -> p.Xgi) here",
+  "replace": "Threat = standout (fun p -> p.Xg) here",
+  "caughtBy": "the top threat (expected goals + assists)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-creator-from-involvements",
+  "file": "src/Fpl.fs",
+  "claim": "the top creator is the expected goal involvements",
+  "find": "Creator = standout (fun p -> p.Xa) here",
+  "replace": "Creator = standout (fun p -> p.Xgi) here",
+  "caughtBy": "the top threat (expected goals + assists)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-inform-from-xg",
+  "file": "src/Fpl.fs",
+  "claim": "the in-form player is read from expected goals",
+  "find": "InForm = standout (fun p -> p.Form) here",
+  "replace": "InForm = standout (fun p -> p.Xg) here",
+  "caughtBy": "the top threat (expected goals + assists)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-pinned-is-not-read",
+  "file": "src/Fpl.fs",
+  "claim": "a pinned page reads as not asked",
+  "find": "let pinned : Feed = Answered(Error \"not fetched on a pinned capture\")",
+  "replace": "let pinned : Feed = NotRead",
+  "caughtBy": "a page pinned to a capture has read nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-xg-rank-column-wrong",
+  "file": "src/Splits.fs",
+  "claim": "the squad xG is printed with the goals rank",
+  "find": "sprintf \"%.2f (#%d)\" s.Xg s.XgRank",
+  "replace": "sprintf \"%.2f (#%d)\" s.Xg s.GoalsRank",
+  "caughtBy": "EPL Dossier, squad numbers",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-also-championship",
+  "file": "src/Splits.fs",
+  "claim": "the Championship is given Premier League blocks",
+  "find": "    match g.Sport with\n    | Sport.EPL ->\n        match fpl with",
+  "replace": "    match g.Sport with\n    | Sport.EPL | Sport.EFLChampionship ->\n        match fpl with",
+  "caughtBy": "a game that is not the Premier League draws nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-not-read-is-not-applicable",
+  "file": "src/Splits.fs",
+  "claim": "an unread FPL feed draws nothing",
+  "find": "| Fpl.NotRead -> Cannot(sprintf \"%s (not read yet)\" what)",
+  "replace": "| Fpl.NotRead -> NotApplicable",
+  "caughtBy": "a block that cannot be drawn says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-fpl-reason-lost",
+  "file": "src/Splits.fs",
+  "claim": "FPL's refusal reason is replaced by a generic one",
+  "find": "| Fpl.Answered(Error why) -> Cannot(sprintf \"%s (%s)\" what why)",
+  "replace": "| Fpl.Answered(Error _) -> Cannot(sprintf \"%s (unavailable)\" what)",
+  "caughtBy": "a block that cannot be drawn says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-placing-reason-lost",
+  "file": "src/Splits.fs",
+  "claim": "the reason the clubs could not be placed is lost",
+  "find": "| Error why -> Cannot(sprintf \"%s (placing the clubs: %s)\" what why)",
+  "replace": "| Error _ -> Cannot(sprintf \"%s (placing the clubs)\" what)",
+  "caughtBy": "a block that cannot be drawn says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-abbrev-reason-lost",
+  "file": "src/Splits.fs",
+  "claim": "the reason an abbreviation placed no FPL club is lost",
+  "find": "                | Error why, _\n                | _, Error why -> Cannot(sprintf \"%s (%s)\" what why)",
+  "replace": "                | Error _, _\n                | _, Error _ -> Cannot(sprintf \"%s (no FPL club)\" what)",
+  "caughtBy": "a block that cannot be drawn says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "the home club's squad is set in the away column",
+  "find": "| Ok hc, Ok ac -> build (Fpl.squadFor b hc) (Fpl.squadFor b ac)",
+  "replace": "| Ok hc, Ok ac -> build (Fpl.squadFor b ac) (Fpl.squadFor b hc)",
+  "caughtBy": "EPL Dossier",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-suspended-flag-lost",
+  "file": "src/Splits.fs",
+  "claim": "a suspended player is not marked in the cell",
+  "find": "| Fpl.Suspended -> \" — suspended\"",
+  "replace": "| Fpl.Suspended -> \"\"",
+  "caughtBy": "EPL Dossier, key players",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-tie-first-only",
+  "file": "src/Splits.fs",
+  "claim": "a tie is named by its first player in the cell",
+  "find": "let who = top.Who |> List.map (fun p ->",
+  "replace": "let who = top.Who |> List.truncate 1 |> List.map (fun p ->",
+  "caughtBy": "EPL Dossier, key players",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-none-above-zero-blank",
+  "file": "src/Splits.fs",
+  "claim": "a club with no leader is a blank cell",
+  "find": "| None -> \"none above 0\"",
+  "replace": "| None -> \"\"",
+  "caughtBy": "the words the real capture never needs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-no-reason-blank",
+  "file": "src/Splits.fs",
+  "claim": "a flagged player with no news has no reason shown",
+  "find": "(if p.News.Trim() = \"\" then \"no reason given\" else p.News.Trim())",
+  "replace": "(p.News.Trim())",
+  "caughtBy": "the words the real capture never needs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-fpl-epl-none-flagged-blank",
+  "file": "src/Splits.fs",
+  "claim": "a club with no one flagged is a blank cell",
+  "find": "if List.isEmpty s.Unavailable then \"none flagged by FPL\"",
+  "replace": "if List.isEmpty s.Unavailable then \"\"",
+  "caughtBy": "EPL Dossier, availability",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-not-applicable-lost",
+  "file": "src/Splits.fs",
+  "claim": "a sport with no table read is given a Cannot instead of nothing",
+  "find": "match Soccer.leagueOf g.Sport with\n    | None -> NotApplicable\n    | Some _ ->\n        let placed",
+  "replace": "match Soccer.leagueOf g.Sport with\n    | None -> Cannot \"no table\"\n    | Some _ ->\n        let placed",
+  "caughtBy": "Goals per game: a sport no table is read for draws nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "the home club's rates are set in the away column",
+  "find": "match Soccer.ratesOf rows h, Soccer.ratesOf rows a with\n            | Ok hr, Ok ar ->",
+  "replace": "match Soccer.ratesOf rows a, Soccer.ratesOf rows h with\n            | Ok hr, Ok ar ->",
+  "caughtBy": "Goals per game, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-placing-reason-lost",
+  "file": "src/Splits.fs",
+  "claim": "the reason the clubs could not be placed is replaced by a generic one",
+  "find": "        | Error why -> Cannot(sprintf \"Goals per game (%s)\" why)\n        | Ok(rows, h, a) ->",
+  "replace": "        | Error _ -> Cannot \"Goals per game (unavailable)\"\n        | Ok(rows, h, a) ->",
+  "caughtBy": "Goals per game: a block that cannot be drawn says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-rate-reason-lost",
+  "file": "src/Splits.fs",
+  "claim": "the reason a club has no rate is replaced by a generic one",
+  "find": "            | Error why, _\n            | _, Error why -> Cannot(sprintf \"Goals per game (%s)\" why)\n",
+  "replace": "            | Error _, _\n            | _, Error _ -> Cannot \"Goals per game (no rate)\"\n",
+  "caughtBy": "Goals per game: a block that cannot be drawn says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-for-uses-against-rank",
+  "file": "src/Splits.fs",
+  "claim": "the goals-for row prints the goals-against rank",
+  "find": "rateCell r.ForPerGame r.ForRank r.Of",
+  "replace": "rateCell r.ForPerGame r.AgainstRank r.Of",
+  "caughtBy": "Goals per game, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-against-uses-for-rate",
+  "file": "src/Splits.fs",
+  "claim": "the goals-against row prints the goals-for rate",
+  "find": "rateCell r.AgainstPerGame r.AgainstRank r.Of",
+  "replace": "rateCell r.ForPerGame r.AgainstRank r.Of",
+  "caughtBy": "Goals per game, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-denominator-off-by-one",
+  "file": "src/Splits.fs",
+  "claim": "the number of clubs ranked is printed one too many",
+  "find": "sprintf \"%.2f (#%d of %d)\" value rank ofClubs",
+  "replace": "sprintf \"%.2f (#%d of %d)\" value rank (ofClubs + 1)",
+  "caughtBy": "Goals per game, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-one-decimal",
+  "file": "src/Splits.fs",
+  "claim": "the rate is printed to one place",
+  "find": "sprintf \"%.2f (#%d of %d)\" value rank ofClubs",
+  "replace": "sprintf \"%.1f (#%d of %d)\" value rank ofClubs",
+  "caughtBy": "Goals per game, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-laliga-sport-is-serie-a",
+  "file": "src/Tables.fs",
+  "claim": "the La Liga tab is the Serie A sport",
+  "find": "    | LaLiga -> Sport.LaLiga\n",
+  "replace": "    | LaLiga -> Sport.SerieA\n",
+  "caughtBy": "Tables: the five domestic soccer leagues are tabs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-ligue1-route-is-bundesliga",
+  "file": "src/Tables.fs",
+  "claim": "the Ligue 1 tab pulls the Bundesliga table",
+  "find": "| Ligue1 -> \"/espn-standings/soccer/fra.1/standings\"",
+  "replace": "| Ligue1 -> \"/espn-standings/soccer/ger.1/standings\"",
+  "caughtBy": "Tables: the five domestic soccer leagues are tabs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-championship-label-changed",
+  "file": "src/Tables.fs",
+  "claim": "the Championship tab is labelled otherwise",
+  "find": "| Championship -> \"EFL Championship\"\n    | LaLiga -> \"La Liga\"",
+  "replace": "| Championship -> \"Championship\"\n    | LaLiga -> \"La Liga\"",
+  "caughtBy": "Tables: the five domestic soccer leagues are tabs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-domestic-cutline-invented",
+  "file": "src/Tables.fs",
+  "claim": "a domestic league is given a cutline no feed names",
+  "find": "soccer league games heading [] rows",
+  "replace": "soccer league games heading [ 4 ] rows",
+  "caughtBy": "Tables.build, the domestic leagues: each real capture is one table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-serie-a-heading-wrong",
+  "file": "src/Tables.fs",
+  "claim": "the Serie A table is headed otherwise",
+  "find": "ofDomestic SerieA \"Serie A\" games",
+  "replace": "ofDomestic SerieA \"Serie B\" games",
+  "caughtBy": "Tables.build, the domestic leagues: each real capture is one table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-goals-tab-order-changed",
+  "file": "src/Tables.fs",
+  "claim": "Ligue 1 comes before Serie A in tab order",
+  "find": "Bundesliga; SerieA; Ligue1 ]",
+  "replace": "Bundesliga; Ligue1; SerieA ]",
+  "caughtBy": "Tables.defaultLeague: a slate of only a Bundesliga game opens",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-attack-from-goals-against",
+  "file": "src/Clash.fs",
+  "claim": "a club's attack is its goals against per game",
+  "find": "Attack = float r.GoalsFor / float r.Played;",
+  "replace": "Attack = float r.GoalsAgainst / float r.Played;",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-defence-from-goals-for",
+  "file": "src/Clash.fs",
+  "claim": "a club's defense is its goals for per game",
+  "find": "Defence = float r.GoalsAgainst / float r.Played }",
+  "replace": "Defence = float r.GoalsFor / float r.Played }",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-attack-on-totals",
+  "file": "src/Clash.fs",
+  "claim": "a club's attack is its season total of goals for",
+  "find": "Attack = float r.GoalsFor / float r.Played;",
+  "replace": "Attack = float r.GoalsFor;",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-defence-higher-is-better",
+  "file": "src/Clash.fs",
+  "claim": "the best defense is the one that concedes the MOST",
+  "find": "(fun (t: SoccerTeam) -> t.Defence) true false",
+  "replace": "(fun (t: SoccerTeam) -> t.Defence) true true",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-attack-lower-is-better",
+  "file": "src/Clash.fs",
+  "claim": "the best attack is the one that scores the FEWEST",
+  "find": "(fun (t: SoccerTeam) -> t.Defence) true false",
+  "replace": "(fun (t: SoccerTeam) -> t.Defence) false false",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-unplayed-ranked-as-zero",
+  "file": "src/Clash.fs",
+  "claim": "a club with no games is ranked on a rate of zero",
+  "find": "let team (r: SoccerRow) = { Club = r; Attack = float r.GoalsFor / float r.Played; Defence = float r.GoalsAgainst / float r.Played }\n            soccerClash (rows |> List.filter (fun r -> r.Played > 0) |> List.map team) (team h) (team a)",
+  "replace": "let team (r: SoccerRow) = { Club = r; Attack = (if r.Played = 0 then 0.0 else float r.GoalsFor / float r.Played); Defence = (if r.Played = 0 then 0.0 else float r.GoalsAgainst / float r.Played) }\n            soccerClash (rows |> List.map team) (team h) (team a)",
+  "caughtBy": "a club that has played no games is left out of the ranking",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-unplayed-club-is-no-clash",
+  "file": "src/Clash.fs",
+  "claim": "a club with no games is a defined no",
+  "find": "        | Error why, _\n        | _, Error why -> Cannot(sprintf \"soccer goals per game (%s)\" why)\n        | Ok _, Ok _ ->",
+  "replace": "        | Error _, _\n        | _, Error _ -> NoClash \"no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)\"\n        | Ok _, Ok _ ->",
+  "caughtBy": "a gate that cannot be answered says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-placing-reason-lost",
+  "file": "src/Clash.fs",
+  "claim": "the reason the clubs could not be placed is replaced by a generic one",
+  "find": "    | Error why -> Cannot(sprintf \"soccer goals per game (%s)\" why)\n    | Ok(rows, h, a) ->",
+  "replace": "    | Error _ -> Cannot \"soccer goals per game (unavailable)\"\n    | Ok(rows, h, a) ->",
+  "caughtBy": "a gate that cannot be answered says why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-no-clash-text-changed",
+  "file": "src/Clash.fs",
+  "claim": "the defined no is worded otherwise",
+  "find": "    | None -> NoClash \"no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
+  "replace": "    | None -> NoClash \"no clash\"",
+  "caughtBy": "a matchup with no top-5 attack meeting",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-possessive-dropped",
+  "file": "src/Clash.fs",
+  "claim": "the attacker is named without its possessive",
+  "find": "(possessive att.Club.Team) aRank att.Attack",
+  "replace": "att.Club.Team aRank att.Attack",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-one-decimal",
+  "file": "src/Clash.fs",
+  "claim": "the attack is printed to one place",
+  "find": "%s #%d attack (%.2f goals a game)",
+  "replace": "%s #%d attack (%.1f goals a game)",
+  "caughtBy": "Gate C, soccer, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-only-home-direction",
+  "file": "src/Clash.fs",
+  "claim": "only the home side's attack is tried",
+  "find": "best (List.choose id [ go home away; go away home ])",
+  "replace": "best (List.choose id [ go home away ])",
+  "caughtBy": "when both directions qualify the stronger kind wins",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-away-direction-first",
+  "file": "src/Clash.fs",
+  "claim": "the away side's attack is tried first, so it wins a tie",
+  "find": "best (List.choose id [ go home away; go away home ])",
+  "replace": "best (List.choose id [ go away home; go home away ])",
+  "caughtBy": "two clubs level on every rate tie",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-dispatch-lost",
+  "file": "src/Scout.fs",
+  "claim": "a soccer game is judged by the NBA/NHL dispatcher",
+  "find": "        | sport when (Soccer.leagueOf sport).IsSome -> Clash.soccerClashFor soccer game\n",
+  "replace": "",
+  "caughtBy": "Scout.gateClashFor: a soccer game reads the soccer feed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-soccer-feed-dropped",
+  "file": "src/Scout.fs",
+  "claim": "the Feeds record's soccer feed is not passed to Gate C",
+  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer game",
+  "replace": "gateClashFor feeds.Clash feeds.NflClash Soccer.NotRead game",
+  "caughtBy": "the soccer feed in the Feeds record reaches Gate C",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-soccer-clash-nofeeds-soccer-answered",
+  "file": "src/Scout.fs",
+  "claim": "noFeeds has read an empty set of soccer tables",
+  "find": "Soccer = Soccer.NotRead; Stakes",
+  "replace": "Soccer = Soccer.Answered Map.empty; Stakes",
+  "caughtBy": "Scout.noFeeds reads nothing for soccer either",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-gate-lost",
+  "file": "src/StatsView.fs",
+  "claim": "a sport the page reads no table for is given soccer rows",
+  "find": "    match Soccer.leagueOf game.Sport with\n    | None -> [], []\n    | Some _ ->\n        let parts =\n            [ matchupRows game (fun l -> List.contains l soccerStandingsKept)",
+  "replace": "    match Some \"x\" with\n    | None -> [], []\n    | Some _ ->\n        let parts =\n            [ matchupRows game (fun l -> List.contains l soccerStandingsKept)",
+  "caughtBy": "Stats tab: a sport the page reads no table for gets no soccer row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-played-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the table's Played column is left out of the soccer card",
+  "find": "\"Table\"; \"Played\"; \"Goal diff\"; \"Points\"; \"Goals for-against\" ]",
+  "replace": "\"Table\"; \"Goal diff\"; \"Points\"; \"Goals for-against\" ]",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-record-kept",
+  "file": "src/StatsView.fs",
+  "claim": "the soccer card keeps every column the table prints (MLS Record)",
+  "find": "(fun l -> List.contains l soccerStandingsKept)",
+  "replace": "(fun _ -> true)",
+  "caughtBy": "Stats tab, MLS: the table's Record column is left out",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-kept-is-the-nfl-list",
+  "file": "src/StatsView.fs",
+  "claim": "the soccer card keeps the NFL's columns",
+  "find": "(fun l -> List.contains l soccerStandingsKept)",
+  "replace": "(fun l -> List.contains l standingsKept)",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-standings-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the table rows are not drawn on the soccer card",
+  "find": "            [ matchupRows game (fun l -> List.contains l soccerStandingsKept) (Splits.standingsFor m.Standings game.Sport game.Home game.Away)\n",
+  "replace": "            [ \n",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-goals-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the goals per game rows are not drawn on the soccer card",
+  "find": "              matchupRows game (fun _ -> true) (Splits.soccerGoalsFor m.Soccer game)\n",
+  "replace": "",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-squad-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the squad rows are not drawn on the soccer card",
+  "find": "              matchupRows game (fun _ -> true) (Splits.eplSquadFor m.Fpl m.Soccer game)\n",
+  "replace": "",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-players-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the key players rows are not drawn on the soccer card",
+  "find": "              matchupRows game (fun _ -> true) (Splits.eplPlayersFor m.Fpl m.Soccer game)\n",
+  "replace": "",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flags-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the FPL flag counts are not drawn on the soccer card",
+  "find": "              matchupRows game (fun _ -> true) (Splits.eplAvailabilityCountsFor m.Fpl m.Soccer game) ]",
+  "replace": "              ]",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flags-are-the-names",
+  "file": "src/StatsView.fs",
+  "claim": "the card carries the full flagged list rather than a count",
+  "find": "(Splits.eplAvailabilityCountsFor m.Fpl m.Soccer game)",
+  "replace": "(Splits.eplAvailabilityFor m.Fpl m.Soccer game)",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-goals-before-table",
+  "file": "src/StatsView.fs",
+  "claim": "the goals rows come before the table rows",
+  "find": "            [ matchupRows game (fun l -> List.contains l soccerStandingsKept) (Splits.standingsFor m.Standings game.Sport game.Home game.Away)\n              matchupRows game (fun _ -> true) (Splits.soccerGoalsFor m.Soccer game)\n",
+  "replace": "            [ matchupRows game (fun _ -> true) (Splits.soccerGoalsFor m.Soccer game)\n              matchupRows game (fun l -> List.contains l soccerStandingsKept) (Splits.standingsFor m.Standings game.Sport game.Home game.Away)\n",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-notes-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "a soccer game's notes do not come back with its report",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
+  "replace": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes",
+  "caughtBy": "StatsView.reportWith: the notes for a soccer game's unread feeds come back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-rows-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "a soccer game's rows do not follow the payload's in its report",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
+  "replace": "{ report with Rows = report.Rows @ nflRows }, nflNotes @ soccerNotes",
+  "caughtBy": "StatsView.reportWith: for a Premier League game the payload's own rows come first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-nomatchup-soccer-answered",
+  "file": "src/StatsView.fs",
+  "claim": "nothing read is an empty answer from the tables",
+  "find": "Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "Soccer = Soccer.Answered Map.empty; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "caughtBy": "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-note-prefix-lost",
+  "file": "src/StatsView.fs",
+  "claim": "a note does not say it is unavailable",
+  "find": "| Splits.Cannot why -> [], [ \"Unavailable: \" + why ]",
+  "replace": "| Splits.Cannot why -> [], [ why ]",
+  "caughtBy": "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flag-injured-counts-doubtful",
+  "file": "src/Splits.fs",
+  "claim": "the injured count is the doubtful count",
+  "find": "(n Fpl.Injured) (n Fpl.Doubtful) (n Fpl.Suspended) (n Fpl.NotAvailable)",
+  "replace": "(n Fpl.Doubtful) (n Fpl.Doubtful) (n Fpl.Suspended) (n Fpl.NotAvailable)",
+  "caughtBy": "Stats tab, Premier League: the flag row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flag-suspended-counts-unavailable",
+  "file": "src/Splits.fs",
+  "claim": "the suspended count is the not-available count",
+  "find": "(n Fpl.Injured) (n Fpl.Doubtful) (n Fpl.Suspended) (n Fpl.NotAvailable)",
+  "replace": "(n Fpl.Injured) (n Fpl.Doubtful) (n Fpl.NotAvailable) (n Fpl.NotAvailable)",
+  "caughtBy": "Stats tab, Premier League: the flag row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flag-counts-everyone",
+  "file": "src/Splits.fs",
+  "claim": "every count is the number of flagged players, whatever their status",
+  "find": "List.filter (fun p -> p.Status = status) |> List.length\n            sprintf \"%d injured",
+  "replace": "List.filter (fun _ -> true) |> List.length\n            sprintf \"%d injured",
+  "caughtBy": "Stats tab, Premier League: the flag row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flag-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "the flag counts of the two clubs are given the wrong way round",
+  "find": "Splits(fplSource, [ { Label = \"Flagged by FPL\"; Home = counts h; Away = counts a } ])",
+  "replace": "Splits(fplSource, [ { Label = \"Flagged by FPL\"; Home = counts a; Away = counts h } ])",
+  "caughtBy": "Stats tab, Premier League: the flag row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-flag-label-changed",
+  "file": "src/Splits.fs",
+  "claim": "the flag row is labelled as the Dossier's names block",
+  "find": "{ Label = \"Flagged by FPL\"; Home = counts h; Away = counts a }",
+  "replace": "{ Label = \"Flagged\"; Home = counts h; Away = counts a }",
+  "caughtBy": "Stats tab, Premier League: a game with every feed read has thirteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-statssoccer-fpl-source-leads-with-fantasy",
+  "file": "src/Splits.fs",
+  "claim": "the FPL source text starts with a word that is not the publisher's name",
+  "find": "let private fplSource = \"FPL (Fantasy Premier League), season to date\"",
+  "replace": "let private fplSource = \"Fantasy Premier League (FPL), season to date\"",
+  "caughtBy": "Stats tab, Premier League: the squad rows are credited to FPL",
   "origin": "field-tonight"
  }
 ]

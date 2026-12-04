@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-04T03:38:24.720Z",
-  "shards": 2,
+  "generated_at": "2026-12-04T06:45:30.588Z",
+  "shards": 4,
   "ok": true,
   "tally": {
-    "CAUGHT": 873
+    "CAUGHT": 993
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 873 of 873 mutations in the table",
+  "coverage": "checked 993 of 993 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -10550,19 +10550,6 @@
       "seconds": 59
     },
     {
-      "id": "tonight-nfl-std-tables-tab-last",
-      "file": "src/Tables.fs",
-      "claim": "the NFL tab is last, not after the NHL",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
       "id": "tonight-nfl-std-tables-sport-of-nhl",
       "file": "src/Tables.fs",
       "claim": "the NFL tab is the NHL's games",
@@ -10978,32 +10965,6 @@
       "seconds": 55
     },
     {
-      "id": "tonight-nfl-clash-nofeeds-nfl-answered",
-      "file": "src/Scout.fs",
-      "claim": "a caller that predates the NFL feed gets an answered, failed feed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scout.noFeeds reads nothing for the NFL either (NflNotRead), so a caller that predates the feed gets Unanswerable"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 55
-    },
-    {
-      "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
-      "file": "src/Scout.fs",
-      "claim": "the gate list is built without the NFL feed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scout.gatesWith: the NFL feed in the Feeds record reaches Gate C for an NFL game (the Chiefs at the Rams qualifies; with nothing read the gate is Unanswerable)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 54
-    },
-    {
       "id": "tonight-nfl-clash-tableof-ok-is-failed",
       "file": "src/Clash.fs",
       "claim": "tableOf says a value failed",
@@ -11173,33 +11134,6 @@
       "seconds": 50
     },
     {
-      "id": "tonight-nfl-stats-rows-before-payload",
-      "file": "src/StatsView.fs",
-      "claim": "the matchup rows come before the payload's own",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-nfl-stats-payload-rows-dropped",
-      "file": "src/StatsView.fs",
-      "claim": "the payload's own rows are replaced by the matchup rows",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
-        "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 53
-    },
-    {
       "id": "tonight-nfl-stats-players-before-season",
       "file": "src/StatsView.fs",
       "claim": "the key players are drawn before the season EPA",
@@ -11214,32 +11148,6 @@
       "failingCount": 4,
       "restoredClean": true,
       "seconds": 51
-    },
-    {
-      "id": "tonight-nfl-stats-no-matchup-is-pinned",
-      "file": "src/StatsView.fs",
-      "claim": "a card with no matchup read says it was pinned to a capture",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 50
-    },
-    {
-      "id": "tonight-nfl-stats-no-matchup-standings-failed",
-      "file": "src/StatsView.fs",
-      "claim": "a card with no matchup read says its standings failed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 49
     },
     {
       "id": "tonight-nfl-stats-label-not-upper",
@@ -12104,7 +12012,1887 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 51
+    },
+    {
+      "id": "tonight-nfl-std-tables-tab-last",
+      "file": "src/Tables.fs",
+      "claim": "the NFL tab is last, not after the NHL",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-nfl-clash-nofeeds-nfl-answered",
+      "file": "src/Scout.fs",
+      "claim": "a caller that predates the NFL feed gets an answered, failed feed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.noFeeds reads nothing for the NFL either (NflNotRead), so a caller that predates the feed gets Unanswerable"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
+      "file": "src/Scout.fs",
+      "claim": "the gate list is built without the NFL feed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gatesWith: the NFL feed in the Feeds record reaches Gate C for an NFL game (the Chiefs at the Rams qualifies; with nothing read the gate is Unanswerable)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-nfl-stats-rows-before-payload",
+      "file": "src/StatsView.fs",
+      "claim": "the matchup rows come before the payload's own",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-nfl-stats-payload-rows-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the payload's own rows are replaced by the matchup rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
+        "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-nfl-stats-no-matchup-is-pinned",
+      "file": "src/StatsView.fs",
+      "claim": "a card with no matchup read says it was pinned to a capture",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-nfl-stats-no-matchup-standings-failed",
+      "file": "src/StatsView.fs",
+      "claim": "a card with no matchup read says its standings failed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-soccer-table-first-child-only",
+      "file": "src/Standings.fs",
+      "claim": "a league table is read from its first conference or group only",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: each league the slate carries decodes whole, every club of every conference or group (eng.1 20, eng.2 24, eng.3 24, eng.4 24, esp.1 20, ger.1 18, ita.1 20, fra.1 18, usa.1 30, uefa.champions 36)",
+        "Soccer tables: conferences are ONE list of clubs in the feed's order, so a league rank is over the league (two conferences of two read 1, 2, 3, 4; MLS reads 30, not 15)",
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
+        "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-soccer-table-id-from-abbreviation",
+      "file": "src/Standings.fs",
+      "claim": "a club's team id is read from its abbreviation",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: the Premier League's first club is Arsenal, ESPN team id 359, ARS, 13 played, 30 points, 20 goals for and 10 against, as the capture has it",
+        "Soccer tables: conferences are ONE list of clubs in the feed's order, so a league rank is over the league (two conferences of two read 1, 2, 3, 4; MLS reads 30, not 15)",
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
+        "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which",
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)"
+      ],
+      "failingCount": 36,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-soccer-table-played-from-points",
+      "file": "src/Standings.fs",
+      "claim": "games played is read from the points stat",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: the Premier League's first club is Arsenal, ESPN team id 359, ARS, 13 played, 30 points, 20 goals for and 10 against, as the capture has it",
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)",
+        "Soccer: goals per game are goals over games PLAYED, not a total (20 goals in 10 games, 2.00 a game, outranks 30 in 20, 1.50 a game, though 30 is the bigger total)",
+        "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)"
+      ],
+      "failingCount": 20,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-soccer-table-goals-swapped",
+      "file": "src/Standings.fs",
+      "claim": "goals for and goals against are read from each other's stat",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: the Premier League's first club is Arsenal, ESPN team id 359, ARS, 13 played, 30 points, 20 goals for and 10 against, as the capture has it",
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)",
+        "Soccer: goals per game are goals over games PLAYED, not a total (20 goals in 10 games, 2.00 a game, outranks 30 in 20, 1.50 a game, though 30 is the bigger total)",
+        "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)"
+      ],
+      "failingCount": 18,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-table-negative-count-accepted",
+      "file": "src/Standings.fs",
+      "claim": "a count below zero is read as a count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-table-blank-id-accepted",
+      "file": "src/Standings.fs",
+      "claim": "a blank team id is a team id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "tonight-soccer-table-duplicate-ids-accepted",
+      "file": "src/Standings.fs",
+      "claim": "two rows under one team id are a table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-soccer-table-empty-accepted",
+      "file": "src/Standings.fs",
+      "claim": "a table with no entries is a table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
+        "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-league-la-liga-is-serie-a",
+      "file": "src/Soccer.fs",
+      "claim": "La Liga is read through Serie A's table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: the sports whose tables are read, each through its ESPN league key (the Premier League, the three lower English divisions, La Liga, the Bundesliga, Serie A, Ligue 1, MLS and the UEFA league phase; no other sport has one)",
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-soccer-league-europa-league-read",
+      "file": "src/Soccer.fs",
+      "claim": "the Europa League is read through the Champions League table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: the sports whose tables are read, each through its ESPN league key (the Premier League, the three lower English divisions, La Liga, the Bundesliga, Serie A, Ligue 1, MLS and the UEFA league phase; no other sport has one)",
+        "Goals per game: a sport no table is read for draws nothing (the NBA, the NFL and the Europa League)",
+        "Stats tab: a sport the page reads no table for gets no soccer row and no note, whatever has been read (the NBA, the NFL, the Europa League)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-route-path-changed",
+      "file": "src/Soccer.fs",
+      "claim": "the route is not the one the Standings tab pulls",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: the route is the one the Standings tab already pulls for the Premier League, MLS and the UEFA league phase (spelled the same, so the page's memo makes ONE request per table)",
+        "Tables: the five domestic soccer leagues are tabs after the six that were there, each with its key, label, sport and the route Soccer reads, so one request serves the tab, the Dossier and the goals per game"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-soccer-rows-not-asked-is-empty-table",
+      "file": "src/Soccer.fs",
+      "claim": "a table that was not asked for is an empty table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a sport's table is Ok when read, and otherwise says why: not read yet, not asked for, the failure's own words, or that no table is read for the sport at all",
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)",
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "tonight-soccer-rows-failed-reason-lost",
+      "file": "src/Soccer.fs",
+      "claim": "a failed table's reason is replaced by a generic one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a sport's table is Ok when read, and otherwise says why: not read yet, not asked for, the failure's own words, or that no table is read for the sport at all",
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)",
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)",
+        "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-tableof-failed-pull-is-empty",
+      "file": "src/Soccer.fs",
+      "claim": "a failed pull is an empty table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-soccer-tableof-undecodable-is-empty",
+      "file": "src/Soccer.fs",
+      "claim": "a body that does not decode is an empty table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-clubs-same-id-both-sides-allowed",
+      "file": "src/Soccer.fs",
+      "claim": "a slate row naming one club on both sides is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which",
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)",
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-clubs-home-away-swapped",
+      "file": "src/Soccer.fs",
+      "claim": "the home club is returned second",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which",
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)"
+      ],
+      "failingCount": 14,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-soccer-clubs-no-ids-reason-lost",
+      "file": "src/Soccer.fs",
+      "claim": "a slate row with no ids is refused without saying why",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which",
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks",
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)",
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-rates-on-totals",
+      "file": "src/Soccer.fs",
+      "claim": "goals per game is the season total",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)",
+        "Soccer: goals per game are goals over games PLAYED, not a total (20 goals in 10 games, 2.00 a game, outranks 30 in 20, 1.50 a game, though 30 is the bigger total)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-rates-zero-played-not-refused",
+      "file": "src/Soccer.fs",
+      "claim": "a club with no games has a rate",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)",
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)",
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-rates-attack-ties-not-shared",
+      "file": "src/Soccer.fs",
+      "claim": "clubs level on goals for per game do not share a rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)",
+        "Soccer: goals per game are goals over games PLAYED, not a total (20 goals in 10 games, 2.00 a game, outranks 30 in 20, 1.50 a game, though 30 is the bigger total)",
+        "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-rates-defence-reversed",
+      "file": "src/Soccer.fs",
+      "claim": "the most goals against per game is the best defence",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)",
+        "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-rates-unplayed-clubs-ranked",
+      "file": "src/Soccer.fs",
+      "claim": "a club with no games is ranked among the rest",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-decimal-exponent-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "a number written with an exponent is a plain decimal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-negative-decimal-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "an expected value below zero is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-fpl-negative-count-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "a count below zero is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-position-3-is-forward",
+      "file": "src/Fpl.fs",
+      "claim": "a midfielder is read as a forward",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-status-u-is-available",
+      "file": "src/Fpl.fs",
+      "claim": "a player who has left is available",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: a player who has left (status u) is in his club's season totals, which he did score, and not in its leaders or its flagged list (Gone: 5 goals, 9.00 xG, so the club has 7 goals and 9.30 xG; the leader is Beta on 0.50)",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-status-n-is-available",
+      "file": "src/Fpl.fs",
+      "claim": "a player not available is available",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: doubtful, injured, not available and suspended are flagged, most minutes first then by name, and an available or departed player is not (Banned 1000 and Doubt 700, Hurt 500, NotAvail 10; not Beta, not Gone)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-status-unknown-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "a status FPL does not use is read as available",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-club-count-unchecked",
+      "file": "src/Fpl.fs",
+      "claim": "a table of any number of clubs is FPL's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-club-id-repeat-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "two clubs under one id are accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-club-short-repeat-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "two clubs under one short name are accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-player-id-repeat-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "two players under one id are accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-stranger-player-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "a player on no club of the table is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-fpl-no-players-accepted",
+      "file": "src/Fpl.fs",
+      "claim": "a body with no players is FPL's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-fpl-abbrev-city-pair-lost",
+      "file": "src/Fpl.fs",
+      "claim": "ESPN's MNC is not joined to FPL's MCI",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL: an ESPN abbreviation names its FPL club, equal for 18 clubs and through the two Manchester pairs for the other two (ESPN MNC is FPL MCI, MAN is MUN); an abbreviation FPL has no club for is refused, naming it",
+        "FPL: every club of the Premier League table of the same hour is placed (20 of 20 by the club's ESPN abbreviation), so no game of the league is left without its squad",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-abbrev-united-pair-lost",
+      "file": "src/Fpl.fs",
+      "claim": "ESPN's MAN is not joined to FPL's MUN",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL: an ESPN abbreviation names its FPL club, equal for 18 clubs and through the two Manchester pairs for the other two (ESPN MNC is FPL MCI, MAN is MUN); an abbreviation FPL has no club for is refused, naming it",
+        "FPL: every club of the Premier League table of the same hour is placed (20 of 20 by the club's ESPN abbreviation), so no game of the league is left without its squad",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-abbrev-unplaced-guessed",
+      "file": "src/Fpl.fs",
+      "claim": "an abbreviation that names no club is given the first club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL: an ESPN abbreviation names its FPL club, equal for 18 clubs and through the two Manchester pairs for the other two (ESPN MNC is FPL MCI, MAN is MUN); an abbreviation FPL has no club for is refused, naming it",
+        "FPL: every club of the Premier League table of the same hour is placed (20 of 20 by the club's ESPN abbreviation), so no game of the league is left without its squad",
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-xg-truncated-not-rounded",
+      "file": "src/Fpl.fs",
+      "claim": "expected goals are cut to hundredths instead of rounded",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-xg-rank-ascending",
+      "file": "src/Fpl.fs",
+      "claim": "the club with the least expected goals ranks first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "FPL, squads: expected goals are added in hundredths, so two clubs level to two places tie on rank (0.10 + 0.20 and a single 0.30 are both 0.30 and both #1, not 0.30000000000000004)",
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-xg-rank-ties-not-shared",
+      "file": "src/Fpl.fs",
+      "claim": "clubs level on expected goals do not share a rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "FPL, squads: expected goals are added in hundredths, so two clubs level to two places tie on rank (0.10 + 0.20 and a single 0.30 are both 0.30 and both #1, not 0.30000000000000004)",
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "tonight-fpl-goals-rank-ascending",
+      "file": "src/Fpl.fs",
+      "claim": "the club with the fewest goals ranks first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-goals-without-left",
+      "file": "src/Fpl.fs",
+      "claim": "a departed player's goals are not the club's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "FPL, squads: a player who has left (status u) is in his club's season totals, which he did score, and not in its leaders or its flagged list (Gone: 5 goals, 9.00 xG, so the club has 7 goals and 9.30 xG; the leader is Beta on 0.50)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-xg-without-left",
+      "file": "src/Fpl.fs",
+      "claim": "a departed player's expected goals are not the club's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "FPL, squads: a player who has left (status u) is in his club's season totals, which he did score, and not in its leaders or its flagged list (Gone: 5 goals, 9.00 xG, so the club has 7 goals and 9.30 xG; the leader is Beta on 0.50)",
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-leaders-include-left",
+      "file": "src/Fpl.fs",
+      "claim": "a player who has left can lead his old club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: a player who has left (status u) is in his club's season totals, which he did score, and not in its leaders or its flagged list (Gone: 5 goals, 9.00 xG, so the club has 7 goals and 9.30 xG; the leader is Beta on 0.50)",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-standout-zero-allowed",
+      "file": "src/Fpl.fs",
+      "claim": "a player on zero can lead a measure",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: a measure no player of the club is above zero on has no leader (never an arbitrary player on zero)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-standout-tie-first-only",
+      "file": "src/Fpl.fs",
+      "claim": "a tie at the top names one player",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the top threat (expected goals + assists), top creator (expected assists) and in-form player of a club, a tie named whole with the most minutes first (Ipswich's four players on form 2.8), the value beside them",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-standout-tie-fewest-minutes-first",
+      "file": "src/Fpl.fs",
+      "claim": "a tie is ordered fewest minutes first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the top threat (expected goals + assists), top creator (expected assists) and in-form player of a club, a tie named whole with the most minutes first (Ipswich's four players on form 2.8), the value beside them",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-unavailable-fewest-minutes-first",
+      "file": "src/Fpl.fs",
+      "claim": "the flagged players are ordered fewest minutes first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the players FPL flags, most minutes first (Hull 11, headed by McBurnie suspended; Tottenham 5, headed by Tel; Manchester City 1, Anderson; Ipswich none)",
+        "FPL, squads: doubtful, injured, not available and suspended are flagged, most minutes first then by name, and an available or departed player is not (Banned 1000 and Doubt 700, Hurt 500, NotAvail 10; not Beta, not Gone)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-unavailable-drops-suspended",
+      "file": "src/Fpl.fs",
+      "claim": "a suspended player is not flagged",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the players FPL flags, most minutes first (Hull 11, headed by McBurnie suspended; Tottenham 5, headed by Tel; Manchester City 1, Anderson; Ipswich none)",
+        "FPL, squads: doubtful, injured, not available and suspended are flagged, most minutes first then by name, and an available or departed player is not (Banned 1000 and Doubt 700, Hurt 500, NotAvail 10; not Beta, not Gone)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-unavailable-drops-doubtful",
+      "file": "src/Fpl.fs",
+      "claim": "a doubtful player is not flagged",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the players FPL flags, most minutes first (Hull 11, headed by McBurnie suspended; Tottenham 5, headed by Tel; Manchester City 1, Anderson; Ipswich none)",
+        "FPL, squads: doubtful, injured, not available and suspended are flagged, most minutes first then by name, and an available or departed player is not (Banned 1000 and Doubt 700, Hurt 500, NotAvail 10; not Beta, not Gone)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-unavailable-includes-available",
+      "file": "src/Fpl.fs",
+      "claim": "an available player is flagged",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the players FPL flags, most minutes first (Hull 11, headed by McBurnie suspended; Tottenham 5, headed by Tel; Manchester City 1, Anderson; Ipswich none)",
+        "FPL, squads: doubtful, injured, not available and suspended are flagged, most minutes first then by name, and an available or departed player is not (Banned 1000 and Doubt 700, Hurt 500, NotAvail 10; not Beta, not Gone)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-threat-from-xg-only",
+      "file": "src/Fpl.fs",
+      "claim": "the top threat is the expected goals alone",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the top threat (expected goals + assists), top creator (expected assists) and in-form player of a club, a tie named whole with the most minutes first (Ipswich's four players on form 2.8), the value beside them",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-fpl-creator-from-involvements",
+      "file": "src/Fpl.fs",
+      "claim": "the top creator is the expected goal involvements",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the top threat (expected goals + assists), top creator (expected assists) and in-form player of a club, a tie named whole with the most minutes first (Ipswich's four players on form 2.8), the value beside them",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-inform-from-xg",
+      "file": "src/Fpl.fs",
+      "claim": "the in-form player is read from expected goals",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: the top threat (expected goals + assists), top creator (expected assists) and in-form player of a club, a tie named whole with the most minutes first (Ipswich's four players on form 2.8), the value beside them",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-pinned-is-not-read",
+      "file": "src/Fpl.fs",
+      "claim": "a pinned page reads as not asked",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL: a page pinned to a capture has read nothing and says so, and a page that has not asked is NotRead"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-epl-xg-rank-column-wrong",
+      "file": "src/Splits.fs",
+      "claim": "the squad xG is printed with the goals rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-fpl-epl-also-championship",
+      "file": "src/Splits.fs",
+      "claim": "the Championship is given Premier League blocks",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier: a game that is not the Premier League draws nothing (every other sport, each of the three blocks)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "tonight-fpl-epl-not-read-is-not-applicable",
+      "file": "src/Splits.fs",
+      "claim": "an unread FPL feed draws nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-fpl-epl-fpl-reason-lost",
+      "file": "src/Splits.fs",
+      "claim": "FPL's refusal reason is replaced by a generic one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)",
+        "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-epl-placing-reason-lost",
+      "file": "src/Splits.fs",
+      "claim": "the reason the clubs could not be placed is lost",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks",
+        "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-fpl-epl-abbrev-reason-lost",
+      "file": "src/Splits.fs",
+      "claim": "the reason an abbreviation placed no FPL club is lost",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-fpl-epl-home-away-swapped",
+      "file": "src/Splits.fs",
+      "claim": "the home club's squad is set in the away column",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-epl-suspended-flag-lost",
+      "file": "src/Splits.fs",
+      "claim": "a suspended player is not marked in the cell",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-epl-tie-first-only",
+      "file": "src/Splits.fs",
+      "claim": "a tie is named by its first player in the cell",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-fpl-epl-none-above-zero-blank",
+      "file": "src/Splits.fs",
+      "claim": "a club with no leader is a blank cell",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-fpl-epl-no-reason-blank",
+      "file": "src/Splits.fs",
+      "claim": "a flagged player with no news has no reason shown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-fpl-epl-none-flagged-blank",
+      "file": "src/Splits.fs",
+      "claim": "a club with no one flagged is a blank cell",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-goals-not-applicable-lost",
+      "file": "src/Splits.fs",
+      "claim": "a sport with no table read is given a Cannot instead of nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game: a sport no table is read for draws nothing (the NBA, the NFL and the Europa League)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-goals-home-away-swapped",
+      "file": "src/Splits.fs",
+      "claim": "the home club's rates are set in the away column",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-goals-placing-reason-lost",
+      "file": "src/Splits.fs",
+      "claim": "the reason the clubs could not be placed is replaced by a generic one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-goals-rate-reason-lost",
+      "file": "src/Splits.fs",
+      "claim": "the reason a club has no rate is replaced by a generic one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-goals-for-uses-against-rank",
+      "file": "src/Splits.fs",
+      "claim": "the goals-for row prints the goals-against rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-goals-against-uses-for-rate",
+      "file": "src/Splits.fs",
+      "claim": "the goals-against row prints the goals-for rate",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-goals-denominator-off-by-one",
+      "file": "src/Splits.fs",
+      "claim": "the number of clubs ranked is printed one too many",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-goals-one-decimal",
+      "file": "src/Splits.fs",
+      "claim": "the rate is printed to one place",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-goals-laliga-sport-is-serie-a",
+      "file": "src/Tables.fs",
+      "claim": "the La Liga tab is the Serie A sport",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the five domestic soccer leagues are tabs after the six that were there, each with its key, label, sport and the route Soccer reads, so one request serves the tab, the Dossier and the goals per game",
+        "Tables.defaultLeague: a slate of only a Bundesliga game opens on the Bundesliga tab, a Serie A game comes before a Ligue 1 one, and an NBA game still comes first",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-goals-ligue1-route-is-bundesliga",
+      "file": "src/Tables.fs",
+      "claim": "the Ligue 1 tab pulls the Bundesliga table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the five domestic soccer leagues are tabs after the six that were there, each with its key, label, sport and the route Soccer reads, so one request serves the tab, the Dossier and the goals per game"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-goals-championship-label-changed",
+      "file": "src/Tables.fs",
+      "claim": "the Championship tab is labelled otherwise",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the five domestic soccer leagues are tabs after the six that were there, each with its key, label, sport and the route Soccer reads, so one request serves the tab, the Dossier and the goals per game",
+        "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, no cutline, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-goals-domestic-cutline-invented",
+      "file": "src/Tables.fs",
+      "claim": "a domestic league is given a cutline no feed names",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, no cutline, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-goals-serie-a-heading-wrong",
+      "file": "src/Tables.fs",
+      "claim": "the Serie A table is headed otherwise",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, no cutline, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-goals-tab-order-changed",
+      "file": "src/Tables.fs",
+      "claim": "Ligue 1 comes before Serie A in tab order",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters",
+        "Tables.defaultLeague: a slate of only a Bundesliga game opens on the Bundesliga tab, a Serie A game comes before a Ligue 1 one, and an NBA game still comes first"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-soccer-clash-attack-from-goals-against",
+      "file": "src/Clash.fs",
+      "claim": "a club's attack is its goals against per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-clash-defence-from-goals-for",
+      "file": "src/Clash.fs",
+      "claim": "a club's defense is its goals for per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-soccer-clash-attack-on-totals",
+      "file": "src/Clash.fs",
+      "claim": "a club's attack is its season total of goals for",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)",
+        "Gate C, soccer: a club that has played no games is left out of the ranking, so it does not change another club's rank (A stays #1 of six with G unplayed in the table)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-soccer-clash-defence-higher-is-better",
+      "file": "src/Clash.fs",
+      "claim": "the best defense is the one that concedes the MOST",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)",
+        "Gate C, soccer: a club that has played no games is left out of the ranking, so it does not change another club's rank (A stays #1 of six with G unplayed in the table)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-clash-attack-lower-is-better",
+      "file": "src/Clash.fs",
+      "claim": "the best attack is the one that scores the FEWEST",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-clash-unplayed-ranked-as-zero",
+      "file": "src/Clash.fs",
+      "claim": "a club with no games is ranked on a rate of zero",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)",
+        "Gate C, soccer: a club that has played no games is left out of the ranking, so it does not change another club's rank (A stays #1 of six with G unplayed in the table)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-clash-unplayed-club-is-no-clash",
+      "file": "src/Clash.fs",
+      "claim": "a club with no games is a defined no",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-clash-placing-reason-lost",
+      "file": "src/Clash.fs",
+      "claim": "the reason the clubs could not be placed is replaced by a generic one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-soccer-clash-no-clash-text-changed",
+      "file": "src/Clash.fs",
+      "claim": "the defined no is worded otherwise",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Gate C, soccer: five games and no outlier is a defined NO, not a clash (the guard's other branch)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-soccer-clash-possessive-dropped",
+      "file": "src/Clash.fs",
+      "claim": "the attacker is named without its possessive",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)",
+        "Gate C, soccer: a club that has played no games is left out of the ranking, so it does not change another club's rank (A stays #1 of six with G unplayed in the table)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-soccer-clash-one-decimal",
+      "file": "src/Clash.fs",
+      "claim": "the attack is printed to one place",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)",
+        "Gate C, soccer: a club that has played no games is left out of the ranking, so it does not change another club's rank (A stays #1 of six with G unplayed in the table)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-clash-only-home-direction",
+      "file": "src/Clash.fs",
+      "claim": "only the home side's attack is tried",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Scout.gateClashFor: a soccer game reads the soccer feed, with the clash text when it qualifies and Unanswerable (never a no) when the table was not read; an NBA game is not judged by it",
+        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-clash-away-direction-first",
+      "file": "src/Clash.fs",
+      "claim": "the away side's attack is tried first, so it wins a tie",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: two clubs level on every rate tie on kind and rank sum, and the home side's attack is named (X and Y both 2.00 for and 1.00 against: home X names X's attack, home Y names Y's)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-soccer-clash-dispatch-lost",
+      "file": "src/Scout.fs",
+      "claim": "a soccer game is judged by the NBA/NHL dispatcher",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gateClashFor: a soccer game reads the soccer feed, with the clash text when it qualifies and Unanswerable (never a no) when the table was not read; an NBA game is not judged by it",
+        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-soccer-clash-soccer-feed-dropped",
+      "file": "src/Scout.fs",
+      "claim": "the Feeds record's soccer feed is not passed to Gate C",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-soccer-clash-nofeeds-soccer-answered",
+      "file": "src/Scout.fs",
+      "claim": "noFeeds has read an empty set of soccer tables",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.noFeeds reads nothing for soccer either (Soccer.NotRead), so a caller that predates the feed gets Unanswerable"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-statssoccer-gate-lost",
+      "file": "src/StatsView.fs",
+      "claim": "a sport the page reads no table for is given soccer rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
+        "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's",
+        "Stats tab: a sport the page reads no table for gets no soccer row and no note, whatever has been read (the NBA, the NFL, the Europa League)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-statssoccer-played-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the table's Played column is left out of the soccer card",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)",
+        "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-statssoccer-record-kept",
+      "file": "src/StatsView.fs",
+      "claim": "the soccer card keeps every column the table prints (MLS Record)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-statssoccer-kept-is-the-nfl-list",
+      "file": "src/StatsView.fs",
+      "claim": "the soccer card keeps the NFL's columns",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)",
+        "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-statssoccer-standings-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the table rows are not drawn on the soccer card",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: each row carries its publisher's own source text, and the tag beside it is the publisher alone (ESPN for the table and the goals, FPL for the squad rows)",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+      ],
+      "failingCount": 10,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-statssoccer-goals-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the goals per game rows are not drawn on the soccer card",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+      ],
+      "failingCount": 10,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-statssoccer-squad-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the squad rows are not drawn on the soccer card",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-statssoccer-players-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the key players rows are not drawn on the soccer card",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-statssoccer-flags-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the FPL flag counts are not drawn on the soccer card",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-statssoccer-flags-are-the-names",
+      "file": "src/StatsView.fs",
+      "claim": "the card carries the full flagged list rather than a count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-statssoccer-goals-before-table",
+      "file": "src/StatsView.fs",
+      "claim": "the goals rows come before the table rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-statssoccer-notes-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a soccer game's notes do not come back with its report",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "tonight-statssoccer-rows-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a soccer game's rows do not follow the payload's in its report",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-statssoccer-nomatchup-soccer-answered",
+      "file": "src/StatsView.fs",
+      "claim": "nothing read is an empty answer from the tables",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-statssoccer-note-prefix-lost",
+      "file": "src/StatsView.fs",
+      "claim": "a note does not say it is unavailable",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read",
+        "Stats tab, NFL: a failed EPA file is one note with its reason and the eleven other rows still draw (an EPA file that fails does not take the players, the table or the injuries down)",
+        "Stats tab, NFL: a failed standings table is one note with its reason and the seven table rows are the ones missing",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-statssoccer-flag-injured-counts-doubtful",
+      "file": "src/Splits.fs",
+      "claim": "the injured count is the doubtful count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-statssoccer-flag-suspended-counts-unavailable",
+      "file": "src/Splits.fs",
+      "claim": "the suspended count is the not-available count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-statssoccer-flag-counts-everyone",
+      "file": "src/Splits.fs",
+      "claim": "every count is the number of flagged players, whatever their status",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-statssoccer-flag-home-away-swapped",
+      "file": "src/Splits.fs",
+      "claim": "the flag counts of the two clubs are given the wrong way round",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-statssoccer-flag-label-changed",
+      "file": "src/Splits.fs",
+      "claim": "the flag row is labelled as the Dossier's names block",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-statssoccer-fpl-source-leads-with-fantasy",
+      "file": "src/Splits.fs",
+      "claim": "the FPL source text starts with a word that is not the publisher's name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)",
+        "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)",
+        "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)",
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 79
     }
   ],
-  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id."
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id. Slice 3 (2026-12-04): 127 records run in a Claude Code container on the FINAL slice-3 tree, in three parallel copies of it (each engine built with --noCache): 120 new entries (tonight-soccer-* 39, tonight-fpl-* 46, tonight-goals-* 14, tonight-statssoccer-* 21) and 7 older entries re-anchored by the same edits (tonight-nfl-std-tables-tab-last, tonight-nfl-clash-nofeeds-nfl-answered, tonight-nfl-clash-gateswith-drops-nfl-feed, and the four tonight-nfl-stats-* entries that moved when reportWith and noMatchup changed), whose earlier verdicts are replaced by these, so the record holds one row per id. All 127 CAUGHT on this run, none CRASHED. Earlier per-slice runs, on trees that predate later edits, found three defects in the entries themselves, all corrected before this run: tonight-fpl-decimal-any-text CRASHED (float \"abc\" threw; replaced by tonight-fpl-decimal-exponent-accepted), and tonight-fpl-epl-abbrev-reason-lost and tonight-fpl-epl-no-reason-blank did not compile (an or-pattern mutated on one arm only; a method call as a bare argument). 'shards: 4' counts the inputs of this merge (the previous record without those 127 rows, then three runs of 43, 43 and 41), not runner shards. A full runner run re-records every verdict."
 }

@@ -851,6 +851,10 @@ let private start () =
             let nflFeed, setNflFeed = Solid.createSignal Nfl.NotRead
             // Scout's Gate F reads the English league tables (the zones ESPN states); the Scout panels redraw as each one lands.
             let stakesFeed, setStakesFeed = Solid.createSignal Stakes.NotRead
+            // The soccer league tables as typed rows (`Soccer.fs`), which place a game's clubs by their ESPN team ids: read for each league with a game on the slate, from the same memoised pull as the
+            // Standings tab and Gate F. Fantasy Premier League's squad numbers (`Fpl.fs`) are one more pull, only for a slate with a Premier League game.
+            let soccerFeed, setSoccerFeed = Solid.createSignal Soccer.NotRead
+            let fplFeed, setFplFeed = Solid.createSignal Fpl.NotRead
             // ESPN's match summary, one per game, read when that game's Dossier is shown (`EspnSummary.fs`: the last five games and the head-to-head). Pull only, memoised by ESPN event id for this slate: a
             // second look at the same game asks nothing. A pinned capture reads nothing and says so. A sport with no probed summary route asks nothing.
             let summaries, setSummaries = Solid.createSignal (Map.empty : Map<string, EspnSummary.Feed>)
@@ -888,7 +892,7 @@ let private start () =
                 match nflFeed (), nflStandings () with
                 | Nfl.Answered s, Some st -> Clash.NflAnswered(Clash.tableOf s.SeasonEpa, Clash.tableOf st)
                 | _ -> Clash.NflNotRead
-            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); NflClash = nflClashFeed (); Stakes = stakesFeed () }
+            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); NflClash = nflClashFeed (); Soccer = soccerFeed (); Stakes = stakesFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
 
             let toggleService (svc: Broadcast.Service) =
@@ -949,6 +953,8 @@ let private start () =
                           TeamStats = clashFeed
                           Nfl = nflFeed
                           Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead
+                          Soccer = soccerFeed
+                          Fpl = fplFeed
                           Summary = summaryOf
                           Want = wantSummary
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
@@ -1063,9 +1069,11 @@ let private start () =
                 let payloadDay = FieldDay.ofIso payload.Date
                 let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
-                // the NFL scouting rows read the same feed and standings state the Dossier reads (consumers slice 1e)
+                // the NFL and soccer scouting rows read the same feeds and standings state the Dossier reads (consumers slices 1e and 3e)
                 let statsMatchup () : StatsView.Matchup =
                     { Nfl = nflFeed ()
+                      Soccer = soccerFeed ()
+                      Fpl = fplFeed ()
                       Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead }
                 let syncStats () =
                     match document.getElementById "panel-stats" with
@@ -1102,7 +1110,7 @@ let private start () =
                                 p
                     TablesView.render tm games fetchTable
                     // The Dossier's "In the standings" reads the tables of the leagues that have a game on this slate (NBA's rows are already in its matchup block).
-                    for league in [ Tables.Nhl; Tables.Nfl; Tables.Mls; Tables.Epl; Tables.Ucl ] do
+                    for league in Tables.all |> List.filter (fun l -> l <> Tables.Nba) do
                         if games |> List.exists (fun g -> g.Sport = Tables.sportOf league) then
                             fetchTable (Tables.route league)
                             |> Promise.iter (fun body ->
@@ -1117,6 +1125,15 @@ let private start () =
                                         setNflStandings (Some(body |> Result.bind Standings.nflFromString))
                                         onStatsSync |> Option.iter (fun sync -> sync ())
                                     DossierView.refresh ()))
+                    // The soccer tables as typed rows, for each league with a game on this slate (`Soccer.leagueOf`), from the SAME memoised pull (`Soccer.route` is spelled as `Tables.route` and Gate F's pull are).
+                    for key in games |> List.choose (fun g -> Soccer.leagueOf g.Sport) |> List.distinct do
+                        fetchTable (Soccer.route key)
+                        |> Promise.iter (fun body ->
+                            Epoch.commit epoch (fun () ->
+                                let known = match soccerFeed () with Soccer.Answered m -> m | Soccer.NotRead -> Map.empty
+                                setSoccerFeed (Soccer.Answered(Map.add key (Soccer.tableOf body) known))
+                                onStatsSync |> Option.iter (fun sync -> sync ())
+                                DossierView.refresh ()))
                     // Scout's Gate F: the tables of the English leagues with a game on this slate, from the SAME memoised pull the tab and the Dossier use (one request per table per slate).
                     for key in games |> List.choose (fun g -> Stakes.leagueOf g.Sport) |> List.distinct do
                         fetchTable (sprintf "/espn-standings/soccer/%s/standings" key)
@@ -1242,6 +1259,19 @@ let private start () =
                             DossierView.refresh ())
                     }
                     |> ignore
+
+            // Fantasy Premier League's squad numbers (`Fpl.fs`): one pull of `/fpl/bootstrap-static` through the relay, once per slate load and only when the slate has a Premier League game; the other
+            // sports spend nothing. A pinned capture reads nothing and says so. A failure is a named `Answered(Error ...)`. No timer and no retry: the next date navigation asks again (ADR-002 Rule A).
+            if games |> List.exists (fun g -> g.Sport = Sport.EPL) then
+                match queryParam "data" with
+                | Some _ -> setFplFeed Fpl.pinned
+                | None ->
+                    Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + "/fpl/bootstrap-static")
+                    |> Promise.iter (fun r ->
+                        Epoch.commit epoch (fun () ->
+                            setFplFeed (Fpl.Answered(r |> Result.bind (fun resp -> Fpl.ofString resp.Body)))
+                            onStatsSync |> Option.iter (fun sync -> sync ())
+                            DossierView.refresh ()))
 
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay

@@ -34,6 +34,10 @@ type Context =
       Nfl: unit -> Nfl.Feed
       /// What the page has read of each league's table (the Standings tab's own decoded tables), for the "In the standings" block.
       Standings: Tables.League -> Splits.StandingsState
+      /// The soccer league tables as typed rows (`Soccer.fs`), which place a game's clubs by their ESPN team ids; `Soccer.NotRead` until the page has asked.
+      Soccer: unit -> Soccer.Feed
+      /// Fantasy Premier League's squad numbers (`Fpl.fs`) for a Premier League game; `Fpl.NotRead` until the page has asked.
+      Fpl: unit -> Fpl.Feed
       /// What the page has read of one game's ESPN match summary (its last five games and head-to-head); `EspnSummary.NotRead` until the game's Dossier has been opened.
       Summary: Game -> EspnSummary.Feed
       /// Called when the Dossier shows a game: the page reads what that game needs (its summary), once. Idempotent: it is called again on every redraw.
@@ -52,6 +56,8 @@ let private emptyContext : Context =
       TeamStats = fun () -> Clash.NotRead
       Nfl = fun () -> Nfl.NotRead
       Standings = fun _ -> Splits.StandingsNotRead
+      Soccer = fun () -> Soccer.NotRead
+      Fpl = fun () -> Fpl.NotRead
       Summary = fun _ -> EspnSummary.NotRead
       Want = ignore
       PickemDay = fun () -> ""
@@ -223,6 +229,9 @@ let private overviewTab (g: Game) : HTMLElement =
     splitsBlock panel g "Tonight's matchup" "dossier-nfl-season" "dossier-nfl-season-cannot" "NFL team stats unavailable: " (Splits.nflSeasonFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Recent weeks against the season" "dossier-nfl-recent" "dossier-nfl-recent-cannot" "NFL recent form unavailable: " (Splits.nflRecentFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Key players" "dossier-nfl-players" "dossier-nfl-players-cannot" "NFL key players unavailable: " (Splits.nflPlayersFor (ctx.Nfl ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "Goals per game" "dossier-soccer-goals" "dossier-soccer-goals-cannot" "Goals per game unavailable: " (Splits.soccerGoalsFor (ctx.Soccer ()) g)
+    splitsBlock panel g "Squad, season to date" "dossier-epl-squad" "dossier-epl-squad-cannot" "Premier League squad numbers unavailable: " (Splits.eplSquadFor (ctx.Fpl ()) (ctx.Soccer ()) g)
+    splitsBlock panel g "Key players" "dossier-epl-players" "dossier-epl-players-cannot" "Premier League key players unavailable: " (Splits.eplPlayersFor (ctx.Fpl ()) (ctx.Soccer ()) g)
     splitsBlock panel g "In the standings" "dossier-standings" "dossier-standings-cannot" "Standings unavailable: " (Splits.standingsFor ctx.Standings g.Sport g.Home g.Away)
     splitsBlock panel g "Last five games" "dossier-recent-games" "dossier-recent-games-cannot" "Last five games unavailable: " (Splits.recentGamesFor (ctx.Summary g) g.Sport)
     meetingsBlock panel (Splits.headToHeadFor (ctx.Summary g) g.Sport)
@@ -288,6 +297,7 @@ let private lineupsTab (g: Game) : HTMLElement =
          panel.appendChild block |> ignore
      | _ -> ())
     splitsBlock panel g "Unavailable / Injury Watch" "dossier-nfl-injuries" "dossier-nfl-injuries-cannot" "NFL injury report unavailable: " (Splits.nflAvailabilityFor (ctx.Nfl ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "Unavailable / Injury Watch" "dossier-epl-injuries" "dossier-epl-injuries-cannot" "Premier League availability unavailable: " (Splits.eplAvailabilityFor (ctx.Fpl ()) (ctx.Soccer ()) g)
     (match g.Venue with
      | Some v when v.Trim() <> "" ->
          let block = el "div" "dossier__block" ""

@@ -207,6 +207,64 @@ NOT verified: the NFL `seasonseries` shape (no divisional rematch with a slate r
 
 Owner decision, unchanged from the probe table: the Standings tab's `L5` column has no slate-wide source. Reading each tonight club's summary for it is one request per game on every slate.
 
+## Slice 3: the soccer rows, 3a to 3e (2026-12-04)
+
+What the plan's EPL and "Other Soccer" rows asked for, and where each landed (all pull-only, commodity figures, no pick or ranking of games):
+
+| plan row | where it is now |
+|---|---|
+| EPL squad xG, squad goals, top threat (xG + xA), top creator (xA), in-form player, injury and suspension availability, from FPL | Dossier (Overview and Lineups & Venue tabs) and Stats tab: `Fpl.fs`, `Splits.eplSquadFor` / `eplPlayersFor` / `eplAvailabilityFor`, and `eplAvailabilityCountsFor` for the card (a count per FPL status, names stay in the Dossier) |
+| attack goals per game against defense conceded per game, every soccer league with a table | Dossier "Goals per game", Stats tab, Scout Gate C: `Soccer.fs`, `Splits.soccerGoalsFor`, `Clash.soccerClashFor` |
+| Table, goal difference, points, goals for-against | the five new Standings tabs (EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1), the Dossier's "In the standings" (existing) and the Stats card (`soccerStandingsKept`) |
+| last five games and head-to-head | slice 2, unchanged |
+| Gate F for eng.1 to eng.4 | existing, unchanged |
+
+Not built here: the Standings tab's `L5` column (no slate-wide source, slice 2), college basketball and football (slice 4).
+
+Premises tried first, each with the one command that refuted or confirmed it:
+
+| premise | command | result |
+|---|---|---|
+| the slate's team ids place every soccer club | cross-tab of every captured soccer slate row against the table's `team.id` | the id join places 69 of the 69 rows that carry ids; the name join places 161 of 172 rows (header of `Standings.fs`). Slate rows carry ids only from the 2026-11-29 captures on, so a row without them says so and is not retried by name |
+| the name join places the clubs of the five new leagues | `Tables.teamMatches` over the 12-03 captures | 102 of 104 placed; the two misses are Serie A's "Milan" and "Inter Milan", which are ambiguous. The Dossier's "In the standings" block and the Stats card's table rows still use the name join, so those two clubs get a named note and the id-joined rows (goals per game, FPL) still draw |
+| FPL's player goals add up to the table's goals for | summed `goals_scored` per club against `pointsFor` | REFUTED for 11 of 20 clubs (cause not investigated). The row is labelled "Players' goals", not "goals" |
+| a club's rank is its place in the file | compared `rank` with the feed position | for MLS the Standings tab shows ESPN's `rank` stat, not the position (Houston is 7th in the file and "#5"). For Spurs and Fulham the two are equal on both eng.1 captures (11 and 17 on 12-03, 8 and 17 on 12-01) |
+| every club has played the same number of games | read `gamesPlayed` | REFUTED: Tottenham and Fulham 12, the rest of the Premier League 13 on the 12-03 capture. Goals are per game played; a club with no game played is left out of the ranking and says so |
+| rank ties are rare | counted strictly-better clubs | REFUTED: Manchester City and Brighton are both #1 on goals for per game (2.00). A tie shares a rank, the same rule `Clash` and `Nfl.rankOf` use |
+| the Stats card's source tag is the publisher | read `Stats.sourceTag` (the first word of the source) | REFUTED for FPL: the source began "Fantasy", so the card would have printed "Fantasy". The source now begins "FPL (Fantasy Premier League), season to date" |
+| the EPL table is asked for once | counted requests in the browser | REFUTED: twice on a Premier League slate (the page's own memoised pull, and the older `CardForecast` pull). A La Liga slate asks once. The new checks pin 2 and 1, so the Stats card is shown to add none |
+| the render-check mock serves the 12-03 EPL table | read the mock | REFUTED: it serves the 12-01 capture for the English tables (Spurs 8th there, 11th on 12-03; Fulham's goals against #8 there, #10 on 12-03). The first browser run caught the expectation; an oracle script over the 12-01 file matched the page exactly. The suite pins the 12-03 capture, the browser checks the 12-01 one |
+| the mock's `tableStatus` fails every league | read the mock | REFUTED: the English route ignored it. It honours it now; the whole browser suite stayed green, so nothing relied on the old behaviour |
+| the Stats tab needs a redraw after every standings pull | removed the call and ran the browser suite | REFUTED: the soccer feed pull registers after the standings pull on the same memoised body and redraws the card. The change was reverted (a redraw no check can turn red does not stay in the code) |
+
+Built:
+
+- `src/Standings.fs`: `SoccerRow` and `soccerFromString`, a strict decoder over every child of the body (conferences and groups together, so a rank is over the whole league): a stat that is missing, blank, not whole or below zero is an error naming the club and the stat, a blank or repeated team id is an error, and an empty table is an error.
+- `src/Soccer.fs` (new): the league key for a sport (`leagueOf`), the relay route (`route`, spelled as `Tables.route` and Gate F's pull spell it, so one request serves the tab, the Dossier and the card), `Feed`/`Table`, `clubsOf` (by ESPN team id, no name fallback), `ratesOf` (per game, rank = strictly better + 1, over clubs with games played).
+- `src/Fpl.fs` (new): strict decoder for `/fpl/bootstrap-static` (status letter, position, club and player ids unique, non-negative decimals, a body that is not whole is refused naming the player), the club join (ESPN abbreviation to FPL `short_name`, with only MNC to MCI and MAN to MUN), `squadFor` (xG and goals with rank of 20, top threat, top creator, in form, unavailable).
+- `src/Splits.fs`: the five EPL and soccer outcome functions above; `src/DossierView.fs`: the four blocks; `src/Tables.fs`: the five league tabs (no cutline).
+- `src/Clash.fs` and `src/Scout.fs`: Gate C for soccer (a top-5 attack against a top-5 or bottom-5 defense, `MIN_GAMES` 10, the existing `direction`, `best` and `possessive`), `Feeds.Soccer`.
+- `src/StatsView.fs`: `Matchup` gained the soccer and FPL feeds, `soccerMatchup`, notes joined in `reportWith`. `src/Program.fs`: the FPL pull (only for a slate with a Premier League game, `Fpl.pinned` for `?data=`), the soccer table loop, `statsMatchup`.
+- `test/fixtures/`: the 12-03 captures of eng.1, esp.1, ger.1, ita.1, fra.1, the FPL bootstrap cut to the twelve fields read, a one-row EPL context.
+
+Verified, with the command that shows it:
+
+- Suite: 1190 of 1190 (`node build/VerifyMain.js`, was 1121): 69 new rows, each with a counterexample (the harness refuses one without). Expected figures come from a one-off script over the raw captures, not the decoders (Spurs 11th on 18 points, +3 and 14-11 after 12 games; Fulham 17th on 11; FPL squad xG 16.70 #16 and 17.58 #13; Hull 5 injured, 5 doubtful, 1 suspended against Ipswich with none; Barcelona 3.87 goals a game #1 against Osasuna 1.00; MLS Chicago #4 and Columbus #7 of the Eastern Conference).
+- Rule 90, suite: 120 new entries (`tonight-soccer-*` 39, `tonight-fpl-*` 46, `tonight-goals-*` 14, `tonight-statssoccer-*` 21) and 7 older entries re-anchored because my edits changed their anchor text (`tonight-nfl-std-tables-tab-last` after the Tables list grew, two Scout entries after `Feeds` gained a field, four NFL Stats entries after `Matchup` and `reportWith` changed). Anchors 993 of 993 unique and applied. All 127 were run again on the FINAL tree after the earlier per-slice runs, because the earlier runs were against trees that predate later edits; see the record's provenance for the result. Defects of my own the earlier runs found: one entry CRASHED (`float "abc"` threw; replaced by an exponent case the suite can grade) and two DID NOT COMPILE (an or-pattern mutated on one arm only; a method call as a bare argument), all three corrected and run again.
+- Browser: `scripts/render-check.mjs` 317 of 317 (was 286): the FPL Dossier blocks with source, one request, late FPL, refused FPL, no team ids, another sport (section AL); the five new tabs, goals per game, the League One and no-ids notes, EPL asked twice and La Liga once (AM); Scout's Pick naming the La Liga clash and no clash invented when the table fails (AM); the Stats card's thirteen rows in order with their tags, one request each, FPL refused, table failed, FPL late, table late (AN).
+- Rule 90, browser: eight breaks, each in its own fresh copy of the tree, each turned the run red where it should. The card's redraw after FPL lands dropped: 314 of 317, three red. The card handed `Fpl.NotRead`: 313 of 317. The card handed `Soccer.NotRead`: 312 of 317. The soccer table's redraw dropped: 316 of 317 (one red: the late-table check written for exactly this). Scout handed `Soccer.NotRead`: 316 of 317 (the Gate C check). The FPL pull's Premier League guard removed: 316 of 317. The FPL pull's Dossier refresh dropped: 313 of 317. The goals block dropped from the Dossier: 314 of 317. Leaving a field out of the card's record is a compile error (`FS0764`, seen when the suite's own literal lacked the new field), so that wiring is proved by the compiler and needs no break.
+- A process defect, caught by a count: a wait loop read the PREVIOUS run's log and reported 316 of 316 for a run that had not started yet. The new run had one more check, so the count (317 expected) showed it.
+- A caveat on the breaks: the copies have no `.git`, so `build-site.mjs`'s commit stamp failed at its last step, after `public/` was assembled. The red results show the broken bundle was what was served; `version.txt` in those copies is stale and was not used.
+
+NOT verified: the deployed page (nothing deploys until CI does it for this commit); the live relay (every feed is a capture from a runner); the Stats card for MLS, the UEFA league phase, the Bundesliga, Serie A, Ligue 1 and the Championship in a browser (La Liga and MLS in the suite on real captures, the Premier League in both, the others by the same code path only); EFL League One and Two on the Stats card (their table route is read, but no capture of a game of theirs on a slate); a phone viewport for the new rows; the full 993-entry mutation run on a runner (the record holds 127 fresh local verdicts and 866 from earlier runs, named in its provenance).
+
+Owner decisions this slice leaves open, each with what it costs:
+
+1. Serie A's "Milan" and "Inter Milan" cannot be placed by name. Carrying the ESPN team id in the standings `Section` rows would fix it for the table rows and the Stats card (a change to `Tables.fs` and the Dossier's standings block).
+2. The Standings `L5` column has no slate-wide source (slice 2 note, unchanged).
+3. College basketball's standings payload is 6.1 MB (slice 4); the relay's `espnSummaryAllowed` needs hyphenated sport names after a runner probe (slice 4).
+4. Whether to spend the runner minutes on a full 993-entry mutation run to re-record every verdict (`mutation-run.yml`, 14 shards).
+
 ## Still to do
 
-Slice 1 (NFL) and slice 2 (ESPN match summary) are done. Slice 3 (`Fpl.fs`, other-soccer goals per game, Gate F tables eng.1 to eng.4) and slice 4 (college basketball and football) are unchanged above.
+Slices 1 (NFL), 2 (ESPN match summary) and 3 (EPL from FPL, soccer goals per game, the five league tabs, Gate C for soccer, the Stats card) are done. Slice 4 (college basketball and football) and the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07) are not.

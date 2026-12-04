@@ -510,3 +510,60 @@ let private nflRowsDecoder : Decoder<NflRow list> =
 
 let nflFromString (json: string) : Result<NflRow list, string> =
     Decode.fromString nflRowsDecoder json
+
+// ── Soccer, typed (consumers slice 3, 2026-12-04) ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+// `/espn-standings/soccer/<league>/standings` for the leagues the slate carries (eng.1 to eng.4, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions). Probed 2026-12-04 against the runner
+// capture of 2026-12-03 (`outbox/captures/20261203T2106Z/standings-*.json`) and the committed fixtures: every table has the same fourteen stat names (`gamesPlayed`, `points`, `pointsFor`,
+// `pointsAgainst`, ...), every entry's `team.id` is a STRING and unique within its table (eng.1 20 of 20, eng.4 24 of 24, MLS 30 of 30, the UEFA league phase 36 of 36), and the shape is
+// `children[].standings.entries[]` with one child for a domestic league, two for MLS (the conferences) and one for the UEFA league phase. The slate row's `home_team_id` and `away_team_id`
+// are ESPN's team ids: 69 of 69 captured rows that carry them place both clubs in their league's table by id (the name join, by contrast, places 161 of 172 rows: Inter Milan, St. Louis CITY SC,
+// Los Angeles Football Club and the "TBC Away" playoff placeholders are not spelled alike), so this decoder keeps the id and the consumers join on it.
+//
+// Every child is read and the clubs are ONE list: a league's goals-per-game rank is over every club in the league, not over a conference. A stat that is missing, blank, not whole or below zero is
+// an error naming the club and the stat, never a zero; a blank or repeated team id is an error; an empty table is an error.
+
+/// One club's place in a soccer league: the ESPN team id, the short name and abbreviation, and the season counts the goals-per-game reading needs.
+type SoccerRow =
+    { /// ESPN's team id, as the slate row's `home_team_id` / `away_team_id` carry it.
+      Id: string
+      Team: string
+      Abbrev: string
+      Played: int
+      Points: int
+      GoalsFor: int
+      GoalsAgainst: int }
+
+let private soccerEntryDecoder : Decoder<SoccerRow> =
+    Decode.object (fun get ->
+        let club =
+            get.Required.Field "team" (Decode.object (fun t -> t.Required.Field "id" Decode.string, t.Required.Field "shortDisplayName" Decode.string, t.Required.Field "abbreviation" Decode.string))
+        club, get.Required.Field "stats" (Decode.list richStatDecoder))
+    |> Decode.andThen (fun ((id, team, abbrev), stats) ->
+        let count name = richWhole stats name |> Result.bind (fun n -> if n >= 0 then Ok n else Error(sprintf "stat \"%s\" is %d, below zero" name n))
+        let res =
+            if id.Trim() = "" then Error "the team id is blank"
+            else
+                count "gamesPlayed" |> Result.bind (fun played ->
+                count "points" |> Result.bind (fun points ->
+                count "pointsFor" |> Result.bind (fun goalsFor ->
+                count "pointsAgainst" |> Result.map (fun goalsAgainst ->
+                    ({ Id = id; Team = team; Abbrev = abbrev; Played = played; Points = points; GoalsFor = goalsFor; GoalsAgainst = goalsAgainst } : SoccerRow)))))
+        match res with
+        | Ok row -> Decode.succeed row
+        | Error why -> Decode.fail (sprintf "%s: %s" team why))
+
+let private soccerRowsDecoder : Decoder<SoccerRow list> =
+    Decode.field "children" (Decode.list (Decode.at [ "standings"; "entries" ] (Decode.list soccerEntryDecoder)))
+    |> Decode.map List.concat
+    |> Decode.andThen (fun rows ->
+        match rows with
+        | [] -> Decode.fail "the table has no entries"
+        | _ ->
+            match duplicatedBy (fun (r: SoccerRow) -> r.Id) rows with
+            | [] -> Decode.succeed rows
+            | ids -> Decode.fail (sprintf "more than one row answers to team id: %s" (String.concat ", " ids)))
+
+/// Every club of a soccer league table (all conferences or groups together), or the reason there are none.
+let soccerFromString (json: string) : Result<SoccerRow list, string> =
+    Decode.fromString soccerRowsDecoder json

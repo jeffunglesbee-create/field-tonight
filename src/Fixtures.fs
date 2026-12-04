@@ -52,6 +52,12 @@ let paths =
       "fixtures/standings-eng2-2026-12-01.json"
       "fixtures/standings-eng3-2026-12-01.json"
       "fixtures/standings-eng4-2026-12-01.json"
+      "fixtures/standings-eng1-2026-12-03.json"
+      "fixtures/standings-esp1-2026-12-03.json"
+      "fixtures/standings-ger1-2026-12-03.json"
+      "fixtures/standings-ita1-2026-12-03.json"
+      "fixtures/standings-fra1-2026-12-03.json"
+      "fixtures/fpl-bootstrap-static-2026-12-03-subset.json"
       "fixtures/nfl-team-epa-2026-12-03.json"
       "fixtures/nfl-team-epa-recent-2026-12-03.json"
       "fixtures/nfl-ngs-passing-2026-12-03.json"
@@ -142,6 +148,21 @@ let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"
 /// The four English league tables as the relay served them on 2026-12-01 (`/espn-standings/soccer/eng.1..eng.4/standings`, captured on a runner by `capture-english-standings.yml`), WITH the
 /// zone ESPN names on each entry. "eng.1" is the Premier League, "eng.2" the Championship, "eng.3" League One, "eng.4" League Two.
 let englishTable (league: string) : string = read (sprintf "fixtures/standings-%s-2026-12-01.json" (league.Replace(".", "")))
+
+/// A soccer league's table as the relay served it, by the ESPN league key the page reads (`Soccer.leagueOf`): the Premier League, La Liga, the Bundesliga, Serie A and Ligue 1 as captured on a runner on
+/// 2026-12-03 (`outbox/captures/20261203T2106Z/standings-<key>.json`, copied whole), the other three English divisions as of 2026-12-01 (`englishTable`), and MLS and the UEFA league phase as of 2026-11-30.
+let soccerTable (key: string) : string =
+    match key with
+    | "eng.1" | "esp.1" | "ger.1" | "ita.1" | "fra.1" -> read (sprintf "fixtures/standings-%s-2026-12-03.json" (key.Replace(".", "")))
+    | "eng.2" | "eng.3" | "eng.4" -> englishTable key
+    | "usa.1" -> standingsMls ()
+    | "uefa.champions" -> standingsUcl ()
+    | other -> invalidArg "key" (sprintf "no soccer table fixture for %s" other)
+
+/// FPL's `bootstrap-static` as the relay served it on 2026-12-03 (`/fpl/bootstrap-static`, 1,816,842 bytes, captured on a runner: `outbox/captures/20261203T2106Z/fpl-bootstrap-static.json`), cut to the fields
+/// `Fpl` reads: for each of the 20 clubs its `id`, `name` and `short_name`, and for each of the 677 players his `id`, `web_name`, `team`, `element_type`, `status`, `news`, `minutes`,
+/// `goals_scored`, `expected_goals`, `expected_assists`, `expected_goal_involvements` and `form` (twelve of the 109 each player carries, and no other top-level key), every value KEPT AS THE CAPTURE HAS IT (the expected values and the form are strings there). No row is dropped.
+let fplBootstrap () : string = read "fixtures/fpl-bootstrap-static-2026-12-03-subset.json"
 
 /// Production's recorded statsapi schedule response.
 ///

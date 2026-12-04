@@ -210,17 +210,27 @@ let reportFor (schedule: Schedule.ScheduledGame list) (game: Game) : ScoutingRep
 // functions: a number on this tab cannot differ from the one in the drawer. Only what the plan's Stats-tab row names is kept (the three season EPA rows, the three Next Gen Stats leaders,
 // seed, record, home, road, points for and against and streak, and an injury count); the recent-weeks block stays in the Dossier. A feed that was not read or failed is a NOTE on the card
 // naming why, and draws no row (absence and failure are not the same appearance). A game that is not the NFL gets no row and no note.
+//
+// SOCCER (consumers slice 3e): the same rule for a soccer game whose league the page reads a table for. The rows are the plan's Stats-tab row, by the blocks' own labels and from the SAME `Splits`
+// functions the Dossier uses: where the clubs stand (Table, Played, Goal diff, Points, Goals for-against), goals per game with its rank, and, for the Premier League only, the FPL squad numbers, key
+// players and a count of who FPL flags. Played is kept beside Points because clubs have played different numbers of games (Tottenham and Fulham 12, the rest 13 on the 2026-12-03 capture), so Points
+// alone reads against the wrong denominator. The names of the flagged players stay in the Dossier.
 
 /// What the matchup rows read beyond the payload: the nflverse feed and the standings state, the same two the Dossier reads.
 type Matchup =
     { Nfl: Nfl.Feed
+      Soccer: Soccer.Feed
+      Fpl: Fpl.Feed
       Standings: Tables.League -> Splits.StandingsState }
 
-/// Nothing read: an NFL game's card then says so in a note.
-let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+/// Nothing read: an NFL or soccer game's card then says so in a note.
+let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
 
 /// The standings columns the plan's Stats-tab row names (Seed/Home/Road/PF/PA, Streak) and the record, by the block's own labels.
 let private standingsKept = [ "Table"; "Record"; "Home"; "Road"; "Points for"; "Points against"; "Streak" ]
+
+/// The soccer table's columns the plan's Stats-tab row names (Table, Goal diff, Points, Goals for-against), with Played beside Points so the points are read against the games played.
+let private soccerStandingsKept = [ "Table"; "Played"; "Goal diff"; "Points"; "Goals for-against" ]
 
 /// One `Splits` outcome as card rows and notes. The two clubs go in the HEADER's order (`presentByMatchup`), each named, so a figure cannot be read against the wrong club.
 let private matchupRows (game: Game) (keep: string -> bool) (outcome: Splits.Outcome) : Row list * string list =
@@ -250,11 +260,26 @@ let nflMatchup (m: Matchup) (game: Game) : Row list * string list =
               matchupRows game (fun _ -> true) (Splits.nflInjuryCountsFor m.Nfl game.Sport game.Home game.Away) ]
         (parts |> List.collect fst), (parts |> List.collect snd)
 
+/// A soccer game's rows and notes, in the card's order: where the clubs stand, goals per game, then (Premier League only) squad numbers, key players and the FPL flag counts. A sport the page
+/// reads no table for gets no row and no note; a Premier League block on any other league is `NotApplicable` in `Splits`, so it draws nothing.
+let soccerMatchup (m: Matchup) (game: Game) : Row list * string list =
+    match Soccer.leagueOf game.Sport with
+    | None -> [], []
+    | Some _ ->
+        let parts =
+            [ matchupRows game (fun l -> List.contains l soccerStandingsKept) (Splits.standingsFor m.Standings game.Sport game.Home game.Away)
+              matchupRows game (fun _ -> true) (Splits.soccerGoalsFor m.Soccer game)
+              matchupRows game (fun _ -> true) (Splits.eplSquadFor m.Fpl m.Soccer game)
+              matchupRows game (fun _ -> true) (Splits.eplPlayersFor m.Fpl m.Soccer game)
+              matchupRows game (fun _ -> true) (Splits.eplAvailabilityCountsFor m.Fpl m.Soccer game) ]
+        (parts |> List.collect fst), (parts |> List.collect snd)
+
 /// A game's report with its matchup rows, and the notes for the feeds that did not load.
 let reportWith (m: Matchup) (schedule: Schedule.ScheduledGame list) (state: GameState) (game: Game) : ScoutingReport * string list =
     let report = reportForState schedule state game
-    let rows, notes = nflMatchup m game
-    { report with Rows = report.Rows @ rows }, notes
+    let nflRows, nflNotes = nflMatchup m game
+    let soccerRows, soccerNotes = soccerMatchup m game
+    { report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes
 
 let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) (states: Map<string, GameState>) (m: Matchup) =
     mount.innerHTML <- ""

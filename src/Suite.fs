@@ -6695,9 +6695,9 @@ let private scoutGatesCD () =
           "Springfield Isotopes"
           "Heat"
 
-      Verify.check "Gate C: a game of another sport is a defined NO (clashes are measured for NBA and NHL only)"
-          (fun (sport: Sport) -> (match outcome (nbaFeed ()) sport "Arsenal" "Chelsea" with Clash.NoClash why -> why.Contains "NBA and NHL only" | _ -> false))
-          Sport.EPL
+      Verify.check "Gate C: a game of a sport with no clash measured is a defined NO (clashes are measured for the NBA, NHL, NFL and the soccer leagues with a table only)"
+          (fun (sport: Sport) -> (match outcome (nbaFeed ()) sport "Reds" "Phillies" with Clash.NoClash why -> why.Contains "NBA, NHL, NFL and the soccer leagues with a table only" | _ -> false))
+          Sport.MLB
           Sport.NBA
 
       // THE EARLY-SEASON GUARD, both sides of its `or`.
@@ -9012,7 +9012,7 @@ let private nflStandingsRows () =
           (fun (order: string list, route: string) ->
               (Tables.all |> List.map Tables.key) = order
               && Tables.route Tables.Nfl = route && Tables.sportOf Tables.Nfl = Sport.NFL && Tables.label Tables.Nfl = "NFL")
-          ([ "nba"; "nhl"; "nfl"; "mls"; "epl"; "ucl" ], "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc")
+          ([ "nba"; "nhl"; "nfl"; "mls"; "epl"; "ucl"; "championship"; "laliga"; "bundesliga"; "seriea"; "ligue1" ], "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc")
           ([ "nba"; "nhl"; "mls"; "epl"; "ucl"; "nfl" ], "/espn-standings/football/nfl/standings")
 
       Verify.check "Tables.defaultLeague: a slate of only an NFL game opens on the NFL tab, and an NBA game still comes first"
@@ -9205,7 +9205,7 @@ let private nflClashRows () =
 
       Verify.check "Scout.gateClashFor: an NFL game reads the NFL feed and qualifies with the clash text; with nothing read it is Unanswerable, never a no"
           (fun (feed: Clash.NflFeed) ->
-              match (Scout.gateClashFor Clash.NotRead feed (game "Rams" "Chiefs" Sport.NFL)).Answer with
+              match (Scout.gateClashFor Clash.NotRead feed Soccer.NotRead (game "Rams" "Chiefs" Sport.NFL)).Answer with
               | Scout.Qualifies t -> t = chiefsAtRams.Substring 6
               | _ -> false)
           (real ())
@@ -9213,7 +9213,7 @@ let private nflClashRows () =
 
       Verify.check "Scout.gateClashFor: an NFL game is not judged by the NBA and NHL feeds (both failed here), and an NBA game is not judged by the NFL feed"
           (fun (sport: Sport) ->
-              match (Scout.gateClashFor (Clash.Answered(Clash.Failed "x", Clash.Failed "y")) (real ()) (game "Rams" "Chiefs" sport)).Answer with
+              match (Scout.gateClashFor (Clash.Answered(Clash.Failed "x", Clash.Failed "y")) (real ()) Soccer.NotRead (game "Rams" "Chiefs" sport)).Answer with
               | Scout.Qualifies _ -> true
               | _ -> false)
           Sport.NFL
@@ -9243,7 +9243,7 @@ let private nflStatsRows () =
     let body = Fixtures.standingsNfl ()
     let loaded (json: string) : Tables.League -> Splits.StandingsState =
         fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
-    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Standings = st }
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = st }
     let real () = m (feed ()) (loaded body)
     let game (home: string) (away: string) (sport: Sport) : Desk.Game =
         { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -9391,6 +9391,171 @@ let private nflStatsRows () =
               notes = [] && report.Rows = (StatsView.reportForState [] (Desk.gameState g) g).Rows)
           Sport.NHL
           Sport.NFL ]
+
+// ── Soccer rows on the Stats tab's scouting card (consumers slice 3e) ─────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+// The card's rows are the SAME `Splits` outcomes the Dossier draws, cut to the plan's Stats-tab row. Expected figures come from reading the raw 2026-12-03 captures by hand
+// (`scripts`-free: ESPN's eng.1 and esp.1 tables and FPL's bootstrap subset), not through the decoders. Soccer is `HomeVersusAway`, so the HOME club is named first in every row.
+
+let private soccerStatsRows () =
+    let game (sport: Sport) (home: string) (away: string) (homeId: string option) (awayId: string option) : Desk.Game =
+        { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = homeId; AwayTeamId = awayId }
+    let epl (home: string) (away: string) (h: string) (a: string) = game Sport.EPL home away (Some h) (Some a)
+    // ESPN team ids of the 2026-12-03 tables: Tottenham ("Spurs" in the table) and Fulham, Hull and Ipswich; Barcelona and Osasuna
+    let tot, ful, ips, hul, bar, osa = "367", "370", "373", "306", "83", "97"
+    let spursFulham = epl "Spurs" "Fulham" tot ful
+    let socFeed (keys: string list) = Soccer.Answered(Map.ofList [ for key in keys -> key, Soccer.tableOf (Ok(Fixtures.soccerTable key)) ])
+    let socReal = socFeed [ "eng.1"; "esp.1"; "usa.1" ]
+    let fplReal = Fpl.Answered(Fpl.ofString (Fixtures.fplBootstrap ()))
+    let standingsOf (pairs: (Tables.League * string) list) : Tables.League -> Splits.StandingsState =
+        let built = pairs |> List.map (fun (l, body) -> l, (match Tables.build l [] body with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why)) |> Map.ofList
+        fun l -> Map.tryFind l built |> Option.defaultValue Splits.StandingsNotRead
+    let stReal = standingsOf [ (Tables.Epl, Fixtures.soccerTable "eng.1"); (Tables.LaLiga, Fixtures.soccerTable "esp.1"); (Tables.Mls, Fixtures.soccerTable "usa.1") ]
+    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; Fpl = fpl; Standings = st }
+    let real () = mt socReal fplReal stReal
+    let rowsOf (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.soccerMatchup m g)
+    let notesOf (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.soccerMatchup m g)
+    let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
+    let valueOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.map Stats.rowValue
+    let sourceOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.bind Stats.rowSource
+    let standingsLabels = [ "TABLE"; "PLAYED"; "GOAL DIFF"; "POINTS"; "GOALS FOR-AGAINST" ]
+    let goalsLabels = [ "GOALS FOR / GAME"; "GOALS AGAINST / GAME" ]
+    let fplLabels = [ "SQUAD XG"; "PLAYERS' GOALS"; "TOP THREAT (XG + XA)"; "TOP CREATOR (XA)"; "IN FORM (POINTS A GAME)"; "FLAGGED BY FPL" ]
+    let all13 = standingsLabels @ goalsLabels @ fplLabels
+    let fplDown = Fpl.Answered(Error "FPL answered 503")
+
+    [ Verify.check "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note"
+          (fun (m: StatsView.Matchup) -> labels (rowsOf m spursFulham) = all13 && notesOf m spursFulham = [])
+          (real ())
+          (mt socReal Fpl.NotRead stReal)
+
+      Verify.check "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+          (fun (g: Desk.Game) ->
+              let rows = rowsOf (real ()) g
+              [ ("TABLE", "Spurs: #11 | Fulham: #17"); ("PLAYED", "Spurs: 12 | Fulham: 12"); ("GOAL DIFF", "Spurs: +3 | Fulham: -3"); ("POINTS", "Spurs: 18 | Fulham: 11")
+                ("GOALS FOR-AGAINST", "Spurs: 14-11 | Fulham: 12-15")
+                ("GOALS FOR / GAME", "Spurs: 1.17 (#13 of 20) | Fulham: 1.00 (#18 of 20)"); ("GOALS AGAINST / GAME", "Spurs: 0.92 (#4 of 20) | Fulham: 1.25 (#10 of 20)")
+                ("SQUAD XG", "Spurs: 16.70 (#16) | Fulham: 17.58 (#13)"); ("PLAYERS' GOALS", "Spurs: 13 (#16) | Fulham: 11 (#19)")
+                ("TOP THREAT (XG + XA)", "Spurs: Solanke (FWD) · 3.45 | Fulham: Gonzalo (FWD) · 4.82")
+                ("TOP CREATOR (XA)", "Spurs: Robertson (DEF) · 1.97 | Fulham: Iwobi (MID) · 2.99")
+                ("IN FORM (POINTS A GAME)", "Spurs: Maddison (MID) · 4.5 | Fulham: Muniz (FWD) · 7.2") ]
+              |> List.forall (fun (label, text) -> valueOf label rows = Some text))
+          spursFulham
+          (epl "Spurs" "Fulham" ful tot)
+
+      Verify.check "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)"
+          (fun (cases: (Desk.Game * string) list) -> cases |> List.forall (fun (g, text) -> valueOf "FLAGGED BY FPL" (rowsOf (real ()) g) = Some text))
+          [ (spursFulham, "Spurs: 5 injured · 0 doubtful · 0 suspended · 0 not available | Fulham: 4 injured · 0 doubtful · 0 suspended · 0 not available")
+            (epl "Hull" "Ipswich" hul ips, "Hull: 5 injured · 5 doubtful · 1 suspended · 0 not available | Ipswich: 0 injured · 0 doubtful · 0 suspended · 0 not available") ]
+          [ (epl "Hull" "Ipswich" ips hul, "Hull: 5 injured · 5 doubtful · 1 suspended · 0 not available | Ipswich: 0 injured · 0 doubtful · 0 suspended · 0 not available") ]
+
+      Verify.check "Stats tab, Premier League: each row carries its publisher's own source text, and the tag beside it is the publisher alone (ESPN for the table and the goals, FPL for the squad rows)"
+          (fun (label: string, want: string, tag: string) ->
+              let rows = rowsOf (real ()) spursFulham
+              sourceOf label rows = Some want && Stats.sourceTag want = tag)
+          ("TABLE", "ESPN", "ESPN")
+          ("SQUAD XG", "ESPN", "ESPN")
+
+      Verify.check "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means"
+          (fun (m: StatsView.Matchup) ->
+              let rows = rowsOf m spursFulham
+              sourceOf "SQUAD XG" rows = Some "FPL (Fantasy Premier League), season to date; ranked among the 20 clubs"
+              && sourceOf "TOP THREAT (XG + XA)" rows = Some "FPL (Fantasy Premier League), season to date; players still at the club"
+              && sourceOf "FLAGGED BY FPL" rows = Some "FPL (Fantasy Premier League), season to date"
+              && sourceOf "GOALS FOR / GAME" rows = Some "ESPN league table, season to date; goals per game played, 1 is the most scored and the fewest conceded"
+              && Stats.sourceTag (sourceOf "SQUAD XG" rows |> Option.defaultValue "") = "FPL")
+          (real ())
+          (mt socReal Fpl.NotRead stReal)
+
+      // WHAT A FEED THAT DID NOT LOAD LOOKS LIKE: a note on the card naming why, and no row in its place.
+      Verify.check "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
+          (fun (m: StatsView.Matchup) ->
+              let want =
+                  [ "Unavailable: Premier League standings (not read yet)"; "Unavailable: Goals per game (the eng.1 table (not read yet))"; "Unavailable: Premier League squad numbers (not read yet)"
+                    "Unavailable: Premier League key players (not read yet)"; "Unavailable: Premier League availability (not read yet)" ]
+              rowsOf m spursFulham = [] && notesOf m spursFulham = want)
+          StatsView.noMatchup
+          (real ())
+
+      Verify.check "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)"
+          (fun (fpl: Fpl.Feed) ->
+              let m = mt socReal fpl stReal
+              notesOf m spursFulham = [ "Unavailable: Premier League squad numbers (FPL answered 503)"; "Unavailable: Premier League key players (FPL answered 503)"; "Unavailable: Premier League availability (FPL answered 503)" ]
+              && labels (rowsOf m spursFulham) = (standingsLabels @ goalsLabels))
+          fplDown
+          fplReal
+
+      Verify.check "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it"
+          (fun (soccer: Soccer.Feed) ->
+              let m = mt soccer fplReal stReal
+              notesOf m spursFulham
+                  = [ "Unavailable: Goals per game (the eng.1 table (the relay answered 502))"
+                      "Unavailable: Premier League squad numbers (placing the clubs: the eng.1 table (the relay answered 502))"
+                      "Unavailable: Premier League key players (placing the clubs: the eng.1 table (the relay answered 502))"
+                      "Unavailable: Premier League availability (placing the clubs: the eng.1 table (the relay answered 502))" ]
+              && labels (rowsOf m spursFulham) = standingsLabels)
+          (Soccer.Answered(Map.ofList [ "eng.1", Soccer.Failed "the relay answered 502" ]))
+          socReal
+
+      Verify.check "Stats tab, Premier League: a club the standings' name join cannot place is named in a note and its rows are the ones missing, while the rows joined by ESPN's team id still draw (the slate says Tottenham Hotspur, the table Spurs)"
+          (fun (home: string) ->
+              let g = epl home "Fulham" tot ful
+              let rows = labels (rowsOf (real ()) g)
+              notesOf (real ()) g = [ "Unavailable: Premier League standings (Tottenham Hotspur is not in the table)" ]
+              && not (List.contains "TABLE" rows)
+              && List.contains "GOALS FOR / GAME" rows && List.contains "SQUAD XG" rows)
+          "Tottenham Hotspur"
+          "Spurs"
+
+      // OTHER LEAGUES: the table and goals rows, and nothing from FPL.
+      Verify.check "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note"
+          (fun (g: Desk.Game) ->
+              let rows = rowsOf (real ()) g
+              labels rows = (standingsLabels @ goalsLabels) && notesOf (real ()) g = []
+              && valueOf "TABLE" rows = Some "Barcelona: #1 | Osasuna: #12"
+              && valueOf "PLAYED" rows = Some "Barcelona: 15 | Osasuna: 14"
+              && valueOf "POINTS" rows = Some "Barcelona: 42 | Osasuna: 16"
+              && valueOf "GOAL DIFF" rows = Some "Barcelona: +41 | Osasuna: -10"
+              && valueOf "GOALS FOR-AGAINST" rows = Some "Barcelona: 58-17 | Osasuna: 14-24"
+              && (valueOf "GOALS FOR / GAME" rows |> Option.exists (fun t -> t.StartsWith "Barcelona: 3.87 (#1 of 20) | Osasuna: 1.00")))
+          (game Sport.LaLiga "Barcelona" "Osasuna" (Some bar) (Some osa))
+          (game Sport.EPL "Barcelona" "Osasuna" (Some bar) (Some osa))
+
+      Verify.check "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+          (fun (g: Desk.Game) ->
+              let rows = rowsOf (real ()) g
+              labels rows = (standingsLabels @ goalsLabels) && notesOf (real ()) g = []
+              && valueOf "TABLE" rows = Some "Chicago: #4 Eastern Conference | Columbus: #7 Eastern Conference"
+              && valueOf "POINTS" rows = Some "Chicago: 55 | Columbus: 47"
+              && valueOf "GOAL DIFF" rows = Some "Chicago: +10 | Columbus: +7"
+              && valueOf "GOALS FOR-AGAINST" rows = Some "Chicago: 64-54 | Columbus: 59-52"
+              && valueOf "GOALS FOR / GAME" rows = Some "Chicago: 1.88 (#7 of 30) | Columbus: 1.74 (#11 of 30)")
+          (game Sport.MLS "Chicago" "Columbus" (Some "182") (Some "183"))
+          (game Sport.MLS "Columbus" "Chicago" (Some "182") (Some "183"))
+
+      Verify.check "Stats tab: a sport the page reads no table for gets no soccer row and no note, whatever has been read (the NBA, the NFL, the Europa League)"
+          (fun (sports: Sport list) -> sports |> List.forall (fun sport -> StatsView.soccerMatchup (real ()) (game sport "Spurs" "Fulham" (Some tot) (Some ful)) = ([], [])))
+          [ Sport.NBA; Sport.NFL; Sport.UEFAEuropaLeague ]
+          [ Sport.EPL ]
+
+      Verify.check "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+          (fun (m: StatsView.Matchup) ->
+              let g = { spursFulham with Streams = Some "Sky" }
+              let report, _ = StatsView.reportWith m [] (Desk.gameState g) g
+              labels report.Rows = (labels (StatsView.reportForState [] (Desk.gameState g) g).Rows @ all13))
+          (real ())
+          StatsView.noMatchup
+
+      Verify.check "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)"
+          (fun (fpl: Fpl.Feed) ->
+              let _, notes = StatsView.reportWith (mt socReal fpl stReal) [] (Desk.gameState spursFulham) spursFulham
+              notes = [ "Unavailable: Premier League squad numbers (FPL answered 503)"; "Unavailable: Premier League key players (FPL answered 503)"; "Unavailable: Premier League availability (FPL answered 503)" ])
+          fplDown
+          fplReal ]
 
 // ── ESPN match summary on Dossier open (consumers slice 2) ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -9839,6 +10004,647 @@ let private espnSummaryRows () =
           Sport.CBB
           Sport.NFL ]
 
+// ── Soccer league tables, typed (consumers slice 3a) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+let private soccerRows () =
+    let stat (name: string) (v: string) = sprintf "{\"name\":\"%s\",\"value\":%s}" name v
+    let entry (id: string) (team: string) (abbr: string) (stats: string list) =
+        sprintf "{\"team\":{\"id\":\"%s\",\"shortDisplayName\":\"%s\",\"abbreviation\":\"%s\"},\"stats\":[%s]}" id team abbr (String.concat "," stats)
+    let counts (gp: string) (pts: string) (gf: string) (ga: string) =
+        [ stat "gamesPlayed" gp; stat "points" pts; stat "pointsFor" gf; stat "pointsAgainst" ga ]
+    let table (children: string list list) =
+        "{\"children\":[" + (children |> List.map (fun es -> sprintf "{\"standings\":{\"entries\":[%s]}}" (String.concat "," es)) |> String.concat ",") + "]}"
+    let decoded (json: string) = Standings.soccerFromString json
+    let ids (json: string) : string list option = match decoded json with Ok rows -> Some(rows |> List.map (fun r -> r.Id)) | Error _ -> None
+    let good = table [ [ entry "1" "Alpha" "ALP" (counts "10" "20" "15" "8"); entry "2" "Beta" "BET" (counts "10" "12" "9" "11") ] ]
+    let refused (needle: string) (json: string) = match decoded json with Error why -> why.Contains needle | Ok _ -> false
+    let eng1 () = match decoded (Fixtures.soccerTable "eng.1") with Ok rows -> rows | Error _ -> []
+    let byId (rows: Standings.SoccerRow list) (id: string) = rows |> List.tryFind (fun r -> r.Id = id)
+    let game (homeId: string option) (awayId: string option) : Desk.Game =
+        { Id = "g1"; Sport = Sport.EPL; League = ""; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = homeId; AwayTeamId = awayId }
+    let loaded = Soccer.Answered(Map.ofList [ "eng.1", Soccer.Loaded(eng1 ()) ])
+    [ Verify.check "Soccer tables: each league the slate carries decodes whole, every club of every conference or group (eng.1 20, eng.2 24, eng.3 24, eng.4 24, esp.1 20, ger.1 18, ita.1 20, fra.1 18, usa.1 30, uefa.champions 36)"
+          (fun (cases: (string * int) list) ->
+              cases |> List.forall (fun (key, n) -> match decoded (Fixtures.soccerTable key) with Ok rows -> List.length rows = n | Error _ -> false))
+          [ ("eng.1", 20); ("eng.2", 24); ("eng.3", 24); ("eng.4", 24); ("esp.1", 20); ("ger.1", 18); ("ita.1", 20); ("fra.1", 18); ("usa.1", 30); ("uefa.champions", 36) ]
+          [ ("eng.1", 21) ]
+
+      Verify.check "Soccer tables: the Premier League's first club is Arsenal, ESPN team id 359, ARS, 13 played, 30 points, 20 goals for and 10 against, as the capture has it"
+          (fun (rows: Result<Standings.SoccerRow list, string>) ->
+              match rows with
+              | Ok(r :: _) -> r.Id = "359" && r.Team = "Arsenal" && r.Abbrev = "ARS" && r.Played = 13 && r.Points = 30 && r.GoalsFor = 20 && r.GoalsAgainst = 10
+              | _ -> false)
+          (decoded (Fixtures.soccerTable "eng.1"))
+          (decoded (Fixtures.soccerTable "esp.1"))
+
+      Verify.check "Soccer tables: conferences are ONE list of clubs in the feed's order, so a league rank is over the league (two conferences of two read 1, 2, 3, 4; MLS reads 30, not 15)"
+          (fun (json: string) -> ids json = Some [ "1"; "2"; "3"; "4" ])
+          (table [ [ entry "1" "A" "A" (counts "1" "1" "1" "1"); entry "2" "B" "B" (counts "1" "1" "1" "1") ]
+                   [ entry "3" "C" "C" (counts "1" "1" "1" "1"); entry "4" "D" "D" (counts "1" "1" "1" "1") ] ])
+          (table [ [ entry "1" "A" "A" (counts "1" "1" "1" "1"); entry "2" "B" "B" (counts "1" "1" "1" "1") ] ])
+
+      Verify.check "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
+          (fun (cases: (string * string) list) -> cases |> List.forall (fun (json, needle) -> refused needle json))
+          [ (table [ [ entry "1" "Beta" "BET" [ stat "gamesPlayed" "10"; stat "points" "1"; stat "pointsFor" "1" ] ] ], "Beta: missing stat \"pointsAgainst\"")
+            (table [ [ entry "1" "Beta" "BET" [ stat "gamesPlayed" "10"; stat "points" "1"; stat "pointsFor" "1"; "{\"name\":\"pointsAgainst\"}" ] ] ], "Beta: stat \"pointsAgainst\" has no value")
+            (table [ [ entry "1" "Beta" "BET" (counts "10" "1" "10.5" "1") ] ], "Beta: stat \"pointsFor\" is 10.5, not a whole number")
+            (table [ [ entry "1" "Beta" "BET" (counts "10" "1" "1" "-1") ] ], "Beta: stat \"pointsAgainst\" is -1, below zero")
+            (table [ [ entry "  " "Beta" "BET" (counts "10" "1" "1" "1") ] ], "Beta: the team id is blank")
+            ((table [ [ entry "1" "Beta" "BET" (counts "10" "1" "1" "1") ] ]).Replace("\"id\":\"1\"", "\"id\":1"), "Expecting a string")
+            (table [ [ entry "7" "A" "A" (counts "1" "1" "1" "1"); entry "7" "B" "B" (counts "1" "1" "1" "1") ] ], "more than one row answers to team id: 7")
+            (table [ [] ], "the table has no entries")
+            ("{\"children\":[]}", "the table has no entries") ]
+          [ (good, "below zero") ]
+
+      Verify.check "Soccer: the sports whose tables are read, each through its ESPN league key (the Premier League, the three lower English divisions, La Liga, the Bundesliga, Serie A, Ligue 1, MLS and the UEFA league phase; no other sport has one)"
+          (fun (cases: (Sport * string option) list) -> cases |> List.forall (fun (sport, key) -> Soccer.leagueOf sport = key))
+          [ (Sport.EPL, Some "eng.1"); (Sport.EFLChampionship, Some "eng.2"); (Sport.EFLLeagueOne, Some "eng.3"); (Sport.EFLLeagueTwo, Some "eng.4")
+            (Sport.LaLiga, Some "esp.1"); (Sport.Bundesliga, Some "ger.1"); (Sport.SerieA, Some "ita.1"); (Sport.Ligue1, Some "fra.1")
+            (Sport.MLS, Some "usa.1"); (Sport.UEFAChampionsLeague, Some "uefa.champions")
+            (Sport.NBA, None); (Sport.NFL, None); (Sport.UEFAEuropaLeague, None) ]
+          [ (Sport.LaLiga, Some "ita.1") ]
+
+      Verify.check "Soccer: the route is the one the Standings tab already pulls for the Premier League, MLS and the UEFA league phase (spelled the same, so the page's memo makes ONE request per table)"
+          (fun (cases: (string * string) list) -> cases |> List.forall (fun (key, route) -> Soccer.route key = route))
+          [ ("eng.1", Tables.route Tables.Epl); ("usa.1", Tables.route Tables.Mls); ("uefa.champions", Tables.route Tables.Ucl) ]
+          [ ("eng.1", Tables.route Tables.Mls) ]
+
+      Verify.check "Soccer: the four English divisions are the leagues Gate F already reads, under the same keys (so Gate F and the goals-per-game rows share each pull)"
+          (fun (sports: Sport list) -> sports |> List.forall (fun s -> Stakes.leagueOf s = Soccer.leagueOf s))
+          [ Sport.EPL; Sport.EFLChampionship; Sport.EFLLeagueOne; Sport.EFLLeagueTwo ]
+          [ Sport.LaLiga ]
+
+      Verify.check "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)"
+          (fun (cases: (Result<string, string> * (Soccer.Table -> bool)) list) ->
+              cases |> List.forall (fun (body, ok) -> ok (Soccer.tableOf body)))
+          [ (Ok(Fixtures.soccerTable "eng.1"), (fun t -> match t with Soccer.Loaded rows -> List.length rows = 20 | Soccer.Failed _ -> false))
+            (Error "HTTP 503", (fun t -> t = Soccer.Failed "HTTP 503"))
+            (Ok "<html>403</html>", (fun t -> match t with Soccer.Failed why -> why <> "" | Soccer.Loaded _ -> false))
+            (Ok "{\"children\":[]}", (fun t -> match t with Soccer.Failed why -> why.Contains "the table has no entries" | Soccer.Loaded _ -> false)) ]
+          [ (Error "HTTP 503", (fun t -> match t with Soccer.Loaded _ -> true | Soccer.Failed _ -> false)) ]
+
+      Verify.check "Soccer: a sport's table is Ok when read, and otherwise says why: not read yet, not asked for, the failure's own words, or that no table is read for the sport at all"
+          (fun (cases: (Soccer.Feed * Sport * Result<int, string>) list) ->
+              cases |> List.forall (fun (feed, sport, want) -> Soccer.rowsFor feed sport |> Result.map List.length = want))
+          [ (loaded, Sport.EPL, Ok 20)
+            (Soccer.NotRead, Sport.EPL, Error "the eng.1 table (not read yet)")
+            (Soccer.Answered Map.empty, Sport.EPL, Error "the eng.1 table (not asked for)")
+            (Soccer.Answered(Map.ofList [ "eng.1", Soccer.Failed "HTTP 503" ]), Sport.EPL, Error "the eng.1 table (HTTP 503)")
+            (loaded, Sport.NBA, Error "no league table is read for this competition") ]
+          [ (loaded, Sport.EPL, Ok 19) ]
+
+      Verify.check "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which"
+          (fun (cases: (string option * string option * Result<string * string, string>) list) ->
+              cases
+              |> List.forall (fun (h, a, want) -> Soccer.clubsOf (eng1 ()) (game h a) |> Result.map (fun (hr, ar) -> hr.Team, ar.Team) = want))
+          [ (Some "367", Some "370", Ok("Spurs", "Fulham"))
+            (Some "370", Some "367", Ok("Fulham", "Spurs"))
+            (None, None, Error Soccer.noTeamIds)
+            (Some "367", None, Error Soccer.noTeamIds)
+            (None, Some "370", Error Soccer.noTeamIds)
+            (Some "367", Some "367", Error "the slate row names team id 367 on both sides")
+            (Some "367", Some "999", Error "team id 999 is not in the table") ]
+          [ (Some "367", Some "370", Ok("Fulham", "Spurs")) ]
+
+      Verify.check "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)"
+          (fun (cases: (string * int * int) list) ->
+              let rows = eng1 ()
+              cases
+              |> List.forall (fun (id, forRank, againstRank) ->
+                  match byId rows id |> Option.map (Soccer.ratesOf rows) with
+                  | Some(Ok r) -> r.ForRank = forRank && r.AgainstRank = againstRank && r.Of = 20
+                  | _ -> false))
+          [ ("367", 13, 4); ("370", 18, 10); ("382", 1, 9); ("331", 1, 1); ("359", 6, 1) ]
+          [ ("382", 2, 9) ]
+
+      Verify.check "Soccer: goals per game are goals over games PLAYED, not a total (20 goals in 10 games, 2.00 a game, outranks 30 in 20, 1.50 a game, though 30 is the bigger total)"
+          (fun (json: string) ->
+              match decoded json with
+              | Error _ -> false
+              | Ok rows ->
+                  match byId rows "1", byId rows "2" with
+                  | Some a, Some b ->
+                      (match Soccer.ratesOf rows a, Soccer.ratesOf rows b with
+                       | Ok ra, Ok rb -> ra.ForRank = 1 && rb.ForRank = 2 && System.Math.Abs(ra.ForPerGame - 2.0) < 1e-9 && System.Math.Abs(rb.ForPerGame - 1.5) < 1e-9
+                       | _ -> false)
+                  | _ -> false)
+          (table [ [ entry "1" "Few games" "FEW" (counts "10" "1" "20" "5"); entry "2" "Many games" "MNY" (counts "20" "1" "30" "5") ] ])
+          (table [ [ entry "1" "Few games" "FEW" (counts "10" "1" "20" "5"); entry "2" "Many games" "MNY" (counts "10" "1" "30" "5") ] ])
+
+      Verify.check "Soccer: a club that has played no games has no rate and is not ranked (it says so; the others are ranked among those who have played, Of 2 not 3)"
+          (fun (json: string) ->
+              match decoded json with
+              | Error _ -> false
+              | Ok rows ->
+                  match byId rows "1", byId rows "2", byId rows "3" with
+                  | Some none, Some b, Some c ->
+                      (match Soccer.ratesOf rows none, Soccer.ratesOf rows b, Soccer.ratesOf rows c with
+                       | Error why, Ok rb, Ok rc -> why = "Idle has played no games, so it has no goals per game" && rb.Of = 2 && rc.Of = 2 && rc.ForRank = 1 && rb.ForRank = 2 && rc.AgainstRank = 1 && rb.AgainstRank = 2
+                       | _ -> false)
+                  | _ -> false)
+          (table [ [ entry "1" "Idle" "IDL" (counts "0" "0" "0" "0"); entry "2" "Mid" "MID" (counts "10" "10" "10" "10"); entry "3" "Top" "TOP" (counts "10" "20" "20" "5") ] ])
+          (table [ [ entry "1" "Idle" "IDL" (counts "1" "0" "0" "0"); entry "2" "Mid" "MID" (counts "10" "10" "10" "10"); entry "3" "Top" "TOP" (counts "10" "20" "20" "5") ] ]) ]
+
+// ── Fantasy Premier League: the decoder, the club join and the squad numbers (consumers slice 3b) ────────────────────────────────────────────────────────────────────────────────────────
+
+let private fplRows () =
+    let real () = Fpl.ofString (Fixtures.fplBootstrap ())
+    let squadOf (b: Fpl.Bootstrap) (short: string) : Fpl.Squad option =
+        b.Clubs |> List.tryFind (fun c -> c.Short = short) |> Option.map (Fpl.squadFor b)
+    // crafted bodies: twenty clubs C01..C20 (ids 1..20) and the players the case needs
+    let clubsJson (idOf: int -> int) (shortOf: int -> string) =
+        [ 1..20 ] |> List.map (fun i -> sprintf "{\"id\":%d,\"name\":\"Club %d\",\"short_name\":\"%s\"}" (idOf i) i (shortOf i)) |> String.concat ","
+    let plainClubs = clubsJson id (sprintf "C%02d")
+    let playerFields (over: (string * string) list) (dropped: string list) =
+        [ "id", "1"; "web_name", "\"Foo\""; "team", "1"; "element_type", "3"; "status", "\"a\""; "news", "\"\""; "minutes", "900"; "goals_scored", "2"
+          "expected_goals", "\"1.50\""; "expected_assists", "\"0.50\""; "expected_goal_involvements", "\"2.00\""; "form", "\"3.0\"" ]
+        |> List.filter (fun (k, _) -> not (List.contains k dropped))
+        |> List.map (fun (k, v) -> sprintf "\"%s\":%s" k (match over |> List.tryFind (fun (o, _) -> o = k) with Some(_, v2) -> v2 | None -> v))
+        |> String.concat ","
+        |> sprintf "{%s}"
+    let body (clubs: string) (players: string list) = sprintf "{\"teams\":[%s],\"elements\":[%s]}" clubs (String.concat "," players)
+    let oneFoo (over: (string * string) list) (dropped: string list) = body plainClubs [ playerFields over dropped ]
+    let refused (needle: string) (json: string) = match Fpl.ofString json with Error why -> why.Contains needle | Ok _ -> false
+    // a player with every measure explicit: id, club, name, status, minutes, goals, xG, xA, xGI, form, news
+    let who (id: int) (team: int) (name: string) (status: string) (minutes: int) (goals: int) (xg: string) (xa: string) (xgi: string) (form: string) (news: string) =
+        playerFields
+            [ "id", string id; "team", string team; "web_name", sprintf "\"%s\"" name; "status", sprintf "\"%s\"" status; "minutes", string minutes; "goals_scored", string goals
+              "expected_goals", sprintf "\"%s\"" xg; "expected_assists", sprintf "\"%s\"" xa; "expected_goal_involvements", sprintf "\"%s\"" xgi; "form", sprintf "\"%s\"" form; "news", sprintf "\"%s\"" news ]
+            []
+    let squadsOf (players: string list) : Result<Fpl.Bootstrap, string> = Fpl.ofString (body plainClubs players)
+    let names (s: Fpl.Standout option) = s |> Option.map (fun t -> t.Who |> List.map (fun p -> p.Name))
+    let crafted =
+        squadsOf
+            [ who 1 1 "Alpha" "a" 900 1 "0.10" "0.30" "0.40" "4.0" ""
+              who 2 1 "Beta" "a" 1000 1 "0.20" "0.30" "0.50" "4.0" ""
+              who 3 1 "Gone" "u" 100 5 "9.00" "9.00" "9.00" "9.0" "Has joined X on loan"
+              who 4 1 "Hurt" "i" 500 0 "0.00" "0.00" "0.00" "0.0" "Knee injury"
+              who 5 1 "Doubt" "d" 700 0 "0.00" "0.00" "0.00" "0.0" "Hamstring injury - 75% chance of playing"
+              who 6 1 "Banned" "s" 1000 0 "0.00" "0.00" "0.00" "0.0" "Suspended until 14 Dec"
+              who 7 1 "NotAvail" "n" 10 0 "0.00" "0.00" "0.00" "0.0" "Ineligible to face parent club"
+              who 8 2 "Rival" "a" 900 0 "0.30" "0.00" "0.30" "0.0" ""
+              who 9 3 "Idle" "a" 0 0 "0.00" "0.00" "0.00" "0.0" "" ]
+    // two clubs level on expected goals to two places: 0.10 + 0.20 (two players) and a single 0.30, the rest of the league on 0.00
+    let level =
+        squadsOf
+            [ who 1 1 "Alpha" "a" 900 0 "0.10" "0.00" "0.10" "0.0" ""
+              who 2 1 "Beta" "a" 900 0 "0.20" "0.00" "0.20" "0.0" ""
+              who 3 2 "Rival" "a" 900 0 "0.30" "0.00" "0.30" "0.0" "" ]
+    let levelSquad (n: int) = match level with Ok b -> b.Clubs |> List.tryFind (fun c -> c.Id = n) |> Option.map (Fpl.squadFor b) | Error _ -> None
+    let craftedSquad (n: int) = match crafted with Ok b -> b.Clubs |> List.tryFind (fun c -> c.Id = n) |> Option.map (Fpl.squadFor b) | Error _ -> None
+    [ Verify.check "FPL bootstrap: the capture decodes whole, 20 clubs and 677 players, the first club Arsenal (ARS, id 1) and the first player Raya (goalkeeper, 1149 minutes, no goals, 0.00 xG, 0.01 xA and xGI, form 2.8, available, no news)"
+          (fun (r: Result<Fpl.Bootstrap, string>) ->
+              match r with
+              | Ok b ->
+                  List.length b.Clubs = 20 && List.length b.Players = 677
+                  && (match b.Clubs with c :: _ -> c.Id = 1 && c.Name = "Arsenal" && c.Short = "ARS" | [] -> false)
+                  && (match b.Players with
+                      | p :: _ ->
+                          p.Id = 1 && p.Name = "Raya" && p.Club = 1 && p.Position = Fpl.Goalkeeper && p.Status = Fpl.Available && p.News = "" && p.Minutes = 1149 && p.Goals = 0
+                          && p.Xg = 0.0 && p.Xa = 0.01 && p.Xgi = 0.01 && p.Form = 2.8
+                      | [] -> false)
+              | Error _ -> false)
+          (real ())
+          (Fpl.ofString "{}")
+
+      Verify.check "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
+          (fun (cases: (string * string) list) -> cases |> List.forall (fun (json, needle) -> refused needle json))
+          [ (oneFoo [ "expected_goals", "\"abc\"" ] [], "Foo (id 1) expected_goals is \"abc\", not a plain decimal")
+            (oneFoo [ "expected_assists", "\"-0.5\"" ] [], "Foo (id 1) expected_assists is -0.5, below zero")
+            (oneFoo [ "form", "\"1e3\"" ] [], "Foo (id 1) form is \"1e3\", not a plain decimal")
+            (oneFoo [ "status", "\"x\"" ] [], "Foo (id 1) has status \"x\", not one of a, d, i, n, s, u")
+            (oneFoo [ "element_type", "5" ] [], "Foo (id 1) has element_type 5, not 1 to 4")
+            (oneFoo [ "minutes", "-1" ] [], "Foo (id 1) minutes is -1, below zero")
+            (oneFoo [ "goals_scored", "1.5" ] [], "Expecting an int")
+            (oneFoo [] [ "news" ], "Expecting an object with a field named `news`")
+            (oneFoo [ "team", "99" ] [], "Foo (id 1) is on club id 99, which is not one of the 20 clubs")
+            (body (clubsJson id (sprintf "C%02d") |> fun s -> s.Substring(0, s.LastIndexOf ",{")) [ playerFields [] [] ], "the FPL table has 19 clubs, not 20")
+            (body (clubsJson id (fun i -> if i = 2 then "C01" else sprintf "C%02d" i)) [ playerFields [] [] ], "more than one FPL club has short name C01")
+            (body (clubsJson (fun i -> if i = 2 then 1 else i) (sprintf "C%02d")) [ playerFields [] [] ], "more than one FPL club has id 1")
+            (body plainClubs [ playerFields [] []; playerFields [ "web_name", "\"Bar\"" ] [] ], "more than one FPL player has id 1")
+            (body plainClubs [], "FPL lists no players") ]
+          [ (oneFoo [] [], "below zero") ]
+
+      Verify.check "FPL: an ESPN abbreviation names its FPL club, equal for 18 clubs and through the two Manchester pairs for the other two (ESPN MNC is FPL MCI, MAN is MUN); an abbreviation FPL has no club for is refused, naming it"
+          (fun (cases: (string * Result<string, string>) list) ->
+              match real () with
+              | Error _ -> false
+              | Ok b -> cases |> List.forall (fun (abbrev, want) -> Fpl.clubOfAbbrev b abbrev |> Result.map (fun c -> c.Short) = want))
+          [ ("ARS", Ok "ARS"); ("MNC", Ok "MCI"); ("MAN", Ok "MUN"); ("CRY", Ok "CRY"); ("NFO", Ok "NFO"); ("TOT", Ok "TOT")
+            ("MCI", Ok "MCI"); ("XXX", Error "ESPN's abbreviation XXX names no FPL club") ]
+          [ ("MNC", Ok "MNC") ]
+
+      Verify.check "FPL: every club of the Premier League table of the same hour is placed (20 of 20 by the club's ESPN abbreviation), so no game of the league is left without its squad"
+          (fun (abbrevs: string list) ->
+              match real () with
+              | Error _ -> false
+              | Ok b -> abbrevs |> List.forall (fun a -> match Fpl.clubOfAbbrev b a with Ok _ -> true | Error _ -> false))
+          (match Standings.soccerFromString (Fixtures.soccerTable "eng.1") with Ok rows -> rows |> List.map (fun r -> r.Abbrev) | Error _ -> [])
+          (match Standings.soccerFromString (Fixtures.soccerTable "eng.1") with Ok rows -> "ZZZ" :: (rows |> List.map (fun r -> r.Abbrev)) | Error _ -> [])
+
+      Verify.check "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)"
+          (fun (cases: (string * float * int * int * int) list) ->
+              match real () with
+              | Error _ -> false
+              | Ok b ->
+                  cases
+                  |> List.forall (fun (short, xg, xgRank, goals, goalsRank) ->
+                      match squadOf b short with
+                      | Some s -> System.Math.Abs(s.Xg - xg) < 1e-9 && s.XgRank = xgRank && s.Goals = goals && s.GoalsRank = goalsRank
+                      | None -> false))
+          [ ("ARS", 22.59, 5, 20, 5); ("AVL", 18.78, 10, 18, 7); ("BOU", 24.28, 4, 18, 7); ("BRE", 21.31, 7, 24, 2); ("BHA", 24.88, 1, 23, 4); ("CHE", 17.79, 12, 24, 2)
+            ("COV", 14.35, 20, 14, 13); ("CRY", 17.89, 11, 14, 13); ("EVE", 16.75, 15, 13, 16); ("FUL", 17.58, 13, 11, 19); ("HUL", 14.62, 19, 17, 10); ("IPS", 15.89, 18, 17, 10)
+            ("LEE", 19.49, 9, 16, 12); ("LIV", 24.52, 2, 20, 5); ("MCI", 24.30, 3, 26, 1); ("MUN", 22.48, 6, 14, 13); ("NEW", 16.21, 17, 18, 7); ("NFO", 20.41, 8, 13, 16)
+            ("TOT", 16.70, 16, 13, 16); ("SUN", 17.37, 14, 9, 20) ]
+          [ ("BHA", 24.88, 2, 23, 4) ]
+
+      Verify.check "FPL, squads: the top threat (expected goals + assists), top creator (expected assists) and in-form player of a club, a tie named whole with the most minutes first (Ipswich's four players on form 2.8), the value beside them"
+          (fun (cases: (string * (string list * float) * (string list * float) * (string list * float)) list) ->
+              match real () with
+              | Error _ -> false
+              | Ok b ->
+                  let isLeader (s: Fpl.Standout option) (want: string list, value: float) =
+                      (match names s with Some n -> n = want | None -> false) && (match s with Some t -> System.Math.Abs(t.Value - value) < 1e-9 | None -> false)
+                  cases
+                  |> List.forall (fun (short, threat, creator, form) ->
+                      match squadOf b short with
+                      | Some s -> isLeader s.Threat threat && isLeader s.Creator creator && isLeader s.InForm form
+                      | None -> false))
+          [ ("ARS", ([ "Ødegaard" ], 5.92), ([ "Ødegaard" ], 3.36), ([ "Eze" ], 5.8))
+            ("MCI", ([ "Haaland" ], 9.99), ([ "Doku" ], 2.2), ([ "Haaland" ], 5.2))
+            ("LIV", ([ "Isak" ], 8.02), ([ "Wirtz" ], 2.73), ([ "Wirtz" ], 11.0))
+            ("TOT", ([ "Solanke" ], 3.45), ([ "Robertson" ], 1.97), ([ "Maddison" ], 4.5))
+            ("IPS", ([ "Enciso" ], 5.34), ([ "Enciso" ], 2.66), ([ "Enciso"; "Palacios"; "Walton"; "Clarke" ], 2.8)) ]
+          [ ("IPS", ([ "Enciso" ], 5.34), ([ "Enciso" ], 2.66), ([ "Enciso" ], 2.8)) ]
+
+      Verify.check "FPL, squads: the players FPL flags, most minutes first (Hull 11, headed by McBurnie suspended; Tottenham 5, headed by Tel; Manchester City 1, Anderson; Ipswich none)"
+          (fun (cases: (string * string list) list) ->
+              match real () with
+              | Error _ -> false
+              | Ok b ->
+                  cases
+                  |> List.forall (fun (short, want) ->
+                      match squadOf b short with
+                      | Some s -> (s.Unavailable |> List.map (fun p -> p.Name)) = want
+                      | None -> false))
+          [ ("HUL", [ "McBurnie"; "Giles"; "Stroud"; "Iroegbunam"; "Norton-Cuffy"; "Gelhardt"; "Morita"; "Targett"; "Gyabi"; "Hughes"; "Matazo" ])
+            ("TOT", [ "Tel"; "Sávio"; "Mudryk"; "Odobert"; "Xavi" ])
+            ("MCI", [ "Anderson" ])
+            ("IPS", []) ]
+          [ ("IPS", [ "Someone" ]) ]
+
+      Verify.check "FPL, squads: a player who has left (status u) is in his club's season totals, which he did score, and not in its leaders or its flagged list (Gone: 5 goals, 9.00 xG, so the club has 7 goals and 9.30 xG; the leader is Beta on 0.50)"
+          (fun (club: int) ->
+              match craftedSquad club with
+              | Some s -> s.Goals = 7 && System.Math.Abs(s.Xg - 9.30) < 1e-9 && names s.Threat = Some [ "Beta" ] && not (s.Unavailable |> List.exists (fun p -> p.Name = "Gone"))
+              | None -> false)
+          1
+          2
+
+      Verify.check "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)"
+          (fun (club: int) -> match craftedSquad club with Some s -> names s.Creator = Some [ "Beta"; "Alpha" ] && names s.InForm = Some [ "Beta"; "Alpha" ] | None -> false)
+          1
+          2
+
+      Verify.check "FPL, squads: doubtful, injured, not available and suspended are flagged, most minutes first then by name, and an available or departed player is not (Banned 1000 and Doubt 700, Hurt 500, NotAvail 10; not Beta, not Gone)"
+          (fun (club: int) -> match craftedSquad club with Some s -> (s.Unavailable |> List.map (fun p -> p.Name)) = [ "Banned"; "Doubt"; "Hurt"; "NotAvail" ] | None -> false)
+          1
+          2
+
+      Verify.check "FPL, squads: a measure no player of the club is above zero on has no leader (never an arbitrary player on zero)"
+          (fun (club: int) -> match craftedSquad club with Some s -> s.Threat = None && s.Creator = None && s.InForm = None | None -> false)
+          3
+          1
+
+      Verify.check "FPL, squads: expected goals are added in hundredths, so two clubs level to two places tie on rank (0.10 + 0.20 and a single 0.30 are both 0.30 and both #1, not 0.30000000000000004)"
+          (fun (cases: (int * float * int) list) ->
+              cases
+              |> List.forall (fun (club, xg, rank) ->
+                  match levelSquad club with
+                  | Some s -> s.Xg = xg && s.XgRank = rank
+                  | None -> false))
+          [ (1, 0.3, 1); (2, 0.3, 1); (3, 0.0, 3) ]
+          [ (1, 0.3, 2) ]
+
+      Verify.check "FPL: a page pinned to a capture has read nothing and says so, and a page that has not asked is NotRead"
+          (fun (f: Fpl.Feed) -> match f with Fpl.Answered(Error why) -> why.Contains "pinned capture" | _ -> false)
+          Fpl.pinned
+          Fpl.NotRead ]
+
+// ── The Premier League's Dossier blocks from FPL and the ESPN table (consumers slice 3b) ───────────────────────────────────────────────────────────────────────────────────────────────
+
+let private eplBlockRows () =
+    let game (sport: Sport) (homeId: string option) (awayId: string option) : Desk.Game =
+        { Id = "g1"; Sport = sport; League = ""; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = homeId; AwayTeamId = awayId }
+    let epl (h: string) (a: string) = game Sport.EPL (Some h) (Some a)
+    // ESPN team ids of the 2026-12-03 Premier League table
+    let tot, ful, ips, hul, mnc, man = "367", "370", "373", "306", "382", "360"
+    let fplFeed = Fpl.Answered(Fpl.ofString (Fixtures.fplBootstrap ()))
+    let tableFeed (body: string) = Soccer.Answered(Map.ofList [ "eng.1", Soccer.tableOf (Ok body) ])
+    let realTable = tableFeed (Fixtures.soccerTable "eng.1")
+    let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
+    let src = "FPL (Fantasy Premier League), season to date"
+    [ Verify.check "EPL Dossier, squad numbers: Tottenham against Fulham on the real captures, each club's squad expected goals and the players' goals with its rank of the 20 (Tottenham 16.70 #16 and 13 goals #16; Fulham 17.58 #13 and 11 goals #19)"
+          (fun (o: Splits.Outcome) ->
+              cells o = Some(src + "; ranked among the 20 clubs", [ ("Squad xG", "16.70 (#16)", "17.58 (#13)"); ("Players' goals", "13 (#16)", "11 (#19)") ]))
+          (Splits.eplSquadFor fplFeed realTable (epl tot ful))
+          (Splits.eplSquadFor fplFeed realTable (epl ful tot))
+
+      Verify.check "EPL Dossier, key players: the top threat, top creator and in-form player of each club with position and value, a tie named whole (Tottenham v Fulham; Ipswich's four players level on form 2.8; Hull's McBurnie, who is suspended, marked so in the cell)"
+          (fun (cases: (Game * (string * string * string) list) list) ->
+              cases
+              |> List.forall (fun (g, want) ->
+                  cells (Splits.eplPlayersFor fplFeed realTable g) = Some(src + "; players still at the club", want)))
+          [ (epl tot ful,
+             [ ("Top threat (xG + xA)", "Solanke (FWD) · 3.45", "Gonzalo (FWD) · 4.82")
+               ("Top creator (xA)", "Robertson (DEF) · 1.97", "Iwobi (MID) · 2.99")
+               ("In form (points a game)", "Maddison (MID) · 4.5", "Muniz (FWD) · 7.2") ])
+            (epl ips hul,
+             [ ("Top threat (xG + xA)", "Enciso (MID) · 5.34", "McBurnie (FWD) — suspended · 4.67")
+               ("Top creator (xA)", "Enciso (MID) · 2.66", "Belloumi (MID) · 1.50")
+               ("In form (points a game)", "Enciso (MID), Palacios (MID), Walton (GKP), Clarke (MID) · 2.8", "McBurnie (FWD) — suspended · 8.2") ]) ]
+          [ (epl tot ful, [ ("Top threat (xG + xA)", "Solanke (FWD) · 3.45", "Gonzalo (FWD) · 4.82") ]) ]
+
+      Verify.check "EPL Dossier, availability: the players FPL flags with its own words, most minutes first (Tottenham 5 and Fulham 4 on the real capture; Ipswich says none flagged by FPL; Hull lists its 11, McBurnie first)"
+          (fun (cases: (Game * string * string) list) ->
+              cases
+              |> List.forall (fun (g, home, away) -> cells (Splits.eplAvailabilityFor fplFeed realTable g) = Some(src, [ ("Flagged", home, away) ])))
+          [ (epl tot ful,
+             "Tel (MID) · Ankle injury - Expected back 6 Dec; Sávio (MID) · Hamstring injury - Unknown return date; Mudryk (MID) · Ankle injury - Unknown return date; Odobert (MID) · Knee injury - Unknown return date; Xavi (MID) · Knee injury - Unknown return date",
+             "Bobb (MID) · Groin injury - Expected back 16 Jan; Andersen (DEF) · Unspecified injury - Unknown return date; Smith Rowe (MID) · Hip injury - Expected back 12 Dec; Lecomte (GKP) · Achilles injury - Unknown return date")
+            (epl ips hul,
+             "none flagged by FPL",
+             "McBurnie (FWD) · Suspended until 14 Dec; Giles (DEF) · Thigh injury - 75% chance of playing; Stroud (MID) · Calf injury - 25% chance of playing; Iroegbunam (MID) · Hamstring injury - Unknown return date; Norton-Cuffy (DEF) · Knee injury - 75% chance of playing; Gelhardt (MID) · Thigh injury - Expected back 14 Dec; Morita (MID) · Groin injury - Unknown return date; Targett (DEF) · Ankle injury - Unknown return date; Gyabi (MID) · Thigh injury - 75% chance of playing; Hughes (DEF) · Groin injury - 50% chance of playing; Matazo (MID) · Knee injury - Unknown return date") ]
+          [ (epl tot ful, "none flagged by FPL", "none flagged by FPL") ]
+
+      Verify.check "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)"
+          (fun (o: Splits.Outcome) ->
+              cells o = Some(src + "; ranked among the 20 clubs", [ ("Squad xG", "24.30 (#3)", "22.48 (#6)"); ("Players' goals", "26 (#1)", "14 (#13)") ]))
+          (Splits.eplSquadFor fplFeed realTable (epl mnc man))
+          (Splits.eplSquadFor fplFeed realTable (epl man mnc))
+
+      Verify.check "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+          (fun (feeds: Fpl.Feed * Soccer.Feed) ->
+              let fpl, soccer = feeds
+              let g = epl "1" "2"
+              cells (Splits.eplPlayersFor fpl soccer g)
+                  = Some(src + "; players still at the club",
+                         [ ("Top threat (xG + xA)", "none above 0", "Rival (MID) · 0.30")
+                           ("Top creator (xA)", "none above 0", "none above 0")
+                           ("In form (points a game)", "none above 0", "none above 0") ])
+              && cells (Splits.eplAvailabilityFor fpl soccer g) = Some(src, [ ("Flagged", "Hurt (MID) · no reason given", "none flagged by FPL") ])
+              && cells (Splits.eplSquadFor fpl soccer g)
+                  = Some(src + "; ranked among the 20 clubs", [ ("Squad xG", "0.00 (#2)", "0.30 (#1)"); ("Players' goals", "0 (#1)", "0 (#1)") ]))
+          (let player (id: int) (team: int) (name: string) (status: string) (xg: string) =
+               sprintf "{\"id\":%d,\"web_name\":\"%s\",\"team\":%d,\"element_type\":3,\"status\":\"%s\",\"news\":\"\",\"minutes\":900,\"goals_scored\":0,\"expected_goals\":\"%s\",\"expected_assists\":\"0.00\",\"expected_goal_involvements\":\"%s\",\"form\":\"0.0\"}" id name team status xg xg
+           let clubs = [ 1..20 ] |> List.map (fun i -> sprintf "{\"id\":%d,\"name\":\"Club %d\",\"short_name\":\"C%02d\"}" i i i) |> String.concat ","
+           let body = sprintf "{\"teams\":[%s],\"elements\":[%s,%s]}" clubs (player 1 1 "Hurt" "i" "0.00") (player 2 2 "Rival" "a" "0.30")
+           let entry (id: string) (abbr: string) =
+               sprintf "{\"team\":{\"id\":\"%s\",\"shortDisplayName\":\"%s\",\"abbreviation\":\"%s\"},\"stats\":[{\"name\":\"gamesPlayed\",\"value\":1},{\"name\":\"points\",\"value\":1},{\"name\":\"pointsFor\",\"value\":1},{\"name\":\"pointsAgainst\",\"value\":1}]}" id abbr abbr
+           let table = sprintf "{\"children\":[{\"standings\":{\"entries\":[%s,%s]}}]}" (entry "1" "C01") (entry "2" "C02")
+           Fpl.Answered(Fpl.ofString body), tableFeed table)
+          (Fpl.NotRead, Soccer.NotRead)
+
+      Verify.check "EPL Dossier: a game that is not the Premier League draws nothing (every other sport, each of the three blocks)"
+          (fun (sports: Sport list) ->
+              sports
+              |> List.forall (fun sport ->
+                  let g = game sport (Some tot) (Some ful)
+                  Splits.eplSquadFor fplFeed realTable g = Splits.NotApplicable
+                  && Splits.eplPlayersFor fplFeed realTable g = Splits.NotApplicable
+                  && Splits.eplAvailabilityFor fplFeed realTable g = Splits.NotApplicable))
+          [ Sport.NBA; Sport.NFL; Sport.EFLChampionship; Sport.LaLiga; Sport.MLS ]
+          [ Sport.EPL ]
+
+      Verify.check "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks"
+          (fun (cases: (Splits.Outcome * string) list) -> cases |> List.forall (fun (o, why) -> cannotText o = Some why))
+          [ (Splits.eplSquadFor Fpl.NotRead realTable (epl tot ful), "Premier League squad numbers (not read yet)")
+            (Splits.eplPlayersFor (Fpl.Answered(Error "FPL answered 503")) realTable (epl tot ful), "Premier League key players (FPL answered 503)")
+            (Splits.eplAvailabilityFor fplFeed realTable (game Sport.EPL None None), "Premier League availability (placing the clubs: " + Soccer.noTeamIds + ")")
+            (Splits.eplSquadFor fplFeed Soccer.NotRead (epl tot ful), "Premier League squad numbers (placing the clubs: the eng.1 table (not read yet))")
+            (Splits.eplSquadFor fplFeed (tableFeed ((Fixtures.soccerTable "eng.1").Replace("\"abbreviation\":\"TOT\"", "\"abbreviation\":\"XXX\""))) (epl tot ful),
+             "Premier League squad numbers (ESPN's abbreviation XXX names no FPL club)") ]
+          [ (Splits.eplSquadFor fplFeed realTable (epl tot ful), "Premier League squad numbers (not read yet)") ] ]
+
+// ── Goals per game for every soccer league, and the five domestic league tabs (consumers slice 3c) ───────────────────────────────────────────────────────────────────────────────────────────
+
+let private soccerGoalsRows () =
+    let game (sport: Sport) (id: string) (home: string) (away: string) (homeId: string option) (awayId: string option) : Desk.Game =
+        { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = homeId; AwayTeamId = awayId }
+    let ids (sport: Sport) (h: string) (a: string) = game sport "g1" "Home" "Away" (Some h) (Some a)
+    let real = Soccer.Answered(Map.ofList [ for key in [ "eng.1"; "usa.1"; "uefa.champions" ] -> key, Soccer.tableOf (Ok(Fixtures.soccerTable key)) ])
+    let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
+    let source = "ESPN league table, season to date; goals per game played, 1 is the most scored and the fewest conceded"
+    // a crafted ESPN table: (id, name, played, goals for, goals against)
+    let crafted (clubs: (string * string * int * int * int) list) : Soccer.Feed =
+        let entry (id: string, name: string, played: int, gf: int, ga: int) =
+            sprintf "{\"team\":{\"id\":\"%s\",\"shortDisplayName\":\"%s\",\"abbreviation\":\"%s\"},\"stats\":[{\"name\":\"gamesPlayed\",\"value\":%d},{\"name\":\"points\",\"value\":0},{\"name\":\"pointsFor\",\"value\":%d},{\"name\":\"pointsAgainst\",\"value\":%d}]}" id name name played gf ga
+        Soccer.Answered(Map.ofList [ "eng.1", Soccer.tableOf (Ok(sprintf "{\"children\":[{\"standings\":{\"entries\":[%s]}}]}" (clubs |> List.map entry |> String.concat ","))) ])
+    let level = crafted [ ("1", "A", 10, 20, 10); ("2", "B", 5, 10, 5); ("3", "C", 10, 5, 20); ("4", "D", 0, 0, 0) ]
+    let slate = [ game Sport.NBA "n1" "Celtics" "Heat" None None; game Sport.Bundesliga "b1" "Borussia Dortmund" "Eintracht Frankfurt" None None; game Sport.UEFAChampionsLeague "u1" "Borussia Dortmund" "Arsenal" None None ]
+    let rowsOf (secs: Tables.Section list) = secs |> List.collect (fun s -> s.Rows)
+    [ Verify.check "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)"
+          (fun (cases: (Game * string * string * string * string) list) ->
+              cases
+              |> List.forall (fun (g, hf, af, ha, aa) ->
+                  cells (Splits.soccerGoalsFor real g) = Some(source, [ ("Goals for / game", hf, af); ("Goals against / game", ha, aa) ])))
+          [ (ids Sport.EPL "367" "370", "1.17 (#13 of 20)", "1.00 (#18 of 20)", "0.92 (#4 of 20)", "1.25 (#10 of 20)")
+            (ids Sport.EPL "382" "331", "2.00 (#1 of 20)", "2.00 (#1 of 20)", "1.23 (#9 of 20)", "0.77 (#1 of 20)")
+            (ids Sport.UEFAChampionsLeague "86" "160", "3.60 (#3 of 36)", "4.40 (#1 of 36)", "1.60 (#15 of 36)", "1.40 (#10 of 36)")
+            (ids Sport.MLS "182" "183", "1.88 (#7 of 30)", "1.74 (#11 of 30)", "1.59 (#16 of 30)", "1.53 (#13 of 30)") ]
+          [ (ids Sport.EPL "367" "370", "1.17 (#13 of 20)", "1.00 (#18 of 20)", "0.92 (#5 of 20)", "1.25 (#10 of 20)") ]
+
+      Verify.check "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)"
+          (fun (cases: (Game * string * string * string * string) list) ->
+              cases
+              |> List.forall (fun (g, hf, af, ha, aa) ->
+                  cells (Splits.soccerGoalsFor level g) = Some(source, [ ("Goals for / game", hf, af); ("Goals against / game", ha, aa) ])))
+          [ (ids Sport.EPL "1" "2", "2.00 (#1 of 3)", "2.00 (#1 of 3)", "1.00 (#1 of 3)", "1.00 (#1 of 3)")
+            (ids Sport.EPL "3" "1", "0.50 (#3 of 3)", "2.00 (#1 of 3)", "2.00 (#3 of 3)", "1.00 (#1 of 3)") ]
+          [ (ids Sport.EPL "3" "1", "0.50 (#4 of 4)", "2.00 (#1 of 4)", "2.00 (#4 of 4)", "1.00 (#1 of 4)") ]
+
+      Verify.check "Goals per game: a block that cannot be drawn says why, in its own words (the table not read yet, not asked for, failed; the slate row with no ids or the same id twice; an id the table does not have; a club that has played no games)"
+          (fun (cases: (Splits.Outcome * string) list) -> cases |> List.forall (fun (o, why) -> cannotText o = Some why))
+          [ (Splits.soccerGoalsFor Soccer.NotRead (ids Sport.EPL "367" "370"), "Goals per game (the eng.1 table (not read yet))")
+            (Splits.soccerGoalsFor (Soccer.Answered Map.empty) (ids Sport.EPL "367" "370"), "Goals per game (the eng.1 table (not asked for))")
+            (Splits.soccerGoalsFor (Soccer.Answered(Map.ofList [ "eng.1", Soccer.Failed "the relay answered 502" ])) (ids Sport.EPL "367" "370"), "Goals per game (the eng.1 table (the relay answered 502))")
+            (Splits.soccerGoalsFor real (game Sport.EPL "g1" "Home" "Away" None None), "Goals per game (" + Soccer.noTeamIds + ")")
+            (Splits.soccerGoalsFor real (ids Sport.EPL "367" "367"), "Goals per game (the slate row names team id 367 on both sides)")
+            (Splits.soccerGoalsFor real (ids Sport.EPL "367" "999"), "Goals per game (team id 999 is not in the table)")
+            (Splits.soccerGoalsFor level (ids Sport.EPL "4" "1"), "Goals per game (D has played no games, so it has no goals per game)") ]
+          [ (Splits.soccerGoalsFor Soccer.NotRead (ids Sport.EPL "367" "370"), "Goals per game (not read)") ]
+
+      Verify.check "Goals per game: a sport no table is read for draws nothing (the NBA, the NFL and the Europa League)"
+          (fun (sports: Sport list) -> sports |> List.forall (fun sport -> Splits.soccerGoalsFor real (ids sport "367" "370") = Splits.NotApplicable))
+          [ Sport.NBA; Sport.NFL; Sport.UEFAEuropaLeague ]
+          [ Sport.EPL ]
+
+      Verify.check "Tables: the five domestic soccer leagues are tabs after the six that were there, each with its key, label, sport and the route Soccer reads, so one request serves the tab, the Dossier and the goals per game"
+          (fun (cases: (Tables.League * string * string * Sport * string) list) ->
+              cases |> List.forall (fun (l, key, label, sport, espn) -> Tables.key l = key && Tables.label l = label && Tables.sportOf l = sport && Tables.route l = Soccer.route espn))
+          [ (Tables.Championship, "championship", "EFL Championship", Sport.EFLChampionship, "eng.2"); (Tables.LaLiga, "laliga", "La Liga", Sport.LaLiga, "esp.1")
+            (Tables.Bundesliga, "bundesliga", "Bundesliga", Sport.Bundesliga, "ger.1"); (Tables.SerieA, "seriea", "Serie A", Sport.SerieA, "ita.1"); (Tables.Ligue1, "ligue1", "Ligue 1", Sport.Ligue1, "fra.1") ]
+          [ (Tables.LaLiga, "laliga", "La Liga", Sport.LaLiga, "ita.1") ]
+
+      Verify.check "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, no cutline, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+          (fun (cases: (Tables.League * string * int * string * string list) list) ->
+              cases
+              |> List.forall (fun (league, key, n, first, firstCells) ->
+                  match Tables.build league [] (Fixtures.soccerTable key) with
+                  | Ok [ s ] ->
+                      List.length s.Rows = n && s.Heading = Tables.label league && s.CutlineAfter.IsEmpty && s.Columns = [ "P"; "GD"; "PTS"; "GF-GA" ] && (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. n ]
+                      && (match s.Rows with r :: _ -> r.Team = first && r.Cells = firstCells | [] -> false)
+                  | _ -> false))
+          [ (Tables.Championship, "eng.2", 24, "Boro", [ "18"; "+12"; "35"; "34-22" ]); (Tables.LaLiga, "esp.1", 20, "Barcelona", [ "15"; "+41"; "42"; "58-17" ])
+            (Tables.Bundesliga, "ger.1", 18, "Dortmund", [ "11"; "+9"; "24"; "18-9" ]); (Tables.SerieA, "ita.1", 20, "Lazio", [ "13"; "+20"; "35"; "30-10" ]); (Tables.Ligue1, "fra.1", 18, "PSG", [ "12"; "+15"; "29"; "27-12" ]) ]
+          [ (Tables.LaLiga, "esp.1", 20, "Barcelona", [ "15"; "+41"; "42"; "58-18" ]) ]
+
+      Verify.check "Tables.build, the domestic leagues: a body that is not a table is an Error carrying the decoder's reason, never an empty table"
+          (fun (leagues: Tables.League list) -> leagues |> List.forall (fun l -> match Tables.build l [] "{\"children\":[{\"standings\":{\"entries\":[]}}]}" with Error why -> why.Contains "the table has no entries" | Ok _ -> false))
+          [ Tables.Championship; Tables.LaLiga; Tables.Bundesliga; Tables.SerieA; Tables.Ligue1 ]
+          [ Tables.Nba ]
+
+      Verify.check "Tables, the Bundesliga tab: the two clubs of the slate's Bundesliga game carry its Tonight pill, and a club named by another sport's game (Dortmund in a Champions League game) is not given that one's"
+          (fun (cases: (string * string option) list) ->
+              match Tables.build Tables.Bundesliga slate (Fixtures.soccerTable "ger.1") with
+              | Ok secs -> cases |> List.forall (fun (club, want) -> secs |> rowsOf |> List.tryFind (fun r -> r.Team = club) |> Option.map (fun r -> r.Tonight) = Some want)
+              | Error _ -> false)
+          [ ("Dortmund", Some "b1"); ("Frankfurt", Some "b1"); ("Gladbach", None) ]
+          [ ("Dortmund", Some "u1") ]
+
+      Verify.check "Tables.defaultLeague: a slate of only a Bundesliga game opens on the Bundesliga tab, a Serie A game comes before a Ligue 1 one, and an NBA game still comes first"
+          (fun (cases: (Desk.Game list * Tables.League) list) -> cases |> List.forall (fun (games, want) -> Tables.defaultLeague games = want))
+          [ ([ game Sport.Bundesliga "b1" "Dortmund" "Frankfurt" None None ], Tables.Bundesliga)
+            ([ game Sport.Ligue1 "f1" "PSG" "Lens" None None; game Sport.SerieA "i1" "Lazio" "Roma" None None ], Tables.SerieA)
+            ([ game Sport.Ligue1 "f1" "PSG" "Lens" None None; game Sport.NBA "n1" "Celtics" "Heat" None None ], Tables.Nba) ]
+          [ ([ game Sport.Bundesliga "b1" "Dortmund" "Frankfurt" None None ], Tables.Nba) ] ]
+
+// ── Gate C for the soccer leagues (consumers slice 3d) ───────────────────────────────────────────────────────────────────────────────────────────────
+
+let private soccerClashRows () =
+    let game (sport: Sport) (h: string option) (a: string option) : Desk.Game =
+        { Id = "g1"; Sport = sport; League = ""; Day = None; Home = "Home"; Away = "Away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = h; AwayTeamId = a }
+    let ids (sport: Sport) (h: string) (a: string) = game sport (Some h) (Some a)
+    let keys = [ "eng.1"; "esp.1"; "ger.1"; "ita.1"; "fra.1"; "usa.1"; "uefa.champions" ]
+    let real = Soccer.Answered(Map.ofList [ for key in keys -> key, Soccer.tableOf (Ok(Fixtures.soccerTable key)) ])
+    let outcome (feed: Soccer.Feed) (g: Desk.Game) = Clash.soccerClashFor feed g
+    // six crafted clubs on one rate each: attack 2.0 to 1.0 and defense 1.0 to 2.0 per game, over `played` games
+    let crafted (played: int) : Soccer.Feed =
+        let entry (id: string, name: string, gf: int, ga: int) =
+            sprintf "{\"team\":{\"id\":\"%s\",\"shortDisplayName\":\"%s\",\"abbreviation\":\"%s\"},\"stats\":[{\"name\":\"gamesPlayed\",\"value\":%d},{\"name\":\"points\",\"value\":0},{\"name\":\"pointsFor\",\"value\":%d},{\"name\":\"pointsAgainst\",\"value\":%d}]}" id name name (if id = "7" then 0 else played) (gf * played / 5) (ga * played / 5)
+        let clubs = [ ("1", "A", 10, 5); ("2", "B", 9, 6); ("3", "C", 8, 7); ("4", "D", 7, 8); ("5", "E", 6, 9); ("6", "F", 5, 10); ("7", "G", 0, 0) ]
+        Soccer.Answered(Map.ofList [ "eng.1", Soccer.tableOf (Ok(sprintf "{\"children\":[{\"standings\":{\"entries\":[%s]}}]}" (clubs |> List.map entry |> String.concat ","))) ])
+    // the oracle: a one-off script over the same captures that reads the table by hand (rank by strictly better, the guard, the kind and rank-sum order), not through the decoder
+    let clashText (o: Clash.Outcome) = match o with Clash.Clash t -> Some t | _ -> None
+    [ Verify.check "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)"
+          (fun (cases: (Desk.Game * string) list) -> cases |> List.forall (fun (g, text) -> clashText (outcome real g) = Some text))
+          [ (ids Sport.EPL "359" "382", "Man City's #1 attack (2.00 goals a game) against Arsenal's #1 defense (0.77 conceded a game) (ESPN)")
+            (ids Sport.EPL "382" "363", "Man City's #1 attack (2.00 goals a game) against Chelsea's #16 defense (1.85 conceded a game) (ESPN)")
+            (ids Sport.LaLiga "83" "97", "Barcelona's #1 attack (3.87 goals a game) against Osasuna's #15 defense (1.71 conceded a game) (ESPN)")
+            (ids Sport.Bundesliga "124" "132", "Bayern's #2 attack (2.73 goals a game) against Dortmund's #1 defense (0.82 conceded a game) (ESPN)")
+            (ids Sport.SerieA "112" "4007", "Lazio's #3 attack (2.31 goals a game) against Monza's #18 defense (2.23 conceded a game) (ESPN)")
+            (ids Sport.Ligue1 "160" "172", "PSG's #1 attack (2.25 goals a game) against Auxerre's #16 defense (2.25 conceded a game) (ESPN)")
+            (ids Sport.MLS "10739" "17606", "Philadelphia's #5 attack (1.94 goals a game) against NYCFC's #5 defense (1.32 conceded a game) (ESPN)") ]
+          [ (ids Sport.EPL "359" "382", "Man City's #1 attack (2.00 goals a game) against Arsenal's #2 defense (0.77 conceded a game) (ESPN)") ]
+
+      Verify.check "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)"
+          (fun (cases: (Desk.Game * string) list) -> cases |> List.forall (fun (g, text) -> clashText (outcome real g) = Some text))
+          [ (ids Sport.LaLiga "83" "86", "Barcelona's #1 attack (3.87 goals a game) against Real Madrid's #1 defense (0.87 conceded a game) (ESPN)")
+            (ids Sport.LaLiga "86" "83", "Barcelona's #1 attack (3.87 goals a game) against Real Madrid's #1 defense (0.87 conceded a game) (ESPN)")
+            (ids Sport.EPL "364" "331", "Liverpool's #5 attack (1.62 goals a game) against Brighton's #1 defense (0.77 conceded a game) (ESPN)") ]
+          [ (ids Sport.LaLiga "83" "86", "Real Madrid's #2 attack (2.53 goals a game) against Barcelona's #5 defense (1.13 conceded a game) (ESPN)") ]
+
+      Verify.check "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)"
+          (fun (cases: Desk.Game list) ->
+              cases |> List.forall (fun g -> outcome real g = Clash.NoClash "no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)"))
+          [ ids Sport.EPL "359" "349"; ids Sport.LaLiga "83" "244"; ids Sport.SerieA "112" "111"; ids Sport.MLS "182" "183"; ids Sport.UEFAChampionsLeague "86" "160" ]
+          [ ids Sport.EPL "359" "382" ]
+
+      Verify.check "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count"
+          (fun (cases: (Desk.Game * string) list) -> cases |> List.forall (fun (g, text) -> clashText (outcome real g) = Some text))
+          [ (ids Sport.UEFAChampionsLeague "86" "2572", "Real Madrid's #3 attack (3.60 goals a game) against Como's #4 defense (1.20 conceded a game) (ESPN)")
+            (ids Sport.UEFAChampionsLeague "86" "102", "Real Madrid's #3 attack (3.60 goals a game) against Villarreal's #33 defense (2.80 conceded a game) (ESPN)") ]
+          [ (ids Sport.UEFAChampionsLeague "86" "102", "Real Madrid's #3 attack (3.60 goals a game) against Villarreal's #32 defense (2.80 conceded a game) (ESPN)") ]
+
+      Verify.check "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)"
+          (fun (played: int, want: Clash.Outcome) -> outcome (crafted played) (ids Sport.EPL "1" "6") = want)
+          (10, Clash.Clash "A's #1 attack (2.00 goals a game) against F's #6 defense (2.00 conceded a game) (ESPN)")
+          (5, Clash.Clash "A's #1 attack (2.00 goals a game) against F's #6 defense (2.00 conceded a game) (ESPN)")
+
+      Verify.check "Gate C, soccer: five games and no outlier is a defined NO, not a clash (the guard's other branch)"
+          (fun (played: int) -> outcome (crafted played) (ids Sport.EPL "1" "6") = Clash.NoClash "no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)")
+          5
+          10
+
+      Verify.check "Gate C, soccer: a gate that cannot be answered says why, never a no (the table not read, not asked for or failed; the slate row without ids or naming one id twice; an id the table does not have; a club that has played no games)"
+          (fun (cases: (Clash.Outcome * string) list) -> cases |> List.forall (fun (o, why) -> o = Clash.Cannot why))
+          [ (outcome Soccer.NotRead (ids Sport.EPL "359" "382"), "soccer goals per game (the eng.1 table (not read yet))")
+            (outcome (Soccer.Answered Map.empty) (ids Sport.EPL "359" "382"), "soccer goals per game (the eng.1 table (not asked for))")
+            (outcome (Soccer.Answered(Map.ofList [ "eng.1", Soccer.Failed "the relay answered 502" ])) (ids Sport.EPL "359" "382"), "soccer goals per game (the eng.1 table (the relay answered 502))")
+            (outcome real (game Sport.EPL None None), "soccer goals per game (" + Soccer.noTeamIds + ")")
+            (outcome real (ids Sport.EPL "359" "359"), "soccer goals per game (the slate row names team id 359 on both sides)")
+            (outcome real (ids Sport.EPL "359" "999"), "soccer goals per game (team id 999 is not in the table)")
+            (outcome (crafted 10) (ids Sport.EPL "1" "7"), "soccer goals per game (G has played no games, so it has no goals per game)") ]
+          [ (outcome Soccer.NotRead (ids Sport.EPL "359" "382"), "soccer goals per game") ]
+
+      Verify.check "Gate C, soccer: a club that has played no games is left out of the ranking, so it does not change another club's rank (A stays #1 of six with G unplayed in the table)"
+          (fun (text: string) -> clashText (outcome (crafted 10) (ids Sport.EPL "1" "6")) = Some text)
+          "A's #1 attack (2.00 goals a game) against F's #6 defense (2.00 conceded a game) (ESPN)"
+          "A's #1 attack (2.00 goals a game) against F's #7 defense (2.00 conceded a game) (ESPN)"
+
+      Verify.check "Gate C, soccer: two clubs level on every rate tie on kind and rank sum, and the home side's attack is named (X and Y both 2.00 for and 1.00 against: home X names X's attack, home Y names Y's)"
+          (fun (cases: (Desk.Game * string) list) ->
+              let level =
+                  let entry (id: string) =
+                      sprintf "{\"team\":{\"id\":\"%s\",\"shortDisplayName\":\"%s\",\"abbreviation\":\"%s\"},\"stats\":[{\"name\":\"gamesPlayed\",\"value\":10},{\"name\":\"points\",\"value\":0},{\"name\":\"pointsFor\",\"value\":20},{\"name\":\"pointsAgainst\",\"value\":10}]}" id id id
+                  Soccer.Answered(Map.ofList [ "eng.1", Soccer.tableOf (Ok(sprintf "{\"children\":[{\"standings\":{\"entries\":[%s,%s]}}]}" (entry "X") (entry "Y"))) ])
+              cases |> List.forall (fun (g, text) -> clashText (outcome level g) = Some text))
+          [ (ids Sport.EPL "X" "Y", "X's #1 attack (2.00 goals a game) against Y's #1 defense (1.00 conceded a game) (ESPN)")
+            (ids Sport.EPL "Y" "X", "Y's #1 attack (2.00 goals a game) against X's #1 defense (1.00 conceded a game) (ESPN)") ]
+          [ (ids Sport.EPL "X" "Y", "Y's #1 attack (2.00 goals a game) against X's #1 defense (1.00 conceded a game) (ESPN)") ]
+
+      Verify.check "Scout.noFeeds reads nothing for soccer either (Soccer.NotRead), so a caller that predates the feed gets Unanswerable"
+          (fun (feeds: Scout.Feeds) -> feeds.Soccer = Soccer.NotRead)
+          Scout.noFeeds
+          { Scout.noFeeds with Soccer = real }
+
+      Verify.check "Scout.gateClashFor: a soccer game reads the soccer feed, with the clash text when it qualifies and Unanswerable (never a no) when the table was not read; an NBA game is not judged by it"
+          (fun (feed: Soccer.Feed, sport: Sport, want: Scout.GateAnswer) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead feed (ids sport "359" "382")).Answer = want)
+          (real, Sport.EPL, Scout.Qualifies "Man City's #1 attack (2.00 goals a game) against Arsenal's #1 defense (0.77 conceded a game) (ESPN)")
+          (Soccer.NotRead, Sport.EPL, Scout.Qualifies "Man City's #1 attack (2.00 goals a game) against Arsenal's #1 defense (0.77 conceded a game) (ESPN)")
+
+      Verify.check "Scout.gateClashFor: with nothing read a soccer game is Unanswerable with the table's own words, and an NBA game is still judged by the NBA feed (not read here), never by the soccer one"
+          (fun (cases: (Sport * Scout.GateAnswer) list) ->
+              cases |> List.forall (fun (sport, want) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead real (ids sport "359" "382")).Answer = (match want with a -> a)))
+          [ (Sport.NBA, Scout.Unanswerable "NBA team stats (ESPN standings via the relay; not read yet)") ]
+          [ (Sport.NBA, Scout.Qualifies "x") ]
+
+      Verify.check "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
+          (fun (feeds: Scout.Feeds) ->
+              match Scout.gatesWith feeds (ids Sport.EPL "359" "382") 0 |> List.tryFind (fun (g: Scout.Gate) -> g.Name = "Gate C — a matchup clash") with
+              | Some g -> g.Answer = Scout.Qualifies "Man City's #1 attack (2.00 goals a game) against Arsenal's #1 defense (0.77 conceded a game) (ESPN)"
+              | None -> false)
+          { Scout.noFeeds with Soccer = real }
+          Scout.noFeeds ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -9868,6 +10674,12 @@ let groups () : (string * Verify.Sealed list) list =
       "NFL Gate C (a matchup clash)", nflClashRows ()
       "NFL rows on the Stats tab's scouting card", nflStatsRows ()
       "ESPN match summary: last five games and head-to-head", espnSummaryRows ()
+      "Soccer league tables (typed rows, goals per game)", soccerRows ()
+      "Fantasy Premier League squads", fplRows ()
+      "Premier League Dossier blocks (FPL and the ESPN table)", eplBlockRows ()
+      "Soccer goals per game and the domestic league tabs", soccerGoalsRows ()
+      "Scout Gate C for the soccer leagues", soccerClashRows ()
+      "Soccer rows on the Stats tab's scouting card", soccerStatsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

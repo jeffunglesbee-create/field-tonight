@@ -51,6 +51,8 @@
     <Compile Include="Milestones.fs" />
     <Compile Include="Nfl.fs" />
     <Compile Include="EspnSummary.fs" />
+    <Compile Include="Soccer.fs" />
+    <Compile Include="Fpl.fs" />
     <Compile Include="Clash.fs" />
     <Compile Include="Stakes.fs" />
     <Compile Include="Scout.fs" />
