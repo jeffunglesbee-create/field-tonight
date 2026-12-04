@@ -1,0 +1,46 @@
+# Capture the relay's REAL college football board, once, for the browser gate (scripts/capture-cfb-board.mjs): GET /v2/games?sport=cfb&date=<day>, kept verbatim only if it is a usable board
+# (the relay says the vendor's values were attached, every side has its teamId and cfbd key, the envelope's counts equal the games'). The browser gate's board was synthetic because no capture of this
+# endpoint existed. The sandbox cannot reach *.workers.dev, so a runner reads it. ONE day of ONE board: the owner's reading of the vendor's Terms for a snapshot, 2026-12-04 (see the script's header).
+# Output: outbox/captures/cfb-board-<day>.json (the body byte for byte) and outbox/cfb-board-capture-latest.json (counts, envelope, sha256, coverage; no vendor number).
+# Dispatch only, no schedule. outbox/** is in verify's paths-ignore, so the commit costs no verify run. CFB_BOARD_DAY overrides the day (default 2026-12-04).
+name: capture-cfb-board
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'ET day to capture, YYYY-MM-DD (default 2026-12-04)'
+        required: false
+        default: '2026-12-04'
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The capture's own logic, before it reads anything
+        run: |
+          node scripts/capture-cfb-board.mjs --self-test
+          node scripts/mutate-capture-cfb-board.mjs
+      - name: Read the relay's college football board
+        id: capture
+        continue-on-error: true
+        env:
+          CFB_BOARD_DAY: ${{ inputs.day }}
+        run: node scripts/capture-cfb-board.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "capture: the relay's college football board, one day" "" "outbox/cfb-board-capture-latest.json" "outbox/captures/cfb-board-*.json"
+      - name: The capture's result decides the job
+        if: steps.capture.outcome == 'failure'
+        run: |
+          echo "capture-cfb-board kept nothing: see the step summary and the record"
+          exit 1
