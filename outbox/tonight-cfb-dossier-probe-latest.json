@@ -1,5 +1,5 @@
 {
- "probedAt": "2026-12-04T20:33:39.868Z",
+ "probedAt": "2026-12-04T23:27:10.733Z",
  "today": "2026-12-04",
  "days": [
   "2026-12-05",
@@ -27,7 +27,7 @@
   },
   "2026-12-04": {
    "contextStatus": 200,
-   "rows": 40,
+   "rows": 41,
    "cfbRows": 5,
    "boardStatus": 200,
    "boardEnvelope": {
@@ -36,7 +36,7 @@
     "sides": 10,
     "joined": 10
    },
-   "drawnCards": 27
+   "drawnCards": 28
   },
   "2026-12-03": {
    "contextStatus": 200,
@@ -144,8 +144,8 @@
   "drawn": 74,
   "drawnWithoutVendorTeam": 0
  },
- "siteVersion": "ffa5ef0c62fd950bbc7dba5c342da0494dd8b248",
- "coverage": "opened 2 of 74 CFB rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); 74 of them had a card on the page (pickable only then), 0 of those with a side the vendor has no team for; opened: both-sides Liberty v Jax State 2026-12-04; other GA Southern v Louisiana Tech 2026-12-04. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) against the relay's own board before and after. NOT checked: every other CFB game, the Stats card's rows, other sports, other browsers, phone widths, the page on any day this window did not reach.",
+ "siteVersion": "88372916877b9b6e2d3ac4845e081f06c2cd280b",
+ "coverage": "opened 2 of 74 CFB rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); 74 of them had a card on the page (pickable only then), 0 of those with a side the vendor has no team for; opened: both-sides Liberty v Jax State 2026-12-04; other GA Southern v Louisiana Tech 2026-12-04. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) AND the Stats card's four ratings rows (the visitor first, the publisher tag, the credit as its title), each against the relay's own board before and after (the Stats tab is loaded once per day, so games opened on the same day share one load). NOT checked: every other CFB game, the Stats card's standings and points rows, other sports, other browsers, phone widths, the page on any day this window did not reach.",
  "games": [
   {
    "day": "2026-12-04",
@@ -247,7 +247,45 @@
     "before": 200,
     "after": 200
    },
-   "errors": []
+   "errors": [],
+   "stats": "STATS-MATCH",
+   "statsRead": {
+    "cardsOnPage": 28,
+    "matches": 1,
+    "matchup": "Jax State @ Liberty",
+    "rows": [
+     {
+      "label": "ELO",
+      "value": "Jax State: 1497 | Liberty: 1819",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     },
+     {
+      "label": "SP+ RATING",
+      "value": "Jax State: +5.1 | Liberty: +19.7",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     },
+     {
+      "label": "SP+ RANK",
+      "value": "Jax State: #49 | Liberty: #14",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     },
+     {
+      "label": "FPI",
+      "value": "Jax State: -5.1 | Liberty: +4.4",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     }
+    ],
+    "notes": [],
+    "oracleStatus": {
+     "before": 200,
+     "after": 200
+    },
+    "errors": []
+   }
   },
   {
    "day": "2026-12-04",
@@ -349,7 +387,45 @@
     "before": 200,
     "after": 200
    },
-   "errors": []
+   "errors": [],
+   "stats": "STATS-MATCH",
+   "statsRead": {
+    "cardsOnPage": 28,
+    "matches": 1,
+    "matchup": "Louisiana Tech @ GA Southern",
+    "rows": [
+     {
+      "label": "ELO",
+      "value": "Louisiana Tech: 1549 | GA Southern: 1723",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     },
+     {
+      "label": "SP+ RATING",
+      "value": "Louisiana Tech: +3.8 | GA Southern: +7.8",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     },
+     {
+      "label": "SP+ RANK",
+      "value": "Louisiana Tech: #53 | GA Southern: #41",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     },
+     {
+      "label": "FPI",
+      "value": "Louisiana Tech: -0.1 | GA Southern: +2.5",
+      "tag": "CollegeFootballData.com",
+      "title": "Data provided by CollegeFootballData.com."
+     }
+    ],
+    "notes": [],
+    "oracleStatus": {
+     "before": 200,
+     "after": 200
+    },
+    "errors": []
+   }
   }
  ],
  "verdict": "PASS"
