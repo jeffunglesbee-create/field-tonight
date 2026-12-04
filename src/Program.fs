@@ -440,6 +440,8 @@ let private renderBriefCoverage (games: Game list) (briefs: Brief list) =
 
 let mutable private triggerLiveTick : (unit -> unit) option = None
 let mutable private onLivePanelsSync : (unit -> unit) option = None
+/// Redraws the Stats panel alone (a feed landed: the NFL files, the NFL table). The Pick'em panel is not touched, so a feed arriving never resets it.
+let mutable private onStatsSync : (unit -> unit) option = None
 let mutable private currentSchedule : Schedule.ScheduledGame list = []
 
 let private setRefreshButtonVisible (visible: bool) =
@@ -675,6 +677,7 @@ let private syncDatePicker (iso: string) =
 /// so a failed date navigation never leaves the previous day's cards or poll alive underneath.
 let private clearSlateOnFailure () =
     onLivePanelsSync <- None
+    onStatsSync <- None
     triggerLiveTick <- None
     statusGameCount <- None
     finderGames <- []
@@ -1027,15 +1030,22 @@ let private start () =
                 let payloadDay = FieldDay.ofIso payload.Date
                 let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
+                // the NFL scouting rows read the same feed and standings state the Dossier reads (consumers slice 1e)
+                let statsMatchup () : StatsView.Matchup =
+                    { Nfl = nflFeed ()
+                      Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead }
+                let syncStats () =
+                    match document.getElementById "panel-stats" with
+                    | null -> ()
+                    | sm -> StatsView.renderWithStates sm currentSchedule games (liveStates ()) (statsMatchup ())
                 let syncPickemAndStats () =
                     let st = liveStates ()
                     match document.getElementById "panel-pickem" with
                     | null -> ()
                     | pm -> PickemView.renderWithStates pm pickemDay games (PickemView.currentSport ()) st
-                    match document.getElementById "panel-stats" with
-                    | null -> ()
-                    | sm -> StatsView.renderWithStates sm currentSchedule games st
+                    syncStats ()
                 onLivePanelsSync <- Some syncPickemAndStats
+                onStatsSync <- Some syncStats
 
                 // The standings switcher (Lens 3): one pull per league, when its tab is shown or pressed, through the relay and this slate's epoch. A pinned capture reads nothing and says so.
                 match document.getElementById "panel-tables" with
@@ -1070,7 +1080,9 @@ let private start () =
                                         | Error why -> Splits.StandingsFailed why
                                     setStandingsState (Map.add league state (standingsState ()))
                                     // the NFL's games played, for Scout's Gate C, from the same memoised body (decoded again into typed rows: the Standings tab's sections hold text)
-                                    if league = Tables.Nfl then setNflStandings (Some(body |> Result.bind Standings.nflFromString))
+                                    if league = Tables.Nfl then
+                                        setNflStandings (Some(body |> Result.bind Standings.nflFromString))
+                                        onStatsSync |> Option.iter (fun sync -> sync ())
                                     DossierView.refresh ()))
                     // Scout's Gate F: the tables of the English leagues with a game on this slate, from the SAME memoised pull the tab and the Dossier use (one request per table per slate).
                     for key in games |> List.choose (fun g -> Stakes.leagueOf g.Sport) |> List.distinct do
@@ -1193,6 +1205,7 @@ let private start () =
                         let! f = injuries
                         Epoch.commit epoch (fun () ->
                             setNflFeed (Nfl.ofBodies a b c d e f)
+                            onStatsSync |> Option.iter (fun sync -> sync ())
                             DossierView.refresh ())
                     }
                     |> ignore

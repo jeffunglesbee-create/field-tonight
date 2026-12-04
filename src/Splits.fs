@@ -256,3 +256,15 @@ let nflAvailabilityFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: str
         | None, _ -> Cannot(sprintf "NFL injury report (%s is not in the report)" h.Name)
         | _, None -> Cannot(sprintf "NFL injury report (%s is not in the report)" a.Name))
         feed sport home away
+
+/// The same report counted, for the Stats tab's scouting card (one row per card; the names are in the Dossier): "2 out · 1 doubtful · 3 questionable (week 13)" for each club.
+let nflInjuryCountsFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: string) : Outcome =
+    nflBlock "NFL injury report" (fun s -> s.Injuries) (fun (report: Nfl.InjuryReport) h a ->
+        match Nfl.availabilityOf report.Rows h.Code, Nfl.availabilityOf report.Rows a.Code with
+        | Some hv, Some av ->
+            let counts (v: Nfl.Availability) =
+                sprintf "%d out · %d doubtful · %d questionable (week %d)" (List.length v.Out) (List.length v.Doubtful) (List.length v.Questionable) v.Week
+            Splits(sprintf "nflverse injury reports, updated %s" (stampDay report.Updated), [ { Label = "Injuries"; Home = counts hv; Away = counts av } ])
+        | None, _ -> Cannot(sprintf "NFL injury report (%s is not in the report)" h.Name)
+        | _, None -> Cannot(sprintf "NFL injury report (%s is not in the report)" a.Name))
+        feed sport home away

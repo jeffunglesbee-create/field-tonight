@@ -41,9 +41,15 @@ let private row (mount: HTMLElement) (r: Row) =
     node.setAttribute ("data-row", (rowLabel r).ToLower())
     child node (el "div" "st-row__label" (rowLabel r)) |> ignore
     child node (el "div" "st-row__value" (rowValue r)) |> ignore
+    // a matchup row names its publisher beside it; the full source text (with the day it was updated) is the tag's title
+    match rowSource r with
+    | Some source ->
+        let tag = child node (el "div" "st-row__source" (sourceTag source))
+        tag.setAttribute ("title", source)
+    | None -> ()
 
-/// One game's report.
-let private renderReport (mount: HTMLElement) (report: ScoutingReport) (state: GameState) =
+/// One game's report. `notes` name the feeds that could not be read for this game (a feed that failed is said so, never drawn as a missing row).
+let private renderReport (mount: HTMLElement) (report: ScoutingReport) (notes: string list) (state: GameState) =
     // A `section` with an accessible name, not a `div`. Visual separation and
     // announced separation are two different claims, and a border only makes
     // the first.
@@ -58,6 +64,10 @@ let private renderReport (mount: HTMLElement) (report: ScoutingReport) (state: G
     let rows = child card (el "div" "st-rows" "")
     for r in report.Rows do
         row rows r
+
+    for n in notes do
+        let note = child card (el "div" "st-card__note" n)
+        note.setAttribute ("data-note", "unavailable")
 
     // THE LINE THAT IS A BUG IN PRODUCTION. It appears only when `liveMargin`
     // yields one, which is only for a game in progress. On a scheduled game
@@ -194,7 +204,59 @@ let reportForState (schedule: Schedule.ScheduledGame list) (state: GameState) (g
 let reportFor (schedule: Schedule.ScheduledGame list) (game: Game) : ScoutingReport =
     reportForState schedule (gameState game) game
 
-let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) (states: Map<string, GameState>) =
+// --- the matchup rows (consumers slice 1e) ------------------------------------
+//
+// The NFL's scouting card carries the same figures as the Dossier's "Tonight's matchup", "Key players", "In the standings" and injury blocks, because they are built by the SAME `Splits`
+// functions: a number on this tab cannot differ from the one in the drawer. Only what the plan's Stats-tab row names is kept (the three season EPA rows, the three Next Gen Stats leaders,
+// seed, record, home, road, points for and against and streak, and an injury count); the recent-weeks block stays in the Dossier. A feed that was not read or failed is a NOTE on the card
+// naming why, and draws no row (absence and failure are not the same appearance). A game that is not the NFL gets no row and no note.
+
+/// What the matchup rows read beyond the payload: the nflverse feed and the standings state, the same two the Dossier reads.
+type Matchup =
+    { Nfl: Nfl.Feed
+      Standings: Tables.League -> Splits.StandingsState }
+
+/// Nothing read: an NFL game's card then says so in a note.
+let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+
+/// The standings columns the plan's Stats-tab row names (Seed/Home/Road/PF/PA, Streak) and the record, by the block's own labels.
+let private standingsKept = [ "Table"; "Record"; "Home"; "Road"; "Points for"; "Points against"; "Streak" ]
+
+/// One `Splits` outcome as card rows and notes. The two clubs go in the HEADER's order (`presentByMatchup`), each named, so a figure cannot be read against the wrong club.
+let private matchupRows (game: Game) (keep: string -> bool) (outcome: Splits.Outcome) : Row list * string list =
+    match outcome with
+    | Splits.NotApplicable -> [], []
+    | Splits.Cannot why -> [], [ "Unavailable: " + why ]
+    | Splits.Splits(source, rows) ->
+        let side (name: string) (value: string) = sprintf "%s: %s" name value
+        let text (r: Splits.Row) =
+            match presentByMatchup game.Sport (side game.Home r.Home) (side game.Away r.Away) with
+            | Contest(first, second) -> sprintf "%s | %s" first second
+            | Event _ -> sprintf "%s | %s" (side game.Home r.Home) (side game.Away r.Away)
+        [ for r in rows do
+              if keep r.Label then
+                  yield MatchupRow(r.Label, text r, source) ],
+        []
+
+/// The NFL game's rows and notes, in the card's order: season EPA, key players, where the clubs stand, injuries.
+let nflMatchup (m: Matchup) (game: Game) : Row list * string list =
+    if game.Sport <> Sport.NFL then
+        [], []
+    else
+        let parts =
+            [ matchupRows game (fun _ -> true) (Splits.nflSeasonFor m.Nfl game.Sport game.Home game.Away)
+              matchupRows game (fun _ -> true) (Splits.nflPlayersFor m.Nfl game.Sport game.Home game.Away)
+              matchupRows game (fun l -> List.contains l standingsKept) (Splits.standingsFor m.Standings game.Sport game.Home game.Away)
+              matchupRows game (fun _ -> true) (Splits.nflInjuryCountsFor m.Nfl game.Sport game.Home game.Away) ]
+        (parts |> List.collect fst), (parts |> List.collect snd)
+
+/// A game's report with its matchup rows, and the notes for the feeds that did not load.
+let reportWith (m: Matchup) (schedule: Schedule.ScheduledGame list) (state: GameState) (game: Game) : ScoutingReport * string list =
+    let report = reportForState schedule state game
+    let rows, notes = nflMatchup m game
+    { report with Rows = report.Rows @ rows }, notes
+
+let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) (states: Map<string, GameState>) (m: Matchup) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "st-panel" "")
     child panel (el "h2" "" "Stats") |> ignore
@@ -209,7 +271,8 @@ let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list
         let reports = child panel (el "div" "st-reports" "")
         for game in games |> List.sortBy (fun g -> g.Id) do
             let st = Map.tryFind game.Id states |> Option.defaultWith (fun () -> gameState game)
-            renderReport reports (reportForState schedule st game) st
+            let report, notes = reportWith m schedule st game
+            renderReport reports report notes st
 
 let render (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) =
-    renderWithStates mount schedule games Map.empty
+    renderWithStates mount schedule games Map.empty noMatchup

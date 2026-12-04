@@ -185,6 +185,9 @@ type Row =
     | StakesRow of label: string
     /// Commodity market shape (coin-flip vs lean vs heavy favourite, ADR-002 Rule F clean).
     | MarketTiltRow of summary: string
+    /// One line of a matchup split (consumers slice 1e): both clubs' figures in the header's order, from the SAME `Splits` function the Dossier reads (so the two surfaces cannot disagree),
+    /// with the publisher's own source text. Built only from data that loaded: a feed that failed is a note on the card, never a row.
+    | MatchupRow of label: string * text: string * source: string
 
 let rowLabel =
     function
@@ -202,6 +205,7 @@ let rowLabel =
     | OvertimeRow _ -> "OVERTIME"
     | StakesRow _ -> "STAKES"
     | MarketTiltRow _ -> "TILT"
+    | MatchupRow(label, _, _) -> label.ToUpper()
 
 /// A signed percentage, in production's own punctuation.
 ///
@@ -259,6 +263,19 @@ let rowValue =
     | OvertimeRow t -> t
     | StakesRow s -> s
     | MarketTiltRow s -> s
+    | MatchupRow(_, text, _) -> text
+
+/// The source a matchup row came from, in full ("nflverse play-by-play, 2026 season, updated 2026-12-03"); the other rows print none.
+let rowSource =
+    function
+    | MatchupRow(_, _, source) -> Some source
+    | _ -> None
+
+/// The publisher alone, for the tag beside a row ("nflverse", "ESPN"): the first word of the source text, which every `Splits` source begins with.
+let sourceTag (source: string) : string =
+    match source.Split(' ') |> Array.tryHead with
+    | Some word -> word.TrimEnd(',')
+    | None -> source
 
 // --- the report --------------------------------------------------------------
 

@@ -132,6 +132,36 @@ Verified, with the command that shows it:
 
 NOT verified: the deployed page (nothing is deployed from this commit); the live relay (the captures were taken on a runner); the 10-game floor and the outlier guard against real early-season data (all 32 clubs have 11 or 12 games in the capture, so those branches ran on edited records only); a full 800-entry mutation run on a runner (the 25 new and re-anchored records were run in this container).
 
-## Still to do in slice 1 (NFL)
+## Slice 1e: the NFL rows on the Stats tab's scouting card
 
-1e Stats-tab rows. Slices 2 to 4 are unchanged above.
+Probes first (one-off scripts over the raw captures and over the compiled suite, not by reading):
+
+- "The Stats card can be built from the Dossier's rows" is refuted by compile order: `Stats.fs` compiles BEFORE `Splits.fs`, so the card's NFL code cannot live next to the NBA/NHL rows. It lives in `StatsView.fs`, which compiles after `Splits`. `reportWith` is the one place that joins them.
+- "Every standings column belongs on a card" is refuted by the card's own shape: Win pct and Point diff are derivable from Record and Points for/against, so the card keeps seven of the nine (`standingsKept`: Table, Record, Home, Road, Points for, Points against, Streak). The Dossier keeps all nine.
+- "The card names the home club first, like the Dossier's columns" is refuted by `Desk.presentByMatchup`: NFL is away-at-home, so the card names the VISITOR first (`Chiefs: ... | Rams: ...`) while the Dossier columns are Rams then Chiefs. Each figure stays with its own club in both.
+- "A failed feed can simply draw no row" is refuted by the rule this repo already follows (no silent absence): each failed feed is a `st-card__note` saying `Unavailable: <feed> (<reason>)`, and the rows of the feeds that did answer still draw.
+- The card existed before the feeds landed, so a card drawn once would stay empty. `onStatsSync` re-renders the Stats tab after the nflverse files land and after the NFL table lands; the feeds are the SAME memoised pulls the Dossier, Scout and the Standings tab use, so no request is added.
+
+Built:
+
+- `src/Stats.fs`: a `MatchupRow of label * text * source` case with its label (upper case), value, source and `sourceTag` (the publisher's first word without a trailing comma).
+- `src/Splits.fs`: `nflInjuryCountsFor` (one `Injuries` row: `4 out · 0 doubtful · 2 questionable (week 13)` per club, credited `nflverse injury reports, updated <day>`); names stay in the Dossier.
+- `src/StatsView.fs`: `Matchup` (the NFL feed and the standings reader), `matchupRows`, `nflMatchup`, `reportWith`, `renderWithStates`; each row draws a `st-row__source` tag whose title is the full source text; notes draw as `st-card__note`.
+- `src/Program.fs`: `onStatsSync`, called from the two places the NFL feeds land, cleared when a slate fails.
+- `site/index.html`: the two small CSS rules.
+
+Pull-only, commodity statistics only (EPA, success rate, Next Gen Stats, records, injury counts): nothing here ranks games or advises a viewer what to watch.
+
+Verified, with the command that shows it:
+
+- Suite: 1063 of 1063 (`node build/VerifyMain.js`); 17 new rows (`nflStatsRows`), each with a counterexample. The card's literal values are the Dossier's own from the captures (Chiefs +0.115 (#5) | Rams +0.075 (#8) on offense; Chiefs 4 out, 0 doubtful, 2 questionable and Rams 1 out in week 13; the seven kept standings rows).
+- Rule 90, suite: 23 new entries (`tonight-nfl-stats-*`) and 2 re-anchored (`tonight-nfl-inj-splits-missing-home-names-away`, `tonight-nfl-inj-splits-missing-away-names-home`: their one-line anchor is repeated by the new injury-count function, found by `--anchors`, extended with the preceding lines of `nflAvailabilityFor`). Anchors 823 of 823 unique and applied. All 25 CAUGHT, none CRASHED, no mutation left applied (`.mutation-state/active.json` absent after the run). Record `outbox/mutation-latest.json`: 823 of 823 CAUGHT, one row per id (`node scripts/mutation-record-check.mjs`: 0 problems).
+- Browser: `scripts/render-check.mjs` 273 of 273 (8 new checks: the fourteen rows in order with the four older rows (venue, market, broadcast, tilt) still ahead of them; each row's publisher tag and full source title; each file and the table asked once; every nflverse file failing; the table failing; one Next Gen Stats file failing; the table arriving after the files; a slate with no NFL game).
+- A premise the first browser run refuted: my checks assumed the card held only the matchup rows. It also holds VENUE, MARKET, BROADCAST and TILT above them (the product was right, the expectation was wrong), so the checks take the rows with a publisher tag as the matchup rows and pin the four older labels separately.
+- Rule 90, browser: three breaks of `src/Program.fs`, one at a time, restored byte for byte after each (`cmp` against the saved copy, same md5 `febe0218…`) and recompiled before each run. Dropping the redraw after the nflverse files land: 268 of 272, four checks red. Passing `Nfl.NotRead` into the card's matchup: 268 of 272, the same four red. Dropping the redraw after the NFL table lands: 272 of 272, SURVIVED. Cause: in the mock the table lands before the files, so the files' own redraw covers the standings and the standings redraw is never what shows them. Fix: `mockRelay`'s `tableDelay` now also delays the NFL table, and a new check draws the card with the table landing 2.5 s after the files. With the redraw dropped that check alone goes red (272 of 273); on the real tree 273 of 273.
+
+NOT verified: the deployed page (nothing is deployed from this commit until CI deploys it); the live relay (the captures were taken on a runner); the card's behaviour on a phone viewport (the card is checked at 1000 px); a full 823-entry mutation run on a runner (the 25 new and re-anchored records were run in this container).
+
+## Still to do
+
+Slice 1 (NFL) is done. Slices 2 to 4 are unchanged above.

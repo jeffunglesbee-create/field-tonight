@@ -9233,6 +9233,165 @@ let private nflClashRows () =
           Scout.noFeeds
           { Scout.noFeeds with NflClash = real () } ]
 
+// ── NFL rows on the Stats tab's scouting card (consumers slice 1e) ────────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+// The card's rows are the SAME `Splits` outcomes the Dossier draws, cut down to what the plan's Stats-tab row names. The expected texts below are the literals the Dossier's own rows already
+// pin against the raw captures (Rams v Chiefs, 2026-12-03), put in the card's order: NFL is `AwayAtHome`, so the visitor (the Chiefs) is named first in every row.
+
+let private nflStatsRows () =
+    let feed () = Nfl.ofBodies (Ok(Fixtures.nflTeamEpa ())) (Ok(Fixtures.nflTeamEpaRecent ())) (Ok(Fixtures.nflNgsPassing ())) (Ok(Fixtures.nflNgsRushing ())) (Ok(Fixtures.nflNgsReceiving ())) (Ok(Fixtures.nflInjuries ()))
+    let body = Fixtures.standingsNfl ()
+    let loaded (json: string) : Tables.League -> Splits.StandingsState =
+        fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Standings = st }
+    let real () = m (feed ()) (loaded body)
+    let game (home: string) (away: string) (sport: Sport) : Desk.Game =
+        { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
+    let rowsOf (mt: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.nflMatchup mt g)
+    let notesOf (mt: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.nflMatchup mt g)
+    let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
+    let valueOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.map Stats.rowValue
+    let sourceOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.bind Stats.rowSource
+    let rv = game "Rams" "Chiefs" Sport.NFL
+    let epaSource = "nflverse play-by-play, 2026 season, updated 2026-12-03"
+    let all14 =
+        [ "OFFENSE EPA/PLAY"; "DEFENSE EPA/PLAY ALLOWED"; "OFFENSE SUCCESS RATE"; "QUARTERBACK"; "LEAD RUSHER"; "LEAD RECEIVER"
+          "TABLE"; "RECORD"; "HOME"; "ROAD"; "POINTS FOR"; "POINTS AGAINST"; "STREAK"; "INJURIES" ]
+    let standingsLabels = [ "TABLE"; "RECORD"; "HOME"; "ROAD"; "POINTS FOR"; "POINTS AGAINST"; "STREAK" ]
+    let failedEpa () = Nfl.ofBodies (Error "boom") (Ok(Fixtures.nflTeamEpaRecent ())) (Ok(Fixtures.nflNgsPassing ())) (Ok(Fixtures.nflNgsRushing ())) (Ok(Fixtures.nflNgsReceiving ())) (Ok(Fixtures.nflInjuries ()))
+
+    [ Verify.check "Stats tab, NFL: a game with every feed read has fourteen matchup rows in the card's order (season EPA, key players, where the clubs stand, injuries), the Win pct and Point diff columns left out"
+          (fun (mt: StatsView.Matchup) -> labels (rowsOf mt rv) = all14 && notesOf mt rv = [])
+          (real ())
+          (m Nfl.NotRead (loaded body))
+
+      Verify.check "Stats tab, NFL: the season rows name the VISITOR first (NFL is away-at-home) and each club carries its rank of 32 (Chiefs +0.115 (#5), Rams +0.075 (#8) on offense; the lowest EPA allowed is #1 on defense)"
+          (fun (home: string, away: string, want: (string * string * string) list) ->
+              let rows = rowsOf (real ()) (game home away Sport.NFL)
+              want |> List.forall (fun (label, text, _) -> valueOf label rows = Some text))
+          ("Rams", "Chiefs",
+           [ ("OFFENSE EPA/PLAY", "Chiefs: +0.115 (#5) | Rams: +0.075 (#8)", "")
+             ("DEFENSE EPA/PLAY ALLOWED", "Chiefs: -0.078 (#3) | Rams: -0.079 (#2)", "")
+             ("OFFENSE SUCCESS RATE", "Chiefs: 48.8% (#6) | Rams: 50.2% (#4)", "") ])
+          ("Chiefs", "Rams",
+           [ ("OFFENSE EPA/PLAY", "Chiefs: +0.115 (#5) | Rams: +0.075 (#8)", "")
+             ("DEFENSE EPA/PLAY ALLOWED", "Chiefs: -0.078 (#3) | Rams: -0.079 (#2)", "")
+             ("OFFENSE SUCCESS RATE", "Chiefs: 48.8% (#6) | Rams: 50.2% (#4)", "") ])
+
+      Verify.check "Stats tab, NFL: with the clubs the other way round the order follows the header (Chiefs at home: the Rams are named first), the figures staying with their own club"
+          (fun (home: string, away: string, want: string) -> valueOf "OFFENSE EPA/PLAY" (rowsOf (real ()) (game home away Sport.NFL)) = Some want)
+          ("Chiefs", "Rams", "Rams: +0.075 (#8) | Chiefs: +0.115 (#5)")
+          ("Rams", "Chiefs", "Rams: +0.075 (#8) | Chiefs: +0.115 (#5)")
+
+      Verify.check "Stats tab, NFL: the three key players, each club's leader by attempts or targets, from Next Gen Stats (Mahomes and Stafford, Walker and Williams, Downs and Nacua)"
+          (fun (feedOk: bool) ->
+              let rows = rowsOf (if feedOk then real () else m Nfl.NotRead (loaded body)) rv
+              valueOf "QUARTERBACK" rows = Some "Chiefs: Patrick Mahomes · CPOE -0.5 · 2.73 s to throw | Rams: Matthew Stafford · CPOE +0.5 · 2.70 s to throw"
+              && valueOf "LEAD RUSHER" rows = Some "Chiefs: Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38 | Rams: Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61"
+              && valueOf "LEAD RECEIVER" rows = Some "Chiefs: Josh Downs · separation 2.9 yd · YAC+ +0.6 | Rams: Puka Nacua · separation 3.2 yd · YAC+ +1.1")
+          true
+          false
+
+      Verify.check "Stats tab, NFL: where the clubs stand is ESPN's own text for seed, record, home, road, points for and against and streak (Chiefs #5 AFC 8-3, Rams #7 NFC 7-4)"
+          (fun (feedOk: bool) ->
+              let rows = rowsOf (if feedOk then real () else m (feed ()) (fun _ -> Splits.StandingsNotRead)) rv
+              valueOf "TABLE" rows = Some "Chiefs: #5 American Football Conference | Rams: #7 National Football Conference"
+              && valueOf "RECORD" rows = Some "Chiefs: 8-3 | Rams: 7-4"
+              && valueOf "HOME" rows = Some "Chiefs: 5-0 | Rams: 3-3"
+              && valueOf "ROAD" rows = Some "Chiefs: 3-3 | Rams: 4-1"
+              && valueOf "POINTS FOR" rows = Some "Chiefs: 281 | Rams: 274"
+              && valueOf "POINTS AGAINST" rows = Some "Chiefs: 176 | Rams: 200"
+              && valueOf "STREAK" rows = Some "Chiefs: L1 | Rams: W5")
+          true
+          false
+
+      Verify.check "Stats tab, NFL: the injury row COUNTS each club's latest report (Chiefs 4 out and 2 questionable, Rams 1 out, both week 13); the names stay in the Dossier"
+          (fun (feedOk: bool) ->
+              let got = valueOf "INJURIES" (rowsOf (if feedOk then real () else m Nfl.NotRead (loaded body)) rv)
+              got = Some "Chiefs: 4 out · 0 doubtful · 2 questionable (week 13) | Rams: 1 out · 0 doubtful · 0 questionable (week 13)")
+          true
+          false
+
+      Verify.check "Stats tab, NFL: each row carries its publisher's own source text, and the tag beside it is the publisher alone"
+          (fun (label: string, want: string, tag: string) ->
+              let rows = rowsOf (real ()) rv
+              sourceOf label rows = Some want && Stats.sourceTag want = tag)
+          ("OFFENSE EPA/PLAY", epaSource, "nflverse")
+          ("OFFENSE EPA/PLAY", "ESPN", "nflverse")
+
+      Verify.check "Stats tab, NFL: the standings rows are credited to ESPN, the players to Next Gen Stats and the injury row to the injury reports (each with its own source text)"
+          (fun (feedOk: bool) ->
+              let rows = rowsOf (if feedOk then real () else m Nfl.NotRead (loaded body)) rv
+              sourceOf "TABLE" rows = Some "ESPN"
+              && sourceOf "QUARTERBACK" rows = Some "nflverse Next Gen Stats, the club's leader by attempts or targets"
+              && sourceOf "INJURIES" rows = Some "nflverse injury reports, updated 2026-12-03")
+          true
+          false
+
+      Verify.check "Stats.sourceTag: the first word of the source, without a trailing comma"
+          (fun (src: string, want: string) -> Stats.sourceTag src = want)
+          ("ESPN, 2026", "ESPN")
+          ("ESPN, 2026", "ESPN,")
+
+      Verify.check "Stats.rowSource: only a matchup row has one"
+          (fun (r: Stats.Row) -> Stats.rowSource r = None)
+          (Stats.OvertimeRow "regulation")
+          (Stats.MatchupRow("x", "y", "z"))
+
+      // WHAT A FEED THAT DID NOT LOAD LOOKS LIKE: a note on the card naming why, and no row in its place.
+      Verify.check "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read"
+          (fun (mt: StatsView.Matchup) ->
+              let want = [ "Unavailable: NFL team EPA (not read yet)"; "Unavailable: NFL Next Gen Stats (not read yet)"; "Unavailable: NFL standings (not read yet)"; "Unavailable: NFL injury report (not read yet)" ]
+              rowsOf mt rv = [] && notesOf mt rv = want)
+          StatsView.noMatchup
+          (real ())
+
+      Verify.check "Stats tab, NFL: a failed EPA file is one note with its reason and the eleven other rows still draw (an EPA file that fails does not take the players, the table or the injuries down)"
+          (fun (nfl: Nfl.Feed) ->
+              let mt = m nfl (loaded body)
+              notesOf mt rv = [ "Unavailable: NFL team EPA (boom)" ]
+              && labels (rowsOf mt rv) = (all14 |> List.skip 3))
+          (failedEpa ())
+          (feed ())
+
+      Verify.check "Stats tab, NFL: a failed standings table is one note with its reason and the seven table rows are the ones missing"
+          (fun (st: Tables.League -> Splits.StandingsState) ->
+              let mt = m (feed ()) st
+              notesOf mt rv = [ "Unavailable: NFL standings (boom)" ]
+              && labels (rowsOf mt rv) = (all14 |> List.filter (fun l -> not (List.contains l standingsLabels))))
+          (fun l -> if l = Tables.Nfl then Splits.StandingsFailed "boom" else Splits.StandingsNotRead)
+          (loaded body)
+
+      Verify.check "Stats tab, NFL: a club the 32 cannot place is named in the notes, never a row (the slate says Zebras)"
+          (fun (away: string) -> (notesOf (real ()) (game "Rams" away Sport.NFL)) |> List.exists (fun n -> n.Contains "Zebras"))
+          "Zebras"
+          "Chiefs"
+
+      Verify.check "Stats tab: a game that is not the NFL gets no matchup row and no note, whatever has been read (an NHL game, whose own standings WOULD draw rows if the guard let it through)"
+          (fun (sport: Sport) -> StatsView.nflMatchup (real ()) (game "Rams" "Chiefs" sport) = ([], []))
+          Sport.NHL
+          Sport.NFL
+
+      Verify.check "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either"
+          (fun (mt: StatsView.Matchup) ->
+              let g = { rv with Streams = Some "MSG" }
+              let report, _ = StatsView.reportWith mt [] (Desk.gameState g) g
+              labels report.Rows = (labels (StatsView.reportForState [] (Desk.gameState g) g).Rows @ all14))
+          (real ())
+          StatsView.noMatchup
+
+      Verify.check "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's"
+          (fun (sport: Sport) ->
+              let g = game "Predators" "Ducks" sport
+              let report, notes = StatsView.reportWith (real ()) [] (Desk.gameState g) g
+              notes = [] && report.Rows = (StatsView.reportForState [] (Desk.gameState g) g).Rows)
+          Sport.NHL
+          Sport.NFL ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -9260,6 +9419,7 @@ let groups () : (string * Verify.Sealed list) list =
       "NFL feeds and Dossier blocks", nflRows ()
       "NFL standings (the Standings tab and the Dossier's In the standings)", nflStandingsRows ()
       "NFL Gate C (a matchup clash)", nflClashRows ()
+      "NFL rows on the Stats tab's scouting card", nflStatsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

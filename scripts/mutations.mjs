@@ -6461,8 +6461,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-inj-splits-missing-home-names-away",
   "file": "src/Splits.fs",
   "claim": "a report missing the home club names the away club",
-  "find": "| None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name)",
-  "replace": "| None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" a.Name)",
+  "find": "            )\n        | None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name)",
+  "replace": "            )\n        | None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" a.Name)",
   "caughtBy": "a report that does not list the home club",
   "origin": "field-tonight"
  },
@@ -6470,8 +6470,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-inj-splits-missing-away-names-home",
   "file": "src/Splits.fs",
   "claim": "a report missing the away club names the home club",
-  "find": "| _, None -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" a.Name))",
-  "replace": "| _, None -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name))",
+  "find": "            )\n        | None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name)\n        | _, None -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" a.Name))",
+  "replace": "            )\n        | None, _ -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name)\n        | _, None -> Cannot(sprintf \"NFL injury report (%s is not in the report)\" h.Name))",
   "caughtBy": "a report that does not list a club makes the block Cannot",
   "origin": "field-tonight"
  },
@@ -6923,6 +6923,213 @@ export const MUTATIONS = [
   "find": "match r with\n    | Ok v -> Loaded v\n    | Error why -> Failed why",
   "replace": "match r with\n    | Ok v -> Loaded v\n    | Error _ -> Loaded Unchecked.defaultof<_>",
   "caughtBy": "tableOf: an error is Failed with its reason, never Loaded",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-streak-not-kept",
+  "file": "src/StatsView.fs",
+  "claim": "the streak is left off the card",
+  "find": "let private standingsKept = [ \"Table\"; \"Record\"; \"Home\"; \"Road\"; \"Points for\"; \"Points against\"; \"Streak\" ]",
+  "replace": "let private standingsKept = [ \"Table\"; \"Record\"; \"Home\"; \"Road\"; \"Points for\"; \"Points against\" ]",
+  "caughtBy": "where the clubs stand is ESPN",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-win-pct-kept",
+  "file": "src/StatsView.fs",
+  "claim": "the win percentage joins the card's rows",
+  "find": "let private standingsKept = [ \"Table\"; \"Record\"; \"Home\"; \"Road\"; \"Points for\"; \"Points against\"; \"Streak\" ]",
+  "replace": "let private standingsKept = [ \"Table\"; \"Record\"; \"Win pct\"; \"Home\"; \"Road\"; \"Points for\"; \"Points against\"; \"Streak\" ]",
+  "caughtBy": "has fourteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-standings-filter-open",
+  "file": "src/StatsView.fs",
+  "claim": "every standings column is drawn on the card",
+  "find": "(fun l -> List.contains l standingsKept)",
+  "replace": "(fun _ -> true)",
+  "caughtBy": "has fourteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-guard-removed",
+  "file": "src/StatsView.fs",
+  "claim": "a game that is not the NFL gets the NFL rows",
+  "find": "if game.Sport <> Sport.NFL then\n        [], []",
+  "replace": "if false then\n        [], []",
+  "caughtBy": "a game that is not the NFL gets no matchup row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-cannot-has-no-note",
+  "file": "src/StatsView.fs",
+  "claim": "a feed that did not load leaves no note",
+  "find": "| Splits.Cannot why -> [], [ \"Unavailable: \" + why ]",
+  "replace": "| Splits.Cannot why -> [], []",
+  "caughtBy": "with nothing read yet the card has no matchup row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-side-has-no-colon",
+  "file": "src/StatsView.fs",
+  "claim": "a figure is not tied to its club by a colon",
+  "find": "let side (name: string) (value: string) = sprintf \"%s: %s\" name value",
+  "replace": "let side (name: string) (value: string) = sprintf \"%s %s\" name value",
+  "caughtBy": "the season rows name the VISITOR first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-sides-reversed",
+  "file": "src/StatsView.fs",
+  "claim": "the two clubs are named in the wrong order",
+  "find": "| Contest(first, second) -> sprintf \"%s | %s\" first second",
+  "replace": "| Contest(first, second) -> sprintf \"%s | %s\" second first",
+  "caughtBy": "the season rows name the VISITOR first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-every-label-kept",
+  "file": "src/StatsView.fs",
+  "claim": "the filter keeps every row of every block",
+  "find": "if keep r.Label then",
+  "replace": "if true then",
+  "caughtBy": "has fourteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-rows-before-payload",
+  "file": "src/StatsView.fs",
+  "claim": "the matchup rows come before the payload's own",
+  "find": "{ report with Rows = report.Rows @ rows }, notes",
+  "replace": "{ report with Rows = rows @ report.Rows }, notes",
+  "caughtBy": "the payload's own rows come first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-payload-rows-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "the payload's own rows are replaced by the matchup rows",
+  "find": "{ report with Rows = report.Rows @ rows }, notes",
+  "replace": "{ report with Rows = rows }, notes",
+  "caughtBy": "the payload's own rows come first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-players-before-season",
+  "file": "src/StatsView.fs",
+  "claim": "the key players are drawn before the season EPA",
+  "find": "[ matchupRows game (fun _ -> true) (Splits.nflSeasonFor m.Nfl game.Sport game.Home game.Away)\n              matchupRows game (fun _ -> true) (Splits.nflPlayersFor m.Nfl game.Sport game.Home game.Away)",
+  "replace": "[ matchupRows game (fun _ -> true) (Splits.nflPlayersFor m.Nfl game.Sport game.Home game.Away)\n              matchupRows game (fun _ -> true) (Splits.nflSeasonFor m.Nfl game.Sport game.Home game.Away)",
+  "caughtBy": "has fourteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-no-matchup-is-pinned",
+  "file": "src/StatsView.fs",
+  "claim": "a card with no matchup read says it was pinned to a capture",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Standings = fun _ -> Splits.StandingsNotRead }",
+  "caughtBy": "with nothing read yet the card has no matchup row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-no-matchup-standings-failed",
+  "file": "src/StatsView.fs",
+  "claim": "a card with no matchup read says its standings failed",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
+  "caughtBy": "with nothing read yet the card has no matchup row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-label-not-upper",
+  "file": "src/Stats.fs",
+  "claim": "a matchup row's label is not upper case",
+  "find": "| MatchupRow(label, _, _) -> label.ToUpper()",
+  "replace": "| MatchupRow(label, _, _) -> label",
+  "caughtBy": "has fourteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-value-is-label",
+  "file": "src/Stats.fs",
+  "claim": "a matchup row's value is its label",
+  "find": "| MatchupRow(_, text, _) -> text",
+  "replace": "| MatchupRow(label, _, _) -> label",
+  "caughtBy": "the season rows name the VISITOR first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-source-always-none",
+  "file": "src/Stats.fs",
+  "claim": "a matchup row has no source",
+  "find": "| MatchupRow(_, _, source) -> Some source",
+  "replace": "| MatchupRow(_, _, source) -> None",
+  "caughtBy": "each row carries its publisher's own source text",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-tag-keeps-comma",
+  "file": "src/Stats.fs",
+  "claim": "the source tag keeps a trailing comma",
+  "find": "| Some word -> word.TrimEnd(',')",
+  "replace": "| Some word -> word",
+  "caughtBy": "Stats.sourceTag: the first word of the source",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-tag-is-last-word",
+  "file": "src/Stats.fs",
+  "claim": "the source tag is the last word",
+  "find": "match source.Split(' ') |> Array.tryHead with",
+  "replace": "match source.Split(' ') |> Array.tryLast with",
+  "caughtBy": "Stats.sourceTag: the first word of the source",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-injury-out-counts-doubtful",
+  "file": "src/Splits.fs",
+  "claim": "the injury row counts the doubtful as out",
+  "find": "(List.length v.Out) (List.length v.Doubtful) (List.length v.Questionable) v.Week",
+  "replace": "(List.length v.Doubtful) (List.length v.Doubtful) (List.length v.Questionable) v.Week",
+  "caughtBy": "the injury row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-injury-week-is-zero",
+  "file": "src/Splits.fs",
+  "claim": "the injury row's week is always zero",
+  "find": "(List.length v.Out) (List.length v.Doubtful) (List.length v.Questionable) v.Week",
+  "replace": "(List.length v.Out) (List.length v.Doubtful) (List.length v.Questionable) 0",
+  "caughtBy": "the injury row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-injury-label-renamed",
+  "file": "src/Splits.fs",
+  "claim": "the injury row is labelled Injury",
+  "find": "{ Label = \"Injuries\"; Home = counts hv; Away = counts av }",
+  "replace": "{ Label = \"Injury\"; Home = counts hv; Away = counts av }",
+  "caughtBy": "has fourteen matchup rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-injury-sides-swapped",
+  "file": "src/Splits.fs",
+  "claim": "the injury counts of the two clubs are swapped",
+  "find": "{ Label = \"Injuries\"; Home = counts hv; Away = counts av }",
+  "replace": "{ Label = \"Injuries\"; Home = counts av; Away = counts hv }",
+  "caughtBy": "the injury row COUNTS each club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-stats-injury-source-unstamped",
+  "file": "src/Splits.fs",
+  "claim": "the injury source shows the whole timestamp, not the day",
+  "find": "(stampDay report.Updated), [ { Label = \"Injuries\"",
+  "replace": "report.Updated, [ { Label = \"Injuries\"",
+  "caughtBy": "the standings rows are credited to ESPN, the players to Next Gen Stats",
   "origin": "field-tonight"
  }
 ]

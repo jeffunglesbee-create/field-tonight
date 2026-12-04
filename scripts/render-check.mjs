@@ -107,8 +107,8 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/nhl-stats/team/summary') return clashStatus === 200 ? json(route, fx('nhl-team-summary-2026-11-30.json')) : json(route, { error: 'down' }, clashStatus)
     // Phase E standings tabs: the real captures of 2026-11-30 (`tableStatus` makes every league's route fail).
     // a table that arrives late (tableDelay ms), so a Dossier can be open BEFORE it does
-    if (tableDelay && (p === '/nhl/v1/standings/now' || p === '/espn-standings/soccer/usa.1/standings' || p === '/espn-standings/soccer/uefa.champions/standings' || p.startsWith('/espn-standings/soccer/'))) {
-      const body = p === '/nhl/v1/standings/now' ? 'standings-nhl-2026-11-30.json' : p.endsWith('usa.1/standings') ? 'standings-mls-2026-11-30.json' : p.includes('uefa') ? 'standings-ucl-2026-11-30.json' : 'standings-eng1-2026-11-08.json'
+    if (tableDelay && (p === '/nhl/v1/standings/now' || p === '/espn-standings/football/nfl/standings' || p === '/espn-standings/soccer/usa.1/standings' || p === '/espn-standings/soccer/uefa.champions/standings' || p.startsWith('/espn-standings/soccer/'))) {
+      const body = p === '/nhl/v1/standings/now' ? 'standings-nhl-2026-11-30.json' : p === '/espn-standings/football/nfl/standings' ? 'standings-nfl-2026-12-03.json' : p.endsWith('usa.1/standings') ? 'standings-mls-2026-11-30.json' : p.includes('uefa') ? 'standings-ucl-2026-11-30.json' : 'standings-eng1-2026-11-08.json'
       return void setTimeout(() => { json(route, fx(body)) }, tableDelay)
     }
     if (p === '/nhl/v1/standings/now') return tableStatus === 200 ? json(route, fx('standings-nhl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
@@ -1724,6 +1724,62 @@ const main = async () => {
       const noStandings = await scoutNfl({ nfl: true, tableStatus: 500 })
       check('when the standings cannot be read the game does not qualify on Gate C either (games played are unknown), and no clash is invented',
         !/EPA\/play|offense/.test(noStandings.scout) && noStandings.collapse !== null && noStandings.errors.length === 0, JSON.stringify(noStandings.scout))
+    }
+    {
+      // The NFL rows on the Stats tab's scouting card (consumers slice 1e): the same figures the Dossier draws, one row each, the visitor named first (NFL is away-at-home), each with its publisher beside it.
+      // Expected text is the Dossier's own values from the captures of 2026-12-03 (read by a one-off script, not through the decoder), reordered visitor-first.
+      const statsNfl = async (opts = {}, settle = 900) => {
+        const P = await open(`/?date=2026-12-03`, { lens: 'pickem', contextBody: nflBody, ...opts }); await P.page.waitForSelector('#panel-stats .st-card', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(settle)
+        const cards = await P.page.evaluate(() => [...document.querySelectorAll('#panel-stats .st-card')].map(c => ({ matchup: c.getAttribute('data-matchup') ?? '',
+          rows: [...c.querySelectorAll('.st-row')].map(r => ({ label: r.querySelector('.st-row__label')?.textContent ?? '', value: r.querySelector('.st-row__value')?.textContent ?? '', tag: r.querySelector('.st-row__source')?.textContent ?? null, title: r.querySelector('.st-row__source')?.getAttribute('title') ?? null })),
+          notes: [...c.querySelectorAll('.st-card__note')].map(n => n.textContent) })))
+        const card = cards.find(c => /Chiefs.*Rams/.test(c.matchup)) ?? null
+        const asked = path => P.seen.map(u => new URL(u)).filter(u => u.pathname === path).length
+        const nflverse = P.seen.map(u => new URL(u)).filter(u => u.pathname.startsWith('/nflverse/')).map(u => u.pathname.slice('/nflverse/'.length)).sort()
+        await P.page.close(); return { card, cards, nflverse, standingsAsked: asked('/espn-standings/football/nfl/standings'), errors: P.errors }
+      }
+      const WANT = [
+        ['OFFENSE EPA/PLAY', 'Chiefs: +0.115 (#5) | Rams: +0.075 (#8)'], ['DEFENSE EPA/PLAY ALLOWED', 'Chiefs: -0.078 (#3) | Rams: -0.079 (#2)'], ['OFFENSE SUCCESS RATE', 'Chiefs: 48.8% (#6) | Rams: 50.2% (#4)'],
+        ['QUARTERBACK', 'Chiefs: Patrick Mahomes · CPOE -0.5 · 2.73 s to throw | Rams: Matthew Stafford · CPOE +0.5 · 2.70 s to throw'],
+        ['LEAD RUSHER', 'Chiefs: Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38 | Rams: Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61'],
+        ['LEAD RECEIVER', 'Chiefs: Josh Downs · separation 2.9 yd · YAC+ +0.6 | Rams: Puka Nacua · separation 3.2 yd · YAC+ +1.1'],
+        ['TABLE', 'Chiefs: #5 American Football Conference | Rams: #7 National Football Conference'], ['RECORD', 'Chiefs: 8-3 | Rams: 7-4'], ['HOME', 'Chiefs: 5-0 | Rams: 3-3'], ['ROAD', 'Chiefs: 3-3 | Rams: 4-1'],
+        ['POINTS FOR', 'Chiefs: 281 | Rams: 274'], ['POINTS AGAINST', 'Chiefs: 176 | Rams: 200'], ['STREAK', 'Chiefs: L1 | Rams: W5'],
+        ['INJURIES', 'Chiefs: 4 out · 0 doubtful · 2 questionable (week 13) | Rams: 1 out · 0 doubtful · 0 questionable (week 13)']]
+      // the card also carries the older rows (venue, market, broadcast, tilt) ahead of the matchup rows; a matchup row is the one with a publisher beside it
+      const matchupRows = card => (card?.rows ?? []).filter(r => r.tag !== null)
+      const pairs = card => matchupRows(card).map(r => [r.label, r.value])
+      const older = card => (card?.rows ?? []).filter(r => r.tag === null).map(r => r.label)
+      const S = await statsNfl({ nfl: true })
+      check('Stats tab, NFL: the scouting card has fourteen matchup rows in the card\'s order (season EPA, key players, where the clubs stand, injuries), the visitor first, each figure the Dossier\'s own',
+        S.card !== null && JSON.stringify(pairs(S.card)) === JSON.stringify(WANT) && JSON.stringify(older(S.card)) === JSON.stringify(['VENUE', 'MARKET', 'BROADCAST', 'TILT']) && S.card.rows.slice(0, 4).every(r => r.tag === null) && S.card.notes.length === 0 && S.errors.length === 0,
+        JSON.stringify({ rows: pairs(S.card), older: older(S.card), notes: S.card?.notes, errors: S.errors }))
+      check('Stats tab, NFL: each row names its publisher beside it (nflverse for the EPA, players and injuries, ESPN for the standings), the full source text with its day in the tag\'s title',
+        S.card !== null && matchupRows(S.card).filter(r => ['OFFENSE EPA/PLAY', 'QUARTERBACK', 'INJURIES'].includes(r.label)).length === 3 && matchupRows(S.card).filter(r => ['OFFENSE EPA/PLAY', 'QUARTERBACK', 'INJURIES'].includes(r.label)).every(r => r.tag === 'nflverse')
+          && matchupRows(S.card).filter(r => ['TABLE', 'RECORD', 'STREAK'].includes(r.label)).length === 3 && matchupRows(S.card).filter(r => ['TABLE', 'RECORD', 'STREAK'].includes(r.label)).every(r => r.tag === 'ESPN' && r.title === 'ESPN')
+          && S.card.rows.find(r => r.label === 'INJURIES')?.title === 'nflverse injury reports, updated 2026-12-03' && /^nflverse play-by-play, .*updated 2026-12-03$/.test(S.card.rows.find(r => r.label === 'OFFENSE EPA/PLAY')?.title ?? ''), JSON.stringify(S.card?.rows.map(r => [r.label, r.tag, r.title])))
+      check('Stats tab, NFL: the card reads the nflverse files and the NFL table once each (the same memoised pulls the Dossier, Scout and the Standings tab share), and the page has no error',
+        JSON.stringify(S.nflverse) === JSON.stringify(['nfl-injuries.json', 'ngs-passing.json', 'ngs-receiving.json', 'ngs-rushing.json', 'team_epa.json', 'team_epa_recent.json']) && S.standingsAsked === 1 && S.errors.length === 0, JSON.stringify({ nflverse: S.nflverse, standings: S.standingsAsked }))
+      const sDown = await statsNfl({ nfl: 'fail' })
+      check('when every nflverse file fails the card draws only the ESPN standings rows and names each failed feed in a note (EPA, Next Gen Stats, injury report), with no invented number',
+        sDown.card !== null && JSON.stringify(pairs(sDown.card)) === JSON.stringify(WANT.slice(6, 13)) && sDown.card.notes.length === 3
+          && /^Unavailable: NFL team EPA \(.+\)$/.test(sDown.card.notes[0]) && /^Unavailable: NFL Next Gen Stats \(.+\)$/.test(sDown.card.notes[1]) && /^Unavailable: NFL injury report \(.+\)$/.test(sDown.card.notes[2]) && sDown.errors.length === 0, JSON.stringify({ rows: pairs(sDown.card), notes: sDown.card?.notes }))
+      const sTable = await statsNfl({ nfl: true, tableStatus: 500 })
+      check('when the NFL table fails the card keeps the nflverse rows, draws no standings row, and says so in a note',
+        sTable.card !== null && JSON.stringify(pairs(sTable.card)) === JSON.stringify([...WANT.slice(0, 6), WANT[13]]) && sTable.card.notes.length === 1 && /^Unavailable: NFL standings \(.+\)$/.test(sTable.card.notes[0]) && sTable.errors.length === 0, JSON.stringify({ rows: pairs(sTable.card), notes: sTable.card?.notes }))
+      // the standings arriving AFTER the nflverse files (a delayed route): the card first says the table is not read yet, then draws its rows when the table lands. With the files landing second, the files' own redraw covers the
+      // standings, so this order is the only one that needs the standings' own redraw (found by Rule 90 on 2026-12-04: dropping that redraw left every check green).
+      const sLate = await statsNfl({ nfl: true, tableDelay: 2500 }, 4500)
+      check('when the NFL table arrives after the nflverse files the card draws its standings rows when it lands, in the same place, and drops the "not read yet" note',
+        sLate.card !== null && JSON.stringify(pairs(sLate.card)) === JSON.stringify(WANT) && sLate.card.notes.length === 0 && sLate.standingsAsked === 1 && sLate.errors.length === 0, JSON.stringify({ rows: pairs(sLate.card).map(p => p[0]), notes: sLate.card?.notes, standingsAsked: sLate.standingsAsked }))
+      const sOne = await statsNfl({ nfl: ['ngs-passing.json'] })
+      check('one failed Next Gen Stats file leaves the others: the rusher and receiver rows draw, the quarterback row does not, and the tag\'s title names the unavailable passing file',
+        sOne.card !== null && JSON.stringify(pairs(sOne.card).map(p => p[0])) === JSON.stringify(WANT.map(w => w[0]).filter(l => l !== 'QUARTERBACK')) && JSON.stringify(older(sOne.card)) === JSON.stringify(['VENUE', 'MARKET', 'BROADCAST', 'TILT']) && /unavailable: quarterback: /.test(sOne.card.rows.find(r => r.label === 'LEAD RUSHER')?.title ?? '') && sOne.errors.length === 0,
+        JSON.stringify(sOne.card?.rows.map(r => [r.label, r.title])))
+      const sNone = await open(`/?date=${DAY}`, { lens: 'pickem', nfl: true }); await sNone.page.waitForSelector('#panel-stats .st-card', { timeout: 15000 }).catch(() => {}); await sNone.page.waitForTimeout(500)
+      const nflRows = await sNone.page.evaluate(() => document.querySelectorAll('#panel-stats .st-row__source').length)
+      check('a slate with no NFL game draws no NFL matchup row on the Stats tab and asks for no nflverse file', nflRows === 0 && sNone.seen.every(u => !new URL(u).pathname.startsWith('/nflverse/')) && sNone.errors.length === 0, JSON.stringify({ nflRows, errors: sNone.errors }))
+      await sNone.page.close()
     }
   }
 
