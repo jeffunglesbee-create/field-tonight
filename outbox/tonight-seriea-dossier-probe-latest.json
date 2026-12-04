@@ -1,5 +1,5 @@
 {
- "probedAt": "2026-12-04T17:22:02.694Z",
+ "probedAt": "2026-12-04T18:02:18.355Z",
  "today": "2026-12-04",
  "days": [
   "2026-12-05",
@@ -125,7 +125,7 @@
   "drawnWithMilan": 1,
   "drawnWithInter": 1
  },
- "siteVersion": "a938d8d628ac11916f6810dfcc83d9aeccead529",
+ "siteVersion": "f46333690048980f98d043c765a14a84dc4c9e2e",
  "coverage": "opened 3 of 11 Serie A rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); 11 of them had a card on the page (pickable only then); rows naming Milan 1 (1 drawn), naming Inter Milan 1 (1 drawn); opened: milan Cagliari v Milan 2026-11-30; inter Inter Milan v Genoa 2026-11-28; control Bologna v AS Roma 2026-12-04. Read per game: the Dossier's standings block against the relay's own table, the goals-per-game block, and (Milan/Inter Milan games only) the Standings tab's Tonight pills on the Milan and Inter Milan rows. NOT checked: every other Serie A game, other clubs' pills, other leagues, other browsers, phone widths, the page on any day this window did not reach.",
  "games": [
   {
@@ -139,7 +139,7 @@
    "awayTeamId": "103",
    "pair": true,
    "drawerOpen": true,
-   "deepLinkOpened": false,
+   "deepLinkOpened": true,
    "standings": "ROWS",
    "placement": "OK",
    "goals": "ROWS",
@@ -235,6 +235,11 @@
      "bytes": 68509
     },
     {
+     "path": "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc",
+     "status": 200,
+     "bytes": 158126
+    },
+    {
      "path": "/espn-standings/basketball/nba/standings",
      "status": 200,
      "bytes": 165138
@@ -248,36 +253,6 @@
      "path": "/espn-standings/soccer/ita.1/standings",
      "status": 200,
      "bytes": 68521
-    },
-    {
-     "path": "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc",
-     "status": 200,
-     "bytes": 158126
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc",
-     "status": 200,
-     "bytes": 158126
-    },
-    {
-     "path": "/espn-standings/soccer/esp.1/standings",
-     "status": 200,
-     "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/soccer/ita.1/standings",
-     "status": 200,
-     "bytes": 68521
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
     },
     {
      "path": "/espn-summary/sports/soccer/ita.1/summary?event=401875019",
@@ -298,7 +273,7 @@
    "awayTeamId": null,
    "pair": true,
    "drawerOpen": true,
-   "deepLinkOpened": false,
+   "deepLinkOpened": true,
    "standings": "ROWS",
    "placement": "OK",
    "goals": "NAMED-NO-IDS",
@@ -373,21 +348,6 @@
    },
    "requests": [
     {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/soccer/eng.1/standings",
-     "status": 200,
-     "bytes": 68922
-    },
-    {
      "path": "/espn-standings/soccer/usa.1/standings",
      "status": 200,
      "bytes": 137549
@@ -396,76 +356,11 @@
      "path": "/espn-standings/soccer/esp.1/standings",
      "status": 200,
      "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/soccer/eng.1/standings",
-     "status": 200,
-     "bytes": 68922
-    },
-    {
-     "path": "/espn-standings/soccer/fra.1/standings",
-     "status": 200,
-     "bytes": 63247
-    },
-    {
-     "path": "/espn-standings/soccer/ita.1/standings",
-     "status": 200,
-     "bytes": 68521
-    },
-    {
-     "path": "/espn-standings/soccer/eng.2/standings",
-     "status": 200,
-     "bytes": 88536
-    },
-    {
-     "path": "/espn-standings/soccer/ger.1/standings",
-     "status": 200,
-     "bytes": 64188
-    },
-    {
-     "path": "/espn-standings/soccer/eng.4/standings",
-     "status": 200,
-     "bytes": 87761
     },
     {
      "path": "/espn-standings/soccer/eng.3/standings",
      "status": 200,
      "bytes": 87924
-    },
-    {
-     "path": "/espn-standings/football/college-football/standings",
-     "status": 200,
-     "bytes": 2590530
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/soccer/usa.1/standings",
-     "status": 200,
-     "bytes": 137549
-    },
-    {
-     "path": "/espn-standings/soccer/eng.1/standings",
-     "status": 200,
-     "bytes": 68922
-    },
-    {
-     "path": "/espn-standings/soccer/eng.2/standings",
-     "status": 200,
-     "bytes": 88536
-    },
-    {
-     "path": "/espn-standings/soccer/esp.1/standings",
-     "status": 200,
-     "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/soccer/ger.1/standings",
-     "status": 200,
-     "bytes": 64188
     },
     {
      "path": "/espn-standings/soccer/ita.1/standings",
@@ -478,14 +373,9 @@
      "bytes": 63247
     },
     {
-     "path": "/espn-standings/soccer/eng.3/standings",
+     "path": "/espn-standings/soccer/eng.1/standings",
      "status": 200,
-     "bytes": 87924
-    },
-    {
-     "path": "/espn-standings/soccer/eng.4/standings",
-     "status": 200,
-     "bytes": 87761
+     "bytes": 68922
     },
     {
      "path": "/espn-standings/soccer/eng.1/standings",
@@ -493,9 +383,29 @@
      "bytes": 68922
     },
     {
+     "path": "/espn-standings/soccer/eng.4/standings",
+     "status": 200,
+     "bytes": 87761
+    },
+    {
      "path": "/espn-standings/basketball/nba/standings",
      "status": 200,
      "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
+    },
+    {
+     "path": "/espn-standings/soccer/ger.1/standings",
+     "status": 200,
+     "bytes": 64188
     },
     {
      "path": "/espn-standings/football/college-football/standings",
@@ -516,7 +426,7 @@
    "awayTeamId": "104",
    "pair": false,
    "drawerOpen": true,
-   "deepLinkOpened": false,
+   "deepLinkOpened": true,
    "standings": "ROWS",
    "placement": "OK",
    "goals": "ROWS",
@@ -596,19 +506,14 @@
    },
    "requests": [
     {
-     "path": "/espn-standings/soccer/ita.1/standings",
+     "path": "/espn-standings/basketball/nba/standings",
      "status": 200,
-     "bytes": 68521
+     "bytes": 165138
     },
     {
-     "path": "/espn-standings/soccer/esp.1/standings",
+     "path": "/espn-standings/basketball/nba/standings",
      "status": 200,
-     "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/soccer/fra.1/standings",
-     "status": 200,
-     "bytes": 63247
+     "bytes": 165138
     },
     {
      "path": "/espn-standings/soccer/ger.1/standings",
@@ -616,49 +521,9 @@
      "bytes": 64188
     },
     {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/soccer/eng.2/standings",
-     "status": 200,
-     "bytes": 88536
-    },
-    {
-     "path": "/espn-standings/football/college-football/standings",
-     "status": 200,
-     "bytes": 2590530
-    },
-    {
-     "path": "/espn-standings/basketball/mens-college-basketball/standings",
-     "status": 200,
-     "bytes": 6139108
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/soccer/eng.2/standings",
-     "status": 200,
-     "bytes": 88536
-    },
-    {
      "path": "/espn-standings/soccer/esp.1/standings",
      "status": 200,
      "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/soccer/ger.1/standings",
-     "status": 200,
-     "bytes": 64188
     },
     {
      "path": "/espn-standings/soccer/ita.1/standings",
@@ -671,24 +536,24 @@
      "bytes": 63247
     },
     {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
      "path": "/espn-standings/football/college-football/standings",
      "status": 200,
      "bytes": 2590530
     },
     {
-     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "path": "/espn-standings/soccer/eng.2/standings",
      "status": 200,
-     "bytes": 6139108
+     "bytes": 88536
     },
     {
      "path": "/espn-summary/sports/soccer/ita.1/summary?event=401874984",
      "status": 200,
-     "bytes": 203488
+     "bytes": 203456
+    },
+    {
+     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "status": 200,
+     "bytes": 6139108
     }
    ],
    "errors": []
@@ -697,15 +562,15 @@
  "deepLinks": [
   {
    "id": "Serie A_2026-11-30_e401875019",
-   "opened": false
+   "opened": true
   },
   {
    "id": "Serie A_2026-11-28_e401874977",
-   "opened": false
+   "opened": true
   },
   {
    "id": "Serie A_2026-12-04_e401874984",
-   "opened": false
+   "opened": true
   }
  ],
  "verdict": "PASS"
