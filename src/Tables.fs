@@ -8,23 +8,25 @@ open Standings
 // columns and rows are, which rows are teams playing on tonight's slate, and where a cutline is drawn. `TablesView.fs` draws it.
 //
 // CUTLINES: only the one the owner stated. The UEFA league phase is 36 clubs and the first 8 go straight to the round of 16, 9 to 24 play the knockout play-offs (handoff 3.5). The other
-// leagues' qualification lines (the NBA's play-in, the NHL's wildcard, MLS's playoff places) are not in any of the five feeds and were not ruled, so no line is drawn for them: a
+// leagues' qualification lines (the NBA's play-in, the NHL's wildcard, the NFL's seven places a conference, MLS's playoff places) are not in any of the five feeds and were not ruled, so no line is drawn for them: a
 // line that the page asserts and no source supplies is the thing this project refuses.
 
 type League =
     | Nba
     | Nhl
+    | Nfl
     | Mls
     | Epl
     | Ucl
 
 /// In the order of the tabs.
-let all = [ Nba; Nhl; Mls; Epl; Ucl ]
+let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl ]
 
 let key (l: League) =
     match l with
     | Nba -> "nba"
     | Nhl -> "nhl"
+    | Nfl -> "nfl"
     | Mls -> "mls"
     | Epl -> "epl"
     | Ucl -> "ucl"
@@ -33,6 +35,7 @@ let label (l: League) =
     match l with
     | Nba -> "NBA"
     | Nhl -> "NHL"
+    | Nfl -> "NFL"
     | Mls -> "MLS"
     | Epl -> "Premier League"
     | Ucl -> "UEFA Table v1"
@@ -42,6 +45,7 @@ let sportOf (l: League) : Sport =
     match l with
     | Nba -> Sport.NBA
     | Nhl -> Sport.NHL
+    | Nfl -> Sport.NFL
     | Mls -> Sport.MLS
     | Epl -> Sport.EPL
     | Ucl -> Sport.UEFAChampionsLeague
@@ -51,6 +55,8 @@ let route (l: League) : string =
     match l with
     | Nba -> "/espn-standings/basketball/nba/standings"
     | Nhl -> "/nhl/v1/standings/now"
+    // The query parameters are the ones the 2026-12-03 capture was taken with (`scripts/capture-feeds.mjs`); the seed order is the table's order.
+    | Nfl -> "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc"
     | Mls -> "/espn-standings/soccer/usa.1/standings"
     | Epl -> "/espn-standings/soccer/eng.1/standings"
     | Ucl -> "/espn-standings/soccer/uefa.champions/standings"
@@ -135,6 +141,25 @@ let ofNhl (games: Game list) (rows: NhlRow list) : Section list =
                   Cells = [ string r.GamesPlayed; sprintf "%d-%d-%d" r.Wins r.Losses r.OtLosses; string r.Points; signed r.GoalDiff; r.LastTen; r.Streak ]
                   Tonight = tonightGame Nhl games r.Team }) })
 
+/// The NFL: two conferences of 16, in playoff-seed order (the seed IS the rank). The record carries the tie count only when there is one ("7-3-1"); home, road, win percentage and streak are
+/// ESPN's own text. No cutline: the seven playoff places are not in the feed and were not ruled.
+let ofNfl (games: Game list) (rows: NflRow list) : Section list =
+    rows
+    |> List.groupBy (fun r -> r.Conference)
+    |> List.map (fun (conf, rs) ->
+        { Heading = conf
+          Columns = [ "W-L-T"; "PCT"; "HOME"; "ROAD"; "PF"; "PA"; "DIFF"; "STRK" ]
+          CutlineAfter = []
+          Rows =
+            rs
+            |> List.sortBy (fun r -> r.Seed)
+            |> List.map (fun r ->
+                let record = if r.Ties = 0 then sprintf "%d-%d" r.Wins r.Losses else sprintf "%d-%d-%d" r.Wins r.Losses r.Ties
+                { Rank = r.Seed
+                  Team = r.Team
+                  Cells = [ record; r.WinPct; r.Home; r.Road; string r.PointsFor; string r.PointsAgainst; signed r.Diff; r.Streak ]
+                  Tonight = tonightGame Nfl games r.Team }) })
+
 let ofMls (games: Game list) (rows: MlsRow list) : Section list =
     rows
     |> List.groupBy (fun r -> r.Conference)
@@ -156,6 +181,7 @@ let build (league: League) (games: Game list) (body: string) : Result<Section li
     match league with
     | Nba -> nbaFromString body |> Result.map (ofNba games)
     | Nhl -> nhlFromString body |> Result.map (ofNhl games)
+    | Nfl -> nflFromString body |> Result.map (ofNfl games)
     | Mls -> mlsFromString body |> Result.map (ofMls games)
     | Epl -> fromString body |> Result.map (ofEpl games)
     | Ucl -> fromString body |> Result.map (ofUcl games)

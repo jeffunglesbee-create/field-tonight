@@ -4760,8 +4760,8 @@ export const MUTATIONS = [
   "id": "tonight-tables-nba-sorted-backwards",
   "file": "src/Tables.fs",
   "claim": "NBA rows run from seed 1",
-  "find": "            |> List.sortBy (fun r -> r.Seed)",
-  "replace": "            |> List.sortByDescending (fun r -> r.Seed)",
+  "find": "Columns = [ \"W-L\"; \"PCT\"; \"GB\"; \"DIFF\"; \"L10\" ]\n          CutlineAfter = []\n          Rows =\n            rs\n            |> List.sortBy (fun r -> r.Seed)",
+  "replace": "Columns = [ \"W-L\"; \"PCT\"; \"GB\"; \"DIFF\"; \"L10\" ]\n          CutlineAfter = []\n          Rows =\n            rs\n            |> List.sortByDescending (fun r -> r.Seed)",
   "caughtBy": "ranked by seed from 1",
   "origin": "field-tonight"
  },
@@ -6491,6 +6491,222 @@ export const MUTATIONS = [
   "find": "if f.HasLineup || f.HasVenue || f.HasAvailability then yield LineupsVenue",
   "replace": "if f.HasLineup || f.HasVenue then yield LineupsVenue",
   "caughtBy": "an availability report alone gives a game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-count-not-checked",
+  "file": "src/Standings.fs",
+  "claim": "a table of 31 clubs is accepted",
+  "find": "| _, [] when List.length rows <> 32 -> Decode.fail",
+  "replace": "| _, [] when false -> Decode.fail",
+  "caughtBy": "refuses a table that is not 32 clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-seeds-not-checked",
+  "file": "src/Standings.fs",
+  "claim": "a conference whose seeds repeat is accepted",
+  "find": "if seeds = [ 1 .. List.length rs ] then None",
+  "replace": "if true then None",
+  "caughtBy": "refuses a conference whose seeds are not 1 to its size",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-duplicates-not-detected",
+  "file": "src/Standings.fs",
+  "claim": "one club under two rows is accepted when the seeds differ",
+  "find": "match rows, duplicatedBy (fun r -> r.Team) rows with\n        | [], _ -> Decode.fail \"the NFL table has no entries\"",
+  "replace": "match rows, duplicatedBy (fun r -> r.Team + string r.Seed) rows with\n        | [], _ -> Decode.fail \"the NFL table has no entries\"",
+  "caughtBy": "refuses one club under two rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-negative-count-allowed",
+  "file": "src/Standings.fs",
+  "claim": "a count below zero is accepted",
+  "find": "if n < 0 then Error(sprintf \"stat \\\"%s\\\" is %d, below zero\" name n) else Ok n",
+  "replace": "if false then Error(sprintf \"stat \\\"%s\\\" is %d, below zero\" name n) else Ok n",
+  "caughtBy": "refuses a count below zero",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-home-reads-lowercase",
+  "file": "src/Standings.fs",
+  "claim": "Home is read by a lower-case name",
+  "find": "richDisplay stats \"Home\"",
+  "replace": "richDisplay stats \"home\"",
+  "caughtBy": "reads Home by its capitalised NAME",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-road-reads-home",
+  "file": "src/Standings.fs",
+  "claim": "a club's road record is its home record",
+  "find": "richDisplay stats \"Road\"",
+  "replace": "richDisplay stats \"Home\"",
+  "caughtBy": "for the Rams, as the file says them",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-games-played-ignores-ties",
+  "file": "src/Standings.fs",
+  "claim": "games played leaves the ties out",
+  "find": "GamesPlayed = wins + losses + ties",
+  "replace": "GamesPlayed = wins + losses",
+  "caughtBy": "a club with a tie carries it in its record",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-diff-reads-points-for",
+  "file": "src/Standings.fs",
+  "claim": "the point difference is the points for",
+  "find": "richWhole stats \"pointDifferential\" |> Result.bind (fun diff ->",
+  "replace": "richWhole stats \"pointsFor\" |> Result.bind (fun diff ->",
+  "caughtBy": "a club's point difference is the feed's own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-streak-reads-pct",
+  "file": "src/Standings.fs",
+  "claim": "the streak is the win percentage text",
+  "find": "richDisplay stats \"streak\"",
+  "replace": "richDisplay stats \"winPercent\"",
+  "caughtBy": "for the Rams, as the file says them",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-seed-from-wins",
+  "file": "src/Standings.fs",
+  "claim": "a club's seed is its win count",
+  "find": "richWhole stats \"playoffSeed\" |> Result.bind (fun seed ->\n            count \"wins\"",
+  "replace": "richWhole stats \"wins\" |> Result.bind (fun seed ->\n            count \"wins\"",
+  "caughtBy": "the real capture is 32 clubs in two conferences of 16",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-order-by-team",
+  "file": "src/Standings.fs",
+  "claim": "the clubs come out in name order, not seed order",
+  "find": "Decode.succeed (rows |> List.sortBy (fun r -> r.Conference, r.Seed))\n            | bad -> Decode.fail (String.concat \"; \" bad))",
+  "replace": "Decode.succeed (rows |> List.sortBy (fun r -> r.Conference, r.Team))\n            | bad -> Decode.fail (String.concat \"; \" bad))",
+  "caughtBy": "the real capture is 32 clubs in two conferences of 16",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-record-always-three",
+  "file": "src/Tables.fs",
+  "claim": "a club with no ties still shows a tie count",
+  "find": "if r.Ties = 0 then sprintf \"%d-%d\" r.Wins r.Losses else",
+  "replace": "if false then sprintf \"%d-%d\" r.Wins r.Losses else",
+  "caughtBy": "a club's cells are ESPN's own text",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-record-drops-ties",
+  "file": "src/Tables.fs",
+  "claim": "a club with a tie shows no tie in its record",
+  "find": "else sprintf \"%d-%d-%d\" r.Wins r.Losses r.Ties",
+  "replace": "else sprintf \"%d-%d\" r.Wins r.Losses",
+  "caughtBy": "a club with a tie shows it in the record",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-diff-unsigned",
+  "file": "src/Tables.fs",
+  "claim": "the point difference is drawn without its sign",
+  "find": "string r.PointsAgainst; signed r.Diff; r.Streak ]",
+  "replace": "string r.PointsAgainst; string r.Diff; r.Streak ]",
+  "caughtBy": "a club's cells are ESPN's own text",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-home-road-swapped",
+  "file": "src/Tables.fs",
+  "claim": "the home and road columns hold each other's record",
+  "find": "Cells = [ record; r.WinPct; r.Home; r.Road;",
+  "replace": "Cells = [ record; r.WinPct; r.Road; r.Home;",
+  "caughtBy": "a club's cells are ESPN's own text",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-sorted-by-team",
+  "file": "src/Tables.fs",
+  "claim": "the NFL rows are in name order, not seed order",
+  "find": "Columns = [ \"W-L-T\"; \"PCT\"; \"HOME\"; \"ROAD\"; \"PF\"; \"PA\"; \"DIFF\"; \"STRK\" ]\n          CutlineAfter = []\n          Rows =\n            rs\n            |> List.sortBy (fun r -> r.Seed)",
+  "replace": "Columns = [ \"W-L-T\"; \"PCT\"; \"HOME\"; \"ROAD\"; \"PF\"; \"PA\"; \"DIFF\"; \"STRK\" ]\n          CutlineAfter = []\n          Rows =\n            rs\n            |> List.sortBy (fun r -> r.Team)",
+  "caughtBy": "two conferences of 16 in seed order",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-tonight-wrong-league",
+  "file": "src/Tables.fs",
+  "claim": "an NFL row finds its game among the NBA's",
+  "find": "Tonight = tonightGame Nfl games r.Team",
+  "replace": "Tonight = tonightGame Nba games r.Team",
+  "caughtBy": "carry its Tonight pill",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-route-without-params",
+  "file": "src/Tables.fs",
+  "claim": "the NFL table is asked for without the capture's query parameters",
+  "find": "| Nfl -> \"/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc\"",
+  "replace": "| Nfl -> \"/espn-standings/football/nfl/standings\"",
+  "caughtBy": "the NFL is a tab of its own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-tab-last",
+  "file": "src/Tables.fs",
+  "claim": "the NFL tab is last, not after the NHL",
+  "find": "let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl ]",
+  "replace": "let all = [ Nba; Nhl; Mls; Epl; Ucl; Nfl ]",
+  "caughtBy": "the NFL is a tab of its own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-sport-of-nhl",
+  "file": "src/Tables.fs",
+  "claim": "the NFL tab is the NHL's games",
+  "find": "| Nfl -> Sport.NFL",
+  "replace": "| Nfl -> Sport.NHL",
+  "caughtBy": "the NFL is a tab of its own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-label-wrong",
+  "file": "src/Tables.fs",
+  "claim": "the NFL tab is labelled with another name",
+  "find": "| Nfl -> \"NFL\"",
+  "replace": "| Nfl -> \"National Football\"",
+  "caughtBy": "the NFL is a tab of its own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-tables-build-reads-nba",
+  "file": "src/Tables.fs",
+  "claim": "the NFL tab decodes the NBA's table",
+  "find": "| Nfl -> nflFromString body |> Result.map (ofNfl games)",
+  "replace": "| Nfl -> nbaFromString body |> Result.map (ofNba games)",
+  "caughtBy": "an NFL body is the NFL's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-splits-pf-pa-labels-swapped",
+  "file": "src/Splits.fs",
+  "claim": "points for is labelled points against",
+  "find": "| \"PF\" -> \"Points for\"",
+  "replace": "| \"PF\" -> \"Points against\"",
+  "caughtBy": "Splits.standingsFor NFL: seed in the conference",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-nfl-std-splits-record-label-missing",
+  "file": "src/Splits.fs",
+  "claim": "the NFL record column keeps its terse head in the block",
+  "find": "| \"W-L\" | \"W-L-OT\" | \"W-D-L\" | \"W-L-T\" -> \"Record\"",
+  "replace": "| \"W-L\" | \"W-L-OT\" | \"W-D-L\" -> \"Record\"",
+  "caughtBy": "Splits.standingsFor NFL: seed in the conference",
   "origin": "field-tonight"
  }
 ]

@@ -113,6 +113,7 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     }
     if (p === '/nhl/v1/standings/now') return tableStatus === 200 ? json(route, fx('standings-nhl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/usa.1/standings') return tableStatus === 200 ? json(route, fx('standings-mls-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
+    if (p === '/espn-standings/football/nfl/standings') return tableStatus === 200 ? json(route, fx('standings-nfl-2026-12-03.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     // the English tables WITH the zones ESPN names (real captures of 2026-12-01), read by Scout's table-stakes gate
     { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) }
@@ -1130,7 +1131,7 @@ const main = async () => {
       text: document.getElementById('panel-tables').innerText }))
     const pressed = async league => { await T.page.click(`#panel-tables .tb__tab[data-league="${league}"]`); await T.page.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 8000 }).catch(() => {}); await T.page.waitForTimeout(100); return tb() }
     const nba = await tb()
-    check('the switcher offers the five decoded leagues and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,mls:false,epl:false,ucl:false', JSON.stringify(nba.tabs))
+    check('the switcher offers the six decoded leagues and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,nfl:false,mls:false,epl:false,ucl:false', JSON.stringify(nba.tabs))
     check('the NBA table is two conferences of 15 teams, with no cutline drawn (none is in the feed or ruled)', nba.sections === 2 && nba.rows === 30 && nba.cuts === 0 && nba.heads.length === 2, JSON.stringify({ s: nba.sections, r: nba.rows, c: nba.cuts, h: nba.heads }))
     check('teams playing on the slate carry a Tonight pill (the 2026-10-10 slate has two NBA games, four teams)', nba.pills === 4, String(nba.pills))
     await T.page.click('#panel-tables .tb__tonight'); await T.page.waitForTimeout(200)
@@ -1138,6 +1139,8 @@ const main = async () => {
     check('a Tonight pill opens that game\'s Dossier', opened.open && /Raptors|Clippers|Pacers|Hawks/.test(opened.title), JSON.stringify(opened)); await T.page.keyboard.press('Escape')
     const nhl = await pressed('nhl')
     check('the NHL tab reads its own feed: 32 teams in two conferences', nhl.sections === 2 && nhl.rows === 32 && nhl.tabs.includes('nhl:true'), JSON.stringify({ s: nhl.sections, r: nhl.rows }))
+    const nflTab = await pressed('nfl')
+    check('the NFL tab reads its own route: 32 clubs in two conferences, no Tonight pill on a slate with no NFL game, no cutline', nflTab.sections === 2 && nflTab.rows === 32 && nflTab.pills === 0 && nflTab.cuts === 0 && nflTab.tabs.includes('nfl:true'), JSON.stringify({ s: nflTab.sections, r: nflTab.rows, p: nflTab.pills, c: nflTab.cuts }))
     const ucl = await pressed('ucl')
     check('the UEFA table is 36 clubs in one table with the dashed lines after 8 and 24, and only those', ucl.sections === 1 && ucl.rows === 36 && ucl.cuts === 2, JSON.stringify({ s: ucl.sections, r: ucl.rows, c: ucl.cuts }))
     const lines = await T.page.$$eval('#panel-tables .tb__row', rs => rs.map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean))
@@ -1590,7 +1593,7 @@ const main = async () => {
       const r = await P.page.evaluate(() => {
         const block = id => { const b = document.querySelector(`#inspector-drawer [data-testid="${id}"]`); return b ? { rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: b.querySelector('.dossier__source')?.textContent ?? '' } : null }
         const note = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)?.textContent ?? ''
-        return { season: block('dossier-nfl-season'), recent: block('dossier-nfl-recent'), players: block('dossier-nfl-players'),
+        return { season: block('dossier-nfl-season'), recent: block('dossier-nfl-recent'), players: block('dossier-nfl-players'), standings: block('dossier-standings'), standingsNote: note('dossier-standings-cannot'),
           seasonNote: note('dossier-nfl-season-cannot'), recentNote: note('dossier-nfl-recent-cannot'), playersNote: note('dossier-nfl-players-cannot'), open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
       // the injury block is on the Lineups & Venue tab (the prototype's "Unavailable / Injury Watch")
       const lineupsTab = await P.page.$('.dossier__tab[data-tab="lineups"]')
@@ -1603,7 +1606,8 @@ const main = async () => {
             injuriesNote: document.querySelector('#inspector-drawer [data-testid="dossier-nfl-injuries-cannot"]')?.textContent ?? '' } })) }
       }
       const asked = P.seen.map(u => new URL(u)).filter(u => u.pathname.startsWith('/nflverse/')).map(u => u.pathname.slice('/nflverse/'.length)).sort()
-      await P.page.close(); return { ...r, lineups, asked, errors: P.errors }
+      const standingsAsked = P.seen.map(u => new URL(u)).filter(u => u.pathname === '/espn-standings/football/nfl/standings').map(u => u.search)
+      await P.page.close(); return { ...r, lineups, asked, standingsAsked, errors: P.errors }
     }
     const ok = await dossier({ nfl: true })
     check('NFL Dossier: the Rams and the Chiefs on EPA per play and success rate, each with its rank of 32 (defense: lowest allowed is 1), credited to nflverse',
@@ -1644,6 +1648,50 @@ const main = async () => {
     const nv = await dossier({ nfl: true, contextBody: noVenue })
     check('an NFL game with no venue and no lineup still has its Lineups & Venue tab, because the injury report is on it',
       nv.lineups.tab && nv.lineups.injuries?.title === 'Unavailable / Injury Watch' && nv.lineups.injuries?.rows.length === 5 && nv.errors.length === 0, JSON.stringify(nv.lineups))
+
+    // AI-2. NFL standings (slice 1c): the Dossier's "In the standings" block and the Standings tab, from the ESPN capture of 2026-12-03 through the route WITH the capture's query parameters.
+    const NFL_STANDINGS_QUERY = '?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc'
+    check('NFL Dossier: In the standings gives each club\'s seed in its conference, record, win percentage, home, road, points for and against, point difference and streak, credited to ESPN',
+      JSON.stringify(ok.standings?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Table', '#7 National Football Conference', '#5 American Football Conference'], ['Record', '7-4', '8-3'], ['Win pct', '.636', '.727'], ['Home', '3-3', '5-0'], ['Road', '4-1', '3-3'],
+        ['Points for', '274', '281'], ['Points against', '200', '176'], ['Point diff', '+74', '+105'], ['Streak', 'W5', 'L1']]) && ok.standings?.source === 'Source: ESPN', JSON.stringify(ok.standings))
+    check('the NFL table is asked for once, through the route with the capture\'s query parameters', JSON.stringify(ok.standingsAsked) === JSON.stringify([NFL_STANDINGS_QUERY]) && ok.errors.length === 0, JSON.stringify(ok.standingsAsked))
+    {
+      const none = await open(`/?date=${DAY}`, { nfl: true })
+      check('a slate with no NFL game never asks the NFL table', none.seen.every(u => new URL(u).pathname !== '/espn-standings/football/nfl/standings') && none.errors.length === 0, none.seen.filter(u => u.includes('football/nfl')).join(' '))
+      await none.page.close()
+    }
+    {
+      // the Standings tab and the Dossier share ONE pull of the table per slate (the tab opens on the NFL: it is the only league with a game)
+      const T = await open(`/?date=2026-12-03&game=${NFLID}`, { lens: 'pickem', contextBody: nflBody, nfl: true }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {}); await T.page.waitForTimeout(500)
+      const t = await T.page.evaluate(() => {
+        const secs = [...document.querySelectorAll('#panel-tables [data-testid="table-section"]')]
+        const cell = td => td.classList.contains('tb__team') ? td.firstChild.textContent : td.textContent
+        return { tabs: [...document.querySelectorAll('#panel-tables .tb__tab')].map(b => b.getAttribute('data-league') + ':' + b.getAttribute('aria-selected')).join(),
+          headings: secs.map(sec => sec.querySelector('.tb__heading').textContent), head: secs[0] ? [...secs[0].querySelectorAll('thead th')].map(th => th.textContent) : [],
+          rows: secs.map(sec => [...sec.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(cell))), cuts: document.querySelectorAll('#panel-tables .tb__row--cut').length,
+          pills: [...document.querySelectorAll('#panel-tables .tb__tonight')].map(b => b.closest('tr').children[1].firstChild.textContent),
+          dossier: [...document.querySelectorAll('#inspector-drawer [data-testid="dossier-standings"] tr')].length }
+      })
+      const asked = T.seen.map(u => new URL(u)).filter(u => u.pathname === '/espn-standings/football/nfl/standings').length
+      check('the Standings tab opens on the NFL when it is the only league with a game: two conferences of 16 in seed order, the columns, no cutline, a Tonight pill on exactly the two clubs playing',
+        t.tabs === 'nba:false,nhl:false,nfl:true,mls:false,epl:false,ucl:false' && JSON.stringify(t.headings) === JSON.stringify(['American Football Conference', 'National Football Conference'])
+          && JSON.stringify(t.head) === JSON.stringify(['#', 'Team', 'W-L-T', 'PCT', 'HOME', 'ROAD', 'PF', 'PA', 'DIFF', 'STRK']) && t.rows.every(r => r.length === 16) && t.cuts === 0
+          && JSON.stringify(t.pills.sort()) === JSON.stringify(['Chiefs', 'Rams']), JSON.stringify({ tabs: t.tabs, headings: t.headings, head: t.head, cuts: t.cuts, pills: t.pills }))
+      check('NFL Standings tab: the first club of each conference is its seed 1 with ESPN\'s own text, and a club with a tie carries it (Bills 10-1; Giants 7-3-1 with a tied road record)',
+        JSON.stringify(t.rows[0][0]) === JSON.stringify(['1', 'Bills', '10-1', '.909', '5-1', '5-0', '326', '218', '+108', 'W7'])
+          && JSON.stringify(t.rows[1][2]) === JSON.stringify(['3', 'Giants', '7-3-1', '.682', '4-2', '3-1-1', '260', '244', '+16', 'W2']), JSON.stringify([t.rows[0][0], t.rows[1][2]]))
+      check('the Standings tab and the Dossier read the NFL table with ONE request, and nothing errors', asked === 1 && t.dossier === 10 && T.errors.length === 0, JSON.stringify({ asked, dossierRows: t.dossier, errors: T.errors }))
+      await T.page.close()
+    }
+    {
+      const bad = await dossier({ nfl: true, tableStatus: 500 })
+      check('when the NFL table cannot be read the Dossier says so and draws no seed, while the nflverse blocks still draw',
+        bad.standings === null && /^Standings unavailable: NFL standings \(.+\)$/.test(bad.standingsNote) && bad.season?.rows.length === 4 && bad.errors.length === 0, JSON.stringify({ note: bad.standingsNote, season: bad.season?.rows.length }))
+      const F = await open(`/?date=2026-12-03`, { lens: 'pickem', contextBody: nflBody, nfl: true, tableStatus: 500 }); await F.page.waitForSelector('#panel-tables .tb__state', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(500)
+      const fl = await F.page.evaluate(() => ({ state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '', rows: document.querySelectorAll('#panel-tables .tb__row').length }))
+      check('the Standings tab names a failed NFL table and draws no rows in its place', fl.rows === 0 && /^The NFL table did not load: .+/.test(fl.state) && F.errors.length === 0, JSON.stringify(fl))
+      await F.page.close()
+    }
   }
 
   console.log(`\n${pass}/${total} checks passed`)

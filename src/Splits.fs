@@ -71,17 +71,23 @@ type StandingsState =
 /// The words for a table's terse column heads, in the block's own labels. A column this does not know keeps its head.
 let private columnLabel (c: string) =
     match c with
-    | "W-L" | "W-L-OT" | "W-D-L" -> "Record"
+    | "W-L" | "W-L-OT" | "W-D-L" | "W-L-T" -> "Record"
     | "GP" | "P" -> "Played"
     | "PTS" -> "Points"
     | "GD" -> "Goal diff"
     | "L10" -> "Last 10"
     | "STRK" -> "Streak"
     | "GF-GA" -> "Goals for-against"
+    | "PCT" -> "Win pct"
+    | "HOME" -> "Home"
+    | "ROAD" -> "Road"
+    | "PF" -> "Points for"
+    | "PA" -> "Points against"
+    | "DIFF" -> "Point diff"
     | other -> other
 
 /// Where the two teams stand: the table's own row for each (rank and every column the table prints), from the same decoded table as the Standings tab. NHL (record, last 10, streak),
-/// MLS, the Premier League and the UEFA league phase. The NBA's record and last 10 are in the matchup block already, so it has no second block; every other sport has none.
+/// the NFL (seed, record, home, road, points for and against, streak), MLS, the Premier League and the UEFA league phase. The NBA's record and last 10 are in the matchup block already, so it has no second block; every other sport has none.
 /// A team the table cannot place (none, or more than one row answers to the name) is `Cannot` with the reason; a table not read or failed is `Cannot` with that.
 let standingsFor (state: Tables.League -> StandingsState) (sport: Sport) (home: string) (away: string) : Outcome =
     match Tables.all |> List.tryFind (fun l -> Tables.sportOf l = sport && l <> Tables.Nba) with

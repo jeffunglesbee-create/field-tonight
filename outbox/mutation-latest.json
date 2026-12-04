@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-03T23:22:55.869Z",
+  "generated_at": "2026-12-04T00:13:07.888Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 752
+    "CAUGHT": 776
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 752 of 752 mutations in the table",
+  "coverage": "checked 776 of 776 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -3917,19 +3917,6 @@
         "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
       ],
       "seconds": 68
-    },
-    {
-      "id": "tonight-tables-nba-sorted-backwards",
-      "file": "src/Tables.fs",
-      "claim": "NBA rows run from seed 1",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Tables.build NBA: the real capture is two conferences of 15 teams, ranked by seed from 1"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 46
     },
     {
       "id": "tonight-standings-missing-stat-is-zero",
@@ -10364,7 +10351,381 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-std-count-not-checked",
+      "file": "src/Standings.fs",
+      "claim": "a table of 31 clubs is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString refuses a table that is not 32 clubs and names the count (31 clubs)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-seeds-not-checked",
+      "file": "src/Standings.fs",
+      "claim": "a conference whose seeds repeat is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString refuses a conference whose seeds are not 1 to its size, naming the conference and the seeds it has (a rank two clubs share is not a rank)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-std-duplicates-not-detected",
+      "file": "src/Standings.fs",
+      "claim": "one club under two rows is accepted when the seeds differ",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString refuses one club under two rows and names it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-negative-count-allowed",
+      "file": "src/Standings.fs",
+      "claim": "a count below zero is accepted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString refuses a count below zero and names it (wins -1)",
+        "Standings.nflFromString refuses a negative points-for count"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-road-reads-home",
+      "file": "src/Standings.fs",
+      "claim": "a club's road record is its home record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: seed, record with ties, games played, win percentage, home, road, points for and against, difference and streak for the Rams, as the file says them",
+        "Standings.nflFromString: the Chiefs' row, from the other conference",
+        "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)",
+        "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)",
+        "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-std-games-played-ignores-ties",
+      "file": "src/Standings.fs",
+      "claim": "games played leaves the ties out",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)",
+        "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-nfl-std-diff-reads-points-for",
+      "file": "src/Standings.fs",
+      "claim": "the point difference is the points for",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: seed, record with ties, games played, win percentage, home, road, points for and against, difference and streak for the Rams, as the file says them",
+        "Standings.nflFromString: the Chiefs' row, from the other conference",
+        "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)",
+        "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)",
+        "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-streak-reads-pct",
+      "file": "src/Standings.fs",
+      "claim": "the streak is the win percentage text",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: seed, record with ties, games played, win percentage, home, road, points for and against, difference and streak for the Rams, as the file says them",
+        "Standings.nflFromString: the Chiefs' row, from the other conference",
+        "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)",
+        "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)",
+        "Standings.nflFromString refuses a streak with no text"
+      ],
+      "failingCount": 10,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-order-by-team",
+      "file": "src/Standings.fs",
+      "claim": "the clubs come out in name order, not seed order",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: the real capture is 32 clubs in two conferences of 16, ordered by conference then seed, each conference seeded 1 to 16"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-tables-record-always-three",
+      "file": "src/Tables.fs",
+      "claim": "a club with no ties still shows a tie count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)",
+        "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN",
+        "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-tables-record-drops-ties",
+      "file": "src/Tables.fs",
+      "claim": "a club with a tie shows no tie in its record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: a club with a tie shows it in the record",
+        "Tables NFL: a negative difference keeps its own sign (Commanders -15)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-tables-diff-unsigned",
+      "file": "src/Tables.fs",
+      "claim": "the point difference is drawn without its sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)",
+        "Tables NFL: a club with a tie shows it in the record",
+        "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN",
+        "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-std-tables-home-road-swapped",
+      "file": "src/Tables.fs",
+      "claim": "the home and road columns hold each other's record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)",
+        "Tables NFL: a club with a tie shows it in the record",
+        "Tables NFL: a negative difference keeps its own sign (Commanders -15)",
+        "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN",
+        "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-std-tables-sorted-by-team",
+      "file": "src/Tables.fs",
+      "claim": "the NFL rows are in name order, not seed order",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: two conferences of 16 in seed order, headed by the feed's own conference names, no cutline (none is in the feed or ruled)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "restoreAttempts": 2,
+      "restoreCrashes": [
+        "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
+      ],
+      "seconds": 90
+    },
+    {
+      "id": "tonight-nfl-std-tables-tonight-wrong-league",
+      "file": "src/Tables.fs",
+      "claim": "an NFL row finds its game among the NBA's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: the two clubs on the slate's NFL game carry its Tonight pill, and a club on another sport's game does not (Bills are named by an NBA row)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-tables-route-without-params",
+      "file": "src/Tables.fs",
+      "claim": "the NFL table is asked for without the capture's query parameters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-std-tables-tab-last",
+      "file": "src/Tables.fs",
+      "claim": "the NFL tab is last, not after the NHL",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-std-tables-sport-of-nhl",
+      "file": "src/Tables.fs",
+      "claim": "the NFL tab is the NHL's games",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: the two clubs on the slate's NFL game carry its Tonight pill, and a club on another sport's game does not (Bills are named by an NBA row)",
+        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters",
+        "Tables.defaultLeague: a slate of only an NFL game opens on the NFL tab, and an NBA game still comes first",
+        "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN",
+        "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-std-tables-label-wrong",
+      "file": "src/Tables.fs",
+      "claim": "the NFL tab is labelled with another name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters",
+        "Splits.standingsFor NFL: a table not read yet, or one that failed, is Cannot and says which (never a row of blanks)",
+        "Splits.standingsFor NFL: a failed table carries the decoder's own reason",
+        "Splits.standingsFor NFL: a club the table cannot place is named, not guessed (the slate says Zebras)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-splits-pf-pa-labels-swapped",
+      "file": "src/Splits.fs",
+      "claim": "points for is labelled points against",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN",
+        "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-std-splits-record-label-missing",
+      "file": "src/Splits.fs",
+      "claim": "the NFL record column keeps its terse head in the block",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN",
+        "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-tables-nba-sorted-backwards",
+      "file": "src/Tables.fs",
+      "claim": "NBA rows run from seed 1",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build NBA: the real capture is two conferences of 15 teams, ranked by seed from 1"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-std-home-reads-lowercase",
+      "file": "src/Standings.fs",
+      "claim": "Home is read by a lower-case name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: the real capture is 32 clubs in two conferences of 16, ordered by conference then seed, each conference seeded 1 to 16",
+        "Standings.nflFromString: seed, record with ties, games played, win percentage, home, road, points for and against, difference and streak for the Rams, as the file says them",
+        "Standings.nflFromString: the Chiefs' row, from the other conference",
+        "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)",
+        "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)"
+      ],
+      "failingCount": 23,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-nfl-std-seed-from-wins",
+      "file": "src/Standings.fs",
+      "claim": "a club's seed is its win count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Standings.nflFromString: the real capture is 32 clubs in two conferences of 16, ordered by conference then seed, each conference seeded 1 to 16",
+        "Standings.nflFromString: seed, record with ties, games played, win percentage, home, road, points for and against, difference and streak for the Rams, as the file says them",
+        "Standings.nflFromString: the Chiefs' row, from the other conference",
+        "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)",
+        "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)"
+      ],
+      "failingCount": 18,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-std-tables-build-reads-nba",
+      "file": "src/Tables.fs",
+      "claim": "the NFL tab decodes the NBA's table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build: an NFL body is the NFL's (the NBA's decoder refuses it) and the NBA's is not (the NFL's refuses that)",
+        "Tables.build: the NBA capture is not an NFL table",
+        "Tables NFL: two conferences of 16 in seed order, headed by the feed's own conference names, no cutline (none is in the feed or ruled)",
+        "Tables NFL: the columns are record, win percentage, home, road, points for, points against, difference and streak",
+        "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)"
+      ],
+      "failingCount": 13,
+      "restoredClean": true,
+      "seconds": 61
     }
   ],
-  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). 'shards: 2' counts the inputs of this merge (the previous record without those 3 rows, then the 26), not runner shards. A full runner run re-records all 752."
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records all 776."
 }

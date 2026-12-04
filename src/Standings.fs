@@ -414,3 +414,99 @@ let zonesFromString (json: string) : Result<ZoneRow list, string> =
                 | [] -> Decode.succeed ordered
                 | names -> Decode.fail (sprintf "more than one row answers to: %s" (String.concat ", " names)))
     Decode.fromString decoder json
+
+// ── NFL (/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc) ──────────────────────────────────────
+//
+// Probed 2026-12-03 (runner capture `capture-feeds.yml` run 47203030698, `test/fixtures/standings-nfl-2026-12-03.json`): 32 clubs in two conferences of 16, each carrying `playoffSeed`
+// 1 to 16 (unique within its conference), `wins`, `losses`, `ties`, `pointsFor`, `pointsAgainst`, `pointDifferential`, and ESPN's own text for `winPercent` (".909"), `Home` ("5-1"),
+// `Road` ("5-0") and `streak` ("W7"). The club is read by `shortDisplayName` ("Rams"), which is what the slate says. The stats `Home` and `Road` are named with a capital letter in this
+// feed (their `type` is lower case; the decoder reads the `name`). The capture was taken WITH the query parameters above and the page asks the same route, so `Tables.route` carries them
+// and the browser check asks for them; what the route serves without them was not probed.
+//
+// Refused by name, never read as a zero or a guess: a stat that is missing, blank or not a whole number; a count below zero; no entries; one club under two rows; a table that is not 32
+// clubs; and a conference whose seeds are not exactly 1 to its size (a rank that two clubs share is not a rank).
+
+type NflRow =
+    { Conference: string
+      Team: string
+      Abbrev: string
+      Seed: int
+      Wins: int
+      Losses: int
+      Ties: int
+      /// wins + losses + ties: what Gate C's games-played floor reads.
+      GamesPlayed: int
+      /// ESPN's own text, ".909".
+      WinPct: string
+      /// ESPN's own text, "5-1".
+      Home: string
+      Road: string
+      PointsFor: int
+      PointsAgainst: int
+      /// The feed's own `pointDifferential`.
+      Diff: int
+      /// ESPN's own text, "W7" or "L1".
+      Streak: string }
+
+let private nflEntryDecoder (conference: string) : Decoder<NflRow> =
+    espnEntryBase
+    |> Decode.andThen (fun (team, abbrev, stats) ->
+        let count name = richWhole stats name |> Result.bind (fun n -> if n < 0 then Error(sprintf "stat \"%s\" is %d, below zero" name n) else Ok n)
+        let res =
+            richWhole stats "playoffSeed" |> Result.bind (fun seed ->
+            count "wins" |> Result.bind (fun wins ->
+            count "losses" |> Result.bind (fun losses ->
+            count "ties" |> Result.bind (fun ties ->
+            count "pointsFor" |> Result.bind (fun pf ->
+            count "pointsAgainst" |> Result.bind (fun pa ->
+            richWhole stats "pointDifferential" |> Result.bind (fun diff ->
+            richDisplay stats "winPercent" |> Result.bind (fun pct ->
+            richDisplay stats "Home" |> Result.bind (fun home ->
+            richDisplay stats "Road" |> Result.bind (fun road ->
+            richDisplay stats "streak" |> Result.map (fun streak ->
+                ({ Conference = conference
+                   Team = team
+                   Abbrev = abbrev
+                   Seed = seed
+                   Wins = wins
+                   Losses = losses
+                   Ties = ties
+                   GamesPlayed = wins + losses + ties
+                   WinPct = pct
+                   Home = home
+                   Road = road
+                   PointsFor = pf
+                   PointsAgainst = pa
+                   Diff = diff
+                   Streak = streak } : NflRow))))))))))))
+        match res with
+        | Ok row -> Decode.succeed row
+        | Error why -> Decode.fail (sprintf "%s: %s" team why))
+
+let private nflChildDecoder : Decoder<NflRow list> =
+    Decode.field "name" Decode.string
+    |> Decode.andThen (fun conf ->
+        Decode.at [ "standings"; "entries" ] (Decode.list (nflEntryDecoder conf)))
+
+let private nflRowsDecoder : Decoder<NflRow list> =
+    Decode.field "children" (Decode.list nflChildDecoder)
+    |> Decode.map List.concat
+    |> Decode.andThen (fun rows ->
+        let badSeeds =
+            rows
+            |> List.groupBy (fun r -> r.Conference)
+            |> List.choose (fun (conf, rs) ->
+                let seeds = rs |> List.map (fun r -> r.Seed) |> List.sort
+                if seeds = [ 1 .. List.length rs ] then None
+                else Some(sprintf "%s seeds are %s, not 1 to %d" conf (seeds |> List.map string |> String.concat ",") (List.length rs)))
+        match rows, duplicatedBy (fun r -> r.Team) rows with
+        | [], _ -> Decode.fail "the NFL table has no entries"
+        | _, (_ :: _ as names) -> Decode.fail (sprintf "more than one NFL row answers to: %s" (String.concat ", " names))
+        | _, [] when List.length rows <> 32 -> Decode.fail (sprintf "the NFL table has %d clubs, not 32" (List.length rows))
+        | _, [] ->
+            match badSeeds with
+            | [] -> Decode.succeed (rows |> List.sortBy (fun r -> r.Conference, r.Seed))
+            | bad -> Decode.fail (String.concat "; " bad))
+
+let nflFromString (json: string) : Result<NflRow list, string> =
+    Decode.fromString nflRowsDecoder json

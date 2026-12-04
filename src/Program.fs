@@ -1053,7 +1053,7 @@ let private start () =
                                 p
                     TablesView.render tm games fetchTable
                     // The Dossier's "In the standings" reads the tables of the leagues that have a game on this slate (NBA's rows are already in its matchup block).
-                    for league in [ Tables.Nhl; Tables.Mls; Tables.Epl; Tables.Ucl ] do
+                    for league in [ Tables.Nhl; Tables.Nfl; Tables.Mls; Tables.Epl; Tables.Ucl ] do
                         if games |> List.exists (fun g -> g.Sport = Tables.sportOf league) then
                             fetchTable (Tables.route league)
                             |> Promise.iter (fun body ->

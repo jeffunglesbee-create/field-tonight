@@ -8821,6 +8821,237 @@ let private nflRows () =
           { sources () with Passing = Error "pass-boom"; Rushing = Error "rush-boom"; Receiving = Error "recv-boom" }
           (sources ()) ]
 
+// ── NFL standings (consumers slice 1c): the strict decoder, the Standings tab's table, the Dossier's "In the standings" block ───────────────────────────────────────────────────────────────
+//
+// Pinned values were read from `standings-nfl-2026-12-03.json` by a one-off script, not through the decoder. A refusal row edits the real capture structurally (`edit`: the JS statement
+// runs on the parsed body) so each refusal differs from the real file in exactly one thing.
+
+[<Fable.Core.Emit("(function (b, js) { var o = JSON.parse(b); (new Function('o', js))(o); return JSON.stringify(o) })($0, $1)")>]
+let private editJson (body: string) (js: string) : string = Fable.Core.Util.jsNative
+
+let private nflStandingsRows () =
+    let body = Fixtures.standingsNfl ()
+    let edit (js: string) = editJson body js
+    let game (id: string) (sport: Sport) (home: string) (away: string) : Desk.Game =
+        { Id = id; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+    let stat (club: string) (name: string) = sprintf "o.children[0].standings.entries.find(function(e){return e.team.shortDisplayName==='%s'}).stats.find(function(s){return s.name==='%s'})" club name
+    let failsWith (needles: string list) (json: string) =
+        match Standings.nflFromString json with
+        | Error why -> needles |> List.forall (fun n -> why.Contains n)
+        | Ok _ -> false
+    let describe (r: Standings.NflRow) =
+        sprintf "%s|%d|%d-%d-%d|%d|%s|%s|%s|%d|%d|%d|%s" r.Conference r.Seed r.Wins r.Losses r.Ties r.GamesPlayed r.WinPct r.Home r.Road r.PointsFor r.PointsAgainst r.Diff r.Streak
+    let rowOf (club: string) =
+        match Standings.nflFromString body with
+        | Ok rows -> rows |> List.tryFind (fun r -> r.Team = club) |> Option.map describe
+        | Error _ -> None
+    let slate = [ game "f1" Sport.NFL "Rams" "Chiefs"; game "n1" Sport.NBA "Bills" "Heat" ]
+    // a failed decode is NO sections (every row that reads them then goes red), never an exception that would take the whole suite down
+    let sections () = match Tables.build Tables.Nfl slate body with Ok s -> s | Error _ -> []
+    let cellsOf (club: string) =
+        sections () |> List.collect (fun s -> s.Rows) |> List.tryFind (fun r -> r.Team = club) |> Option.map (fun r -> r.Cells)
+    let state (loaded: Tables.League -> Splits.StandingsState) : Tables.League -> Splits.StandingsState = loaded
+    let nflState (json: string) : Tables.League -> Splits.StandingsState =
+        fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
+    let cells (o: Splits.Outcome) =
+        match o with
+        | Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away)))
+        | _ -> None
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> why | _ -> ""
+    let afc, nfc = "American Football Conference", "National Football Conference"
+    let ramsRow = nfc + "|7|7-4-0|11|.636|3-3|4-1|274|200|74|W5"
+    let chiefsRow = afc + "|5|8-3-0|11|.727|5-0|3-3|281|176|105|L1"
+    let ramsVChiefs =
+        Some("ESPN",
+             [ ("Table", "#7 " + nfc, "#5 " + afc); ("Record", "7-4", "8-3"); ("Win pct", ".636", ".727"); ("Home", "3-3", "5-0"); ("Road", "4-1", "3-3")
+               ("Points for", "274", "281"); ("Points against", "200", "176"); ("Point diff", "+74", "+105"); ("Streak", "W5", "L1") ])
+    let chiefsVRams =
+        Some("ESPN",
+             [ ("Table", "#5 " + afc, "#7 " + nfc); ("Record", "8-3", "7-4"); ("Win pct", ".727", ".636"); ("Home", "5-0", "3-3"); ("Road", "3-3", "4-1")
+               ("Points for", "281", "274"); ("Points against", "176", "200"); ("Point diff", "+105", "+74"); ("Streak", "L1", "W5") ])
+
+    [ Verify.check "Standings.nflFromString: the real capture is 32 clubs in two conferences of 16, ordered by conference then seed, each conference seeded 1 to 16"
+          (fun (json: string) ->
+              match Standings.nflFromString json with
+              | Ok rows ->
+                  List.length rows = 32
+                  && [ afc; nfc ] |> List.forall (fun c -> (rows |> List.filter (fun r -> r.Conference = c) |> List.map (fun r -> r.Seed)) = [ 1 .. 16 ])
+                  && (rows |> List.map (fun r -> r.Conference, r.Seed)) = (rows |> List.map (fun r -> r.Conference, r.Seed) |> List.sort)
+              | Error _ -> false)
+          body
+          (edit "o.children[1].standings.entries.pop()")
+
+      Verify.check "Standings.nflFromString: seed, record with ties, games played, win percentage, home, road, points for and against, difference and streak for the Rams, as the file says them"
+          (fun (club: string, want: string) -> rowOf club = Some want)
+          ("Rams", ramsRow)
+          ("Rams", chiefsRow)
+
+      Verify.check "Standings.nflFromString: the Chiefs' row, from the other conference"
+          (fun (club: string, want: string) -> rowOf club = Some want)
+          ("Chiefs", chiefsRow)
+          ("Chiefs", ramsRow)
+
+      Verify.check "Standings.nflFromString: a club with a tie carries it in its record, home and road text, and games played counts it (Giants 7-3-1, 11 games)"
+          (fun (club: string, want: string) -> rowOf club = Some want)
+          ("Giants", nfc + "|3|7-3-1|11|.682|4-2|3-1-1|260|244|16|W2")
+          ("Giants", nfc + "|3|7-3-0|10|.682|4-2|3-1-1|260|244|16|W2")
+
+      Verify.check "Standings.nflFromString: a club's point difference is the feed's own and may be negative (Commanders -15)"
+          (fun (club: string, want: string) -> rowOf club = Some want)
+          ("Commanders", nfc + "|10|5-5-1|11|.500|3-2-1|2-3|245|260|-15|W3")
+          ("Commanders", nfc + "|10|5-5-1|11|.500|3-2-1|2-3|245|260|15|W3")
+
+      Verify.check "Standings.nflFromString refuses a body with no entries, and says so"
+          (failsWith [ "no entries" ])
+          "{\"children\":[]}"
+          body
+
+      Verify.check "Standings.nflFromString refuses a table that is not 32 clubs and names the count (31 clubs)"
+          (failsWith [ "31 clubs, not 32" ])
+          (edit "o.children[1].standings.entries.pop()")
+          body
+
+      Verify.check "Standings.nflFromString refuses one club under two rows and names it"
+          (failsWith [ "more than one NFL row answers to"; "Bills" ])
+          (edit "o.children[0].standings.entries[1].team.shortDisplayName = o.children[0].standings.entries[0].team.shortDisplayName")
+          body
+
+      Verify.check "Standings.nflFromString refuses a conference whose seeds are not 1 to its size, naming the conference and the seeds it has (a rank two clubs share is not a rank)"
+          (failsWith [ afc; "seeds are 1,1,3,"; "not 1 to 16" ])
+          (edit ((stat "Jaguars" "playoffSeed") + ".value = 1"))
+          body
+
+      Verify.check "Standings.nflFromString refuses a missing stat and names the club and the stat (pointsFor)"
+          (failsWith [ "Bills"; "missing stat \"pointsFor\"" ])
+          (edit "o.children[0].standings.entries.forEach(function(e){e.stats = e.stats.filter(function(s){return s.name!=='pointsFor'})})")
+          body
+
+      Verify.check "Standings.nflFromString reads Home by its capitalised NAME: a feed that names it `home` is a missing stat, never an empty cell"
+          (failsWith [ "missing stat \"Home\"" ])
+          (edit "o.children[0].standings.entries.forEach(function(e){e.stats.forEach(function(s){if(s.name==='Home')s.name='home'})})")
+          body
+
+      Verify.check "Standings.nflFromString refuses a count below zero and names it (wins -1)"
+          (failsWith [ "Bills"; "\"wins\" is -1, below zero" ])
+          (edit ((stat "Bills" "wins") + ".value = -1"))
+          body
+
+      Verify.check "Standings.nflFromString refuses a count that is not whole (ties 0.5)"
+          (failsWith [ "Bills"; "\"ties\" is 0.5, not a whole number" ])
+          (edit ((stat "Bills" "ties") + ".value = 0.5"))
+          body
+
+      Verify.check "Standings.nflFromString refuses a blank Home text rather than drawing an empty cell"
+          (failsWith [ "Bills"; "\"Home\" has blank displayValue" ])
+          (edit ((stat "Bills" "Home") + ".displayValue = '  '"))
+          body
+
+      Verify.check "Standings.nflFromString refuses a streak with no text"
+          (failsWith [ "Bills"; "\"streak\" has no displayValue" ])
+          (edit ("delete " + (stat "Bills" "streak") + ".displayValue"))
+          body
+
+      Verify.check "Standings.nflFromString refuses a negative points-for count"
+          (failsWith [ "Bills"; "\"pointsFor\" is -5, below zero" ])
+          (edit ((stat "Bills" "pointsFor") + ".value = -5"))
+          body
+
+      Verify.check "Tables.build: an NFL body is the NFL's (the NBA's decoder refuses it) and the NBA's is not (the NFL's refuses that)"
+          (fun (league: Tables.League, json: string) -> (Tables.build league [] json).IsOk)
+          (Tables.Nfl, body)
+          (Tables.Nba, body)
+
+      Verify.check "Tables.build: the NBA capture is not an NFL table"
+          (fun (league: Tables.League) -> (Tables.build league [] (Fixtures.standingsNba ())).IsOk)
+          Tables.Nba
+          Tables.Nfl
+
+      Verify.check "Tables NFL: two conferences of 16 in seed order, headed by the feed's own conference names, no cutline (none is in the feed or ruled)"
+          (fun (heads: string list) ->
+              let secs = sections ()
+              (secs |> List.map (fun s -> s.Heading)) = heads
+              && secs |> List.forall (fun s -> List.length s.Rows = 16 && (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. 16 ] && s.CutlineAfter.IsEmpty))
+          [ afc; nfc ]
+          [ nfc; afc ]
+
+      Verify.check "Tables NFL: the columns are record, win percentage, home, road, points for, points against, difference and streak"
+          (fun (cols: string list) -> sections () |> List.forall (fun s -> s.Columns = cols))
+          [ "W-L-T"; "PCT"; "HOME"; "ROAD"; "PF"; "PA"; "DIFF"; "STRK" ]
+          [ "W-L"; "PCT"; "HOME"; "ROAD"; "PF"; "PA"; "DIFF"; "STRK" ]
+
+      Verify.check "Tables NFL: a club's cells are ESPN's own text with the difference signed (Bills 10-1 with no tie; Giants 7-3-1; Commanders -15)"
+          (fun (club: string, want: string list) -> cellsOf club = Some want)
+          ("Bills", [ "10-1"; ".909"; "5-1"; "5-0"; "326"; "218"; "+108"; "W7" ])
+          ("Bills", [ "10-1-0"; ".909"; "5-1"; "5-0"; "326"; "218"; "108"; "W7" ])
+
+      Verify.check "Tables NFL: a club with a tie shows it in the record"
+          (fun (club: string, want: string list) -> cellsOf club = Some want)
+          ("Giants", [ "7-3-1"; ".682"; "4-2"; "3-1-1"; "260"; "244"; "+16"; "W2" ])
+          ("Giants", [ "7-3"; ".682"; "4-2"; "3-1-1"; "260"; "244"; "+16"; "W2" ])
+
+      Verify.check "Tables NFL: a negative difference keeps its own sign (Commanders -15)"
+          (fun (club: string, want: string list) -> cellsOf club = Some want)
+          ("Commanders", [ "5-5-1"; ".500"; "3-2-1"; "2-3"; "245"; "260"; "-15"; "W3" ])
+          ("Commanders", [ "5-5-1"; ".500"; "3-2-1"; "2-3"; "245"; "260"; "+15"; "W3" ])
+
+      Verify.check "Tables NFL: the rank is the playoff seed within the conference (Rams 7 in the NFC, Chiefs 5 in the AFC)"
+          (fun (club: string, rank: int) -> sections () |> List.collect (fun s -> s.Rows) |> List.tryFind (fun r -> r.Team = club) |> Option.map (fun r -> r.Rank) = Some rank)
+          ("Rams", 7)
+          ("Chiefs", 7)
+
+      Verify.check "Tables NFL: the two clubs on the slate's NFL game carry its Tonight pill, and a club on another sport's game does not (Bills are named by an NBA row)"
+          (fun (club: string, want: string option) -> sections () |> List.collect (fun s -> s.Rows) |> List.tryFind (fun r -> r.Team = club) |> Option.map (fun r -> r.Tonight) = Some want)
+          ("Rams", Some "f1")
+          ("Bills", Some "n1")
+
+      Verify.check "Tables: the NFL is a tab of its own, after the NHL and before MLS, with its own route carrying the capture's query parameters"
+          (fun (order: string list, route: string) ->
+              (Tables.all |> List.map Tables.key) = order
+              && Tables.route Tables.Nfl = route && Tables.sportOf Tables.Nfl = Sport.NFL && Tables.label Tables.Nfl = "NFL")
+          ([ "nba"; "nhl"; "nfl"; "mls"; "epl"; "ucl" ], "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc")
+          ([ "nba"; "nhl"; "mls"; "epl"; "ucl"; "nfl" ], "/espn-standings/football/nfl/standings")
+
+      Verify.check "Tables.defaultLeague: a slate of only an NFL game opens on the NFL tab, and an NBA game still comes first"
+          (fun (games: Desk.Game list, want: Tables.League) -> Tables.defaultLeague games = want)
+          ([ game "f1" Sport.NFL "Rams" "Chiefs" ], Tables.Nfl)
+          ([ game "f1" Sport.NFL "Rams" "Chiefs"; game "n1" Sport.NBA "Celtics" "Heat" ], Tables.Nfl)
+
+      Verify.check "Splits.standingsFor NFL: seed in the conference, record, win percentage, home, road, points for and against, point difference and streak for both clubs (real ESPN capture), credited to ESPN"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (nflState body) Sport.NFL home away) = want)
+          ("Rams", "Chiefs", ramsVChiefs)
+          ("Chiefs", "Rams", ramsVChiefs)
+
+      Verify.check "Splits.standingsFor NFL: the same block with the clubs the other way round puts each value on its own side"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (nflState body) Sport.NFL home away) = want)
+          ("Chiefs", "Rams", chiefsVRams)
+          ("Rams", "Chiefs", chiefsVRams)
+
+      Verify.check "Splits.standingsFor NFL: the block is the NFL's alone (an NBA game has none from this table, and the NFL table is not read for an NHL game)"
+          (fun (sport: Sport) -> (match Splits.standingsFor (nflState body) sport "Rams" "Chiefs" with Splits.Splits _ -> true | _ -> false))
+          Sport.NFL
+          Sport.NHL
+
+      Verify.check "Splits.standingsFor NFL: a table not read yet, or one that failed, is Cannot and says which (never a row of blanks)"
+          (fun (st: Splits.StandingsState, want: string) -> cannotText (Splits.standingsFor (fun _ -> st) Sport.NFL "Rams" "Chiefs") = want)
+          (Splits.StandingsNotRead, "NFL standings (not read yet)")
+          (Splits.StandingsFailed "boom", "NFL standings (not read yet)")
+
+      Verify.check "Splits.standingsFor NFL: a failed table carries the decoder's own reason"
+          (fun (st: Splits.StandingsState, want: string) -> cannotText (Splits.standingsFor (fun _ -> st) Sport.NFL "Rams" "Chiefs") = want)
+          (Splits.StandingsFailed "the NFL table has 31 clubs, not 32", "NFL standings (the NFL table has 31 clubs, not 32)")
+          (Splits.StandingsFailed "boom", "NFL standings (the NFL table has 31 clubs, not 32)")
+
+      Verify.check "Splits.standingsFor NFL: a club the table cannot place is named, not guessed (the slate says Zebras)"
+          (fun (away: string, want: string) -> cannotText (Splits.standingsFor (nflState body) Sport.NFL "Rams" away) = want)
+          ("Zebras", "NFL standings (Zebras is not in the table)")
+          ("Chiefs", "NFL standings (Zebras is not in the table)") ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -8846,6 +9077,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()
       "NFL feeds and Dossier blocks", nflRows ()
+      "NFL standings (the Standings tab and the Dossier's In the standings)", nflStandingsRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

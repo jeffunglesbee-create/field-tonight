@@ -79,6 +79,33 @@ Verified, with the command that shows it:
 
 NOT verified: the deployed page (nothing is deployed from this commit), the live relay (the captures were taken on a runner), a full 752-entry mutation run on a runner (the 26 new/re-anchored records were run in this container; a full runner run re-records all of them).
 
+## Slice 1c: NFL standings (the Standings tab and the Dossier's "In the standings")
+
+Probes first (each one command against `standings-nfl-2026-12-03.json`, the runner capture, read by a one-off script and not through the decoder):
+
+- "The feed is one table" is refuted: two conferences of 16 (`children[0]` AFC, `children[1]` NFC), each seeded 1 to 16 and unique within the conference. Rank is the seed within the conference, and the decoder refuses a conference whose seeds are not exactly 1 to its size.
+- "A club's record is wins-losses" is refuted: the Giants are 7-3-1 and the Commanders 5-5-1, and ESPN's own home and road text carries the tie ("3-1-1"). Games played is wins + losses + ties (11 for both), which is what Gate C's games-played floor (1d) will read.
+- "The point difference is points for minus points against" held for all 32 clubs and `streak` text agreed with its signed value for all 32; neither is enforced by the decoder (the feed's own `pointDifferential` and `streak` text are shown), only pinned in rows.
+- The stats `Home` and `Road` are named with a capital letter (their `type` is lower case): the decoder reads the name, and a feed that names it `home` is a named refusal, not an empty cell.
+- The club is read by `shortDisplayName` ("Rams", "Chiefs"), which is what the slate says; the 32 are unique and none is a whole-word suffix of another, so `Tables.teamMatches` places each without a guess.
+- NOT probed: what the route serves without its query parameters. The capture was taken with them and the page asks the same route, so the route carries them and a browser check asks for them.
+
+Built:
+
+- `src/Standings.fs`: `NflRow` and `nflFromString`. Refused by name: a stat that is missing, blank or not whole, a count below zero, no entries, one club under two rows, a table that is not 32 clubs, and a conference whose seeds are not 1 to its size.
+- `src/Tables.fs`: `Nfl` is a sixth league, after the NHL and before MLS (the US leagues together; the owner's 2026-11-30 order for the other five is unchanged), with the route including the capture's query parameters, `ofNfl` (record shown with the tie only when there is one, ESPN's own text for percentage, home, road and streak, signed difference) and no cutline (the seven playoff places are not in the feed and were not ruled).
+- `src/Splits.fs`: the block's labels for the new columns (`Win pct`, `Home`, `Road`, `Points for`, `Points against`, `Point diff`, and `W-L-T` as `Record`). `standingsFor` needed no new case: it finds the league by sport, so NFL games get "In the standings" from the same decoded table as the tab.
+- `src/Program.fs`: `Tables.Nfl` joins the Dossier's pull of the tables of leagues that have a game on the slate. The tab and the Dossier share the memoised request: one request per table per slate.
+
+Verified, with the command that shows it:
+
+- Suite: 1020 of 1020 (`node build/VerifyMain.js`); 33 new rows in the group "NFL standings", each with a counterexample. One row had no teeth when first written (both inputs held, `NO TEETH`, found by the harness's own guard, not by reading) and was given a real counterexample.
+- Rule 90, suite: 24 new entries (`tonight-nfl-std-*`) and 1 re-anchored (`tonight-tables-nba-sorted-backwards`, whose find string the NFL builder now repeats). Anchors unique and applied (`node scripts/mutation-check.mjs --anchors`: 776 of 776). First local run: 22 CAUGHT and 3 CRASHED. The 3 crashes were my own helper, `sections ()`, which called `failwith` when a mutation made the real capture stop decoding, so the suite died instead of a row going red: the same defect recorded under 1a ("never use a throwing helper in suite rows") and repeated here. The helper now returns no sections; the 3 were run again and are CAUGHT. Record `outbox/mutation-latest.json`: 776 of 776 CAUGHT, one row per id (`node scripts/mutation-record-check.mjs`: 0 problems).
+- Browser: `scripts/render-check.mjs` 260 of 260 (9 new checks: the NFL tab on a slate with no NFL game, the Dossier block with real rows and source, the route and its query parameters asked once, no request on a slate with no NFL game, the Standings tab opening on the NFL with headings, columns, 16 rows a conference, no cutline and a pill on exactly the two clubs playing, the seed-1 rows and the Giants' tie, one request for tab and Dossier together, and both failure surfaces named).
+- Rule 90, browser: two breaks, one at a time, sources restored byte for byte (`md5sum -c`) and recompiled before each clean run. Dropping `Tables.Nfl` from the Dossier's pull turned the Dossier block check and the "one request" check red (258 of 260); removing `sort=playoffseed:asc` from the route turned the query-parameter check red (259 of 260).
+
+NOT verified: the deployed page (nothing is deployed from this commit); the live relay (the capture was taken on a runner); what the route returns without its query parameters; a full 776-entry mutation run on a runner (the 25 new/re-anchored records were run in this container).
+
 ## Still to do in slice 1 (NFL)
 
-1c NFL standings (seed, home, road, PF, PA, streak, from the ESPN capture already in `test/fixtures`) in the Standings tab and "In the standings"; 1d Gate C EPA clash in `Clash.fs` (needs games played from ESPN standings for the 10-game floor); 1e Stats-tab rows. Slices 2 to 4 are unchanged above.
+1d Gate C EPA clash in `Clash.fs` (needs games played from ESPN standings for the 10-game floor); 1e Stats-tab rows. Slices 2 to 4 are unchanged above.
