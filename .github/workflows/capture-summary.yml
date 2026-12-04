@@ -1,0 +1,51 @@
+# Dispatch only: reads ESPN match summaries through the relay (scripts/capture-summary.mjs), writes the NAMED ones verbatim, and records how each lastFiveGames entry's atVs relates to the side the club was,
+# with ESPN's own neutralSite read on the past games that break the decoder's guard. First use: the college Dossier's live decode failure (Duke v Harvard, 2026-12-04).
+# The sandbox cannot reach *.workers.dev. The record is committed by scripts/commit-record.sh, which fails unless the record landed. outbox/** is in verify's paths-ignore, so the record costs no verify run.
+name: capture-summary
+
+on:
+  workflow_dispatch:
+    inputs:
+      sport:
+        description: 'CBB or CFB'
+        default: 'CBB'
+      events:
+        description: 'ESPN event ids to write verbatim (comma list)'
+        default: ''
+      days:
+        description: 'YYYY-MM-DD slate days to scan (comma list)'
+        default: ''
+      max:
+        description: 'cap on summaries requested'
+        default: '20'
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: The capture's own logic, before it measures anything
+        run: node scripts/capture-summary.mjs --self-test
+      - name: Capture
+        id: cap
+        continue-on-error: true
+        env:
+          SUMMARY_SPORT: ${{ inputs.sport }}
+          SUMMARY_EVENTS: ${{ inputs.events }}
+          SUMMARY_DAYS: ${{ inputs.days }}
+          SUMMARY_MAX: ${{ inputs.max }}
+        run: node scripts/capture-summary.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: summary lastFiveGames atVs against the side the club was" "" "outbox/capture-summary-latest.json" "outbox/captures/capture-summary/*.json"
+      - name: Fail if the capture failed
+        if: steps.cap.outcome == 'failure'
+        run: exit 1
