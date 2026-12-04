@@ -265,6 +265,23 @@ Owner decisions this slice leaves open, each with what it costs:
 3. College basketball's standings payload is 6.1 MB (slice 4); the relay's `espnSummaryAllowed` needs hyphenated sport names after a runner probe (slice 4).
 4. Whether to spend the runner minutes on a full 993-entry mutation run to re-record every verdict (`mutation-run.yml`, 14 shards).
 
+## Slice 4: college football and basketball, premises before building (2026-12-04)
+
+Owner, 2026-12-04: "Once per slate for CBB standings, go for CFB probe." So the CBB standings feed (6.1 MB) is pulled once per slate, only when a CBB game is on it, memoised like the soccer tables; that closes the decision that blocked slice 4.
+
+Plan rows (the owner's Cross-Sport Stats & Dossier Plan, section 1). CFB: PF/PA/Diff, Home/Away, vs Conf., vs Top 25 (ESPN standings), Streak (ESPN), `seasonseries` via `/espn-summary` on Dossier open, surfaces Gate C (PPG clash), Dossier, Stats tab. CBB: Net Rating and Net Rank (CollegeBasketballData.com, already on the page as `Cbb.Overlay`), PPG, PPG allowed, vs Top 25 (ESPN), Streak (ESPN), AP poll (`curatedRank`, already on the page), `seasonseries`, surfaces Gate C (PPG clash), Dossier, Stats tab, Cards.
+
+Premises, each with the ONE command that would refute it (Rule 100). Run before any code:
+
+| premise | the command that tries to refute it | state |
+|---|---|---|
+| CFB standings carry PF, PA, Diff, Home, Away, vs Conf., vs AP Top 25 and Streak as stats findable BY TYPE (the name `pointsFor` repeats under seven types) | read `outbox/captures/20261203T2106Z/standings-cfb.json` (a copy, from yesterday): 138 teams, 91 stat types, every type on every entry; overall PF is type `pointsfor`, home PF `homerecord_pointsfor`, `total` is the record string "10-2", `vsaprankedteams` is "0-1". Refuted-or-confirmed LIVE by `probe-college` (the `typesOnEveryEntry` field) | confirmed on the copy; live read is the probe |
+| CFB slate rows carry team ids, so the id join works | a node one-liner over the captured slates: 0 of 13 rows on 2026-11-27 carry both ids, 13 of 53 on 2026-11-28 | REFUTED for those days. Whether today's and tomorrow's rows carry them is the probe's `perDay` block; if they do not, the fix is the relay's (Rule 60), not a name join here |
+| CBB slate rows carry team ids | the same one-liner: 186 of 186 rows, 2026-12-01 to 2026-12-04 | confirmed |
+| ESPN's CFB and CBB summaries carry `seasonseries` and `lastFiveGames` | the relay answers 403 for both (the class `[a-z0-9.]+` in `espnSummaryAllowed` excludes the hyphen: read in the relay's source); `probe-college` reads ESPN directly from a runner, the host the relay uses | UNKNOWN until the probe runs; the relay is not changed before the answer is yes |
+| the CBB standings payload carries PPG, PPG allowed, vs Top 25 and Streak | not captured (6,138,720 bytes, over the 3 MB write cap); `probe-college` records every stat type and its coverage on every team | UNKNOWN until the probe runs |
+| the probe's own logic is right | run on this machine with `fetch` answered from the 2026-12-03 captures: CFB 138 teams, 138 unique ids, 91 types all on every entry, join 13 of 13 by id, a 12-team subset of 228 KB, the CBB 500 and the 404 days named and not counted | dry run passed; the live run is the dispatch |
+
 ## Still to do
 
 Slices 1 (NFL), 2 (ESPN match summary) and 3 (EPL from FPL, soccer goals per game, the five league tabs, Gate C for soccer, the Stats card) are done. Slice 4 (college basketball and football) and the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07) are not.

@@ -1,0 +1,30 @@
+# Dispatch only: reads the relay's CFB and CBB slate rows and standings, and ESPN's own CFB and CBB summaries (scripts/probe-college.mjs), and records what slice 4 of the consumers can rely on.
+# The sandbox cannot reach *.workers.dev or espn.com. The record is committed by scripts/commit-record.sh, which fails unless the record landed.
+name: probe-college
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe
+        id: probe
+        continue-on-error: true
+        run: node scripts/probe-college.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: college football and basketball slate ids, standings stat types, summary seasonseries" "" "outbox/probe-college-latest.json" "outbox/captures/probe-college/*.json"
+      - name: Fail if the probe failed
+        if: steps.probe.outcome == 'failure'
+        run: exit 1
