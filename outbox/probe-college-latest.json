@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T12:39:23.043Z",
+ "capturedAt": "2026-12-04T12:47:57.604Z",
  "coverage": {
   "days": [
    "2026-11-26",
@@ -934,6 +934,51 @@
      "numericValue": 0
     }
    },
+   "formats": {
+    "total": {
+     "matching": 138,
+     "of": 138,
+     "notMatching": {}
+    },
+    "homerecord": {
+     "matching": 138,
+     "of": 138,
+     "notMatching": {}
+    },
+    "awayrecord": {
+     "matching": 138,
+     "of": 138,
+     "notMatching": {}
+    },
+    "vsconf": {
+     "matching": 138,
+     "of": 138,
+     "notMatching": {}
+    },
+    "vsaprankedteams": {
+     "matching": 138,
+     "of": 138,
+     "notMatching": {}
+    },
+    "streak": {
+     "matching": 138,
+     "of": 138,
+     "notMatching": {}
+    }
+   },
+   "invariants": {
+    "entriesWithADuplicatedType": 0,
+    "teamsWithNoGames": 0,
+    "teamsWithNoRecordString": 0,
+    "pointDifferentialNotPFminusPA": 0,
+    "blankShortName": 0,
+    "blankAbbreviation": 0,
+    "sampleNames": [
+     "2636 UTSA / UTSA / UTSA Roadrunners",
+     "249 North Texas / UNT / North Texas Mean Green",
+     "235 Memphis / MEM / Memphis Tigers"
+    ]
+   },
    "statTypeCount": 91,
    "typesOnEveryEntry": [
     "gamesbehind",
@@ -1774,6 +1819,55 @@
      "numericValue": 0
     }
    },
+   "formats": {
+    "total": {
+     "matching": 365,
+     "of": 365,
+     "notMatching": {}
+    },
+    "home": {
+     "matching": 365,
+     "of": 365,
+     "notMatching": {}
+    },
+    "road": {
+     "matching": 365,
+     "of": 365,
+     "notMatching": {}
+    },
+    "vsconf": {
+     "matching": 365,
+     "of": 365,
+     "notMatching": {}
+    },
+    "vsaprankedteams": {
+     "matching": 365,
+     "of": 365,
+     "notMatching": {}
+    },
+    "streak": {
+     "matching": 365,
+     "of": 365,
+     "notMatching": {}
+    }
+   },
+   "invariants": {
+    "entriesWithADuplicatedType": 0,
+    "teamsWithNoGames": 0,
+    "teamsWithNoRecordString": 0,
+    "pointDifferentialNotPFminusPA": 0,
+    "blankShortName": 0,
+    "blankAbbreviation": 0,
+    "sampleNames": [
+     "2066 Binghamton / BING / Binghamton Bearcats",
+     "160 New Hampshire / UNH / New Hampshire Wildcats",
+     "2349 UMass Lowell / UML / UMass Lowell River Hawks"
+    ],
+    "avgPointsForNotPFoverGames": 0,
+    "avgPointsAgainstNotPAoverGames": 0,
+    "avgMismatchSamples": [],
+    "winsLossesNotTheRecordString": 0
+   },
    "statTypeCount": 84,
    "typesOnEveryEntry": [
     "avgpointsagainst",
@@ -1944,12 +2038,12 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "predictor",
       "winprobability",
+      "predictor",
       "news",
+      "ticketsInfo",
       "header",
       "wallclockAvailable",
-      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -1999,10 +2093,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ],
       [
        "id",
@@ -2056,8 +2150,8 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "predictor",
       "winprobability",
+      "predictor",
       "news",
       "ticketsInfo",
       "header",
@@ -2167,13 +2261,13 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "header",
-      "predictor",
-      "winprobability",
       "news",
-      "videos",
-      "wallclockAvailable",
+      "winprobability",
+      "predictor",
       "ticketsInfo",
+      "videos",
+      "header",
+      "wallclockAvailable",
       "meta",
       "standings"
      ],
@@ -2244,10 +2338,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "leagueName",
-       "leagueAbbreviation",
        "opponent",
-       "opponentLogo"
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
       ]
      ],
      "lastFiveGamesTeamKeys": [
@@ -2279,10 +2373,10 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
+      "header",
       "predictor",
       "winprobability",
-      "header",
+      "news",
       "wallclockAvailable",
       "ticketsInfo",
       "meta",
@@ -2445,10 +2539,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "leagueName",
-       "leagueAbbreviation",
        "opponent",
-       "opponentLogo"
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
       ],
       [
        "id",
@@ -2501,12 +2595,12 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "scoringPlays",
       "news",
-      "winprobability",
-      "header",
+      "scoringPlays",
       "article",
       "videos",
+      "winprobability",
+      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -2550,8 +2644,8 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "scoringPlays",
+      "news",
       "winprobability",
       "article",
       "videos",
@@ -2612,10 +2706,10 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "videos",
-      "winprobability",
-      "predictor",
       "news",
+      "videos",
+      "predictor",
+      "winprobability",
       "header",
       "wallclockAvailable",
       "meta",
@@ -2667,10 +2761,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ],
       []
      ],
@@ -2704,9 +2798,9 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "predictor",
-      "winprobability",
       "news",
+      "winprobability",
+      "predictor",
       "ticketsInfo",
       "article",
       "videos",
@@ -2893,10 +2987,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ]
      ],
      "lastFiveGamesTeamKeys": [
@@ -2928,9 +3022,9 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
+      "winprobability",
       "news",
       "predictor",
-      "winprobability",
       "ticketsInfo",
       "article",
       "videos",
@@ -3040,15 +3134,15 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
+      "predictor",
+      "winprobability",
       "news",
+      "ticketsInfo",
       "header",
       "article",
       "videos",
       "wallclockAvailable",
-      "predictor",
-      "winprobability",
       "meta",
-      "ticketsInfo",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -3153,9 +3247,9 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
-      "predictor",
       "winprobability",
+      "predictor",
+      "news",
       "ticketsInfo",
       "article",
       "videos",
@@ -3266,15 +3360,15 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
+      "winprobability",
+      "predictor",
       "news",
+      "ticketsInfo",
       "header",
       "article",
       "videos",
       "wallclockAvailable",
-      "predictor",
-      "winprobability",
       "meta",
-      "ticketsInfo",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -3323,10 +3417,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ],
       [
        "id",
@@ -3367,7 +3461,7 @@
      "id": "401913532",
      "game": "UConn @ Illinois",
      "status": 200,
-     "bytes": 128530,
+     "bytes": 128769,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -3383,9 +3477,9 @@
       "predictor",
       "winprobability",
       "ticketsInfo",
-      "header",
       "article",
       "videos",
+      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -3540,11 +3634,11 @@
       "odds",
       "againstTheSpread",
       "news",
-      "plays",
       "winprobability",
+      "plays",
+      "header",
       "article",
       "videos",
-      "header",
       "wallclockAvailable",
       "meta",
       "standings"
