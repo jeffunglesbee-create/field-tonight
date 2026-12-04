@@ -3,8 +3,10 @@
 // words why they have none. It settles the one premise the fixtures cannot: that the relay-SERVED college summary body decodes (`/espn-summary/.../college-football/summary` was a 403 until the
 // relay admitted the hyphen; its body was read only through a probe that truncates at 12 KB, short of the `header` key the decoder needs).
 //
-// Which games: the first CFB row and the first CBB row (with an ESPN event id and both team ids) on the relay's slate for today, then tomorrow, in ET. Only those two are opened: the manifest says so
-// in its `coverage` line (Rule 91), never "the college Dossier works".
+// Which games: the first CFB row and the first CBB row that (a) the relay's slate gives an ESPN event id and both team ids and (b) the PAGE DREW A CARD FOR, today then tomorrow in ET. (b) matters:
+// the page draws college basketball cards only for the owner's conference set (8 cards of 21 relay rows on 2026-12-04), and a Dossier opens from a card, so a row with no card has no Dossier. The
+// first version of this probe picked from the relay's rows alone, chose Prairie View v Jarvis Chrstn (no card), and its drawer never opened: a flaw in the probe, found by the first run and
+// confirmed by `tonight-slate-probe` (CBB 8 cards, 21 rows). Only the two picked games are opened: the manifest says so in its `coverage` line (Rule 91), never "the college Dossier works".
 //
 // Verdicts, never mixed: PASS (every wanted sport's Dossier drew the block with its four rows), NAMED (every Dossier drew the block or a named reason, and at least one named a reason: the note is
 // printed and read by a person, never counted as a pass), NO-GAME (a wanted sport has no pickable row on the slate), FAIL (a Dossier did not open, or drew neither the block nor a reason).
@@ -21,17 +23,24 @@ const WANTED = ['CFB', 'CBB']
 /** The four rows of the "Last five games" block, in the order the Dossier draws them, after its header row. */
 export const RECENT_LABELS = ['Results (oldest first)', 'Record', 'Scored-conceded', 'Latest game']
 
-/** The first row of each wanted sport that can be asked for (an ESPN event id and both ESPN team ids), looking at the days in the order given. `contexts`: [{ day, rows }]. Pure. */
+/** The first row of each wanted sport that can be asked for (an ESPN event id and both ESPN team ids) AND has a card on the page, looking at the days in the order given. `contexts`: [{ day, rows, drawn }],
+ *  `drawn` the game ids of the cards the page drew that day (null when the page could not be read: nothing is drawn). Pure. */
 export const pickGames = (contexts, wanted = WANTED) => {
   const picks = []
-  const seen = Object.fromEntries(wanted.map(s => [s, { rows: 0, askable: 0 }]))
-  for (const { day, rows } of contexts) {
+  const seen = Object.fromEntries(wanted.map(s => [s, { rows: 0, askable: 0, drawn: 0, pickable: 0 }]))
+  for (const { day, rows, drawn } of contexts) {
+    const onPage = new Set(drawn ?? [])
     for (const g of rows ?? []) {
       if (!seen[g.sport]) continue
       seen[g.sport].rows++
       const askable = !!(g.espn_event_id && g.home_team_id && g.away_team_id && g.id)
+      const isDrawn = onPage.has(g.id)
       if (askable) seen[g.sport].askable++
-      if (askable && !picks.some(p => p.sport === g.sport)) picks.push({ sport: g.sport, day, id: g.id, home: g.home, away: g.away, eventId: String(g.espn_event_id) })
+      if (isDrawn) seen[g.sport].drawn++
+      if (askable && isDrawn) {
+        seen[g.sport].pickable++
+        if (!picks.some(p => p.sport === g.sport)) picks.push({ sport: g.sport, day, id: g.id, home: g.home, away: g.away, eventId: String(g.espn_event_id) })
+      }
     }
   }
   return { picks, seen }
@@ -62,12 +71,13 @@ const selfTest = () => {
   const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`) }
   const row = (sport, id, ev = '1', h = '2', a = '3') => ({ sport, id, home: 'H', away: 'A', espn_event_id: ev, home_team_id: h, away_team_id: a })
   // pickGames
-  const day1 = { day: '2026-12-04', rows: [row('NBA', 'n1'), row('CFB', 'c0', null), row('CFB', 'c1'), row('CFB', 'c2'), row('CBB', 'b1', '9', null)] }
-  const day2 = { day: '2026-12-05', rows: [row('CBB', 'b2'), row('CBB', 'b3')] }
+  const day1 = { day: '2026-12-04', rows: [row('NBA', 'n1'), row('CFB', 'c0', null), row('CFB', 'c1'), row('CFB', 'c2'), row('CBB', 'b1', '9', null), row('CBB', 'b0')], drawn: ['n1', 'c0', 'c1', 'c2', 'b1'] }
+  const day2 = { day: '2026-12-05', rows: [row('CBB', 'b2'), row('CBB', 'b3')], drawn: ['b3'] }
   const picked = pickGames([day1, day2])
-  eq('picks the first askable row of each wanted sport, skipping rows with no event id or no team id and other sports', picked.picks.map(p => [p.sport, p.day, p.id]), [['CFB', '2026-12-04', 'c1'], ['CBB', '2026-12-05', 'b2']])
-  eq('counts every row of the wanted sports and the askable ones (the coverage the manifest prints)', picked.seen, { CFB: { rows: 3, askable: 2 }, CBB: { rows: 3, askable: 2 } })
-  eq('no college row at all picks nothing', pickGames([{ day: 'd', rows: [row('NBA', 'n')] }]).picks, [])
+  eq('picks the first row of each wanted sport that is askable AND drawn: not one with no event id, not one with no card (b0, b2: the Prairie View flaw), not another sport', picked.picks.map(p => [p.sport, p.day, p.id]), [['CFB', '2026-12-04', 'c1'], ['CBB', '2026-12-05', 'b3']])
+  eq('counts the rows, the askable ones, the drawn ones and the pickable ones of the wanted sports (the coverage the manifest prints)', picked.seen, { CFB: { rows: 3, askable: 2, drawn: 3, pickable: 2 }, CBB: { rows: 4, askable: 3, drawn: 2, pickable: 1 } })
+  eq('a page that could not be read draws nothing, so nothing is picked', pickGames([{ day: 'd', rows: [row('CFB', 'c1')], drawn: null }]).picks, [])
+  eq('no college row at all picks nothing', pickGames([{ day: 'd', rows: [row('NBA', 'n')], drawn: ['n'] }]).picks, [])
   // classifyRecent
   const good = [['', 'Liberty', 'Jax State'], ['Results (oldest first)', 'W W W W W', 'W W L W W'], ['Record', '5-0', '4-1'], ['Scored-conceded', '204-90', '148-82'], ['Latest game', 'W 52-29 @ X (2026-11-28, NCAAF)', 'W 28-14 @ Y (2026-11-28, NCAAF)']]
   eq('the block with its four rows and a value in both columns is ROWS', classifyRecent({ rows: good, note: '' }), 'ROWS')
@@ -102,16 +112,24 @@ const probe = async () => {
   const days = [et(new Date()), et(new Date(Date.now() + 86400000))]
   const out = { probedAt: new Date().toISOString(), days }
   const contexts = []
+  const browser = await chromium.launch()
   for (const day of days) {
     const r = await fetch(`${RELAY}/context/date/${day}?include=cbb`, { signal: AbortSignal.timeout(40000) }).then(async x => ({ status: x.status, body: await x.json().catch(() => null) })).catch(e => ({ status: 0, body: null, error: String(e) }))
     out[`context_${day}`] = { status: r.status, rows: r.body ? [...(r.body.games?.regular ?? []), ...(r.body.games?.postseason ?? [])].length : null }
-    contexts.push({ day, rows: r.body ? [...(r.body.games?.regular ?? []), ...(r.body.games?.postseason ?? [])] : [] })
+    // the cards the page itself drew that day: the Dossier of a game opens from its card
+    const list = await browser.newPage({ viewport: { width: 1280, height: 1600 } })
+    await list.goto(`${SITE}/?date=${day}`, { waitUntil: 'domcontentloaded' })
+    await list.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
+    await list.waitForTimeout(6000)
+    const drawn = await list.evaluate(() => [...document.querySelectorAll('[data-inspect-btn]')].map(b => b.getAttribute('data-inspect-btn'))).catch(() => null)
+    await list.close()
+    out[`cards_${day}`] = drawn === null ? null : { all: drawn.length, CFB: drawn.filter(i => i.startsWith('CFB_')).length, CBB: drawn.filter(i => i.startsWith('CBB_')).length }
+    contexts.push({ day, rows: r.body ? [...(r.body.games?.regular ?? []), ...(r.body.games?.postseason ?? [])] : [], drawn })
   }
   const { picks, seen } = pickGames(contexts)
   out.seen = seen
-  out.coverage = `opened ${picks.length} of ${Object.values(seen).reduce((n, s) => n + s.rows, 0)} college rows on the slate for ${days.join(' and ')} (the first askable row of each sport only: ${WANTED.map(s => `${s} ${seen[s].askable} askable of ${seen[s].rows}`).join(', ')}). NOT checked: every other college game, live or finished games, other browsers.`
+  out.coverage = `opened ${picks.length} of ${Object.values(seen).reduce((n, s) => n + s.rows, 0)} college rows on the relay's slate for ${days.join(' and ')} (the first pickable row of each sport only; pickable = askable AND a card on the page: ${WANTED.map(s => `${s} ${seen[s].pickable} pickable, ${seen[s].drawn} drawn, ${seen[s].askable} askable of ${seen[s].rows} rows`).join('; ')}). NOT checked: every other college game, live or finished games, other browsers.`
   out.siteVersion = (await fetch(`${SITE}/version.txt`).then(r => r.text()).catch(e => String(e))).trim()
-  const browser = await chromium.launch()
   const games = []
   for (const pick of picks) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 1600 } })
