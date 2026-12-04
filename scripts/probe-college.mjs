@@ -29,19 +29,35 @@ const json = t => { try { return JSON.parse(t) } catch { return null } }
 const days = []
 const rows = { CFB: [], CBB: [] }
 const perDay = []
+const bodies = {}
 for (let n = -8; n <= 6; n++) {
   const day = dayOffset(n); days.push(day)
   const r = await get(`${RELAY}/context/date/${day}?include=cbb`, 40000)
   const j = r.status === 200 ? json(r.text) : null
   if (!j) { perDay.push({ day, status: r.status, note: 'no usable body' }); continue }
   const games = [...(j.games?.regular || []), ...(j.games?.postseason || [])]
+  bodies[day] = j
   const d = { day, status: 200 }
   for (const s of ['CFB', 'CBB']) {
     const g = games.filter(x => x.sport === s)
     d[s] = { rows: g.length, withBothTeamIds: g.filter(x => x.home_team_id && x.away_team_id).length, withEventId: g.filter(x => x.espn_event_id).length }
-    for (const x of g) rows[s].push({ day, id: String(x.espn_event_id ?? ''), home: x.home, away: x.away, homeId: x.home_team_id ? String(x.home_team_id) : null, awayId: x.away_team_id ? String(x.away_team_id) : null, state: x.finalized_at ? 'final' : 'open' })
+    for (const x of g) rows[s].push({ day, id: String(x.espn_event_id ?? ''), home: x.home, away: x.away, homeId: x.home_team_id ? String(x.home_team_id) : null, awayId: x.away_team_id ? String(x.away_team_id) : null, state: x.finalized_at ? 'final' : 'open', raw: x })
   }
   perDay.push(d)
+}
+
+// The FIXTURE DAY: the latest day of the window with a CFB row that carries both team ids (the games a viewer can open today). The slate subsets written below hold that day's rows byte for byte (the first six with both ids per sport), and the standings subsets below keep THOSE rows' teams, so a render check can open a Dossier on a fixture row and find both teams in the table (or, for a team the
+// table does not hold, see that said).
+const fixtureDay = [...days].reverse().find(d => rows.CFB.some(x => x.day === d && x.homeId && x.awayId)) ?? null
+const fixtureRows = { CFB: rows.CFB.filter(x => x.day === fixtureDay && x.homeId && x.awayId).slice(0, 6), CBB: rows.CBB.filter(x => x.day === fixtureDay && x.homeId && x.awayId).slice(0, 6) }
+const fixtureFiles = []
+if (fixtureDay) for (const s of ['CFB', 'CBB']) {
+  const j = bodies[fixtureDay]
+  const kept = fixtureRows[s].map(x => x.raw)
+  const body = { ...j, games: { ...j.games, regular: kept, postseason: [] }, briefs: [], series: [], standings: j.standings ?? [] }
+  const file = `context-${fixtureDay}-${s.toLowerCase()}-subset.json`
+  writeFileSync(`${outDir}/${file}`, JSON.stringify(body))
+  fixtureFiles.push({ file, rows: kept.length, bytes: JSON.stringify(body).length })
 }
 
 // ── 2. STANDINGS and 3. JOIN ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -112,11 +128,11 @@ for (const [s, cfg] of Object.entries(SPORTS)) {
   rec.join.bothAbsent = slate.filter(x => !idSet.has(x.homeId) && !idSet.has(x.awayId)).length
   rec.join.onlyAwayAbsent = slate.filter(x => idSet.has(x.homeId) && !idSet.has(x.awayId)).length
   rec.join.onlyHomeAbsent = slate.filter(x => !idSet.has(x.homeId) && idSet.has(x.awayId)).length
-  // A SUBSET fixture: the teams the newest slate rows name (byte for byte), padded to 12 with the first entries in document order. Nothing invented; the rest of the list is dropped.
-  // At most 12 teams (the newest slate rows first), so the fixture stays small: a standings entry is ~18 KB.
+  // A SUBSET fixture: the teams of the FIXTURE rows above (byte for byte), padded to 12 with the first entries in document order. Nothing invented; the rest of the list is dropped.
   const byId = new Map(all.map(x => [String(x.e.team?.id), x.e]))
   const keep = new Set()
-  for (const row of [...rows[s]].sort((a, b) => b.day.localeCompare(a.day))) for (const id of [row.homeId, row.awayId]) if (id && byId.has(id) && keep.size < 12) keep.add(byId.get(id))
+  for (const row of fixtureRows[s]) for (const id of [row.homeId, row.awayId]) if (id && byId.has(id) && keep.size < 12) keep.add(byId.get(id))
+  rec.fixture = { day: fixtureDay, rows: fixtureRows[s].length, teamsOfTheRowsInTheTable: keep.size, idsOfTheRowsNotInTheTable: fixtureRows[s].flatMap(x => [x.homeId, x.awayId]).filter(id => !byId.has(id)) }
   for (const { e } of all) { if (keep.size >= 12) break; keep.add(e) }
   const cut = node => ({ ...node, ...(node.standings ? { standings: { ...node.standings, entries: node.standings.entries.filter(e => keep.has(e)) } } : {}), ...(node.children ? { children: node.children.map(cut) } : {}) })
   const sub = cut(j)
@@ -168,9 +184,12 @@ const coverage = {
   note: `slate window ${days[0]}..${days[days.length - 1]} (${days.length} days): CFB ${rows.CFB.length} rows (${rows.CFB.filter(x => x.homeId && x.awayId).length} with both team ids), CBB ${rows.CBB.length} rows (${rows.CBB.filter(x => x.homeId && x.awayId).length} with both team ids); `
     + `summaries: CFB ${summaries.CFB.answered} of ${summaries.CFB.requested} answered, ${summaries.CFB.withSeasonseries} with seasonseries, ${summaries.CFB.withLastFiveGames} with lastFiveGames; CBB ${summaries.CBB.answered} of ${summaries.CBB.requested} answered, ${summaries.CBB.withSeasonseries} with seasonseries, ${summaries.CBB.withLastFiveGames} with lastFiveGames (per sport: up to 8 not-yet-finalized slate rows, nearest day first, and up to 2 finals; not every game)`,
 }
+coverage.fixtureDay = fixtureDay
+coverage.fixtureFiles = fixtureFiles
 writeFileSync('outbox/probe-college-latest.json', JSON.stringify({ capturedAt: new Date().toISOString(), coverage, perDay, standings, summaries }, null, 1))
 
 console.log(coverage.note)
+console.log(`fixture day ${fixtureDay}: ${fixtureFiles.map(f => `${f.file} (${f.rows} rows, ${f.bytes} bytes)`).join('; ') || 'none'}`)
 for (const d of perDay) console.log(`${d.day} ${d.status} CFB ${JSON.stringify(d.CFB ?? null)} CBB ${JSON.stringify(d.CBB ?? null)}`)
 for (const [s, r] of Object.entries(standings)) {
   console.log(`${s} standings ${r.path} status ${r.status} ${r.bytes} bytes; ${r.teams ?? '?'} teams (${r.uniqueTeamIds ?? '?'} unique ids), ${r.statTypeCount ?? '?'} stat types; on every entry: ${(r.typesOnEveryEntry || []).length}; on some only: ${(r.typesOnSomeEntries || []).join(', ') || 'none'}`)
