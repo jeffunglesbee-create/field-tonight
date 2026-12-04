@@ -454,7 +454,7 @@ Owner: "quickly decide how to differentiate Inter Milan (Often referred to as In
 - Suite 1227 to 1230. Three rows added, each red before the fix and green after: `Splits.standingsFor` Serie A (Milan v Inter Milan placed #4 and #3, every number read from the raw JSON), the Serie A tab's pills (three slates: Inter only, Milan only, both; the mustFail row is Milan given Inter's game), and `Tables.placeAmong` (seven cases: exact, trimmed and case-folded, suffix fallback "AC Milan", prefix fallback "Inter", still ambiguous when nothing is exact, empty name places nowhere). Three older `tonightGame` rows changed only to pass the table's team list.
 - Mutations: 8 run, 8 CAUGHT, each by the row its `caughtBy` names, each restored byte-identical (2 re-anchored because the filter line and the call text changed: `tonight-tables-tonight-ignores-league`, `tonight-nfl-std-tables-tonight-wrong-league`; 6 new: exact ignored, comparison not case-folded, empty name places, pill claimed by the whole-word rule again, soccer row sees only itself, standings block back on the whole-word rule). The record is 1077 of 1077, anchors 1077 of 1077 exactly once.
 
-**Not verified.** In a browser, and on the deployed page: no probe reads a Serie A Dossier, and the suite holds the logic against the real capture, not the rendered page. The `teams` list in the NBA, NHL, NFL and MLS builders: no real table of those has a pair, so a mutation giving them `[ r.Team ]` would survive, and none was added (a check that cannot fail does not go in). It is the same call the soccer builder makes, which is checked.
+**Not verified (at the time; settled by the probe below, run 47386164187).** In a browser, and on the deployed page: no probe reads a Serie A Dossier, and the suite holds the logic against the real capture, not the rendered page. The `teams` list in the NBA, NHL, NFL and MLS builders: no real table of those has a pair, so a mutation giving them `[ r.Team ]` would survive, and none was added (a check that cannot fail does not go in). It is the same call the soccer builder makes, which is checked.
 
 ## The Serie A Dossier probe (slice 4g, 2026-12-04)
 
@@ -478,11 +478,27 @@ It reaches every sport label with a space (Serie A, La Liga, Ligue 1, and any ot
 
 **Not verified, and what would settle each.**
 
-- Whether the LIVE relay still serves a past day's Serie A rows. Settled by the runner record: `NO-GAME` or `NO-MILAN-GAME` there would say so, and `coverage` and `perDay` in the manifest give the days and row counts.
-- Whether the deployed page is this build. The manifest records `siteVersion` (the page's `version.txt`); compare it with the commit the run was dispatched from.
+- ~~Whether the LIVE relay still serves a past day's Serie A rows.~~ Settled by the first runner run (below): it does, for 5 of the 12 days searched.
+- ~~Whether the deployed page is this build.~~ Settled: the record's `siteVersion` is `a938d8d628ac11916f6810dfcc83d9aeccead529`, the Milan fix.
 - Live ESPN behaviour the captures do not show (a table fetch that fails, a table whose names differ from the 2026-12-03 capture). The dry run mocks one real table.
 - Other browsers and widths: one Chromium, 1280 px wide.
 - The 23 breaks cover the pure functions. The browser half's selectors are checked by the pre-fix FAIL, which breaks the page rather than the probe, not by breaking each selector.
+
+### The first live run (probe run 47386164187, probe at `9b7240e`, live page `a938d8d628ac11916f6810dfcc83d9aeccead529`, record `abe8868`): PASS
+
+Dispatched from `9b7240e`, the day the probe landed (2026-12-04). Every step green, the probe step exited 0, and the manifest says `verdict: PASS`. Coverage as the manifest prints it: opened 3 of 11 Serie A rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); rows naming Milan 1, naming Inter Milan 1, both drawn.
+
+| game | day | standings | `Table` cells vs the relay-table oracle | goals block | pills (Milan / Inter Milan rows) |
+|---|---|---|---|---|---|
+| Cagliari v Milan | 11-30 | ROWS | `#12`, `#4` = oracle `12`, `4`: OK | ROWS | OK: Milan's row carries this game, Inter Milan's carries none |
+| Inter Milan v Genoa | 11-28 | ROWS | `#3`, `#11` = oracle `3`, `11`: OK | NAMED-NO-IDS ("the slate row carries no team ids", as predicted) | OK: Inter Milan's row carries this game, Milan's carries none |
+| Bologna v AS Roma (control) | 12-04 | ROWS | `#9`, `#2` = oracle `9`, `2`: OK | ROWS | not applicable |
+
+That is the Milan fix read on the deployed page: each club places on its own row (`#4` and `#3`, the numbers the 2026-12-03 capture gives), and each pill points at its own game in both directions. Days with a Serie A row on the relay's slate: 11-27 (1), 11-28 (3), 11-29 (4), 11-30 (2), 12-04 (1); the other seven days the relay's slate held none (123, 55, 111, 114, 41, 46 and 37 rows in all, none Serie A). I do not know whether Serie A played on those days, only that the slate held no row for it.
+
+**The deep-link defect, now measured live:** `deepLinks` in the record has `opened: false` for all three picks (ids `Serie A_2026-11-30_e401875019`, `Serie A_2026-11-28_e401874977`, `Serie A_2026-12-04_e401874984`), and every Dossier was then opened by clicking the card. The live page has the defect the built page has. Unfixed; awaiting the owner's say-so.
+
+**Still not verified:** other browsers and widths (one Chromium, 1280 px); any day outside the window; Serie A rows on a day the relay holds more than two Milan-named games (here: one each); a live table fetch that fails (the run's table read was fine).
 
 ## Still to do
 
