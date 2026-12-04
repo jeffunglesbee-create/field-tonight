@@ -108,9 +108,22 @@ let teamMatches (gameTeam: string) (rowTeam: string) : bool =
     let r = rowTeam.Trim().ToLowerInvariant()
     g <> "" && r <> "" && (g = r || r.EndsWith(" " + g) || g.EndsWith(" " + r) || r.StartsWith(g + " ") || g.StartsWith(r + " "))
 
-/// The slate game a team plays in tonight, if exactly one of this league's games names it.
-let tonightGame (league: League) (games: Game list) (team: string) : string option =
-    match games |> List.filter (fun g -> g.Sport = sportOf league && (teamMatches g.Home team || teamMatches g.Away team)) with
+/// Which of a table's candidates a slate team name names. A name that EQUALS a candidate's (trimmed, case-insensitive) belongs to that candidate alone; only a name equal to none falls back to
+/// `teamMatches`, and is as ambiguous as that rule leaves it (nothing fuzzier). ESPN's Serie A table has a row "Milan" (AC Milan) and a row "Inter Milan", and each is a whole-word suffix of the
+/// other's name, so before this the slate's "Milan" and its "Inter Milan" each matched BOTH rows (measured 2026-12-04 on the real capture): the standings block refused both clubs as
+/// "names more than one row", and a Tonight pill could land on the other club's game. Of 16 real table captures (360 names) that one pair is the only name pair where either is a whole-word piece of the other,
+/// so for every other table this gives the answer `teamMatches` alone did.
+let placeAmong (nameOf: 'a -> string) (candidates: 'a list) (slateName: string) : 'a list =
+    let g = slateName.Trim().ToLowerInvariant()
+    match candidates |> List.filter (fun c -> g <> "" && g = (nameOf c).Trim().ToLowerInvariant()) with
+    | [] -> candidates |> List.filter (fun c -> teamMatches slateName (nameOf c))
+    | exact -> exact
+
+/// The slate game a table row's team plays in tonight, if exactly one of this league's games names it. `tableTeams` is every team of the table: a slate side that is exactly ANOTHER row's name is
+/// that row's, so Milan's row does not claim "Inter Milan"'s game.
+let tonightGame (league: League) (games: Game list) (tableTeams: string list) (team: string) : string option =
+    let names (side: string) = placeAmong id tableTeams side |> List.contains team
+    match games |> List.filter (fun g -> g.Sport = sportOf league && (names g.Home || names g.Away)) with
     | [ g ] -> Some g.Id
     | _ -> None
 
@@ -118,6 +131,7 @@ let private signed (n: int) = if n > 0 then sprintf "+%d" n else string n
 
 /// A soccer league table (the EPL or a UEFA league phase) in the feed's own order (ESPN serves it ranked).
 let private soccer (league: League) (games: Game list) (heading: string) (cut: int list) (rows: Forecast.TableRow list) : Section list =
+    let teams = rows |> List.map (fun r -> r.Team)
     [ { Heading = heading
         Columns = [ "P"; "GD"; "PTS"; "GF-GA" ]
         CutlineAfter = cut
@@ -127,7 +141,7 @@ let private soccer (league: League) (games: Game list) (heading: string) (cut: i
               { Rank = i + 1
                 Team = r.Team
                 Cells = [ string r.Played; signed (r.GoalsFor - r.GoalsAgainst); string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
-                Tonight = tonightGame league games r.Team }) } ]
+                Tonight = tonightGame league games teams r.Team }) } ]
 
 let ofEpl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Epl games "Premier League" [] rows
 
@@ -138,6 +152,7 @@ let ofUcl (games: Game list) (rows: Forecast.TableRow list) : Section list = soc
 let ofDomestic (league: League) (heading: string) (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer league games heading [] rows
 
 let ofNba (games: Game list) (rows: NbaRow list) : Section list =
+    let teams = rows |> List.map (fun r -> r.Team)
     rows
     |> List.groupBy (fun r -> r.Conference)
     |> List.map (fun (conf, rs) ->
@@ -151,9 +166,10 @@ let ofNba (games: Game list) (rows: NbaRow list) : Section list =
                 { Rank = r.Seed
                   Team = r.Team
                   Cells = [ sprintf "%d-%d" r.Wins r.Losses; sprintf "%.3f" r.WinPct; sprintf "%g" r.GamesBehind; sprintf "%+.1f" r.Diff; r.LastTen ]
-                  Tonight = tonightGame Nba games r.Team }) })
+                  Tonight = tonightGame Nba games teams r.Team }) })
 
 let ofNhl (games: Game list) (rows: NhlRow list) : Section list =
+    let teams = rows |> List.map (fun r -> r.Team)
     rows
     |> List.groupBy (fun r -> r.Conference)
     |> List.map (fun (conf, rs) ->
@@ -167,11 +183,12 @@ let ofNhl (games: Game list) (rows: NhlRow list) : Section list =
                 { Rank = i + 1
                   Team = r.Team
                   Cells = [ string r.GamesPlayed; sprintf "%d-%d-%d" r.Wins r.Losses r.OtLosses; string r.Points; signed r.GoalDiff; r.LastTen; r.Streak ]
-                  Tonight = tonightGame Nhl games r.Team }) })
+                  Tonight = tonightGame Nhl games teams r.Team }) })
 
 /// The NFL: two conferences of 16, in playoff-seed order (the seed IS the rank). The record carries the tie count only when there is one ("7-3-1"); home, road, win percentage and streak are
 /// ESPN's own text. No cutline: the seven playoff places are not in the feed and were not ruled.
 let ofNfl (games: Game list) (rows: NflRow list) : Section list =
+    let teams = rows |> List.map (fun r -> r.Team)
     rows
     |> List.groupBy (fun r -> r.Conference)
     |> List.map (fun (conf, rs) ->
@@ -186,9 +203,10 @@ let ofNfl (games: Game list) (rows: NflRow list) : Section list =
                 { Rank = r.Seed
                   Team = r.Team
                   Cells = [ record; r.WinPct; r.Home; r.Road; string r.PointsFor; string r.PointsAgainst; signed r.Diff; r.Streak ]
-                  Tonight = tonightGame Nfl games r.Team }) })
+                  Tonight = tonightGame Nfl games teams r.Team }) })
 
 let ofMls (games: Game list) (rows: MlsRow list) : Section list =
+    let teams = rows |> List.map (fun r -> r.Team)
     rows
     |> List.groupBy (fun r -> r.Conference)
     |> List.map (fun (conf, rs) ->
@@ -202,7 +220,7 @@ let ofMls (games: Game list) (rows: MlsRow list) : Section list =
                 { Rank = r.Rank
                   Team = r.Team
                   Cells = [ string r.Played; sprintf "%d-%d-%d" r.Wins r.Ties r.Losses; signed r.GoalDiff; string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
-                  Tonight = tonightGame Mls games r.Team }) })
+                  Tonight = tonightGame Mls games teams r.Team }) })
 
 /// Decode a league's body and build its sections. A body that does not decode is an `Error` with the decoder's own reason, never an empty table.
 let build (league: League) (games: Game list) (body: string) : Result<Section list, string> =

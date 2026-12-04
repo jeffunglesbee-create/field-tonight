@@ -226,7 +226,7 @@ Premises tried first, each with the one command that refuted or confirmed it:
 | premise | command | result |
 |---|---|---|
 | the slate's team ids place every soccer club | cross-tab of every captured soccer slate row against the table's `team.id` | the id join places 69 of the 69 rows that carry ids; the name join places 161 of 172 rows (header of `Standings.fs`). Slate rows carry ids only from the 2026-11-29 captures on, so a row without them says so and is not retried by name |
-| the name join places the clubs of the five new leagues | `Tables.teamMatches` over the 12-03 captures | 102 of 104 placed; the two misses are Serie A's "Milan" and "Inter Milan", which are ambiguous. The Dossier's "In the standings" block and the Stats card's table rows still use the name join, so those two clubs get a named note and the id-joined rows (goals per game, FPL) still draw |
+| the name join places the clubs of the five new leagues | `Tables.teamMatches` over the 12-03 captures | 102 of 104 placed; the two misses are Serie A's "Milan" and "Inter Milan", which are ambiguous (settled 2026-12-04 without ids: see "Milan and Inter Milan (slice 4f)"). The Dossier's "In the standings" block and the Stats card's table rows still use the name join, so those two clubs get a named note and the id-joined rows (goals per game, FPL) still draw |
 | FPL's player goals add up to the table's goals for | summed `goals_scored` per club against `pointsFor` | REFUTED for 11 of 20 clubs (cause not investigated). The row is labelled "Players' goals", not "goals" |
 | a club's rank is its place in the file | compared `rank` with the feed position | for MLS the Standings tab shows ESPN's `rank` stat, not the position (Houston is 7th in the file and "#5"). For Spurs and Fulham the two are equal on both eng.1 captures (11 and 17 on 12-03, 8 and 17 on 12-01) |
 | every club has played the same number of games | read `gamesPlayed` | REFUTED: Tottenham and Fulham 12, the rest of the Premier League 13 on the 12-03 capture. Goals are per game played; a club with no game played is left out of the ranking and says so |
@@ -260,7 +260,7 @@ NOT verified: the deployed page (nothing deploys until CI does it for this commi
 
 Owner decisions this slice leaves open, each with what it costs:
 
-1. Serie A's "Milan" and "Inter Milan" cannot be placed by name. Carrying the ESPN team id in the standings `Section` rows would fix it for the table rows and the Stats card (a change to `Tables.fs` and the Dossier's standings block).
+1. (SETTLED 2026-12-04 by an exact-name rule instead; see "Milan and Inter Milan (slice 4f)". What follows is the option as it was put.) Serie A's "Milan" and "Inter Milan" cannot be placed by name. Carrying the ESPN team id in the standings `Section` rows would fix it for the table rows and the Stats card (a change to `Tables.fs` and the Dossier's standings block).
 2. The Standings `L5` column has no slate-wide source (slice 2 note, unchanged).
 3. College basketball's standings payload is 6.1 MB (slice 4); the relay's `espnSummaryAllowed` needs hyphenated sport names after a runner probe (slice 4).
 4. Whether to spend the runner minutes on a full 993-entry mutation run to re-record every verdict (`mutation-run.yml`, 14 shards).
@@ -435,6 +435,27 @@ Checked how:
 Not checked, and what would settle each: the deployed page (the done condition below, re-run after the deploy); `NeutralSite` for the other sports sharing this decoder (an NFL game abroad, a soccer cup final): the guard now accepts `vs` on either side for them too, and no live capture of such a game has been read; the unread `vs`/home games; the render check cannot see a `vs`-while-away game as the LATEST game (Duke's latest is `@`), so the display word for that case is held by the suite row and its mutation, not by a browser check.
 
 
+## Milan and Inter Milan (slice 4f, 2026-12-04)
+
+Owner: "quickly decide how to differentiate Inter Milan (Often referred to as Inter) and AC Milan (often referred to as Milan)".
+
+**Decision: an exact name beats the whole-word rule.** A slate name that equals a table row's name (trimmed, any case) belongs to that row alone. Only a name equal to none of them falls back to `Tables.teamMatches`, with the ambiguity that rule always had. No club table, no alias list, no ids needed.
+
+**Measured first (probe, not reading).** ESPN's Serie A table (`standings-ita1-2026-12-03.json`) names the two clubs `shortDisplayName` "Inter Milan" (id 110, #3, 13 played, +19, 32 points, 36-17) and "Milan" (id 103, #4, +15, 30 points, 29-14). The slate says "Inter Milan" (2026-11-28, that row carries NO team ids) and "Milan" (2026-11-30, id 103). On the real table, through the compiled `Tables.teamMatches`: "Milan" matches `["Inter Milan","Milan"]` and "Inter Milan" matches `["Inter Milan","Milan"]`, so `Splits.standingsFor` refused both clubs ("names more than one row of the table"). The id join (`Soccer.fs`) was never ambiguous, but it would not have helped the Inter Milan row of 11-28, which has no ids.
+
+**The same defect the other way round.** `Tables.tonightGame` asks, for each table row, which slate game names it. Row "Milan" matches a game that says "Inter Milan", so with only Inter Milan playing, Milan's row would carry Inter's game as its `Tonight` pill. `tonightGame` now takes the table's team list and a row claims a slate side only if that side places on it (`placeAmong`), so "Inter Milan" is Inter's row, not Milan's.
+
+**Premise attempts.** (1) "Exact-first changes no other club": by construction it equals the old rule on any table with no two row names where one is a whole-word piece of the other. Counted over 16 of the 17 standings captures in `test/fixtures` (360 names; the NHL capture is a different shape and gave 0 names under that count): exactly one such pair, Inter Milan ~ Milan. Not measured: the NHL table, and any table not yet captured. (2) "The reverse direction was also wrong": the new Serie A pill row was red on the code before the fix (the run printed the row as failed, not which of its three cases), and the two joins were read, not stepped, to see why.
+
+**Scope.** Changed: `Tables.placeAmong` (new), `Tables.tonightGame` (signature: the table's team list) and its five call sites, and `Splits.standingsFor`'s row finder. Not changed: `Clash.findRow`, which has the same whole-word predicate and serves the NBA, NHL, NFL and English-stakes joins; no table it reads has a pair (the count above), so a change there would be unprompted (Rule 69). If a pair appears in one of those tables, the fix is the same function.
+
+**Checked how.**
+
+- Suite 1227 to 1230. Three rows added, each red before the fix and green after: `Splits.standingsFor` Serie A (Milan v Inter Milan placed #4 and #3, every number read from the raw JSON), the Serie A tab's pills (three slates: Inter only, Milan only, both; the mustFail row is Milan given Inter's game), and `Tables.placeAmong` (seven cases: exact, trimmed and case-folded, suffix fallback "AC Milan", prefix fallback "Inter", still ambiguous when nothing is exact, empty name places nowhere). Three older `tonightGame` rows changed only to pass the table's team list.
+- Mutations: 8 run, 8 CAUGHT, each by the row its `caughtBy` names, each restored byte-identical (2 re-anchored because the filter line and the call text changed: `tonight-tables-tonight-ignores-league`, `tonight-nfl-std-tables-tonight-wrong-league`; 6 new: exact ignored, comparison not case-folded, empty name places, pill claimed by the whole-word rule again, soccer row sees only itself, standings block back on the whole-word rule). The record is 1077 of 1077, anchors 1077 of 1077 exactly once.
+
+**Not verified.** In a browser, and on the deployed page: no probe reads a Serie A Dossier, and the suite holds the logic against the real capture, not the rendered page. The `teams` list in the NBA, NHL, NFL and MLS builders: no real table of those has a pair, so a mutation giving them `[ r.Team ]` would survive, and none was added (a check that cannot fail does not go in). It is the same call the soccer builder makes, which is checked.
+
 ## Still to do
 
-Slices 1 (NFL), 2 (ESPN match summary), 3 (soccer) and 4 (college football and basketball) are built, and slice 4 is checked on the deployed page (the third live run above). Open: the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07, the first Monday recent-EPA run is 2026-12-07 07:30 UTC), and four owner decisions (the Serie A Milan name join, a Standings `L5` column, whether to spend runner minutes on a full 14-shard mutation re-record, and the relay deploy's STRUCTURAL 6 timeout: re-run or wait for the next push to `src/`).
+Slices 1 (NFL), 2 (ESPN match summary), 3 (soccer) and 4 (college football and basketball) are built, and slice 4 is checked on the deployed page (the third live run above). Open: the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07, the first Monday recent-EPA run is 2026-12-07 07:30 UTC), and three owner decisions (a Standings `L5` column, whether to spend runner minutes on a full 14-shard mutation re-record, and the relay deploy's STRUCTURAL 6 timeout: re-run or wait for the next push to `src/`).

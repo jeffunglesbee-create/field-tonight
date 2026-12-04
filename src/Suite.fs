@@ -7244,6 +7244,14 @@ let private splitsRows () =
           ("Bayern Munich", "Arsenal",
            Some("ESPN", [ ("Table", "#7", "#15"); ("Played", "5", "5"); ("Goal diff", "+5", "+6"); ("Points", "11", "8"); ("Goals for-against", "9-4", "13-7") ]))
 
+      Verify.check "Splits.standingsFor Serie A: \"Milan\" (AC Milan, #4) and \"Inter Milan\" (#3) each place on their OWN row though each name is a whole-word suffix of the other's (real ESPN capture of 2026-12-03, every value read from the raw JSON)"
+          (fun (home: string, away: string, want: (string * (string * string * string) list) option) ->
+              cells (Splits.standingsFor (tableState Tables.SerieA (Fixtures.soccerTable "ita.1")) Sport.SerieA home away) = want)
+          ("Milan", "Inter Milan",
+           Some("ESPN", [ ("Table", "#4", "#3"); ("Played", "13", "13"); ("Goal diff", "+15", "+19"); ("Points", "30", "32"); ("Goals for-against", "29-14", "36-17") ]))
+          ("Inter Milan", "Milan",
+           Some("ESPN", [ ("Table", "#4", "#3"); ("Played", "13", "13"); ("Goal diff", "+15", "+19"); ("Points", "30", "32"); ("Goals for-against", "29-14", "36-17") ]))
+
       Verify.check "Splits.standingsFor: a table not read, or failed, or a team it cannot place is Cannot with the reason (never a row of blanks)"
           (fun (state: Tables.League -> Splits.StandingsState) ->
               match Splits.standingsFor state Sport.NHL "Bruins" "Flyers" with
@@ -7902,6 +7910,7 @@ let private tablesRows () =
     let built league body = Tables.build league slate body
     let sections league body = match built league body with Ok s -> s | Error why -> failwith why
     let rowsOf (secs: Tables.Section list) = secs |> List.collect (fun s -> s.Rows)
+    let nbaTeams = [ "Miami Heat"; "Boston Celtics"; "Boston Bruins"; "New York Knicks" ]
 
     [ Verify.check "Tables.build NBA: the real capture is two conferences of 15 teams, ranked by seed from 1"
           (fun (conf: int, perConf: int) ->
@@ -7957,17 +7966,17 @@ let private tablesRows () =
           Tables.Nba
 
       Verify.check "Tables: a team playing on tonight's slate carries its game (NBA nickname matches the full name in the table)"
-          (fun (team: string) -> Tables.tonightGame Tables.Nba slate team = Some "n1")
+          (fun (team: string) -> Tables.tonightGame Tables.Nba slate nbaTeams team = Some "n1")
           "Miami Heat"
           "Boston Bruins"
 
       Verify.check "Tables: a Tonight pill is a game of THAT league (a Celtics game is not an NHL row)"
-          (fun (league: Tables.League) -> (Tables.tonightGame league slate "Boston Celtics").IsSome)
+          (fun (league: Tables.League) -> (Tables.tonightGame league slate nbaTeams "Boston Celtics").IsSome)
           Tables.Nba
           Tables.Nhl
 
       Verify.check "Tables: a team that two of the slate's games both name has no pill (a pill that opens one of two games would be a guess)"
-          (fun (twice: bool) -> (Tables.tonightGame Tables.Nba (if twice then slate @ [ game "n2" Sport.NBA "Heat" "Knicks" ] else slate) "Miami Heat").IsSome)
+          (fun (twice: bool) -> (Tables.tonightGame Tables.Nba (if twice then slate @ [ game "n2" Sport.NBA "Heat" "Knicks" ] else slate) nbaTeams "Miami Heat").IsSome)
           false
           true
 
@@ -7981,10 +7990,34 @@ let private tablesRows () =
           ("Minnesota United FC", "Minnesota")
           ("Minnesota United FC", "Minn")
 
+      Verify.check "Tables.placeAmong: a name equal to a candidate's is that candidate alone (trimmed, any case), a name equal to none falls back to the whole-word rule and stays as ambiguous as it was, an empty name places nowhere (the real Serie A names: \"Milan\" and \"Inter Milan\" are each a whole-word suffix of the other's)"
+          (fun (cases: (string * string list * string list) list) ->
+              cases |> List.forall (fun (name, among, want) -> Tables.placeAmong (fun (n: string) -> n) among name = want))
+          [ ("Milan", [ "Inter Milan"; "Milan" ], [ "Milan" ])
+            ("Inter Milan", [ "Inter Milan"; "Milan" ], [ "Inter Milan" ])
+            ("  MILAN ", [ "Inter Milan"; "Milan" ], [ "Milan" ])
+            ("AC Milan", [ "Inter Milan"; "Milan" ], [ "Milan" ])
+            ("Inter", [ "Inter Milan"; "Milan" ], [ "Inter Milan" ])
+            ("Milan", [ "Inter Milan"; "AC Milan" ], [ "Inter Milan"; "AC Milan" ])
+            ("", [ "Milan"; "" ], []) ]
+          [ ("Milan", [ "Inter Milan"; "Milan" ], [ "Inter Milan"; "Milan" ]) ]
+
       Verify.check "Tables.teamMatches: a different club that merely starts with the same word is not matched by a longer name"
           (fun (a: string, b: string) -> not (Tables.teamMatches a b))
           ("Manchester City", "Manchester United")
           ("Minnesota United FC", "Minnesota")
+
+      Verify.check "Tables, the Serie A tab: \"Milan\" and \"Inter Milan\" each carry only their OWN game's Tonight pill, and Milan is not given Inter Milan's game when only Inter Milan plays, nor Inter Milan Milan's (real ESPN capture; the slate names are the real 2026-11-28 and 2026-11-30 ones)"
+          (fun (cases: (Desk.Game list * (string * string option) list) list) ->
+              cases
+              |> List.forall (fun (games, wants) ->
+                  match Tables.build Tables.SerieA games (Fixtures.soccerTable "ita.1") with
+                  | Ok secs -> wants |> List.forall (fun (club, want) -> secs |> rowsOf |> List.tryFind (fun r -> r.Team = club) |> Option.map (fun r -> r.Tonight) = Some want)
+                  | Error _ -> false))
+          [ ([ game "i1" Sport.SerieA "Inter Milan" "Genoa" ], [ ("Inter Milan", Some "i1"); ("Milan", None) ])
+            ([ game "i2" Sport.SerieA "Cagliari" "Milan" ], [ ("Milan", Some "i2"); ("Inter Milan", None) ])
+            ([ game "i1" Sport.SerieA "Inter Milan" "Genoa"; game "i2" Sport.SerieA "Cagliari" "Milan" ], [ ("Inter Milan", Some "i1"); ("Milan", Some "i2") ]) ]
+          [ ([ game "i1" Sport.SerieA "Inter Milan" "Genoa" ], [ ("Milan", Some "i1") ]) ]
 
       Verify.check "Tables.defaultLeague: the first league (in tab order) with a game tonight, else the NBA"
           (fun (games: Desk.Game list, want: Tables.League) -> Tables.defaultLeague games = want)

@@ -98,7 +98,7 @@ let standingsFor (state: Tables.League -> StandingsState) (sport: Sport) (home: 
         | StandingsFailed why -> Cannot(sprintf "%s standings (%s)" (Tables.label league) why)
         | StandingsLoaded sections ->
             let find (team: string) : Result<Tables.Section * Tables.Row, string> =
-                match [ for s in sections do for r in s.Rows do if Tables.teamMatches team r.Team then yield (s, r) ] with
+                match Tables.placeAmong (fun (_, r: Tables.Row) -> r.Team) [ for s in sections do for r in s.Rows -> (s, r) ] team with
                 | [ one ] -> Ok one
                 | [] -> Error(sprintf "%s is not in the table" team)
                 | _ -> Error(sprintf "%s names more than one row of the table" team)

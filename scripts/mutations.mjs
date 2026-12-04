@@ -4778,8 +4778,8 @@ export const MUTATIONS = [
   "id": "tonight-tables-tonight-ignores-league",
   "file": "src/Tables.fs",
   "claim": "a Tonight pill is a game of that league",
-  "find": "    match games |> List.filter (fun g -> g.Sport = sportOf league && (teamMatches g.Home team || teamMatches g.Away team)) with",
-  "replace": "    match games |> List.filter (fun g -> (teamMatches g.Home team || teamMatches g.Away team)) with",
+  "find": "    match games |> List.filter (fun g -> g.Sport = sportOf league && (names g.Home || names g.Away)) with",
+  "replace": "    match games |> List.filter (fun g -> (names g.Home || names g.Away)) with",
   "caughtBy": "game of THAT league",
   "origin": "field-tonight"
  },
@@ -6641,8 +6641,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-std-tables-tonight-wrong-league",
   "file": "src/Tables.fs",
   "claim": "an NFL row finds its game among the NBA's",
-  "find": "Tonight = tonightGame Nfl games r.Team",
-  "replace": "Tonight = tonightGame Nba games r.Team",
+  "find": "Tonight = tonightGame Nfl games teams r.Team",
+  "replace": "Tonight = tonightGame Nba games teams r.Team",
   "caughtBy": "carry its Tonight pill",
   "origin": "field-tonight"
  },
@@ -9362,6 +9362,60 @@ export const MUTATIONS = [
   "find": "(match g.Played with EspnSummary.AtHome | EspnSummary.NeutralSite -> \"vs\" | EspnSummary.OnRoad -> \"@\")",
   "replace": "(match g.Played with EspnSummary.AtHome -> \"vs\" | EspnSummary.NeutralSite | EspnSummary.OnRoad -> \"@\")",
   "caughtBy": "a latest game ESPN writes as",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-placeamong-exact-ignored",
+  "file": "src/Tables.fs",
+  "claim": "an exact name no longer beats the whole-word rule, so \"Milan\" names both Serie A rows again",
+  "find": "    | exact -> exact",
+  "replace": "    | _ -> candidates |> List.filter (fun c -> teamMatches slateName (nameOf c))",
+  "caughtBy": "Tables.placeAmong: a name equal to a candidate's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-placeamong-exact-is-case-sensitive",
+  "file": "src/Tables.fs",
+  "claim": "the exact comparison no longer trims and folds case on the candidate side, so a real \"Milan\" row is no longer an exact match for the slate's \"Milan\"",
+  "find": "g = (nameOf c).Trim().ToLowerInvariant()",
+  "replace": "g = nameOf c",
+  "caughtBy": "Tables.placeAmong: a name equal to a candidate's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-placeamong-empty-name-places",
+  "file": "src/Tables.fs",
+  "claim": "an empty slate name equals an empty table name and places there",
+  "find": "g <> \"\" && g = (nameOf c)",
+  "replace": "g = (nameOf c)",
+  "caughtBy": "Tables.placeAmong: a name equal to a candidate's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-tonight-claims-by-partial-match",
+  "file": "src/Tables.fs",
+  "claim": "a Tonight pill is claimed by the whole-word rule alone again, so Milan's row takes Inter Milan's game",
+  "find": "let names (side: string) = placeAmong id tableTeams side |> List.contains team",
+  "replace": "let names (side: string) = teamMatches side team",
+  "caughtBy": "Tables, the Serie A tab",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-soccer-pill-sees-only-itself",
+  "file": "src/Tables.fs",
+  "claim": "a soccer row is given only its own name as the table, so it cannot see that a slate side is another row's exact name",
+  "find": "Tonight = tonightGame league games teams r.Team",
+  "replace": "Tonight = tonightGame league games [ r.Team ] r.Team",
+  "caughtBy": "Tables, the Serie A tab",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-splits-standings-partial-only",
+  "file": "src/Splits.fs",
+  "claim": "the standings block finds a club by the whole-word rule alone again, so \"Milan\" and \"Inter Milan\" are refused as naming two rows",
+  "find": "match Tables.placeAmong (fun (_, r: Tables.Row) -> r.Team) [ for s in sections do for r in s.Rows -> (s, r) ] team with",
+  "replace": "match [ for s in sections do for r in s.Rows do if Tables.teamMatches team r.Team then yield (s, r) ] with",
+  "caughtBy": "Splits.standingsFor Serie A",
   "origin": "field-tonight"
  }
 ]

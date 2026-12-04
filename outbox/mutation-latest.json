@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-04T15:52:35.201Z",
+  "generated_at": "2026-12-04T16:32:15.265Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1071
+    "CAUGHT": 1077
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1071 of 1071 mutations in the table",
+  "coverage": "checked 1077 of 1077 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -4579,19 +4579,6 @@
       "failingCount": 3,
       "restoredClean": true,
       "seconds": 46
-    },
-    {
-      "id": "tonight-tables-tonight-ignores-league",
-      "file": "src/Tables.fs",
-      "claim": "a Tonight pill is a game of that league",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Tables: a Tonight pill is a game of THAT league (a Celtics game is not an NHL row)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 47
     },
     {
       "id": "tonight-edition-final-leads-without-debrief",
@@ -10524,19 +10511,6 @@
       "seconds": 90
     },
     {
-      "id": "tonight-nfl-std-tables-tonight-wrong-league",
-      "file": "src/Tables.fs",
-      "claim": "an NFL row finds its game among the NBA's",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Tables NFL: the two clubs on the slate's NFL game carry its Tonight pill, and a club on another sport's game does not (Bills are named by an NBA row)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 57
-    },
-    {
       "id": "tonight-nfl-std-tables-route-without-params",
       "file": "src/Tables.fs",
       "claim": "the NFL table is asked for without the capture's query parameters",
@@ -15014,7 +14988,117 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 56
+    },
+    {
+      "id": "tonight-tables-placeamong-exact-ignored",
+      "file": "src/Tables.fs",
+      "claim": "an exact name no longer beats the whole-word rule, so \"Milan\" names both Serie A rows again",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.placeAmong: a name equal to a candidate's is that candidate alone (trimmed, any case), a name equal to none falls back to the whole-word rule and stays as ambiguous as it was, an empty name places nowhere (the real Serie A names: \"Milan\" and \"Inter Milan\" are each a whole-word suffix of the other's)",
+        "Tables, the Serie A tab: \"Milan\" and \"Inter Milan\" each carry only their OWN game's Tonight pill, and Milan is not given Inter Milan's game when only Inter Milan plays, nor Inter Milan Milan's (real ESPN capture; the slate names are the real 2026-11-28 and 2026-11-30 ones)",
+        "Splits.standingsFor Serie A: \"Milan\" (AC Milan, #4) and \"Inter Milan\" (#3) each place on their OWN row though each name is a whole-word suffix of the other's (real ESPN capture of 2026-12-03, every value read from the raw JSON)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-tables-placeamong-exact-is-case-sensitive",
+      "file": "src/Tables.fs",
+      "claim": "the exact comparison no longer trims and folds case on the candidate side, so a real \"Milan\" row is no longer an exact match for the slate's \"Milan\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.placeAmong: a name equal to a candidate's is that candidate alone (trimmed, any case), a name equal to none falls back to the whole-word rule and stays as ambiguous as it was, an empty name places nowhere (the real Serie A names: \"Milan\" and \"Inter Milan\" are each a whole-word suffix of the other's)",
+        "Tables, the Serie A tab: \"Milan\" and \"Inter Milan\" each carry only their OWN game's Tonight pill, and Milan is not given Inter Milan's game when only Inter Milan plays, nor Inter Milan Milan's (real ESPN capture; the slate names are the real 2026-11-28 and 2026-11-30 ones)",
+        "Splits.standingsFor Serie A: \"Milan\" (AC Milan, #4) and \"Inter Milan\" (#3) each place on their OWN row though each name is a whole-word suffix of the other's (real ESPN capture of 2026-12-03, every value read from the raw JSON)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-tables-placeamong-empty-name-places",
+      "file": "src/Tables.fs",
+      "claim": "an empty slate name equals an empty table name and places there",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.placeAmong: a name equal to a candidate's is that candidate alone (trimmed, any case), a name equal to none falls back to the whole-word rule and stays as ambiguous as it was, an empty name places nowhere (the real Serie A names: \"Milan\" and \"Inter Milan\" are each a whole-word suffix of the other's)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-tables-tonight-claims-by-partial-match",
+      "file": "src/Tables.fs",
+      "claim": "a Tonight pill is claimed by the whole-word rule alone again, so Milan's row takes Inter Milan's game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables, the Serie A tab: \"Milan\" and \"Inter Milan\" each carry only their OWN game's Tonight pill, and Milan is not given Inter Milan's game when only Inter Milan plays, nor Inter Milan Milan's (real ESPN capture; the slate names are the real 2026-11-28 and 2026-11-30 ones)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-tables-soccer-pill-sees-only-itself",
+      "file": "src/Tables.fs",
+      "claim": "a soccer row is given only its own name as the table, so it cannot see that a slate side is another row's exact name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables, the Serie A tab: \"Milan\" and \"Inter Milan\" each carry only their OWN game's Tonight pill, and Milan is not given Inter Milan's game when only Inter Milan plays, nor Inter Milan Milan's (real ESPN capture; the slate names are the real 2026-11-28 and 2026-11-30 ones)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-splits-standings-partial-only",
+      "file": "src/Splits.fs",
+      "claim": "the standings block finds a club by the whole-word rule alone again, so \"Milan\" and \"Inter Milan\" are refused as naming two rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Splits.standingsFor Serie A: \"Milan\" (AC Milan, #4) and \"Inter Milan\" (#3) each place on their OWN row though each name is a whole-word suffix of the other's (real ESPN capture of 2026-12-03, every value read from the raw JSON)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-tables-tonight-ignores-league",
+      "file": "src/Tables.fs",
+      "claim": "a Tonight pill is a game of that league",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables: a Tonight pill is a game of THAT league (a Celtics game is not an NHL row)",
+        "Tables NFL: the two clubs on the slate's NFL game carry its Tonight pill, and a club on another sport's game does not (Bills are named by an NBA row)",
+        "Tables, the Bundesliga tab: the two clubs of the slate's Bundesliga game carry its Tonight pill, and a club named by another sport's game (Dortmund in a Champions League game) is not given that one's"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-nfl-std-tables-tonight-wrong-league",
+      "file": "src/Tables.fs",
+      "claim": "an NFL row finds its game among the NBA's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: the two clubs on the slate's NFL game carry its Tonight pill, and a club on another sport's game does not (Bills are named by an NBA row)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
     }
   ],
-  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id. Slice 3 (2026-12-04): 127 records run in a Claude Code container on the FINAL slice-3 tree, in three parallel copies of it (each engine built with --noCache): 120 new entries (tonight-soccer-* 39, tonight-fpl-* 46, tonight-goals-* 14, tonight-statssoccer-* 21) and 7 older entries re-anchored by the same edits (tonight-nfl-std-tables-tab-last, tonight-nfl-clash-nofeeds-nfl-answered, tonight-nfl-clash-gateswith-drops-nfl-feed, and the four tonight-nfl-stats-* entries that moved when reportWith and noMatchup changed), whose earlier verdicts are replaced by these, so the record holds one row per id. All 127 CAUGHT on this run, none CRASHED. Earlier per-slice runs, on trees that predate later edits, found three defects in the entries themselves, all corrected before this run: tonight-fpl-decimal-any-text CRASHED (float \"abc\" threw; replaced by tonight-fpl-decimal-exponent-accepted), and tonight-fpl-epl-abbrev-reason-lost and tonight-fpl-epl-no-reason-blank did not compile (an or-pattern mutated on one arm only; a method call as a bare argument). 'shards: 4' counts the inputs of this merge (the previous record without those 127 rows, then three runs of 43, 43 and 41), not runner shards. A full runner run re-records every verdict. Slice 4 (2026-12-04): 93 records run in a Claude Code container on the slice-4 tree: 73 new entries (68 tonight-college-*: the two standings decoders read by stat type, the College feed, the Dossier blocks, the Gate C points clash, the Scout wiring, the Stats-card rows and the vendor-credit tag, and 5 tonight-espn-summary-college-* for the two college summary routes) and 20 older entries re-anchored by the same edits (the tonight-nfl-stats-*, tonight-nfl-clash-*, tonight-soccer-*, tonight-goals-* and tonight-statssoccer-* entries whose anchors moved when Clash, Scout, Standings and StatsView gained the college arms), whose earlier verdicts are replaced by these, so the record holds one row per id. All 93 CAUGHT, none CRASHED, every tree restored clean. One entry was RETIRED, not re-run: tonight-espn-summary-college-football-has-a-route claimed that a CFB route added to EspnSummary.leagueOf is caught; the route is now real, so the mutation would have added a duplicate match arm, and the five entries above replace it (they REMOVE or MISSPELL the real routes). The other 88 records ran in four parallel copies and two follow-up runs on trees that PREDATE the college summary routes, the two summary fixtures and the 6 suite rows added after them (1216 to 1222); only the 5 summary records ran on the final tree, so the 88 were not re-run against it (the suite is 1222 of 1222 on it; 4 existing rows changed since: the sports-it-is-read-for row, the no-route row, the head-to-head not-applicable row and the row that counts the real captures). 'shards: 2' counts the inputs of this merge (the previous record without those 93 rows and the retired one, then the 93), not runner shards. A full runner run re-records every verdict. Slice 4e (2026-12-04): 9 records run in a Claude Code container on the slice-4e tree (6 new entries: tonight-espn-summary-vs-away-refused, -vs-away-is-road, -vs-home-is-neutral, -at-away-is-neutral, -atvs-unknown-word-accepted and tonight-splits-neutral-shown-as-road; and 3 older entries re-anchored by the same edit, because the atVs guard and the venue-word match were rewritten: tonight-espn-summary-atvs-unchecked, tonight-espn-summary-opponent-unchecked and tonight-espn-summary-latest-venue-word-swapped, whose earlier verdicts are replaced by these local ones, so the record holds one row per id). All 9 CAUGHT on the first run, each restored byte-identical (restoredClean true), anchors 1071 of 1071 exactly once. A full runner run re-records every verdict."
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id. Slice 3 (2026-12-04): 127 records run in a Claude Code container on the FINAL slice-3 tree, in three parallel copies of it (each engine built with --noCache): 120 new entries (tonight-soccer-* 39, tonight-fpl-* 46, tonight-goals-* 14, tonight-statssoccer-* 21) and 7 older entries re-anchored by the same edits (tonight-nfl-std-tables-tab-last, tonight-nfl-clash-nofeeds-nfl-answered, tonight-nfl-clash-gateswith-drops-nfl-feed, and the four tonight-nfl-stats-* entries that moved when reportWith and noMatchup changed), whose earlier verdicts are replaced by these, so the record holds one row per id. All 127 CAUGHT on this run, none CRASHED. Earlier per-slice runs, on trees that predate later edits, found three defects in the entries themselves, all corrected before this run: tonight-fpl-decimal-any-text CRASHED (float \"abc\" threw; replaced by tonight-fpl-decimal-exponent-accepted), and tonight-fpl-epl-abbrev-reason-lost and tonight-fpl-epl-no-reason-blank did not compile (an or-pattern mutated on one arm only; a method call as a bare argument). 'shards: 4' counts the inputs of this merge (the previous record without those 127 rows, then three runs of 43, 43 and 41), not runner shards. A full runner run re-records every verdict. Slice 4 (2026-12-04): 93 records run in a Claude Code container on the slice-4 tree: 73 new entries (68 tonight-college-*: the two standings decoders read by stat type, the College feed, the Dossier blocks, the Gate C points clash, the Scout wiring, the Stats-card rows and the vendor-credit tag, and 5 tonight-espn-summary-college-* for the two college summary routes) and 20 older entries re-anchored by the same edits (the tonight-nfl-stats-*, tonight-nfl-clash-*, tonight-soccer-*, tonight-goals-* and tonight-statssoccer-* entries whose anchors moved when Clash, Scout, Standings and StatsView gained the college arms), whose earlier verdicts are replaced by these, so the record holds one row per id. All 93 CAUGHT, none CRASHED, every tree restored clean. One entry was RETIRED, not re-run: tonight-espn-summary-college-football-has-a-route claimed that a CFB route added to EspnSummary.leagueOf is caught; the route is now real, so the mutation would have added a duplicate match arm, and the five entries above replace it (they REMOVE or MISSPELL the real routes). The other 88 records ran in four parallel copies and two follow-up runs on trees that PREDATE the college summary routes, the two summary fixtures and the 6 suite rows added after them (1216 to 1222); only the 5 summary records ran on the final tree, so the 88 were not re-run against it (the suite is 1222 of 1222 on it; 4 existing rows changed since: the sports-it-is-read-for row, the no-route row, the head-to-head not-applicable row and the row that counts the real captures). 'shards: 2' counts the inputs of this merge (the previous record without those 93 rows and the retired one, then the 93), not runner shards. A full runner run re-records every verdict. Slice 4e (2026-12-04): 9 records run in a Claude Code container on the slice-4e tree (6 new entries: tonight-espn-summary-vs-away-refused, -vs-away-is-road, -vs-home-is-neutral, -at-away-is-neutral, -atvs-unknown-word-accepted and tonight-splits-neutral-shown-as-road; and 3 older entries re-anchored by the same edit, because the atVs guard and the venue-word match were rewritten: tonight-espn-summary-atvs-unchecked, tonight-espn-summary-opponent-unchecked and tonight-espn-summary-latest-venue-word-swapped, whose earlier verdicts are replaced by these local ones, so the record holds one row per id). All 9 CAUGHT on the first run, each restored byte-identical (restoredClean true), anchors 1071 of 1071 exactly once. A full runner run re-records every verdict. Milan (2026-12-04): 8 records run in a Claude Code container on the Milan tree (6 new entries: tonight-tables-placeamong-exact-ignored, -exact-is-case-sensitive, -empty-name-places, tonight-tables-tonight-claims-by-partial-match, tonight-tables-soccer-pill-sees-only-itself and tonight-splits-standings-partial-only; and 2 older entries re-anchored by the same edit, because tonightGame gained the table's team list and its filter line changed: tonight-tables-tonight-ignores-league and tonight-nfl-std-tables-tonight-wrong-league, whose earlier verdicts are replaced by these local ones, so the record holds one row per id). All 8 CAUGHT on the first run, each by the row its caughtBy names, each restored byte-identical (restoredClean true), anchors 1077 of 1077 exactly once. The other 1069 records predate this edit and were not re-run against it (the suite is 1230 of 1230 on it). A full runner run re-records every verdict."
 }
