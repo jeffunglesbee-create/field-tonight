@@ -78,7 +78,10 @@ for (const [s, cfg] of Object.entries(SPORTS)) {
   const idSet = new Set(ids)
   const slate = rows[s].filter(x => x.homeId && x.awayId)
   const found = slate.filter(x => idSet.has(x.homeId) && idSet.has(x.awayId))
-  rec.join = { slateRows: rows[s].length, withBothIds: slate.length, bothFoundById: found.length, missing: slate.filter(x => !(idSet.has(x.homeId) && idSet.has(x.awayId))).map(x => `${x.day} ${x.away} @ ${x.home} (${x.awayId}/${x.homeId})`) }
+  rec.join = { slateRows: rows[s].length, withBothIds: slate.length, bothFoundById: found.length, missing: slate.filter(x => !(idSet.has(x.homeId) && idSet.has(x.awayId))).map(x => `${x.day} ${x.away} @ ${x.home} (${x.awayId}/${x.homeId}) absent: ${[!idSet.has(x.awayId) && 'away', !idSet.has(x.homeId) && 'home'].filter(Boolean).join('+')}`) }
+  rec.join.bothAbsent = slate.filter(x => !idSet.has(x.homeId) && !idSet.has(x.awayId)).length
+  rec.join.onlyAwayAbsent = slate.filter(x => idSet.has(x.homeId) && !idSet.has(x.awayId)).length
+  rec.join.onlyHomeAbsent = slate.filter(x => !idSet.has(x.homeId) && idSet.has(x.awayId)).length
   // A SUBSET fixture: the teams the newest slate rows name (byte for byte), padded to 12 with the first entries in document order. Nothing invented; the rest of the list is dropped.
   // At most 12 teams (the newest slate rows first), so the fixture stays small: a standings entry is ~18 KB.
   const byId = new Map(all.map(x => [String(x.e.team?.id), x.e]))
@@ -120,7 +123,10 @@ for (const [s, cfg] of Object.entries(SPORTS)) {
       rec.hasLastFiveGames = d.lastFiveGames !== undefined
       rec.lastFiveGames = Array.isArray(d.lastFiveGames) ? d.lastFiveGames.map(t => ({ team: t.team?.abbreviation, events: (t.events || []).length })) : null
       rec.competitors = (d.header?.competitions?.[0]?.competitors || []).map(c => ({ id: String(c.id ?? c.team?.id), abbreviation: c.team?.abbreviation, homeAway: c.homeAway, winner: c.winner ?? null, score: c.score ?? null }))
-      if (!written && (ss !== undefined) && rec.bytes <= 700000) { writeFileSync(`${outDir}/summary-${s.toLowerCase()}-${row.id}.json`, r.text); rec.written = true; written = true }
+      const l5 = Array.isArray(d.lastFiveGames) ? d.lastFiveGames : null
+      if (l5) rec.lastFiveGamesEventKeys = l5.map(t => Object.keys((t.events || [])[0] || {}))
+      if (l5) rec.lastFiveGamesTeamKeys = l5.map(t => Object.keys(t).filter(k => k !== 'events'))
+      if (!written && (ss !== undefined || l5) && rec.bytes <= 700000) { writeFileSync(`${outDir}/summary-${s.toLowerCase()}-${row.id}.json`, r.text); rec.written = true; written = true }
     }
     recs.push(rec)
   }

@@ -294,6 +294,16 @@ Coverage, as the record prints it: slate window 2026-11-26 to 2026-12-10 (15 day
 | CBB slate rows join to the standings by id | 270 of 307 rows have both teams in the table. For the 37 that do not, a team is not in the table by id. Several of the names (`Loras`, `Waldorf`, `Haskell`, `Eastern Oregon`) look like schools outside Division I: that is a reading of the names, not a measurement, and which SIDE is missing in each row is NOT in the record, so neither is claimed. A missing side is a named `Unavailable: <team> is not in the standings`, never a name guess. |
 | ESPN's CFB and CBB summaries carry `seasonseries` / `lastFiveGames` | 0 of 8 CFB and 0 of 8 CBB carried either key. ALL 16 were finals (2026-11-26 to 12-01). That cannot answer the question for a scheduled game, so it is NOT concluded: the probe now reads up to 8 games not yet finalized, nearest day first, and 2 finals, and is re-dispatched. The relay's 403 body is "ESPN Summary path not allowed" (29 bytes), as read in its source. |
 
+### The second run (run 47335131932, record commit `c05247c`, run from `05cd2c6`; scheduled games first)
+
+Coverage, as the record prints it: per sport up to 8 not-yet-finalized slate rows (nearest day first) and up to 2 finals; CFB 7 read (5 scheduled, 2 final), CBB 10 read (8 scheduled, 2 final); all answered 200 from ESPN directly; the relay still answers 403 "ESPN Summary path not allowed" for both sports.
+
+| question | answer |
+|---|---|
+| `lastFiveGames` on a scheduled game | CFB 5 of 5, CBB 8 of 8 carry it. On the 4 finals it is absent (0 of 4): the key is state-dependent, as the NFL probe's in-progress game had suggested. The first run's "0 of 16" was finals only and said nothing about scheduled games. |
+| `seasonseries` | 0 of 17 summaries (12 of them scheduled). None of the 12 scheduled games is a rematch of an earlier meeting this season (the CFB rows are first-round conference games and non-conference games; the CBB rows are December non-conference games), so this is NOT read as "ESPN never carries it for college games": it is unobserved, and the Dossier shows what it can read, with the named gap. A conference-championship rematch (2026-12-05 onward) is the case to probe next. |
+| the relay needs a change before the page can read either summary | yes: `espnSummaryAllowed` is `^/sports/[a-z]+/[a-z0-9.]+/summary$` and `college-football` and `mens-college-basketball` contain a hyphen (the 403 body is the relay's own). One character class in field-relay-nba; not made here yet. |
+
 ## Still to do
 
 Slices 1 (NFL), 2 (ESPN match summary) and 3 (EPL from FPL, soccer goals per game, the five league tabs, Gate C for soccer, the Stats card) are done. Slice 4 (college basketball and football) and the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07) are not.
