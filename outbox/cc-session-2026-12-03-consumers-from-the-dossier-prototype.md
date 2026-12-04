@@ -474,7 +474,7 @@ Owner: "yes, write the Serie A probe" (after the Milan fix, whose "Not verified"
     MLS (id has none)         link   opened true    ?date=2026-12-02&game=MLS_2026-12-02_e401933719
     MLS (id has none)         click  opened true
 
-It reaches every sport label with a space (Serie A, La Liga, Ligue 1, and any other such label) and a reload or share of the URL the page itself writes when a Dossier opens. The probe opens each pick by deep link first and records `deepLinkOpened`, then falls back to clicking the card, so the run records the defect each time without being blocked by it. Fix, when the owner asks for it: decode at the `game` read (Program.fs), or in `queryParamFrom`, which is cross-cutting and pinned by suite rows. Done condition for that change: `deepLinkOpened` true on the Serie A pick in the next runner record, and a suite row that is red on the encoded id.
+It reaches every sport label with a space (Serie A, La Liga, Ligue 1, and any other such label) and a reload or share of the URL the page itself writes when a Dossier opens. The probe opens each pick by deep link first and records `deepLinkOpened`, then falls back to clicking the card, so the run records the defect each time without being blocked by it. Fix and done condition: slice 4h below.
 
 **Not verified, and what would settle each.**
 
@@ -496,9 +496,25 @@ Dispatched from `9b7240e`, the day the probe landed (2026-12-04). Every step gre
 
 That is the Milan fix read on the deployed page: each club places on its own row (`#4` and `#3`, the numbers the 2026-12-03 capture gives), and each pill points at its own game in both directions. Days with a Serie A row on the relay's slate: 11-27 (1), 11-28 (3), 11-29 (4), 11-30 (2), 12-04 (1); the other seven days the relay's slate held none (123, 55, 111, 114, 41, 46 and 37 rows in all, none Serie A). I do not know whether Serie A played on those days, only that the slate held no row for it.
 
-**The deep-link defect, now measured live:** `deepLinks` in the record has `opened: false` for all three picks (ids `Serie A_2026-11-30_e401875019`, `Serie A_2026-11-28_e401874977`, `Serie A_2026-12-04_e401874984`), and every Dossier was then opened by clicking the card. The live page has the defect the built page has. Unfixed; awaiting the owner's say-so.
+**The deep-link defect, now measured live:** `deepLinks` in the record has `opened: false` for all three picks (ids `Serie A_2026-11-30_e401875019`, `Serie A_2026-11-28_e401874977`, `Serie A_2026-12-04_e401874984`), and every Dossier was then opened by clicking the card. The live page has the defect the built page has. Fixed in slice 4h below.
 
 **Still not verified:** other browsers and widths (one Chromium, 1280 px); any day outside the window; Serie A rows on a day the relay holds more than two Milan-named games (here: one each); a live table fetch that fails (the run's table read was fine).
+
+## The `?game=` deep link opens ids with a space (slice 4h, 2026-12-04)
+
+Owner: "formulate a plan and close this out fully ASAP", after the report above offered this fix ("Say 'fix the deep link' to start").
+
+**Cause (measured, then read).** The page writes `game=Serie A_2026-11-30_e401875095` (`Desk.withQueryParam` writes the raw id); the browser stores it as `game=Serie%20A_...`; `Desk.queryParamFrom` returned that stored value still encoded, so `Scoreboard.jumpToGame` and `DossierView.openGame` were handed an id no card carries. Ids of 15 sport labels exist in the 600 captured ids; the labels with a space are Serie A, La Liga, Ligue 1, EFL Championship, EFL League One and EFL League Two, so the defect reached every one of them. No captured id carries a character outside letters, digits, space, `_`, `.` and `-`.
+
+**Change: one reader.** `Desk.queryParamFrom` returns the value through `decodeURIComponent`. `parseQueryPairs` stays raw, because `withQueryParam` and `withoutQueryParam` write the pairs back and decoding there would corrupt a value holding `&` or `=`. A malformed escape (`%zz`) cannot be decoded and comes back as written, which is what the reader returned for every value before this change: the caller's own check names it (a bad `?date=` is a named error), where dropping it would silently show today's slate. That is a choice, recorded as one: the alternative is a named error from the reader itself. Callers of `queryParamFrom`: the `queryParam` helper (`date`, `data`, `draw`, `season`, `lens`, `game`) and `Scoreboard`'s `sport`; a value with no `%` comes back unchanged, so none of them changes unless its value carries an escape.
+
+**Checked how.**
+
+- Suite 1230 to 1235. Five rows, two red before the fix and green after (the decoded value, and the id `Dossier.openedSearch` writes read back after the browser's `%20`, which is modelled by a replace, not run), and three that hold both ways and guard the edges: no escape stays as written, a malformed escape stays as written, and the value is decoded once (`%2520` reads `%20`).
+- Mutations: 4 run, 4 CAUGHT (3 new: decode removed, malformed escape drops the parameter, decoded twice; and `tonight-query-exact-key-substring` re-anchored on the changed line). A fourth new variant, a malformed escape that throws, CRASHED the whole suite instead of failing a named row, which the checker does not count as a catch (a crash with no failing row), so it is not in the table. The record is 1080 of 1080, anchors 1080 of 1080 exactly once.
+- The probe now enforces the link: a pick whose `?game=` link opened nothing is a FAIL (it was only recorded). Self-test with two new rows; 24 breaks of the probe's own functions, 24 of 24 caught. On the built page with the fix: PASS, `deepLinkOpened` true on all three picks. On a build with the decode removed (the mutation applied, built, restored byte-identical): FAIL, `deepLinkOpened` false on all three while standings, placement and pills still read OK, so the FAIL is this clause alone.
+
+**Not verified until the runner run below:** the deployed page. **Not verified at all:** a malformed escape in a browser (the suite holds it, no probe loads such a URL); other browsers (one Chromium).
 
 ## Still to do
 

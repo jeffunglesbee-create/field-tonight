@@ -132,10 +132,10 @@ export const pillCheck = (tableRows, slateRows) => {
   return Object.keys(out).length === 0 ? 'NO-ROWS' : out
 }
 
-/** The run's verdict. `games`: [{ pair (the game names Milan or Inter Milan), drawerOpen, standings ('ROWS'|'NAMED'|'AMBIGUOUS'|'NEITHER'), placement, goals, pills ('NA' | 'NO-ROWS' | 'OK' | 'WRONG') }]. Pure. */
+/** The run's verdict. `games`: [{ pair (the game names Milan or Inter Milan), drawerOpen, deepLinkOpened (false: the `?game=` link opened nothing), standings ('ROWS'|'NAMED'|'AMBIGUOUS'|'NEITHER'), placement, goals, pills ('NA' | 'NO-ROWS' | 'OK' | 'WRONG') }]. Pure. */
 export const verdictOf = games => {
   if (games.length === 0) return 'NO-GAME'
-  if (games.some(g => !g.drawerOpen || g.standings === 'NEITHER' || g.standings === 'AMBIGUOUS' || g.goals === 'NEITHER' || g.placement === 'WRONG' || g.pills === 'WRONG')) return 'FAIL'
+  if (games.some(g => !g.drawerOpen || g.deepLinkOpened === false || g.standings === 'NEITHER' || g.standings === 'AMBIGUOUS' || g.goals === 'NEITHER' || g.placement === 'WRONG' || g.pills === 'WRONG')) return 'FAIL'
   if (!games.some(g => g.pair)) return 'NO-MILAN-GAME'
   const clean = g => g.standings === 'ROWS' && g.placement === 'OK' && g.goals !== 'NEITHER' && (g.pair ? g.pills === 'OK' : true)
   return games.every(clean) && games.every(g => g.goals === 'ROWS' || g.goals === 'NAMED-NO-IDS') ? 'PASS' : 'NAMED'
@@ -212,6 +212,8 @@ const selfTest = () => {
   eq('no game at all is NO-GAME', verdictOf([]), 'NO-GAME')
   eq('games opened but none with Milan or Inter Milan is NO-MILAN-GAME: the fix was not exercised', verdictOf([g({ pair: false, pills: 'NA' })]), 'NO-MILAN-GAME')
   eq('a drawer that did not open is FAIL', verdictOf([g({ drawerOpen: false })]), 'FAIL')
+  eq('a deep link that opened nothing is FAIL even though the card opened the Dossier afterwards', verdictOf([g({ deepLinkOpened: false })]), 'FAIL')
+  eq('a deep link that opened the Dossier does not stop PASS', verdictOf([g({ deepLinkOpened: true }), g({ pair: false, pills: 'NA', deepLinkOpened: true })]), 'PASS')
   eq('the ambiguity note is FAIL', verdictOf([g({ standings: 'AMBIGUOUS', placement: 'UNCHECKED' })]), 'FAIL')
   eq('a position that differs from the oracle is FAIL', verdictOf([g({ placement: 'WRONG' })]), 'FAIL')
   eq('a wrong pill is FAIL', verdictOf([g({ pills: 'WRONG' })]), 'FAIL')
@@ -289,9 +291,10 @@ export const probe = async (opts = {}) => {
     const requests = []
     page.on('response', async r => { const u = new URL(r.url()); if (/^\/espn-(summary|standings)\//.test(u.pathname)) requests.push({ path: u.pathname + u.search, status: r.status(), bytes: (await r.body().catch(() => Buffer.alloc(0))).length }) })
     const before = await tableEntries()
-    // The deep link first, as the page itself writes it (`?game=<id>`); then, if that did not open the Dossier, the real user path: the card's own Inspect button. Both outcomes are recorded.
+    // The deep link first, as the page itself writes it (`?game=<id>`); then, if that did not open the Dossier, the real user path: the card's own Inspect button. Both outcomes are recorded,
+    // and a deep link that opened nothing is a FAIL (the verdict), because the click fallback exists so the rest of the checks still run, not so the link can be broken.
     // Measured 2026-12-04 on the built page: `Desk.queryParamFrom` returns the still percent-encoded value, so an id with a space ("Serie A_2026-11-30_e401875095", "La Liga_...", "Ligue 1_...") never matches
-    // and the deep link opens nothing, while an id without one ("MLS_...") opens; clicking the card opens both. The deep link's result is reported, never part of the verdict.
+    // and the deep link opened nothing, while an id without one ("MLS_...") opened; clicking the card opened both. Fixed in `Desk.queryParamFrom` (2026-12-04, decodes the value): the same id must now open.
     await page.goto(`${site}/?date=${pick.day}&game=${pick.id}`, { waitUntil: 'domcontentloaded' })
     const drawerShown = t => page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: t }).then(() => true).catch(() => false)
     const deepLinkOpened = await drawerShown(15000)

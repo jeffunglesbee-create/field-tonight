@@ -1728,8 +1728,8 @@ export const MUTATIONS = [
   "id": "tonight-query-exact-key-substring",
   "file": "src/Desk.fs",
   "claim": "queryParamFrom matches exact keys rather than substring suffixes",
-  "find": "    |> List.tryPick (fun (k, v) -> if k = name && v <> \"\" then Some v else None)",
-  "replace": "    |> List.tryPick (fun (k, v) -> if k.EndsWith name && v <> \"\" then Some v else None)",
+  "find": "    |> List.tryPick (fun (k, v) -> if k = name && v <> \"\" then Some(decodedQueryValue v) else None)",
+  "replace": "    |> List.tryPick (fun (k, v) -> if k.EndsWith name && v <> \"\" then Some(decodedQueryValue v) else None)",
   "caughtBy": "queryParamFrom",
   "origin": "field-tonight"
  },
@@ -9416,6 +9416,33 @@ export const MUTATIONS = [
   "find": "match Tables.placeAmong (fun (_, r: Tables.Row) -> r.Team) [ for s in sections do for r in s.Rows -> (s, r) ] team with",
   "replace": "match [ for s in sections do for r in s.Rows do if Tables.teamMatches team r.Team then yield (s, r) ] with",
   "caughtBy": "Splits.standingsFor Serie A",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-desk-queryparam-not-decoded",
+  "file": "src/Desk.fs",
+  "claim": "a query value is returned still percent-encoded, so a game id with a space never matches a card",
+  "find": "Some(decodedQueryValue v)",
+  "replace": "Some v",
+  "caughtBy": "queryParamFrom returns the value decoded",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-desk-queryparam-malformed-dropped",
+  "file": "src/Desk.fs",
+  "claim": "a malformed percent escape drops the parameter, so a bad date silently shows today",
+  "find": "Some(decodedQueryValue v)",
+  "replace": "(try Some(decodeUriComponent v) with _ -> None)",
+  "caughtBy": "queryParamFrom returns a malformed escape as written",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-desk-queryparam-decoded-twice",
+  "file": "src/Desk.fs",
+  "claim": "a value is decoded twice, so an escaped percent sign is read as the escape it spells",
+  "find": "try decodeUriComponent raw with _ -> raw",
+  "replace": "try decodeUriComponent (decodeUriComponent raw) with _ -> raw",
+  "caughtBy": "queryParamFrom decodes once",
   "origin": "field-tonight"
  }
 ]

@@ -2003,10 +2003,19 @@ let private formatQueryPairs (pairs: (string * string) list) : string =
     | ps ->
         "?" + (ps |> List.map (fun (k, v) -> if v = "" then k else sprintf "%s=%s" k v) |> String.concat "&")
 
-/// Exact-key query parameter lookup over a search string (`?date=...&draw=...`).
+[<Emit("decodeURIComponent($0)")>]
+let private decodeUriComponent (_encoded: string) : string = jsNative
+
+/// A query value as the browser stored it is percent-encoded (`game=Serie A_...` is kept as `game=Serie%20A_...`), so the value is decoded before anything compares it
+/// with an id or a key. A malformed escape (`%zz`) cannot be decoded and comes back as written, which is what this reader returned for every value before: the caller's own
+/// check names it (a bad `?date=` is a named error), where dropping it would silently show today's slate. `parseQueryPairs` stays raw on purpose: `withQueryParam` writes its pairs back.
+let private decodedQueryValue (raw: string) : string =
+    try decodeUriComponent raw with _ -> raw
+
+/// Exact-key query parameter lookup over a search string (`?date=...&draw=...`). The value is returned decoded.
 let queryParamFrom (search: string) (name: string) : string option =
     parseQueryPairs search
-    |> List.tryPick (fun (k, v) -> if k = name && v <> "" then Some v else None)
+    |> List.tryPick (fun (k, v) -> if k = name && v <> "" then Some(decodedQueryValue v) else None)
 
 /// Set or replace `name=value` in a search string while preserving all other query params (`?draw=`, `?season=`, `?simulate=1`).
 let withQueryParam (search: string) (name: string) (value: string) : string =

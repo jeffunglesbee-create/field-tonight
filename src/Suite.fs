@@ -4693,6 +4693,39 @@ let navigationAndFailures () : Verify.Sealed list =
           "?update=2026-10-10&draw=904"
           "?date=2026-10-10&draw=904"
 
+      // Measured 2026-12-04 on the deployed page: `?game=Serie A_2026-11-30_e401875095` is stored by the browser as `game=Serie%20A_...`, and the Dossier never opened,
+      // because the value was compared still encoded. Ids of Serie A, La Liga and Ligue 1 carry a space.
+      Verify.check "queryParamFrom returns the value decoded, so an id the browser stored with %20 is the id on the card"
+          (fun (search: string, want: string option) -> Desk.queryParamFrom search "game" = want)
+          ("?date=2026-11-30&game=Serie%20A_2026-11-30_e401875095", Some "Serie A_2026-11-30_e401875095")
+          ("?date=2026-11-30&game=Serie%20A_2026-11-30_e401875095", Some "Serie%20A_2026-11-30_e401875095")
+
+      Verify.check "queryParamFrom decodes once: an escaped percent sign stays a percent sign and its two digits stay as they were"
+          (fun (search: string, want: string option) -> Desk.queryParamFrom search "game" = want)
+          ("?game=a%2520b", Some "a%20b")
+          ("?game=a%2520b", Some "a b")
+
+      Verify.check "queryParamFrom leaves a value with no escape as written"
+          (fun (search: string, want: string option) -> Desk.queryParamFrom search "date" = want)
+          ("?date=2026-10-10&draw=904", Some "2026-10-10")
+          ("?date=2026-10-10&draw=904", Some "2026-10-11")
+
+      // A malformed escape is not decodable. The value comes back as written (what the reader did before), so a bad `?date=` still reaches the date check and is named there;
+      // `None` would drop the parameter and silently show today's slate.
+      Verify.check "queryParamFrom returns a malformed escape as written instead of dropping the parameter or throwing"
+          (fun (search: string, want: string option) -> Desk.queryParamFrom search "date" = want)
+          ("?date=%zz", Some "%zz")
+          ("?date=%zz", None)
+
+      // The browser's side of the round trip is modelled here (a space is stored as %20), not run: the real browser is the probe's job (tonight-seriea-dossier-probe, `deepLinkOpened`).
+      // The writer does not escape `&` (the mustFail shows it: the id is cut at it), and no id does carry one: 600 ids in the committed slate captures use only letters, digits, space, `_`, `.` and `-`.
+      Verify.check "the id Dossier.openedSearch writes is the id queryParamFrom reads back, after the browser stores the space as %20"
+          (fun (id: string) ->
+              let stored = (Dossier.openedSearch "?date=2026-11-30" id).Replace(" ", "%20")
+              Desk.queryParamFrom stored "game" = Some id)
+          "Serie A_2026-11-30_e401875095"
+          "Serie A_2026-11-30&e401875095"
+
       Verify.check "withQueryParam updates date while preserving draw, season, and simulate params"
           (fun expected ->
               Desk.withQueryParam "?date=2026-10-10&draw=904&season=2026&simulate=1" "date" "2026-10-11" = expected)
