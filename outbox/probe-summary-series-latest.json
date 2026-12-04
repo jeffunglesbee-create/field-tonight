@@ -1,0 +1,55 @@
+{
+ "capturedAt": "2026-12-04T02:35:06.611Z",
+ "coverage": {
+  "days": [
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-06",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09"
+  ],
+  "nflRows": 1,
+  "answered": 1,
+  "withSeasonseries": 0,
+  "withLastFiveGames": 0,
+  "note": "checked 1 NFL summaries of 1 NFL slate rows over 8 days (2026-12-02..2026-12-09); 0 carry seasonseries, 0 carry lastFiveGames"
+ },
+ "results": [
+  {
+   "day": "2026-12-03",
+   "id": "401873096",
+   "home": "Rams",
+   "away": "Chiefs",
+   "status": 200,
+   "bytes": 368317,
+   "state": "STATUS_IN_PROGRESS",
+   "hasSeasonseries": false,
+   "seasonseries": null,
+   "hasLastFiveGames": false,
+   "lastFiveGames": null,
+   "topKeys": [
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "injuries",
+    "broadcasts",
+    "pickcenter",
+    "odds",
+    "againstTheSpread",
+    "videos",
+    "scoringPlays",
+    "winprobability",
+    "news",
+    "header",
+    "wallclockAvailable",
+    "meta",
+    "standings"
+   ]
+  }
+ ]
+}
