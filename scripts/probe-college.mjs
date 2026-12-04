@@ -71,6 +71,36 @@ for (const [s, cfg] of Object.entries(SPORTS)) {
     if (typeof st.value === 'number') t.numericValue++
   }
   rec.statTypes = byType
+  // FORMATS and INVARIANTS the decoder will enforce, measured over EVERY team (a strict decoder that refuses a legitimate value would blank the whole feed): the record strings, the streak, the number of
+  // entries carrying a `type` twice (the decoder reads by type and must know it is unique), games played from the record string, and ESPN's own per-game average and wins/losses beside the totals.
+  const REC = /^\d+-\d+$/, STRK = /^[WL]\d+$/
+  const expected = s === 'CFB' ? { total: REC, homerecord: REC, awayrecord: REC, vsconf: REC, vsaprankedteams: REC, streak: STRK } : { total: REC, home: REC, road: REC, vsconf: REC, vsaprankedteams: REC, streak: STRK }
+  rec.formats = {}
+  for (const [ty, re] of Object.entries(expected)) {
+    let ok = 0; const bad = {}
+    for (const { e } of all) { const v = (e.stats || []).find(x => x.type === ty)?.displayValue; if (typeof v === 'string' && re.test(v.trim())) ok++; else bad[String(v)] = (bad[String(v)] || 0) + 1 }
+    rec.formats[ty] = { matching: ok, of: all.length, notMatching: Object.fromEntries(Object.entries(bad).slice(0, 8)) }
+  }
+  const stat = (e, ty) => (e.stats || []).find(x => x.type === ty)
+  const num = (e, ty) => { const v = stat(e, ty)?.value; return typeof v === 'number' ? v : null }
+  const gamesOf = e => { const m = /^(\d+)-(\d+)$/.exec(String(stat(e, 'total')?.displayValue ?? '').trim()); return m ? Number(m[1]) + Number(m[2]) : null }
+  rec.invariants = {
+    entriesWithADuplicatedType: all.filter(({ e }) => new Set((e.stats || []).map(x => x.type)).size !== (e.stats || []).length).length,
+    teamsWithNoGames: all.filter(({ e }) => gamesOf(e) === 0).length,
+    teamsWithNoRecordString: all.filter(({ e }) => gamesOf(e) === null).length,
+    pointDifferentialNotPFminusPA: all.filter(({ e }) => num(e, 'pointdifferential') !== null && num(e, 'pointdifferential') !== num(e, 'pointsfor') - num(e, 'pointsagainst')).length,
+    blankShortName: all.filter(({ e }) => !String(e.team?.shortDisplayName ?? '').trim()).length,
+    blankAbbreviation: all.filter(({ e }) => !String(e.team?.abbreviation ?? '').trim()).length,
+    sampleNames: all.slice(0, 3).map(({ e }) => `${e.team?.id} ${e.team?.shortDisplayName} / ${e.team?.abbreviation} / ${e.team?.displayName}`),
+  }
+  if (s === 'CBB') {
+    const avgOff = all.filter(({ e }) => gamesOf(e) > 0 && Math.abs(num(e, 'pointsfor') / gamesOf(e) - num(e, 'avgpointsfor')) > 0.05)
+    const avgDef = all.filter(({ e }) => gamesOf(e) > 0 && Math.abs(num(e, 'pointsagainst') / gamesOf(e) - num(e, 'avgpointsagainst')) > 0.05)
+    rec.invariants.avgPointsForNotPFoverGames = avgOff.length
+    rec.invariants.avgPointsAgainstNotPAoverGames = avgDef.length
+    rec.invariants.avgMismatchSamples = avgOff.slice(0, 4).map(({ e }) => `${e.team?.shortDisplayName}: pf ${num(e, 'pointsfor')} games ${gamesOf(e)} avg ${num(e, 'avgpointsfor')}`)
+    rec.invariants.winsLossesNotTheRecordString = all.filter(({ e }) => `${num(e, 'wins')}-${num(e, 'losses')}` !== String(stat(e, 'total')?.displayValue ?? '').trim()).length
+  }
   rec.statTypeCount = Object.keys(byType).length
   rec.typesOnEveryEntry = Object.entries(byType).filter(([, t]) => t.entries === all.length).map(([k]) => k)
   rec.typesOnSomeEntries = Object.entries(byType).filter(([, t]) => t.entries < all.length).map(([k, t]) => `${k}:${t.entries}`)
@@ -144,6 +174,8 @@ console.log(coverage.note)
 for (const d of perDay) console.log(`${d.day} ${d.status} CFB ${JSON.stringify(d.CFB ?? null)} CBB ${JSON.stringify(d.CBB ?? null)}`)
 for (const [s, r] of Object.entries(standings)) {
   console.log(`${s} standings ${r.path} status ${r.status} ${r.bytes} bytes; ${r.teams ?? '?'} teams (${r.uniqueTeamIds ?? '?'} unique ids), ${r.statTypeCount ?? '?'} stat types; on every entry: ${(r.typesOnEveryEntry || []).length}; on some only: ${(r.typesOnSomeEntries || []).join(', ') || 'none'}`)
+  if (r.formats) for (const [t, v] of Object.entries(r.formats)) console.log(`${s} format ${t}: ${v.matching} of ${v.of} match; not matching: ${JSON.stringify(v.notMatching)}`)
+  if (r.invariants) console.log(`${s} invariants: ${JSON.stringify(r.invariants)}`)
   if (r.join) console.log(`${s} join by id: ${r.join.bothFoundById} of ${r.join.withBothIds} rows with both ids found (${r.join.slateRows} rows in the window); missing: ${r.join.missing.join('; ') || 'none'}`)
   if (r.statTypes) for (const [t, v] of Object.entries(r.statTypes)) if (!/_/.test(t)) console.log(`  ${s} type ${t.padEnd(24)} ${String(v.entries).padStart(4)} entries  ${v.name} [${v.abbreviation}] sample ${v.sample}`)
 }
