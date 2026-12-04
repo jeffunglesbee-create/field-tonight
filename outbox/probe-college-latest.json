@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T12:47:57.604Z",
+ "capturedAt": "2026-12-04T12:55:10.937Z",
  "coverage": {
   "days": [
    "2026-11-26",
@@ -22,7 +22,20 @@
    "CFB": 72,
    "CBB": 307
   },
-  "note": "slate window 2026-11-26..2026-12-10 (15 days): CFB 72 rows (18 with both team ids), CBB 307 rows (307 with both team ids); summaries: CFB 7 of 7 answered, 0 with seasonseries, 5 with lastFiveGames; CBB 10 of 10 answered, 0 with seasonseries, 8 with lastFiveGames (per sport: up to 8 not-yet-finalized slate rows, nearest day first, and up to 2 finals; not every game)"
+  "note": "slate window 2026-11-26..2026-12-10 (15 days): CFB 72 rows (18 with both team ids), CBB 307 rows (307 with both team ids); summaries: CFB 7 of 7 answered, 0 with seasonseries, 5 with lastFiveGames; CBB 10 of 10 answered, 0 with seasonseries, 8 with lastFiveGames (per sport: up to 8 not-yet-finalized slate rows, nearest day first, and up to 2 finals; not every game)",
+  "fixtureDay": "2026-12-04",
+  "fixtureFiles": [
+   {
+    "file": "context-2026-12-04-cfb-subset.json",
+    "rows": 5,
+    "bytes": 5412
+   },
+   {
+    "file": "context-2026-12-04-cbb-subset.json",
+    "rows": 6,
+    "bytes": 4994
+   }
+  ]
  },
  "perDay": [
   {
@@ -1083,8 +1096,14 @@
     "onlyAwayAbsent": 0,
     "onlyHomeAbsent": 0
    },
+   "fixture": {
+    "day": "2026-12-04",
+    "rows": 5,
+    "teamsOfTheRowsInTheTable": 10,
+    "idsOfTheRowsNotInTheTable": []
+   },
    "subsetFile": "standings-cfb-subset.json",
-   "subsetBytes": 227744,
+   "subsetBytes": 227695,
    "subsetTeams": 12
   },
   "CBB": {
@@ -2003,8 +2022,16 @@
     "onlyAwayAbsent": 37,
     "onlyHomeAbsent": 0
    },
+   "fixture": {
+    "day": "2026-12-04",
+    "rows": 6,
+    "teamsOfTheRowsInTheTable": 11,
+    "idsOfTheRowsNotInTheTable": [
+     "2299"
+    ]
+   },
    "subsetFile": "standings-cbb-subset.json",
-   "subsetBytes": 214990,
+   "subsetBytes": 214902,
    "subsetTeams": 12
   }
  },
@@ -2026,7 +2053,7 @@
      "id": "401869535",
      "game": "Jax State @ Liberty",
      "status": 200,
-     "bytes": 120076,
+     "bytes": 120081,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2038,8 +2065,8 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
       "predictor",
+      "winprobability",
       "news",
       "ticketsInfo",
       "header",
@@ -2114,10 +2141,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ]
      ],
      "lastFiveGamesTeamKeys": [
@@ -2138,7 +2165,7 @@
      "id": "401869546",
      "game": "Louisiana Tech @ GA Southern",
      "status": 200,
-     "bytes": 123945,
+     "bytes": 123950,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2150,12 +2177,12 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
+      "news",
       "winprobability",
       "predictor",
-      "news",
-      "ticketsInfo",
       "header",
       "wallclockAvailable",
+      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -2249,7 +2276,7 @@
      "id": "401869533",
      "game": "Texas Tech @ Utah",
      "status": 200,
-     "bytes": 129402,
+     "bytes": 129407,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2261,9 +2288,9 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "winprobability",
       "predictor",
+      "news",
       "ticketsInfo",
       "videos",
       "header",
@@ -2338,10 +2365,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ]
      ],
      "lastFiveGamesTeamKeys": [
@@ -2361,7 +2388,7 @@
      "id": "401869542",
      "game": "San Diego St @ Boise St",
      "status": 200,
-     "bytes": 118416,
+     "bytes": 118421,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2373,12 +2400,12 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "header",
       "predictor",
       "winprobability",
       "news",
-      "wallclockAvailable",
       "ticketsInfo",
+      "header",
+      "wallclockAvailable",
       "meta",
       "standings"
      ],
@@ -2472,7 +2499,7 @@
      "id": "401874049",
      "game": "N Dakota St @ New Mexico",
      "status": 200,
-     "bytes": 120142,
+     "bytes": 120147,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2484,8 +2511,8 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "predictor",
       "winprobability",
+      "predictor",
       "news",
       "ticketsInfo",
       "header",
@@ -2539,10 +2566,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "opponent",
-       "opponentLogo",
        "leagueName",
-       "leagueAbbreviation"
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
       ],
       [
        "id",
@@ -2583,7 +2610,7 @@
      "id": "401858314",
      "game": "Notre Dame @ Syracuse",
      "status": 200,
-     "bytes": 539682,
+     "bytes": 539685,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -2595,11 +2622,11 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "scoringPlays",
+      "news",
+      "winprobability",
       "article",
       "videos",
-      "winprobability",
       "header",
       "wallclockAvailable",
       "meta",
@@ -2632,7 +2659,7 @@
      "id": "401858311",
      "game": "Boston College @ Miami",
      "status": 200,
-     "bytes": 526051,
+     "bytes": 526054,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -2647,9 +2674,9 @@
       "scoringPlays",
       "news",
       "winprobability",
+      "header",
       "article",
       "videos",
-      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -2707,10 +2734,10 @@
       "odds",
       "againstTheSpread",
       "news",
-      "videos",
-      "predictor",
       "winprobability",
+      "predictor",
       "header",
+      "videos",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -2761,10 +2788,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "leagueName",
-       "leagueAbbreviation",
        "opponent",
-       "opponentLogo"
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
       ],
       []
      ],
@@ -2786,7 +2813,7 @@
      "id": "401911314",
      "game": "Brown @ Bryant",
      "status": 200,
-     "bytes": 114389,
+     "bytes": 114159,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2798,14 +2825,14 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
-      "winprobability",
-      "predictor",
-      "ticketsInfo",
       "article",
       "videos",
+      "predictor",
+      "winprobability",
+      "news",
       "header",
       "wallclockAvailable",
+      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -2899,7 +2926,7 @@
      "id": "401911708",
      "game": "Grambling @ Tennessee St",
      "status": 200,
-     "bytes": 114581,
+     "bytes": 114330,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2911,14 +2938,14 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
-      "predictor",
-      "news",
       "article",
       "videos",
       "header",
       "wallclockAvailable",
       "meta",
+      "winprobability",
+      "news",
+      "predictor",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -2987,10 +3014,10 @@
        "homeShootoutScore",
        "awayShootoutScore",
        "gameResult",
-       "leagueName",
-       "leagueAbbreviation",
        "opponent",
-       "opponentLogo"
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
       ]
      ],
      "lastFiveGamesTeamKeys": [
@@ -3010,7 +3037,7 @@
      "id": "401924706",
      "game": "Columbia @ New Haven",
      "status": 200,
-     "bytes": 114313,
+     "bytes": 114086,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -3022,15 +3049,15 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
-      "news",
-      "predictor",
-      "ticketsInfo",
+      "header",
       "article",
       "videos",
-      "header",
       "wallclockAvailable",
+      "predictor",
+      "news",
+      "winprobability",
       "meta",
+      "ticketsInfo",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -3122,7 +3149,7 @@
      "id": "401920925",
      "game": "Mount St Marys @ Niagara",
      "status": 200,
-     "bytes": 111829,
+     "bytes": 112068,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -3135,12 +3162,12 @@
       "odds",
       "againstTheSpread",
       "predictor",
-      "winprobability",
       "news",
+      "winprobability",
       "ticketsInfo",
-      "header",
       "article",
       "videos",
+      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -3235,7 +3262,7 @@
      "id": "401909569",
      "game": "Harvard @ Duke",
      "status": 200,
-     "bytes": 123394,
+     "bytes": 123158,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -3247,13 +3274,13 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
       "predictor",
+      "winprobability",
       "news",
       "ticketsInfo",
+      "header",
       "article",
       "videos",
-      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -3348,7 +3375,7 @@
      "id": "401909801",
      "game": "Kansas St @ Seton Hall",
      "status": 200,
-     "bytes": 126799,
+     "bytes": 127042,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -3360,13 +3387,13 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
       "predictor",
+      "winprobability",
       "news",
       "ticketsInfo",
-      "header",
       "article",
       "videos",
+      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -3461,7 +3488,7 @@
      "id": "401913532",
      "game": "UConn @ Illinois",
      "status": 200,
-     "bytes": 128769,
+     "bytes": 128774,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -3473,10 +3500,10 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "predictor",
       "winprobability",
       "ticketsInfo",
+      "news",
       "article",
       "videos",
       "header",
@@ -3574,7 +3601,7 @@
      "id": "401916292",
      "game": "W Illinois @ Indiana",
      "status": 200,
-     "bytes": 390138,
+     "bytes": 390139,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -3586,11 +3613,11 @@
       "odds",
       "againstTheSpread",
       "news",
+      "winprobability",
+      "plays",
+      "header",
       "article",
       "videos",
-      "plays",
-      "winprobability",
-      "header",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -3622,7 +3649,7 @@
      "id": "401920696",
      "game": "Princeton @ Vermont",
      "status": 200,
-     "bytes": 351929,
+     "bytes": 351932,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -3636,9 +3663,9 @@
       "news",
       "winprobability",
       "plays",
-      "header",
       "article",
       "videos",
+      "header",
       "wallclockAvailable",
       "meta",
       "standings"
