@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T12:32:17.043Z",
+ "capturedAt": "2026-12-04T12:39:23.043Z",
  "coverage": {
   "days": [
    "2026-11-26",
@@ -1033,7 +1033,10 @@
     "slateRows": 72,
     "withBothIds": 18,
     "bothFoundById": 18,
-    "missing": []
+    "missing": [],
+    "bothAbsent": 0,
+    "onlyAwayAbsent": 0,
+    "onlyHomeAbsent": 0
    },
    "subsetFile": "standings-cfb-subset.json",
    "subsetBytes": 227744,
@@ -1864,44 +1867,47 @@
     "withBothIds": 307,
     "bothFoundById": 270,
     "missing": [
-     "2026-12-01 Champ Chrstn @ Southern (3134/2582)",
-     "2026-12-01 Wash Adventist @ NC A&T (50024/2448)",
-     "2026-12-01 Maine Augusta @ Maine (126890/311)",
-     "2026-12-01 Vassar @ Bryant (185/2803)",
-     "2026-12-01 Carolina U @ App State (108942/2026)",
-     "2026-12-01 Winston-Salem @ William & Mary (2736/2729)",
-     "2026-12-01 Kutztown @ Penn (2315/219)",
-     "2026-12-01 VA Lynchburg @ ETSU (3229/2193)",
-     "2026-12-01 Ecclesia @ N'Western St (3120/2466)",
-     "2026-12-01 Toccoa Falls @ NC Central (2648/2428)",
-     "2026-12-01 Loras @ Bradley (263/71)",
-     "2026-12-01 Mount Marty @ Omaha (573/2437)",
-     "2026-12-01 Waldorf @ North Dakota (3080/155)",
-     "2026-12-02 Bob Jones @ Gardner-Webb (3243/2241)",
-     "2026-12-02 Piedmont @ W Carolina (2496/2717)",
-     "2026-12-02 Trinity Co Jax @ Stetson (3174/56)",
-     "2026-12-02 PSU Scranton @ Lehigh (130198/2329)",
-     "2026-12-02 PSU York @ Towson (112706/119)",
-     "2026-12-02 Haskell @ Tulsa (535/202)",
-     "2026-12-02 Randall @ Tarleton St (3090/2627)",
-     "2026-12-02 Eastern Oregon @ Gonzaga (2202/2250)",
-     "2026-12-03 St Francis IL @ Fordham (2595/2230)",
-     "2026-12-03 VA Lynchburg @ Radford (3229/2515)",
-     "2026-12-03 Mitchell @ C Connecticut (108838/2115)",
-     "2026-12-03 Mission @ SE Missouri (405/2546)",
-     "2026-12-03 N Central (MN) @ St Thomas (121894/2900)",
-     "2026-12-04 Jarvis Chrstn @ Prairie View (2299/2504)",
-     "2026-12-04 Wartburg @ Northern Iowa (2685/2460)",
-     "2026-12-04 Augustana (IL) @ Loyola Chicago (2042/2350)",
-     "2026-12-05 Johnson C Smth @ GA Southern (2304/290)",
-     "2026-12-05 Christendom @ Liberty (111180/2335)",
-     "2026-12-05 Kansas Chrstn @ C Arkansas (123410/2110)",
-     "2026-12-05 Brescia @ Chattanooga (2855/236)",
-     "2026-12-05 Florida Polyte @ North Florida (134752/2454)",
-     "2026-12-05 Pensacola Chrs @ West Florida (3173/2697)",
-     "2026-12-05 Alfred St @ Binghamton (108820/2066)",
-     "2026-12-05 Rhodes @ Lipscomb (2519/288)"
-    ]
+     "2026-12-01 Champ Chrstn @ Southern (3134/2582) absent: away",
+     "2026-12-01 Wash Adventist @ NC A&T (50024/2448) absent: away",
+     "2026-12-01 Maine Augusta @ Maine (126890/311) absent: away",
+     "2026-12-01 Vassar @ Bryant (185/2803) absent: away",
+     "2026-12-01 Carolina U @ App State (108942/2026) absent: away",
+     "2026-12-01 Winston-Salem @ William & Mary (2736/2729) absent: away",
+     "2026-12-01 Kutztown @ Penn (2315/219) absent: away",
+     "2026-12-01 VA Lynchburg @ ETSU (3229/2193) absent: away",
+     "2026-12-01 Ecclesia @ N'Western St (3120/2466) absent: away",
+     "2026-12-01 Toccoa Falls @ NC Central (2648/2428) absent: away",
+     "2026-12-01 Loras @ Bradley (263/71) absent: away",
+     "2026-12-01 Mount Marty @ Omaha (573/2437) absent: away",
+     "2026-12-01 Waldorf @ North Dakota (3080/155) absent: away",
+     "2026-12-02 Bob Jones @ Gardner-Webb (3243/2241) absent: away",
+     "2026-12-02 Piedmont @ W Carolina (2496/2717) absent: away",
+     "2026-12-02 Trinity Co Jax @ Stetson (3174/56) absent: away",
+     "2026-12-02 PSU Scranton @ Lehigh (130198/2329) absent: away",
+     "2026-12-02 PSU York @ Towson (112706/119) absent: away",
+     "2026-12-02 Haskell @ Tulsa (535/202) absent: away",
+     "2026-12-02 Randall @ Tarleton St (3090/2627) absent: away",
+     "2026-12-02 Eastern Oregon @ Gonzaga (2202/2250) absent: away",
+     "2026-12-03 St Francis IL @ Fordham (2595/2230) absent: away",
+     "2026-12-03 VA Lynchburg @ Radford (3229/2515) absent: away",
+     "2026-12-03 Mitchell @ C Connecticut (108838/2115) absent: away",
+     "2026-12-03 Mission @ SE Missouri (405/2546) absent: away",
+     "2026-12-03 N Central (MN) @ St Thomas (121894/2900) absent: away",
+     "2026-12-04 Jarvis Chrstn @ Prairie View (2299/2504) absent: away",
+     "2026-12-04 Wartburg @ Northern Iowa (2685/2460) absent: away",
+     "2026-12-04 Augustana (IL) @ Loyola Chicago (2042/2350) absent: away",
+     "2026-12-05 Johnson C Smth @ GA Southern (2304/290) absent: away",
+     "2026-12-05 Christendom @ Liberty (111180/2335) absent: away",
+     "2026-12-05 Kansas Chrstn @ C Arkansas (123410/2110) absent: away",
+     "2026-12-05 Brescia @ Chattanooga (2855/236) absent: away",
+     "2026-12-05 Florida Polyte @ North Florida (134752/2454) absent: away",
+     "2026-12-05 Pensacola Chrs @ West Florida (3173/2697) absent: away",
+     "2026-12-05 Alfred St @ Binghamton (108820/2066) absent: away",
+     "2026-12-05 Rhodes @ Lipscomb (2519/288) absent: away"
+    ],
+    "bothAbsent": 0,
+    "onlyAwayAbsent": 37,
+    "onlyHomeAbsent": 0
    },
    "subsetFile": "standings-cbb-subset.json",
    "subsetBytes": 214990,
@@ -1941,9 +1947,9 @@
       "predictor",
       "winprobability",
       "news",
-      "ticketsInfo",
       "header",
       "wallclockAvailable",
+      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -1975,7 +1981,62 @@
        "winner": null,
        "score": null
       }
-     ]
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
+     ],
+     "written": true
     },
     {
      "day": "2026-12-04",
@@ -1995,8 +2056,8 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
       "predictor",
+      "winprobability",
       "news",
       "ticketsInfo",
       "header",
@@ -2032,6 +2093,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2052,13 +2167,13 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
-      "predictor",
-      "news",
-      "ticketsInfo",
-      "videos",
       "header",
+      "predictor",
+      "winprobability",
+      "news",
+      "videos",
       "wallclockAvailable",
+      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -2090,6 +2205,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2111,9 +2280,9 @@
       "odds",
       "againstTheSpread",
       "news",
-      "header",
       "predictor",
       "winprobability",
+      "header",
       "wallclockAvailable",
       "ticketsInfo",
       "meta",
@@ -2147,6 +2316,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2167,12 +2390,12 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "predictor",
       "winprobability",
+      "news",
+      "ticketsInfo",
       "header",
       "wallclockAvailable",
-      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -2204,6 +2427,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2224,10 +2501,10 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "scoringPlays",
-      "header",
+      "news",
       "winprobability",
+      "header",
       "article",
       "videos",
       "wallclockAvailable",
@@ -2273,8 +2550,8 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "scoringPlays",
       "news",
+      "scoringPlays",
       "winprobability",
       "article",
       "videos",
@@ -2335,11 +2612,11 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
+      "videos",
+      "winprobability",
       "predictor",
       "news",
-      "winprobability",
       "header",
-      "videos",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -2372,7 +2649,42 @@
        "winner": null,
        "score": null
       }
-     ]
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ],
+      []
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
+     ],
+     "written": true
     },
     {
      "day": "2026-12-04",
@@ -2380,7 +2692,7 @@
      "id": "401911314",
      "game": "Brown @ Bryant",
      "status": 200,
-     "bytes": 114154,
+     "bytes": 114389,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2392,14 +2704,14 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
+      "predictor",
+      "winprobability",
       "news",
+      "ticketsInfo",
       "article",
       "videos",
       "header",
       "wallclockAvailable",
-      "winprobability",
-      "predictor",
-      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -2431,6 +2743,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2451,9 +2817,9 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "news",
       "winprobability",
       "predictor",
+      "news",
       "article",
       "videos",
       "header",
@@ -2489,6 +2855,59 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2497,7 +2916,7 @@
      "id": "401924706",
      "game": "Columbia @ New Haven",
      "status": 200,
-     "bytes": 114081,
+     "bytes": 114313,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2510,13 +2929,13 @@
       "odds",
       "againstTheSpread",
       "news",
+      "predictor",
+      "winprobability",
+      "ticketsInfo",
       "article",
       "videos",
       "header",
       "wallclockAvailable",
-      "predictor",
-      "winprobability",
-      "ticketsInfo",
       "meta",
       "standings"
      ],
@@ -2548,6 +2967,59 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2556,7 +3028,7 @@
      "id": "401920925",
      "game": "Mount St Marys @ Niagara",
      "status": 200,
-     "bytes": 112063,
+     "bytes": 111829,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2568,15 +3040,15 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "predictor",
-      "winprobability",
       "news",
-      "ticketsInfo",
+      "header",
       "article",
       "videos",
-      "header",
       "wallclockAvailable",
+      "predictor",
+      "winprobability",
       "meta",
+      "ticketsInfo",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -2607,6 +3079,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2615,7 +3141,7 @@
      "id": "401909569",
      "game": "Harvard @ Duke",
      "status": 200,
-     "bytes": 123157,
+     "bytes": 123394,
      "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
@@ -2628,13 +3154,13 @@
       "odds",
       "againstTheSpread",
       "news",
-      "header",
-      "article",
-      "videos",
-      "wallclockAvailable",
       "predictor",
       "winprobability",
       "ticketsInfo",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
       "meta",
       "standings"
      ],
@@ -2666,6 +3192,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2686,15 +3266,15 @@
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "winprobability",
       "news",
-      "predictor",
-      "ticketsInfo",
       "header",
       "article",
       "videos",
       "wallclockAvailable",
+      "predictor",
+      "winprobability",
       "meta",
+      "ticketsInfo",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -2725,6 +3305,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "opponent",
+       "opponentLogo",
+       "leagueName",
+       "leagueAbbreviation"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2746,14 +3380,14 @@
       "odds",
       "againstTheSpread",
       "news",
-      "article",
-      "videos",
-      "header",
-      "wallclockAvailable",
       "predictor",
       "winprobability",
-      "meta",
       "ticketsInfo",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
       "standings"
      ],
      "hasSeasonseries": false,
@@ -2784,6 +3418,60 @@
        "winner": null,
        "score": null
       }
+     ],
+     "lastFiveGamesEventKeys": [
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ],
+      [
+       "id",
+       "links",
+       "week",
+       "atVs",
+       "gameDate",
+       "score",
+       "homeTeamId",
+       "awayTeamId",
+       "homeTeamScore",
+       "awayTeamScore",
+       "homeAggregateScore",
+       "awayAggregateScore",
+       "homeShootoutScore",
+       "awayShootoutScore",
+       "gameResult",
+       "leagueName",
+       "leagueAbbreviation",
+       "opponent",
+       "opponentLogo"
+      ]
+     ],
+     "lastFiveGamesTeamKeys": [
+      [
+       "displayOrder",
+       "team"
+      ],
+      [
+       "displayOrder",
+       "team"
+      ]
      ]
     },
     {
@@ -2804,11 +3492,11 @@
       "odds",
       "againstTheSpread",
       "news",
+      "article",
+      "videos",
       "plays",
       "winprobability",
       "header",
-      "article",
-      "videos",
       "wallclockAvailable",
       "meta",
       "standings"
@@ -2852,10 +3540,10 @@
       "odds",
       "againstTheSpread",
       "news",
+      "plays",
+      "winprobability",
       "article",
       "videos",
-      "winprobability",
-      "plays",
       "header",
       "wallclockAvailable",
       "meta",
