@@ -454,3 +454,89 @@ let soccerGoalsFor (feed: Soccer.Feed) (g: Game) : Outcome =
                 )
             | Error why, _
             | _, Error why -> Cannot(sprintf "Goals per game (%s)" why)
+
+// ── College football and basketball, from ESPN's standings (consumers slice 4, 2026-12-04) ───────────────────────────────────────────────
+//
+// Two blocks of the Dossier, each its own `Outcome`, from the typed tables `College.fs` holds (ESPN's `/espn-standings/<sport>/<league>/standings`, read once per slate, only when a game of that sport is on it):
+//
+//   In the standings   record, home, away, versus the conference, versus AP-ranked teams, streak (both sports)   the table's own text, each beside the team it belongs to
+//   Points per game    points for and against per game played, each with its rank of the table's teams; CFB adds the season totals and the difference (the plan's PF/PA/Diff)
+//
+// The two teams are placed by the slate row's ESPN team ids (`College.teamsOf`); a row without them, a table not read or failed, and a team the table does not hold (a CBB visitor outside the 365, named) are
+// each `Cannot` with the reason, never a row of blanks. A sport with no table is `NotApplicable`. Commodity figures only (ADR-002 Rule F): the table's own records and counts, and arithmetic over them, with
+// the source printed. The CBB net rating, its rank and the AP poll rank are NOT here: they are on the card already (`Cbb.valuesLine`), from the vendor and ESPN's poll.
+
+let private collegeSource = "ESPN standings, season to date"
+
+let private collegePlaced (feed: College.Feed) (g: Game) : Result<CollegeRow list * CollegeRow * CollegeRow, string> =
+    College.rowsFor feed g.Sport
+    |> Result.bind (fun rows -> College.teamsOf rows g |> Result.map (fun (h, a) -> rows, h, a))
+
+let collegeStandingsFor (feed: College.Feed) (g: Game) : Outcome =
+    match College.tableKeyOf g.Sport with
+    | None -> NotApplicable
+    | Some _ ->
+        match collegePlaced feed g with
+        | Error why -> Cannot(sprintf "College standings (%s)" why)
+        | Ok(_, h, a) ->
+            let row label (f: CollegeRow -> string) = { Label = label; Home = f h; Away = f a }
+            Splits(
+                collegeSource,
+                [ row "Record" (fun r -> r.Overall)
+                  row "Home" (fun r -> r.Home)
+                  row "Away" (fun r -> r.Away)
+                  row "vs Conference" (fun r -> r.VsConf)
+                  row "vs AP Top 25" (fun r -> r.VsTop25)
+                  row "Streak" (fun r -> r.Streak) ]
+            )
+
+let collegePointsFor (feed: College.Feed) (g: Game) : Outcome =
+    match College.tableKeyOf g.Sport with
+    | None -> NotApplicable
+    | Some _ ->
+        match collegePlaced feed g with
+        | Error why -> Cannot(sprintf "Points per game (%s)" why)
+        | Ok(rows, h, a) ->
+            match College.ratesOf rows h, College.ratesOf rows a with
+            | Ok hr, Ok ar ->
+                let row label (f: College.Rates -> string) = { Label = label; Home = f hr; Away = f ar }
+                let perGame =
+                    [ row "Points for / game" (fun r -> rateCell r.ForPerGame r.ForRank r.Of)
+                      row "Points against / game" (fun r -> rateCell r.AgainstPerGame r.AgainstRank r.Of) ]
+                let totals =
+                    if g.Sport = Sport.CFB then
+                        [ row "Points for" (fun r -> string r.Team.PointsFor)
+                          row "Points against" (fun r -> string r.Team.PointsAgainst)
+                          row "Point diff" (fun r -> if r.Team.Diff = 0 then "0" else sprintf "%+d" r.Team.Diff) ]
+                    else []
+                Splits("ESPN standings, season to date; points per game played, 1 is the most scored and the fewest allowed", totals @ perGame)
+            | Error why, _
+            | _, Error why -> Cannot(sprintf "Points per game (%s)" why)
+
+// ── College basketball: the vendor's net rating and ESPN's poll, from the board the page already reads (consumers slice 4, 2026-12-04) ─────────────────────────────────────────────────────────
+//
+// The board (`Cbb.Overlay`, `/v2/games?sport=cbb`, read once per slate before the slate is drawn) carries per side the vendor's conference, net rating and national net rank and ESPN's poll rank. The card already
+// prints them as one line (`Cbb.valuesLine`); this is the same numbers as the Dossier's and the Stats card's rows, with the vendor's credit line as the source, which its terms ask to be shown beside the data. A side the vendor has no team
+// for is said to be one (never blank, never guessed); a poll rank is "unranked" when the board carries no rank for a side that has the key (measured on the 2026-12-03 board: all 58 sides carry `curatedRank`, 57 of them 99 = unranked).
+
+let cbbValuesFor (overlay: Cbb.Overlay) (g: Game) : Outcome =
+    if g.Sport <> Sport.CBB then
+        NotApplicable
+    else
+        match Cbb.creditOf overlay, Cbb.valuesFor overlay g with
+        | None, _ -> Cannot "College basketball ratings (the relay attached none to this board)"
+        | _, None -> Cannot "College basketball ratings (the board does not list this game)"
+        | Some credit, Some v ->
+            // two different absences, said differently: the vendor has no team for the side, or has the team and sent nothing for this value
+            let vendor (f: Cbb.SideValues -> string option) (s: Cbb.Side) =
+                match s.Values with
+                | None -> "not in the vendor's ratings"
+                | Some x -> f x |> Option.defaultValue "not sent"
+            let row label (f: Cbb.Side -> string) = { Label = label; Home = f v.Home; Away = f v.Away }
+            Splits(
+                credit,
+                [ row "Conference" (vendor (fun x -> x.Conference))
+                  row "Net rating" (vendor (fun x -> x.NetRating |> Option.map Cbb.rating))
+                  row "Net rank" (vendor (fun x -> x.NetRank |> Option.map (sprintf "#%d")))
+                  row "AP poll" (fun s -> match s.PollRank with Some n -> sprintf "No. %d" n | None -> "unranked") ]
+            )

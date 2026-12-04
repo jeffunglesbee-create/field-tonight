@@ -153,7 +153,8 @@ let applyToSlate (overlay: Result<Overlay, string>) (games: Game list) : Game li
             let shown = kept |> List.filter isCbb |> List.length
             kept, sprintf " · CBB: %d of %d drawn (a side in the %s)" shown total (String.concat ", " shownConferences)
 
-let private rating (r: float) : string = (if r >= 0.0 then "+" else "") + r.ToString("F1")
+/// A net rating as the card shows it: signed, one decimal (display only; the value is the vendor's, as sent). Public so the Dossier and Stats rows (`Splits.cbbValuesFor`) print the same text the card does.
+let rating (r: float) : string = (if r >= 0.0 then "+" else "") + r.ToString("F1")
 
 /// One side's words, or `None` when the vendor has no team for it (blank, never a guess) or has nothing to say about it.
 let private sideText (team: string) (side: Side) : string option =

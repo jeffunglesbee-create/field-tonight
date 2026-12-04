@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-04T06:45:30.588Z",
-  "shards": 4,
+  "generated_at": "2026-12-04T14:23:26.733Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 993
+    "CAUGHT": 1065
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 993 of 993 mutations in the table",
+  "coverage": "checked 1065 of 1065 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -11199,33 +11199,6 @@
       "seconds": 47
     },
     {
-      "id": "tonight-nfl-stats-tag-keeps-comma",
-      "file": "src/Stats.fs",
-      "claim": "the source tag keeps a trailing comma",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats.sourceTag: the first word of the source, without a trailing comma"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-nfl-stats-tag-is-last-word",
-      "file": "src/Stats.fs",
-      "claim": "the source tag is the last word",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats tab, NFL: each row carries its publisher's own source text, and the tag beside it is the publisher alone",
-        "Stats.sourceTag: the first word of the source, without a trailing comma"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 47
-    },
-    {
       "id": "tonight-nfl-stats-injury-out-counts-doubtful",
       "file": "src/Splits.fs",
       "claim": "the injury row counts the doubtful as out",
@@ -11850,20 +11823,6 @@
       "seconds": 87
     },
     {
-      "id": "tonight-espn-summary-college-football-has-a-route",
-      "file": "src/EspnSummary.fs",
-      "claim": "college football's summary is read through a league route",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "ESPN summary: the sports it is read for, each through its probed league (the NFL and seven soccer leagues; not college football or basketball, the NBA, the NHL, the lower EFL divisions or the cups)",
-        "ESPN summary: a sport with no probed league has no route at all"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 99
-    },
-    {
       "id": "tonight-espn-summary-stamp-unchecked",
       "file": "src/EspnSummary.fs",
       "claim": "a date may be any text",
@@ -12040,75 +11999,6 @@
       "seconds": 76
     },
     {
-      "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
-      "file": "src/Scout.fs",
-      "claim": "the gate list is built without the NFL feed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scout.gatesWith: the NFL feed in the Feeds record reaches Gate C for an NFL game (the Chiefs at the Rams qualifies; with nothing read the gate is Unanswerable)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 75
-    },
-    {
-      "id": "tonight-nfl-stats-rows-before-payload",
-      "file": "src/StatsView.fs",
-      "claim": "the matchup rows come before the payload's own",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
-        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 75
-    },
-    {
-      "id": "tonight-nfl-stats-payload-rows-dropped",
-      "file": "src/StatsView.fs",
-      "claim": "the payload's own rows are replaced by the matchup rows",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
-        "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's",
-        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 74
-    },
-    {
-      "id": "tonight-nfl-stats-no-matchup-is-pinned",
-      "file": "src/StatsView.fs",
-      "claim": "a card with no matchup read says it was pinned to a capture",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 76
-    },
-    {
-      "id": "tonight-nfl-stats-no-matchup-standings-failed",
-      "file": "src/StatsView.fs",
-      "claim": "a card with no matchup read says its standings failed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read",
-        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 74
-    },
-    {
       "id": "tonight-soccer-table-first-child-only",
       "file": "src/Standings.fs",
       "claim": "a league table is read from its first conference or group only",
@@ -12122,23 +12012,6 @@
         "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)"
       ],
       "failingCount": 7,
-      "restoredClean": true,
-      "seconds": 76
-    },
-    {
-      "id": "tonight-soccer-table-id-from-abbreviation",
-      "file": "src/Standings.fs",
-      "claim": "a club's team id is read from its abbreviation",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Soccer tables: the Premier League's first club is Arsenal, ESPN team id 359, ARS, 13 played, 30 points, 20 goals for and 10 against, as the capture has it",
-        "Soccer tables: conferences are ONE list of clubs in the feed's order, so a league rank is over the league (two conferences of two read 1, 2, 3, 4; MLS reads 30, not 15)",
-        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
-        "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which",
-        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)"
-      ],
-      "failingCount": 36,
       "restoredClean": true,
       "seconds": 76
     },
@@ -12188,46 +12061,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 77
-    },
-    {
-      "id": "tonight-soccer-table-blank-id-accepted",
-      "file": "src/Standings.fs",
-      "claim": "a blank team id is a team id",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 80
-    },
-    {
-      "id": "tonight-soccer-table-duplicate-ids-accepted",
-      "file": "src/Standings.fs",
-      "claim": "two rows under one team id are a table",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 76
-    },
-    {
-      "id": "tonight-soccer-table-empty-accepted",
-      "file": "src/Standings.fs",
-      "claim": "a table with no entries is a table",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
-        "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 75
     },
     {
       "id": "tonight-soccer-league-la-liga-is-serie-a",
@@ -13182,37 +13015,6 @@
       "seconds": 76
     },
     {
-      "id": "tonight-goals-for-uses-against-rank",
-      "file": "src/Splits.fs",
-      "claim": "the goals-for row prints the goals-against rank",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
-        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
-        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
-        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 75
-    },
-    {
-      "id": "tonight-goals-against-uses-for-rate",
-      "file": "src/Splits.fs",
-      "claim": "the goals-against row prints the goals-for rate",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
-        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
-        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 79
-    },
-    {
       "id": "tonight-goals-denominator-off-by-one",
       "file": "src/Splits.fs",
       "claim": "the number of clubs ranked is printed one too many",
@@ -13502,37 +13304,6 @@
       "seconds": 77
     },
     {
-      "id": "tonight-soccer-clash-only-home-direction",
-      "file": "src/Clash.fs",
-      "claim": "only the home side's attack is tried",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
-        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
-        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
-        "Scout.gateClashFor: a soccer game reads the soccer feed, with the clash text when it qualifies and Unanswerable (never a no) when the table was not read; an NBA game is not judged by it",
-        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "tonight-soccer-clash-away-direction-first",
-      "file": "src/Clash.fs",
-      "claim": "the away side's attack is tried first, so it wins a tie",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
-        "Gate C, soccer: two clubs level on every rate tie on kind and rank sum, and the home side's attack is named (X and Y both 2.00 for and 1.00 against: home X names X's attack, home Y names Y's)"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 79
-    },
-    {
       "id": "tonight-soccer-clash-dispatch-lost",
       "file": "src/Scout.fs",
       "claim": "a soccer game is judged by the NBA/NHL dispatcher",
@@ -13545,32 +13316,6 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 77
-    },
-    {
-      "id": "tonight-soccer-clash-soccer-feed-dropped",
-      "file": "src/Scout.fs",
-      "claim": "the Feeds record's soccer feed is not passed to Gate C",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 79
-    },
-    {
-      "id": "tonight-soccer-clash-nofeeds-soccer-answered",
-      "file": "src/Scout.fs",
-      "claim": "noFeeds has read an empty set of soccer tables",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scout.noFeeds reads nothing for soccer either (Soccer.NotRead), so a caller that predates the feed gets Unanswerable"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 75
     },
     {
       "id": "tonight-statssoccer-gate-lost",
@@ -13753,45 +13498,6 @@
       "seconds": 76
     },
     {
-      "id": "tonight-statssoccer-notes-dropped",
-      "file": "src/StatsView.fs",
-      "claim": "a soccer game's notes do not come back with its report",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 73
-    },
-    {
-      "id": "tonight-statssoccer-rows-dropped",
-      "file": "src/StatsView.fs",
-      "claim": "a soccer game's rows do not follow the payload's in its report",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 78
-    },
-    {
-      "id": "tonight-statssoccer-nomatchup-soccer-answered",
-      "file": "src/StatsView.fs",
-      "claim": "nothing read is an empty answer from the tables",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 79
-    },
-    {
       "id": "tonight-statssoccer-note-prefix-lost",
       "file": "src/StatsView.fs",
       "claim": "a note does not say it is unavailable",
@@ -13892,7 +13598,1335 @@
       "failingCount": 6,
       "restoredClean": true,
       "seconds": 79
+    },
+    {
+      "id": "tonight-college-cfb-home-away-swapped",
+      "file": "src/Standings.fs",
+      "claim": "the football table's home record is read from the away split and the away record from the home split",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)",
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-stat-twice-takes-first",
+      "file": "src/Standings.fs",
+      "claim": "a stat of one type stated twice is refused, not read as whichever comes first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-wins-vs-record-unchecked",
+      "file": "src/Standings.fs",
+      "claim": "ESPN's wins stat must agree with the record text",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-duplicate-ids-allowed",
+      "file": "src/Standings.fs",
+      "claim": "two teams under one id are refused (a join by id would pick one)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 101
+    },
+    {
+      "id": "tonight-college-played-is-wins",
+      "file": "src/Standings.fs",
+      "claim": "games played are wins plus losses",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)",
+        "College basketball table, real capture: all 12 teams decode, the away record is ESPN's `road` and the home one its `home` (Duke 6-2, 3-1 at home and 1-0 away; Prairie View 2-6, 2-0 and 0-6 with an L6; Harvard 3-7 with a -6), and every team is 0-0 against its conference this early in the season",
+        "College.ratesOf: points per game over games played, ranked by the strictly-better count plus one among the teams that have played, so a tie shares a rank and an unplayed team is not ranked (Utah 469/12 = 39.08, #1 of 12 for, 231/12 = 19.25, #5 against)",
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)"
+      ],
+      "failingCount": 10,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-key-nfl-reads-cfb",
+      "file": "src/College.fs",
+      "claim": "a sport with no college table reads none",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.tableKeyOf and College.route: the two college sports read their own table and no other sport reads one",
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)",
+        "The college blocks draw nothing for a sport with no college table (the NBA, the NFL, the Premier League), whatever feed is read",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 94
+    },
+    {
+      "id": "tonight-college-teamsof-same-id-allowed",
+      "file": "src/College.fs",
+      "claim": "a slate row naming one team id on both sides is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.teamsOf places both teams by ESPN team id, home first, and names what it cannot place (no ids, one id on both sides, a team the table does not hold: the visitor Jarvis Chrstn, team id 2299, in the basketball table)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing",
+        "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-college-rank-against-backwards",
+      "file": "src/College.fs",
+      "claim": "the fewest points against per game is rank 1",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: points per game over games played, ranked by the strictly-better count plus one among the teams that have played, so a tie shares a rank and an unplayed team is not ranked (Utah 469/12 = 39.08, #1 of 12 for, 231/12 = 19.25, #5 against)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-unplayed-team-rated",
+      "file": "src/College.fs",
+      "claim": "a team with no games has no points per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-points-totals-for-both-sports",
+      "file": "src/Splits.fs",
+      "claim": "only football shows season totals and the difference (basketball's rows are the per-game figures)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing",
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "tonight-college-standings-cannot-loses-its-lead",
+      "file": "src/Splits.fs",
+      "claim": "a college standings block that cannot be drawn names the block",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing",
+        "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither",
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 119
+    },
+    {
+      "id": "tonight-college-ratings-source-not-credit",
+      "file": "src/Splits.fs",
+      "claim": "the vendor's credit line is the ratings block's source",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 112
+    },
+    {
+      "id": "tonight-college-gate-defence-direction",
+      "file": "src/Clash.fs",
+      "claim": "the best defense is the one that allows the fewest points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 108
+    },
+    {
+      "id": "tonight-college-gate-home-attack-only",
+      "file": "src/Clash.fs",
+      "claim": "both directions of the matchup are considered",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-scout-gates-drop-college-feed",
+      "file": "src/Scout.fs",
+      "claim": "the college feed in the Feeds record reaches Gate C",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-stats-college-points-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a college card carries the points-per-game rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows",
+        "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither",
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
+      "file": "src/Scout.fs",
+      "claim": "the gate list is built without the NFL feed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gatesWith: the NFL feed in the Feeds record reaches Gate C for an NFL game (the Chiefs at the Rams qualifies; with nothing read the gate is Unanswerable)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "tonight-nfl-stats-payload-rows-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "the payload's own rows are replaced by the matchup rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
+        "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 101
+    },
+    {
+      "id": "tonight-nfl-stats-no-matchup-standings-failed",
+      "file": "src/StatsView.fs",
+      "claim": "a card with no matchup read says its standings failed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read",
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-soccer-table-duplicate-ids-accepted",
+      "file": "src/Standings.fs",
+      "claim": "two rows under one team id are a table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-soccer-clash-only-home-direction",
+      "file": "src/Clash.fs",
+      "claim": "only the home side's attack is tried",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Scout.gateClashFor: a soccer game reads the soccer feed, with the clash text when it qualifies and Unanswerable (never a no) when the table was not read; an NBA game is not judged by it",
+        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-college-cbb-home-road-swapped",
+      "file": "src/Standings.fs",
+      "claim": "the basketball table's home record is read from the road split and the away record from the home split",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College basketball table, real capture: all 12 teams decode, the away record is ESPN's `road` and the home one its `home` (Duke 6-2, 3-1 at home and 1-0 away; Prairie View 2-6, 2-0 and 0-6 with an L6; Harvard 3-7 with a -6), and every team is 0-0 against its conference this early in the season",
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 102
+    },
+    {
+      "id": "tonight-college-stat-read-by-name",
+      "file": "src/Standings.fs",
+      "claim": "a stat is found by ESPN's type, not by its name (which repeats under every split)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)",
+        "College basketball table, real capture: all 12 teams decode, the away record is ESPN's `road` and the home one its `home` (Duke 6-2, 3-1 at home and 1-0 away; Prairie View 2-6, 2-0 and 0-6 with an L6; Harvard 3-7 with a -6), and every team is 0-0 against its conference this early in the season",
+        "College tables are read by stat TYPE, not by name or position: reversing every team's stats list changes nothing, and an edit that does change a figure (UTSA's streak) changes the rows",
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)",
+        "College.tableOf: a body that decodes is Loaded with every team, a failed pull keeps its own words, and a body that does not decode is Failed with the decoder's reason, never an empty table"
+      ],
+      "failingCount": 20,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-diff-vs-points-unchecked",
+      "file": "src/Standings.fs",
+      "claim": "ESPN's point difference must be points for minus points against",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-empty-table-allowed",
+      "file": "src/Standings.fs",
+      "claim": "a table with no teams is an error, not an empty answer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)",
+        "College.tableOf: a body that decodes is Loaded with every team, a failed pull keeps its own words, and a body that does not decode is Failed with the decoder's reason, never an empty table"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-route-cfb-changed",
+      "file": "src/College.fs",
+      "claim": "the football table is read from the college-football standings route",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.tableKeyOf and College.route: the two college sports read their own table and no other sport reads one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-tableof-one-decoder",
+      "file": "src/College.fs",
+      "claim": "each sport's body is decoded by its own decoder",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.tableOf: a body that decodes is Loaded with every team, a failed pull keeps its own words, and a body that does not decode is Failed with the decoder's reason, never an empty table",
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)",
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing"
+      ],
+      "failingCount": 11,
+      "restoredClean": true,
+      "seconds": 95
+    },
+    {
+      "id": "tonight-college-teamsof-home-away-swapped",
+      "file": "src/College.fs",
+      "claim": "the two teams come back home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.teamsOf places both teams by ESPN team id, home first, and names what it cannot place (no ids, one id on both sides, a team the table does not hold: the visitor Jarvis Chrstn, team id 2299, in the basketball table)",
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-rate-over-wins",
+      "file": "src/College.fs",
+      "claim": "points per game are over games played, not over wins",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: points per game over games played, ranked by the strictly-better count plus one among the teams that have played, so a tie shares a rank and an unplayed team is not ranked (Utah 469/12 = 39.08, #1 of 12 for, 231/12 = 19.25, #5 against)",
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-standings-top25-shows-conference",
+      "file": "src/Splits.fs",
+      "claim": "the versus-the-AP-Top-25 row shows the record against ranked teams",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-points-diff-unsigned",
+      "file": "src/Splits.fs",
+      "claim": "the point difference carries its sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-college-standings-not-applicable-gone",
+      "file": "src/Splits.fs",
+      "claim": "a sport with no college table draws no college standings block",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "The college blocks draw nothing for a sport with no college table (the NBA, the NFL, the Premier League), whatever feed is read"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 120
+    },
+    {
+      "id": "tonight-college-ratings-rank-unmarked",
+      "file": "src/Splits.fs",
+      "claim": "a national net rank is printed with its hash",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 114
+    },
+    {
+      "id": "tonight-college-gate-guard-off",
+      "file": "src/Clash.fs",
+      "claim": "the early-season guard applies to college teams (both at ten games, or an outlier)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college: no top-5 offense meeting a top-5 or bottom-5 defense is a defined NO, including at the edge (Liberty's #5 offense against Jax State's #6 defense: five teams are worse, so it is not bottom-5), and including a pair whose ranks would clash if the early-season guard did not stop it (Columbia's #4 offense against New Haven's #1 defense, nine games each and no outlier)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "tonight-college-gate-text-shows-defence-figure",
+      "file": "src/Clash.fs",
+      "claim": "the clash text prints the attacker's own points per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-scout-nofeeds-college-answered",
+      "file": "src/Scout.fs",
+      "claim": "a caller with no feeds reads no college table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.noFeeds reads nothing for the college sports either, so a caller that predates the feed gets Unanswerable"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-stats-non-college-gets-a-note",
+      "file": "src/StatsView.fs",
+      "claim": "a game that is not a college game gets no college row and no note",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: for a game that is not the NFL the report is exactly the payload's",
+        "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-soccer-clash-soccer-feed-dropped",
+      "file": "src/Scout.fs",
+      "claim": "the Feeds record's soccer feed is not passed to Gate C",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gatesWith: the soccer feed in the Feeds record reaches Gate C for a soccer game (and noFeeds reads nothing for soccer either, so a caller that predates the feed gets Unanswerable)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 103
+    },
+    {
+      "id": "tonight-statssoccer-notes-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a soccer game's notes do not come back with its report",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-statssoccer-nomatchup-soccer-answered",
+      "file": "src/StatsView.fs",
+      "claim": "nothing read is an empty answer from the tables",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes, each naming what has not been read"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 96
+    },
+    {
+      "id": "tonight-soccer-table-empty-accepted",
+      "file": "src/Standings.fs",
+      "claim": "a table with no entries is a table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
+        "Soccer: a body read from the relay becomes a Loaded table, a failed pull is Failed with its own reason, and a body that does not decode is Failed with the decoder's reason (never an empty table)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-soccer-clash-away-direction-first",
+      "file": "src/Clash.fs",
+      "claim": "the away side's attack is tried first, so it wins a tie",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: two clubs level on every rate tie on kind and rank sum, and the home side's attack is named (X and Y both 2.00 for and 1.00 against: home X names X's attack, home Y names Y's)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 65
+    },
+    {
+      "id": "tonight-college-cbb-crosschecks-off",
+      "file": "src/Standings.fs",
+      "claim": "the basketball table's own losses and per-game averages are checked against the record and points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 102
+    },
+    {
+      "id": "tonight-college-record-regex-open-end",
+      "file": "src/Standings.fs",
+      "claim": "a record is exactly two whole numbers joined by a hyphen",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-no-games-allowed",
+      "file": "src/Standings.fs",
+      "claim": "a team that has played no games is refused (it has no per-game rate)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-college-third-level-dropped",
+      "file": "src/Standings.fs",
+      "claim": "a third level of groups is refused, not silently dropped (a short table must not pass as a whole one)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-route-cbb-is-football",
+      "file": "src/College.fs",
+      "claim": "the basketball table is read from the men's college basketball standings route",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.tableKeyOf and College.route: the two college sports read their own table and no other sport reads one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-college-rowsfor-failed-is-empty",
+      "file": "src/College.fs",
+      "claim": "a table that failed is a named failure, not an empty table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing",
+        "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 96
+    },
+    {
+      "id": "tonight-college-teamsof-missing-without-id",
+      "file": "src/College.fs",
+      "claim": "a team the table does not hold is named with its team id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.teamsOf places both teams by ESPN team id, home first, and names what it cannot place (no ids, one id on both sides, a team the table does not hold: the visitor Jarvis Chrstn, team id 2299, in the basketball table)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing",
+        "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-unplayed-counted-in-rank",
+      "file": "src/College.fs",
+      "claim": "a team with no games is left out of the ranking",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-standings-away-shows-home",
+      "file": "src/Splits.fs",
+      "claim": "the away row shows the away record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-points-against-shows-for-rank",
+      "file": "src/Splits.fs",
+      "claim": "points against per game is ranked by points against",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "tonight-college-ratings-absences-collapsed",
+      "file": "src/Splits.fs",
+      "claim": "a value the vendor did not send is not said to be a team the vendor lacks",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 120
+    },
+    {
+      "id": "tonight-college-ratings-unattached-is-silent",
+      "file": "src/Splits.fs",
+      "claim": "a board the relay attached no ratings to says so",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll cannot be drawn without saying why (the relay attached none to the board; the board does not list the game), and draws nothing for a football game"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 113
+    },
+    {
+      "id": "tonight-college-gate-attack-is-points-against",
+      "file": "src/Clash.fs",
+      "claim": "a team's attack is its points for per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 105
+    },
+    {
+      "id": "tonight-college-gate-cannot-is-no",
+      "file": "src/Clash.fs",
+      "claim": "a college gate that cannot be answered is not a no",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-college-stats-college-ratings-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a college basketball card carries the ratings rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither",
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-stats-report-drops-college-rows",
+      "file": "src/StatsView.fs",
+      "claim": "a game's report carries the college rows after the others",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-soccer-clash-nofeeds-soccer-answered",
+      "file": "src/Scout.fs",
+      "claim": "noFeeds has read an empty set of soccer tables",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.noFeeds reads nothing for soccer either (Soccer.NotRead), so a caller that predates the feed gets Unanswerable"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "tonight-statssoccer-rows-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a soccer game's rows do not follow the payload's in its report",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 102
+    },
+    {
+      "id": "tonight-soccer-table-id-from-abbreviation",
+      "file": "src/Standings.fs",
+      "claim": "a club's team id is read from its abbreviation",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: the Premier League's first club is Arsenal, ESPN team id 359, ARS, 13 played, 30 points, 20 goals for and 10 against, as the capture has it",
+        "Soccer tables: conferences are ONE list of clubs in the feed's order, so a league rank is over the league (two conferences of two read 1, 2, 3, 4; MLS reads 30, not 15)",
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)",
+        "Soccer: a game's clubs are placed by the slate row's ESPN team ids, home first (Spurs 367 at home to Fulham 370); a row with no ids, one id, one id twice or an id the table lacks is refused, saying which",
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)"
+      ],
+      "failingCount": 36,
+      "restoredClean": true,
+      "seconds": 96
+    },
+    {
+      "id": "tonight-goals-for-uses-against-rank",
+      "file": "src/Splits.fs",
+      "claim": "the goals-for row prints the goals-against rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note",
+        "Stats tab, MLS: the table's Record column is left out (the plan names the table, goal difference and points), and the conference is named beside each club's place (Chicago #4 and Columbus #7 of the Eastern Conference on 55 and 47 points after 34 games)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-cfb-crosschecks-on",
+      "file": "src/Standings.fs",
+      "claim": "the football table is not held to basketball's losses and averages stats, which it does not carry",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)",
+        "College tables are read by stat TYPE, not by name or position: reversing every team's stats list changes nothing, and an edit that does change a figure (UTSA's streak) changes the rows",
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)",
+        "College.tableOf: a body that decodes is Loaded with every team, a failed pull keeps its own words, and a body that does not decode is Failed with the decoder's reason, never an empty table",
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)"
+      ],
+      "failingCount": 17,
+      "restoredClean": true,
+      "seconds": 101
+    },
+    {
+      "id": "tonight-college-streak-unchecked",
+      "file": "src/Standings.fs",
+      "claim": "a streak is W or L and a number",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-blank-id-allowed",
+      "file": "src/Standings.fs",
+      "claim": "a team with a blank id is refused (the join is by id)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-college-conference-reads-top25",
+      "file": "src/Standings.fs",
+      "claim": "the record against the conference is read from the conference split",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)",
+        "College basketball table, real capture: all 12 teams decode, the away record is ESPN's `road` and the home one its `home` (Duke 6-2, 3-1 at home and 1-0 away; Prairie View 2-6, 2-0 and 0-6 with an L6; Harvard 3-7 with a -6), and every team is 0-0 against its conference this early in the season",
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-key-cbb-reads-cfb",
+      "file": "src/College.fs",
+      "claim": "a college basketball game reads the basketball table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.tableKeyOf and College.route: the two college sports read their own table and no other sport reads one",
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)",
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing"
+      ],
+      "failingCount": 11,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-rowsfor-not-read-says-not-asked",
+      "file": "src/College.fs",
+      "claim": "a table not read yet says so in its own words",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing",
+        "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-college-rank-for-backwards",
+      "file": "src/College.fs",
+      "claim": "the most points for per game is rank 1",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: points per game over games played, ranked by the strictly-better count plus one among the teams that have played, so a tie shares a rank and an unplayed team is not ranked (Utah 469/12 = 39.08, #1 of 12 for, 231/12 = 19.25, #5 against)",
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-ties-rank-apart",
+      "file": "src/College.fs",
+      "claim": "teams level on a rate share a rank",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: points per game over games played, ranked by the strictly-better count plus one among the teams that have played, so a tie shares a rank and an unplayed team is not ranked (Utah 469/12 = 39.08, #1 of 12 for, 231/12 = 19.25, #5 against)",
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)",
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-standings-source-shortened",
+      "file": "src/Splits.fs",
+      "claim": "the standings block names ESPN's standings and the season to date as its source",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-points-home-away-swapped",
+      "file": "src/Splits.fs",
+      "claim": "each rate sits under the team it belongs to",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-college-ratings-unranked-word",
+      "file": "src/Splits.fs",
+      "claim": "a side with no poll rank is unranked",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 118
+    },
+    {
+      "id": "tonight-college-ratings-football-not-excluded",
+      "file": "src/Splits.fs",
+      "claim": "the ratings block is for basketball only",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll cannot be drawn without saying why (the relay attached none to the board; the board does not list the game), and draws nothing for a football game",
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 113
+    },
+    {
+      "id": "tonight-college-gate-defence-is-points-for",
+      "file": "src/Clash.fs",
+      "claim": "a team's defense is its points against per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)",
+        "Gate C, college: no top-5 offense meeting a top-5 or bottom-5 defense is a defined NO, including at the edge (Liberty's #5 offense against Jax State's #6 defense: five teams are worse, so it is not bottom-5), and including a pair whose ranks would clash if the early-season guard did not stop it (Columbia's #4 offense against New Haven's #1 defense, nine games each and no outlier)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 105
+    },
+    {
+      "id": "tonight-college-scout-college-branch-removed",
+      "file": "src/Scout.fs",
+      "claim": "Gate C asks the college feed about a college game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-college-stats-college-standings-dropped",
+      "file": "src/StatsView.fs",
+      "claim": "a college card carries the standings rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows",
+        "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither",
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-college-stats-report-drops-college-notes",
+      "file": "src/StatsView.fs",
+      "claim": "a game's report carries the college notes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-nfl-stats-rows-before-payload",
+      "file": "src/StatsView.fs",
+      "claim": "the matchup rows come before the payload's own",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "StatsView.reportWith: the payload's own rows come first and the NFL rows follow them, with nothing lost from either",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none",
+        "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "tonight-nfl-stats-no-matchup-is-pinned",
+      "file": "src/StatsView.fs",
+      "claim": "a card with no matchup read says it was pinned to a capture",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, NFL: with nothing read yet the card has no matchup row and four notes, each naming what has not been read"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 101
+    },
+    {
+      "id": "tonight-soccer-table-blank-id-accepted",
+      "file": "src/Standings.fs",
+      "claim": "a blank team id is a team id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer tables: a payload that is not a table is refused with the reason, naming the club and the stat where there is one (a missing stat, a stat with no value, a fraction, a count below zero, a blank team id, a team id that is not a string, a repeated team id, no entries, no children)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-goals-against-uses-for-rate",
+      "file": "src/Splits.fs",
+      "claim": "the goals-against row prints the goals-for rate",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-college-credit-tag-is-data",
+      "file": "src/Stats.fs",
+      "claim": "a vendor's credit line is tagged with its first word, \"Data\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-college-credit-tag-keeps-period",
+      "file": "src/Stats.fs",
+      "claim": "the vendor tag keeps the credit's closing period",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-college-credit-prefix-off-by-one",
+      "file": "src/Stats.fs",
+      "claim": "the vendor tag starts one character early, at the space before the vendor",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-college-credit-blank-vendor-is-tag",
+      "file": "src/Stats.fs",
+      "claim": "a credit that names no vendor is tagged with the empty string",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-stats-tag-keeps-comma",
+      "file": "src/Stats.fs",
+      "claim": "the source tag keeps a trailing comma",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-stats-tag-is-last-word",
+      "file": "src/Stats.fs",
+      "claim": "the source tag is the last word",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, NFL: each row carries its publisher's own source text, and the tag beside it is the publisher alone",
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-espn-summary-college-football-route-dropped",
+      "file": "src/EspnSummary.fs",
+      "claim": "college football's summary route is gone, so its Dossier asks for nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's",
+        "ESPN summary: a sport with no probed league has no route at all",
+        "Dossier, last five games, college football: Liberty (home) and Jacksonville State (away) read W W W W W against W W L W W, a record of 5-0 against 4-1, 204-90 against 148-82, and each latest game (the oracle is the raw capture, summed outside this code)",
+        "Dossier, head-to-head, college: neither captured game carries a seasonseries, and the block says so in ESPN's own words (a regular-season game has no rematch), not an empty list"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-espn-summary-college-basketball-route-dropped",
+      "file": "src/EspnSummary.fs",
+      "claim": "men's college basketball's summary route is gone, so its Dossier asks for nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's",
+        "Dossier, last five games, college basketball: Prairie View (home) reads L L L L L, 0-5, 289-425, and Jarvis Christian, whose entry lists no games in the capture, reads \"none listed\" in every row (not a zero, not a blank, not an Error)",
+        "Dossier, head-to-head, college: neither captured game carries a seasonseries, and the block says so in ESPN's own words (a regular-season game has no rematch), not an empty list",
+        "Dossier, head-to-head, college: a college rematch that DOES carry a seasonseries lists its meetings like any other sport (ESPN's own sentence, newest first, the home side's score first)"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-espn-summary-college-football-league-unhyphenated",
+      "file": "src/EspnSummary.fs",
+      "claim": "college football's league is spelled without its hyphen (the form the relay refused with a 403 until field-relay-nba a83179e)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-espn-summary-college-basketball-womens",
+      "file": "src/EspnSummary.fs",
+      "claim": "the college basketball summary is read through the women's league",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-espn-summary-college-basketball-under-football",
+      "file": "src/EspnSummary.fs",
+      "claim": "the college basketball summary is read under the football sport segment",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 55
     }
   ],
-  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id. Slice 3 (2026-12-04): 127 records run in a Claude Code container on the FINAL slice-3 tree, in three parallel copies of it (each engine built with --noCache): 120 new entries (tonight-soccer-* 39, tonight-fpl-* 46, tonight-goals-* 14, tonight-statssoccer-* 21) and 7 older entries re-anchored by the same edits (tonight-nfl-std-tables-tab-last, tonight-nfl-clash-nofeeds-nfl-answered, tonight-nfl-clash-gateswith-drops-nfl-feed, and the four tonight-nfl-stats-* entries that moved when reportWith and noMatchup changed), whose earlier verdicts are replaced by these, so the record holds one row per id. All 127 CAUGHT on this run, none CRASHED. Earlier per-slice runs, on trees that predate later edits, found three defects in the entries themselves, all corrected before this run: tonight-fpl-decimal-any-text CRASHED (float \"abc\" threw; replaced by tonight-fpl-decimal-exponent-accepted), and tonight-fpl-epl-abbrev-reason-lost and tonight-fpl-epl-no-reason-blank did not compile (an or-pattern mutated on one arm only; a method call as a bare argument). 'shards: 4' counts the inputs of this merge (the previous record without those 127 rows, then three runs of 43, 43 and 41), not runner shards. A full runner run re-records every verdict."
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id. Slice 3 (2026-12-04): 127 records run in a Claude Code container on the FINAL slice-3 tree, in three parallel copies of it (each engine built with --noCache): 120 new entries (tonight-soccer-* 39, tonight-fpl-* 46, tonight-goals-* 14, tonight-statssoccer-* 21) and 7 older entries re-anchored by the same edits (tonight-nfl-std-tables-tab-last, tonight-nfl-clash-nofeeds-nfl-answered, tonight-nfl-clash-gateswith-drops-nfl-feed, and the four tonight-nfl-stats-* entries that moved when reportWith and noMatchup changed), whose earlier verdicts are replaced by these, so the record holds one row per id. All 127 CAUGHT on this run, none CRASHED. Earlier per-slice runs, on trees that predate later edits, found three defects in the entries themselves, all corrected before this run: tonight-fpl-decimal-any-text CRASHED (float \"abc\" threw; replaced by tonight-fpl-decimal-exponent-accepted), and tonight-fpl-epl-abbrev-reason-lost and tonight-fpl-epl-no-reason-blank did not compile (an or-pattern mutated on one arm only; a method call as a bare argument). 'shards: 4' counts the inputs of this merge (the previous record without those 127 rows, then three runs of 43, 43 and 41), not runner shards. A full runner run re-records every verdict. Slice 4 (2026-12-04): 93 records run in a Claude Code container on the slice-4 tree: 73 new entries (68 tonight-college-*: the two standings decoders read by stat type, the College feed, the Dossier blocks, the Gate C points clash, the Scout wiring, the Stats-card rows and the vendor-credit tag, and 5 tonight-espn-summary-college-* for the two college summary routes) and 20 older entries re-anchored by the same edits (the tonight-nfl-stats-*, tonight-nfl-clash-*, tonight-soccer-*, tonight-goals-* and tonight-statssoccer-* entries whose anchors moved when Clash, Scout, Standings and StatsView gained the college arms), whose earlier verdicts are replaced by these, so the record holds one row per id. All 93 CAUGHT, none CRASHED, every tree restored clean. One entry was RETIRED, not re-run: tonight-espn-summary-college-football-has-a-route claimed that a CFB route added to EspnSummary.leagueOf is caught; the route is now real, so the mutation would have added a duplicate match arm, and the five entries above replace it (they REMOVE or MISSPELL the real routes). The other 88 records ran in four parallel copies and two follow-up runs on trees that PREDATE the college summary routes, the two summary fixtures and the 6 suite rows added after them (1216 to 1222); only the 5 summary records ran on the final tree, so the 88 were not re-run against it (the suite is 1222 of 1222 on it; 4 existing rows changed since: the sports-it-is-read-for row, the no-route row, the head-to-head not-applicable row and the row that counts the real captures). 'shards: 2' counts the inputs of this merge (the previous record without those 93 rows and the retired one, then the 93), not runner shards. A full runner run re-records every verdict."
 }

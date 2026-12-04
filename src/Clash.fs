@@ -266,7 +266,46 @@ let soccerClashFor (feed: Soccer.Feed) (game: Game) : Outcome =
             let team (r: SoccerRow) = { Club = r; Attack = float r.GoalsFor / float r.Played; Defence = float r.GoalsAgainst / float r.Played }
             soccerClash (rows |> List.filter (fun r -> r.Played > 0) |> List.map team) (team h) (team a)
 
-/// The gate's answer for one game (`sport`, the two team names as the slate says them). The NFL has its own feed (`nflClashFor`) and the soccer leagues theirs (`soccerClashFor`).
+// ── College football and basketball ────────────────────────────────────────────────────────────────
+//
+// The attacking side's measure is points FOR per game played (higher is better); the defending side's is points AGAINST per game played, so the best defense is rank 1 on the LOWEST value (the same direction
+// `College.ratesOf` and the Dossier's points-per-game block rank it, and the NBA's gate above). Per game, because teams have played different numbers of games. Ranks are of the table the page read (CFB 138
+// teams, CBB 365); ties share a rank. The two teams are placed by the slate row's ESPN team ids (`College.teamsOf`); a team the table does not hold (a CBB visitor outside the 365: 37 of 307 slate rows) is
+// `Cannot`, naming it, never a "no". The guard is every other sport's: both teams at MIN_GAMES, or an outlier by SIGMA. In early season a college basketball team has played well under ten games, so only an
+// outlier clashes until then: the same rule, doing what it was written for. Commodity statistics only (ADR-002 Rule F): ranks and averages of the table's own counts, with the source printed.
+
+type private CollegeTeam =
+    { Team: CollegeRow
+      Attack: float
+      Defence: float }
+
+let private collegeClash (teams: CollegeTeam list) (home: CollegeTeam) (away: CollegeTeam) : Outcome =
+    let go (att: CollegeTeam) (def: CollegeTeam) =
+        direction (fun (t: CollegeTeam) -> t.Attack) (fun (t: CollegeTeam) -> t.Defence) true false (fun (t: CollegeTeam) -> t.Team.Played) teams att def
+        |> Option.map (fun (kind, aRank, dRank) ->
+            (kind, aRank, dRank,
+             sprintf "%s #%d offense (%.1f PPG) against %s #%d defense (%.1f PPG allowed) (ESPN)" (possessive att.Team.Team) aRank att.Attack (possessive def.Team.Team) dRank def.Defence))
+    match best (List.choose id [ go home away; go away home ]) with
+    | Some text -> Clash text
+    | None -> NoClash "no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)"
+
+/// The college gate's answer for one game: the two teams placed by the slate row's team ids in the sport's table. A table not read or failed, a row without ids and a team the table does not have are each
+/// `Cannot` with the reason, never a `NoClash`.
+let collegeClashFor (feed: College.Feed) (game: Game) : Outcome =
+    let placed =
+        College.rowsFor feed game.Sport
+        |> Result.bind (fun rows -> College.teamsOf rows game |> Result.map (fun (h, a) -> rows, h, a))
+    match placed with
+    | Error why -> Cannot(sprintf "college points per game (%s)" why)
+    | Ok(rows, h, a) ->
+        match College.ratesOf rows h, College.ratesOf rows a with
+        | Error why, _
+        | _, Error why -> Cannot(sprintf "college points per game (%s)" why)
+        | Ok _, Ok _ ->
+            let team (r: CollegeRow) = { Team = r; Attack = float r.PointsFor / float r.Played; Defence = float r.PointsAgainst / float r.Played }
+            collegeClash (rows |> List.filter (fun r -> r.Played > 0) |> List.map team) (team h) (team a)
+
+/// The gate's answer for one game (`sport`, the two team names as the slate says them). The NFL has its own feed (`nflClashFor`), the soccer leagues theirs (`soccerClashFor`) and the college sports theirs (`collegeClashFor`).
 let clashFor (feed: Feed) (sport: Sport) (home: string) (away: string) : Outcome =
     match sport with
     | Sport.NBA ->

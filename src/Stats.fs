@@ -271,11 +271,17 @@ let rowSource =
     | MatchupRow(_, _, source) -> Some source
     | _ -> None
 
-/// The publisher alone, for the tag beside a row ("nflverse", "ESPN"): the first word of the source text, which every `Splits` source begins with.
+/// The publisher alone, for the tag beside a row ("nflverse", "ESPN"): the first word of the source text, which every `Splits` source begins with. The one source that does not is a vendor's credit line,
+/// which the relay prints in the vendor's own words ("Data provided by CollegeBasketballData.com."): its first word is "Data", which names nothing, so the vendor it names is the tag.
 let sourceTag (source: string) : string =
-    match source.Split(' ') |> Array.tryHead with
-    | Some word -> word.TrimEnd(',')
-    | None -> source
+    let credit = "Data provided by "
+    let vendor = if source.StartsWith credit then source.Substring(credit.Length).TrimEnd('.') else ""
+    if vendor <> "" then
+        vendor
+    else
+        match source.Split(' ') |> Array.tryHead with
+        | Some word -> word.TrimEnd(',')
+        | None -> source
 
 // --- the report --------------------------------------------------------------
 

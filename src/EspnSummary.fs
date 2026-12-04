@@ -97,11 +97,14 @@ type Feed =
 /// A page pinned to a capture reads nothing, and its Dossier says so.
 let pinned : Feed = Failed "not fetched on a pinned capture"
 
-/// The ESPN sport/league a slate game's summary is read through, for the sports whose summary was PROBED (the 12 above). A sport not here makes no request and draws no block: the EFL's
-/// lower divisions and the continental cups were not captured, and college football and basketball answered 403 (the relay's allow-list has no hyphen; slice 4).
+/// The ESPN sport/league a slate game's summary is read through, for the sports whose summary was PROBED (the 12 above, and college football and men's college basketball, probed 2026-12-04 by
+/// `probe-college`: a scheduled game carries `lastFiveGames` and neither sport's captured game carries `seasonseries`; the relay answered 403 for both until its allow-list admitted the hyphen
+/// in the league slug, field-relay-nba `a83179e`, which answers 200 for both). A sport not here makes no request and draws no block: the EFL's lower divisions and the continental cups were not captured.
 let leagueOf (sport: Sport) : string option =
     match sport with
     | Sport.NFL -> Some "football/nfl"
+    | Sport.CFB -> Some "football/college-football"
+    | Sport.CBB -> Some "basketball/mens-college-basketball"
     | Sport.EPL -> Some "soccer/eng.1"
     | Sport.EFLChampionship -> Some "soccer/eng.2"
     | Sport.LaLiga -> Some "soccer/esp.1"

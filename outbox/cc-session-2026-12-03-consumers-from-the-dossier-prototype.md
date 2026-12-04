@@ -312,6 +312,73 @@ A strict decoder that refuses a legitimate value blanks the whole feed for every
 
 Run 4 (the probe change this paragraph is committed with) also writes the fixtures the render check needs: the verbatim slate rows of one fixture day (the latest day with a CFB row carrying both ids; the first six per sport) and a standings subset holding THOSE rows' teams (not the newest-rows-first subset the earlier runs wrote, which would not hold the teams of the slate fixture).
 
+## Slice 4: college football and basketball, built and checked (2026-12-04)
+
+### What the page now does for a CFB or CBB game
+
+| surface | CFB | CBB |
+|---|---|---|
+| Dossier "In the standings" | record, home, away, vs conference, vs AP Top 25, streak (ESPN standings) | the same six rows; every conference record reads 0-0 as ESPN has it this early in the season |
+| Dossier "Points per game" | points for, points against, point diff, and per-game for and against, each rate with its rank of the table | per-game for and against with rank |
+| Dossier "Ratings and poll" | none | conference, net rating (signed), net rank and AP poll place or "unranked" (CollegeBasketballData.com board, already on the page as `Cbb.Overlay`; `Cbb.rating` is now public so the Dossier prints the card's own text) |
+| Dossier "Last five games" and "Head to head" | from ESPN's match summary, through `/espn-summary/sports/football/college-football/summary` | the same, through `.../basketball/mens-college-basketball/summary` |
+| Gate C (Scout) | points-per-game clash: a top-5 offense against a top-5 or bottom-5 defense, the rule every other sport uses (MIN_GAMES 10, outlier SIGMA 1.5), the two teams placed by the slate row's ESPN team ids | the same; early in the season a college basketball team has played under ten games, so only an outlier clashes |
+| Stats tab | the standings and points rows, the visitor first, each tagged ESPN | the ratings rows tagged `CollegeBasketballData.com` (the full credit in the tag's title), then the same standings and points rows |
+
+Both tables are pulled ONCE per slate and only for a sport with a game on it (owner, 2026-12-04; the basketball table is 6.1 MB), through the same memoised pull the soccer tables use, and a Dossier open before the table lands redraws when it does. A team the table does not hold is named in words (Jarvis Chrstn, id 2299, is not in the 12-team fixture, and 37 of 307 live CBB slate rows had a team missing from the live table), never guessed. Ranks are of the table the page read: "of 138" and "of 365" live, "of 12" against the fixtures. No card code was changed in this slice.
+
+Files: `src/College.fs` (new: the feed, `tableKeyOf`, `route`, `teamsOf`, `ratesOf`, `rowsFor`), `src/Standings.fs` (the typed college decoders, reading each stat by its `type` because the name repeats under seven types), `src/Splits.fs` (`cbbValuesFor`, `collegePointsFor`, `collegeStandingsFor`), `src/Clash.fs` (`collegeClashFor`), `src/Scout.fs`, `src/DossierView.fs`, `src/StatsView.fs`, `src/Program.fs`, `src/EspnSummary.fs` (two league routes), `src/Stats.fs` (`sourceTag`), `src/Fixtures.fs`, six new fixtures under `test/fixtures/` (two standings subsets, two slate subsets, two summaries).
+
+### The relay half (field-relay-nba, `a83179e` and `b8abc80`, ahead of this commit per ATOMIC-A)
+
+`espnSummaryAllowed` excluded the hyphen, so `/espn-summary/.../college-football/summary` answered 403 for both sports. The class is now `[a-z0-9.-]+`; `scripts/check-espn-summary-allow-list.mjs` (19 assertions, 10 mutations, each broken and caught) runs in the relay's `deploy.yml`; live, both routes answered 200 with a 200 control. Manifest: the relay's `outbox/cc-session-2026-12-04-espn-summary-college-allow-list.md`. The relay's deploy run later concluded `failure` at an unrelated STRUCTURAL 6 step (curl exit 28, a timeout); its cause is NOT established and nothing was re-run.
+
+### Checked how
+
+| check | result | the artifact |
+|---|---|---|
+| F# suite (`node build/VerifyMain.js`) | 1222 of 1222 held (1216 before the summary work; +6 rows, 4 existing rows changed) | the harness self-test's own red rows are the harness proving it can tell the difference |
+| render-check (`scripts/render-check.mjs`) | 339 of 339 on the unbroken tree (334 before the summary checks; +5) | `scripts/render-check.mjs` section AO |
+| mutation table | 1065 entries, 1065 of 1065 CAUGHT, record check 0 problems | `outbox/mutation-latest.json` (its provenance paragraph states which trees the 93 new records ran on) |
+| anchors | 1065 of 1065 unique | `node scripts/mutation-check.mjs --anchors` |
+
+Browser breaks (Rule 90 for the render-check checks themselves). One change each, on a copy of the tree (or on the tree with a byte-for-byte restore, checked with sha256), the render-check run against it, the red set read:
+
+| break | red of 339 |
+|---|---|
+| the two college routes removed from `EspnSummary.leagueOf` | 5 (exactly the five summary checks) |
+| the Dossier reads the college feed as not read | 7 |
+| the college table pull dropped | 14 |
+| the Dossier redraw after the table lands dropped | 5 |
+| the Stats-tab sync after the table lands dropped | 1 |
+| the Stats tab reads the college feed as not read | 4 |
+| Scout reads the college feed as not read | 1 |
+| both tables pulled whatever the slate holds | 4 |
+| the Dossier's CBB overlay not served | 2 |
+
+Each log shows `Node.js v22.23.4`: `build-site.mjs` refuses to stamp a commit in a copy with no `.git`. That the page the render-check loaded carried the break is INFERRED from the red sets (each matches its break; the clean tree has none), not observed in `version.txt`. The same line is in the slice-3 break logs.
+
+### Defects the checks found in this slice's own work
+
+1. The Stats tab tagged the CBB ratings rows `Data` (the first word of "Data provided by CollegeBasketballData.com."): render-check 333 of 334; `Stats.sourceTag` now reads the vendor out of a credit sentence; 4 mutations pin it.
+2. The relay's hyphen (above).
+3. In the suite, on the first run of the new rows: a `mustFail` I had written equal to its `mustHold` (the harness said NO TEETH) and a head-to-head row that used `Sport.CBB` as "a sport with no route", which stopped being true (FAIL). Both fixed. Two more rows that used `Sport.CFB` the same way, or kept a `mustFail` that had become true, were corrected by reading before that run.
+4. One mutation went stale: `tonight-espn-summary-college-football-has-a-route` claimed that a CFB route added to `leagueOf` is caught; the route is real now, so it would add a duplicate match arm. Retired, and five entries that REMOVE or MISPELL the real routes replace it.
+
+### Not verified, and what would settle each
+
+- The relay-served body of a college summary has a `header` key. `probe_relay_route` returned 200 and 124,848 bytes for the CFB game but shows only the first ~12 KB (`boxscore`, `format`, `gameInfo`, `lastFiveGames`); `header` was not in that window. The fixtures are ESPN-direct captures by `probe-college` (the host the relay reads), and the decoder decodes them. Settled by: a CFB or CBB Dossier open on the live page after deploy shows "Last five games" (done condition below).
+- `seasonseries` for a college REMATCH. 0 of 17 summaries carried it and none of the 12 scheduled games was a rematch, so the block says "ESPN's summary carries no seasonseries" and nothing is concluded about ESPN. The conference championship games of 2026-12-05 are the case to look at.
+- Why Jarvis Christian's `lastFiveGames` entry lists no games in the capture. The block says "none listed"; the reason is unknown.
+- Full runner mutation re-record: 88 of the 93 new records ran on trees that predate the summary routes (stated in the record's provenance).
+- The page's own deploy of this commit: not yet.
+
+A change you may not have expected: the Last-five and Head-to-head blocks now appear on every CFB and CBB Dossier, because the relay admits the routes now. A scheduled game carries `lastFiveGames`; a finished one does not, and says so in ESPN's words.
+
+### Done condition (Rule 87.2), to be filled after deploy
+
+On the deployed page, a CFB or CBB Dossier opened with `?date=<day>&game=<id>` shows the "Last five games" block with rows, or the named reason it has none. The result is recorded in a follow-up outbox entry.
+
 ## Still to do
 
-Slices 1 (NFL), 2 (ESPN match summary) and 3 (EPL from FPL, soccer goals per game, the five league tabs, Gate C for soccer, the Stats card) are done. Slice 4 (college basketball and football) and the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07) are not.
+Slices 1 (NFL), 2 (ESPN match summary), 3 (soccer) and 4 (college football and basketball) are built. Open: the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07, the first Monday recent-EPA run is 2026-12-07 07:30 UTC), the live check of slice 4 above, and four owner decisions (the Serie A Milan name join, a Standings `L5` column, whether to spend runner minutes on a full 14-shard mutation re-record, and the relay deploy's STRUCTURAL 6 timeout: re-run or wait for the next push to `src/`).

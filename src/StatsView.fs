@@ -220,11 +220,13 @@ let reportFor (schedule: Schedule.ScheduledGame list) (game: Game) : ScoutingRep
 type Matchup =
     { Nfl: Nfl.Feed
       Soccer: Soccer.Feed
+      College: College.Feed
+      Cbb: Cbb.Overlay
       Fpl: Fpl.Feed
       Standings: Tables.League -> Splits.StandingsState }
 
 /// Nothing read: an NFL or soccer game's card then says so in a note.
-let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
 
 /// The standings columns the plan's Stats-tab row names (Seed/Home/Road/PF/PA, Streak) and the record, by the block's own labels.
 let private standingsKept = [ "Table"; "Record"; "Home"; "Road"; "Points for"; "Points against"; "Streak" ]
@@ -274,12 +276,26 @@ let soccerMatchup (m: Matchup) (game: Game) : Row list * string list =
               matchupRows game (fun _ -> true) (Splits.eplAvailabilityCountsFor m.Fpl m.Soccer game) ]
         (parts |> List.collect fst), (parts |> List.collect snd)
 
+/// A college game's rows and notes, in the card's order. College basketball: the vendor's net rating and rank and ESPN's poll (the board the card already reads), then where the teams stand and points per game
+/// (ESPN's standings). College football: where the teams stand and points per game. Each from the SAME `Splits` functions the Dossier uses. The standings keep the plan's columns (record, home, away, versus
+/// the conference, versus the AP Top 25, streak: all six); a feed that was not read or failed is a NOTE naming why, and a sport that is not a college sport gets no row and no note.
+let collegeMatchup (m: Matchup) (game: Game) : Row list * string list =
+    match College.tableKeyOf game.Sport with
+    | None -> [], []
+    | Some _ ->
+        let parts =
+            [ matchupRows game (fun _ -> true) (Splits.cbbValuesFor m.Cbb game)
+              matchupRows game (fun _ -> true) (Splits.collegeStandingsFor m.College game)
+              matchupRows game (fun _ -> true) (Splits.collegePointsFor m.College game) ]
+        (parts |> List.collect fst), (parts |> List.collect snd)
+
 /// A game's report with its matchup rows, and the notes for the feeds that did not load.
 let reportWith (m: Matchup) (schedule: Schedule.ScheduledGame list) (state: GameState) (game: Game) : ScoutingReport * string list =
     let report = reportForState schedule state game
     let nflRows, nflNotes = nflMatchup m game
     let soccerRows, soccerNotes = soccerMatchup m game
-    { report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes
+    let collegeRows, collegeNotes = collegeMatchup m game
+    { report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes
 
 let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) (states: Map<string, GameState>) (m: Matchup) =
     mount.innerHTML <- ""

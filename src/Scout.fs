@@ -280,14 +280,15 @@ let gateMilestoneFor (feed: Milestones.Feed) (game: Game) : Gate =
                     // One scope could not be read, so "no" cannot be said for it.
                     { Name = name; Answer = Unanswerable(sprintf "NBA milestone data (%s)" why) }
 
-/// Gate C, a MATCHUP CLASH (owner ruling 2026-11-30; `Clash.fs` states the rule and why the old `deviation >= 0.25` could never fire). NBA, NHL and (2026-12-04) NFL and the soccer leagues; a feed that was
-/// not read or could not be read is `Unanswerable` with its reason, never a "no". The NFL reads its own feed (EPA and games played) and the soccer leagues theirs (ESPN's league tables, goals per game).
-let gateClashFor (feed: Clash.Feed) (nfl: Clash.NflFeed) (soccer: Soccer.Feed) (game: Game) : Gate =
+/// Gate C, a MATCHUP CLASH (owner ruling 2026-11-30; `Clash.fs` states the rule and why the old `deviation >= 0.25` could never fire). NBA, NHL and (2026-12-04) NFL, the soccer leagues and the college sports; a feed that was
+/// not read or could not be read is `Unanswerable` with its reason, never a "no". The NFL reads its own feed (EPA and games played), the soccer leagues theirs (ESPN's league tables, goals per game) and the college sports theirs (ESPN's standings, points per game).
+let gateClashFor (feed: Clash.Feed) (nfl: Clash.NflFeed) (soccer: Soccer.Feed) (college: College.Feed) (game: Game) : Gate =
     let name = "Gate C — a matchup clash"
     let outcome =
         match game.Sport with
         | Sport.NFL -> Clash.nflClashFor nfl game.Home game.Away
         | sport when (Soccer.leagueOf sport).IsSome -> Clash.soccerClashFor soccer game
+        | sport when (College.tableKeyOf sport).IsSome -> Clash.collegeClashFor college game
         | _ -> Clash.clashFor feed game.Sport game.Home game.Away
     match outcome with
     | Clash.Clash text -> { Name = name; Answer = Qualifies text }
@@ -455,11 +456,13 @@ type Feeds =
       NflClash: Clash.NflFeed
       /// The soccer leagues' tables as typed rows, for Gate C (goals per game).
       Soccer: Soccer.Feed
+      /// The college football and basketball tables as typed rows, for Gate C (points per game).
+      College: College.Feed
       /// The English league tables (the zones the feed states), for Gate F.
       Stakes: Stakes.Feed }
 
 /// Nothing read: what every caller that predates the feeds, and the suite, passes.
-let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead; NflClash = Clash.NflNotRead; Soccer = Soccer.NotRead; Stakes = Stakes.NotRead }
+let noFeeds : Feeds = { Milestones = Milestones.NotRead; Clash = Clash.NotRead; NflClash = Clash.NflNotRead; Soccer = Soccer.NotRead; College = College.NotRead; Stakes = Stakes.NotRead }
 
 /// Gate F: TABLE STAKES. A club within six points of a line the league table states (owner ruling 2026-12-01; the module `Stakes` has the rule and its reasons). A sport it does not read is
 /// a defined no, a table not read is `Unanswerable` (never a no).
@@ -481,7 +484,7 @@ let gatesWith (feeds: Feeds) (game: Game) (seriesEntries: int) : Gate list =
     [ gateBroadcast game.Streams
       gateSeries (Some game.League) seriesEntries
       gateMilestoneFor feeds.Milestones game
-      gateClashFor feeds.Clash feeds.NflClash feeds.Soccer game
+      gateClashFor feeds.Clash feeds.NflClash feeds.Soccer feeds.College game
       gateTournamentStakes game
       gateTableStakesFor feeds.Stakes game
       gateCoinFlip game ]

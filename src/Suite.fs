@@ -9205,7 +9205,7 @@ let private nflClashRows () =
 
       Verify.check "Scout.gateClashFor: an NFL game reads the NFL feed and qualifies with the clash text; with nothing read it is Unanswerable, never a no"
           (fun (feed: Clash.NflFeed) ->
-              match (Scout.gateClashFor Clash.NotRead feed Soccer.NotRead (game "Rams" "Chiefs" Sport.NFL)).Answer with
+              match (Scout.gateClashFor Clash.NotRead feed Soccer.NotRead College.NotRead (game "Rams" "Chiefs" Sport.NFL)).Answer with
               | Scout.Qualifies t -> t = chiefsAtRams.Substring 6
               | _ -> false)
           (real ())
@@ -9213,7 +9213,7 @@ let private nflClashRows () =
 
       Verify.check "Scout.gateClashFor: an NFL game is not judged by the NBA and NHL feeds (both failed here), and an NBA game is not judged by the NFL feed"
           (fun (sport: Sport) ->
-              match (Scout.gateClashFor (Clash.Answered(Clash.Failed "x", Clash.Failed "y")) (real ()) Soccer.NotRead (game "Rams" "Chiefs" sport)).Answer with
+              match (Scout.gateClashFor (Clash.Answered(Clash.Failed "x", Clash.Failed "y")) (real ()) Soccer.NotRead College.NotRead (game "Rams" "Chiefs" sport)).Answer with
               | Scout.Qualifies _ -> true
               | _ -> false)
           Sport.NFL
@@ -9243,7 +9243,7 @@ let private nflStatsRows () =
     let body = Fixtures.standingsNfl ()
     let loaded (json: string) : Tables.League -> Splits.StandingsState =
         fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
-    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = st }
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = st }
     let real () = m (feed ()) (loaded body)
     let game (home: string) (away: string) (sport: Sport) : Desk.Game =
         { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -9332,10 +9332,13 @@ let private nflStatsRows () =
           true
           false
 
-      Verify.check "Stats.sourceTag: the first word of the source, without a trailing comma"
-          (fun (src: string, want: string) -> Stats.sourceTag src = want)
-          ("ESPN, 2026", "ESPN")
-          ("ESPN, 2026", "ESPN,")
+      Verify.check "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+          (fun (cases: (string * string) list) -> cases |> List.forall (fun (src, want) -> Stats.sourceTag src = want))
+          [ ("ESPN, 2026", "ESPN")
+            ("ESPN standings, season to date", "ESPN")
+            ("Data provided by CollegeBasketballData.com.", "CollegeBasketballData.com")
+            ("Data provided by ", "Data") ]
+          [ ("ESPN, 2026", "ESPN,") ]
 
       Verify.check "Stats.rowSource: only a matchup row has one"
           (fun (r: Stats.Row) -> Stats.rowSource r = None)
@@ -9415,7 +9418,7 @@ let private soccerStatsRows () =
         let built = pairs |> List.map (fun (l, body) -> l, (match Tables.build l [] body with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why)) |> Map.ofList
         fun l -> Map.tryFind l built |> Option.defaultValue Splits.StandingsNotRead
     let stReal = standingsOf [ (Tables.Epl, Fixtures.soccerTable "eng.1"); (Tables.LaLiga, Fixtures.soccerTable "esp.1"); (Tables.Mls, Fixtures.soccerTable "usa.1") ]
-    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; Fpl = fpl; Standings = st }
+    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Fpl = fpl; Standings = st }
     let real () = mt socReal fplReal stReal
     let rowsOf (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.soccerMatchup m g)
     let notesOf (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.soccerMatchup m g)
@@ -9599,7 +9602,7 @@ let private espnSummaryRows () =
     let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
     let allReal = Fixtures.espnSummaryNames |> List.map real
 
-    [ Verify.check "ESPN summary: every one of the 12 real captures decodes (the NFL's three and nine soccer games), and an empty object does not"
+    [ Verify.check "ESPN summary: every one of the 14 real captures decodes (the NFL's three, nine soccer games, a college football game and a college basketball game), and an empty object does not"
           (fun (bodies: string list) -> bodies |> List.forall (fun b -> not (isErr b)))
           allReal
           (allReal @ [ "{}" ])
@@ -9834,7 +9837,7 @@ let private espnSummaryRows () =
           spurs
 
       // ---- which games ask, and for what
-      Verify.check "ESPN summary: the sports it is read for, each through its probed league (the NFL and seven soccer leagues; not college football or basketball, the NBA, the NHL, the lower EFL divisions or the cups)"
+      Verify.check "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)"
           (fun (cases: (Sport * string option) list) -> cases |> List.forall (fun (sport, expected) -> EspnSummary.leagueOf sport = expected))
           [ Sport.NFL, Some "football/nfl"
             Sport.EPL, Some "soccer/eng.1"
@@ -9844,13 +9847,19 @@ let private espnSummaryRows () =
             Sport.SerieA, Some "soccer/ita.1"
             Sport.Ligue1, Some "soccer/fra.1"
             Sport.MLS, Some "soccer/usa.1"
-            Sport.CFB, None
-            Sport.CBB, None
+            Sport.CFB, Some "football/college-football"
+            Sport.CBB, Some "basketball/mens-college-basketball"
             Sport.NBA, None
             Sport.NHL, None
             Sport.EFLLeagueOne, None
             Sport.UEFAChampionsLeague, None ]
-          [ Sport.NFL, Some "football/nfl"; Sport.CFB, Some "football/college-football" ]
+          [ Sport.NFL, Some "football/nfl"; Sport.CFB, Some "football/college-basketball"; Sport.CBB, Some "basketball/college-basketball" ]
+
+      Verify.check "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's"
+          (fun (cases: (Sport * string * string) list) -> cases |> List.forall (fun (sport, id, route) -> EspnSummary.routeFor sport id = Some route))
+          [ Sport.CFB, "401869535", "/espn-summary/sports/football/college-football/summary?event=401869535"
+            Sport.CBB, "401926079", "/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079" ]
+          [ Sport.CFB, "401869535", "/espn-summary/sports/football/college_football/summary?event=401869535" ]
 
       Verify.check "ESPN summary: the relay route is /espn-summary/sports/<sport>/<league>/summary?event=<id>, and a sport without a league has none"
           (fun (sport: Sport, id: string) -> EspnSummary.routeFor sport id = Some "/espn-summary/sports/soccer/eng.1/summary?event=401878749")
@@ -9859,8 +9868,8 @@ let private espnSummaryRows () =
 
       Verify.check "ESPN summary: a sport with no probed league has no route at all"
           (fun (sport: Sport) -> EspnSummary.routeFor sport "1" = None)
+          Sport.NBA
           Sport.CFB
-          Sport.NFL
 
       // ---- the rows the Dossier draws
       Verify.check "Dossier, last five games, NFL: Rams (home) and Chiefs (away) read W W W W W against L W W W L, a record of 5-0 against 3-2 (no draws shown), 139-62 against 138-73 scored-conceded, and each latest game with its venue word and date"
@@ -9951,6 +9960,59 @@ let private espnSummaryRows () =
           (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "x" "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
           good
 
+      // ---- the college sports (consumers slice 4): the same block from the two summaries `probe-college` read from ESPN on 2026-12-04
+      Verify.check "Dossier, last five games, college football: Liberty (home) and Jacksonville State (away) read W W W W W against W W L W W, a record of 5-0 against 4-1, 204-90 against 148-82, and each latest game (the oracle is the raw capture, summed outside this code)"
+          (fun (b: string) ->
+              let got = rowsOf (Splits.recentGamesFor (readFeed b) Sport.CFB)
+              let want =
+                  [ ("Results (oldest first)", "W W W W W", "W W L W W")
+                    ("Record", "5-0", "4-1")
+                    ("Scored-conceded", "204-90", "148-82")
+                    ("Latest game", "W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)", "W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)") ]
+              got = Some want)
+          (real "college-football-401869535")
+          rams
+
+      Verify.check "Dossier, last five games, college basketball: Prairie View (home) reads L L L L L, 0-5, 289-425, and Jarvis Christian, whose entry lists no games in the capture, reads \"none listed\" in every row (not a zero, not a blank, not an Error)"
+          (fun (b: string) ->
+              let got = rowsOf (Splits.recentGamesFor (readFeed b) Sport.CBB)
+              let want =
+                  [ ("Results (oldest first)", "L L L L L", "none listed")
+                    ("Record", "0-5", "none listed")
+                    ("Scored-conceded", "289-425", "none listed")
+                    ("Latest game", "L 47-88 @ Iowa Hawkeyes (2026-11-28, NCAAM)", "none listed") ]
+              got = Some want)
+          (real "mens-college-basketball-401926079")
+          rams
+
+      Verify.check "ESPN summary, for a game: each college capture is read for the slate row's own ESPN team ids (Liberty 2335 at home to Jacksonville State 55; Prairie View 2504 at home to Jarvis Christian 2299), and the clubs the other way round are refused"
+          (fun (cases: (string * string * string) list) ->
+              cases
+              |> List.forall (fun (b, h, a) -> match EspnSummary.forGame (Some h) (Some a) b with Ok s -> s.Home.Id = h && s.Away.Id = a | Error _ -> false))
+          [ real "college-football-401869535", "2335", "55"
+            real "mens-college-basketball-401926079", "2504", "2299" ]
+          [ real "college-football-401869535", "55", "2335" ]
+
+      Verify.check "Dossier, head-to-head, college: neither captured game carries a seasonseries, and the block says so in ESPN's own words (a regular-season game has no rematch), not an empty list"
+          (fun (cases: (string * Sport) list) ->
+              cases
+              |> List.forall (fun (b, sport) ->
+                  match Splits.headToHeadFor (readFeed b) sport with
+                  | Splits.MeetingsCannot why -> why = "ESPN match summary (ESPN's summary carries no seasonseries)"
+                  | _ -> false))
+          [ real "college-football-401869535", Sport.CFB
+            real "mens-college-basketball-401926079", Sport.CBB ]
+          [ real "college-football-401869535", Sport.CFB; spurs, Sport.CFB ]
+
+      Verify.check "Dossier, head-to-head, college: a college rematch that DOES carry a seasonseries lists its meetings like any other sport (ESPN's own sentence, newest first, the home side's score first)"
+          (fun (cases: Sport list) ->
+              cases
+              |> List.forall (fun sport ->
+                  let b = body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ]
+                  Splits.headToHeadFor (readFeed b) sport = Splits.Meetings("ESPN match summary", "HOME leads series 1-0", [ "2026-03-01 · Fulham 2-1 Tottenham Hotspur · 2025-26 English Premier League" ])))
+          [ Sport.CFB; Sport.CBB ]
+          [ Sport.NBA ]
+
       Verify.check "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NBA game never asks, and draws no block)"
           (fun (sport: Sport) -> Splits.recentGamesFor (EspnSummary.Failed "x") sport = Splits.NotApplicable && Splits.recentGamesFor EspnSummary.NotRead sport = Splits.NotApplicable)
           Sport.NBA
@@ -10001,7 +10063,7 @@ let private espnSummaryRows () =
 
       Verify.check "Dossier, head-to-head: a sport with no probed summary is MeetingsNotApplicable whatever the feed holds"
           (fun (sport: Sport) -> Splits.headToHeadFor (EspnSummary.Failed "x") sport = Splits.MeetingsNotApplicable)
-          Sport.CBB
+          Sport.NBA
           Sport.NFL ]
 
 // ── Soccer league tables, typed (consumers slice 3a) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -10627,13 +10689,13 @@ let private soccerClashRows () =
           { Scout.noFeeds with Soccer = real }
 
       Verify.check "Scout.gateClashFor: a soccer game reads the soccer feed, with the clash text when it qualifies and Unanswerable (never a no) when the table was not read; an NBA game is not judged by it"
-          (fun (feed: Soccer.Feed, sport: Sport, want: Scout.GateAnswer) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead feed (ids sport "359" "382")).Answer = want)
+          (fun (feed: Soccer.Feed, sport: Sport, want: Scout.GateAnswer) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead feed College.NotRead (ids sport "359" "382")).Answer = want)
           (real, Sport.EPL, Scout.Qualifies "Man City's #1 attack (2.00 goals a game) against Arsenal's #1 defense (0.77 conceded a game) (ESPN)")
           (Soccer.NotRead, Sport.EPL, Scout.Qualifies "Man City's #1 attack (2.00 goals a game) against Arsenal's #1 defense (0.77 conceded a game) (ESPN)")
 
       Verify.check "Scout.gateClashFor: with nothing read a soccer game is Unanswerable with the table's own words, and an NBA game is still judged by the NBA feed (not read here), never by the soccer one"
           (fun (cases: (Sport * Scout.GateAnswer) list) ->
-              cases |> List.forall (fun (sport, want) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead real (ids sport "359" "382")).Answer = (match want with a -> a)))
+              cases |> List.forall (fun (sport, want) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead real College.NotRead (ids sport "359" "382")).Answer = (match want with a -> a)))
           [ (Sport.NBA, Scout.Unanswerable "NBA team stats (ESPN standings via the relay; not read yet)") ]
           [ (Sport.NBA, Scout.Qualifies "x") ]
 
@@ -10644,6 +10706,356 @@ let private soccerClashRows () =
               | None -> false)
           { Scout.noFeeds with Soccer = real }
           Scout.noFeeds ]
+
+// ── College football and basketball (consumers slice 4, 2026-12-04) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+//
+// Pinned values were read from `standings-cfb-2026-12-04-subset.json` and `standings-cbb-2026-12-04-subset.json` (and the slate rows beside them) by a one-off script that walks the raw JSON by stat `type`,
+// never through the decoder: `scripts` has no copy of it, the oracle is the arithmetic written out in each row's name. Every table here is the 12-team SUBSET, so a rank is "of 12" (the live tables are 138 and
+// 365). A refusal row edits the real capture structurally (`editJson`), so each refusal differs from the real file in exactly one thing. The Gate C expectations were derived by hand from the rule in Clash.fs's header:
+// rank is the strictly-better count plus one, a defense is "bottom 5" when fewer than five teams are strictly worse, and the guard is both teams at 10 games or a 1.5-sigma outlier.
+
+let private collegeRows () =
+    let cfbBody = Fixtures.collegeTable "cfb"
+    let cbbBody = Fixtures.collegeTable "cbb"
+    let bodyOf (cbb: bool) = if cbb then cbbBody else cfbBody
+    let decode (cbb: bool) (body: string) = if cbb then Standings.cbbFromString body else Standings.cfbFromString body
+    // every entry of the table in document order, in `all` (the Sun Belt's divisions sit one level down)
+    let walk = "var all=[];(function w(n){(n.standings&&n.standings.entries||[]).forEach(function(e){all.push(e)});(n.children||[]).forEach(w)})(o);"
+    let edit (cbb: bool) (js: string) = editJson (bodyOf cbb) (walk + js)
+    let line (r: Standings.CollegeRow) =
+        sprintf "%s %s/%s %s home %s away %s conf %s top25 %s pf %d pa %d diff %d %s played %d" r.Id r.Team r.Abbrev r.Overall r.Home r.Away r.VsConf r.VsTop25 r.PointsFor r.PointsAgainst r.Diff r.Streak r.Played
+    let lineOf (cbb: bool) (id: string) : string option =
+        match decode cbb (bodyOf cbb) with
+        | Ok rows -> rows |> List.tryFind (fun r -> r.Id = id) |> Option.map line
+        | Error _ -> None
+    let mk (sport: Sport) (event: string) (home: string) (homeId: string option) (away: string) (awayId: string option) : Desk.Game =
+        { Id = "g-" + event; Sport = sport; League = ""; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some event; BsdEventId = None; FinalizedAt = None; HomeTeamId = homeId; AwayTeamId = awayId }
+    let cfb (event: string) (home: string) (homeId: string) (away: string) (awayId: string) = mk Sport.CFB event home (Some homeId) away (Some awayId)
+    let cbbGame (event: string) (home: string) (homeId: string) (away: string) (awayId: string) = mk Sport.CBB event home (Some homeId) away (Some awayId)
+    let libJax = cfb "401869535" "Liberty" "2335" "Jax State" "55"
+    let utahTtu = cfb "401869533" "Utah" "254" "Texas Tech" "2641"
+    let boiseSdsu = cfb "401869542" "Boise St" "68" "San Diego St" "21"
+    let unmNdsu = cfb "401874049" "New Mexico" "167" "N Dakota St" "2449"
+    let gasoLt = cfb "401869546" "GA Southern" "290" "Louisiana Tech" "2348"
+    let pvJarvis = cbbGame "401926079" "Prairie View" "2504" "Jarvis Chrstn" "2299"
+    let bryBrown = cbbGame "401911314" "Bryant" "2803" "Brown" "225"
+    let tnstGram = cbbGame "401911708" "Tennessee St" "2634" "Grambling" "2755"
+    let nhvnColu = cbbGame "401924706" "New Haven" "2441" "Columbia" "171"
+    let niaMsm = cbbGame "401920925" "Niagara" "315" "Mount St Marys" "116"
+    let dukeHarv = cbbGame "401909569" "Duke" "150" "Harvard" "108"
+    let table (key: string) = College.tableOf key (Ok(Fixtures.collegeTable key))
+    let real = College.Answered(Map.ofList [ "cfb", table "cfb"; "cbb", table "cbb" ])
+    let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
+    let standingsSource = "ESPN standings, season to date"
+    let pointsSource = "ESPN standings, season to date; points per game played, 1 is the most scored and the fewest allowed"
+    let clashText (o: Clash.Outcome) = match o with Clash.Clash t -> Some t | _ -> None
+    let noClash = Clash.NoClash "no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)"
+    // a synthetic board in the relay's shape (field-relay-nba CONTRACTS.md, "The vendor's values"), as `cbbRows` builds one; the numbers are invented and say nothing about any team
+    let vals (conference: string) (rating: string) (rank: string) = sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
+    let side (poll: string) (cbbd: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "curatedRank": %s, "cbbd": %s }""" poll cbbd
+    let ev (id: string) (home: string) (away: string) = sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cbb", "state": "pre", "home": %s, "away": %s }""" id id home away
+    let attached = """"cbbd": { "ok": true, "season": 2027, "at": "2026-12-04T10:01:00.000Z", "source": "api.collegebasketballdata.com", "credit": "Data provided by CollegeBasketballData.com.", "sides": 6, "joined": 4 }"""
+    let notAttached = """"cbbd": { "ok": false, "why": "ratings-429", "season": 2027 }"""
+    let board (block: string) (games: string list) =
+        sprintf """{ "sport": "cbb", "date": "2026-12-04", "games": [ %s ], "count": %d, "source": "espn-wc", %s, "ts": 1 }""" (String.concat ", " games) (List.length games) block
+    let overlayOf (block: string) (games: string list) = match Cbb.decode (board block games) with Ok o -> o | Error why -> failwith why
+    // event 1: Duke ranked 3rd by the poll, the visitor unranked; event 2: the vendor has no team for the home side; event 3: the vendor has the teams but sent no rank and, for one, no conference
+    let ratings =
+        overlayOf attached
+            [ ev "401909569" (side "3" (vals "\"ACC\"" "26.1" "4")) (side "99" (vals "\"Ivy\"" "-3.4" "210"))
+              ev "401911314" (side "null" "null") (side "99" (vals "\"Mountain West\"" "9.2" "60"))
+              ev "401911708" (side "99" (vals "\"ACC\"" "null" "null")) (side "12" (vals "null" "5.0" "null")) ]
+    let ratingsNotAttached = overlayOf notAttached [ ev "401909569" (side "3" "null") (side "99" "null") ]
+    let feedMatchup (college: College.Feed) (cbb: Cbb.Overlay) : StatsView.Matchup =
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+    let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
+    let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
+    let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
+    let valueOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.map Stats.rowValue
+    let sourceOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.bind Stats.rowSource
+    [ Verify.check "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)"
+          (fun (cases: (string * string) list) ->
+              (match Standings.cfbFromString cfbBody with Ok rows -> List.length rows = 12 | Error _ -> false)
+              && cases |> List.forall (fun (id, want) -> lineOf false id = Some want))
+          [ ("2636", "2636 UTSA/UTSA 10-2 home 6-0 away 4-2 conf 7-1 top25 0-1 pf 379 pa 323 diff 56 W3 played 12")
+            ("254", "254 Utah/UTAH 12-0 home 7-0 away 5-0 conf 9-0 top25 3-0 pf 469 pa 231 diff 238 W12 played 12")
+            ("2641", "2641 Texas Tech/TTU 11-1 home 7-0 away 4-1 conf 8-1 top25 2-0 pf 458 pa 281 diff 177 W5 played 12")
+            ("2335", "2335 Liberty/LIB 11-1 home 6-0 away 5-1 conf 8-0 top25 0-0 pf 425 pa 188 diff 237 W11 played 12")
+            ("55", "55 Jax State/JXST 9-3 home 6-0 away 3-3 conf 7-1 top25 0-0 pf 339 pa 241 diff 98 W2 played 12")
+            ("21", "21 San Diego St/SDSU 6-6 home 5-1 away 1-5 conf 5-2 top25 1-0 pf 304 pa 362 diff -58 L1 played 12")
+            ("2348", "2348 Louisiana Tech/LT 9-3 home 6-0 away 3-3 conf 7-1 top25 0-1 pf 416 pa 259 diff 157 L1 played 12") ]
+          [ ("2636", "2636 UTSA/UTSA 10-2 home 6-0 away 4-2 conf 7-1 top25 0-1 pf 379 pa 323 diff 56 W2 played 12") ]
+
+      Verify.check "College basketball table, real capture: all 12 teams decode, the away record is ESPN's `road` and the home one its `home` (Duke 6-2, 3-1 at home and 1-0 away; Prairie View 2-6, 2-0 and 0-6 with an L6; Harvard 3-7 with a -6), and every team is 0-0 against its conference this early in the season"
+          (fun (cases: (string * string) list) ->
+              (match Standings.cbbFromString cbbBody with Ok rows -> List.length rows = 12 | Error _ -> false)
+              && cases |> List.forall (fun (id, want) -> lineOf true id = Some want))
+          [ ("2066", "2066 Binghamton/BING 6-4 home 2-0 away 4-4 conf 0-0 top25 0-0 pf 690 pa 681 diff 9 W1 played 10")
+            ("150", "150 Duke/DUKE 6-2 home 3-1 away 1-0 conf 0-0 top25 2-2 pf 667 pa 527 diff 140 W3 played 8")
+            ("2634", "2634 Tennessee St/TNST 2-4 home 2-0 away 0-3 conf 0-0 top25 0-1 pf 534 pa 494 diff 40 L3 played 6")
+            ("2504", "2504 Prairie View/PV 2-6 home 2-0 away 0-6 conf 0-0 top25 0-1 pf 541 pa 648 diff -107 L6 played 8")
+            ("108", "108 Harvard/HARV 3-7 home 1-3 away 2-4 conf 0-0 top25 0-0 pf 653 pa 659 diff -6 L3 played 10") ]
+          [ ("150", "150 Duke/DUKE 6-2 home 3-1 away 0-1 conf 0-0 top25 2-2 pf 667 pa 527 diff 140 W3 played 8") ]
+
+      Verify.check "College tables are read by stat TYPE, not by name or position: reversing every team's stats list changes nothing, and an edit that does change a figure (UTSA's streak) changes the rows"
+          (fun (cbb: bool, js: string) -> decode cbb (edit cbb js) = decode cbb (bodyOf cbb))
+          (false, "all.forEach(function(e){e.stats.reverse()})")
+          (false, "all[0].stats.forEach(function(s){if(s.type==='streak')s.displayValue='W9'})")
+
+      Verify.check "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+          (fun (cases: (bool * string * string) list) ->
+              cases |> List.forall (fun (cbb, js, needle) -> match decode cbb (edit cbb js) with Error why -> why.Contains needle | Ok _ -> false))
+          [ (false, "all[0].stats=all[0].stats.filter(function(s){return s.type!=='total'})", "UTSA: missing stat of type \"total\"")
+            (false, "var s=all[0].stats.filter(function(s){return s.type==='pointsfor'})[0];all[0].stats.push(JSON.parse(JSON.stringify(s)))", "UTSA: more than one stat of type \"pointsfor\"")
+            (false, "all[0].stats.forEach(function(s){if(s.type==='total')s.displayValue='10-2-1'})", "UTSA: stat of type \"total\" is \"10-2-1\", not a W-L record")
+            (false, "all[0].stats.forEach(function(s){if(s.type==='wins')s.value=11})", "UTSA: stat of type \"wins\" is 11 but the record \"10-2\" has 10")
+            (false, "all[0].stats.forEach(function(s){if(s.type==='pointdifferential')s.value=57})", "UTSA: stat of type \"pointdifferential\" is 57 but points for 379 minus points against 323 is 56")
+            (false, "all[0].team.id=' '", "UTSA: the team id is blank")
+            (false, "all[0].stats.forEach(function(s){if(s.type==='total')s.displayValue='0-0';if(s.type==='wins')s.value=0})", "UTSA: the team has played no games")
+            (false, "all[0].stats.forEach(function(s){if(s.type==='streak')s.displayValue='3W'})", "UTSA: stat of type \"streak\" is \"3W\", not W or L and a number")
+            (false, "all[1].team.id=all[0].team.id", "more than one row answers to team id: 2636")
+            (false, "all[0].stats.forEach(function(s){if(s.type==='homerecord')s.displayValue=' '})", "UTSA: stat of type \"homerecord\" has a blank displayValue")
+            (false, "o.children=[]", "the table has no entries")
+            (false, "o.children[0].children=[{children:[{standings:{entries:[]}}]}]", "a standings group is nested more than two levels deep")
+            (true, "all[0].stats.forEach(function(s){if(s.type==='avgpointsfor')s.value=s.value+5})", "Binghamton: stat of type \"avgpointsfor\" is")
+            (true, "all[0].stats.forEach(function(s){if(s.type==='losses')s.value=5})", "Binghamton: stat of type \"losses\" is 5 but the record \"6-4\" has 4") ]
+          [ (false, "var untouched=1", "the table has no entries") ]
+
+      Verify.check "College.tableOf: a body that decodes is Loaded with every team, a failed pull keeps its own words, and a body that does not decode is Failed with the decoder's reason, never an empty table"
+          (fun (cases: (string * Result<string, string> * (College.Table -> bool)) list) -> cases |> List.forall (fun (key, body, ok) -> ok (College.tableOf key body)))
+          [ ("cfb", Ok cfbBody, (fun t -> match t with College.Loaded rows -> List.length rows = 12 | College.Failed _ -> false))
+            ("cbb", Ok cbbBody, (fun t -> match t with College.Loaded rows -> List.length rows = 12 | College.Failed _ -> false))
+            ("cfb", Error "HTTP 503", (fun t -> t = College.Failed "HTTP 503"))
+            ("cbb", Ok "<html>403</html>", (fun t -> match t with College.Failed why -> why <> "" | College.Loaded _ -> false))
+            ("cfb", Ok "{\"children\":[]}", (fun t -> match t with College.Failed why -> why.Contains "the table has no entries" | College.Loaded _ -> false)) ]
+          [ ("cfb", Error "HTTP 503", (fun t -> match t with College.Loaded _ -> true | College.Failed _ -> false)) ]
+
+      Verify.check "College.tableKeyOf and College.route: the two college sports read their own table and no other sport reads one"
+          (fun (cases: (Sport * string option * string option) list) ->
+              cases |> List.forall (fun (sport, key, route) -> College.tableKeyOf sport = key && (key |> Option.map College.route) = route))
+          [ (Sport.CFB, Some "cfb", Some "/espn-standings/football/college-football/standings")
+            (Sport.CBB, Some "cbb", Some "/espn-standings/basketball/mens-college-basketball/standings")
+            (Sport.NFL, None, None); (Sport.EPL, None, None); (Sport.NBA, None, None) ]
+          [ (Sport.CBB, Some "cbb", Some "/espn-standings/football/college-football/standings") ]
+
+      Verify.check "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)"
+          (fun (cases: (College.Feed * Sport * Result<int, string>) list) ->
+              cases |> List.forall (fun (feed, sport, want) -> College.rowsFor feed sport |> Result.map List.length = want))
+          [ (real, Sport.CFB, Ok 12)
+            (real, Sport.CBB, Ok 12)
+            (College.NotRead, Sport.CFB, Error "the CFB standings (not read yet)")
+            (College.Answered Map.empty, Sport.CBB, Error "the CBB standings (not asked for)")
+            (College.Answered(Map.ofList [ "cfb", table "cfb" ]), Sport.CBB, Error "the CBB standings (not asked for)")
+            (College.Answered(Map.ofList [ "cbb", College.Failed "HTTP 503" ]), Sport.CBB, Error "the CBB standings (HTTP 503)")
+            (real, Sport.NFL, Error "no college table is read for this competition") ]
+          [ (College.NotRead, Sport.CFB, Ok 12) ]
+
+      Verify.check "College.teamsOf places both teams by ESPN team id, home first, and names what it cannot place (no ids, one id on both sides, a team the table does not hold: the visitor Jarvis Chrstn, team id 2299, in the basketball table)"
+          (fun (cases: (Desk.Game * Result<string * string, string>) list) ->
+              let rows b = match decode b (bodyOf b) with Ok r -> r | Error _ -> []
+              cases
+              |> List.forall (fun (g, want) -> College.teamsOf (rows (g.Sport = Sport.CBB)) g |> Result.map (fun (h, a) -> h.Team, a.Team) = want))
+          [ (libJax, Ok("Liberty", "Jax State"))
+            (utahTtu, Ok("Utah", "Texas Tech"))
+            (dukeHarv, Ok("Duke", "Harvard"))
+            (pvJarvis, Error "Jarvis Chrstn (team id 2299) is not in the table")
+            (mk Sport.CFB "1" "Liberty" None "Jax State" (Some "55"), Error College.noTeamIds)
+            (mk Sport.CFB "1" "Liberty" (Some "2335") "Jax State" None, Error College.noTeamIds)
+            (cfb "1" "Liberty" "2335" "Liberty" "2335", Error "the slate row names team id 2335 on both sides")
+            (cfb "1" "Nowhere" "999" "Jax State" "55", Error "Nowhere (team id 999) is not in the table") ]
+          [ (pvJarvis, Ok("Prairie View", "Jarvis Chrstn")) ]
+
+      Verify.check "College.ratesOf: points per game over games played, ranked by the strictly-better count plus one among the teams that have played, so a tie shares a rank and an unplayed team is not ranked (Utah 469/12 = 39.08, #1 of 12 for, 231/12 = 19.25, #5 against)"
+          (fun (cases: (string * float * int * float * int * int) list) ->
+              match Standings.cfbFromString cfbBody with
+              | Error _ -> false
+              | Ok rows ->
+                  cases
+                  |> List.forall (fun (id, forPg, forRank, againstPg, againstRank, ofN) ->
+                      match rows |> List.tryFind (fun r -> r.Id = id) |> Option.map (College.ratesOf rows) with
+                      | Some(Ok r) -> abs (r.ForPerGame - forPg) < 0.005 && r.ForRank = forRank && abs (r.AgainstPerGame - againstPg) < 0.005 && r.AgainstRank = againstRank && r.Of = ofN
+                      | _ -> false))
+          [ ("254", 39.08, 1, 19.25, 5, 12); ("2641", 38.17, 4, 23.42, 8, 12); ("2335", 35.42, 5, 15.67, 3, 12); ("21", 25.33, 12, 30.17, 12, 12); ("167", 32.83, 7, 12.92, 1, 12) ]
+          [ ("254", 39.08, 2, 19.25, 5, 12) ]
+
+      Verify.check "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)"
+          (fun (cases: (string * int option * int option) list) ->
+              match Standings.cfbFromString cfbBody with
+              | Error _ -> false
+              | Ok rows ->
+                  let utah = rows |> List.find (fun r -> r.Id = "254")
+                  let twin = { utah with Id = "twin"; Team = "Twin" }
+                  let idle = { utah with Id = "idle"; Team = "Idle"; Played = 0 }
+                  let withTwin = twin :: rows
+                  cases
+                  |> List.forall (fun (id, forRank, ofN) ->
+                      match withTwin |> List.tryFind (fun r -> r.Id = id) |> Option.map (College.ratesOf withTwin) with
+                      | Some(Ok r) -> Some r.ForRank = forRank && Some r.Of = ofN
+                      | _ -> false)
+                  && College.ratesOf (idle :: rows) idle = Error "Idle has played no games, so it has no points per game"
+                  && (match College.ratesOf (idle :: rows) utah with Ok r -> r.Of = 12 && r.ForRank = 1 | Error _ -> false))
+          [ ("254", Some 1, Some 13); ("twin", Some 1, Some 13); ("68", Some 3, Some 13) ]
+          [ ("68", Some 2, Some 13) ]
+
+      Verify.check "In the standings (college), real captures: record, home, away, versus the conference, versus the AP Top 25 and streak, each beside the team it belongs to, with the source printed (Liberty 11-1 against Jax State 9-3; Harvard at Duke)"
+          (fun (cases: (Desk.Game * (string * string * string) list) list) ->
+              cases |> List.forall (fun (g, want) -> cells (Splits.collegeStandingsFor real g) = Some(standingsSource, want)))
+          [ (libJax, [ ("Record", "11-1", "9-3"); ("Home", "6-0", "6-0"); ("Away", "5-1", "3-3"); ("vs Conference", "8-0", "7-1"); ("vs AP Top 25", "0-0", "0-0"); ("Streak", "W11", "W2") ])
+            (utahTtu, [ ("Record", "12-0", "11-1"); ("Home", "7-0", "7-0"); ("Away", "5-0", "4-1"); ("vs Conference", "9-0", "8-1"); ("vs AP Top 25", "3-0", "2-0"); ("Streak", "W12", "W5") ])
+            (dukeHarv, [ ("Record", "6-2", "3-7"); ("Home", "3-1", "1-3"); ("Away", "1-0", "2-4"); ("vs Conference", "0-0", "0-0"); ("vs AP Top 25", "2-2", "0-0"); ("Streak", "W3", "L3") ]) ]
+          [ (libJax, [ ("Record", "11-1", "9-3"); ("Home", "6-0", "6-0"); ("Away", "5-1", "3-3"); ("vs Conference", "8-0", "7-1"); ("vs AP Top 25", "0-0", "0-0"); ("Streak", "W2", "W11") ]) ]
+
+      Verify.check "Points per game (college), real captures: football adds the season totals and the difference, basketball the per-game figures alone, each rate with its rank of the table (Utah 39.08 #1 and 19.25 #5 of 12 against Texas Tech 38.17 #4 and 23.42 #8; Duke 83.38 #2 and 65.88 #2 against Harvard 65.30 #11 and 65.90 #3)"
+          (fun (cases: (Desk.Game * (string * string * string) list) list) ->
+              cases |> List.forall (fun (g, want) -> cells (Splits.collegePointsFor real g) = Some(pointsSource, want)))
+          [ (utahTtu, [ ("Points for", "469", "458"); ("Points against", "231", "281"); ("Point diff", "+238", "+177"); ("Points for / game", "39.08 (#1 of 12)", "38.17 (#4 of 12)"); ("Points against / game", "19.25 (#5 of 12)", "23.42 (#8 of 12)") ])
+            (boiseSdsu, [ ("Points for", "466", "304"); ("Points against", "318", "362"); ("Point diff", "+148", "-58"); ("Points for / game", "38.83 (#2 of 12)", "25.33 (#12 of 12)"); ("Points against / game", "26.50 (#9 of 12)", "30.17 (#12 of 12)") ])
+            (dukeHarv, [ ("Points for / game", "83.38 (#2 of 12)", "65.30 (#11 of 12)"); ("Points against / game", "65.88 (#2 of 12)", "65.90 (#3 of 12)") ])
+            (tnstGram, [ ("Points for / game", "89.00 (#1 of 12)", "82.25 (#3 of 12)"); ("Points against / game", "82.33 (#11 of 12)", "79.50 (#9 of 12)") ]) ]
+          [ (dukeHarv, [ ("Points for", "667", "653"); ("Points for / game", "83.38 (#2 of 12)", "65.30 (#11 of 12)"); ("Points against / game", "65.88 (#2 of 12)", "65.90 (#3 of 12)") ]) ]
+
+      Verify.check "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing"
+          (fun (cases: (Splits.Outcome * string) list) -> cases |> List.forall (fun (o, why) -> cannotText o = Some why))
+          [ (Splits.collegeStandingsFor College.NotRead libJax, "College standings (the CFB standings (not read yet))")
+            (Splits.collegePointsFor College.NotRead libJax, "Points per game (the CFB standings (not read yet))")
+            (Splits.collegePointsFor (College.Answered(Map.ofList [ "cfb", table "cfb" ])) dukeHarv, "Points per game (the CBB standings (not asked for))")
+            (Splits.collegeStandingsFor (College.Answered(Map.ofList [ "cbb", College.Failed "the relay answered 502" ])) dukeHarv, "College standings (the CBB standings (the relay answered 502))")
+            (Splits.collegeStandingsFor real (mk Sport.CFB "1" "Liberty" None "Jax State" None), "College standings (" + College.noTeamIds + ")")
+            (Splits.collegePointsFor real (cfb "1" "Liberty" "2335" "Liberty" "2335"), "Points per game (the slate row names team id 2335 on both sides)")
+            (Splits.collegeStandingsFor real pvJarvis, "College standings (Jarvis Chrstn (team id 2299) is not in the table)")
+            (Splits.collegePointsFor real pvJarvis, "Points per game (Jarvis Chrstn (team id 2299) is not in the table)") ]
+          [ (Splits.collegePointsFor College.NotRead libJax, "Points per game (not read)") ]
+
+      Verify.check "The college blocks draw nothing for a sport with no college table (the NBA, the NFL, the Premier League), whatever feed is read"
+          (fun (sports: Sport list) ->
+              sports |> List.forall (fun sport ->
+                  let g = mk sport "1" "Home" (Some "2335") "Away" (Some "55")
+                  Splits.collegeStandingsFor real g = Splits.NotApplicable && Splits.collegePointsFor real g = Splits.NotApplicable))
+          [ Sport.NBA; Sport.NFL; Sport.EPL ]
+          [ Sport.CFB ]
+
+      Verify.check "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)"
+          (fun (cases: (Desk.Game * string) list) -> cases |> List.forall (fun (g, text) -> clashText (Clash.collegeClashFor real g) = Some text))
+          [ (utahTtu, "Texas Tech's #4 offense (38.2 PPG) against Utah's #5 defense (19.3 PPG allowed) (ESPN)")
+            (boiseSdsu, "Boise St's #2 offense (38.8 PPG) against San Diego St's #12 defense (30.2 PPG allowed) (ESPN)")
+            (tnstGram, "Tennessee St's #1 offense (89.0 PPG) against Grambling's #9 defense (79.5 PPG allowed) (ESPN)") ]
+          [ (utahTtu, "Utah's #1 offense (39.1 PPG) against Texas Tech's #8 defense (23.4 PPG allowed) (ESPN)") ]
+
+      Verify.check "Gate C, college: no top-5 offense meeting a top-5 or bottom-5 defense is a defined NO, including at the edge (Liberty's #5 offense against Jax State's #6 defense: five teams are worse, so it is not bottom-5), and including a pair whose ranks would clash if the early-season guard did not stop it (Columbia's #4 offense against New Haven's #1 defense, nine games each and no outlier)"
+          (fun (cases: Desk.Game list) -> cases |> List.forall (fun g -> Clash.collegeClashFor real g = noClash))
+          [ libJax; gasoLt; unmNdsu; bryBrown; nhvnColu; niaMsm; dukeHarv ]
+          [ utahTtu ]
+
+      Verify.check "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)"
+          (fun (cases: (Clash.Outcome * string) list) -> cases |> List.forall (fun (o, why) -> o = Clash.Cannot why))
+          [ (Clash.collegeClashFor College.NotRead utahTtu, "college points per game (the CFB standings (not read yet))")
+            (Clash.collegeClashFor (College.Answered(Map.ofList [ "cfb", table "cfb" ])) tnstGram, "college points per game (the CBB standings (not asked for))")
+            (Clash.collegeClashFor (College.Answered(Map.ofList [ "cfb", College.Failed "the relay answered 502" ])) utahTtu, "college points per game (the CFB standings (the relay answered 502))")
+            (Clash.collegeClashFor real (mk Sport.CFB "1" "Utah" None "Texas Tech" None), "college points per game (" + College.noTeamIds + ")")
+            (Clash.collegeClashFor real (cfb "1" "Utah" "254" "Utah" "254"), "college points per game (the slate row names team id 254 on both sides)")
+            (Clash.collegeClashFor real pvJarvis, "college points per game (Jarvis Chrstn (team id 2299) is not in the table)") ]
+          [ (Clash.collegeClashFor College.NotRead utahTtu, "college points per game") ]
+
+      Verify.check "Scout.noFeeds reads nothing for the college sports either, so a caller that predates the feed gets Unanswerable"
+          (fun (feeds: Scout.Feeds) -> feeds.College = College.NotRead)
+          Scout.noFeeds
+          { Scout.noFeeds with College = real }
+
+      Verify.check "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game"
+          (fun (cases: (College.Feed * Desk.Game * Scout.GateAnswer) list) ->
+              cases |> List.forall (fun (feed, g, want) -> (Scout.gateClashFor Clash.NotRead Clash.NflNotRead Soccer.NotRead feed g).Answer = want))
+          [ (real, utahTtu, Scout.Qualifies "Texas Tech's #4 offense (38.2 PPG) against Utah's #5 defense (19.3 PPG allowed) (ESPN)")
+            (real, libJax, Scout.DoesNotQualify "no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)")
+            (College.NotRead, utahTtu, Scout.Unanswerable "college points per game (the CFB standings (not read yet))")
+            (real, pvJarvis, Scout.Unanswerable "college points per game (Jarvis Chrstn (team id 2299) is not in the table)") ]
+          [ (College.NotRead, utahTtu, Scout.Qualifies "x") ]
+
+      Verify.check "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+          (fun (feeds: Scout.Feeds) ->
+              match Scout.gatesWith feeds utahTtu 0 |> List.tryFind (fun (g: Scout.Gate) -> g.Name = "Gate C — a matchup clash") with
+              | Some g -> g.Answer = Scout.Qualifies "Texas Tech's #4 offense (38.2 PPG) against Utah's #5 defense (19.3 PPG allowed) (ESPN)"
+              | None -> false)
+          { Scout.noFeeds with College = real }
+          Scout.noFeeds
+
+      Verify.check "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)"
+          (fun (cases: (Desk.Game * (string * string * string) list) list) ->
+              cases |> List.forall (fun (g, want) -> cells (Splits.cbbValuesFor ratings g) = Some("Data provided by CollegeBasketballData.com.", want)))
+          [ (dukeHarv, [ ("Conference", "ACC", "Ivy"); ("Net rating", "+26.1", "-3.4"); ("Net rank", "#4", "#210"); ("AP poll", "No. 3", "unranked") ])
+            (bryBrown, [ ("Conference", "not in the vendor's ratings", "Mountain West"); ("Net rating", "not in the vendor's ratings", "+9.2"); ("Net rank", "not in the vendor's ratings", "#60"); ("AP poll", "unranked", "unranked") ])
+            (tnstGram, [ ("Conference", "ACC", "not sent"); ("Net rating", "not sent", "+5.0"); ("Net rank", "not sent", "not sent"); ("AP poll", "unranked", "No. 12") ]) ]
+          [ (dukeHarv, [ ("Conference", "ACC", "Ivy"); ("Net rating", "+26.1", "-3.4"); ("Net rank", "#4", "#210"); ("AP poll", "unranked", "No. 3") ]) ]
+
+      Verify.check "Ratings and poll cannot be drawn without saying why (the relay attached none to the board; the board does not list the game), and draws nothing for a football game"
+          (fun (cases: (Splits.Outcome * string option) list) -> cases |> List.forall (fun (o, why) -> cannotText o = why))
+          [ (Splits.cbbValuesFor ratingsNotAttached dukeHarv, Some "College basketball ratings (the relay attached none to this board)")
+            (Splits.cbbValuesFor Cbb.notServed dukeHarv, Some "College basketball ratings (the relay attached none to this board)")
+            (Splits.cbbValuesFor ratings niaMsm, Some "College basketball ratings (the board does not list this game)")
+            (Splits.cbbValuesFor ratings libJax, None) ]
+          [ (Splits.cbbValuesFor ratings niaMsm, Some "College basketball ratings (not listed)") ]
+
+      Verify.check "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+          (fun (g: Desk.Game) ->
+              let rows = statRows (feedMatchup real Cbb.notServed) g
+              labels rows = [ "RECORD"; "HOME"; "AWAY"; "VS CONFERENCE"; "VS AP TOP 25"; "STREAK"; "POINTS FOR"; "POINTS AGAINST"; "POINT DIFF"; "POINTS FOR / GAME"; "POINTS AGAINST / GAME" ]
+              && valueOf "RECORD" rows = Some "Jax State: 9-3 | Liberty: 11-1"
+              && valueOf "VS AP TOP 25" rows = Some "Jax State: 0-0 | Liberty: 0-0"
+              && valueOf "POINT DIFF" rows = Some "Jax State: +98 | Liberty: +237"
+              && valueOf "POINTS FOR / GAME" rows = Some "Jax State: 28.25 (#11 of 12) | Liberty: 35.42 (#5 of 12)"
+              && sourceOf "STREAK" rows = Some standingsSource
+              && sourceOf "POINTS AGAINST / GAME" rows = Some pointsSource
+              && statNotes (feedMatchup real Cbb.notServed) g = [])
+          libJax
+          dukeHarv
+
+      Verify.check "Stats card, college basketball: the four ratings rows (the vendor's credit as their source), the six standings rows and the two per-game rows; a game whose visitor the table does not hold keeps its ratings and says in two notes which team is missing"
+          (fun (cases: (Desk.Game * string list * string list) list) ->
+              cases
+              |> List.forall (fun (g, wantLabels, wantNotes) ->
+                  let m = feedMatchup real ratings
+                  labels (statRows m g) = wantLabels && statNotes m g = wantNotes))
+          [ (dukeHarv,
+             [ "CONFERENCE"; "NET RATING"; "NET RANK"; "AP POLL"; "RECORD"; "HOME"; "AWAY"; "VS CONFERENCE"; "VS AP TOP 25"; "STREAK"; "POINTS FOR / GAME"; "POINTS AGAINST / GAME" ],
+             [])
+            (pvJarvis,
+             [],
+             [ "Unavailable: College basketball ratings (the board does not list this game)"
+               "Unavailable: College standings (Jarvis Chrstn (team id 2299) is not in the table)"
+               "Unavailable: Points per game (Jarvis Chrstn (team id 2299) is not in the table)" ]) ]
+          [ (pvJarvis, [], []) ]
+
+      Verify.check "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+          (fun (g: Desk.Game) ->
+              let m = feedMatchup real ratings
+              valueOf "NET RATING" (statRows m g) = Some "Harvard: -3.4 | Duke: +26.1"
+              && sourceOf "NET RATING" (statRows m g) = Some "Data provided by CollegeBasketballData.com."
+              && statRows (feedMatchup College.NotRead Cbb.notServed) libJax = []
+              && statNotes (feedMatchup College.NotRead Cbb.notServed) libJax = [ "Unavailable: College standings (the CFB standings (not read yet))"; "Unavailable: Points per game (the CFB standings (not read yet))" ]
+              && StatsView.collegeMatchup (feedMatchup real ratings) (mk Sport.NFL "1" "Rams" (Some "14") "Chiefs" (Some "12")) = ([], []))
+          dukeHarv
+          libJax
+
+      Verify.check "Stats card: a college game's whole report ends with its college rows and carries the college notes (Harvard at Duke: twelve rows after the report's own and no note; Jarvis Chrstn at Prairie View: no college row and three notes naming what is missing)"
+          (fun (cases: (Desk.Game * string list * string list) list) ->
+              cases
+              |> List.forall (fun (g, wantTail, wantNotes) ->
+                  let report, notes = StatsView.reportWith (feedMatchup real ratings) [] (Desk.gameState g) g
+                  let ls = labels report.Rows
+                  List.length ls >= List.length wantTail && (ls |> List.skip (List.length ls - List.length wantTail)) = wantTail && notes = wantNotes))
+          [ (dukeHarv,
+             [ "CONFERENCE"; "NET RATING"; "NET RANK"; "AP POLL"; "RECORD"; "HOME"; "AWAY"; "VS CONFERENCE"; "VS AP TOP 25"; "STREAK"; "POINTS FOR / GAME"; "POINTS AGAINST / GAME" ],
+             [])
+            (pvJarvis,
+             [],
+             [ "Unavailable: College basketball ratings (the board does not list this game)"
+               "Unavailable: College standings (Jarvis Chrstn (team id 2299) is not in the table)"
+               "Unavailable: Points per game (Jarvis Chrstn (team id 2299) is not in the table)" ]) ]
+          [ (pvJarvis, [], [ "Unavailable: College standings (Jarvis Chrstn (team id 2299) is not in the table)" ]) ] ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
@@ -10680,6 +11092,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Soccer goals per game and the domestic league tabs", soccerGoalsRows ()
       "Scout Gate C for the soccer leagues", soccerClashRows ()
       "Soccer rows on the Stats tab's scouting card", soccerStatsRows ()
+      "College football and basketball (tables, Dossier blocks, Gate C, Stats card)", collegeRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

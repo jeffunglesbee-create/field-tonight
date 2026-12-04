@@ -855,6 +855,8 @@ let private start () =
             // Standings tab and Gate F. Fantasy Premier League's squad numbers (`Fpl.fs`) are one more pull, only for a slate with a Premier League game.
             let soccerFeed, setSoccerFeed = Solid.createSignal Soccer.NotRead
             let fplFeed, setFplFeed = Solid.createSignal Fpl.NotRead
+            // The college football and basketball standings as typed rows (`College.fs`), each read ONCE per slate and only when a game of that sport is on it (owner, 2026-12-04): the basketball table is 6.1 MB.
+            let collegeFeed, setCollegeFeed = Solid.createSignal College.NotRead
             // ESPN's match summary, one per game, read when that game's Dossier is shown (`EspnSummary.fs`: the last five games and the head-to-head). Pull only, memoised by ESPN event id for this slate: a
             // second look at the same game asks nothing. A pinned capture reads nothing and says so. A sport with no probed summary route asks nothing.
             let summaries, setSummaries = Solid.createSignal (Map.empty : Map<string, EspnSummary.Feed>)
@@ -892,7 +894,7 @@ let private start () =
                 match nflFeed (), nflStandings () with
                 | Nfl.Answered s, Some st -> Clash.NflAnswered(Clash.tableOf s.SeasonEpa, Clash.tableOf st)
                 | _ -> Clash.NflNotRead
-            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); NflClash = nflClashFeed (); Soccer = soccerFeed (); Stakes = stakesFeed () }
+            let scoutFeeds () : Scout.Feeds = { Milestones = milestoneFeed (); Clash = clashFeed (); NflClash = nflClashFeed (); Soccer = soccerFeed (); College = collegeFeed (); Stakes = stakesFeed () }
             let svcStorageErr, setSvcStorageErr = Solid.createSignal initialSvcErr
 
             let toggleService (svc: Broadcast.Service) =
@@ -954,6 +956,8 @@ let private start () =
                           Nfl = nflFeed
                           Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead
                           Soccer = soccerFeed
+                          College = collegeFeed
+                          Cbb = fun () -> cbbOverlay
                           Fpl = fplFeed
                           Summary = summaryOf
                           Want = wantSummary
@@ -1073,6 +1077,8 @@ let private start () =
                 let statsMatchup () : StatsView.Matchup =
                     { Nfl = nflFeed ()
                       Soccer = soccerFeed ()
+                      College = collegeFeed ()
+                      Cbb = cbbOverlay
                       Fpl = fplFeed ()
                       Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead }
                 let syncStats () =
@@ -1132,6 +1138,16 @@ let private start () =
                             Epoch.commit epoch (fun () ->
                                 let known = match soccerFeed () with Soccer.Answered m -> m | Soccer.NotRead -> Map.empty
                                 setSoccerFeed (Soccer.Answered(Map.add key (Soccer.tableOf body) known))
+                                onStatsSync |> Option.iter (fun sync -> sync ())
+                                DossierView.refresh ()))
+                    // The college football and basketball tables as typed rows, ONCE per slate and only for a sport with a game on it (`College.tableKeyOf`); the basketball table is 6.1 MB. `fetchTable` is memoised
+                    // by route, so a second look asks nothing, and a pinned capture reads nothing (its Error becomes a named `Failed`, never an empty table).
+                    for key in games |> List.choose (fun g -> College.tableKeyOf g.Sport) |> List.distinct do
+                        fetchTable (College.route key)
+                        |> Promise.iter (fun body ->
+                            Epoch.commit epoch (fun () ->
+                                let known = match collegeFeed () with College.Answered m -> m | College.NotRead -> Map.empty
+                                setCollegeFeed (College.Answered(Map.add key (College.tableOf key body) known))
                                 onStatsSync |> Option.iter (fun sync -> sync ())
                                 DossierView.refresh ()))
                     // Scout's Gate F: the tables of the English leagues with a game on this slate, from the SAME memoised pull the tab and the Dossier use (one request per table per slate).

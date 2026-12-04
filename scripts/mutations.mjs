@@ -6902,8 +6902,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-clash-gateswith-drops-nfl-feed",
   "file": "src/Scout.fs",
   "claim": "the gate list is built without the NFL feed",
-  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer game",
-  "replace": "gateClashFor feeds.Clash Clash.NflNotRead feeds.Soccer game",
+  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer feeds.College game",
+  "replace": "gateClashFor feeds.Clash Clash.NflNotRead feeds.Soccer feeds.College game",
   "caughtBy": "the NFL feed in the Feeds record reaches Gate C",
   "origin": "field-tonight"
  },
@@ -7001,8 +7001,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-rows-before-payload",
   "file": "src/StatsView.fs",
   "claim": "the matchup rows come before the payload's own",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
-  "replace": "{ report with Rows = nflRows @ soccerRows @ report.Rows }, nflNotes @ soccerNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
+  "replace": "{ report with Rows = nflRows @ soccerRows @ collegeRows @ report.Rows }, nflNotes @ soccerNotes @ collegeNotes",
   "caughtBy": "the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -7010,8 +7010,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-payload-rows-dropped",
   "file": "src/StatsView.fs",
   "claim": "the payload's own rows are replaced by the matchup rows",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
-  "replace": "{ report with Rows = nflRows @ soccerRows }, nflNotes @ soccerNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
+  "replace": "{ report with Rows = nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
   "caughtBy": "the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -7028,8 +7028,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-is-pinned",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says it was pinned to a capture",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7037,8 +7037,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-standings-failed",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says its standings failed",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7340,15 +7340,6 @@ export const MUTATIONS = [
   "origin": "field-tonight"
  },
  {
-  "id": "tonight-espn-summary-college-football-has-a-route",
-  "file": "src/EspnSummary.fs",
-  "claim": "college football's summary is read through a league route",
-  "find": "| Sport.MLS -> Some \"soccer/usa.1\"",
-  "replace": "| Sport.MLS -> Some \"soccer/usa.1\"\n    | Sport.CFB -> Some \"football/college-football\"",
-  "caughtBy": "the sports it is read for",
-  "origin": "field-tonight"
- },
- {
   "id": "tonight-espn-summary-route-path-shortened",
   "file": "src/EspnSummary.fs",
   "claim": "the relay route drops the sports segment",
@@ -7595,8 +7586,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-table-id-from-abbreviation",
   "file": "src/Standings.fs",
   "claim": "a club's team id is read from its abbreviation",
-  "find": "t.Required.Field \"id\" Decode.string,",
-  "replace": "t.Required.Field \"abbreviation\" Decode.string,",
+  "find": "t.Required.Field \"id\" Decode.string, t.Required.Field \"shortDisplayName\" Decode.string, t.Required.Field \"abbreviation\" Decode.string))\n        club, get.Required.Field \"stats\" (Decode.list richStatDecoder))\n    |> Decode.andThen (fun ((id, team, abbrev), stats) ->\n        let c",
+  "replace": "t.Required.Field \"abbreviation\" Decode.string, t.Required.Field \"shortDisplayName\" Decode.string, t.Required.Field \"abbreviation\" Decode.string))\n        club, get.Required.Field \"stats\" (Decode.list richStatDecoder))\n    |> Decode.andThen (fun ((id, team, abbrev), stats) ->\n        let c",
   "caughtBy": "the Premier League's first club is Arsenal",
   "origin": "field-tonight"
  },
@@ -7631,8 +7622,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-table-blank-id-accepted",
   "file": "src/Standings.fs",
   "claim": "a blank team id is a team id",
-  "find": "if id.Trim() = \"\" then Error \"the team id is blank\"",
-  "replace": "if false then Error \"the team id is blank\"",
+  "find": "if id.Trim() = \"\" then Error \"the team id is blank\"\n            else",
+  "replace": "if false then Error \"the team id is blank\"\n            else",
   "caughtBy": "a payload that is not a table is refused",
   "origin": "field-tonight"
  },
@@ -7640,8 +7631,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-table-duplicate-ids-accepted",
   "file": "src/Standings.fs",
   "claim": "two rows under one team id are a table",
-  "find": "            | ids -> Decode.fail (sprintf \"more than one row answers to team id: %s\" (String.concat \", \" ids)))",
-  "replace": "            | _ -> Decode.succeed rows)",
+  "find": "            | ids -> Decode.fail (sprintf \"more than one row answers to team id: %s\" (String.concat \", \" ids)))\n\n/// Every club of a soccer league table (all conferences or groups together), or the reason there are none.",
+  "replace": "            | _ -> Decode.succeed rows)\n\n/// Every club of a soccer league table (all conferences or groups together), or the reason there are none.",
   "caughtBy": "a payload that is not a table is refused",
   "origin": "field-tonight"
  },
@@ -7649,8 +7640,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-table-empty-accepted",
   "file": "src/Standings.fs",
   "claim": "a table with no entries is a table",
-  "find": "        match rows with\n        | [] -> Decode.fail \"the table has no entries\"",
-  "replace": "        match rows with\n        | [] -> Decode.succeed rows",
+  "find": "        match rows with\n        | [] -> Decode.fail \"the table has no entries\"\n        | _ ->\n            match duplicatedBy (fun (r: SoccerRow) -> r.Id) rows with",
+  "replace": "        match rows with\n        | [] -> Decode.succeed rows\n        | _ ->\n            match duplicatedBy (fun (r: SoccerRow) -> r.Id) rows with",
   "caughtBy": "a payload that is not a table is refused",
   "origin": "field-tonight"
  },
@@ -8243,8 +8234,8 @@ export const MUTATIONS = [
   "id": "tonight-goals-for-uses-against-rank",
   "file": "src/Splits.fs",
   "claim": "the goals-for row prints the goals-against rank",
-  "find": "rateCell r.ForPerGame r.ForRank r.Of",
-  "replace": "rateCell r.ForPerGame r.AgainstRank r.Of",
+  "find": "rateCell r.ForPerGame r.ForRank r.Of)\n                      row \"Goals against / game\" (fun r -> rateCell r.AgainstPerGame r.AgainstRank r.Of) ]",
+  "replace": "rateCell r.ForPerGame r.AgainstRank r.Of)\n                      row \"Goals against / game\" (fun r -> rateCell r.AgainstPerGame r.AgainstRank r.Of) ]",
   "caughtBy": "Goals per game, real captures",
   "origin": "field-tonight"
  },
@@ -8252,8 +8243,8 @@ export const MUTATIONS = [
   "id": "tonight-goals-against-uses-for-rate",
   "file": "src/Splits.fs",
   "claim": "the goals-against row prints the goals-for rate",
-  "find": "rateCell r.AgainstPerGame r.AgainstRank r.Of",
-  "replace": "rateCell r.ForPerGame r.AgainstRank r.Of",
+  "find": "rateCell r.AgainstPerGame r.AgainstRank r.Of) ]\n                )",
+  "replace": "rateCell r.ForPerGame r.AgainstRank r.Of) ]\n                )",
   "caughtBy": "Goals per game, real captures",
   "origin": "field-tonight"
  },
@@ -8432,8 +8423,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-clash-only-home-direction",
   "file": "src/Clash.fs",
   "claim": "only the home side's attack is tried",
-  "find": "best (List.choose id [ go home away; go away home ])",
-  "replace": "best (List.choose id [ go home away ])",
+  "find": "best (List.choose id [ go home away; go away home ]) with\n    | Some text -> Clash text\n    | None -> NoClash \"no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
+  "replace": "best (List.choose id [ go home away ]) with\n    | Some text -> Clash text\n    | None -> NoClash \"no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
   "caughtBy": "when both directions qualify the stronger kind wins",
   "origin": "field-tonight"
  },
@@ -8441,8 +8432,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-clash-away-direction-first",
   "file": "src/Clash.fs",
   "claim": "the away side's attack is tried first, so it wins a tie",
-  "find": "best (List.choose id [ go home away; go away home ])",
-  "replace": "best (List.choose id [ go away home; go home away ])",
+  "find": "best (List.choose id [ go home away; go away home ]) with\n    | Some text -> Clash text\n    | None -> NoClash \"no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
+  "replace": "best (List.choose id [ go away home; go home away ]) with\n    | Some text -> Clash text\n    | None -> NoClash \"no top-5 attack meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
   "caughtBy": "two clubs level on every rate tie",
   "origin": "field-tonight"
  },
@@ -8459,8 +8450,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-clash-soccer-feed-dropped",
   "file": "src/Scout.fs",
   "claim": "the Feeds record's soccer feed is not passed to Gate C",
-  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer game",
-  "replace": "gateClashFor feeds.Clash feeds.NflClash Soccer.NotRead game",
+  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer feeds.College game",
+  "replace": "gateClashFor feeds.Clash feeds.NflClash Soccer.NotRead feeds.College game",
   "caughtBy": "the soccer feed in the Feeds record reaches Gate C",
   "origin": "field-tonight"
  },
@@ -8468,8 +8459,8 @@ export const MUTATIONS = [
   "id": "tonight-soccer-clash-nofeeds-soccer-answered",
   "file": "src/Scout.fs",
   "claim": "noFeeds has read an empty set of soccer tables",
-  "find": "Soccer = Soccer.NotRead; Stakes",
-  "replace": "Soccer = Soccer.Answered Map.empty; Stakes",
+  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Stakes",
+  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Stakes",
   "caughtBy": "Scout.noFeeds reads nothing for soccer either",
   "origin": "field-tonight"
  },
@@ -8576,8 +8567,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-notes-dropped",
   "file": "src/StatsView.fs",
   "claim": "a soccer game's notes do not come back with its report",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
-  "replace": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
+  "replace": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ collegeNotes",
   "caughtBy": "StatsView.reportWith: the notes for a soccer game's unread feeds come back",
   "origin": "field-tonight"
  },
@@ -8585,8 +8576,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-rows-dropped",
   "file": "src/StatsView.fs",
   "claim": "a soccer game's rows do not follow the payload's in its report",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows }, nflNotes @ soccerNotes",
-  "replace": "{ report with Rows = report.Rows @ nflRows }, nflNotes @ soccerNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
+  "replace": "{ report with Rows = report.Rows @ nflRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
   "caughtBy": "StatsView.reportWith: for a Premier League game the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -8594,8 +8585,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-nomatchup-soccer-answered",
   "file": "src/StatsView.fs",
   "claim": "nothing read is an empty answer from the tables",
-  "find": "Soccer = Soccer.NotRead; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "Soccer = Soccer.Answered Map.empty; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes",
   "origin": "field-tonight"
  },
@@ -8660,6 +8651,663 @@ export const MUTATIONS = [
   "find": "let private fplSource = \"FPL (Fantasy Premier League), season to date\"",
   "replace": "let private fplSource = \"Fantasy Premier League (FPL), season to date\"",
   "caughtBy": "Stats tab, Premier League: the squad rows are credited to FPL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-cfb-home-away-swapped",
+  "file": "src/Standings.fs",
+  "claim": "the football table's home record is read from the away split and the away record from the home split",
+  "find": "{ HomeType = \"homerecord\"; AwayType = \"awayrecord\"; CrossChecked = false }",
+  "replace": "{ HomeType = \"awayrecord\"; AwayType = \"homerecord\"; CrossChecked = false }",
+  "caughtBy": "College football table, real capture",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-cbb-home-road-swapped",
+  "file": "src/Standings.fs",
+  "claim": "the basketball table's home record is read from the road split and the away record from the home split",
+  "find": "{ HomeType = \"home\"; AwayType = \"road\"; CrossChecked = true }",
+  "replace": "{ HomeType = \"road\"; AwayType = \"home\"; CrossChecked = true }",
+  "caughtBy": "College basketball table, real capture",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-cbb-crosschecks-off",
+  "file": "src/Standings.fs",
+  "claim": "the basketball table's own losses and per-game averages are checked against the record and points",
+  "find": "{ HomeType = \"home\"; AwayType = \"road\"; CrossChecked = true }",
+  "replace": "{ HomeType = \"home\"; AwayType = \"road\"; CrossChecked = false }",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-cfb-crosschecks-on",
+  "file": "src/Standings.fs",
+  "claim": "the football table is not held to basketball's losses and averages stats, which it does not carry",
+  "find": "{ HomeType = \"homerecord\"; AwayType = \"awayrecord\"; CrossChecked = false }",
+  "replace": "{ HomeType = \"homerecord\"; AwayType = \"awayrecord\"; CrossChecked = true }",
+  "caughtBy": "College football table, real capture",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stat-twice-takes-first",
+  "file": "src/Standings.fs",
+  "claim": "a stat of one type stated twice is refused, not read as whichever comes first",
+  "find": "    | _ -> Error(sprintf \"more than one stat of type \\\"%s\\\"\" ty)",
+  "replace": "    | first :: _ -> Ok first",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stat-read-by-name",
+  "file": "src/Standings.fs",
+  "claim": "a stat is found by ESPN's type, not by its name (which repeats under every split)",
+  "find": "match stats |> List.filter (fun s -> s.Type = Some ty) with",
+  "replace": "match stats |> List.filter (fun s -> s.Name = ty) with",
+  "caughtBy": "College football table, real capture",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-record-regex-open-end",
+  "file": "src/Standings.fs",
+  "claim": "a record is exactly two whole numbers joined by a hyphen",
+  "find": "@\"^(\\d{1,3})-(\\d{1,3})$\"",
+  "replace": "@\"^(\\d{1,3})-(\\d{1,3})\"",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-streak-unchecked",
+  "file": "src/Standings.fs",
+  "claim": "a streak is W or L and a number",
+  "find": "if System.Text.RegularExpressions.Regex.IsMatch(text, @\"^[WL]\\d{1,3}$\") then Ok text",
+  "replace": "if true then Ok text",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-wins-vs-record-unchecked",
+  "file": "src/Standings.fs",
+  "claim": "ESPN's wins stat must agree with the record text",
+  "find": "do! agree (sprintf \"stat of type \\\"wins\\\" is %d but the record \\\"%s\\\" has %d\" statWins overall wins) statWins wins",
+  "replace": "do! Ok()",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-diff-vs-points-unchecked",
+  "file": "src/Standings.fs",
+  "claim": "ESPN's point difference must be points for minus points against",
+  "find": "do! agree (sprintf \"stat of type \\\"pointdifferential\\\" is %d but points for %d minus points against %d is %d\" diff pf pa (pf - pa)) diff (pf - pa)",
+  "replace": "do! Ok()",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-no-games-allowed",
+  "file": "src/Standings.fs",
+  "claim": "a team that has played no games is refused (it has no per-game rate)",
+  "find": "do! (if wins + losses = 0 then Error \"the team has played no games\" else Ok())",
+  "replace": "do! Ok()",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-blank-id-allowed",
+  "file": "src/Standings.fs",
+  "claim": "a team with a blank id is refused (the join is by id)",
+  "find": "do! (if id.Trim() = \"\" then Error \"the team id is blank\" else Ok())",
+  "replace": "do! Ok()",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-duplicate-ids-allowed",
+  "file": "src/Standings.fs",
+  "claim": "two teams under one id are refused (a join by id would pick one)",
+  "find": "| ids -> Decode.fail (sprintf \"more than one row answers to team id: %s\" (String.concat \", \" ids)))\n\n/// Every team of the college football table (every conference and division together), or the reason there are none.",
+  "replace": "| _ -> Decode.succeed rows)\n\n/// Every team of the college football table (every conference and division together), or the reason there are none.",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-empty-table-allowed",
+  "file": "src/Standings.fs",
+  "claim": "a table with no teams is an error, not an empty answer",
+  "find": "        | [] -> Decode.fail \"the table has no entries\"\n        | _ ->\n            match duplicatedBy (fun (r: CollegeRow) -> r.Id) rows with",
+  "replace": "        | [] -> Decode.succeed rows\n        | _ ->\n            match duplicatedBy (fun (r: CollegeRow) -> r.Id) rows with",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-third-level-dropped",
+  "file": "src/Standings.fs",
+  "claim": "a third level of groups is refused, not silently dropped (a short table must not pass as a whole one)",
+  "find": "| Some(_ :: _) -> Decode.fail \"a standings group is nested more than two levels deep\"",
+  "replace": "| Some(_ :: _) -> Decode.succeed (defaultArg own [])",
+  "caughtBy": "College tables: a team ESPN says anything inconsistent",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-conference-reads-top25",
+  "file": "src/Standings.fs",
+  "claim": "the record against the conference is read from the conference split",
+  "find": "let! vsConf = recordText stats \"vsconf\"",
+  "replace": "let! vsConf = recordText stats \"vsaprankedteams\"",
+  "caughtBy": "College football table, real capture",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-played-is-wins",
+  "file": "src/Standings.fs",
+  "claim": "games played are wins plus losses",
+  "find": "Played = wins + losses; Overall = overall",
+  "replace": "Played = wins; Overall = overall",
+  "caughtBy": "College football table, real capture",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-route-cfb-changed",
+  "file": "src/College.fs",
+  "claim": "the football table is read from the college-football standings route",
+  "find": "| \"cfb\" -> \"/espn-standings/football/college-football/standings\"",
+  "replace": "| \"cfb\" -> \"/espn-standings/football/nfl/standings\"",
+  "caughtBy": "College.tableKeyOf and College.route",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-route-cbb-is-football",
+  "file": "src/College.fs",
+  "claim": "the basketball table is read from the men's college basketball standings route",
+  "find": "| \"cbb\" -> \"/espn-standings/basketball/mens-college-basketball/standings\"",
+  "replace": "| \"cbb\" -> \"/espn-standings/football/college-football/standings\"",
+  "caughtBy": "College.tableKeyOf and College.route",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-key-cbb-reads-cfb",
+  "file": "src/College.fs",
+  "claim": "a college basketball game reads the basketball table",
+  "find": "| Sport.CBB -> Some \"cbb\"",
+  "replace": "| Sport.CBB -> Some \"cfb\"",
+  "caughtBy": "College.tableKeyOf and College.route",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-key-nfl-reads-cfb",
+  "file": "src/College.fs",
+  "claim": "a sport with no college table reads none",
+  "find": "    | Sport.CBB -> Some \"cbb\"\n    | _ -> None",
+  "replace": "    | Sport.CBB -> Some \"cbb\"\n    | Sport.NFL -> Some \"cfb\"\n    | _ -> None",
+  "caughtBy": "College.tableKeyOf and College.route",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-tableof-one-decoder",
+  "file": "src/College.fs",
+  "claim": "each sport's body is decoded by its own decoder",
+  "find": "let decoded = if key = \"cfb\" then cfbFromString text else cbbFromString text",
+  "replace": "let decoded = cfbFromString text",
+  "caughtBy": "College.tableOf:",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-rowsfor-failed-is-empty",
+  "file": "src/College.fs",
+  "claim": "a table that failed is a named failure, not an empty table",
+  "find": "| Some(Failed why) -> Error(sprintf \"the %s standings (%s)\" (key.ToUpperInvariant()) why)",
+  "replace": "| Some(Failed _) -> Ok []",
+  "caughtBy": "College.rowsFor:",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-rowsfor-not-read-says-not-asked",
+  "file": "src/College.fs",
+  "claim": "a table not read yet says so in its own words",
+  "find": "| NotRead -> Error(sprintf \"the %s standings (not read yet)\" (key.ToUpperInvariant()))",
+  "replace": "| NotRead -> Error(sprintf \"the %s standings (not asked for)\" (key.ToUpperInvariant()))",
+  "caughtBy": "College.rowsFor:",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-teamsof-same-id-allowed",
+  "file": "src/College.fs",
+  "claim": "a slate row naming one team id on both sides is refused",
+  "find": "| Some h, Some a when h = a ->",
+  "replace": "| Some h, Some a when false ->",
+  "caughtBy": "College.teamsOf places",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-teamsof-home-away-swapped",
+  "file": "src/College.fs",
+  "claim": "the two teams come back home first",
+  "find": "| Ok hr, Ok ar -> Ok(hr, ar)",
+  "replace": "| Ok hr, Ok ar -> Ok(ar, hr)",
+  "caughtBy": "College.teamsOf places",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-teamsof-missing-without-id",
+  "file": "src/College.fs",
+  "claim": "a team the table does not hold is named with its team id",
+  "find": "| [] -> Error(sprintf \"%s (team id %s) is not in the table\" name id)",
+  "replace": "| [] -> Error(sprintf \"%s is not in the table\" name)",
+  "caughtBy": "College.teamsOf places",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-rank-for-backwards",
+  "file": "src/College.fs",
+  "claim": "the most points for per game is rank 1",
+  "find": "(played |> List.filter (fun r -> forOf r > forOf team) |> List.length)",
+  "replace": "(played |> List.filter (fun r -> forOf r < forOf team) |> List.length)",
+  "caughtBy": "College.ratesOf: points per game over games played",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-rank-against-backwards",
+  "file": "src/College.fs",
+  "claim": "the fewest points against per game is rank 1",
+  "find": "(played |> List.filter (fun r -> againstOf r < againstOf team) |> List.length)",
+  "replace": "(played |> List.filter (fun r -> againstOf r > againstOf team) |> List.length)",
+  "caughtBy": "College.ratesOf: points per game over games played",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-rate-over-wins",
+  "file": "src/College.fs",
+  "claim": "points per game are over games played, not over wins",
+  "find": "float points / float r.Played",
+  "replace": "float points / float r.Wins",
+  "caughtBy": "College.ratesOf: points per game over games played",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-unplayed-counted-in-rank",
+  "file": "src/College.fs",
+  "claim": "a team with no games is left out of the ranking",
+  "find": "let played = rows |> List.filter (fun r -> r.Played > 0)",
+  "replace": "let played = rows",
+  "caughtBy": "College.ratesOf: teams level on a rate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ties-rank-apart",
+  "file": "src/College.fs",
+  "claim": "teams level on a rate share a rank",
+  "find": "(played |> List.filter (fun r -> forOf r > forOf team) |> List.length)",
+  "replace": "(played |> List.filter (fun r -> forOf r >= forOf team) |> List.length)",
+  "caughtBy": "College.ratesOf: teams level on a rate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-unplayed-team-rated",
+  "file": "src/College.fs",
+  "claim": "a team with no games has no points per game",
+  "find": "    if team.Played = 0 then",
+  "replace": "    if false then",
+  "caughtBy": "College.ratesOf: teams level on a rate",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-standings-top25-shows-conference",
+  "file": "src/Splits.fs",
+  "claim": "the versus-the-AP-Top-25 row shows the record against ranked teams",
+  "find": "row \"vs AP Top 25\" (fun r -> r.VsTop25)",
+  "replace": "row \"vs AP Top 25\" (fun r -> r.VsConf)",
+  "caughtBy": "In the standings (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-standings-away-shows-home",
+  "file": "src/Splits.fs",
+  "claim": "the away row shows the away record",
+  "find": "row \"Away\" (fun r -> r.Away)",
+  "replace": "row \"Away\" (fun r -> r.Home)",
+  "caughtBy": "In the standings (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-standings-source-shortened",
+  "file": "src/Splits.fs",
+  "claim": "the standings block names ESPN's standings and the season to date as its source",
+  "find": "let private collegeSource = \"ESPN standings, season to date\"",
+  "replace": "let private collegeSource = \"ESPN\"",
+  "caughtBy": "In the standings (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-points-totals-for-both-sports",
+  "file": "src/Splits.fs",
+  "claim": "only football shows season totals and the difference (basketball's rows are the per-game figures)",
+  "find": "if g.Sport = Sport.CFB then",
+  "replace": "if true then",
+  "caughtBy": "Points per game (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-points-diff-unsigned",
+  "file": "src/Splits.fs",
+  "claim": "the point difference carries its sign",
+  "find": "if r.Team.Diff = 0 then \"0\" else sprintf \"%+d\" r.Team.Diff",
+  "replace": "if r.Team.Diff = 0 then \"0\" else sprintf \"%d\" r.Team.Diff",
+  "caughtBy": "Points per game (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-points-against-shows-for-rank",
+  "file": "src/Splits.fs",
+  "claim": "points against per game is ranked by points against",
+  "find": "rateCell r.AgainstPerGame r.AgainstRank r.Of) ]\n                let totals =",
+  "replace": "rateCell r.AgainstPerGame r.ForRank r.Of) ]\n                let totals =",
+  "caughtBy": "Points per game (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-points-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "each rate sits under the team it belongs to",
+  "find": "let row label (f: College.Rates -> string) = { Label = label; Home = f hr; Away = f ar }",
+  "replace": "let row label (f: College.Rates -> string) = { Label = label; Home = f ar; Away = f hr }",
+  "caughtBy": "Points per game (college), real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-standings-cannot-loses-its-lead",
+  "file": "src/Splits.fs",
+  "claim": "a college standings block that cannot be drawn names the block",
+  "find": "| Error why -> Cannot(sprintf \"College standings (%s)\" why)",
+  "replace": "| Error why -> Cannot why",
+  "caughtBy": "The college blocks that cannot be drawn",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-standings-not-applicable-gone",
+  "file": "src/Splits.fs",
+  "claim": "a sport with no college table draws no college standings block",
+  "find": "let collegeStandingsFor (feed: College.Feed) (g: Game) : Outcome =\n    match College.tableKeyOf g.Sport with\n    | None -> NotApplicable",
+  "replace": "let collegeStandingsFor (feed: College.Feed) (g: Game) : Outcome =\n    match College.tableKeyOf g.Sport with\n    | None -> Cannot \"no\"",
+  "caughtBy": "The college blocks draw nothing for a sport",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ratings-absences-collapsed",
+  "file": "src/Splits.fs",
+  "claim": "a value the vendor did not send is not said to be a team the vendor lacks",
+  "find": "| Some x -> f x |> Option.defaultValue \"not sent\"",
+  "replace": "| Some x -> f x |> Option.defaultValue \"not in the vendor's ratings\"",
+  "caughtBy": "Ratings and poll (college basketball)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ratings-unranked-word",
+  "file": "src/Splits.fs",
+  "claim": "a side with no poll rank is unranked",
+  "find": "| None -> \"unranked\") ]",
+  "replace": "| None -> \"-\") ]",
+  "caughtBy": "Ratings and poll (college basketball)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ratings-source-not-credit",
+  "file": "src/Splits.fs",
+  "claim": "the vendor's credit line is the ratings block's source",
+  "find": "            Splits(\n                credit,\n                [ row \"Conference\"",
+  "replace": "            Splits(\n                \"CollegeBasketballData.com\",\n                [ row \"Conference\"",
+  "caughtBy": "Ratings and poll (college basketball)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ratings-rank-unmarked",
+  "file": "src/Splits.fs",
+  "claim": "a national net rank is printed with its hash",
+  "find": "x.NetRank |> Option.map (sprintf \"#%d\")",
+  "replace": "x.NetRank |> Option.map (sprintf \"%d\")",
+  "caughtBy": "Ratings and poll (college basketball)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ratings-unattached-is-silent",
+  "file": "src/Splits.fs",
+  "claim": "a board the relay attached no ratings to says so",
+  "find": "| None, _ -> Cannot \"College basketball ratings (the relay attached none to this board)\"",
+  "replace": "| None, _ -> NotApplicable",
+  "caughtBy": "Ratings and poll cannot be drawn",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-ratings-football-not-excluded",
+  "file": "src/Splits.fs",
+  "claim": "the ratings block is for basketball only",
+  "find": "    if g.Sport <> Sport.CBB then\n        NotApplicable",
+  "replace": "    if g.Sport = Sport.NFL then\n        NotApplicable",
+  "caughtBy": "Ratings and poll cannot be drawn",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-defence-direction",
+  "file": "src/Clash.fs",
+  "claim": "the best defense is the one that allows the fewest points",
+  "find": "direction (fun (t: CollegeTeam) -> t.Attack) (fun (t: CollegeTeam) -> t.Defence) true false",
+  "replace": "direction (fun (t: CollegeTeam) -> t.Attack) (fun (t: CollegeTeam) -> t.Defence) true true",
+  "caughtBy": "Gate C, college, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-guard-off",
+  "file": "src/Clash.fs",
+  "claim": "the early-season guard applies to college teams (both at ten games, or an outlier)",
+  "find": "(fun (t: CollegeTeam) -> t.Team.Played) teams att def",
+  "replace": "(fun (t: CollegeTeam) -> 99) teams att def",
+  "caughtBy": "Gate C, college: no top-5 offense",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-attack-is-points-against",
+  "file": "src/Clash.fs",
+  "claim": "a team's attack is its points for per game",
+  "find": "Attack = float r.PointsFor / float r.Played; Defence",
+  "replace": "Attack = float r.PointsAgainst / float r.Played; Defence",
+  "caughtBy": "Gate C, college, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-defence-is-points-for",
+  "file": "src/Clash.fs",
+  "claim": "a team's defense is its points against per game",
+  "find": "Defence = float r.PointsAgainst / float r.Played }",
+  "replace": "Defence = float r.PointsFor / float r.Played }",
+  "caughtBy": "Gate C, college, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-home-attack-only",
+  "file": "src/Clash.fs",
+  "claim": "both directions of the matchup are considered",
+  "find": "best (List.choose id [ go home away; go away home ]) with\n    | Some text -> Clash text\n    | None -> NoClash \"no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
+  "replace": "best (List.choose id [ go away home ]) with\n    | Some text -> Clash text\n    | None -> NoClash \"no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\"",
+  "caughtBy": "Gate C, college, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-text-shows-defence-figure",
+  "file": "src/Clash.fs",
+  "claim": "the clash text prints the attacker's own points per game",
+  "find": "(possessive att.Team.Team) aRank att.Attack",
+  "replace": "(possessive att.Team.Team) aRank att.Defence",
+  "caughtBy": "Gate C, college, real captures",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-gate-cannot-is-no",
+  "file": "src/Clash.fs",
+  "claim": "a college gate that cannot be answered is not a no",
+  "find": "    | Error why -> Cannot(sprintf \"college points per game (%s)\" why)\n    | Ok(rows, h, a) ->",
+  "replace": "    | Error why -> NoClash why\n    | Ok(rows, h, a) ->",
+  "caughtBy": "Gate C, college: a gate that cannot be answered",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-scout-college-branch-removed",
+  "file": "src/Scout.fs",
+  "claim": "Gate C asks the college feed about a college game",
+  "find": "        | sport when (College.tableKeyOf sport).IsSome -> Clash.collegeClashFor college game\n",
+  "replace": "",
+  "caughtBy": "Scout.gateClashFor: a college game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-scout-gates-drop-college-feed",
+  "file": "src/Scout.fs",
+  "claim": "the college feed in the Feeds record reaches Gate C",
+  "find": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer feeds.College game",
+  "replace": "gateClashFor feeds.Clash feeds.NflClash feeds.Soccer College.NotRead game",
+  "caughtBy": "Scout.gatesWith: the college feed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-scout-nofeeds-college-answered",
+  "file": "src/Scout.fs",
+  "claim": "a caller with no feeds reads no college table",
+  "find": "College = College.NotRead; Stakes = Stakes.NotRead }",
+  "replace": "College = College.Answered Map.empty; Stakes = Stakes.NotRead }",
+  "caughtBy": "Scout.noFeeds reads nothing for the college",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stats-college-ratings-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "a college basketball card carries the ratings rows",
+  "find": "matchupRows game (fun _ -> true) (Splits.cbbValuesFor m.Cbb game)",
+  "replace": "([], [])",
+  "caughtBy": "Stats card, college basketball",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stats-college-standings-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "a college card carries the standings rows",
+  "find": "matchupRows game (fun _ -> true) (Splits.collegeStandingsFor m.College game)",
+  "replace": "([], [])",
+  "caughtBy": "Stats card, college football",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stats-college-points-dropped",
+  "file": "src/StatsView.fs",
+  "claim": "a college card carries the points-per-game rows",
+  "find": "matchupRows game (fun _ -> true) (Splits.collegePointsFor m.College game)",
+  "replace": "([], [])",
+  "caughtBy": "Stats card, college football",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stats-non-college-gets-a-note",
+  "file": "src/StatsView.fs",
+  "claim": "a game that is not a college game gets no college row and no note",
+  "find": "let collegeMatchup (m: Matchup) (game: Game) : Row list * string list =\n    match College.tableKeyOf game.Sport with\n    | None -> [], []",
+  "replace": "let collegeMatchup (m: Matchup) (game: Game) : Row list * string list =\n    match College.tableKeyOf game.Sport with\n    | None -> [], [ \"not a college game\" ]",
+  "caughtBy": "Stats card, college: Harvard at Duke",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stats-report-drops-college-rows",
+  "file": "src/StatsView.fs",
+  "claim": "a game's report carries the college rows after the others",
+  "find": "Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }",
+  "replace": "Rows = report.Rows @ nflRows @ soccerRows }",
+  "caughtBy": "Stats card: a college game's whole report",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-stats-report-drops-college-notes",
+  "file": "src/StatsView.fs",
+  "claim": "a game's report carries the college notes",
+  "find": ", nflNotes @ soccerNotes @ collegeNotes",
+  "replace": ", nflNotes @ soccerNotes",
+  "caughtBy": "Stats card: a college game's whole report",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-credit-tag-is-data",
+  "file": "src/Stats.fs",
+  "claim": "a vendor's credit line is tagged with its first word, \"Data\"",
+  "find": "    if vendor <> \"\" then\n        vendor",
+  "replace": "    if false then\n        vendor",
+  "caughtBy": "Stats.sourceTag: the first word of the source",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-credit-tag-keeps-period",
+  "file": "src/Stats.fs",
+  "claim": "the vendor tag keeps the credit's closing period",
+  "find": "source.Substring(credit.Length).TrimEnd('.')",
+  "replace": "source.Substring(credit.Length)",
+  "caughtBy": "Stats.sourceTag: the first word of the source",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-credit-prefix-off-by-one",
+  "file": "src/Stats.fs",
+  "claim": "the vendor tag starts one character early, at the space before the vendor",
+  "find": "source.Substring(credit.Length).TrimEnd('.')",
+  "replace": "source.Substring(credit.Length - 1).TrimEnd('.')",
+  "caughtBy": "Stats.sourceTag: the first word of the source",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-college-credit-blank-vendor-is-tag",
+  "file": "src/Stats.fs",
+  "claim": "a credit that names no vendor is tagged with the empty string",
+  "find": "    if vendor <> \"\" then\n        vendor",
+  "replace": "    if source.StartsWith credit then\n        vendor",
+  "caughtBy": "Stats.sourceTag: the first word of the source",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-college-football-route-dropped",
+  "file": "src/EspnSummary.fs",
+  "claim": "college football's summary route is gone, so its Dossier asks for nothing",
+  "find": "    | Sport.CFB -> Some \"football/college-football\"\n",
+  "replace": "",
+  "caughtBy": "the sports it is read for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-college-basketball-route-dropped",
+  "file": "src/EspnSummary.fs",
+  "claim": "men's college basketball's summary route is gone, so its Dossier asks for nothing",
+  "find": "    | Sport.CBB -> Some \"basketball/mens-college-basketball\"\n",
+  "replace": "",
+  "caughtBy": "the sports it is read for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-college-football-league-unhyphenated",
+  "file": "src/EspnSummary.fs",
+  "claim": "college football's league is spelled without its hyphen (the form the relay refused with a 403 until field-relay-nba a83179e)",
+  "find": "Some \"football/college-football\"",
+  "replace": "Some \"football/collegefootball\"",
+  "caughtBy": "the sports it is read for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-college-basketball-womens",
+  "file": "src/EspnSummary.fs",
+  "claim": "the college basketball summary is read through the women's league",
+  "find": "Some \"basketball/mens-college-basketball\"",
+  "replace": "Some \"basketball/womens-college-basketball\"",
+  "caughtBy": "the sports it is read for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-college-basketball-under-football",
+  "file": "src/EspnSummary.fs",
+  "claim": "the college basketball summary is read under the football sport segment",
+  "find": "Some \"basketball/mens-college-basketball\"",
+  "replace": "Some \"football/mens-college-basketball\"",
+  "caughtBy": "the sports it is read for",
   "origin": "field-tonight"
  }
 ]

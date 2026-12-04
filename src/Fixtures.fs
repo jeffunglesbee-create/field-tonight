@@ -67,10 +67,16 @@ let paths =
       "fixtures/standings-nfl-2026-12-03.json"
       "fixtures/context-2026-12-03-epl-subset.json"
       "fixtures/context-2026-12-03-nfl-subset.json"
+      "fixtures/context-2026-12-04-cfb-subset.json"
+      "fixtures/context-2026-12-04-cbb-subset.json"
+      "fixtures/standings-cfb-2026-12-04-subset.json"
+      "fixtures/standings-cbb-2026-12-04-subset.json"
+      "fixtures/summary-college-football-401869535-subset.json"
       "fixtures/summary-eng.1-401878749-subset.json"
       "fixtures/summary-eng.1-401878750-subset.json"
       "fixtures/summary-eng.1-401879217-subset.json"
       "fixtures/summary-eng.2-401880128-subset.json"
+      "fixtures/summary-mens-college-basketball-401926079-subset.json"
       "fixtures/summary-esp.1-401882700-subset.json"
       "fixtures/summary-fra.1-401876389-subset.json"
       "fixtures/summary-ger.1-401884727-subset.json"
@@ -133,14 +139,33 @@ let standingsNfl () : string = read "fixtures/standings-nfl-2026-12-03.json"
 let contextEplSubset () : string = read "fixtures/context-2026-12-03-epl-subset.json"
 let contextNflSubset () : string = read "fixtures/context-2026-12-03-nfl-subset.json"
 
+/// The relay's `/context/date/2026-12-04?include=cbb`, cut to the slate rows of one college sport (every key of every row kept, `scripts/probe-college.mjs`): five college football games (Jax State at Liberty, Louisiana
+/// Tech at GA Southern, Texas Tech at Utah, San Diego St at Boise St, N Dakota St at New Mexico) and six college basketball games (Jarvis Chrstn at Prairie View among them: its visitor is not in the table).
+let contextCollegeSubset (key: string) : string =
+    match key with
+    | "cfb" | "cbb" -> read (sprintf "fixtures/context-2026-12-04-%s-subset.json" key)
+    | other -> invalidArg "key" (sprintf "no college slate fixture for %s" other)
+
+/// The relay's `/espn-standings/<sport>/<league>/standings` as served on 2026-12-04 (`College.route`: football 2,590,530 bytes and 138 teams, basketball 6,139,108 bytes and 365), cut by `scripts/probe-college.mjs` to
+/// the entries of the teams of the fixture rows above, padded to 12 with the table's first entries in document order; every kept entry VERBATIM (all its stats, with every `type` the college tables repeat a stat
+/// under) and the group structure kept, the 25-season history dropped. It is a SUBSET: a rank taken over it is "of 12", where the live table is "of 138" and "of 365". The CBB subset holds eleven of the twelve teams its rows
+/// name (Jarvis Chrstn, the visitor at Prairie View, is not in the live table either). `key` is "cfb" or "cbb".
+let collegeTable (key: string) : string =
+    match key with
+    | "cfb" | "cbb" -> read (sprintf "fixtures/standings-%s-2026-12-04-subset.json" key)
+    | other -> invalidArg "key" (sprintf "no college table fixture for %s" other)
+
 /// ESPN's match summary for one game, as the relay served it on 2026-12-03 (`/espn-summary/sports/<sport>/<league>/summary?event=<id>`, captured on a runner, `outbox/captures/20261203T2106Z/summary-<name>.json`),
 /// cut to the three top-level keys `EspnSummary` reads (`header`, `lastFiveGames`, `seasonseries`), each KEPT VERBATIM and every other key dropped; a key the capture does not have is not here either. `name` is
-/// "<league>-<event>": nfl-401873096 (Chiefs at Rams, scheduled: lastFiveGames, no seasonseries), nfl-401873094 and nfl-401873086 (finished: neither), eng.1-401878749 (Spurs v Fulham) and ten more soccer games.
+/// "<league>-<event>": nfl-401873096 (Chiefs at Rams, scheduled: lastFiveGames, no seasonseries), nfl-401873094 and nfl-401873086 (finished: neither), eng.1-401878749 (Spurs v Fulham) and ten more soccer games;
+/// and, from 2026-12-04, the two college summaries read from ESPN by `probe-college` (`outbox/captures/probe-college/summary-cfb-401869535.json` and `summary-cbb-401926079.json`), cut the same way:
+/// college-football-401869535 (Jax State at Liberty, scheduled: lastFiveGames, no seasonseries) and mens-college-basketball-401926079 (Jarvis Chrstn at Prairie View, scheduled: lastFiveGames, in which
+/// Jarvis Christian's entry lists NO games in this capture, and no seasonseries).
 let espnSummary (name: string) : string = read (sprintf "fixtures/summary-%s-subset.json" name)
 
 /// The names `espnSummary` has, in capture order.
 let espnSummaryNames : string list =
-    [ "eng.1-401878749"; "eng.1-401878750"; "eng.1-401879217"; "eng.2-401880128"; "esp.1-401882700"; "fra.1-401876389"; "ger.1-401884727"; "ita.1-401875019"; "nfl-401873086"; "nfl-401873094"; "nfl-401873096"; "usa.1-401933715" ]
+    [ "eng.1-401878749"; "eng.1-401878750"; "eng.1-401879217"; "eng.2-401880128"; "esp.1-401882700"; "fra.1-401876389"; "ger.1-401884727"; "ita.1-401875019"; "nfl-401873086"; "nfl-401873094"; "nfl-401873096"; "usa.1-401933715"; "college-football-401869535"; "mens-college-basketball-401926079" ]
 
 /// The EFL US streaming listings, field-laboratory's capture of 2026-12-01 17:22Z (`data/efl-listings/2026-12-01-1722Z.json`, all seven sources `ok`), copied whole.
 let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"

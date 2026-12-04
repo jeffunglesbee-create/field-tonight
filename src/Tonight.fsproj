@@ -52,6 +52,7 @@
     <Compile Include="Nfl.fs" />
     <Compile Include="EspnSummary.fs" />
     <Compile Include="Soccer.fs" />
+    <Compile Include="College.fs" />
     <Compile Include="Fpl.fs" />
     <Compile Include="Clash.fs" />
     <Compile Include="Stakes.fs" />
