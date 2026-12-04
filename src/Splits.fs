@@ -268,3 +268,71 @@ let nflInjuryCountsFor (feed: Nfl.Feed) (sport: Sport) (home: string) (away: str
         | None, _ -> Cannot(sprintf "NFL injury report (%s is not in the report)" h.Name)
         | _, None -> Cannot(sprintf "NFL injury report (%s is not in the report)" a.Name))
         feed sport home away
+
+// ── ESPN match summary on Dossier open: each club's last five games and the head-to-head (consumers slice 2) ───────────────────────────────────────────────────────────────────────────────
+
+/// A summary read for this game's sport, or why not. `notApplicable` is a sport with no probed summary route (no request is made for it); the rest follow the page's reading.
+let private summaryBlock (feed: EspnSummary.Feed) (sport: Sport) (notApplicable: 'a) (cannot: string -> 'a) (read: EspnSummary.Summary -> 'a) : 'a =
+    match EspnSummary.leagueOf sport with
+    | None -> notApplicable
+    | Some _ ->
+        match feed with
+        | EspnSummary.NotRead -> cannot "ESPN match summary (not read yet)"
+        | EspnSummary.Pending -> cannot "ESPN match summary (reading it now)"
+        | EspnSummary.Failed why -> cannot (sprintf "ESPN match summary (%s)" why)
+        | EspnSummary.Read s -> read s
+
+/// "W W L W W", oldest first, as ESPN lists the games.
+let private resultsText (r: EspnSummary.Recent) : string =
+    if List.isEmpty r.Games then "none listed" else r.Games |> List.map (fun g -> EspnSummary.markLetter g.Mark) |> String.concat " "
+
+/// Wins, draws and losses over the listed games. A soccer club's record is W-D-L; another sport's is W-L, with the ties after it when there are any.
+let private recordText (sport: Sport) (r: EspnSummary.Recent) : string =
+    let n (m: EspnSummary.Mark) = r.Games |> List.filter (fun g -> g.Mark = m) |> List.length
+    let w, d, l = n EspnSummary.Won, n EspnSummary.Drawn, n EspnSummary.Lost
+    if List.isEmpty r.Games then "none listed"
+    elif (sportMeta sport).IsSoccer then sprintf "%d-%d-%d" w d l
+    elif d > 0 then sprintf "%d-%d-%d" w l d
+    else sprintf "%d-%d" w l
+
+/// What the club scored and conceded over the listed games, from the home and away scores ESPN sends (never from its winner-first `score` text).
+let private scoredConcededText (r: EspnSummary.Recent) : string =
+    if List.isEmpty r.Games then "none listed"
+    else sprintf "%d-%d" (r.Games |> List.sumBy (fun g -> g.For)) (r.Games |> List.sumBy (fun g -> g.Against))
+
+/// The most recent game: "W 26-13 vs Green Bay Packers (2026-11-26, NFL)", the club's own score first.
+let private lastGameText (r: EspnSummary.Recent) : string =
+    match List.tryLast r.Games with
+    | None -> "none listed"
+    | Some g ->
+        sprintf "%s %d-%d %s %s (%s, %s)" (EspnSummary.markLetter g.Mark) g.For g.Against (match g.Played with EspnSummary.AtHome -> "vs" | EspnSummary.OnRoad -> "@") g.Opponent (stampDay g.Date) g.Competition
+
+/// Each club's last five games, from ESPN's match summary: the results oldest first, the record, what was scored and conceded, and the latest game.
+let recentGamesFor (feed: EspnSummary.Feed) (sport: Sport) : Outcome =
+    summaryBlock feed sport NotApplicable Cannot (fun s ->
+        match s.Form with
+        | Error why -> Cannot(sprintf "ESPN match summary (%s)" why)
+        | Ok f ->
+            let row label (text: EspnSummary.Recent -> string) = { Label = label; Home = text f.HomeRecent; Away = text f.AwayRecent }
+            Splits(
+                "ESPN match summary",
+                [ row "Results (oldest first)" resultsText
+                  row "Record" (recordText sport)
+                  row "Scored-conceded" scoredConcededText
+                  row "Latest game" lastGameText ]
+            ))
+
+/// The head-to-head the Dossier lists: ESPN's own sentence and its meetings, newest first, one line each.
+type Meetings =
+    | Meetings of source: string * summary: string * lines: string list
+    | MeetingsNotApplicable
+    | MeetingsCannot of reason: string
+
+let headToHeadFor (feed: EspnSummary.Feed) (sport: Sport) : Meetings =
+    summaryBlock feed sport MeetingsNotApplicable MeetingsCannot (fun s ->
+        match s.Series with
+        | Error why -> MeetingsCannot(sprintf "ESPN match summary (%s)" why)
+        | Ok h ->
+            let line (m: EspnSummary.Meeting) =
+                sprintf "%s · %s %d-%d %s%s" (stampDay m.Date) m.HomeName m.HomeScore m.AwayScore m.AwayName (match m.Competition with Some c -> " · " + c | None -> "")
+            Meetings("ESPN match summary", h.Summary, h.Meetings |> List.map line))

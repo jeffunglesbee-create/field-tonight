@@ -851,6 +851,37 @@ let private start () =
             let nflFeed, setNflFeed = Solid.createSignal Nfl.NotRead
             // Scout's Gate F reads the English league tables (the zones ESPN states); the Scout panels redraw as each one lands.
             let stakesFeed, setStakesFeed = Solid.createSignal Stakes.NotRead
+            // ESPN's match summary, one per game, read when that game's Dossier is shown (`EspnSummary.fs`: the last five games and the head-to-head). Pull only, memoised by ESPN event id for this slate: a
+            // second look at the same game asks nothing. A pinned capture reads nothing and says so. A sport with no probed summary route asks nothing.
+            let summaries, setSummaries = Solid.createSignal (Map.empty : Map<string, EspnSummary.Feed>)
+            let summaryOf (g: Game) : EspnSummary.Feed =
+                match g.EspnEventId with
+                | Some id -> summaries () |> Map.tryFind id |> Option.defaultValue EspnSummary.NotRead
+                | None -> EspnSummary.Failed "the slate row carries no ESPN event id"
+            let wantSummary (g: Game) =
+                match EspnSummary.routeFor g.Sport (defaultArg g.EspnEventId ""), g.EspnEventId with
+                | Some route, Some id when not (Map.containsKey id (summaries ())) ->
+                    match queryParam "data", g.HomeTeamId, g.AwayTeamId with
+                    | Some _, _, _ -> setSummaries (Map.add id EspnSummary.pinned (summaries ()))
+                    | None, None, _
+                    | None, _, None -> setSummaries (Map.add id (EspnSummary.Failed EspnSummary.noTeamIds) (summaries ()))
+                    | None, _, _ ->
+                        setSummaries (Map.add id EspnSummary.Pending (summaries ()))
+                        promise {
+                            let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                            Epoch.commit epoch (fun () ->
+                                let feed =
+                                    match r with
+                                    | Error why -> EspnSummary.Failed why
+                                    | Ok resp ->
+                                        match EspnSummary.forGame g.HomeTeamId g.AwayTeamId resp.Body with
+                                        | Ok summary -> EspnSummary.Read summary
+                                        | Error why -> EspnSummary.Failed why
+                                setSummaries (Map.add id feed (summaries ()))
+                                DossierView.refresh ())
+                        }
+                        |> ignore
+                | _ -> ()
             // The NFL's games played (ESPN standings, typed rows), for Gate C's early-season guard; `None` until the table has been asked for and has answered or failed.
             let nflStandings, setNflStandings = Solid.createSignal (None : Result<Standings.NflRow list, string> option)
             let nflClashFeed () : Clash.NflFeed =
@@ -918,6 +949,8 @@ let private start () =
                           TeamStats = clashFeed
                           Nfl = nflFeed
                           Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead
+                          Summary = summaryOf
+                          Want = wantSummary
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
                           OnPick = fun () ->
                             DossierView.refresh ()

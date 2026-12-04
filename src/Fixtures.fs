@@ -59,6 +59,20 @@ let paths =
       "fixtures/nfl-ngs-receiving-2026-12-03.json"
       "fixtures/nfl-injuries-2026-12-03.json"
       "fixtures/standings-nfl-2026-12-03.json"
+      "fixtures/context-2026-12-03-epl-subset.json"
+      "fixtures/context-2026-12-03-nfl-subset.json"
+      "fixtures/summary-eng.1-401878749-subset.json"
+      "fixtures/summary-eng.1-401878750-subset.json"
+      "fixtures/summary-eng.1-401879217-subset.json"
+      "fixtures/summary-eng.2-401880128-subset.json"
+      "fixtures/summary-esp.1-401882700-subset.json"
+      "fixtures/summary-fra.1-401876389-subset.json"
+      "fixtures/summary-ger.1-401884727-subset.json"
+      "fixtures/summary-ita.1-401875019-subset.json"
+      "fixtures/summary-nfl-401873086-subset.json"
+      "fixtures/summary-nfl-401873094-subset.json"
+      "fixtures/summary-nfl-401873096-subset.json"
+      "fixtures/summary-usa.1-401933715-subset.json"
       "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
       "data/tennis-draw.json"
@@ -107,6 +121,20 @@ let nflNgsRushing () : string = read "fixtures/nfl-ngs-rushing-2026-12-03.json"
 let nflNgsReceiving () : string = read "fixtures/nfl-ngs-receiving-2026-12-03.json"
 let nflInjuries () : string = read "fixtures/nfl-injuries-2026-12-03.json"
 let standingsNfl () : string = read "fixtures/standings-nfl-2026-12-03.json"
+
+/// The relay's `/context/date/2026-12-03`, cut to ONE slate row each with `scripts/subset-fixture.mjs` (the row is the capture's own, every key kept): the Spurs v Fulham row (EPL_2026-12-03_e401878749,
+/// team ids 367 and 370) and the Chiefs at Rams row (NFL_2026-12-03_e401873096, team ids 14 and 12), the games two of the summaries below are about.
+let contextEplSubset () : string = read "fixtures/context-2026-12-03-epl-subset.json"
+let contextNflSubset () : string = read "fixtures/context-2026-12-03-nfl-subset.json"
+
+/// ESPN's match summary for one game, as the relay served it on 2026-12-03 (`/espn-summary/sports/<sport>/<league>/summary?event=<id>`, captured on a runner, `outbox/captures/20261203T2106Z/summary-<name>.json`),
+/// cut to the three top-level keys `EspnSummary` reads (`header`, `lastFiveGames`, `seasonseries`), each KEPT VERBATIM and every other key dropped; a key the capture does not have is not here either. `name` is
+/// "<league>-<event>": nfl-401873096 (Chiefs at Rams, scheduled: lastFiveGames, no seasonseries), nfl-401873094 and nfl-401873086 (finished: neither), eng.1-401878749 (Spurs v Fulham) and ten more soccer games.
+let espnSummary (name: string) : string = read (sprintf "fixtures/summary-%s-subset.json" name)
+
+/// The names `espnSummary` has, in capture order.
+let espnSummaryNames : string list =
+    [ "eng.1-401878749"; "eng.1-401878750"; "eng.1-401879217"; "eng.2-401880128"; "esp.1-401882700"; "fra.1-401876389"; "ger.1-401884727"; "ita.1-401875019"; "nfl-401873086"; "nfl-401873094"; "nfl-401873096"; "usa.1-401933715" ]
 
 /// The EFL US streaming listings, field-laboratory's capture of 2026-12-01 17:22Z (`data/efl-listings/2026-12-01-1722Z.json`, all seven sources `ok`), copied whole.
 let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"

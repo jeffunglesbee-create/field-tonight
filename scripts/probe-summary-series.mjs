@@ -1,6 +1,6 @@
 // Probe (runner only; the authoring sandbox cannot reach *.workers.dev): does an NFL game's ESPN summary carry `seasonseries` and `lastFiveGames`, and in what shape?
 // Slice 0's capture had three NFL summaries (Chiefs at Rams, scheduled; two finals) and NONE carried `seasonseries`; the plan says the NFL's head-to-head comes from it.
-// One summary per NFL slate row of today..today+6 is requested; the result is ONE compact record per game (status, whether each key is present, the series' own label and counts), and
+// One summary per NFL slate row of today-8..today+6 is requested (the first run, -1..+6, found ONE NFL row: the relay has no slate for the days ahead yet, and the one game was already in progress and had lost its lastFiveGames; the last week's finished divisional games are in the wider window); the result is ONE compact record per game (status, whether each key is present, the series' own label and counts), and
 // up to two summaries that DO carry a series are written verbatim as fixtures. Coverage is printed beside the result (Rule 91): how many NFL rows were seen and how many summaries answered.
 import { mkdirSync, writeFileSync } from 'node:fs'
 
@@ -17,7 +17,7 @@ const get = async path => {
 
 const rows = []
 const days = []
-for (let n = -1; n <= 6; n++) {
+for (let n = -8; n <= 6; n++) {
   const day = dayOffset(n); days.push(day)
   const r = await get(`/context/date/${day}`).catch(e => ({ status: 0, text: String(e) }))
   if (r.status !== 200) { console.log(`context ${day}: status ${r.status}`); continue }

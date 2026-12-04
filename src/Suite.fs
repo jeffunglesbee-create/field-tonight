@@ -209,7 +209,7 @@ let private liveScore () =
           Overtime = RegulationOnly
           EspnEventId = Some "401879233"
           BsdEventId = None
-          FinalizedAt = finalized }
+          FinalizedAt = finalized; HomeTeamId = None; AwayTeamId = None }
 
     let kickoff = Some(at "2026-11-21T12:30:00Z")
     let epl = game Sport.EPL kickoff None None None
@@ -583,7 +583,7 @@ let private liveFeed () =
           Overtime = RegulationOnly
           EspnEventId = espn
           BsdEventId = None
-          FinalizedAt = None }
+          FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     let one (game: string) : string = sprintf """{"games":[%s]}""" game
 
@@ -3142,7 +3142,7 @@ let private state () =
           Overtime = RegulationOnly
           EspnEventId = None
           BsdEventId = None
-          FinalizedAt = finalized }
+          FinalizedAt = finalized; HomeTeamId = None; AwayTeamId = None }
 
     let kickoff = Some(at "2026-08-09T23:05:00Z")
 
@@ -4561,7 +4561,7 @@ let private domainUpgrades () =
           Overtime = RegulationOnly
           EspnEventId = Some id
           BsdEventId = None
-          FinalizedAt = None }
+          FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     let cfbOdds = baseOdds (Some 1300) (Some -2800) None
     let cfbGame = mkGame "cfb-1" Sport.CFB "Syracuse" "Notre Dame" (Some(at "2026-11-28T20:30:00Z")) (Decoded cfbOdds)
@@ -4686,7 +4686,7 @@ let navigationAndFailures () : Verify.Sealed list =
           Overtime = RegulationOnly
           EspnEventId = Some "g-1"
           BsdEventId = None
-          FinalizedAt = None }
+          FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     [ Verify.check "queryParamFrom matches exact parameter keys and refuses substring collisions"
           (fun search -> Desk.queryParamFrom search "date" = None)
@@ -4760,7 +4760,7 @@ let liveParityAndBriefs () : Verify.Sealed list =
     let mkBrief gameId btype text : Desk.Brief =
         { Id = Some "b1"; GameId = gameId; BriefType = btype; Text = text; QualityScore = None; Source = Some "cron"; Model = Some "gemini-3.1-flash-lite"; WordCount = None; Date = None }
     let mkGame id : Desk.Game =
-        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Cavaliers"; Away = "Celtics"; HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Cavaliers"; Away = "Celtics"; HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     [ Verify.check "Pickem.parseStoredPicks / encodeStoredPicks round-trips valid picks and drops malformed entries"
           (fun raw ->
@@ -4809,7 +4809,7 @@ let liveParityAndBriefs () : Verify.Sealed list =
 
 let largeSlateAndSemantics () : Verify.Sealed list =
     let mkGame id home away streams : Desk.Game =
-        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = home; Away = away; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = streams; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = home; Away = away; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = streams; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let gNat = mkGame "g1" "Celtics" "Lakers" (Some "ESPN")
     let gLoc = mkGame "g2" "Knicks" "Heat" (Some "MSG")
 
@@ -4876,7 +4876,7 @@ let additiveFeatures () : Verify.Sealed list =
     let mkOdds sp tot ml : Desk.Odds =
         { Source = "draftkings"; MoneylineHome = ml; MoneylineAway = Some 130; MoneylineDraw = None; CapturedAt = None; RawCapturedAt = None; SpreadHome = sp; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None; TotalOver = tot; TotalUnder = None; SpreadKeyPresent = sp.IsSome; TotalKeyPresent = tot.IsSome; KickoffLateMinutes = None }
     let baseGame : Desk.Game =
-        { Id = "g1"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Celtics"; Away = "Lakers"; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = Some "ESPN, ABC"; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = Decoded(mkOdds (Some -3.5) (Some 228.5) (Some -150)); ClosingOdds = Decoded(mkOdds (Some -5.0) (Some 231.0) (Some -190)); Overtime = RegulationOnly; EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
+        { Id = "g1"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Celtics"; Away = "Lakers"; HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = Some "ESPN, ABC"; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = Some(System.DateTimeOffset.Parse("2026-11-29T00:30:00Z")); RawStartTime = Some "2026-11-29T00:30Z"; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = Decoded(mkOdds (Some -3.5) (Some 228.5) (Some -150)); ClosingOdds = Decoded(mkOdds (Some -5.0) (Some 231.0) (Some -190)); Overtime = RegulationOnly; EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     [ Verify.check "Scoreboard.lineMovementText reports Opening -> Closing deltas and returns None when unchanged"
           (fun g ->
@@ -4977,7 +4977,7 @@ let private resiliencePrimitives () : Verify.Sealed list =
           Overtime = RegulationOnly
           EspnEventId = espnId
           BsdEventId = None
-          FinalizedAt = None }
+          FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     [ Verify.check "EpochGuard refuses stale commits from a disposed epoch after a newer epoch opens"
           (fun commitEpochId ->
@@ -5112,7 +5112,7 @@ let private resiliencePinned () : Verify.Sealed list =
           Overtime = RegulationOnly
           EspnEventId = espnId
           BsdEventId = None
-          FinalizedAt = None }
+          FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let joinTag (outcome: CanonicalFeed.JoinOutcome<string option * (string * string) option>) =
         let home (c: string option * (string * string) option) = snd c |> Option.map fst |> Option.defaultValue "?"
         match outcome with
@@ -5601,7 +5601,7 @@ let private broadcastRouting () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = streams; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     let gFox = mkGame "g1" Sport.CFB (Some "Fox")
     let gAbc = mkGame "g2" Sport.CFB (Some "ABC")
@@ -5693,7 +5693,7 @@ let private postGameDebriefs () =
           HomeScore = hs; AwayScore = as_; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = openOdds; ClosingOdds = closeOdds; Overtime = ot
-          EspnEventId = Some "g-debrief"; BsdEventId = None; FinalizedAt = Some "2026-10-10 13:30:30" }
+          EspnEventId = Some "g-debrief"; BsdEventId = None; FinalizedAt = Some "2026-10-10 13:30:30"; HomeTeamId = None; AwayTeamId = None }
 
     let openValid = Decoded(mkOdds (Some -180) (Some 150) (Some "2026-10-10T10:00:00Z") None)
     let openLate = Decoded(mkOdds (Some -180) (Some 150) (Some "2026-10-10T12:15:00Z") (Some 15.0))
@@ -5758,7 +5758,7 @@ let private namedAttention () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = Some "CBS"; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = startIso |> Option.bind Desk.parseStartTime
           RawStartTime = startIso; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent
-          ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     let nbaGame = mkGame "nba1" Sport.NBA None
     let nflGame = mkGame "nfl1" Sport.NFL None
@@ -5828,7 +5828,7 @@ let private crossSportAndEditorial () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = streams; Note = note; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = Some(now.AddMinutes 30.0); RawStartTime = None
           DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent
-          Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
     let gFree = mkGame "g1" Sport.CFB "CFB" (Some "ABC") None
     let gCup = mkGame "g2" Sport.UEFAChampionsLeague "UEFA Champions League" (Some "Paramount+") (Some "2nd Leg · Agg: 2-1")
@@ -5924,7 +5924,7 @@ let private boundaryRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let at (iso: string) = DateTimeOffset.Parse(iso, Globalization.CultureInfo.InvariantCulture)
     let zone =
         match Desk.amnestyZone (Final(2, 1, false)) with
@@ -6379,7 +6379,7 @@ let private milestoneRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "ms"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "ms"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let real () = Milestones.ofBodies (Ok(seasonBody ())) (Ok(careerBody ()))
     let namesOf (feed: Milestones.Feed) (pick: Milestones.Part * Milestones.Part -> Milestones.Part) =
         match feed with
@@ -6590,7 +6590,7 @@ let private scoutGatesCD () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "gcd"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "gcd"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let gateD (g: Desk.Game) = (Scout.gateTournamentStakes g).Answer
     // A league of ten teams, five at (111, 111) and five at (109, 109): with `gp` games each. No team is more than 1 sd from the mean, so only the game count can pass the guard.
     let league (gp: int) (lead: (string * float * float * int) option) : Standings.NbaRow list =
@@ -6851,7 +6851,7 @@ let private finderRows () =
           HomeScore = None; AwayScore = None; Venue = venue; Streams = streams; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = start |> Option.map System.DateTimeOffset.Parse; RawStartTime = start; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let heat = game "g1" Sport.NBA "Celtics" "Heat" (Some "TD Garden") (Some "NBC, MSG") (Some "2026-11-30T00:00:00Z")
     let ducks = game "g2" Sport.NHL "Predators" "Ducks" (Some "Bridgestone Arena") (Some "ESPN+") (Some "2026-11-29T23:00:00Z")
     let games = [ heat; ducks ]
@@ -7032,7 +7032,7 @@ let private editionRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = Some(t0.AddHours(float start)); RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = finalized }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = finalized; HomeTeamId = None; AwayTeamId = None }
     let cand (g: Desk.Game) (state: Desk.GameState) : Edition.Candidate =
         { Game = g; State = state; NamedCondition = false; FreeOta = false; NationalTv = false; HasDebrief = false }
     let leadId (cs: Edition.Candidate list) = Edition.chooseLead cs |> Option.map (fun (c, _) -> c.Game.Id)
@@ -7292,7 +7292,7 @@ let private cbbRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let vals (conference: string) (rating: string) (rank: string) =
         sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
     let side (poll: string) (cbbd: string) =
@@ -7438,7 +7438,7 @@ let private eflRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "efl"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "efl"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     [ // ported from field-laboratory `5f881151` (the same three claims, with the counterexample being the bug itself: the label left unrecognised writes a neutral `vs`)
       Verify.check "the EFL Championship, League One and League Two read home first, with a v"
           (fun cases -> cases |> List.forall (fun (sport, home, away, expected) -> matchupText sport home away = expected))
@@ -7580,7 +7580,7 @@ let private eflListingsRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = streams; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = Some(at start); RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "efl-l"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "efl-l"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let snapshot (capturedAt: string) (sources: string) = sprintf "{\"capturedAt\":\"%s\",\"sources\":{%s}}" capturedAt sources
     let channels (overlay: EflListings.Overlay) sport home away start = EflListings.channelsFor overlay (game sport home away start None)
 
@@ -7719,7 +7719,7 @@ let private tableStakesRows () =
           HomeScore = hs; AwayScore = as'; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "ts"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "ts"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let odds (h: int) (d: int option) (a: int) : Desk.Odds =
         { Source = "draftkings"; MoneylineHome = Some h; MoneylineAway = Some a; MoneylineDraw = d; CapturedAt = None; RawCapturedAt = None; SpreadHome = None; SpreadAway = None; SpreadHomePrice = None
           SpreadAwayPrice = None; TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
@@ -7897,7 +7897,7 @@ let private tablesRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let slate = [ game "n1" Sport.NBA "Celtics" "Heat"; game "h1" Sport.NHL "Predators" "Ducks"; game "u1" Sport.UEFAChampionsLeague "Arsenal" "Bayern Munich" ]
     let built league body = Tables.build league slate body
     let sections league body = match built league body with Ok s -> s | Error why -> failwith why
@@ -8837,7 +8837,7 @@ let private nflStandingsRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let stat (club: string) (name: string) = sprintf "o.children[0].standings.entries.find(function(e){return e.team.shortDisplayName==='%s'}).stats.find(function(s){return s.name==='%s'})" club name
     let failsWith (needles: string list) (json: string) =
         match Standings.nflFromString json with
@@ -9079,7 +9079,7 @@ let private nflClashRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let chiefsAtRams = "CLASH Kansas City Chiefs' #5 offense (+0.115 EPA/play) against Los Angeles Rams' #2 defense (-0.079 EPA/play allowed) (nflverse)"
     let cowboysAtCardinals = "CLASH Dallas Cowboys' #3 offense (+0.143 EPA/play) against Arizona Cardinals' #30 defense (+0.107 EPA/play allowed) (nflverse)"
     let cowboysAtChiefs = "CLASH Dallas Cowboys' #3 offense (+0.143 EPA/play) against Kansas City Chiefs' #3 defense (-0.078 EPA/play allowed) (nflverse)"
@@ -9250,7 +9250,7 @@ let private nflStatsRows () =
           HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
-          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None }
+          EspnEventId = Some "g1"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let rowsOf (mt: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.nflMatchup mt g)
     let notesOf (mt: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.nflMatchup mt g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -9392,6 +9392,453 @@ let private nflStatsRows () =
           Sport.NHL
           Sport.NFL ]
 
+// ── ESPN match summary on Dossier open (consumers slice 2) ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+let private espnSummaryRows () =
+    let real (name: string) = Fixtures.espnSummary name
+    let rams = real "nfl-401873096"
+    let spurs = real "eng.1-401878749"
+    let comp (homeAway: string) (id: string) (name: string) = sprintf "{\"homeAway\":\"%s\",\"team\":{\"id\":\"%s\",\"displayName\":\"%s\"}}" homeAway id name
+    let headerOf (cs: string list) = sprintf "\"header\":{\"competitions\":[{\"competitors\":[%s]}]}" (String.concat "," cs)
+    let goodHeader = headerOf [ comp "home" "1" "Home FC"; comp "away" "2" "Away FC" ]
+    // one recent game: `atVs` as ESPN writes it, the two sides' ids and scores (strings, as served), ESPN's own result letter, the opponent
+    let game (id: string) (atVs: string) (date: string) (homeId: string) (awayId: string) (hs: string) (aS: string) (res: string) (oppId: string) (oppName: string) =
+        sprintf "{\"id\":\"%s\",\"atVs\":\"%s\",\"gameDate\":\"%s\",\"homeTeamId\":\"%s\",\"awayTeamId\":\"%s\",\"homeTeamScore\":\"%s\",\"awayTeamScore\":\"%s\",\"gameResult\":\"%s\",\"opponent\":{\"id\":\"%s\",\"displayName\":\"%s\"},\"leagueAbbreviation\":\"Cup\"}" id atVs date homeId awayId hs aS res oppId oppName
+    let entry (id: string) (name: string) (games: string list) = sprintf "{\"team\":{\"id\":\"%s\",\"displayName\":\"%s\"},\"events\":[%s]}" id name (String.concat "," games)
+    let lastFive (entries: string list) = sprintf "\"lastFiveGames\":[%s]" (String.concat "," entries)
+    let body (parts: string list) = "{" + String.concat "," parts + "}"
+    // Home FC (id 1) won 2-0 at home on 1 Nov; Away FC (id 2) lost 0-1 away on 2 Nov
+    let homeGame = game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "2" "0" "W" "9" "Opp"
+    let awayGame = game "h1" "@" "2026-11-02T15:00Z" "8" "2" "1" "0" "L" "8" "Other"
+    let goodFive = lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ awayGame ] ]
+    let good = body [ goodHeader; goodFive ]
+    let formOf (b: string) : Result<EspnSummary.Form, string> option = match EspnSummary.ofBody b with Ok s -> Some s.Form | Error _ -> None
+    let formError (b: string) : string option = match formOf b with Some(Error why) -> Some why | _ -> None
+    let seriesOf (b: string) : Result<EspnSummary.HeadToHead, string> option = match EspnSummary.ofBody b with Ok s -> Some s.Series | Error _ -> None
+    let isErr (b: string) = match EspnSummary.ofBody b with Error _ -> true | Ok _ -> false
+    let mentions (needle: string) (why: string option) = match why with Some w -> w.Contains needle | None -> false
+    let recentOf (b: string) (home: bool) : EspnSummary.Recent option =
+        match formOf b with
+        | Some(Ok f) -> Some(if home then f.HomeRecent else f.AwayRecent)
+        | _ -> None
+    let marks (r: EspnSummary.Recent option) = r |> Option.map (fun x -> x.Games |> List.map (fun g -> EspnSummary.markLetter g.Mark) |> String.concat "")
+    let scores (r: EspnSummary.Recent option) = r |> Option.map (fun x -> x.Games |> List.map (fun g -> sprintf "%d-%d" g.For g.Against))
+    let h2hGame (id: string) (date: string) (homeName: string) (hs: string) (awayName: string) (aS: string) (competition: string option) =
+        sprintf "{\"id\":\"%s\",\"date\":\"%s\",\"competitors\":[{\"homeAway\":\"home\",\"team\":{\"displayName\":\"%s\"},\"score\":\"%s\"},{\"homeAway\":\"away\",\"team\":{\"displayName\":\"%s\"},\"score\":\"%s\"}]%s}"
+            id date homeName hs awayName aS (match competition with Some c -> sprintf ",\"competitionName\":\"%s\"" c | None -> "")
+    let seriesEntry (kind: string) (summary: string) (events: string list) = sprintf "{\"type\":\"%s\",\"summary\":\"%s\",\"events\":[%s]}" kind summary (String.concat "," events)
+    let seasonSeries (entries: string list) = sprintf "\"seasonseries\":[%s]" (String.concat "," entries)
+    let meeting1 = h2hGame "m1" "2026-03-01T14:00Z" "Fulham" "2" "Tottenham Hotspur" "1" (Some "2025-26 English Premier League")
+    let rowsOf (o: Splits.Outcome) = match o with Splits.Splits(_, rows) -> Some(rows |> List.map (fun r -> r.Label, r.Home, r.Away)) | _ -> None
+    let readFeed (b: string) = match EspnSummary.ofBody b with Ok s -> EspnSummary.Read s | Error why -> EspnSummary.Failed why
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
+    let allReal = Fixtures.espnSummaryNames |> List.map real
+
+    [ Verify.check "ESPN summary: every one of the 12 real captures decodes (the NFL's three and nine soccer games), and an empty object does not"
+          (fun (bodies: string list) -> bodies |> List.forall (fun b -> not (isErr b)))
+          allReal
+          (allReal @ [ "{}" ])
+
+      Verify.check "ESPN summary: the home and away clubs are the header's own, by `homeAway` (Rams at home, Chiefs away; Tottenham at home, Fulham away)"
+          (fun (b: string, h: string, a: string) -> match EspnSummary.ofBody b with Ok s -> s.Home.Name = h && s.Away.Name = a | Error _ -> false)
+          (rams, "Los Angeles Rams", "Kansas City Chiefs")
+          (rams, "Kansas City Chiefs", "Los Angeles Rams")
+
+      Verify.check "ESPN summary: a header that lists the AWAY club first still names the home club by `homeAway`, never by position"
+          (fun (b: string) -> match EspnSummary.ofBody b with Ok s -> s.Home.Name = "Home FC" && s.Away.Name = "Away FC" | Error _ -> false)
+          (body [ headerOf [ comp "away" "2" "Away FC"; comp "home" "1" "Home FC" ] ])
+          (body [ headerOf [ comp "home" "2" "Away FC"; comp "away" "1" "Home FC" ] ])
+
+      Verify.check "ESPN summary: a header with two home clubs, or a third competitor, is an Error that says so (nothing is guessed about who is at home)"
+          (fun (b: string) -> match EspnSummary.ofBody b with Error why -> why.Contains "one home and one away" | Ok _ -> false)
+          (body [ headerOf [ comp "home" "1" "A"; comp "home" "2" "B" ] ])
+          (body [ goodHeader ])
+
+      Verify.check "ESPN summary: a header with a third competitor (a home, an away and a neutral one) is an Error, the home and away filters notwithstanding"
+          (fun (b: string) -> match EspnSummary.ofBody b with Error why -> why.Contains "(it has 3: " | Ok _ -> false)
+          (body [ headerOf [ comp "home" "1" "A"; comp "away" "2" "B"; comp "neutral" "3" "C" ] ])
+          (body [ goodHeader ])
+
+      Verify.check "ESPN summary: a body that is not JSON, or has no header, is an Error (the whole summary), not an empty one"
+          (fun (b: string) -> isErr b)
+          "<html>403</html>"
+          good
+
+      // ---- the last five games
+      Verify.check "ESPN summary, last five: each game's for and against come from the home and away scores, NOT from ESPN's winner-first `score` (Tottenham's 0-1 loss at Leeds reads 0-1, not 1-0)"
+          (fun (b: string) -> scores (recentOf b true) = Some [ "2-0"; "2-0"; "0-1"; "2-0"; "2-0" ] && marks (recentOf b true) = Some "WWLWW")
+          spurs
+          rams
+
+      Verify.check "ESPN summary, last five: the clubs are matched to the header by team id (the Rams, at home, are displayOrder 2), and each has five games with its results oldest first"
+          (fun (b: string) -> marks (recentOf b true) = Some "WWWWW" && marks (recentOf b false) = Some "LWWWL")
+          rams
+          spurs
+
+      Verify.check "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games"
+          (fun (b: string) -> marks (recentOf b true) = Some "W" && marks (recentOf b false) = Some "L")
+          (body [ goodHeader; lastFive [ entry "2" "Away FC" [ awayGame ]; entry "1" "Home FC" [ homeGame ] ] ])
+          (body [ goodHeader; lastFive [ entry "2" "Away FC" [ homeGame ]; entry "1" "Home FC" [ awayGame ] ] ])
+
+      Verify.check "ESPN summary, last five: games are put oldest first by date, whatever order they are served in"
+          (fun (b: string) -> marks (recentOf b true) = Some "LW")
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame; game "g0" "@" "2026-10-01T15:00Z" "7" "1" "1" "0" "L" "7" "Old" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g0" "@" "2026-10-01T15:00Z" "7" "1" "0" "1" "W" "7" "Old"; homeGame ]; entry "2" "Away FC" [ awayGame ] ] ])
+
+      Verify.check "ESPN summary, last five: a result letter that disagrees with the scores is an Error naming the event (ESPN says two things about one game)"
+          (fun (b: string) -> mentions "event g1: gameResult says L but the scores are 2-0" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "2" "0" "L" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: a result letter that is not W, D or L (a tie's letter in the NFL is unknown) is an Error naming the value"
+          (fun (b: string) -> mentions "gameResult is \"T\", not W, D or L" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "2" "2" "T" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: a level score is a draw, and ESPN's own letter must say so"
+          (fun (b: string) -> marks (recentOf b true) = Some "D")
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "1" "1" "D" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: `atVs` that disagrees with which side the club was is an Error"
+          (fun (b: string) -> mentions "atVs is \"@\" but team 1 is the home side" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "@" "2026-11-01T15:00Z" "1" "9" "2" "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: an event that is not a game of the club it is listed under is an Error"
+          (fun (b: string) -> mentions "is not a game of team 1" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "5" "6" "2" "0" "W" "6" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: an opponent id that is not the game's other side is an Error"
+          (fun (b: string) -> mentions "the opponent is 7 but the other side is 9" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "2" "0" "W" "7" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: more than five games for one club is an Error (this is the last FIVE)"
+          (fun (b: string) -> mentions "6 recent games, not at most five" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" (List.init 6 (fun i -> game (sprintf "g%d" i) "vs" (sprintf "2026-11-0%dT15:00Z" (i + 1)) "1" "9" "2" "0" "W" "9" "Opp")); entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary, last five: a score that is not whole digits (a decimal, a negative one) is an Error naming the event"
+          (fun (scoresText: string list) ->
+              scoresText
+              |> List.forall (fun t ->
+                  let b = body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" t "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ]
+                  mentions (sprintf "event g1 homeTeamScore is \"%s\", not a whole score" t) (formError b)))
+          [ "2.5"; "-1" ]
+          [ "2.5"; "2" ]
+
+      Verify.check "ESPN summary, last five: a score of more than three digits is an Error (no game in these sports reaches 1000)"
+          (fun (t: string) ->
+              let b = body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" t "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ]
+              mentions (sprintf "event g1 homeTeamScore is \"%s\", not a whole score" t) (formError b))
+          "1000"
+          "999"
+
+      Verify.check "ESPN summary, last five: lastFiveGames that does not hold exactly the home and away clubs of the header (the away club missing, or a third club beside them) is an Error"
+          (fun (bodies: string list) -> bodies |> List.forall (fun b -> mentions "does not hold exactly the home club (1) and the away club (2)" (formError b)))
+          [ body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "3" "Third FC" [] ] ]
+            body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "2" "Away FC" [ awayGame ]; entry "3" "Third FC" [] ] ] ]
+          [ body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame ]; entry "3" "Third FC" [] ] ]; good ]
+
+      Verify.check "ESPN summary, last five: a gameDate that does not open with a day is an Error naming the event"
+          (fun (b: string) -> mentions "event g1 gameDate is \"soon\", not a date" (formError b))
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "soon" "1" "9" "2" "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "ESPN summary: an absent lastFiveGames is an ANSWER in words (the NFL's two finished games have none), and the head-to-head section stands on its own"
+          (fun (b: string) -> formError b = Some "ESPN's summary carries no lastFiveGames")
+          (real "nfl-401873094")
+          rams
+
+      Verify.check "ESPN summary: an absent seasonseries is an answer in words (the Chiefs at Rams capture has none) and the last five still decode"
+          (fun (b: string) -> match seriesOf b, formOf b with Some(Error why), Some(Ok _) -> why = "ESPN's summary carries no seasonseries" | _ -> false)
+          rams
+          spurs
+
+      Verify.check "ESPN summary: a malformed lastFiveGames does not take the head-to-head down with it, and the other way round (each section stands or fails on its own)"
+          (fun (b: string) -> match formOf b, seriesOf b with Some(Error _), Some(Ok _) -> true | _ -> false)
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "x" "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ]; seasonSeries [ seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ])
+          (body [ goodHeader; goodFive; seasonSeries [ seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ])
+
+      // ---- the head-to-head
+      Verify.check "ESPN summary, head-to-head: ESPN's own sentence and its five meetings, newest first, home side first with the home score first (Fulham 2-1 Tottenham on 2026-03-01)"
+          (fun (b: string) ->
+              match seriesOf b with
+              | Some(Ok h) ->
+                  let days = h.Meetings |> List.map (fun m -> m.Date.Substring(0, 10))
+                  let results = h.Meetings |> List.map (fun m -> sprintf "%s %d-%d %s" m.HomeName m.HomeScore m.AwayScore m.AwayName)
+                  h.Summary = "FUL leads series 4-0-1"
+                  && List.length h.Meetings = 5
+                  && days = [ "2026-03-01"; "2025-11-29"; "2025-03-16"; "2024-12-01"; "2024-03-16" ]
+                  && results = [ "Fulham 2-1 Tottenham Hotspur"; "Tottenham Hotspur 1-2 Fulham"; "Fulham 2-0 Tottenham Hotspur"; "Tottenham Hotspur 1-1 Fulham"; "Fulham 3-0 Tottenham Hotspur" ]
+              | _ -> false)
+          spurs
+          rams
+
+      Verify.check "ESPN summary, head-to-head: the entry is chosen by its `type`, and an entry of another type (whatever its shape) is not decoded"
+          (fun (b: string) -> match seriesOf b with Some(Ok h) -> h.Summary = "HOME leads series 1-0" | _ -> false)
+          (body [ goodHeader; seasonSeries [ "{\"type\":\"season\",\"weird\":true}"; seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ])
+          (body [ goodHeader; seasonSeries [ "{\"type\":\"season\",\"weird\":true}" ] ])
+
+      Verify.check "ESPN summary, head-to-head: no head-to-head entry is an Error that names the types it did find (or says none)"
+          (fun (b: string) -> match seriesOf b with Some(Error why) -> why = "seasonseries has no head-to-head entry (its types: season)" || why = "seasonseries has no head-to-head entry (its types: none)" | _ -> false)
+          (body [ goodHeader; seasonSeries [ "{\"type\":\"season\"}" ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ])
+
+      Verify.check "ESPN summary, head-to-head: an empty seasonseries list says it holds no types"
+          (fun (b: string) -> match seriesOf b with Some(Error why) -> why = "seasonseries has no head-to-head entry (its types: none)" | _ -> false)
+          (body [ goodHeader; seasonSeries [] ])
+          (body [ goodHeader; seasonSeries [ "{\"type\":\"season\"}" ] ])
+
+      Verify.check "ESPN summary, head-to-head: two head-to-head entries are an Error (nothing chooses between them)"
+          (fun (b: string) -> match seriesOf b with Some(Error why) -> why = "seasonseries has more than one head-to-head entry" | _ -> false)
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "a" [ meeting1 ]; seriesEntry "head-to-head" "b" [ meeting1 ] ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "a" [ meeting1 ] ] ])
+
+      Verify.check "ESPN summary, head-to-head: a meeting date that does not open with a day is an Error naming the meeting"
+          (fun (b: string) -> match seriesOf b with Some(Error why) -> why.Contains "meeting m9 date is \"soon\", not a date" | _ -> false)
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ h2hGame "m9" "soon" "Fulham" "2" "Spurs" "1" None ] ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ meeting1 ] ] ])
+
+      Verify.check "ESPN summary, head-to-head: a meeting with no competition name is still a meeting (the NFL's shape is not yet seen)"
+          (fun (b: string) -> match seriesOf b with Some(Ok h) -> (h.Meetings |> List.map (fun m -> m.Competition)) = [ None ] | _ -> false)
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ h2hGame "m9" "2026-03-01T14:00Z" "Fulham" "2" "Spurs" "1" None ] ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ meeting1 ] ] ])
+
+      Verify.check "ESPN summary, head-to-head: a meeting without a home and an away side is an Error naming it"
+          (fun (b: string) -> match seriesOf b with Some(Error why) -> why.Contains "meeting m9 does not have exactly one home and one away side" | _ -> false)
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ "{\"id\":\"m9\",\"date\":\"2026-03-01T14:00Z\",\"competitors\":[]}" ] ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ meeting1 ] ] ])
+
+      Verify.check "ESPN summary, head-to-head: a meeting with a third side is an Error even when it also has a home and an away one"
+          (fun (b: string) -> match seriesOf b with Some(Error why) -> why.Contains "meeting m9 does not have exactly one home and one away side" | _ -> false)
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ "{\"id\":\"m9\",\"date\":\"2026-03-01T14:00Z\",\"competitors\":[{\"homeAway\":\"home\",\"team\":{\"displayName\":\"A\"},\"score\":\"1\"},{\"homeAway\":\"away\",\"team\":{\"displayName\":\"B\"},\"score\":\"1\"},{\"homeAway\":\"neutral\",\"team\":{\"displayName\":\"C\"},\"score\":\"1\"}]}" ] ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ meeting1 ] ] ])
+
+      // ---- the summary is matched to the slate row by ESPN's team ids
+      Verify.check "Slate row: home_team_id and away_team_id decode into HomeTeamId and AwayTeamId (Spurs 367 v Fulham 370; Rams 14 v Chiefs 12)"
+          (fun (cases: (string * string * (string option * string option)) list) ->
+              cases
+              |> List.forall (fun (json, id, want) ->
+                  match Desk.decodePayload json with
+                  | Ok p ->
+                      (match p.Regular |> List.tryFind (fun g -> g.Id = id) with
+                       | Some g -> (g.HomeTeamId, g.AwayTeamId) = want
+                       | None -> false)
+                  | Error _ -> false))
+          [ (Fixtures.contextEplSubset (), "EPL_2026-12-03_e401878749", (Some "367", Some "370"))
+            (Fixtures.contextNflSubset (), "NFL_2026-12-03_e401873096", (Some "14", Some "12")) ]
+          [ (Fixtures.contextEplSubset (), "EPL_2026-12-03_e401878749", (Some "370", Some "367")) ]
+
+      Verify.check "Slate row: a null or an absent team id is None, never an empty string, and the row still decodes"
+          (fun (jsons: string list) ->
+              jsons
+              |> List.forall (fun json ->
+                  match Desk.decodePayload json with
+                  | Ok p -> (match p.Regular with [ g ] -> g.HomeTeamId = None && g.AwayTeamId = None | _ -> false)
+                  | Error _ -> false))
+          [ (Fixtures.contextEplSubset ()).Replace("\"home_team_id\":\"367\"", "\"home_team_id\":null").Replace("\"away_team_id\":\"370\"", "\"away_team_id\":null")
+            (Fixtures.contextEplSubset ()).Replace("\"home_team_id\":\"367\"", "\"x_home\":\"367\"").Replace("\"away_team_id\":\"370\"", "\"x_away\":\"370\"") ]
+          [ Fixtures.contextEplSubset () ]
+
+      Verify.check "ESPN summary, for a game: it is read when its two team ids are the slate row's, home and away the same way round (Tottenham 367 at home to Fulham 370)"
+          (fun (h: string, a: string) -> match EspnSummary.forGame (Some h) (Some a) spurs with Ok s -> s.Home.Id = "367" && s.Away.Id = "370" | Error _ -> false)
+          ("367", "370")
+          ("370", "367")
+
+      Verify.check "ESPN summary, for a game: a summary of the clubs the other way round, or of another game, is refused, naming the clubs it is about and the slate row's"
+          (fun (cases: (string * string) list) ->
+              cases
+              |> List.forall (fun (h, a) ->
+                  match EspnSummary.forGame (Some h) (Some a) spurs with
+                  | Error why -> why = sprintf "ESPN's summary is Tottenham Hotspur (367) at home against Fulham (370), not the slate row's clubs (home %s, away %s)" h a
+                  | Ok _ -> false))
+          [ ("370", "367"); ("14", "12"); ("367", "12"); ("14", "370") ]
+          [ ("370", "367"); ("367", "370") ]
+
+      Verify.check "ESPN summary, for a game: a slate row with no team ids (neither, or only one) is not read, and says so"
+          (fun (cases: (string option * string option) list) -> cases |> List.forall (fun (h, a) -> EspnSummary.forGame h a spurs = Error EspnSummary.noTeamIds))
+          [ (None, None); (Some "367", None); (None, Some "370") ]
+          [ (None, None); (Some "367", Some "370") ]
+
+      Verify.check "ESPN summary, for a game: a body that does not decode says what is wrong with it, not that the clubs differ"
+          (fun (b: string) -> match EspnSummary.forGame (Some "367") (Some "370") b with Error why -> not (why.Contains "not the slate row's clubs") | Ok _ -> false)
+          "<html>403</html>"
+          spurs
+
+      // ---- which games ask, and for what
+      Verify.check "ESPN summary: the sports it is read for, each through its probed league (the NFL and seven soccer leagues; not college football or basketball, the NBA, the NHL, the lower EFL divisions or the cups)"
+          (fun (cases: (Sport * string option) list) -> cases |> List.forall (fun (sport, expected) -> EspnSummary.leagueOf sport = expected))
+          [ Sport.NFL, Some "football/nfl"
+            Sport.EPL, Some "soccer/eng.1"
+            Sport.EFLChampionship, Some "soccer/eng.2"
+            Sport.LaLiga, Some "soccer/esp.1"
+            Sport.Bundesliga, Some "soccer/ger.1"
+            Sport.SerieA, Some "soccer/ita.1"
+            Sport.Ligue1, Some "soccer/fra.1"
+            Sport.MLS, Some "soccer/usa.1"
+            Sport.CFB, None
+            Sport.CBB, None
+            Sport.NBA, None
+            Sport.NHL, None
+            Sport.EFLLeagueOne, None
+            Sport.UEFAChampionsLeague, None ]
+          [ Sport.NFL, Some "football/nfl"; Sport.CFB, Some "football/college-football" ]
+
+      Verify.check "ESPN summary: the relay route is /espn-summary/sports/<sport>/<league>/summary?event=<id>, and a sport without a league has none"
+          (fun (sport: Sport, id: string) -> EspnSummary.routeFor sport id = Some "/espn-summary/sports/soccer/eng.1/summary?event=401878749")
+          (Sport.EPL, "401878749")
+          (Sport.EPL, "401878750")
+
+      Verify.check "ESPN summary: a sport with no probed league has no route at all"
+          (fun (sport: Sport) -> EspnSummary.routeFor sport "1" = None)
+          Sport.CFB
+          Sport.NFL
+
+      // ---- the rows the Dossier draws
+      Verify.check "Dossier, last five games, NFL: Rams (home) and Chiefs (away) read W W W W W against L W W W L, a record of 5-0 against 3-2 (no draws shown), 139-62 against 138-73 scored-conceded, and each latest game with its venue word and date"
+          (fun (b: string) ->
+              let got = rowsOf (Splits.recentGamesFor (readFeed b) Sport.NFL)
+              let want =
+                  [ ("Results (oldest first)", "W W W W W", "L W W W L")
+                    ("Record", "5-0", "3-2")
+                    ("Scored-conceded", "139-62", "138-73")
+                    ("Latest game", "W 26-13 vs Green Bay Packers (2026-11-26, NFL)", "L 10-13 @ Buffalo Bills (2026-11-27, NFL)") ]
+              got = Some want)
+          rams
+          spurs
+
+      Verify.check "Dossier, last five games, soccer: Tottenham (home) and Fulham (away) read W W L W W against L D D D L, a record of 4-0-1 against 0-3-2 (wins-draws-losses), 8-1 against 4-6, and each latest game"
+          (fun (b: string) ->
+              let got = rowsOf (Splits.recentGamesFor (readFeed b) Sport.EPL)
+              let want =
+                  [ ("Results (oldest first)", "W W L W W", "L D D D L")
+                    ("Record", "4-0-1", "0-3-2")
+                    ("Scored-conceded", "8-1", "4-6")
+                    ("Latest game", "W 2-0 @ Sunderland (2026-11-29, Premier League)", "L 1-2 vs AFC Bournemouth (2026-11-29, Premier League)") ]
+              got = Some want)
+          spurs
+          rams
+
+      Verify.check "Dossier, last five games: the block is credited to the ESPN match summary"
+          (fun (b: string) -> match Splits.recentGamesFor (readFeed b) Sport.EPL with Splits.Splits(src, _) -> src = "ESPN match summary" | _ -> false)
+          spurs
+          "{}"
+
+      Verify.check "Dossier, last five games: a draw in another sport is counted after the losses (W-L-T, 1-0-1)"
+          (fun (sport: Sport, expected: string) ->
+              let drawn = body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame; game "g2" "vs" "2026-11-05T15:00Z" "1" "9" "3" "3" "D" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ]
+              match rowsOf (Splits.recentGamesFor (readFeed drawn) sport) with
+              | Some rows -> rows |> List.exists (fun (label, home, _) -> label = "Record" && home = expected)
+              | None -> false)
+          (Sport.NFL, "1-0-1")
+          (Sport.NFL, "1-1-0")
+
+      Verify.check "Dossier, last five games: a soccer draw reads W-D-L (1-1-0), not W-L-D"
+          (fun (expected: string) ->
+              let drawn = body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame; game "g2" "vs" "2026-11-05T15:00Z" "1" "9" "3" "3" "D" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ]
+              match rowsOf (Splits.recentGamesFor (readFeed drawn) Sport.EPL) with
+              | Some rows -> rows |> List.exists (fun (label, home, _) -> label = "Record" && home = expected)
+              | None -> false)
+          "1-1-0"
+          "1-0-1"
+
+      Verify.check "Dossier, last five games: a club with no games listed reads \"none listed\" in every row, not a zero or a blank"
+          (fun (b: string) ->
+              let got = rowsOf (Splits.recentGamesFor (readFeed b) Sport.EPL)
+              let want =
+                  [ ("Results (oldest first)", "none listed", "L")
+                    ("Record", "none listed", "0-0-1")
+                    ("Scored-conceded", "none listed", "0-1")
+                    ("Latest game", "none listed", "L 0-1 @ Other (2026-11-02, Cup)") ]
+              got = Some want)
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" []; entry "2" "Away FC" [ awayGame ] ] ])
+          rams
+
+      Verify.check "Dossier, last five games: the results run oldest first (a club that lost, then won, reads L W; every real capture reads the same both ways round, so this one is crafted)"
+          (fun (b: string) ->
+              match rowsOf (Splits.recentGamesFor (readFeed b) Sport.EPL) with
+              | Some(( label, home, _ ) :: _) -> label = "Results (oldest first)" && home = "L W"
+              | _ -> false)
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame; game "g0" "@" "2026-10-01T15:00Z" "7" "1" "1" "0" "L" "7" "Old" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ homeGame; game "g0" "@" "2026-10-01T15:00Z" "7" "1" "0" "1" "W" "7" "Old" ]; entry "2" "Away FC" [ awayGame ] ] ])
+
+      Verify.check "Dossier, last five games: nothing read yet, a read in flight, a failed read and the pinned capture are each Cannot, and each names which (never an empty block)"
+          (fun (cases: (EspnSummary.Feed * string) list) -> cases |> List.forall (fun (feed, expected) -> cannotText (Splits.recentGamesFor feed Sport.EPL) = Some expected))
+          [ EspnSummary.NotRead, "ESPN match summary (not read yet)"
+            EspnSummary.Pending, "ESPN match summary (reading it now)"
+            EspnSummary.Failed "HTTP 502", "ESPN match summary (HTTP 502)"
+            EspnSummary.pinned, "ESPN match summary (not fetched on a pinned capture)" ]
+          [ EspnSummary.NotRead, "ESPN match summary (reading it now)" ]
+
+      Verify.check "Dossier, last five games: an absent lastFiveGames (a finished NFL game) is Cannot in ESPN's own words"
+          (fun (b: string) -> cannotText (Splits.recentGamesFor (readFeed b) Sport.NFL) = Some "ESPN match summary (ESPN's summary carries no lastFiveGames)")
+          (real "nfl-401873094")
+          rams
+
+      Verify.check "Dossier, last five games: a lastFiveGames that is present and malformed is Cannot with the decoder's named reason, not an empty block"
+          (fun (b: string) ->
+              match cannotText (Splits.recentGamesFor (readFeed b) Sport.EPL) with
+              | Some why -> why.StartsWith "ESPN match summary (" && why.Contains "event g1 homeTeamScore is \"x\", not a whole score"
+              | None -> false)
+          (body [ goodHeader; lastFive [ entry "1" "Home FC" [ game "g1" "vs" "2026-11-01T15:00Z" "1" "9" "x" "0" "W" "9" "Opp" ]; entry "2" "Away FC" [ awayGame ] ] ])
+          good
+
+      Verify.check "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NBA game never asks, and draws no block)"
+          (fun (sport: Sport) -> Splits.recentGamesFor (EspnSummary.Failed "x") sport = Splits.NotApplicable && Splits.recentGamesFor EspnSummary.NotRead sport = Splits.NotApplicable)
+          Sport.NBA
+          Sport.EPL
+
+      Verify.check "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence"
+          (fun (b: string) ->
+              let got = Splits.headToHeadFor (readFeed b) Sport.EPL
+              let want =
+                  Splits.Meetings(
+                      "ESPN match summary",
+                      "FUL leads series 4-0-1",
+                      [ "2026-03-01 · Fulham 2-1 Tottenham Hotspur · 2025-26 English Premier League"
+                        "2025-11-29 · Tottenham Hotspur 1-2 Fulham · 2025-26 English Premier League"
+                        "2025-03-16 · Fulham 2-0 Tottenham Hotspur · 2024-25 English Premier League"
+                        "2024-12-01 · Tottenham Hotspur 1-1 Fulham · 2024-25 English Premier League"
+                        "2024-03-16 · Fulham 3-0 Tottenham Hotspur · 2023-24 English Premier League" ]
+                  )
+              got = want)
+          spurs
+          (real "eng.1-401878750")
+
+      Verify.check "Dossier, head-to-head: a meeting without a competition name is a line without the trailing competition"
+          (fun (b: string) -> Splits.headToHeadFor (readFeed b) Sport.NFL = Splits.Meetings("ESPN match summary", "s", [ "2026-03-01 · Fulham 2-1 Spurs" ]))
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ h2hGame "m9" "2026-03-01T14:00Z" "Fulham" "2" "Spurs" "1" None ] ] ])
+          (body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "s" [ meeting1 ] ] ])
+
+      Verify.check "Dossier, head-to-head: nothing read yet, a read in flight, a failed read and the pinned capture are each MeetingsCannot, and each names which"
+          (fun (cases: (EspnSummary.Feed * string) list) ->
+              cases
+              |> List.forall (fun (feed, expected) ->
+                  match Splits.headToHeadFor feed Sport.EPL with
+                  | Splits.MeetingsCannot why -> why = expected
+                  | _ -> false))
+          [ EspnSummary.NotRead, "ESPN match summary (not read yet)"
+            EspnSummary.Pending, "ESPN match summary (reading it now)"
+            EspnSummary.Failed "HTTP 502", "ESPN match summary (HTTP 502)"
+            EspnSummary.pinned, "ESPN match summary (not fetched on a pinned capture)" ]
+          [ EspnSummary.Pending, "ESPN match summary (not read yet)" ]
+
+      Verify.check "Dossier, head-to-head: an absent seasonseries (the NFL captures carry none) is MeetingsCannot in ESPN's own words"
+          (fun (b: string) ->
+              match Splits.headToHeadFor (readFeed b) Sport.NFL with
+              | Splits.MeetingsCannot why -> why = "ESPN match summary (ESPN's summary carries no seasonseries)"
+              | _ -> false)
+          rams
+          spurs
+
+      Verify.check "Dossier, head-to-head: a sport with no probed summary is MeetingsNotApplicable whatever the feed holds"
+          (fun (sport: Sport) -> Splits.headToHeadFor (EspnSummary.Failed "x") sport = Splits.MeetingsNotApplicable)
+          Sport.CBB
+          Sport.NFL ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -9420,6 +9867,7 @@ let groups () : (string * Verify.Sealed list) list =
       "NFL standings (the Standings tab and the Dossier's In the standings)", nflStandingsRows ()
       "NFL Gate C (a matchup clash)", nflClashRows ()
       "NFL rows on the Stats tab's scouting card", nflStatsRows ()
+      "ESPN match summary: last five games and head-to-head", espnSummaryRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()

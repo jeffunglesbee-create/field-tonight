@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-04T01:55:17.068Z",
+  "generated_at": "2026-12-04T03:38:24.720Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 823
+    "CAUGHT": 873
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 823 of 823 mutations in the table",
+  "coverage": "checked 873 of 873 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -11411,7 +11411,700 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 51
+    },
+    {
+      "id": "tonight-espn-summary-away-score-from-home-side",
+      "file": "src/EspnSummary.fs",
+      "claim": "an away club's for and against are read from the wrong sides",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: each game's for and against come from the home and away scores, NOT from ESPN's winner-first `score` (Tottenham's 0-1 loss at Leeds reads 0-1, not 1-0)",
+        "ESPN summary, last five: the clubs are matched to the header by team id (the Rams, at home, are displayOrder 2), and each has five games with its results oldest first",
+        "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games",
+        "ESPN summary, last five: games are put oldest first by date, whatever order they are served in",
+        "ESPN summary, last five: a level score is a draw, and ESPN's own letter must say so"
+      ],
+      "failingCount": 14,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-espn-summary-result-letter-disagreement-ignored",
+      "file": "src/EspnSummary.fs",
+      "claim": "ESPN's result letter may disagree with the scores it sent",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a result letter that disagrees with the scores is an Error naming the event (ESPN says two things about one game)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 88
+    },
+    {
+      "id": "tonight-espn-summary-opponent-unchecked",
+      "file": "src/EspnSummary.fs",
+      "claim": "the opponent id may differ from the game's other side",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: an opponent id that is not the game's other side is an Error"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "tonight-espn-summary-games-not-sorted",
+      "file": "src/EspnSummary.fs",
+      "claim": "the games stay in the order the payload sent them",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: games are put oldest first by date, whatever order they are served in"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 87
+    },
+    {
+      "id": "tonight-espn-summary-away-club-not-required",
+      "file": "src/EspnSummary.fs",
+      "claim": "lastFiveGames may omit the away club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: the clubs are matched to the header by team id (the Rams, at home, are displayOrder 2), and each has five games with its results oldest first",
+        "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games",
+        "ESPN summary, last five: lastFiveGames that does not hold exactly the home and away clubs of the header (the away club missing, or a third club beside them) is an Error",
+        "Dossier, last five games, NFL: Rams (home) and Chiefs (away) read W W W W W against L W W W L, a record of 5-0 against 3-2 (no draws shown), 139-62 against 138-73 scored-conceded, and each latest game with its venue word and date",
+        "Dossier, last five games, soccer: Tottenham (home) and Fulham (away) read W W L W W against L D D D L, a record of 4-0-1 against 0-3-2 (wins-draws-losses), 8-1 against 4-6, and each latest game"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 89
+    },
+    {
+      "id": "tonight-espn-summary-meeting-third-side-allowed",
+      "file": "src/EspnSummary.fs",
+      "claim": "a meeting may hold a third side",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, head-to-head: a meeting with a third side is an Error even when it also has a home and an away one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-espn-summary-series-first-entry",
+      "file": "src/EspnSummary.fs",
+      "claim": "the head-to-head is the first entry whatever its type",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, head-to-head: the entry is chosen by its `type`, and an entry of another type (whatever its shape) is not decoded",
+        "ESPN summary, head-to-head: no head-to-head entry is an Error that names the types it did find (or says none)",
+        "ESPN summary, head-to-head: two head-to-head entries are an Error (nothing chooses between them)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 86
+    },
+    {
+      "id": "tonight-espn-summary-no-seasonseries-is-empty-series",
+      "file": "src/EspnSummary.fs",
+      "claim": "an absent seasonseries reads as a series with no meetings",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: an absent seasonseries is an answer in words (the Chiefs at Rams capture has none) and the last five still decode",
+        "Dossier, head-to-head: an absent seasonseries (the NFL captures carry none) is MeetingsCannot in ESPN's own words"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 95
+    },
+    {
+      "id": "tonight-espn-summary-route-path-shortened",
+      "file": "src/EspnSummary.fs",
+      "claim": "the relay route drops the sports segment",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the relay route is /espn-summary/sports/<sport>/<league>/summary?event=<id>, and a sport without a league has none"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 95
+    },
+    {
+      "id": "tonight-espn-summary-record-soccer-wdl-order",
+      "file": "src/Splits.fs",
+      "claim": "a soccer record reads wins, losses, draws",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games, soccer: Tottenham (home) and Fulham (away) read W W L W W against L D D D L, a record of 4-0-1 against 0-3-2 (wins-draws-losses), 8-1 against 4-6, and each latest game",
+        "Dossier, last five games: a soccer draw reads W-D-L (1-1-0), not W-L-D",
+        "Dossier, last five games: a club with no games listed reads \"none listed\" in every row, not a zero or a blank"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-espn-summary-recent-source-relabelled",
+      "file": "src/Splits.fs",
+      "claim": "the last five games are credited to ESPN with no mention of the match summary",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: the block is credited to the ESPN match summary"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 89
+    },
+    {
+      "id": "tonight-espn-summary-failed-reason-dropped",
+      "file": "src/Splits.fs",
+      "claim": "a failed read does not say why",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: nothing read yet, a read in flight, a failed read and the pinned capture are each Cannot, and each names which (never an empty block)",
+        "Dossier, head-to-head: nothing read yet, a read in flight, a failed read and the pinned capture are each MeetingsCannot, and each names which"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 82
+    },
+    {
+      "id": "tonight-espn-summary-meetings-oldest-first",
+      "file": "src/Splits.fs",
+      "claim": "the meetings are listed oldest first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-espn-summary-guard-ids-unchecked",
+      "file": "src/EspnSummary.fs",
+      "claim": "a summary is read whichever clubs it is about",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, for a game: it is read when its two team ids are the slate row's, home and away the same way round (Tottenham 367 at home to Fulham 370)",
+        "ESPN summary, for a game: a summary of the clubs the other way round, or of another game, is refused, naming the clubs it is about and the slate row's"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 90
+    },
+    {
+      "id": "tonight-espn-summary-no-ids-read-anyway",
+      "file": "src/EspnSummary.fs",
+      "claim": "a slate row with no team ids has its summary read unchecked",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, for a game: a slate row with no team ids (neither, or only one) is not read, and says so"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 81
+    },
+    {
+      "id": "tonight-espn-summary-slate-null-id-is-empty",
+      "file": "src/Desk.fs",
+      "claim": "a null team id is read as an empty id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Slate row: a null or an absent team id is None, never an empty string, and the row still decodes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-espn-summary-home-score-from-away-side",
+      "file": "src/EspnSummary.fs",
+      "claim": "a home club's for and against are read from the wrong sides",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: each game's for and against come from the home and away scores, NOT from ESPN's winner-first `score` (Tottenham's 0-1 loss at Leeds reads 0-1, not 1-0)",
+        "ESPN summary, last five: the clubs are matched to the header by team id (the Rams, at home, are displayOrder 2), and each has five games with its results oldest first",
+        "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games",
+        "ESPN summary, last five: games are put oldest first by date, whatever order they are served in",
+        "ESPN summary, last five: a result letter that disagrees with the scores is an Error naming the event (ESPN says two things about one game)"
+      ],
+      "failingCount": 14,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "tonight-espn-summary-unknown-letter-accepted",
+      "file": "src/EspnSummary.fs",
+      "claim": "a result letter that is not W, D or L is read as a draw",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a result letter that is not W, D or L (a tie's letter in the NFL is unknown) is an Error naming the value"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 90
+    },
+    {
+      "id": "tonight-espn-summary-event-of-another-club-read-as-away",
+      "file": "src/EspnSummary.fs",
+      "claim": "an event that is not the club's is read as an away game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: an event that is not a game of the club it is listed under is an Error"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 90
+    },
+    {
+      "id": "tonight-espn-summary-clubs-matched-by-position",
+      "file": "src/EspnSummary.fs",
+      "claim": "the two entries of lastFiveGames are the home and away clubs in that order",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games",
+        "ESPN summary, last five: lastFiveGames that does not hold exactly the home and away clubs of the header (the away club missing, or a third club beside them) is an Error"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 88
+    },
+    {
+      "id": "tonight-espn-summary-sides-swapped",
+      "file": "src/EspnSummary.fs",
+      "claim": "the header's home club is named as the away club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the home and away clubs are the header's own, by `homeAway` (Rams at home, Chiefs away; Tottenham at home, Fulham away)",
+        "ESPN summary: a header that lists the AWAY club first still names the home club by `homeAway`, never by position",
+        "ESPN summary, last five: each game's for and against come from the home and away scores, NOT from ESPN's winner-first `score` (Tottenham's 0-1 loss at Leeds reads 0-1, not 1-0)",
+        "ESPN summary, last five: the clubs are matched to the header by team id (the Rams, at home, are displayOrder 2), and each has five games with its results oldest first",
+        "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games"
+      ],
+      "failingCount": 15,
+      "restoredClean": true,
+      "seconds": 88
+    },
+    {
+      "id": "tonight-espn-summary-meeting-home-name-from-away",
+      "file": "src/EspnSummary.fs",
+      "claim": "a meeting's home side is named from the away competitor",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, head-to-head: ESPN's own sentence and its five meetings, newest first, home side first with the home score first (Fulham 2-1 Tottenham on 2026-03-01)",
+        "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence",
+        "Dossier, head-to-head: a meeting without a competition name is a line without the trailing competition"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-espn-summary-several-head-to-heads-allowed",
+      "file": "src/EspnSummary.fs",
+      "claim": "the first of several head-to-head entries is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, head-to-head: two head-to-head entries are an Error (nothing chooses between them)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 87
+    },
+    {
+      "id": "tonight-espn-summary-series-depends-on-form",
+      "file": "src/EspnSummary.fs",
+      "claim": "a malformed lastFiveGames takes the head-to-head down with it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: a malformed lastFiveGames does not take the head-to-head down with it, and the other way round (each section stands or fails on its own)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "tonight-espn-summary-record-nfl-tie-hidden",
+      "file": "src/Splits.fs",
+      "claim": "a tie in another sport is left out of the record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: a draw in another sport is counted after the losses (W-L-T, 1-0-1)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "tonight-espn-summary-latest-game-is-the-oldest",
+      "file": "src/Splits.fs",
+      "claim": "the latest game is the first listed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games, NFL: Rams (home) and Chiefs (away) read W W W W W against L W W W L, a record of 5-0 against 3-2 (no draws shown), 139-62 against 138-73 scored-conceded, and each latest game with its venue word and date",
+        "Dossier, last five games, soccer: Tottenham (home) and Fulham (away) read W W L W W against L D D D L, a record of 4-0-1 against 0-3-2 (wins-draws-losses), 8-1 against 4-6, and each latest game"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 100
+    },
+    {
+      "id": "tonight-espn-summary-unprobed-sport-is-cannot",
+      "file": "src/Splits.fs",
+      "claim": "a sport with no probed summary draws a Cannot",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NBA game never asks, and draws no block)",
+        "Dossier, head-to-head: a sport with no probed summary is MeetingsNotApplicable whatever the feed holds"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 89
+    },
+    {
+      "id": "tonight-espn-summary-none-listed-blank",
+      "file": "src/Splits.fs",
+      "claim": "a club with no games has a blank results row",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: a club with no games listed reads \"none listed\" in every row, not a zero or a blank"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 85
+    },
+    {
+      "id": "tonight-espn-summary-series-error-is-not-applicable",
+      "file": "src/Splits.fs",
+      "claim": "a head-to-head that cannot be read draws nothing and says nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, head-to-head: an absent seasonseries (the NFL captures carry none) is MeetingsCannot in ESPN's own words"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-espn-summary-guard-away-unchecked",
+      "file": "src/EspnSummary.fs",
+      "claim": "a summary is read when only its home club is the slate row's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, for a game: a summary of the clubs the other way round, or of another game, is refused, naming the clubs it is about and the slate row's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "tonight-espn-summary-slate-home-id-from-away-key",
+      "file": "src/Desk.fs",
+      "claim": "the slate's home team id is read from the away key",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Slate row: home_team_id and away_team_id decode into HomeTeamId and AwayTeamId (Spurs 367 v Fulham 370; Rams 14 v Chiefs 12)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-espn-summary-markof-reversed",
+      "file": "src/EspnSummary.fs",
+      "claim": "a bigger score is a loss",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: each game's for and against come from the home and away scores, NOT from ESPN's winner-first `score` (Tottenham's 0-1 loss at Leeds reads 0-1, not 1-0)",
+        "ESPN summary, last five: the clubs are matched to the header by team id (the Rams, at home, are displayOrder 2), and each has five games with its results oldest first",
+        "ESPN summary, last five: an entry list that names the AWAY club first still gives each club its own games",
+        "ESPN summary, last five: games are put oldest first by date, whatever order they are served in",
+        "ESPN summary, last five: a result letter that disagrees with the scores is an Error naming the event (ESPN says two things about one game)"
+      ],
+      "failingCount": 16,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-espn-summary-atvs-unchecked",
+      "file": "src/EspnSummary.fs",
+      "claim": "atVs may disagree with which side the club was",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: `atVs` that disagrees with which side the club was is an Error"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 90
+    },
+    {
+      "id": "tonight-espn-summary-five-game-cap-removed",
+      "file": "src/EspnSummary.fs",
+      "claim": "a club may have any number of recent games",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: more than five games for one club is an Error (this is the last FIVE)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 91
+    },
+    {
+      "id": "tonight-espn-summary-extra-club-allowed",
+      "file": "src/EspnSummary.fs",
+      "claim": "lastFiveGames may carry a third club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: lastFiveGames that does not hold exactly the home and away clubs of the header (the away club missing, or a third club beside them) is an Error"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 89
+    },
+    {
+      "id": "tonight-espn-summary-third-competitor-allowed",
+      "file": "src/EspnSummary.fs",
+      "claim": "a header may hold a third competitor",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: a header with a third competitor (a home, an away and a neutral one) is an Error, the home and away filters notwithstanding"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 89
+    },
+    {
+      "id": "tonight-espn-summary-meeting-home-score-from-away",
+      "file": "src/EspnSummary.fs",
+      "claim": "a meeting's home score is the away competitor's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, head-to-head: ESPN's own sentence and its five meetings, newest first, home side first with the home score first (Fulham 2-1 Tottenham on 2026-03-01)",
+        "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence",
+        "Dossier, head-to-head: a meeting without a competition name is a line without the trailing competition"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-espn-summary-no-lastfive-is-empty-form",
+      "file": "src/EspnSummary.fs",
+      "claim": "an absent lastFiveGames reads as two clubs with no games",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: an absent lastFiveGames is an ANSWER in words (the NFL's two finished games have none), and the head-to-head section stands on its own",
+        "Dossier, last five games: an absent lastFiveGames (a finished NFL game) is Cannot in ESPN's own words"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 87
+    },
+    {
+      "id": "tonight-espn-summary-college-football-has-a-route",
+      "file": "src/EspnSummary.fs",
+      "claim": "college football's summary is read through a league route",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL and seven soccer leagues; not college football or basketball, the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: a sport with no probed league has no route at all"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-espn-summary-stamp-unchecked",
+      "file": "src/EspnSummary.fs",
+      "claim": "a date may be any text",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a gameDate that does not open with a day is an Error naming the event",
+        "ESPN summary, head-to-head: a meeting date that does not open with a day is an Error naming the meeting"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 95
+    },
+    {
+      "id": "tonight-espn-summary-scored-conceded-swapped",
+      "file": "src/Splits.fs",
+      "claim": "scored and conceded are read the wrong way round",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games, NFL: Rams (home) and Chiefs (away) read W W W W W against L W W W L, a record of 5-0 against 3-2 (no draws shown), 139-62 against 138-73 scored-conceded, and each latest game with its venue word and date",
+        "Dossier, last five games, soccer: Tottenham (home) and Fulham (away) read W W L W W against L D D D L, a record of 4-0-1 against 0-3-2 (wins-draws-losses), 8-1 against 4-6, and each latest game",
+        "Dossier, last five games: a club with no games listed reads \"none listed\" in every row, not a zero or a blank"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 93
+    },
+    {
+      "id": "tonight-espn-summary-latest-venue-word-swapped",
+      "file": "src/Splits.fs",
+      "claim": "a home game is shown with the road word",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games, NFL: Rams (home) and Chiefs (away) read W W W W W against L W W W L, a record of 5-0 against 3-2 (no draws shown), 139-62 against 138-73 scored-conceded, and each latest game with its venue word and date",
+        "Dossier, last five games, soccer: Tottenham (home) and Fulham (away) read W W L W W against L D D D L, a record of 4-0-1 against 0-3-2 (wins-draws-losses), 8-1 against 4-6, and each latest game",
+        "Dossier, last five games: a club with no games listed reads \"none listed\" in every row, not a zero or a blank"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 99
+    },
+    {
+      "id": "tonight-espn-summary-pending-says-not-read",
+      "file": "src/Splits.fs",
+      "claim": "a read in flight says it has not been read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: nothing read yet, a read in flight, a failed read and the pinned capture are each Cannot, and each names which (never an empty block)",
+        "Dossier, head-to-head: nothing read yet, a read in flight, a failed read and the pinned capture are each MeetingsCannot, and each names which"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 89
+    },
+    {
+      "id": "tonight-espn-summary-meeting-competition-dropped",
+      "file": "src/Splits.fs",
+      "claim": "a meeting line leaves out its competition",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 85
+    },
+    {
+      "id": "tonight-espn-summary-form-error-is-not-applicable",
+      "file": "src/Splits.fs",
+      "claim": "last five games that cannot be read draw nothing and say nothing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: an absent lastFiveGames (a finished NFL game) is Cannot in ESPN's own words",
+        "Dossier, last five games: a lastFiveGames that is present and malformed is Cannot with the decoder's named reason, not an empty block"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "tonight-espn-summary-guard-home-unchecked",
+      "file": "src/EspnSummary.fs",
+      "claim": "a summary is read when only its away club is the slate row's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, for a game: a summary of the clubs the other way round, or of another game, is refused, naming the clubs it is about and the slate row's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 90
+    },
+    {
+      "id": "tonight-espn-summary-slate-away-id-from-home-key",
+      "file": "src/Desk.fs",
+      "claim": "the slate's away team id is read from the home key",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Slate row: home_team_id and away_team_id decode into HomeTeamId and AwayTeamId (Spurs 367 v Fulham 370; Rams 14 v Chiefs 12)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-espn-summary-score-cap-removed",
+      "file": "src/EspnSummary.fs",
+      "claim": "a score may have any number of digits",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a score of more than three digits is an Error (no game in these sports reaches 1000)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 49
+    },
+    {
+      "id": "tonight-espn-summary-score-negative-accepted",
+      "file": "src/EspnSummary.fs",
+      "claim": "a score may carry a minus sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a score that is not whole digits (a decimal, a negative one) is an Error naming the event"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 48
+    },
+    {
+      "id": "tonight-espn-summary-results-newest-first",
+      "file": "src/Splits.fs",
+      "claim": "the results are listed newest first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier, last five games: the results run oldest first (a club that lost, then won, reads L W; every real capture reads the same both ways round, so this one is crafted)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 51
     }
   ],
-  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records all 776. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED."
+  "provenance": "689 records are the runner's verdicts of mutation-run 47195075596 (head 9f2b7d1, 14 shards). The 40 tonight-nfl-* records were run in a Claude Code container on a848bb2 plus the uncommitted slice-1a tree, in two local runs (40 ids, then 11 of them again after six suite rows stopped throwing on a failed decode: the 2 alias mutations had CRASHED the first time). Slice 1b (2026-12-03): 26 records run in a Claude Code container on the slice-1b tree (23 new tonight-nfl-inj-* entries, and 3 older entries re-anchored by the same edit: tonight-dossier-lineups-needs-both, tonight-dossier-lineups-ignores-lineup, tonight-nfl-pinned-reads-a-file, whose runner verdicts are replaced by these local ones, so the record holds one row per id). Slice 1c (2026-12-04): 25 records run in a Claude Code container on the slice-1c tree (24 new tonight-nfl-std-* entries, and 1 older entry re-anchored by the same edit, tonight-tables-nba-sorted-backwards, whose earlier verdict is replaced by this local one). The first local run gave 22 CAUGHT and 3 CRASHED (home-reads-lowercase, seed-from-wins, tables-build-reads-nba: a suite helper threw when a mutation made the real capture stop decoding); the helper now returns no sections instead, and those 3 were run again and are CAUGHT. The record holds one row per id. 'shards: 2' counts the inputs of this merge (the previous record without those 25 rows, then the 25), not runner shards. A full runner run re-records every verdict. Slice 1d (2026-12-04): 25 records run in a Claude Code container on the slice-1d tree (24 new tonight-nfl-clash-* entries, and 1 older entry re-anchored by the same edit, tonight-clash-one-direction-only, whose anchor ended at a string the NFL clash now repeats and was extended to the NBA one; its earlier verdict is replaced by this local one, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. One run of the 25th was killed by a worker restart before it applied anything (exit 137): the engine's backup was byte-identical to src/Clash.fs, the anchors were 800 of 800 and the suite 1046 of 1046, and it was run again. Slice 1e (2026-12-04): 25 records run in a Claude Code container on the slice-1e tree (23 new tonight-nfl-stats-* entries, and 2 older entries re-anchored by the same edit, tonight-nfl-inj-splits-missing-home-names-away and tonight-nfl-inj-splits-missing-away-names-home, whose anchors were a single line the new injury-count function now repeats and were extended with the preceding lines of nflAvailabilityFor; their earlier verdicts are replaced by these local ones, so the record holds one row per id). All 25 CAUGHT on the first run, none CRASHED. Slice 2 (2026-12-04): 50 records run in a Claude Code container on the slice-2 tree (50 new tonight-espn-summary-* entries: the decoder, the slate-row team ids, the id guard and the Dossier rows). The first pass of 49 ran in three parallel copies of the tree (each engine built with --noCache: a first attempt without it read the ORIGINAL tree's cached project options and returned NOT-IN-BUILD for every entry, which is how that flaw was found) and gave 47 CAUGHT, 1 SURVIVED (results-newest-first: every real capture reads the same both ways round, so the suite could not tell; a crafted row was added) and 1 CRASHED (score-accepts-anything: a non-digit reached int and threw, so it was replaced by two entries the suite can grade, score-cap-removed and score-negative-accepted). The 3 changed entries were then run on the real tree: CAUGHT-WRONG-ROW once (results-newest-first, whose caughtBy named a row it no longer needs; corrected), then CAUGHT. The record holds one row per id."
 }

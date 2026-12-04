@@ -7131,5 +7131,455 @@ export const MUTATIONS = [
   "replace": "report.Updated, [ { Label = \"Injuries\"",
   "caughtBy": "the standings rows are credited to ESPN, the players to Next Gen Stats",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-away-score-from-home-side",
+  "file": "src/EspnSummary.fs",
+  "claim": "an away club's for and against are read from the wrong sides",
+  "find": "Some(OnRoad, r.RAwayScore, r.RHomeScore, r.RHomeId)",
+  "replace": "Some(OnRoad, r.RHomeScore, r.RAwayScore, r.RHomeId)",
+  "caughtBy": "each game's for and against come from the home and away scores",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-home-score-from-away-side",
+  "file": "src/EspnSummary.fs",
+  "claim": "a home club's for and against are read from the wrong sides",
+  "find": "Some(AtHome, r.RHomeScore, r.RAwayScore, r.RAwayId)",
+  "replace": "Some(AtHome, r.RAwayScore, r.RHomeScore, r.RAwayId)",
+  "caughtBy": "each game's for and against come from the home and away scores",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-markof-reversed",
+  "file": "src/EspnSummary.fs",
+  "claim": "a bigger score is a loss",
+  "find": "if mine > theirs then Won elif mine < theirs then Lost else Drawn",
+  "replace": "if mine > theirs then Lost elif mine < theirs then Won else Drawn",
+  "caughtBy": "each game's for and against come from the home and away scores",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-result-letter-disagreement-ignored",
+  "file": "src/EspnSummary.fs",
+  "claim": "ESPN's result letter may disagree with the scores it sent",
+  "find": "| Some m when m <> markOf mine theirs ->",
+  "replace": "| Some m when (m <> markOf mine theirs) && false ->",
+  "caughtBy": "a result letter that disagrees with the scores is an Error",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-unknown-letter-accepted",
+  "file": "src/EspnSummary.fs",
+  "claim": "a result letter that is not W, D or L is read as a draw",
+  "find": "| \"L\" -> Some Lost\n                | _ -> None",
+  "replace": "| \"L\" -> Some Lost\n                | _ -> Some Drawn",
+  "caughtBy": "a result letter that is not W, D or L",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-atvs-unchecked",
+  "file": "src/EspnSummary.fs",
+  "claim": "atVs may disagree with which side the club was",
+  "find": "if (played = AtHome) <> (r.RAtVs = \"vs\") then",
+  "replace": "if false then",
+  "caughtBy": "atVs` that disagrees",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-opponent-unchecked",
+  "file": "src/EspnSummary.fs",
+  "claim": "the opponent id may differ from the game's other side",
+  "find": "elif r.ROpponentId <> opponentId then",
+  "replace": "elif false then",
+  "caughtBy": "an opponent id that is not the game's other side",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-event-of-another-club-read-as-away",
+  "file": "src/EspnSummary.fs",
+  "claim": "an event that is not the club's is read as an away game",
+  "find": "            else None\n        match side with",
+  "replace": "            else Some(OnRoad, r.RAwayScore, r.RHomeScore, r.RHomeId)\n        match side with",
+  "caughtBy": "an event that is not a game of the club it is listed under",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-five-game-cap-removed",
+  "file": "src/EspnSummary.fs",
+  "claim": "a club may have any number of recent games",
+  "find": "if List.length r.Games > 5 then",
+  "replace": "if List.length r.Games > 500 then",
+  "caughtBy": "more than five games for one club",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-games-not-sorted",
+  "file": "src/EspnSummary.fs",
+  "claim": "the games stay in the order the payload sent them",
+  "find": "|> Decode.map (fun r -> { r with Games = r.Games |> List.sortBy (fun g -> g.Date, g.Id) })",
+  "replace": "|> Decode.map (fun r -> r)",
+  "caughtBy": "games are put oldest first by date",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-clubs-matched-by-position",
+  "file": "src/EspnSummary.fs",
+  "claim": "the two entries of lastFiveGames are the home and away clubs in that order",
+  "find": "match teams |> List.tryFind (fun t -> t.TeamId = home.Id), teams |> List.tryFind (fun t -> t.TeamId = away.Id) with",
+  "replace": "match List.tryItem 0 teams, List.tryItem 1 teams with",
+  "caughtBy": "an entry list that names the AWAY club first still gives each club its own games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-extra-club-allowed",
+  "file": "src/EspnSummary.fs",
+  "claim": "lastFiveGames may carry a third club",
+  "find": "| Some h, Some a when List.length teams = 2 -> Ok",
+  "replace": "| Some h, Some a -> Ok",
+  "caughtBy": "lastFiveGames that does not hold exactly the home and away clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-away-club-not-required",
+  "file": "src/EspnSummary.fs",
+  "claim": "lastFiveGames may omit the away club",
+  "find": "| Some h, Some a when List.length teams = 2 -> Ok { HomeRecent = h; AwayRecent = a }",
+  "replace": "| Some h, _ when List.length teams = 2 -> Ok { HomeRecent = h; AwayRecent = h }",
+  "caughtBy": "lastFiveGames that does not hold exactly the home and away clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-sides-swapped",
+  "file": "src/EspnSummary.fs",
+  "claim": "the header's home club is named as the away club",
+  "find": "| [ (_, h) ], [ (_, a) ] when List.length cs = 2 -> Decode.succeed (h, a)",
+  "replace": "| [ (_, h) ], [ (_, a) ] when List.length cs = 2 -> Decode.succeed (a, h)",
+  "caughtBy": "the home and away clubs are the header's own",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-third-competitor-allowed",
+  "file": "src/EspnSummary.fs",
+  "claim": "a header may hold a third competitor",
+  "find": "when List.length cs = 2 -> Decode.succeed (h, a)",
+  "replace": "-> Decode.succeed (h, a)",
+  "caughtBy": "a header with a third competitor",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-meeting-third-side-allowed",
+  "file": "src/EspnSummary.fs",
+  "claim": "a meeting may hold a third side",
+  "find": "| [ h ], [ a ] when List.length cs = 2 ->",
+  "replace": "| [ h ], [ a ] ->",
+  "caughtBy": "a meeting with a third side is an Error",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-meeting-home-name-from-away",
+  "file": "src/EspnSummary.fs",
+  "claim": "a meeting's home side is named from the away competitor",
+  "find": "HomeName = h.CName",
+  "replace": "HomeName = a.CName",
+  "caughtBy": "ESPN's own sentence and its five meetings",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-meeting-home-score-from-away",
+  "file": "src/EspnSummary.fs",
+  "claim": "a meeting's home score is the away competitor's",
+  "find": "HomeScore = h.CScore",
+  "replace": "HomeScore = a.CScore",
+  "caughtBy": "ESPN's own sentence and its five meetings",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-series-first-entry",
+  "file": "src/EspnSummary.fs",
+  "claim": "the head-to-head is the first entry whatever its type",
+  "find": "match entries |> List.filter (fun (t, _) -> t = \"head-to-head\") with",
+  "replace": "match entries |> List.truncate 1 with",
+  "caughtBy": "the entry is chosen by its `type`",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-several-head-to-heads-allowed",
+  "file": "src/EspnSummary.fs",
+  "claim": "the first of several head-to-head entries is read",
+  "find": "| _ -> Error \"seasonseries has more than one head-to-head entry\")",
+  "replace": "| (_, raw) :: _ -> Decode.fromValue \"$.seasonseries[head-to-head]\" (Decode.object (fun get -> { Summary = get.Required.Field \"summary\" Decode.string; Meetings = get.Required.Field \"events\" (Decode.list meetingDecoder) })) raw)",
+  "caughtBy": "two head-to-head entries are an Error",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-no-lastfive-is-empty-form",
+  "file": "src/EspnSummary.fs",
+  "claim": "an absent lastFiveGames reads as two clubs with no games",
+  "find": "| None -> Error \"ESPN's summary carries no lastFiveGames\"",
+  "replace": "| None -> Ok { HomeRecent = { TeamId = home.Id; Team = home.Name; Games = [] }; AwayRecent = { TeamId = away.Id; Team = away.Name; Games = [] } }",
+  "caughtBy": "an absent lastFiveGames is an ANSWER in words",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-no-seasonseries-is-empty-series",
+  "file": "src/EspnSummary.fs",
+  "claim": "an absent seasonseries reads as a series with no meetings",
+  "find": "| None -> Error \"ESPN's summary carries no seasonseries\"",
+  "replace": "| None -> Ok { Summary = \"\"; Meetings = [] }",
+  "caughtBy": "an absent seasonseries is an answer in words",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-series-depends-on-form",
+  "file": "src/EspnSummary.fs",
+  "claim": "a malformed lastFiveGames takes the head-to-head down with it",
+  "find": "| Some v -> seriesOf v) })",
+  "replace": "| Some v -> (match p.LastFive with Some l when (formOf home away l |> Result.isError) -> Error \"form failed\" | _ -> seriesOf v)) })",
+  "caughtBy": "a malformed lastFiveGames does not take the head-to-head down",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-college-football-has-a-route",
+  "file": "src/EspnSummary.fs",
+  "claim": "college football's summary is read through a league route",
+  "find": "| Sport.MLS -> Some \"soccer/usa.1\"",
+  "replace": "| Sport.MLS -> Some \"soccer/usa.1\"\n    | Sport.CFB -> Some \"football/college-football\"",
+  "caughtBy": "the sports it is read for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-route-path-shortened",
+  "file": "src/EspnSummary.fs",
+  "claim": "the relay route drops the sports segment",
+  "find": "\"/espn-summary/sports/%s/summary?event=%s\"",
+  "replace": "\"/espn-summary/%s/summary?event=%s\"",
+  "caughtBy": "the relay route is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-score-cap-removed",
+  "file": "src/EspnSummary.fs",
+  "claim": "a score may have any number of digits",
+  "find": "if s <> \"\" && s |> Seq.forall System.Char.IsDigit && s.Length <= 3 then",
+  "replace": "if s <> \"\" && s |> Seq.forall System.Char.IsDigit then",
+  "caughtBy": "a score of more than three digits is an Error",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-score-negative-accepted",
+  "file": "src/EspnSummary.fs",
+  "claim": "a score may carry a minus sign",
+  "find": "if s <> \"\" && s |> Seq.forall System.Char.IsDigit && s.Length <= 3 then",
+  "replace": "if s <> \"\" && s |> Seq.forall (fun c -> System.Char.IsDigit c || c = '-') && s.Length <= 3 then",
+  "caughtBy": "a score that is not whole digits",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-stamp-unchecked",
+  "file": "src/EspnSummary.fs",
+  "claim": "a date may be any text",
+  "find": "if System.Text.RegularExpressions.Regex.IsMatch(s, @\"^\\d{4}-\\d{2}-\\d{2}\") then",
+  "replace": "if true then",
+  "caughtBy": "does not open with a day",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-record-soccer-wdl-order",
+  "file": "src/Splits.fs",
+  "claim": "a soccer record reads wins, losses, draws",
+  "find": "elif (sportMeta sport).IsSoccer then sprintf \"%d-%d-%d\" w d l",
+  "replace": "elif (sportMeta sport).IsSoccer then sprintf \"%d-%d-%d\" w l d",
+  "caughtBy": "a soccer draw reads W-D-L",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-record-nfl-tie-hidden",
+  "file": "src/Splits.fs",
+  "claim": "a tie in another sport is left out of the record",
+  "find": "elif d > 0 then sprintf \"%d-%d-%d\" w l d",
+  "replace": "elif false then sprintf \"%d-%d-%d\" w l d",
+  "caughtBy": "a draw in another sport is counted after the losses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-scored-conceded-swapped",
+  "file": "src/Splits.fs",
+  "claim": "scored and conceded are read the wrong way round",
+  "find": "sprintf \"%d-%d\" (r.Games |> List.sumBy (fun g -> g.For)) (r.Games |> List.sumBy (fun g -> g.Against))",
+  "replace": "sprintf \"%d-%d\" (r.Games |> List.sumBy (fun g -> g.Against)) (r.Games |> List.sumBy (fun g -> g.For))",
+  "caughtBy": "Dossier, last five games, soccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-results-newest-first",
+  "file": "src/Splits.fs",
+  "claim": "the results are listed newest first",
+  "find": "r.Games |> List.map (fun g -> EspnSummary.markLetter g.Mark) |> String.concat \" \"",
+  "replace": "r.Games |> List.rev |> List.map (fun g -> EspnSummary.markLetter g.Mark) |> String.concat \" \"",
+  "caughtBy": "the results run oldest first",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-latest-game-is-the-oldest",
+  "file": "src/Splits.fs",
+  "claim": "the latest game is the first listed",
+  "find": "match List.tryLast r.Games with",
+  "replace": "match List.tryHead r.Games with",
+  "caughtBy": "Dossier, last five games, soccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-latest-venue-word-swapped",
+  "file": "src/Splits.fs",
+  "claim": "a home game is shown with the road word",
+  "find": "(match g.Played with EspnSummary.AtHome -> \"vs\" | EspnSummary.OnRoad -> \"@\")",
+  "replace": "(match g.Played with EspnSummary.AtHome -> \"@\" | EspnSummary.OnRoad -> \"vs\")",
+  "caughtBy": "Dossier, last five games, NFL",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-recent-source-relabelled",
+  "file": "src/Splits.fs",
+  "claim": "the last five games are credited to ESPN with no mention of the match summary",
+  "find": "\"ESPN match summary\",\n                [ row \"Results (oldest first)\" resultsText",
+  "replace": "\"ESPN\",\n                [ row \"Results (oldest first)\" resultsText",
+  "caughtBy": "the block is credited to the ESPN match summary",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-unprobed-sport-is-cannot",
+  "file": "src/Splits.fs",
+  "claim": "a sport with no probed summary draws a Cannot",
+  "find": "| None -> notApplicable",
+  "replace": "| None -> cannot \"ESPN match summary (no route)\"",
+  "caughtBy": "a sport with no probed summary is NotApplicable",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-pending-says-not-read",
+  "file": "src/Splits.fs",
+  "claim": "a read in flight says it has not been read",
+  "find": "| EspnSummary.Pending -> cannot \"ESPN match summary (reading it now)\"",
+  "replace": "| EspnSummary.Pending -> cannot \"ESPN match summary (not read yet)\"",
+  "caughtBy": "nothing read yet, a read in flight",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-failed-reason-dropped",
+  "file": "src/Splits.fs",
+  "claim": "a failed read does not say why",
+  "find": "| EspnSummary.Failed why -> cannot (sprintf \"ESPN match summary (%s)\" why)",
+  "replace": "| EspnSummary.Failed _ -> cannot \"ESPN match summary (failed)\"",
+  "caughtBy": "nothing read yet, a read in flight",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-none-listed-blank",
+  "file": "src/Splits.fs",
+  "claim": "a club with no games has a blank results row",
+  "find": "if List.isEmpty r.Games then \"none listed\" else r.Games |> List.map (fun g -> EspnSummary.markLetter g.Mark)",
+  "replace": "if List.isEmpty r.Games then \"\" else r.Games |> List.map (fun g -> EspnSummary.markLetter g.Mark)",
+  "caughtBy": "a club with no games listed reads",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-meeting-competition-dropped",
+  "file": "src/Splits.fs",
+  "claim": "a meeting line leaves out its competition",
+  "find": "(match m.Competition with Some c -> \" · \" + c | None -> \"\")",
+  "replace": "\"\"",
+  "caughtBy": "Dossier, head-to-head: the five meetings",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-meetings-oldest-first",
+  "file": "src/Splits.fs",
+  "claim": "the meetings are listed oldest first",
+  "find": "h.Meetings |> List.map line",
+  "replace": "h.Meetings |> List.rev |> List.map line",
+  "caughtBy": "Dossier, head-to-head: the five meetings",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-series-error-is-not-applicable",
+  "file": "src/Splits.fs",
+  "claim": "a head-to-head that cannot be read draws nothing and says nothing",
+  "find": "MeetingsCannot(sprintf \"ESPN match summary (%s)\" why)",
+  "replace": "MeetingsNotApplicable",
+  "caughtBy": "an absent seasonseries (the NFL captures carry none)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-form-error-is-not-applicable",
+  "file": "src/Splits.fs",
+  "claim": "last five games that cannot be read draw nothing and say nothing",
+  "find": "| Error why -> Cannot(sprintf \"ESPN match summary (%s)\" why)\n        | Ok f ->",
+  "replace": "| Error _ -> NotApplicable\n        | Ok f ->",
+  "caughtBy": "an absent lastFiveGames (a finished NFL game)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-guard-ids-unchecked",
+  "file": "src/EspnSummary.fs",
+  "claim": "a summary is read whichever clubs it is about",
+  "find": "if s.Home.Id = h && s.Away.Id = a then Ok s",
+  "replace": "if true then Ok s",
+  "caughtBy": "a summary of the clubs the other way round, or of another game, is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-guard-away-unchecked",
+  "file": "src/EspnSummary.fs",
+  "claim": "a summary is read when only its home club is the slate row's",
+  "find": "if s.Home.Id = h && s.Away.Id = a then Ok s",
+  "replace": "if s.Home.Id = h then Ok s",
+  "caughtBy": "a summary of the clubs the other way round, or of another game, is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-guard-home-unchecked",
+  "file": "src/EspnSummary.fs",
+  "claim": "a summary is read when only its away club is the slate row's",
+  "find": "if s.Home.Id = h && s.Away.Id = a then Ok s",
+  "replace": "if s.Away.Id = a then Ok s",
+  "caughtBy": "a summary of the clubs the other way round, or of another game, is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-no-ids-read-anyway",
+  "file": "src/EspnSummary.fs",
+  "claim": "a slate row with no team ids has its summary read unchecked",
+  "find": "    | _ -> Error noTeamIds",
+  "replace": "    | _ -> ofBody body",
+  "caughtBy": "a slate row with no team ids",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-slate-home-id-from-away-key",
+  "file": "src/Desk.fs",
+  "claim": "the slate's home team id is read from the away key",
+  "find": "HomeTeamId = get.Optional.Field \"home_team_id\" Decode.string",
+  "replace": "HomeTeamId = get.Optional.Field \"away_team_id\" Decode.string",
+  "caughtBy": "Slate row: home_team_id and away_team_id decode",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-slate-away-id-from-home-key",
+  "file": "src/Desk.fs",
+  "claim": "the slate's away team id is read from the home key",
+  "find": "AwayTeamId = get.Optional.Field \"away_team_id\" Decode.string",
+  "replace": "AwayTeamId = get.Optional.Field \"home_team_id\" Decode.string",
+  "caughtBy": "Slate row: home_team_id and away_team_id decode",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-espn-summary-slate-null-id-is-empty",
+  "file": "src/Desk.fs",
+  "claim": "a null team id is read as an empty id",
+  "find": "HomeTeamId = get.Optional.Field \"home_team_id\" Decode.string",
+  "replace": "HomeTeamId = Some(get.Optional.Field \"home_team_id\" Decode.string |> Option.defaultValue \"\")",
+  "caughtBy": "a null or an absent team id is None",
+  "origin": "field-tonight"
  }
 ]

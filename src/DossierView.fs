@@ -34,6 +34,10 @@ type Context =
       Nfl: unit -> Nfl.Feed
       /// What the page has read of each league's table (the Standings tab's own decoded tables), for the "In the standings" block.
       Standings: Tables.League -> Splits.StandingsState
+      /// What the page has read of one game's ESPN match summary (its last five games and head-to-head); `EspnSummary.NotRead` until the game's Dossier has been opened.
+      Summary: Game -> EspnSummary.Feed
+      /// Called when the Dossier shows a game: the page reads what that game needs (its summary), once. Idempotent: it is called again on every redraw.
+      Want: Game -> unit
       /// The slate's date (ISO), the key the Pick'em panel stores this day's picks under.
       PickemDay: unit -> string
       /// Called after a pick is changed here, so the Pick'em panel and this drawer both redraw from the one storage.
@@ -48,6 +52,8 @@ let private emptyContext : Context =
       TeamStats = fun () -> Clash.NotRead
       Nfl = fun () -> Nfl.NotRead
       Standings = fun _ -> Splits.StandingsNotRead
+      Summary = fun _ -> EspnSummary.NotRead
+      Want = ignore
       PickemDay = fun () -> ""
       OnPick = ignore }
 
@@ -165,6 +171,29 @@ let private splitsBlock (panel: HTMLElement) (g: Game) (title: string) (testId: 
         panel.appendChild note |> ignore
     | Splits.NotApplicable -> ()
 
+/// The head-to-head: ESPN's own sentence, then its meetings newest first, one line each. A game whose summary has none says so, in words.
+let private meetingsBlock (panel: HTMLElement) (outcome: Splits.Meetings) =
+    match outcome with
+    | Splits.Meetings(source, summary, lines) ->
+        let block = el "div" "dossier__block dossier__meetings" ""
+        block.setAttribute ("data-testid", "dossier-h2h")
+        block.appendChild (el "h3" "dossier__h" "Head to head") |> ignore
+        block.appendChild (el "p" "dossier__line" summary) |> ignore
+        if List.isEmpty lines then
+            block.appendChild (el "p" "dossier__line" "ESPN's summary lists no meetings.") |> ignore
+        else
+            let list = el "ul" "dossier__meetings-list" ""
+            for l in lines do
+                list.appendChild (el "li" "" l) |> ignore
+            block.appendChild list |> ignore
+        block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
+        panel.appendChild block |> ignore
+    | Splits.MeetingsCannot why ->
+        let note = el "p" "dossier__line dossier__line--move" ("Head to head unavailable: " + why)
+        note.setAttribute ("data-testid", "dossier-h2h-cannot")
+        panel.appendChild note |> ignore
+    | Splits.MeetingsNotApplicable -> ()
+
 let private overviewTab (g: Game) : HTMLElement =
     let panel = el "div" "dossier__panel" ""
     let state = ctx.StateOf g
@@ -195,6 +224,8 @@ let private overviewTab (g: Game) : HTMLElement =
     splitsBlock panel g "Recent weeks against the season" "dossier-nfl-recent" "dossier-nfl-recent-cannot" "NFL recent form unavailable: " (Splits.nflRecentFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Key players" "dossier-nfl-players" "dossier-nfl-players-cannot" "NFL key players unavailable: " (Splits.nflPlayersFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "In the standings" "dossier-standings" "dossier-standings-cannot" "Standings unavailable: " (Splits.standingsFor ctx.Standings g.Sport g.Home g.Away)
+    splitsBlock panel g "Last five games" "dossier-recent-games" "dossier-recent-games-cannot" "Last five games unavailable: " (Splits.recentGamesFor (ctx.Summary g) g.Sport)
+    meetingsBlock panel (Splits.headToHeadFor (ctx.Summary g) g.Sport)
     (match PickemView.quickPick (ctx.PickemDay ()) g state (startTimePassed g) ctx.OnPick with
      | Some row ->
          let block = el "div" "dossier__block" ""
@@ -340,6 +371,8 @@ let rec private paint () =
     match drawer (), current |> Option.bind gameOf with
     | null, _ | _, None -> ()
     | d, Some g ->
+        // the game's ESPN summary is read when its Dossier is shown (once per game: the page remembers it), and this redraws when it lands
+        ctx.Want g
         let state = ctx.StateOf g
         let tabs = Dossier.tabsFor (facts g)
         if not (List.contains currentTab tabs) then currentTab <- Dossier.Overview

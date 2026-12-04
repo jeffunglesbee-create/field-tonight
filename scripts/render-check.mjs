@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0 } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -133,6 +133,18 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
       if (nfl === null) return route.abort()
       if (nfl === 'fail' || (Array.isArray(nfl) && nfl.includes(file))) return json(route, { error: 'down' }, 500)
       return captures[file] ? json(route, fx(captures[file])) : json(route, { error: 'not mocked' }, 404)
+    }
+    // ESPN's match summary through the relay (`/espn-summary/sports/<sport>/<league>/summary?event=<id>`), the real captures of 2026-12-03 cut to their three keys, answered only when a section asks
+    // (`summary`: true answers each from its capture by "<league>-<event>", 'fail' answers every one with a 500, or a list of those names that 500); a name with no capture is a 404; otherwise unmocked.
+    if (p.startsWith('/espn-summary/')) {
+      const m = /^\/espn-summary\/sports\/(football|soccer)\/([a-z0-9.]+)\/summary$/.exec(p)
+      if (summary === null || !m) return route.abort()
+      const key = `${m[2]}-${u.searchParams.get('event')}`
+      if (summary === 'fail' || (Array.isArray(summary) && summary.includes(key))) return json(route, { error: 'down' }, 500)
+      let body = null; try { body = fx(`summary-${key}-subset.json`) } catch { /* no capture of this game */ }
+      // a summary that arrives late (summaryDelay ms), so a Dossier can be open BEFORE it does
+      if (body !== null && summaryDelay) return void setTimeout(() => { json(route, body) }, summaryDelay)
+      return body === null ? json(route, { error: 'not mocked' }, 404) : json(route, body)
     }
     return route.abort()   // weather, the MLB schedule: unmocked on purpose; the page must name that, not crash
   })
@@ -1781,6 +1793,91 @@ const main = async () => {
       check('a slate with no NFL game draws no NFL matchup row on the Stats tab and asks for no nflverse file', nflRows === 0 && sNone.seen.every(u => !new URL(u).pathname.startsWith('/nflverse/')) && sNone.errors.length === 0, JSON.stringify({ nflRows, errors: sNone.errors }))
       await sNone.page.close()
     }
+  }
+
+  // AK. ESPN's match summary on Dossier open (consumers slice 2, the plan's "Last 5 matches" and "Head-to-head meetings"): the REAL captures of 2026-12-03 through the relay's /espn-summary route, the
+  // Rams v Chiefs and Spurs v Fulham slate rows cut out with scripts/subset-fixture.mjs. Values are read from the capture files by a one-off script, not through the decoder. What this proves: both
+  // blocks with their source, one request per game and only when its Dossier opens, a second look asks nothing, a summary of the other way round is refused, a row with no team ids asks nothing, and
+  // every failure is named in the block's own words.
+  {
+    const NFLID = 'NFL_2026-12-03_e401873096', EPLID = 'EPL_2026-12-03_e401878749'
+    const nflBody = fx('context-2026-12-03-nfl-subset.json'), eplBody = fx('context-2026-12-03-epl-subset.json')
+    const read = P => P.page.evaluate(() => {
+      const q = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)
+      const recent = q('dossier-recent-games'), h2h = q('dossier-h2h')
+      return {
+        recent: recent ? { title: recent.querySelector('h3')?.textContent ?? '', rows: [...recent.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: recent.querySelector('.dossier__source')?.textContent ?? '' } : null,
+        h2h: h2h ? { title: h2h.querySelector('h3')?.textContent ?? '', sentence: h2h.querySelector('p.dossier__line')?.textContent ?? '', lines: [...h2h.querySelectorAll('li')].map(li => li.textContent), source: h2h.querySelector('.dossier__source')?.textContent ?? '' } : null,
+        recentNote: q('dossier-recent-games-cannot')?.textContent ?? '', h2hNote: q('dossier-h2h-cannot')?.textContent ?? '', open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
+    const summariesAsked = P => P.seen.map(u => new URL(u)).filter(u => u.pathname.startsWith('/espn-summary/')).map(u => u.pathname + u.search)
+    const dossier = async (id, body, opts = {}, day = '2026-12-03', keep = false) => {
+      const P = await open(`/?date=${day}&game=${id}`, { lens: 'board', contextBody: body, ...opts }); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(900)
+      const r = await read(P); const out = { ...r, asked: summariesAsked(P), errors: P.errors, P: keep ? P : null }
+      if (!keep) await P.page.close()
+      return out
+    }
+    const rams = await dossier(NFLID, nflBody, { summary: true }, '2026-12-03', true)
+    check('NFL Dossier: Last five games gives each club\'s results oldest first, record, scored-conceded and latest game, from ESPN\'s match summary',
+      rams.open && rams.recent?.title === 'Last five games' && JSON.stringify(rams.recent?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Results (oldest first)', 'W W W W W', 'L W W W L'], ['Record', '5-0', '3-2'], ['Scored-conceded', '139-62', '138-73'],
+        ['Latest game', 'W 26-13 vs Green Bay Packers (2026-11-26, NFL)', 'L 10-13 @ Buffalo Bills (2026-11-27, NFL)']]) && rams.recent?.source === 'Source: ESPN match summary', JSON.stringify(rams.recent))
+    check('NFL Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words and draws no meetings',
+      rams.h2h === null && rams.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && rams.recentNote === '', JSON.stringify({ h2h: rams.h2h, note: rams.h2hNote }))
+    check('the summary is asked for once, for this game\'s league and event, and the page has no error', JSON.stringify(rams.asked) === JSON.stringify(['/espn-summary/sports/football/nfl/summary?event=401873096']) && rams.errors.length === 0, JSON.stringify({ asked: rams.asked, errors: rams.errors }))
+    // a second look at the same game asks nothing: close the Dossier and open it again from its card
+    await rams.P.page.click('[data-testid="dossier-close"]'); await rams.P.page.waitForTimeout(300)
+    await rams.P.page.evaluate(id => document.querySelector(`[data-inspect-btn="${id}"]`).click(), NFLID); await rams.P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 8000 }).catch(() => {}); await rams.P.page.waitForTimeout(600)
+    const again = await read(rams.P)
+    check('a second look at the same game asks nothing more, and draws the same block', summariesAsked(rams.P).length === 1 && again.open && JSON.stringify(again.recent?.rows) === JSON.stringify(rams.recent?.rows) && rams.P.errors.length === 0, JSON.stringify({ asked: summariesAsked(rams.P), open: again.open }))
+    await rams.P.page.close()
+    const spurs = await dossier(EPLID, eplBody, { summary: true })
+    check('EPL Dossier: Last five games gives Tottenham\'s W W L W W and Fulham\'s L D D D L as wins-draws-losses, with goals scored-conceded and the latest game with its competition',
+      JSON.stringify(spurs.recent?.rows) === JSON.stringify([['', 'Spurs', 'Fulham'], ['Results (oldest first)', 'W W L W W', 'L D D D L'], ['Record', '4-0-1', '0-3-2'], ['Scored-conceded', '8-1', '4-6'],
+        ['Latest game', 'W 2-0 @ Sunderland (2026-11-29, Premier League)', 'L 1-2 vs AFC Bournemouth (2026-11-29, Premier League)']]) && spurs.recent?.source === 'Source: ESPN match summary' && spurs.recentNote === '', JSON.stringify(spurs.recent))
+    check('EPL Dossier: Head to head gives ESPN\'s own sentence and the five meetings newest first, home side and score first, with the competition',
+      spurs.h2h?.title === 'Head to head' && spurs.h2h?.sentence === 'FUL leads series 4-0-1' && JSON.stringify(spurs.h2h?.lines) === JSON.stringify(['2026-03-01 · Fulham 2-1 Tottenham Hotspur · 2025-26 English Premier League', '2025-11-29 · Tottenham Hotspur 1-2 Fulham · 2025-26 English Premier League',
+        '2025-03-16 · Fulham 2-0 Tottenham Hotspur · 2024-25 English Premier League', '2024-12-01 · Tottenham Hotspur 1-1 Fulham · 2024-25 English Premier League', '2024-03-16 · Fulham 3-0 Tottenham Hotspur · 2023-24 English Premier League'])
+        && spurs.h2h?.source === 'Source: ESPN match summary' && spurs.h2hNote === '' && JSON.stringify(spurs.asked) === JSON.stringify(['/espn-summary/sports/soccer/eng.1/summary?event=401878749']) && spurs.errors.length === 0, JSON.stringify(spurs.h2h))
+    // a summary that arrives AFTER the Dossier is open (the 2.5 s delay is longer than every other feed's answer): the blocks first say it is being read, then draw by themselves when it lands. With the
+    // summary landing first, the other feeds' redraws would draw it anyway, so only this order needs the pull's own redraw (found by Rule 90 on 2026-12-04: dropping that redraw left every check green).
+    {
+      const late = await open(`/?date=2026-12-03&game=${EPLID}`, { lens: 'board', contextBody: eplBody, summary: true, summaryDelay: 2500, waitUntil: 'domcontentloaded' }); await late.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await late.page.waitForTimeout(900)
+      const early = await read(late)
+      await late.page.waitForSelector('#inspector-drawer [data-testid="dossier-recent-games"]', { timeout: 8000 }).catch(() => {})
+      const after = await read(late)
+      check('a Dossier open before its summary arrives says "reading it now" in both blocks, then draws both by itself when the summary lands, and asks once',
+        early.recent === null && early.recentNote === 'Last five games unavailable: ESPN match summary (reading it now)' && early.h2hNote === 'Head to head unavailable: ESPN match summary (reading it now)'
+          && after.recent?.rows.length === 5 && after.recentNote === '' && after.h2h?.lines.length === 5 && after.h2hNote === '' && summariesAsked(late).length === 1 && late.errors.length === 0,
+        JSON.stringify({ early: [early.recentNote, early.h2hNote], after: [after.recent?.rows.length, after.recentNote, after.h2h?.lines.length], asked: summariesAsked(late).length }))
+      await late.page.close()
+    }
+    // a finished NFL game: ESPN drops lastFiveGames after the game and the capture has no seasonseries either (the Buccaneers v Panthers capture, 401873094)
+    const finished = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) { g.espn_event_id = '401873094'; g.home = 'Buccaneers'; g.away = 'Panthers'; g.home_team_id = '27'; g.away_team_id = '29' } return JSON.stringify(b) })()
+    const fin = await dossier(NFLID, finished, { summary: true })
+    check('a finished NFL game, whose summary carries neither key, says so in ESPN\'s words in both blocks and draws neither',
+      fin.recent === null && fin.h2h === null && fin.recentNote === 'Last five games unavailable: ESPN match summary (ESPN\'s summary carries no lastFiveGames)' && fin.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && fin.errors.length === 0, JSON.stringify({ note: fin.recentNote, h2h: fin.h2hNote }))
+    // a summary of the clubs the other way round is refused, not drawn under the wrong names
+    const swapped = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) [g.home_team_id, g.away_team_id] = [g.away_team_id, g.home_team_id]; return JSON.stringify(b) })()
+    const sw = await dossier(NFLID, swapped, { summary: true })
+    check('a summary whose home club is the slate row\'s away club is refused in both blocks, naming both pairs, and draws no table',
+      sw.recent === null && sw.h2h === null && sw.recentNote === 'Last five games unavailable: ESPN match summary (ESPN\'s summary is Los Angeles Rams (14) at home against Kansas City Chiefs (12), not the slate row\'s clubs (home 12, away 14))'
+        && sw.h2hNote.startsWith('Head to head unavailable: ESPN match summary (ESPN\'s summary is Los Angeles Rams (14) at home') && sw.errors.length === 0, JSON.stringify({ recent: sw.recent, note: sw.recentNote }))
+    // a row with no team ids is not read: no request, and a note that says why (the 2026-10-10 capture predates the ids)
+    const noIds = await dossier('EPL_2026-10-10_e401879268', fx('context-2026-10-10-subset.json'), { summary: true }, '2026-10-10')
+    check('a slate row with no team ids makes no request and says why in both blocks',
+      noIds.asked.length === 0 && noIds.recent === null && noIds.h2h === null && noIds.recentNote === 'Last five games unavailable: ESPN match summary (the slate row carries no team ids to match ESPN\'s clubs against)'
+        && noIds.h2hNote === 'Head to head unavailable: ESPN match summary (the slate row carries no team ids to match ESPN\'s clubs against)' && noIds.errors.length === 0, JSON.stringify({ asked: noIds.asked, note: noIds.recentNote }))
+    // a sport with no probed summary route asks nothing and draws neither block nor note
+    const nba = await dossier('NBA_2026-10-10_e401902645', fx('context-2026-10-10-subset.json'), { summary: true }, '2026-10-10')
+    check('an NBA game (no probed summary route) makes no request and draws neither block nor note', nba.open && nba.asked.length === 0 && nba.recent === null && nba.h2h === null && nba.recentNote === '' && nba.h2hNote === '' && nba.errors.length === 0, JSON.stringify({ asked: nba.asked }))
+    // the pull is on Dossier open only: a slate with a Dossier never opened asks for no summary
+    {
+      const none = await open('/?date=2026-12-03', { lens: 'board', contextBody: nflBody, summary: true }); await none.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await none.page.waitForTimeout(600)
+      check('a slate whose Dossier is never opened asks for no summary', summariesAsked(none).length === 0 && none.errors.length === 0, JSON.stringify(summariesAsked(none)))
+      await none.page.close()
+    }
+    const down = await dossier(NFLID, nflBody, { summary: 'fail' })
+    check('when the summary fails (a 500) both blocks say so in their own words, draw no numbers, and the page has no error',
+      down.recent === null && down.h2h === null && /^Last five games unavailable: ESPN match summary \(.+\)$/.test(down.recentNote) && /^Head to head unavailable: ESPN match summary \(.+\)$/.test(down.h2hNote) && down.errors.length === 0, JSON.stringify({ r: down.recentNote, h: down.h2hNote }))
   }
 
   console.log(`\n${pass}/${total} checks passed`)

@@ -841,7 +841,12 @@ type Game =
       /// game rows". Read by the soccer card's lineup disclosure
       /// (docs/CC-CMD-2026-10-27-lineups-on-game-cards.md).
       BsdEventId: string option
-      FinalizedAt: string option }
+      FinalizedAt: string option
+      /// ESPN's team ids for the two sides (`home_team_id`, `away_team_id`), which the relay serves on every row that carries an `espn_event_id` (306 of 306 rows over the
+      /// 2026-11-27..12-06 captures; MLS rows with no ESPN event have neither). `None` is absent or null, never an empty id. What reads them: the ESPN match summary, which is
+      /// matched to the slate row by these ids so a summary of the other way round, or of another game, is refused rather than drawn under the wrong clubs.
+      HomeTeamId: string option
+      AwayTeamId: string option }
 
 /// A row from the relay's `briefs` table.
 ///
@@ -1228,7 +1233,9 @@ let gameDecoder : Decoder<Game> =
           // and a JSON null as None, so "not joined" is one state however the
           // relay said it, and a null is never turned into an empty id.
           BsdEventId = get.Optional.Field "bsd_event_id" Decode.string
-          FinalizedAt = get.Optional.Field "finalized_at" Decode.string })
+          FinalizedAt = get.Optional.Field "finalized_at" Decode.string
+          HomeTeamId = get.Optional.Field "home_team_id" Decode.string
+          AwayTeamId = get.Optional.Field "away_team_id" Decode.string })
 
 let briefDecoder : Decoder<Brief> =
     Decode.object (fun get ->
