@@ -1,5 +1,5 @@
 {
- "capturedAt": "2026-12-04T12:25:08.638Z",
+ "capturedAt": "2026-12-04T12:32:17.043Z",
  "coverage": {
   "days": [
    "2026-11-26",
@@ -22,7 +22,7 @@
    "CFB": 72,
    "CBB": 307
   },
-  "note": "slate window 2026-11-26..2026-12-10 (15 days): CFB 72 rows (18 with both team ids), CBB 307 rows (307 with both team ids); summaries: CFB 8 of 8 answered, 0 with seasonseries, 0 with lastFiveGames; CBB 8 of 8 answered, 0 with seasonseries, 0 with lastFiveGames (the first 8 slate rows with an event id per sport, not every game)"
+  "note": "slate window 2026-11-26..2026-12-10 (15 days): CFB 72 rows (18 with both team ids), CBB 307 rows (307 with both team ids); summaries: CFB 7 of 7 answered, 0 with seasonseries, 5 with lastFiveGames; CBB 10 of 10 answered, 0 with seasonseries, 8 with lastFiveGames (per sport: up to 8 not-yet-finalized slate rows, nearest day first, and up to 2 finals; not every game)"
  },
  "perDay": [
   {
@@ -1915,32 +1915,147 @@
     "bytes": 29,
     "body": "ESPN Summary path not allowed"
    },
-   "requested": 8,
-   "answered": 8,
+   "requested": 7,
+   "answered": 7,
    "withSeasonseries": 0,
-   "withLastFiveGames": 0,
+   "withLastFiveGames": 5,
    "results": [
     {
-     "day": "2026-11-26",
-     "id": "401856879",
-     "game": "TCU @ Texas Tech",
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401869535",
+     "game": "Jax State @ Liberty",
      "status": 200,
-     "bytes": 582169,
-     "state": "STATUS_FINAL",
+     "bytes": 120076,
+     "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
       "format",
       "gameInfo",
-      "drives",
+      "lastFiveGames",
       "leaders",
       "broadcasts",
       "pickcenter",
       "odds",
       "againstTheSpread",
-      "scoringPlays",
-      "news",
+      "predictor",
       "winprobability",
-      "article",
+      "news",
+      "ticketsInfo",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "LIB",
+       "events": 5
+      },
+      {
+       "team": "JXST",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "2335",
+       "abbreviation": "LIB",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "55",
+       "abbreviation": "JXST",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401869546",
+     "game": "Louisiana Tech @ GA Southern",
+     "status": 200,
+     "bytes": 123945,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "winprobability",
+      "predictor",
+      "news",
+      "ticketsInfo",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "GASO",
+       "events": 5
+      },
+      {
+       "team": "LT",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "290",
+       "abbreviation": "GASO",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "2348",
+       "abbreviation": "LT",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401869533",
+     "game": "Texas Tech @ Utah",
+     "status": 200,
+     "bytes": 129402,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "winprobability",
+      "predictor",
+      "news",
+      "ticketsInfo",
       "videos",
       "header",
       "wallclockAvailable",
@@ -1949,31 +2064,155 @@
      ],
      "hasSeasonseries": false,
      "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "UTAH",
+       "events": 5
+      },
+      {
+       "team": "TTU",
+       "events": 5
+      }
+     ],
      "competitors": [
+      {
+       "id": "254",
+       "abbreviation": "UTAH",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
       {
        "id": "2641",
        "abbreviation": "TTU",
-       "homeAway": "home",
-       "winner": true,
-       "score": "48"
-      },
-      {
-       "id": "2628",
-       "abbreviation": "TCU",
        "homeAway": "away",
-       "winner": false,
-       "score": "27"
+       "winner": null,
+       "score": null
       }
      ]
     },
     {
-     "day": "2026-11-27",
-     "id": "401856762",
-     "game": "Mississippi St @ Ole Miss",
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401869542",
+     "game": "San Diego St @ Boise St",
      "status": 200,
-     "bytes": 534614,
+     "bytes": 118416,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "header",
+      "predictor",
+      "winprobability",
+      "wallclockAvailable",
+      "ticketsInfo",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "BOIS",
+       "events": 5
+      },
+      {
+       "team": "SDSU",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "68",
+       "abbreviation": "BOIS",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "21",
+       "abbreviation": "SDSU",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401874049",
+     "game": "N Dakota St @ New Mexico",
+     "status": 200,
+     "bytes": 120142,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "predictor",
+      "winprobability",
+      "header",
+      "wallclockAvailable",
+      "ticketsInfo",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "UNM",
+       "events": 5
+      },
+      {
+       "team": "NDSU",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "167",
+       "abbreviation": "UNM",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "2449",
+       "abbreviation": "NDSU",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-11-28",
+     "rowState": "final",
+     "id": "401858314",
+     "game": "Notre Dame @ Syracuse",
+     "status": 200,
+     "bytes": 539682,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -1986,8 +2225,8 @@
       "odds",
       "againstTheSpread",
       "news",
-      "header",
       "scoringPlays",
+      "header",
       "winprobability",
       "article",
       "videos",
@@ -2001,123 +2240,28 @@
      "lastFiveGames": null,
      "competitors": [
       {
-       "id": "145",
-       "abbreviation": "MISS",
+       "id": "183",
+       "abbreviation": "SYR",
        "homeAway": "home",
-       "winner": true,
-       "score": "41"
-      },
-      {
-       "id": "344",
-       "abbreviation": "MSST",
-       "homeAway": "away",
        "winner": false,
        "score": "17"
-      }
-     ]
-    },
-    {
-     "day": "2026-11-27",
-     "id": "401862840",
-     "game": "Tulsa @ UTSA",
-     "status": 200,
-     "bytes": 512237,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "drives",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "article",
-      "scoringPlays",
-      "videos",
-      "news",
-      "winprobability",
-      "header",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "2636",
-       "abbreviation": "UTSA",
-       "homeAway": "home",
-       "winner": true,
-       "score": "28"
       },
       {
-       "id": "202",
-       "abbreviation": "TLSA",
-       "homeAway": "away",
-       "winner": false,
-       "score": "22"
-      }
-     ]
-    },
-    {
-     "day": "2026-11-27",
-     "id": "401866472",
-     "game": "Buffalo @ Akron",
-     "status": 200,
-     "bytes": 409075,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "drives",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "scoringPlays",
-      "news",
-      "winprobability",
-      "header",
-      "article",
-      "videos",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "2006",
-       "abbreviation": "AKR",
-       "homeAway": "home",
-       "winner": false,
-       "score": "9"
-      },
-      {
-       "id": "2084",
-       "abbreviation": "BUFF",
+       "id": "87",
+       "abbreviation": "ND",
        "homeAway": "away",
        "winner": true,
-       "score": "17"
+       "score": "52"
       }
      ]
     },
     {
-     "day": "2026-11-27",
-     "id": "401866473",
-     "game": "Toledo @ Ohio",
+     "day": "2026-11-28",
+     "rowState": "final",
+     "id": "401858311",
+     "game": "Boston College @ Miami",
      "status": 200,
-     "bytes": 568707,
+     "bytes": 526051,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -2145,162 +2289,18 @@
      "lastFiveGames": null,
      "competitors": [
       {
-       "id": "195",
-       "abbreviation": "OHIO",
-       "homeAway": "home",
-       "winner": false,
-       "score": "31"
-      },
-      {
-       "id": "2649",
-       "abbreviation": "TOL",
-       "homeAway": "away",
-       "winner": true,
-       "score": "34"
-      }
-     ]
-    },
-    {
-     "day": "2026-11-27",
-     "id": "401858536",
-     "game": "Nebraska @ Iowa",
-     "status": 200,
-     "bytes": 484276,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "drives",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "scoringPlays",
-      "news",
-      "header",
-      "winprobability",
-      "article",
-      "videos",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "2294",
-       "abbreviation": "IOWA",
+       "id": "2390",
+       "abbreviation": "MIA",
        "homeAway": "home",
        "winner": true,
-       "score": "31"
+       "score": "45"
       },
       {
-       "id": "158",
-       "abbreviation": "NEB",
+       "id": "103",
+       "abbreviation": "BC",
        "homeAway": "away",
        "winner": false,
-       "score": "7"
-      }
-     ]
-    },
-    {
-     "day": "2026-11-27",
-     "id": "401869930",
-     "game": "App State @ South Alabama",
-     "status": 200,
-     "bytes": 515245,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "drives",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "scoringPlays",
-      "news",
-      "winprobability",
-      "article",
-      "videos",
-      "header",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "6",
-       "abbreviation": "USA",
-       "homeAway": "home",
-       "winner": true,
-       "score": "20"
-      },
-      {
-       "id": "2026",
-       "abbreviation": "APP",
-       "homeAway": "away",
-       "winner": false,
-       "score": "13"
-      }
-     ]
-    },
-    {
-     "day": "2026-11-27",
-     "id": "401856759",
-     "game": "Florida @ Florida St",
-     "status": 200,
-     "bytes": 562853,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "drives",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "scoringPlays",
-      "news",
-      "winprobability",
-      "header",
-      "article",
-      "videos",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "52",
-       "abbreviation": "FSU",
-       "homeAway": "home",
-       "winner": false,
-       "score": "10"
-      },
-      {
-       "id": "57",
-       "abbreviation": "FLA",
-       "homeAway": "away",
-       "winner": true,
-       "score": "26"
+       "score": "11"
       }
      ]
     }
@@ -2312,22 +2312,81 @@
     "bytes": 29,
     "body": "ESPN Summary path not allowed"
    },
-   "requested": 8,
-   "answered": 8,
+   "requested": 10,
+   "answered": 10,
    "withSeasonseries": 0,
-   "withLastFiveGames": 0,
+   "withLastFiveGames": 8,
    "results": [
     {
-     "day": "2026-12-01",
-     "id": "401917906",
-     "game": "S Indiana @ West Georgia",
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401926079",
+     "game": "Jarvis Chrstn @ Prairie View",
      "status": 200,
-     "bytes": 390528,
-     "state": "STATUS_FINAL",
+     "bytes": 72691,
+     "state": "STATUS_SCHEDULED",
      "topKeys": [
       "boxscore",
       "format",
       "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "predictor",
+      "news",
+      "winprobability",
+      "header",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "PV",
+       "events": 5
+      },
+      {
+       "team": "JVCU",
+       "events": 0
+      }
+     ],
+     "competitors": [
+      {
+       "id": "2504",
+       "abbreviation": "PV",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "2299",
+       "abbreviation": "JVCU",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401911314",
+     "game": "Brown @ Bryant",
+     "status": 200,
+     "bytes": 114154,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
       "leaders",
       "broadcasts",
       "pickcenter",
@@ -2336,320 +2395,404 @@
       "news",
       "article",
       "videos",
-      "plays",
-      "winprobability",
       "header",
       "wallclockAvailable",
+      "winprobability",
+      "predictor",
+      "ticketsInfo",
       "meta",
       "standings"
      ],
      "hasSeasonseries": false,
      "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
       {
-       "id": "2698",
-       "abbreviation": "WGA",
-       "homeAway": "home",
-       "winner": true,
-       "score": "84"
+       "team": "BRY",
+       "events": 5
       },
       {
-       "id": "88",
-       "abbreviation": "USI",
-       "homeAway": "away",
-       "winner": false,
-       "score": "68"
+       "team": "BRWN",
+       "events": 5
       }
-     ]
-    },
-    {
-     "day": "2026-12-01",
-     "id": "401928361",
-     "game": "Champ Chrstn @ Southern",
-     "status": 200,
-     "bytes": 344646,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "news",
-      "plays",
-      "winprobability",
-      "header",
-      "article",
-      "videos",
-      "wallclockAvailable",
-      "meta",
-      "standings"
      ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "2582",
-       "abbreviation": "SOU",
-       "homeAway": "home",
-       "winner": true,
-       "score": "109"
-      },
-      {
-       "id": "3134",
-       "abbreviation": "CHCC",
-       "homeAway": "away",
-       "winner": false,
-       "score": "57"
-      }
-     ]
-    },
-    {
-     "day": "2026-12-01",
-     "id": "401921159",
-     "game": "Wash Adventist @ NC A&T",
-     "status": 200,
-     "bytes": 353885,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "news",
-      "plays",
-      "winprobability",
-      "article",
-      "videos",
-      "header",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "2448",
-       "abbreviation": "NCAT",
-       "homeAway": "home",
-       "winner": true,
-       "score": "90"
-      },
-      {
-       "id": "50024",
-       "abbreviation": "WAU",
-       "homeAway": "away",
-       "winner": false,
-       "score": "67"
-      }
-     ]
-    },
-    {
-     "day": "2026-12-01",
-     "id": "401906785",
-     "game": "Boston College @ Georgia",
-     "status": 200,
-     "bytes": 400950,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "news",
-      "winprobability",
-      "plays",
-      "article",
-      "videos",
-      "header",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "61",
-       "abbreviation": "UGA",
-       "homeAway": "home",
-       "winner": true,
-       "score": "68"
-      },
-      {
-       "id": "103",
-       "abbreviation": "BC",
-       "homeAway": "away",
-       "winner": false,
-       "score": "61"
-      }
-     ]
-    },
-    {
-     "day": "2026-12-01",
-     "id": "401911819",
-     "game": "UNC Greensboro @ VMI",
-     "status": 200,
-     "bytes": 436561,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "news",
-      "plays",
-      "winprobability",
-      "header",
-      "article",
-      "videos",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "2678",
-       "abbreviation": "VMI",
-       "homeAway": "home",
-       "winner": true,
-       "score": "83"
-      },
-      {
-       "id": "2430",
-       "abbreviation": "UNCG",
-       "homeAway": "away",
-       "winner": false,
-       "score": "80"
-      }
-     ]
-    },
-    {
-     "day": "2026-12-01",
-     "id": "401923307",
-     "game": "Maine Augusta @ Maine",
-     "status": 200,
-     "bytes": 405079,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "news",
-      "plays",
-      "winprobability",
-      "header",
-      "videos",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
-     "competitors": [
-      {
-       "id": "311",
-       "abbreviation": "ME",
-       "homeAway": "home",
-       "winner": true,
-       "score": "97"
-      },
-      {
-       "id": "126890",
-       "abbreviation": "UMA",
-       "homeAway": "away",
-       "winner": false,
-       "score": "60"
-      }
-     ]
-    },
-    {
-     "day": "2026-12-01",
-     "id": "401929615",
-     "game": "Vassar @ Bryant",
-     "status": 200,
-     "bytes": 365899,
-     "state": "STATUS_FINAL",
-     "topKeys": [
-      "boxscore",
-      "format",
-      "gameInfo",
-      "leaders",
-      "broadcasts",
-      "pickcenter",
-      "odds",
-      "againstTheSpread",
-      "news",
-      "plays",
-      "winprobability",
-      "videos",
-      "header",
-      "wallclockAvailable",
-      "meta",
-      "standings"
-     ],
-     "hasSeasonseries": false,
-     "seasonseries": null,
-     "hasLastFiveGames": false,
-     "lastFiveGames": null,
      "competitors": [
       {
        "id": "2803",
        "abbreviation": "BRY",
        "homeAway": "home",
-       "winner": true,
-       "score": "88"
+       "winner": null,
+       "score": null
       },
       {
-       "id": "185",
-       "abbreviation": "VC",
+       "id": "225",
+       "abbreviation": "BRWN",
        "homeAway": "away",
-       "winner": false,
-       "score": "55"
+       "winner": null,
+       "score": null
       }
      ]
     },
     {
-     "day": "2026-12-01",
-     "id": "401920683",
-     "game": "Columbia @ St John's",
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401911708",
+     "game": "Grambling @ Tennessee St",
      "status": 200,
-     "bytes": 393798,
+     "bytes": 114581,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "winprobability",
+      "predictor",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "TNST",
+       "events": 5
+      },
+      {
+       "team": "GRAM",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "2634",
+       "abbreviation": "TNST",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "2755",
+       "abbreviation": "GRAM",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401924706",
+     "game": "Columbia @ New Haven",
+     "status": 200,
+     "bytes": 114081,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "predictor",
+      "winprobability",
+      "ticketsInfo",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "NHVN",
+       "events": 5
+      },
+      {
+       "team": "COLU",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "2441",
+       "abbreviation": "NHVN",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "171",
+       "abbreviation": "COLU",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401920925",
+     "game": "Mount St Marys @ Niagara",
+     "status": 200,
+     "bytes": 112063,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "predictor",
+      "winprobability",
+      "news",
+      "ticketsInfo",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "NIA",
+       "events": 5
+      },
+      {
+       "team": "MSM",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "315",
+       "abbreviation": "NIA",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "116",
+       "abbreviation": "MSM",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401909569",
+     "game": "Harvard @ Duke",
+     "status": 200,
+     "bytes": 123157,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "predictor",
+      "winprobability",
+      "ticketsInfo",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "DUKE",
+       "events": 5
+      },
+      {
+       "team": "HARV",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "150",
+       "abbreviation": "DUKE",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "108",
+       "abbreviation": "HARV",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401909801",
+     "game": "Kansas St @ Seton Hall",
+     "status": 200,
+     "bytes": 126799,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "winprobability",
+      "news",
+      "predictor",
+      "ticketsInfo",
+      "header",
+      "article",
+      "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "HALL",
+       "events": 5
+      },
+      {
+       "team": "KSU",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "2550",
+       "abbreviation": "HALL",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "2306",
+       "abbreviation": "KSU",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-04",
+     "rowState": "open",
+     "id": "401913532",
+     "game": "UConn @ Illinois",
+     "status": 200,
+     "bytes": 128530,
+     "state": "STATUS_SCHEDULED",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "lastFiveGames",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "article",
+      "videos",
+      "header",
+      "wallclockAvailable",
+      "predictor",
+      "winprobability",
+      "meta",
+      "ticketsInfo",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": true,
+     "lastFiveGames": [
+      {
+       "team": "ILL",
+       "events": 5
+      },
+      {
+       "team": "CONN",
+       "events": 5
+      }
+     ],
+     "competitors": [
+      {
+       "id": "356",
+       "abbreviation": "ILL",
+       "homeAway": "home",
+       "winner": null,
+       "score": null
+      },
+      {
+       "id": "41",
+       "abbreviation": "CONN",
+       "homeAway": "away",
+       "winner": null,
+       "score": null
+      }
+     ]
+    },
+    {
+     "day": "2026-12-03",
+     "rowState": "final",
+     "id": "401916292",
+     "game": "W Illinois @ Indiana",
+     "status": 200,
+     "bytes": 390138,
      "state": "STATUS_FINAL",
      "topKeys": [
       "boxscore",
@@ -2661,10 +2804,58 @@
       "odds",
       "againstTheSpread",
       "news",
-      "winprobability",
       "plays",
+      "winprobability",
+      "header",
       "article",
       "videos",
+      "wallclockAvailable",
+      "meta",
+      "standings"
+     ],
+     "hasSeasonseries": false,
+     "seasonseries": null,
+     "hasLastFiveGames": false,
+     "lastFiveGames": null,
+     "competitors": [
+      {
+       "id": "84",
+       "abbreviation": "IU",
+       "homeAway": "home",
+       "winner": true,
+       "score": "88"
+      },
+      {
+       "id": "2710",
+       "abbreviation": "WIU",
+       "homeAway": "away",
+       "winner": false,
+       "score": "57"
+      }
+     ]
+    },
+    {
+     "day": "2026-12-03",
+     "rowState": "final",
+     "id": "401920696",
+     "game": "Princeton @ Vermont",
+     "status": 200,
+     "bytes": 351929,
+     "state": "STATUS_FINAL",
+     "topKeys": [
+      "boxscore",
+      "format",
+      "gameInfo",
+      "leaders",
+      "broadcasts",
+      "pickcenter",
+      "odds",
+      "againstTheSpread",
+      "news",
+      "article",
+      "videos",
+      "winprobability",
+      "plays",
       "header",
       "wallclockAvailable",
       "meta",
@@ -2676,18 +2867,18 @@
      "lastFiveGames": null,
      "competitors": [
       {
-       "id": "2599",
-       "abbreviation": "SJU",
+       "id": "261",
+       "abbreviation": "UVM",
        "homeAway": "home",
-       "winner": true,
-       "score": "92"
+       "winner": false,
+       "score": "73"
       },
       {
-       "id": "171",
-       "abbreviation": "COLU",
+       "id": "163",
+       "abbreviation": "PRIN",
        "homeAway": "away",
-       "winner": false,
-       "score": "57"
+       "winner": true,
+       "score": "78"
       }
      ]
     }
