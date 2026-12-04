@@ -97,11 +97,21 @@ The last row is the coverage limit, kept on purpose: the probe opens at most thr
 
 **A defect in my own harness, found and fixed:** the first versions of the `swap` and `tag` faults rewrote the DOM from inside the observer watching it, looped for ever, and hung two runs for 14 minutes before I looked. They are idempotent now and both runs came back FAIL as above.
 
-**NOT verified yet:** the deployed page (a runner run, below).
+**On the deployed page: `tonight-cfb-dossier-probe.yml` run 47446803782 on `ae270ef`, success (record commit `fcfaff1`, `outbox/tonight-cfb-dossier-probe-latest.json`), verdict PASS.** Read back from the committed record, not from the run's log. The runner's own self-test and the 26-mutant harness ran first and passed. The deployed page was `88372916877b9b6e2d3ac4845e081f06c2cd280b` (`8837291`; `ae270ef` changed scripts only, so no deploy followed). Both games opened carry `ratings: ROWS-MATCH` and `stats: STATS-MATCH` against the relay's own board:
+
+| game (2026-12-04) | Stats ELO | SP+ RATING | SP+ RANK | FPI | tag |
+|---|---|---|---|---|---|
+| Liberty v Jax State | `Jax State: 1497 \| Liberty: 1819` | `+5.1 \| +19.7` | `#49 \| #14` | `-5.1 \| +4.4` | CollegeFootballData.com |
+| GA Southern v Louisiana Tech | `Louisiana Tech: 1549 \| GA Southern: 1723` | `+3.8 \| +7.8` | `#53 \| #41` | `-0.1 \| +2.5` | CollegeFootballData.com |
+
+The visitor is named first in every cell, as the probe's oracle demands, and the Stats tab held 28 cards for that day.
+
+**Coverage as the record prints it (Rule 91):** 2 of 74 CFB rows opened over 12 days (2026-11-24 to 2026-12-05), not the three the probe allows, because it opens a no-vendor-team game first and none of the 74 rows had one. NOT checked live: every other CFB game, the Stats card's standings and points rows, a side the vendor has no team for and a value the vendor did not send (both held only by the suite, the browser gate's real board has neither, and the dry run's derived boards above), other sports, other browsers, phone widths.
 
 ## Landed
 
 - `ee11cfc` (capture script, harness, workflow), `b16d285` (the capture, written by the runner), `8837291` (the gate reads the real board; the clock fix).
+- `ae270ef` (the page probe also reads the Stats tab), `fcfaff1` (the runner's record of run 47446803782, PASS). Local gate on the staged tree before `ae270ef`: `confidence 100% (14 of 14 rows) PASS`, browser row 283 s.
 - Local gate on the staged tree before `8837291`: `confidence 100% (14 of 14 rows) PASS` (`PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`; the browser row took 283 s).
 - On a runner: `verify.yml` run 47438137497 on `8837291`: success.
 - Relay docs corrected in field-relay-nba `d088aa9` (HANDOFF, the cfbd source-probe session doc, the cross-sport plan).
