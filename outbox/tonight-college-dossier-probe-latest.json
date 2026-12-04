@@ -1,5 +1,5 @@
 {
- "probedAt": "2026-12-04T15:15:42.284Z",
+ "probedAt": "2026-12-04T16:07:52.875Z",
  "days": [
   "2026-12-04",
   "2026-12-05"
@@ -37,7 +37,7 @@
   }
  },
  "coverage": "opened 2 of 147 college rows on the relay's slate for 2026-12-04 and 2026-12-05 (the first pickable row of each sport only; pickable = askable AND a card on the page: CFB 5 pickable, 5 drawn, 5 askable of 5 rows; CBB 62 pickable, 62 drawn, 142 askable of 142 rows). NOT checked: every other college game, live or finished games, other browsers.",
- "siteVersion": "949727155b887d94f8ea357ec85bf35cfbfef944",
+ "siteVersion": "07783e5680c9ed8e02dc677cf845a11d2f6352b7",
  "games": [
   {
    "sport": "CFB",
@@ -90,29 +90,9 @@
    },
    "requests": [
     {
-     "path": "/espn-standings/soccer/eng.2/standings",
+     "path": "/espn-summary/sports/football/college-football/summary?event=401869535",
      "status": 200,
-     "bytes": 88536
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
-    },
-    {
-     "path": "/espn-standings/soccer/esp.1/standings",
-     "status": 200,
-     "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/soccer/fra.1/standings",
-     "status": 200,
-     "bytes": 63247
+     "bytes": 124848
     },
     {
      "path": "/espn-standings/soccer/ita.1/standings",
@@ -120,9 +100,34 @@
      "bytes": 68521
     },
     {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
+     "path": "/espn-standings/basketball/nba/standings",
+     "status": 200,
+     "bytes": 165138
+    },
+    {
      "path": "/espn-standings/soccer/ger.1/standings",
      "status": 200,
      "bytes": 64188
+    },
+    {
+     "path": "/espn-standings/soccer/fra.1/standings",
+     "status": 200,
+     "bytes": 63247
+    },
+    {
+     "path": "/espn-standings/soccer/esp.1/standings",
+     "status": 200,
+     "bytes": 68509
+    },
+    {
+     "path": "/espn-standings/soccer/eng.2/standings",
+     "status": 200,
+     "bytes": 88536
     },
     {
      "path": "/espn-standings/football/college-football/standings",
@@ -133,11 +138,6 @@
      "path": "/espn-standings/basketball/mens-college-basketball/standings",
      "status": 200,
      "bytes": 6139108
-    },
-    {
-     "path": "/espn-summary/sports/football/college-football/summary?event=401869535",
-     "status": 200,
-     "bytes": 124848
     }
    ],
    "errors": []
@@ -150,11 +150,37 @@
    "away": "Harvard",
    "eventId": "401909569",
    "drawerOpen": true,
-   "klass": "NEITHER",
+   "klass": "ROWS",
    "read": {
-    "recent": null,
-    "recentSource": null,
-    "recentNote": "Last five games unavailable: ESPN match summary (Error at: `$.lastFiveGames.[0].events.[3]`\nThe following `failure` occurred with the decoder: event 401909568: atVs is \"vs\" but team 150 is the away side)",
+    "recent": [
+     [
+      "",
+      "Duke",
+      "Harvard"
+     ],
+     [
+      "Results (oldest first)",
+      "W L W W W",
+      "L W L L L"
+     ],
+     [
+      "Record",
+      "4-1",
+      "1-4"
+     ],
+     [
+      "Scored-conceded",
+      "397-346",
+      "326-338"
+     ],
+     [
+      "Latest game",
+      "W 74-63 @ Florida Gators (2026-12-02, NCAAM)",
+      "L 48-55 @ New Hampshire Wildcats (2026-12-02, NCAAM)"
+     ]
+    ],
+    "recentSource": "Source: ESPN match summary",
+    "recentNote": "",
     "h2hBlock": false,
     "h2hNote": "Head to head unavailable: ESPN match summary (ESPN's summary carries no seasonseries)",
     "standings": 7,
@@ -172,14 +198,9 @@
      "bytes": 88536
     },
     {
-     "path": "/espn-standings/soccer/esp.1/standings",
+     "path": "/espn-standings/soccer/fra.1/standings",
      "status": 200,
-     "bytes": 68509
-    },
-    {
-     "path": "/espn-standings/basketball/nba/standings",
-     "status": 200,
-     "bytes": 165138
+     "bytes": 63247
     },
     {
      "path": "/espn-standings/soccer/ger.1/standings",
@@ -187,9 +208,9 @@
      "bytes": 64188
     },
     {
-     "path": "/espn-standings/soccer/ita.1/standings",
+     "path": "/espn-standings/basketball/nba/standings",
      "status": 200,
-     "bytes": 68521
+     "bytes": 165138
     },
     {
      "path": "/espn-standings/basketball/nba/standings",
@@ -197,28 +218,33 @@
      "bytes": 165138
     },
     {
-     "path": "/espn-standings/soccer/fra.1/standings",
+     "path": "/espn-standings/soccer/esp.1/standings",
      "status": 200,
-     "bytes": 63247
+     "bytes": 68509
     },
     {
-     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "path": "/espn-standings/soccer/ita.1/standings",
      "status": 200,
-     "bytes": 6139108
+     "bytes": 68521
     },
     {
      "path": "/espn-summary/sports/basketball/mens-college-basketball/summary?event=401909569",
      "status": 200,
-     "bytes": 123156
+     "bytes": 123155
     },
     {
      "path": "/espn-standings/football/college-football/standings",
      "status": 200,
      "bytes": 2590530
+    },
+    {
+     "path": "/espn-standings/basketball/mens-college-basketball/standings",
+     "status": 200,
+     "bytes": 6139108
     }
    ],
    "errors": []
   }
  ],
- "verdict": "FAIL"
+ "verdict": "PASS"
 }
