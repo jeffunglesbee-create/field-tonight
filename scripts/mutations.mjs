@@ -7028,8 +7028,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-is-pinned",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says it was pinned to a capture",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7037,8 +7037,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-standings-failed",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says its standings failed",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -8585,8 +8585,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-nomatchup-soccer-answered",
   "file": "src/StatsView.fs",
   "claim": "nothing read is an empty answer from the tables",
-  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes",
   "origin": "field-tonight"
  },
@@ -9035,8 +9035,8 @@ export const MUTATIONS = [
   "id": "tonight-college-ratings-absences-collapsed",
   "file": "src/Splits.fs",
   "claim": "a value the vendor did not send is not said to be a team the vendor lacks",
-  "find": "| Some x -> f x |> Option.defaultValue \"not sent\"",
-  "replace": "| Some x -> f x |> Option.defaultValue \"not in the vendor's ratings\"",
+  "find": "| None -> \"not in the vendor's ratings\"\n                | Some x -> f x |> Option.defaultValue \"not sent\"",
+  "replace": "| None -> \"not in the vendor's ratings\"\n                | Some x -> f x |> Option.defaultValue \"not in the vendor's ratings\"",
   "caughtBy": "Ratings and poll (college basketball)",
   "origin": "field-tonight"
  },
@@ -9443,6 +9443,114 @@ export const MUTATIONS = [
   "find": "try decodeUriComponent raw with _ -> raw",
   "replace": "try decodeUriComponent (decodeUriComponent raw) with _ -> raw",
   "caughtBy": "queryParamFrom decodes once",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-missing-cfbd-key-tolerated",
+  "file": "src/Cfb.fs",
+  "claim": "an attached board whose side has no cfbd key reads as a side the vendor has no team for",
+  "find": "        if attached then get.Required.Field \"cfbd\" (Decode.option sideValues)\n        else get.Optional.Field \"cfbd\" sideValues)",
+  "replace": "        get.Optional.Field \"cfbd\" sideValues)",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-fractional-rank-truncated",
+  "file": "src/Cfb.fs",
+  "claim": "a fractional SP+ rank is truncated to a whole one instead of refused",
+  "find": "SpRank = get.Required.Field \"spRank\" (Decode.option LiveFeed.wholeScore)",
+  "replace": "SpRank = get.Required.Field \"spRank\" (Decode.option (Decode.float |> Decode.map int))",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-empty-credit-accepted",
+  "file": "src/Cfb.fs",
+  "claim": "an attached block with an empty credit line is accepted",
+  "find": "Attached(get.Required.Field \"credit\" words, get.Optional.Field \"at\" Decode.string)",
+  "replace": "Attached(get.Required.Field \"credit\" Decode.string, get.Optional.Field \"at\" Decode.string)",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-duplicate-event-kept",
+  "file": "src/Cfb.fs",
+  "claim": "one event listed twice silently keeps the second",
+  "find": "                if List.length (List.distinct ids) <> List.length ids then",
+  "replace": "                if false then",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-elo-shown-with-a-decimal",
+  "file": "src/Cfb.fs",
+  "claim": "an Elo is printed with a decimal instead of as a whole number",
+  "find": "let elo (n: float) : string = n.ToString(\"F0\")",
+  "replace": "let elo (n: float) : string = n.ToString(\"F1\")",
+  "caughtBy": "Ratings (college football): the vendor's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-positive-sign-dropped",
+  "file": "src/Cfb.fs",
+  "claim": "an SP+ rating or FPI above zero is printed without its plus sign",
+  "find": "let signed (n: float) : string = (if n >= 0.0 then \"+\" else \"\") + n.ToString(\"F1\")",
+  "replace": "let signed (n: float) : string = n.ToString(\"F1\")",
+  "caughtBy": "Ratings (college football): the vendor's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-rows-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "the Dossier's ratings rows put the visitor's number under the home team",
+  "find": "let row label (f: Cfb.SideValues option -> string) = { Label = label; Home = f v.Home; Away = f v.Away }",
+  "replace": "let row label (f: Cfb.SideValues option -> string) = { Label = label; Home = f v.Away; Away = f v.Home }",
+  "caughtBy": "Ratings (college football): the vendor's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-no-team-said-not-sent",
+  "file": "src/Splits.fs",
+  "claim": "a side the vendor has no team for says \"not sent\" instead of \"not in the vendor's ratings\"",
+  "find": "                let vendor (f: Cfb.SideValues -> string option) (s: Cfb.SideValues option) =\n                    match s with\n                    | None -> \"not in the vendor's ratings\"",
+  "replace": "                let vendor (f: Cfb.SideValues -> string option) (s: Cfb.SideValues option) =\n                    match s with\n                    | None -> \"not sent\"",
+  "caughtBy": "Ratings (college football): the vendor's",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-reason-dropped",
+  "file": "src/Splits.fs",
+  "claim": "the relay's reason for attaching no ratings is dropped from the note",
+  "find": "        | Cfb.NotAttached why -> Cannot(sprintf \"College football ratings (the relay attached none to this board: %s)\" why)",
+  "replace": "        | Cfb.NotAttached _ -> Cannot \"College football ratings (the relay attached none to this board)\"",
+  "caughtBy": "Ratings (college football) cannot be drawn",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-ratings-on-a-basketball-game",
+  "file": "src/Splits.fs",
+  "claim": "a basketball game is given football ratings",
+  "find": "    if g.Sport <> Sport.CFB then\n        NotApplicable",
+  "replace": "    if false then\n        NotApplicable",
+  "caughtBy": "Stats card, college football: the four ratings rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-stats-row-omitted",
+  "file": "src/StatsView.fs",
+  "claim": "the Stats card draws no football ratings rows",
+  "find": "              matchupRows game (fun _ -> true) (Splits.cfbValuesFor m.Cfb game)\n",
+  "replace": "",
+  "caughtBy": "Stats card, college football: the four ratings rows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-load-failure-said-attached-none",
+  "file": "src/Splits.fs",
+  "claim": "a college football board the page could not read is reported as 'the relay attached none', hiding that the page never read the relay's answer",
+  "find": "        | Cfb.NotLoaded why -> Cannot(sprintf \"College football ratings (the board did not load: %s)\" why)\n",
+  "replace": "        | Cfb.NotLoaded _ -> Cannot \"College football ratings (the relay attached none to this board)\"\n",
+  "caughtBy": "Ratings (college football) cannot be drawn without saying why",
   "origin": "field-tonight"
  }
 ]

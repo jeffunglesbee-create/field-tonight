@@ -540,3 +540,35 @@ let cbbValuesFor (overlay: Cbb.Overlay) (g: Game) : Outcome =
                   row "Net rank" (vendor (fun x -> x.NetRank |> Option.map (sprintf "#%d")))
                   row "AP poll" (fun s -> match s.PollRank with Some n -> sprintf "No. %d" n | None -> "unranked") ]
             )
+
+// ── College football: the vendor's Elo, SP+ and FPI, from the board the page already reads (item 4 of the relay's cross-sport plan, 2026-12-04) ──────────────────────────────────────────────
+//
+// The board (`Cfb.Overlay`, `/v2/games?sport=cfb`, read once per slate before the slate is drawn) carries per side the vendor's Elo, SP+ rating, SP+ rank and FPI, forwarded as sent. This is those numbers as the
+// Dossier's and the Stats card's rows, with the vendor's credit line as the source, which its terms ask to be shown beside the data. Two different absences are said differently: the vendor has no team for the
+// side (an FCS side: "not in the vendor's ratings"), or has the team and sent nothing for this value ("not sent"). When the relay attached nothing the reason it gave is said (`building`, `elo-429` ...), because
+// the first request of a season builds the join and can answer without values while it does.
+
+let cfbValuesFor (overlay: Cfb.Overlay) (g: Game) : Outcome =
+    if g.Sport <> Sport.CFB then
+        NotApplicable
+    else
+        match overlay.Block with
+        | Cfb.NotAttached why -> Cannot(sprintf "College football ratings (the relay attached none to this board: %s)" why)
+        | Cfb.NotServed -> Cannot "College football ratings (the relay attached none to this board)"
+        | Cfb.NotLoaded why -> Cannot(sprintf "College football ratings (the board did not load: %s)" why)
+        | Cfb.Attached(credit, _) ->
+            match Cfb.valuesFor overlay g with
+            | None -> Cannot "College football ratings (the board does not list this game)"
+            | Some v ->
+                let vendor (f: Cfb.SideValues -> string option) (s: Cfb.SideValues option) =
+                    match s with
+                    | None -> "not in the vendor's ratings"
+                    | Some x -> f x |> Option.defaultValue "not sent"
+                let row label (f: Cfb.SideValues option -> string) = { Label = label; Home = f v.Home; Away = f v.Away }
+                Splits(
+                    credit,
+                    [ row "Elo" (vendor (fun x -> x.Elo |> Option.map Cfb.elo))
+                      row "SP+ rating" (vendor (fun x -> x.SpRating |> Option.map Cfb.signed))
+                      row "SP+ rank" (vendor (fun x -> x.SpRank |> Option.map (sprintf "#%d")))
+                      row "FPI" (vendor (fun x -> x.Fpi |> Option.map Cfb.signed)) ]
+                )

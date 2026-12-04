@@ -708,6 +708,7 @@ let private EFL_LISTINGS_TIMEOUT_MS = 2500
 /// The college basketball board (`/v2/games?sport=cbb`): read once per slate load, and only for a slate with a CBB card. The relay answers from caches (its own KV join, ESPN's board cached at the edge), so a normal
 /// answer is fast; the bound is the page's own, longer than the EFL overlay's because without these values no CBB card is drawn at all.
 let private CBB_TIMEOUT_MS = 8000
+let private CFB_TIMEOUT_MS = 8000
 
 let private start () =
     promise {
@@ -795,6 +796,28 @@ let private start () =
                 match cbbResult with
                 | Ok overlay -> overlay
                 | Error _ -> Cbb.notServed
+
+            // College football (item 4 of field-relay-nba docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md): the board's vendor values (Elo, SP+, FPI), read ONCE per slate load and ONLY when the slate has a CFB card.
+            // Unlike the CBB board nothing here filters the slate: every CFB game is drawn whatever happens, and the Dossier and Stats rows say why they have no values (a board that did not load is a named reason there).
+            // A page pinned to a capture reads nothing.
+            let cfbWanted = games |> List.exists (fun g -> g.Sport = Sport.CFB)
+            let! cfbResult =
+                if not cfbWanted || (queryParam "data").IsSome then Promise.lift (Ok Cfb.notServed)
+                else
+                    promise {
+                        match FieldDay.ofIso (viewedDate ()) with
+                        | None -> return Error "the viewed date is not a day"
+                        | Some day ->
+                            let! r = Epoch.fetchText epoch CFB_TIMEOUT_MS (RELAY_BASE + LiveFeed.feedPath "cfb" day)
+                            return
+                                (match r with
+                                 | Ok http -> Cfb.decode http.Body
+                                 | Error why -> Error why)
+                    }
+            let cfbOverlay: Cfb.Overlay =
+                match cfbResult with
+                | Ok overlay -> overlay
+                | Error why -> { Cfb.notServed with Block = Cfb.NotLoaded why }
 
             // The unnamed count is APPENDED, never folded into the game count.
             // `decoded N` is what every check parses, and a payload where one
@@ -958,6 +981,7 @@ let private start () =
                           Soccer = soccerFeed
                           College = collegeFeed
                           Cbb = fun () -> cbbOverlay
+                          Cfb = fun () -> cfbOverlay
                           Fpl = fplFeed
                           Summary = summaryOf
                           Want = wantSummary
@@ -1079,6 +1103,7 @@ let private start () =
                       Soccer = soccerFeed ()
                       College = collegeFeed ()
                       Cbb = cbbOverlay
+                      Cfb = cfbOverlay
                       Fpl = fplFeed ()
                       Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead }
                 let syncStats () =

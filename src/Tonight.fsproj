@@ -42,6 +42,7 @@
     <Compile Include="CanonicalFeed.fs" />
     <Compile Include="LiveFeed.fs" />
     <Compile Include="Cbb.fs" />
+    <Compile Include="Cfb.fs" />
     <Compile Include="LiveSources.fs" />
     <Compile Include="Pick.fs" />
     <Compile Include="Lineups.fs" />

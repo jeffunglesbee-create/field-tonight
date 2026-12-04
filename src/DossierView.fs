@@ -40,6 +40,8 @@ type Context =
       College: unit -> College.Feed
       /// The college basketball board's vendor values and ESPN's poll ranks (`Cbb.fs`), read once per slate before the slate is drawn; `Cbb.notServed` when there was no CBB game or the page is pinned.
       Cbb: unit -> Cbb.Overlay
+      /// The college football board's vendor values (`Cfb.fs`), read once per slate; `Cfb.notServed` when there was no CFB game or the page is pinned.
+      Cfb: unit -> Cfb.Overlay
       /// Fantasy Premier League's squad numbers (`Fpl.fs`) for a Premier League game; `Fpl.NotRead` until the page has asked.
       Fpl: unit -> Fpl.Feed
       /// What the page has read of one game's ESPN match summary (its last five games and head-to-head); `EspnSummary.NotRead` until the game's Dossier has been opened.
@@ -63,6 +65,7 @@ let private emptyContext : Context =
       Soccer = fun () -> Soccer.NotRead
       College = fun () -> College.NotRead
       Cbb = fun () -> Cbb.notServed
+      Cfb = fun () -> Cfb.notServed
       Fpl = fun () -> Fpl.NotRead
       Summary = fun _ -> EspnSummary.NotRead
       Want = ignore
@@ -239,6 +242,7 @@ let private overviewTab (g: Game) : HTMLElement =
     splitsBlock panel g "Squad, season to date" "dossier-epl-squad" "dossier-epl-squad-cannot" "Premier League squad numbers unavailable: " (Splits.eplSquadFor (ctx.Fpl ()) (ctx.Soccer ()) g)
     splitsBlock panel g "Key players" "dossier-epl-players" "dossier-epl-players-cannot" "Premier League key players unavailable: " (Splits.eplPlayersFor (ctx.Fpl ()) (ctx.Soccer ()) g)
     splitsBlock panel g "Ratings and poll" "dossier-cbb-ratings" "dossier-cbb-ratings-cannot" "College basketball ratings unavailable: " (Splits.cbbValuesFor (ctx.Cbb ()) g)
+    splitsBlock panel g "Ratings" "dossier-cfb-ratings" "dossier-cfb-ratings-cannot" "College football ratings unavailable: " (Splits.cfbValuesFor (ctx.Cfb ()) g)
     splitsBlock panel g "Points per game" "dossier-college-points" "dossier-college-points-cannot" "Points per game unavailable: " (Splits.collegePointsFor (ctx.College ()) g)
     splitsBlock panel g "In the standings" "dossier-college-standings" "dossier-college-standings-cannot" "College standings unavailable: " (Splits.collegeStandingsFor (ctx.College ()) g)
     splitsBlock panel g "In the standings" "dossier-standings" "dossier-standings-cannot" "Standings unavailable: " (Splits.standingsFor ctx.Standings g.Sport g.Home g.Away)

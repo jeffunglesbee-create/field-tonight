@@ -222,11 +222,12 @@ type Matchup =
       Soccer: Soccer.Feed
       College: College.Feed
       Cbb: Cbb.Overlay
+      Cfb: Cfb.Overlay
       Fpl: Fpl.Feed
       Standings: Tables.League -> Splits.StandingsState }
 
 /// Nothing read: an NFL or soccer game's card then says so in a note.
-let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
 
 /// The standings columns the plan's Stats-tab row names (Seed/Home/Road/PF/PA, Streak) and the record, by the block's own labels.
 let private standingsKept = [ "Table"; "Record"; "Home"; "Road"; "Points for"; "Points against"; "Streak" ]
@@ -285,6 +286,7 @@ let collegeMatchup (m: Matchup) (game: Game) : Row list * string list =
     | Some _ ->
         let parts =
             [ matchupRows game (fun _ -> true) (Splits.cbbValuesFor m.Cbb game)
+              matchupRows game (fun _ -> true) (Splits.cfbValuesFor m.Cfb game)
               matchupRows game (fun _ -> true) (Splits.collegeStandingsFor m.College game)
               matchupRows game (fun _ -> true) (Splits.collegePointsFor m.College game) ]
         (parts |> List.collect fst), (parts |> List.collect snd)

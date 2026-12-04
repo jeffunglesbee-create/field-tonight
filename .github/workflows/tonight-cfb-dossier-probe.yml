@@ -1,0 +1,44 @@
+# The DEPLOYED page's college football ratings in a real Chromium (scripts/tonight-cfb-dossier-probe.mjs): does the Dossier's `Ratings` block on a CFB game show the relay's own Elo, SP+ rating,
+# SP+ rank and FPI for each side, with the vendor's credit line, and does a side the vendor has no team for say so? The consumer (src/Cfb.fs) was proven against synthetic boards; this reads the deployed
+# page against the relay's real cfb board. The sandbox cannot reach *.workers.dev. Run it AFTER the relay deploy that serves the cfbd values (field-relay-nba `cfb-live-verify.yml` PASS first).
+# Output: outbox/tonight-cfb-dossier-probe-latest.json (verdict, coverage, per-game rows, the deep-link result, the site version).
+# Dispatch only, no schedule (a monitor is a recurring Actions cost). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+# PROBE_LOOKBACK is how many days back the probe may look for a drawn CFB game after tomorrow and today (default 10).
+name: tonight-cfb-dossier-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: |
+          node scripts/tonight-cfb-dossier-probe.mjs --self-test
+          node scripts/mutate-tonight-cfb-dossier-probe.mjs
+      - name: Read the deployed college football Dossier
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-cfb-dossier-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed college football ratings Dossier block" "" "outbox/tonight-cfb-dossier-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "tonight-cfb-dossier-probe did not PASS: see the step summary and the manifest"
+          exit 1

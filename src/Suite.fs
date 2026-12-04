@@ -9309,7 +9309,7 @@ let private nflStatsRows () =
     let body = Fixtures.standingsNfl ()
     let loaded (json: string) : Tables.League -> Splits.StandingsState =
         fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
-    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Fpl = Fpl.NotRead; Standings = st }
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = st }
     let real () = m (feed ()) (loaded body)
     let game (home: string) (away: string) (sport: Sport) : Desk.Game =
         { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -9484,7 +9484,7 @@ let private soccerStatsRows () =
         let built = pairs |> List.map (fun (l, body) -> l, (match Tables.build l [] body with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why)) |> Map.ofList
         fun l -> Map.tryFind l built |> Option.defaultValue Splits.StandingsNotRead
     let stReal = standingsOf [ (Tables.Epl, Fixtures.soccerTable "eng.1"); (Tables.LaLiga, Fixtures.soccerTable "esp.1"); (Tables.Mls, Fixtures.soccerTable "usa.1") ]
-    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Fpl = fpl; Standings = st }
+    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; Standings = st }
     let real () = mt socReal fplReal stReal
     let rowsOf (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.soccerMatchup m g)
     let notesOf (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.soccerMatchup m g)
@@ -10818,6 +10818,128 @@ let private soccerClashRows () =
 // 365). A refusal row edits the real capture structurally (`editJson`), so each refusal differs from the real file in exactly one thing. The Gate C expectations were derived by hand from the rule in Clash.fs's header:
 // rank is the strictly-better count plus one, a defense is "bottom 5" when fewer than five teams are strictly worse, and the guard is both teams at 10 games or a 1.5-sigma outlier.
 
+/// College football's vendor values (src/Cfb.fs; item 4 of field-relay-nba docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md): the board decoder, the Dossier rows (`Splits.cfbValuesFor`) and the Stats card's rows.
+/// The boards below are SYNTHETIC, in the relay's shape (field-relay-nba CONTRACTS.md, "GET /v2/games?sport=cfb — the vendor's values on each side"); the numbers are invented and say nothing about any team.
+let private cfbRows () =
+    let game (id: string) (home: string) (away: string) (sport: Sport) : Desk.Game =
+        { Id = "cfb-" + id; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    let vals (elo: string) (sp: string) (rank: string) (fpi: string) = sprintf """{ "elo": %s, "spRating": %s, "spRank": %s, "fpi": %s }""" elo sp rank fpi
+    let side (cfbd: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": %s }""" cfbd
+    let ev (id: string) (home: string) (away: string) = sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cfb", "state": "pre", "home": %s, "away": %s }""" id id home away
+    let attached = """"cfbd": { "ok": true, "season": 2026, "at": "2026-12-04T10:01:00.000Z", "source": "api.collegefootballdata.com", "credit": "Data provided by CollegeFootballData.com.", "sides": 6, "joined": 5 }"""
+    let notAttached = """"cfbd": { "ok": false, "why": "building", "season": 2026 }"""
+    let board (block: string) (games: string list) =
+        let tail = if block = "" then "" else block + ", "
+        sprintf """{ "sport": "cfb", "date": "2026-12-05", "games": [ %s ], "count": %d, "source": "espn-wc", %s"ts": 1 }""" (String.concat ", " games) (List.length games) tail
+    // event 1001: both sides in the vendor's table; 1002: the vendor has no team for the home side (an FCS side); 1003: the vendor has the teams but sent a value for one number of one side only
+    let events =
+        [ ev "1001" (side (vals "1830" "18.4" "22" "12.6")) (side (vals "1650" "-2.1" "71" "-0.9"))
+          ev "1002" (side "null") (side (vals "1500" "-10.0" "110" "-8.5"))
+          ev "1003" (side (vals "null" "null" "null" "3.2")) (side (vals "null" "null" "null" "null")) ]
+    let good = board attached events
+    let overlayOf (block: string) (games: string list) = match Cfb.decode (board block games) with Ok o -> o | Error why -> failwith why
+    let ratings = overlayOf attached events
+    let ratingsBuilding = overlayOf notAttached [ ev "1001" """{ "name": "x" }""" """{ "name": "y" }""" ]
+    let credit = "Data provided by CollegeFootballData.com."
+    let g1 = game "1001" "Liberty" "Jax State" Sport.CFB
+    let g2 = game "1002" "Furman" "Utah" Sport.CFB
+    let g3 = game "1003" "Troy" "Marshall" Sport.CFB
+    let gNotListed = game "9999" "Troy" "Marshall" Sport.CFB
+    let gCbb = game "1001" "Duke" "Harvard" Sport.CBB
+    let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
+    let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
+    let matchup (cfb: Cfb.Overlay) : StatsView.Matchup =
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+    let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
+    let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
+    let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
+    let valueOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.map Stats.rowValue
+    let sourceOf (label: string) (rows: Stats.Row list) = rows |> List.tryFind (fun r -> Stats.rowLabel r = label) |> Option.bind Stats.rowSource
+    [ Verify.check "Cfb.decode reads an attached board: the credit line and when the ratings were read, each side's Elo, SP+ rating, SP+ rank and FPI as the relay sent them, null for a number the vendor did not send, and no values for a side with no vendor team"
+          (fun (text: string) ->
+              match Cfb.decode text with
+              | Ok o ->
+                  o.Block = Cfb.Attached(credit, Some "2026-12-04T10:01:00.000Z")
+                  && (match Map.tryFind "1001" o.ByEventId with
+                      | Some v ->
+                          v.Home = Some({ Elo = Some 1830.0; SpRating = Some 18.4; SpRank = Some 22; Fpi = Some 12.6 }: Cfb.SideValues)
+                          && v.Away = Some({ Elo = Some 1650.0; SpRating = Some(-2.1); SpRank = Some 71; Fpi = Some(-0.9) }: Cfb.SideValues)
+                      | None -> false)
+                  && (match Map.tryFind "1002" o.ByEventId with
+                      | Some v -> v.Home = None && v.Away.IsSome
+                      | None -> false)
+                  && (match Map.tryFind "1003" o.ByEventId with
+                      | Some v -> v.Home = Some({ Elo = None; SpRating = None; SpRank = None; Fpi = Some 3.2 }: Cfb.SideValues)
+                      | None -> false)
+                  && Map.count o.ByEventId = 3
+              | Error _ -> false)
+          good
+          (board """"cfbd": { "ok": true, "at": "2026-12-04T10:01:00.000Z" }""" events)
+
+      // The relay owns the contract: a shape it does not allow is NAMED, never a card quietly without its values.
+      Verify.check "Cfb.decode refuses, with a reason, a board whose shape the relay's contract does not allow (an attached block with a side that has no cfbd key, a value sent as a string, a fractional rank, a negative rank, a game with no espnEventId, one event twice, an empty credit line)"
+          (fun (texts: string list) -> texts |> List.forall (fun t -> Result.isError (Cfb.decode t)))
+          [ board attached [ ev "1" """{ "name": "x" }""" (side "null") ]
+            board attached [ ev "1" (side (vals "\"1830\"" "18.4" "22" "12.6")) (side "null") ]
+            board attached [ ev "1" (side (vals "1830" "18.4" "22.5" "12.6")) (side "null") ]
+            board attached [ ev "1" (side (vals "1830" "18.4" "-3" "12.6")) (side "null") ]
+            board attached [ """{ "id": "espn:1", "sport": "cfb", "state": "pre", "home": {}, "away": {} }""" ]
+            board attached [ ev "1" (side "null") (side "null"); ev "1" (side "null") (side "null") ]
+            board """"cfbd": { "ok": true, "credit": "" }""" [ ev "1" (side "null") (side "null") ]
+            "{}" ]
+          [ good ]
+
+      Verify.check "Cfb.decode reads a board whose block says the values were NOT attached (its reason kept, the sides carry no cfbd key) and a board with no block at all"
+          (fun (cases: (string * Cfb.Block) list) ->
+              cases |> List.forall (fun (text, want) -> match Cfb.decode text with Ok o -> o.Block = want | Error _ -> false))
+          [ (board notAttached [ ev "1" """{ "name": "x" }""" """{ "name": "y" }""" ], Cfb.NotAttached "building")
+            (board "" [ ev "1" """{ "name": "x" }""" """{ "name": "y" }""" ], Cfb.NotServed) ]
+          [ (board "" [ ev "1" """{ "name": "x" }""" """{ "name": "y" }""" ], Cfb.NotAttached "building") ]
+
+      Verify.check "Ratings (college football): the vendor's Elo, SP+ rating, SP+ rank and FPI, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that (synthetic board, the relay's shape)"
+          (fun (cases: (Desk.Game * (string * string * string) list) list) ->
+              cases |> List.forall (fun (g, want) -> cells (Splits.cfbValuesFor ratings g) = Some(credit, want)))
+          [ (g1, [ ("Elo", "1830", "1650"); ("SP+ rating", "+18.4", "-2.1"); ("SP+ rank", "#22", "#71"); ("FPI", "+12.6", "-0.9") ])
+            (g2, [ ("Elo", "not in the vendor's ratings", "1500"); ("SP+ rating", "not in the vendor's ratings", "-10.0"); ("SP+ rank", "not in the vendor's ratings", "#110"); ("FPI", "not in the vendor's ratings", "-8.5") ])
+            (g3, [ ("Elo", "not sent", "not sent"); ("SP+ rating", "not sent", "not sent"); ("SP+ rank", "not sent", "not sent"); ("FPI", "+3.2", "not sent") ]) ]
+          [ (g1, [ ("Elo", "1650", "1830"); ("SP+ rating", "-2.1", "+18.4"); ("SP+ rank", "#71", "#22"); ("FPI", "-0.9", "+12.6") ]) ]
+
+      Verify.check "Ratings (college football) cannot be drawn without saying why (the relay attached none, with its reason; the relay served no block; the board does not list the game), and draw nothing for a basketball game; a board the page could not read says so in its own words"
+          (fun (cases: (Splits.Outcome * string option) list) -> cases |> List.forall (fun (o, why) -> cannotText o = why))
+          [ (Splits.cfbValuesFor ratingsBuilding g1, Some "College football ratings (the relay attached none to this board: building)")
+            (Splits.cfbValuesFor Cfb.notServed g1, Some "College football ratings (the relay attached none to this board)")
+            (Splits.cfbValuesFor { Cfb.notServed with Block = Cfb.NotLoaded "HTTP 502" } g1, Some "College football ratings (the board did not load: HTTP 502)")
+            (Splits.cfbValuesFor ratings gNotListed, Some "College football ratings (the board does not list this game)")
+            (Splits.cfbValuesFor ratings gCbb, None) ]
+          [ (Splits.cfbValuesFor ratings gNotListed, Some "College football ratings (not listed)") ]
+
+      Verify.check "Stats card, college football: the four ratings rows in the card's order, each as `Visitor: figure | Home: figure`, with the vendor's credit as their source, beside the two standings notes when the standings were not read; a basketball game and a game that is not a college game get none"
+          (fun (g: Desk.Game) ->
+              let rows = statRows (matchup ratings) g
+              labels rows = [ "ELO"; "SP+ RATING"; "SP+ RANK"; "FPI" ]
+              && valueOf "ELO" rows = Some "Jax State: 1650 | Liberty: 1830"
+              && valueOf "SP+ RANK" rows = Some "Jax State: #71 | Liberty: #22"
+              && valueOf "FPI" rows = Some "Jax State: -0.9 | Liberty: +12.6"
+              && sourceOf "FPI" rows = Some credit
+              && statNotes (matchup ratings) g = [ "Unavailable: College standings (the CFB standings (not read yet))"; "Unavailable: Points per game (the CFB standings (not read yet))" ]
+              && statRows (matchup ratings) gCbb = []
+              && StatsView.collegeMatchup (matchup ratings) (game "1" "Rams" "Chiefs" Sport.NFL) = ([], []))
+          g1
+          gCbb
+
+      Verify.check "Stats card, college football: when the relay attached no ratings the card says so in a note that carries the relay's reason, and draws no ratings rows"
+          (fun (cases: (Cfb.Overlay * string) list) ->
+              cases
+              |> List.forall (fun (o, note) ->
+                  statRows (matchup o) g1 = [] && List.contains note (statNotes (matchup o) g1)))
+          [ (ratingsBuilding, "Unavailable: College football ratings (the relay attached none to this board: building)")
+            (Cfb.notServed, "Unavailable: College football ratings (the relay attached none to this board)") ]
+          [ (ratings, "Unavailable: College football ratings (the relay attached none to this board)") ] ]
+
 let private collegeRows () =
     let cfbBody = Fixtures.collegeTable "cfb"
     let cbbBody = Fixtures.collegeTable "cbb"
@@ -10876,7 +10998,7 @@ let private collegeRows () =
               ev "401911708" (side "99" (vals "\"ACC\"" "null" "null")) (side "12" (vals "null" "5.0" "null")) ]
     let ratingsNotAttached = overlayOf notAttached [ ev "401909569" (side "3" "null") (side "99" "null") ]
     let feedMatchup (college: College.Feed) (cbb: Cbb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -11103,7 +11225,7 @@ let private collegeRows () =
             (Splits.cbbValuesFor ratings libJax, None) ]
           [ (Splits.cbbValuesFor ratings niaMsm, Some "College basketball ratings (not listed)") ]
 
-      Verify.check "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows"
+      Verify.check "Stats card, college football: the six standings rows and five points rows in the card's order, each as `Visitor: figure | Home: figure` (basketball and football are Away-at-Home), with the sources, and no ratings rows (the board served none: one note says so)"
           (fun (g: Desk.Game) ->
               let rows = statRows (feedMatchup real Cbb.notServed) g
               labels rows = [ "RECORD"; "HOME"; "AWAY"; "VS CONFERENCE"; "VS AP TOP 25"; "STREAK"; "POINTS FOR"; "POINTS AGAINST"; "POINT DIFF"; "POINTS FOR / GAME"; "POINTS AGAINST / GAME" ]
@@ -11113,7 +11235,7 @@ let private collegeRows () =
               && valueOf "POINTS FOR / GAME" rows = Some "Jax State: 28.25 (#11 of 12) | Liberty: 35.42 (#5 of 12)"
               && sourceOf "STREAK" rows = Some standingsSource
               && sourceOf "POINTS AGAINST / GAME" rows = Some pointsSource
-              && statNotes (feedMatchup real Cbb.notServed) g = [])
+              && statNotes (feedMatchup real Cbb.notServed) g = [ "Unavailable: College football ratings (the relay attached none to this board)" ])
           libJax
           dukeHarv
 
@@ -11133,13 +11255,13 @@ let private collegeRows () =
                "Unavailable: Points per game (Jarvis Chrstn (team id 2299) is not in the table)" ]) ]
           [ (pvJarvis, [], []) ]
 
-      Verify.check "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets two notes and no rows; a game that is not a college game gets neither"
+      Verify.check "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets three notes (the ratings, the standings and the points) and no rows; a game that is not a college game gets neither"
           (fun (g: Desk.Game) ->
               let m = feedMatchup real ratings
               valueOf "NET RATING" (statRows m g) = Some "Harvard: -3.4 | Duke: +26.1"
               && sourceOf "NET RATING" (statRows m g) = Some "Data provided by CollegeBasketballData.com."
               && statRows (feedMatchup College.NotRead Cbb.notServed) libJax = []
-              && statNotes (feedMatchup College.NotRead Cbb.notServed) libJax = [ "Unavailable: College standings (the CFB standings (not read yet))"; "Unavailable: Points per game (the CFB standings (not read yet))" ]
+              && statNotes (feedMatchup College.NotRead Cbb.notServed) libJax = [ "Unavailable: College football ratings (the relay attached none to this board)"; "Unavailable: College standings (the CFB standings (not read yet))"; "Unavailable: Points per game (the CFB standings (not read yet))" ]
               && StatsView.collegeMatchup (feedMatchup real ratings) (mk Sport.NFL "1" "Rams" (Some "14") "Chiefs" (Some "12")) = ([], []))
           dukeHarv
           libJax
@@ -11182,6 +11304,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Standings tables", tablesRows ()
       "EFL leagues", eflRows ()
       "College basketball", cbbRows ()
+      "College football vendor values", cfbRows ()
       "EFL listings overlay", eflListingsRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

@@ -83,7 +83,7 @@ const serve = () => new Promise(resolve => {
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, fpl = null, fplDelay = 0, collegeDelay = 0 } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -131,7 +131,13 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     }
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     // the college basketball board (`cbb`: a body, or 'fail' for a 502), answered only when a section asks; every other sport's feed is empty
-    if (p.startsWith('/v2/games')) return u.searchParams.get('sport') === 'cbb' && cbb !== null ? (cbb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cbb)) : json(route, { games: [] })
+    // the college football board (`cfb`: a body, or 'fail' for a 502), answered only when a section asks, as `cbb` is
+    if (p.startsWith('/v2/games')) {
+      const sport = u.searchParams.get('sport')
+      if (sport === 'cbb' && cbb !== null) return cbb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cbb)
+      if (sport === 'cfb' && cfb !== null) return cfb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cfb)
+      return json(route, { games: [] })
+    }
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
     if (p === '/bsd/events/live') return json(route, fx('live-capture-bsd-events-live-20261126-2338Z.json'))
     if (p === '/bsd/tennis/draw') return drawRefusal ? json(route, drawRefusal, 409) : draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
@@ -2120,25 +2126,37 @@ const main = async () => {
       const games = [ev('401909569', side(3, v('ACC', 26.1, 4)), side(99, v('Ivy', -3.4, 210))), ev('401926079', side(99, v('Big East', 0, 200)), side(99, v('Big East', 0, 201)))]
       return JSON.stringify({ sport: 'cbb', date: DAY4, games, count: games.length, source: 'espn-wc', cbbd: attached, ts: 1 })
     })()
+    // The college football board in the relay's shape (field-relay-nba CONTRACTS.md, "GET /v2/games?sport=cfb — the vendor's values on each side"), for the real ESPN event Liberty v Jax State of the slate capture. SYNTHETIC: the
+    // numbers are invented and say nothing about either team (a real board is read by scripts/tonight-cfb-dossier-probe.mjs on the deployed page).
+    const cfbBoard = (() => {
+      const side = (cfbd) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', cfbd })
+      const attached = { ok: true, season: 2026, at: '2026-12-04T10:01:00.000Z', source: 'api.collegefootballdata.com', credit: 'Data provided by CollegeFootballData.com.', sides: 2, joined: 2 }
+      const games = [{ id: 'espn:401869535', espnEventId: '401869535', sport: 'cfb', league: 'NCAAF', state: 'pre', periodLabel: '', home: side({ elo: 1830, spRating: 18.4, spRank: 22, fpi: 12.6 }), away: side({ elo: 1650, spRating: -2.1, spRank: 71, fpi: -0.9 }) }]
+      return JSON.stringify({ sport: 'cfb', date: DAY4, games, count: games.length, source: 'espn-wc', cfbd: attached, ts: 1 })
+    })()
+    const cfbRatingRows = [['ELO', 'Jax State: 1650 | Liberty: 1830'], ['SP+ RATING', 'Jax State: -2.1 | Liberty: +18.4'], ['SP+ RANK', 'Jax State: #71 | Liberty: #22'], ['FPI', 'Jax State: -0.9 | Liberty: +12.6']]
     const opened = async (id, body, opts = {}) => { const P = await open(`/?date=${DAY4}&game=${id}`, { lens: 'board', contextBody: body, ...opts }); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(900); return P }
     const readBlocks = P => P.page.evaluate(() => {
       const q = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)
       const block = id => { const b = q(id); return b ? { title: b.querySelector('h3')?.textContent ?? '', rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: b.querySelector('.dossier__source')?.textContent ?? '' } : null }
-      return { ratings: block('dossier-cbb-ratings'), points: block('dossier-college-points'), standings: block('dossier-college-standings'),
+      return { ratings: block('dossier-cbb-ratings'), cfbRatings: block('dossier-cfb-ratings'), cfbNote: q('dossier-cfb-ratings-cannot')?.textContent ?? '', points: block('dossier-college-points'), standings: block('dossier-college-standings'),
         ratingsNote: q('dossier-cbb-ratings-cannot')?.textContent ?? '', pointsNote: q('dossier-college-points-cannot')?.textContent ?? '', standingsNote: q('dossier-college-standings-cannot')?.textContent ?? '',
         open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
     const asks = (P, path) => P.seen.filter(u => new URL(u).pathname === path).length
     const STAND_SRC = 'Source: ESPN standings, season to date', POINTS_SRC = 'Source: ESPN standings, season to date; points per game played, 1 is the most scored and the fewest allowed'
 
-    const jax = await opened(CFBID, cfbBody); const jb = await readBlocks(jax)
+    const jax = await opened(CFBID, cfbBody, { cfb: cfbBoard }); const jb = await readBlocks(jax)
     check('CFB Dossier: In the standings gives Liberty 11-1 and Jax State 9-3 with the home, away, conference and AP Top 25 records and the streak, credited to ESPN',
       jb.open && jb.standings?.title === 'In the standings' && JSON.stringify(jb.standings?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Record', '11-1', '9-3'], ['Home', '6-0', '6-0'], ['Away', '5-1', '3-3'], ['vs Conference', '8-0', '7-1'], ['vs AP Top 25', '0-0', '0-0'], ['Streak', 'W11', 'W2']])
         && jb.standings?.source === STAND_SRC && jb.standingsNote === '', JSON.stringify({ block: jb.standings, note: jb.standingsNote }))
     check('CFB Dossier: Points per game adds the season totals and the difference to the per-game figures, each rate with its rank of the 12 teams (Liberty 35.42 #5 and 15.67 #3, Jax State 28.25 #11 and 20.08 #6)',
       jb.points?.title === 'Points per game' && JSON.stringify(jb.points?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Points for', '425', '339'], ['Points against', '188', '241'], ['Point diff', '+237', '+98'],
         ['Points for / game', '35.42 (#5 of 12)', '28.25 (#11 of 12)'], ['Points against / game', '15.67 (#3 of 12)', '20.08 (#6 of 12)']]) && jb.points?.source === POINTS_SRC && jb.pointsNote === '', JSON.stringify({ block: jb.points, note: jb.pointsNote }))
-    check('a football Dossier draws no basketball ratings block and no note about one, asks for the football table once and the basketball table (6.1 MB) not at all, and the page has no error',
-      jb.ratings === null && jb.ratingsNote === '' && asks(jax, CFB_ROUTE) === 1 && asks(jax, CBB_ROUTE) === 0 && jax.errors.length === 0, JSON.stringify({ ratings: jb.ratings, note: jb.ratingsNote, cfb: asks(jax, CFB_ROUTE), cbb: asks(jax, CBB_ROUTE), errors: jax.errors }))
+    check('CFB Dossier: Ratings gives each side\'s Elo (a whole number), SP+ rating (signed, one decimal), SP+ rank (#) and FPI (signed), credited in the relay\'s own words, with no note',
+      jb.cfbRatings?.title === 'Ratings' && JSON.stringify(jb.cfbRatings?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Elo', '1830', '1650'], ['SP+ rating', '+18.4', '-2.1'], ['SP+ rank', '#22', '#71'], ['FPI', '+12.6', '-0.9']])
+        && jb.cfbRatings?.source === 'Source: Data provided by CollegeFootballData.com.' && jb.cfbNote === '', JSON.stringify({ block: jb.cfbRatings, note: jb.cfbNote }))
+    check('a football Dossier draws no basketball ratings block and no note about one, asks for the football board once for the viewed day, the football table once and the basketball table (6.1 MB) not at all, and the page has no error',
+      jb.ratings === null && jb.ratingsNote === '' && jax.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cfb') && u.includes(`date=${DAY4}`)).length === 1 && asks(jax, CFB_ROUTE) === 1 && asks(jax, CBB_ROUTE) === 0 && jax.errors.length === 0, JSON.stringify({ ratings: jb.ratings, note: jb.ratingsNote, cfb: asks(jax, CFB_ROUTE), cbb: asks(jax, CBB_ROUTE), errors: jax.errors }))
     await jax.page.close()
 
     const duke = await opened(CBBID, cbbBody, { cbb: board }); const db = await readBlocks(duke)
@@ -2220,7 +2238,7 @@ const main = async () => {
     const none = await open(`/?date=2026-12-03&game=EPL_2026-12-03_e401878749`, { lens: 'board', contextBody: fx('context-2026-12-03-epl-subset.json'), summary: true, fpl: true }); await none.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await none.page.waitForTimeout(600)
     const nb = await readBlocks(none)
     check('a slate with no college game asks for neither college table, and its Dossier draws no college block and no note about one',
-      asks(none, CFB_ROUTE) === 0 && asks(none, CBB_ROUTE) === 0 && nb.ratings === null && nb.points === null && nb.standings === null && nb.ratingsNote === '' && nb.pointsNote === '' && nb.standingsNote === '' && none.errors.length === 0,
+      asks(none, CFB_ROUTE) === 0 && asks(none, CBB_ROUTE) === 0 && none.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cfb')).length === 0 && nb.cfbRatings === null && nb.cfbNote === '' && nb.ratings === null && nb.points === null && nb.standings === null && nb.ratingsNote === '' && nb.pointsNote === '' && nb.standingsNote === '' && none.errors.length === 0,
       JSON.stringify({ cfb: asks(none, CFB_ROUTE), cbb: asks(none, CBB_ROUTE), errors: none.errors }))
     await none.page.close()
 
@@ -2235,12 +2253,12 @@ const main = async () => {
     }
     const matchupRows = card => (card?.rows ?? []).filter(r => r.tag !== null)
     const pairs = card => matchupRows(card).map(r => [r.label, r.value])
-    const cfbStats = await statsOf(cfbBody, ['Liberty', 'Jax State'])
-    check('Stats tab, football: the Liberty card has the six standings rows and the five points rows, the visitor first, each credited to ESPN, no note, and no extra request for the table',
-      cfbStats.card !== null && JSON.stringify(pairs(cfbStats.card)) === JSON.stringify([['RECORD', 'Jax State: 9-3 | Liberty: 11-1'], ['HOME', 'Jax State: 6-0 | Liberty: 6-0'], ['AWAY', 'Jax State: 3-3 | Liberty: 5-1'], ['VS CONFERENCE', 'Jax State: 7-1 | Liberty: 8-0'],
+    const cfbStats = await statsOf(cfbBody, ['Liberty', 'Jax State'], { cfb: cfbBoard })
+    check('Stats tab, football: the Liberty card has the four ratings rows (credited to CollegeFootballData.com, the full credit in the tag\'s title), then the six standings rows and the five points rows (ESPN), the visitor first, no note, no extra request for the table, and one request for the football board',
+      cfbStats.card !== null && JSON.stringify(pairs(cfbStats.card)) === JSON.stringify([...cfbRatingRows, ['RECORD', 'Jax State: 9-3 | Liberty: 11-1'], ['HOME', 'Jax State: 6-0 | Liberty: 6-0'], ['AWAY', 'Jax State: 3-3 | Liberty: 5-1'], ['VS CONFERENCE', 'Jax State: 7-1 | Liberty: 8-0'],
         ['VS AP TOP 25', 'Jax State: 0-0 | Liberty: 0-0'], ['STREAK', 'Jax State: W2 | Liberty: W11'], ['POINTS FOR', 'Jax State: 339 | Liberty: 425'], ['POINTS AGAINST', 'Jax State: 241 | Liberty: 188'], ['POINT DIFF', 'Jax State: +98 | Liberty: +237'],
         ['POINTS FOR / GAME', 'Jax State: 28.25 (#11 of 12) | Liberty: 35.42 (#5 of 12)'], ['POINTS AGAINST / GAME', 'Jax State: 20.08 (#6 of 12) | Liberty: 15.67 (#3 of 12)']])
-        && matchupRows(cfbStats.card).every(r => r.tag === 'ESPN') && cfbStats.card.notes.length === 0 && cfbStats.cfb === 1 && cfbStats.cbb === 0 && cfbStats.errors.length === 0, JSON.stringify({ rows: pairs(cfbStats.card), notes: cfbStats.card?.notes, errors: cfbStats.errors }))
+        && matchupRows(cfbStats.card).slice(0, 4).every(r => r.tag === 'CollegeFootballData.com' && r.title === 'Data provided by CollegeFootballData.com.') && matchupRows(cfbStats.card).slice(4).every(r => r.tag === 'ESPN') && cfbStats.card.notes.length === 0 && cfbStats.cfb === 1 && cfbStats.cbb === 0 && cfbStats.errors.length === 0, JSON.stringify({ rows: pairs(cfbStats.card), notes: cfbStats.card?.notes, errors: cfbStats.errors }))
     const cbbStats = await statsOf(cbbBody, ['Harvard', 'Duke'], { cbb: board })
     check('Stats tab, basketball: the Duke card has the four ratings rows (credited to CollegeBasketballData.com, the full credit in the tag\'s title) before the six standings and two per-game rows (ESPN)',
       cbbStats.card !== null && JSON.stringify(pairs(cbbStats.card)) === JSON.stringify([['CONFERENCE', 'Harvard: Ivy | Duke: ACC'], ['NET RATING', 'Harvard: -3.4 | Duke: +26.1'], ['NET RANK', 'Harvard: #210 | Duke: #4'], ['AP POLL', 'Harvard: unranked | Duke: No. 3'],
@@ -2252,9 +2270,17 @@ const main = async () => {
     check('Stats tab: the card for the team the table does not hold draws no ESPN row and says in two notes what is missing, in words',
       pvStats.card !== null && matchupRows(pvStats.card).every(r => r.tag !== 'ESPN') && pvStats.card.notes.includes('Unavailable: College standings (Jarvis Chrstn (team id 2299) is not in the table)') && pvStats.card.notes.includes('Unavailable: Points per game (Jarvis Chrstn (team id 2299) is not in the table)')
         && pvStats.errors.length === 0, JSON.stringify({ rows: pairs(pvStats.card), notes: pvStats.card?.notes }))
-    const cfbLate = await statsOf(cfbBody, ['Liberty', 'Jax State'], { collegeDelay: 2500 }, 4500)
-    check('when the table arrives after the Stats tab drew, the card draws its eleven rows by itself and drops the "not read yet" notes',
-      cfbLate.card !== null && matchupRows(cfbLate.card).length === 11 && cfbLate.card.notes.length === 0 && cfbLate.cfb === 1 && cfbLate.errors.length === 0, JSON.stringify({ rows: matchupRows(cfbLate.card).length, notes: cfbLate.card?.notes }))
+    const cfbLate = await statsOf(cfbBody, ['Liberty', 'Jax State'], { collegeDelay: 2500, cfb: cfbBoard }, 4500)
+    check('when the table arrives after the Stats tab drew, the card draws its eleven ESPN rows (after the four ratings rows) by itself and drops the "not read yet" notes',
+      cfbLate.card !== null && matchupRows(cfbLate.card).length === 15 && cfbLate.card.notes.length === 0 && cfbLate.cfb === 1 && cfbLate.errors.length === 0, JSON.stringify({ rows: matchupRows(cfbLate.card).length, notes: cfbLate.card?.notes }))
+
+    const cfbDown = await statsOf(cfbBody, ['Liberty', 'Jax State'], { cfb: 'fail' })
+    check('Stats tab, football, the board down (HTTP 502): the card draws no ratings row, keeps its eleven ESPN rows, and says in words that the board did not load',
+      cfbDown.card !== null && matchupRows(cfbDown.card).length === 11 && matchupRows(cfbDown.card).every(r => r.tag === 'ESPN') && cfbDown.card.notes.some(n => n.includes('College football ratings') && n.includes('the board did not load')), JSON.stringify({ rows: matchupRows(cfbDown.card).length, notes: cfbDown.card?.notes }))
+    const jaxDown = await opened(CFBID, cfbBody, { cfb: 'fail' }); const jd = await readBlocks(jaxDown)
+    check('CFB Dossier, the board down: no ratings block, a note in words that the board did not load, and the standings block still drawn',
+      jd.cfbRatings === null && jd.cfbNote.includes('College football ratings unavailable') && jd.cfbNote.includes('the board did not load') && jd.standings !== null, JSON.stringify({ block: jd.cfbRatings, note: jd.cfbNote }))
+    await jaxDown.page.close()
 
     // Scout's Gate C on the page: Texas Tech at Utah on a listed local outlet, no odds and no series, so Gate C is the one gate that can qualify it; the clash is the table's own (Texas Tech's #4 offense against Utah's #5 defense)
     const craftUtah = () => {
