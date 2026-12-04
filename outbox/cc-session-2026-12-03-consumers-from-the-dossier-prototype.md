@@ -367,11 +367,11 @@ Each log shows `Node.js v22.23.4`: `build-site.mjs` refuses to stamp a commit in
 
 ### Not verified, and what would settle each
 
-- The relay-served body of a college summary has a `header` key. `probe_relay_route` returned 200 and 124,848 bytes for the CFB game but shows only the first ~12 KB (`boxscore`, `format`, `gameInfo`, `lastFiveGames`); `header` was not in that window. The fixtures are ESPN-direct captures by `probe-college` (the host the relay reads), and the decoder decodes them. Settled by: a CFB or CBB Dossier open on the live page after deploy shows "Last five games" (done condition below).
+- (SETTLED by the live runs below: the relay-served college basketball body decodes once the `atVs` guard is right, and carries a `header`.) The relay-served body of a college summary has a `header` key. `probe_relay_route` returned 200 and 124,848 bytes for the CFB game but shows only the first ~12 KB (`boxscore`, `format`, `gameInfo`, `lastFiveGames`); `header` was not in that window. The fixtures are ESPN-direct captures by `probe-college` (the host the relay reads), and the decoder decodes them. Settled by: a CFB or CBB Dossier open on the live page after deploy shows "Last five games" (done condition below).
 - `seasonseries` for a college REMATCH. 0 of 17 summaries carried it and none of the 12 scheduled games was a rematch, so the block says "ESPN's summary carries no seasonseries" and nothing is concluded about ESPN. The conference championship games of 2026-12-05 are the case to look at.
 - Why Jarvis Christian's `lastFiveGames` entry lists no games in the capture. The block says "none listed"; the reason is unknown.
 - Full runner mutation re-record: 88 of the 93 new records ran on trees that predate the summary routes (stated in the record's provenance).
-- The page's own deploy of this commit: not yet.
+- The page's own deploy of this commit: deployed and read live, in the done condition below (deploy 47358998846 for `8f9ebf7`; the follow-up fix `07783e5` deployed as run 47372108364). SETTLED, with one defect found on the way and fixed (slice 4e).
 
 A change you may not have expected: the Last-five and Head-to-head blocks now appear on every CFB and CBB Dossier, because the relay admits the routes now. A scheduled game carries `lastFiveGames`; a finished one does not, and says so in ESPN's words.
 
@@ -386,6 +386,15 @@ The proof the page itself needs: on the live page, a CFB and a CBB Dossier show 
 
 So at this point the `header` premise is SETTLED for college football (the live body decodes) and still OPEN for college basketball; the second run below settles it or does not.
 
+
+### The third live run (probe run 47372435108, probe at `07783e5`, live page `07783e5680c9ed8e02dc677cf845a11d2f6352b7`, record `d9beed4`): PASS
+
+Deployed first: `verify` run 47370959306 passed and the `workflow_run` deploy 47372108364 succeeded; the live `version.txt` read `07783e5680c9ed8e02dc677cf845a11d2f6352b7`, the commit, and the manifest's `siteVersion` is the same string. Verdict PASS (workflow conclusion success). The coverage line, as printed: `opened 2 of 147 college rows on the relay's slate for 2026-12-04 and 2026-12-05 (the first pickable row of each sport only; pickable = askable AND a card on the page: CFB 5 pickable, 5 drawn, 5 askable of 5 rows; CBB 62 pickable, 62 drawn, 142 askable of 142 rows). NOT checked: every other college game, live or finished games, other browsers.`
+
+- CFB, Liberty v Jax State: `ROWS`, no note, no page error. Results W W W W W against W W L W W, record 5-0 against 4-1, scored-conceded 204-90 against 148-82, latest games "W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)" and "W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)". Same values as the first run and the suite oracle.
+- CBB, Duke v Harvard (the game that failed the second run): `ROWS`, no note, no page error. Duke W L W W W, 4-1, 397-346, latest "W 74-63 @ Florida Gators (2026-12-02, NCAAM)"; Harvard L W L L L, 1-4, 326-338, latest "L 48-55 @ New Hampshire Wildcats (2026-12-02, NCAAM)". Every value equals the oracle in the suite row, which was summed from the raw capture outside the decoder. One summary request, `/espn-summary/sports/basketball/mens-college-basketball/summary?event=401909569`, status 200, 123,155 bytes.
+
+So the done condition (Rule 87.2) is met for both sports on the deployed page. What it does not cover is stated above and not repeated as a claim: 2 of 147 games, no live or finished college game, no rematch with a `seasonseries`, and the unread `vs`/home games. The probe has PASSed once and FAILed once on this page before the fix; the `NEITHER` it printed for the multi-line note on the second run was a flaw in the probe (fixed in `07783e5`).
 
 ### The second live run (probe run 47362794747, probe `84e4aa1`, live page `949727155b887d94f8ea357ec85bf35cfbfef944`, record `da3766a`): FAIL, and a real defect
 
@@ -428,4 +437,4 @@ Not checked, and what would settle each: the deployed page (the done condition b
 
 ## Still to do
 
-Slices 1 (NFL), 2 (ESPN match summary), 3 (soccer) and 4 (college football and basketball) are built. Open: the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07, the first Monday recent-EPA run is 2026-12-07 07:30 UTC), the live check of slice 4 above, and four owner decisions (the Serie A Milan name join, a Standings `L5` column, whether to spend runner minutes on a full 14-shard mutation re-record, and the relay deploy's STRUCTURAL 6 timeout: re-run or wait for the next push to `src/`).
+Slices 1 (NFL), 2 (ESPN match summary), 3 (soccer) and 4 (college football and basketball) are built, and slice 4 is checked on the deployed page (the third live run above). Open: the relay items 2 to 5 (record, deploy and verify; armed triggers for 2026-12-06 and 2026-12-07, the first Monday recent-EPA run is 2026-12-07 07:30 UTC), and four owner decisions (the Serie A Milan name join, a Standings `L5` column, whether to spend runner minutes on a full 14-shard mutation re-record, and the relay deploy's STRUCTURAL 6 timeout: re-run or wait for the next push to `src/`).
