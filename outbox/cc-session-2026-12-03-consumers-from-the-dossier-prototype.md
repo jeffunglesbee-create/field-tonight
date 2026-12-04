@@ -162,6 +162,22 @@ Verified, with the command that shows it:
 
 NOT verified: the deployed page (nothing is deployed from this commit until CI deploys it); the live relay (the captures were taken on a runner); the card's behaviour on a phone viewport (the card is checked at 1000 px); a full 823-entry mutation run on a runner (the 25 new and re-anchored records were run in this container).
 
+## Slice 2: ESPN match summary on Dossier open (probes, 2026-12-04)
+
+Probes first, each a one-off script over the 12 captured summaries (`outbox/captures/20261203T2106Z/summary-*.json`), not through a decoder:
+
+| premise | command | result |
+|---|---|---|
+| a game's `score` ("2-0") is that club's score first | derived each club's result from `homeTeamId`, `awayTeamId`, `homeTeamScore`, `awayTeamScore` over all 100 recent games | REFUTED. `score` is the WINNER'S score first on 100 of 100 (only 66 of 100 also read club-first). Tottenham lost 0-1 at Leeds and the field says "1-0" beside an `L`. The decoder derives for and against from the home and away fields. The derived result equals ESPN's `gameResult` on 100 of 100, `atVs` agrees with the home and away ids on 100 of 100, and the opponent id agrees on 100 of 100 |
+| the header's `team.form` string is the same list as `lastFiveGames` | compared the two for all 8 soccer games that have both | REFUTED. They match for 2 of 8 (TOT, FUL) and differ for 6, and not by a reversal. `form` names no games, so it is not read |
+| the NFL carries `seasonseries` | listed the keys of the three captured NFL summaries | REFUTED for those three (Chiefs at Rams scheduled; Panthers at Buccaneers and Raiders at Browns final). All nine soccer summaries carry it, five meetings each, `type` "head-to-head", newest first. The NFL block says "ESPN's summary carries no seasonseries" when it is absent. Whether a divisional rematch carries one is NOT yet probed: `probe-summary-series.yml` asks for every NFL slate game of today to +6 days |
+| `lastFiveGames` is in every summary | same listing | REFUTED for the NFL's two finished games (it is on the scheduled game; ESPN drops it after the game). Each of the nine soccer summaries has it, both clubs, five games, oldest first |
+| `lastFiveGames[0]` is the home club | read `displayOrder` and the header's `homeAway` | REFUTED. The Rams (home) are `displayOrder` 2. The clubs are matched to the header's home and away by team id |
+| the slate's home and away are the summary's | compared the 12 slate rows with the summary headers | CONFIRMED on 12 of 12 (by name) |
+| the Standings tab can have the prototype's `L5` column for every club | listed every stat name in the ESPN standings captures (soccer: 14, NFL: 21) | REFUTED. No standings feed carries a form sequence; the only last-five data is per game, for the two clubs in it. The column is not built over every row. Reading each tonight club's summary for the Standings tab would be one request per game on every slate, against the plan's "per-game `/espn-summary` is fetched on-demand when a Dossier opens"; that is an owner decision, not made here |
+
+`scripts/probe-summary-series.mjs` and `.github/workflows/probe-summary-series.yml` (dispatch only) are committed first, so the NFL question is answered on a runner before the NFL half of the block is written.
+
 ## Still to do
 
 Slice 1 (NFL) is done. Slices 2 to 4 are unchanged above.

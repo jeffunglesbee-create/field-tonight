@@ -1,0 +1,29 @@
+# Dispatch only: asks the relay for each NFL slate game's ESPN summary (scripts/probe-summary-series.mjs) and records whether it carries `seasonseries` and `lastFiveGames`.
+# The sandbox cannot reach *.workers.dev. The record is committed by scripts/commit-record.sh, which fails unless the record landed.
+name: probe-summary-series
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe
+        id: probe
+        continue-on-error: true
+        run: node scripts/probe-summary-series.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: bash scripts/commit-record.sh "probe: do NFL summaries carry seasonseries and lastFiveGames" "" "outbox/probe-summary-series-latest.json" "outbox/captures/probe-nfl-series/*.json"
+      - name: Fail if the probe failed
+        if: steps.probe.outcome == 'failure'
+        run: exit 1
