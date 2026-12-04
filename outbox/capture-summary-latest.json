@@ -1,0 +1,1033 @@
+{
+ "capturedAt": "2026-12-04T15:27:21.914Z",
+ "sport": "CBB",
+ "coverage": {
+  "requested": 25,
+  "answered": 25,
+  "distinctEvents": 213,
+  "note": "scanned 25 of 25 requested CBB summaries (2 named, 142 slate rows over 2 days, capped at 25); 213 distinct lastFiveGames events; pairings (every lastFiveGames entry, not distinct): {\"vs/home\":113,\"vs/away\":25,\"@/away\":87}; neutralSite read on 41 of 41 past games looked up (of 213 distinct)"
+ },
+ "totals": {
+  "vs/home": 113,
+  "vs/away": 25,
+  "@/away": 87
+ },
+ "reads": {
+  "vs/home": {
+   "distinct": 106,
+   "read": [
+    {
+     "id": "401909565",
+     "club": "150",
+     "date": "2026-11-14T01:00Z",
+     "opponent": "SIUE",
+     "score": "90-47",
+     "result": "W",
+     "entryHomeTeamId": "150",
+     "entryAwayTeamId": "2565",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "150",
+     "venue": "Cameron Indoor Stadium",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401909566",
+     "club": "150",
+     "date": "2026-11-18T00:00Z",
+     "opponent": "ILL",
+     "score": "99-78",
+     "result": "L",
+     "entryHomeTeamId": "150",
+     "entryAwayTeamId": "356",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "150",
+     "venue": "Cameron Indoor Stadium",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401909567",
+     "club": "150",
+     "date": "2026-11-22T04:00Z",
+     "opponent": "WSU",
+     "score": "78-74",
+     "result": "W",
+     "entryHomeTeamId": "150",
+     "entryAwayTeamId": "265",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "150",
+     "venue": "Acrisure Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401909555",
+     "club": "108",
+     "date": "2026-11-19T01:00Z",
+     "opponent": "BC",
+     "score": "74-69",
+     "result": "L",
+     "entryHomeTeamId": "108",
+     "entryAwayTeamId": "103",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "108",
+     "venue": "Lavietes Pavilion",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920358",
+     "club": "108",
+     "date": "2026-11-25T00:00Z",
+     "opponent": "BU",
+     "score": "81-72",
+     "result": "L",
+     "entryHomeTeamId": "108",
+     "entryAwayTeamId": "104",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "108",
+     "venue": "Lavietes Pavilion",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401911202",
+     "club": "108",
+     "date": "2026-11-28T19:00Z",
+     "opponent": "FOR",
+     "score": "63-60",
+     "result": "L",
+     "entryHomeTeamId": "108",
+     "entryAwayTeamId": "2230",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "108",
+     "venue": "Lavietes Pavilion",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401929460",
+     "club": "2803",
+     "date": "2026-11-20T23:00Z",
+     "opponent": "WORC",
+     "score": "75-61",
+     "result": "W",
+     "entryHomeTeamId": "2803",
+     "entryAwayTeamId": "402",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "2803",
+     "venue": "Chace Athletic Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921192",
+     "club": "2803",
+     "date": "2026-11-29T21:00Z",
+     "opponent": "IONA",
+     "score": "83-72",
+     "result": "W",
+     "entryHomeTeamId": "2803",
+     "entryAwayTeamId": "314",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "2803",
+     "venue": "Chace Athletic Center",
+     "entryAgreesWithHeader": true
+    }
+   ]
+  },
+  "vs/away": {
+   "distinct": 25,
+   "read": [
+    {
+     "id": "401909568",
+     "club": "150",
+     "date": "2026-11-26T00:00Z",
+     "opponent": "CONN",
+     "score": "77-63",
+     "result": "W",
+     "entryHomeTeamId": "41",
+     "entryAwayTeamId": "150",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "41",
+     "venue": "T-Mobile Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401929035",
+     "club": "2441",
+     "date": "2026-11-24T21:00Z",
+     "opponent": "LIN",
+     "score": "63-60",
+     "result": "W",
+     "entryHomeTeamId": "2815",
+     "entryAwayTeamId": "2441",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2815",
+     "venue": "Stony Brook Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401923306",
+     "club": "315",
+     "date": "2026-11-29T17:00Z",
+     "opponent": "ME",
+     "score": "89-80",
+     "result": "W",
+     "entryHomeTeamId": "311",
+     "entryAwayTeamId": "315",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "311",
+     "venue": "Kirby Sports Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920888",
+     "club": "2550",
+     "date": "2026-11-20T01:30Z",
+     "opponent": "WIS",
+     "score": "74-69",
+     "result": "W",
+     "entryHomeTeamId": "275",
+     "entryAwayTeamId": "2550",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "275",
+     "venue": "Baha Mar Convention Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921691",
+     "club": "2550",
+     "date": "2026-11-21T02:30Z",
+     "opponent": "NCSU",
+     "score": "87-81 OT",
+     "result": "W",
+     "entryHomeTeamId": "152",
+     "entryAwayTeamId": "2550",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "152",
+     "venue": "Baha Mar Convention Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401924810",
+     "club": "2771",
+     "date": "2026-11-27T18:00Z",
+     "opponent": "UVM",
+     "score": "75-57",
+     "result": "W",
+     "entryHomeTeamId": "261",
+     "entryAwayTeamId": "2771",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "261",
+     "venue": "David S. Mack Sports and Exhibition Complex",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920776",
+     "club": "2771",
+     "date": "2026-11-29T17:00Z",
+     "opponent": "COLG",
+     "score": "61-54",
+     "result": "L",
+     "entryHomeTeamId": "2142",
+     "entryAwayTeamId": "2771",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2142",
+     "venue": "David S. Mack Sports and Exhibition Complex",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401925013",
+     "club": "242",
+     "date": "2026-11-22T22:00Z",
+     "opponent": "LAM",
+     "score": "85-81",
+     "result": "W",
+     "entryHomeTeamId": "2320",
+     "entryAwayTeamId": "242",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2320",
+     "venue": "The Reef",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401928845",
+     "club": "242",
+     "date": "2026-11-25T16:00Z",
+     "opponent": "OHIO",
+     "score": "82-74",
+     "result": "W",
+     "entryHomeTeamId": "195",
+     "entryAwayTeamId": "242",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "195",
+     "venue": "The Reef",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401929172",
+     "club": "249",
+     "date": "2026-11-28T20:30Z",
+     "opponent": "BOIS",
+     "score": "84-71",
+     "result": "L",
+     "entryHomeTeamId": "68",
+     "entryAwayTeamId": "249",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "68",
+     "venue": "Mountain America Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401925830",
+     "club": "249",
+     "date": "2026-11-29T23:30Z",
+     "opponent": "DRKE",
+     "score": "62-47",
+     "result": "W",
+     "entryHomeTeamId": "2181",
+     "entryAwayTeamId": "249",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2181",
+     "venue": "Mountain America Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921700",
+     "club": "2460",
+     "date": "2026-11-23T16:00Z",
+     "opponent": "DAV",
+     "score": "79-48",
+     "result": "L",
+     "entryHomeTeamId": "2166",
+     "entryAwayTeamId": "2460",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2166",
+     "venue": "Suncoast Credit Union Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921702",
+     "club": "2460",
+     "date": "2026-11-25T16:00Z",
+     "opponent": "CLT",
+     "score": "85-72",
+     "result": "L",
+     "entryHomeTeamId": "2429",
+     "entryAwayTeamId": "2460",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2429",
+     "venue": "Suncoast Credit Union Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401911233",
+     "club": "2350",
+     "date": "2026-11-23T04:59Z",
+     "opponent": "SJSU",
+     "score": "72-63",
+     "result": "W",
+     "entryHomeTeamId": "23",
+     "entryAwayTeamId": "2350",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "23",
+     "venue": "Acrisure Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921663",
+     "club": "2350",
+     "date": "2026-11-24T02:30Z",
+     "opponent": "SEA",
+     "score": "76-63",
+     "result": "L",
+     "entryHomeTeamId": "2547",
+     "entryAwayTeamId": "2350",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2547",
+     "venue": "Acrisure Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401917539",
+     "club": "2351",
+     "date": "2026-11-22T00:00Z",
+     "opponent": "CBU",
+     "score": "80-73",
+     "result": "W",
+     "entryHomeTeamId": "2856",
+     "entryAwayTeamId": "2351",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2856",
+     "venue": "Acrisure Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401917540",
+     "club": "2351",
+     "date": "2026-11-22T21:30Z",
+     "opponent": "UCI",
+     "score": "72-68",
+     "result": "W",
+     "entryHomeTeamId": "300",
+     "entryAwayTeamId": "2351",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "300",
+     "venue": "Acrisure Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401906806",
+     "club": "201",
+     "date": "2026-11-24T18:30Z",
+     "opponent": "PITT",
+     "score": "79-68",
+     "result": "L",
+     "entryHomeTeamId": "221",
+     "entryAwayTeamId": "201",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "221",
+     "venue": "Suncoast Credit Union Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401906807",
+     "club": "201",
+     "date": "2026-11-26T17:00Z",
+     "opponent": "PUR",
+     "score": "70-63",
+     "result": "W",
+     "entryHomeTeamId": "2509",
+     "entryAwayTeamId": "201",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2509",
+     "venue": "Suncoast Credit Union Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921674",
+     "club": "9",
+     "date": "2026-11-26T19:00Z",
+     "opponent": "SC",
+     "score": "80-73",
+     "result": "L",
+     "entryHomeTeamId": "2579",
+     "entryAwayTeamId": "9",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2579",
+     "venue": "Acrisure Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920066",
+     "club": "227",
+     "date": "2026-11-20T21:30Z",
+     "opponent": "LIB",
+     "score": "71-68",
+     "result": "L",
+     "entryHomeTeamId": "2335",
+     "entryAwayTeamId": "227",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "2335",
+     "venue": "Colonial Hall",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401919020",
+     "club": "227",
+     "date": "2026-11-23T00:40Z",
+     "opponent": "UAB",
+     "score": "79-64",
+     "result": "W",
+     "entryHomeTeamId": "5",
+     "entryAwayTeamId": "227",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "5",
+     "venue": "Colonial Hall",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921710",
+     "club": "2507",
+     "date": "2026-11-24T22:00Z",
+     "opponent": "ARIZ",
+     "score": "84-66",
+     "result": "L",
+     "entryHomeTeamId": "12",
+     "entryAwayTeamId": "2507",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "12",
+     "venue": "Lahaina Civic Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921419",
+     "club": "2168",
+     "date": "2026-11-20T22:30Z",
+     "opponent": "UTAH",
+     "score": "63-46",
+     "result": "W",
+     "entryHomeTeamId": "254",
+     "entryAwayTeamId": "2168",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "254",
+     "venue": "TD Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920736",
+     "club": "2168",
+     "date": "2026-11-22T18:00Z",
+     "opponent": "NU",
+     "score": "79-55",
+     "result": "L",
+     "entryHomeTeamId": "77",
+     "entryAwayTeamId": "2168",
+     "status": 200,
+     "neutralSite": true,
+     "headerHomeId": "77",
+     "venue": "TD Arena",
+     "entryAgreesWithHeader": true
+    }
+   ]
+  },
+  "@/away": {
+   "distinct": 82,
+   "read": [
+    {
+     "id": "401906775",
+     "club": "150",
+     "date": "2026-12-02T02:30Z",
+     "opponent": "FLA",
+     "score": "74-63",
+     "result": "W",
+     "entryHomeTeamId": "57",
+     "entryAwayTeamId": "150",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "57",
+     "venue": "Tower Hill Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920357",
+     "club": "108",
+     "date": "2026-11-21T00:00Z",
+     "opponent": "HC",
+     "score": "77-65",
+     "result": "W",
+     "entryHomeTeamId": "107",
+     "entryAwayTeamId": "108",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "107",
+     "venue": "Hart Center Arena",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920359",
+     "club": "108",
+     "date": "2026-12-02T23:00Z",
+     "opponent": "UNH",
+     "score": "55-48",
+     "result": "L",
+     "entryHomeTeamId": "160",
+     "entryAwayTeamId": "108",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "160",
+     "venue": "Lundholm Gymnasium",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401918969",
+     "club": "2504",
+     "date": "2026-11-11T01:00Z",
+     "opponent": "SMU",
+     "score": "98-63",
+     "result": "L",
+     "entryHomeTeamId": "2567",
+     "entryAwayTeamId": "2504",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "2567",
+     "venue": "Moody Coliseum (Dallas)",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401921825",
+     "club": "2504",
+     "date": "2026-11-14T00:00Z",
+     "opponent": "VAN",
+     "score": "89-62",
+     "result": "L",
+     "entryHomeTeamId": "238",
+     "entryAwayTeamId": "2504",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "238",
+     "venue": "Memorial Gymnasium (TN)",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401916317",
+     "club": "2504",
+     "date": "2026-11-16T23:30Z",
+     "opponent": "OSU",
+     "score": "86-59",
+     "result": "L",
+     "entryHomeTeamId": "194",
+     "entryAwayTeamId": "2504",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "194",
+     "venue": "Schottenstein Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920858",
+     "club": "2504",
+     "date": "2026-11-25T21:00Z",
+     "opponent": "MRSH",
+     "score": "64-58",
+     "result": "L",
+     "entryHomeTeamId": "276",
+     "entryAwayTeamId": "2504",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "276",
+     "venue": "Cam Henderson Center",
+     "entryAgreesWithHeader": true
+    },
+    {
+     "id": "401920728",
+     "club": "2504",
+     "date": "2026-11-28T19:00Z",
+     "opponent": "IOWA",
+     "score": "88-47",
+     "result": "L",
+     "entryHomeTeamId": "2294",
+     "entryAwayTeamId": "2504",
+     "status": 200,
+     "neutralSite": false,
+     "headerHomeId": "2294",
+     "venue": "Carver-Hawkeye Arena",
+     "entryAgreesWithHeader": true
+    }
+   ]
+  }
+ },
+ "scanned": [
+  {
+   "id": "401909569",
+   "explicit": true,
+   "status": 200,
+   "bytes": 123157,
+   "counts": {
+    "vs/home": 6,
+    "vs/away": 1,
+    "@/away": 3
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "150",
+    "venue": "Cameron Indoor Stadium"
+   },
+   "written": true
+  },
+  {
+   "id": "401909568",
+   "explicit": true,
+   "status": 200,
+   "bytes": 375655,
+   "counts": {},
+   "header": {
+    "neutralSite": true,
+    "homeId": "41",
+    "venue": "T-Mobile Arena"
+   },
+   "written": true
+  },
+  {
+   "id": "401926079",
+   "explicit": false,
+   "status": 200,
+   "bytes": 72691,
+   "counts": {
+    "@/away": 5
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2504",
+    "venue": "William J. Nicks Building"
+   }
+  },
+  {
+   "id": "401911314",
+   "explicit": false,
+   "status": 200,
+   "bytes": 114159,
+   "counts": {
+    "@/away": 6,
+    "vs/home": 4
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2803",
+    "venue": "Chace Athletic Center"
+   }
+  },
+  {
+   "id": "401911708",
+   "explicit": false,
+   "status": 200,
+   "bytes": 114330,
+   "counts": {
+    "vs/home": 4,
+    "@/away": 6
+   },
+   "header": {
+    "neutralSite": true,
+    "homeId": "2634",
+    "venue": "CareFirst Arena"
+   }
+  },
+  {
+   "id": "401924706",
+   "explicit": false,
+   "status": 200,
+   "bytes": 114318,
+   "counts": {
+    "vs/home": 5,
+    "vs/away": 1,
+    "@/away": 4
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2441",
+    "venue": "Jeffery P. Hazell Athletics Center"
+   }
+  },
+  {
+   "id": "401920925",
+   "explicit": false,
+   "status": 200,
+   "bytes": 111834,
+   "counts": {
+    "@/away": 5,
+    "vs/home": 4,
+    "vs/away": 1
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "315",
+    "venue": "Gallagher Center"
+   }
+  },
+  {
+   "id": "401909801",
+   "explicit": false,
+   "status": 200,
+   "bytes": 127042,
+   "counts": {
+    "@/away": 1,
+    "vs/away": 2,
+    "vs/home": 7
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2550",
+    "venue": "Prudential Center"
+   }
+  },
+  {
+   "id": "401913532",
+   "explicit": false,
+   "status": 200,
+   "bytes": 128774,
+   "counts": {
+    "vs/home": 8,
+    "@/away": 2
+   },
+   "header": {
+    "neutralSite": true,
+    "homeId": "356",
+    "venue": "United Center"
+   }
+  },
+  {
+   "id": "401919763",
+   "explicit": false,
+   "status": 200,
+   "bytes": 112965,
+   "counts": {
+    "@/away": 3,
+    "vs/home": 7
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "161",
+    "venue": "Bogota Savings Bank Center"
+   }
+  },
+  {
+   "id": "401920281",
+   "explicit": false,
+   "status": 200,
+   "bytes": 112377,
+   "counts": {
+    "@/away": 6,
+    "vs/home": 4
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2099",
+    "venue": "Koessler Athletic Center"
+   }
+  },
+  {
+   "id": "401920416",
+   "explicit": false,
+   "status": 200,
+   "bytes": 116376,
+   "counts": {
+    "@/away": 4,
+    "vs/home": 6
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2272",
+    "venue": "Qubein Center"
+   }
+  },
+  {
+   "id": "401921193",
+   "explicit": false,
+   "status": 200,
+   "bytes": 111229,
+   "counts": {
+    "@/away": 5,
+    "vs/home": 5
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "314",
+    "venue": "Hynes Athletics Center"
+   }
+  },
+  {
+   "id": "401924765",
+   "explicit": false,
+   "status": 200,
+   "bytes": 111481,
+   "counts": {
+    "vs/home": 6,
+    "@/away": 4
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2217",
+    "venue": "Leo D. Mahoney Arena"
+   }
+  },
+  {
+   "id": "401924797",
+   "explicit": false,
+   "status": 200,
+   "bytes": 112390,
+   "counts": {
+    "@/away": 7,
+    "vs/home": 3
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2368",
+    "venue": "McCann Arena"
+   }
+  },
+  {
+   "id": "401924812",
+   "explicit": false,
+   "status": 200,
+   "bytes": 111385,
+   "counts": {
+    "vs/home": 3,
+    "@/away": 5,
+    "vs/away": 2
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2561",
+    "venue": "MVP Arena"
+   }
+  },
+  {
+   "id": "401921099",
+   "explicit": false,
+   "status": 200,
+   "bytes": 122106,
+   "counts": {
+    "vs/home": 3,
+    "vs/away": 2,
+    "@/away": 5
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "242",
+    "venue": "Tudor Fieldhouse"
+   }
+  },
+  {
+   "id": "401925832",
+   "explicit": false,
+   "status": 200,
+   "bytes": 123358,
+   "counts": {
+    "vs/home": 6,
+    "@/away": 2,
+    "vs/away": 2
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "249",
+    "venue": "The Super Pit"
+   }
+  },
+  {
+   "id": "401927390",
+   "explicit": false,
+   "status": 200,
+   "bytes": 77730,
+   "counts": {
+    "vs/home": 2,
+    "vs/away": 2,
+    "@/away": 1
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2460",
+    "venue": "McLeod Center"
+   }
+  },
+  {
+   "id": "401927393",
+   "explicit": false,
+   "status": 200,
+   "bytes": 80802,
+   "counts": {
+    "@/away": 2,
+    "vs/home": 1,
+    "vs/away": 2
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2350",
+    "venue": "Gentile Arena"
+   }
+  },
+  {
+   "id": "401925899",
+   "explicit": false,
+   "status": 200,
+   "bytes": 114468,
+   "counts": {
+    "@/away": 8,
+    "vs/home": 2
+   },
+   "header": {
+    "neutralSite": true,
+    "homeId": "2450",
+    "venue": "CareFirst Arena"
+   }
+  },
+  {
+   "id": "401917557",
+   "explicit": false,
+   "status": 200,
+   "bytes": 119199,
+   "counts": {
+    "vs/home": 6,
+    "vs/away": 2,
+    "@/away": 2
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "2351",
+    "venue": "Gersten Pavilion"
+   }
+  },
+  {
+   "id": "401906809",
+   "explicit": false,
+   "status": 200,
+   "bytes": 120739,
+   "counts": {
+    "vs/home": 7,
+    "vs/away": 3
+   },
+   "header": {
+    "neutralSite": true,
+    "homeId": "201",
+    "venue": "BOK Center"
+   }
+  },
+  {
+   "id": "401909538",
+   "explicit": false,
+   "status": 200,
+   "bytes": 113120,
+   "counts": {
+    "vs/home": 7,
+    "vs/away": 3
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "227",
+    "venue": "Thomas M. Ryan Center"
+   }
+  },
+  {
+   "id": "401909700",
+   "explicit": false,
+   "status": 200,
+   "bytes": 121937,
+   "counts": {
+    "vs/home": 7,
+    "@/away": 1,
+    "vs/away": 2
+   },
+   "header": {
+    "neutralSite": false,
+    "homeId": "52",
+    "venue": "Donald L. Tucker Center"
+   }
+  }
+ ]
+}
