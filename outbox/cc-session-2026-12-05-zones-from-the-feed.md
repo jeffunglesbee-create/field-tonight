@@ -58,7 +58,7 @@ table-stakes gate already does (`Stakes.linesOf`, ruling 2026-12-01). It replace
 | Ligue 1 | 3, 4, 6, 7, 15, 16 | none |
 
 Applied literally, not corrected, and reported to the owner: (1) UEFA's third line after 16 is the feed's seeded and unseeded play-off split; (2) the Championship's second line falls after 8 because the feed flags
-ranks 3 to 8 as playoffs, the last two under a differently cased name; (3) La Liga draws two lines around the lone "Europa League" at rank 10.
+ranks 3 to 8 as playoffs, the last two under a differently cased name; (3) La Liga draws two lines around the lone "Europa League" at rank 10. The owner ruled `Keep as drawn` on 2026-12-05: all three stand.
 
 ## Not verified, not built
 
@@ -77,4 +77,4 @@ ranks 3 to 8 as playoffs, the last two under a differently cased name; (3) La Li
 | deploy | run 47471037360, `workflow_run`, head `1772a5e`, 03:02:58Z to 03:04:14Z (1 min 16 s) | success, including "Confirm the deployed page actually serves this commit" |
 | live page | the Standings-lines probe, run 47475765032, 2026-12-05 03:54Z, on the page deployed from `f697f7f` (which contains this commit; the MLS commit and the probe came after it) | the seven single-table leagues AGREE with the relay's own bodies, each with the lines in the table above: EPL [4;5;17], UEFA [8;16;24], Championship [2;8;21], La Liga [5;6;7;9;10;17], Bundesliga [4;6;7;15;16], Serie A [4;6;7;17], Ligue 1 [3;4;6;7;15;16] |
 
-MLS, which this commit left without a line, is drawn from `9145d5f` (`outbox/cc-session-2026-12-05-zones-from-the-feed-mls.md`). Still open from the report to the owner above: the three literal applications (UEFA's third line, the Championship's line after 8, La Liga's pair around rank 10) have no ruling yet.
+MLS, which this commit left without a line, is drawn from `9145d5f` (`outbox/cc-session-2026-12-05-zones-from-the-feed-mls.md`). The three literal applications above (UEFA's third line, the Championship's line after 8, La Liga's pair around rank 10) were ruled by the owner on 2026-12-05: `Keep as drawn`.
