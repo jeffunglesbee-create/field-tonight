@@ -17,7 +17,7 @@ and the authoring sandbox cannot reach `*.workers.dev`, so a runner does (standi
 - `scripts/standings-probe-dryrun.mjs` (new): runs that browser half against the BUILT page (`public/`) with the relay mocked from the real captures, before the live run (the Serie A probe's convention). Flags: `--public DIR`
   (serve another build), `--fail KEY` (that league's route answers 500), `--drift KEY` (the oracle reads that league's body with every note removed), `--expect PASS|NOT-PASS`.
 - `.github/workflows/tonight-standings-lines-probe.yml` (new): the Serie A probe's workflow plus a push trigger on `outbox/.trigger-tonight-standings-lines-probe`, which the record commit removes, as `bdl-milestone-probe.yml`
-  does it; `workflow_dispatch` also works. No schedule (a monitor is a recurring Actions cost). Record: `outbox/tonight-standings-lines-probe-latest.json`.
+  does it; `workflow_dispatch` also works (first used for the re-run below, run 47477362833). No schedule (a monitor is a recurring Actions cost). Record: `outbox/tonight-standings-lines-probe-latest.json`.
 - `scripts/confidence.mjs`: the `harness-self-tests` row also runs the probe's `--self-test`.
 - `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md`: the 3k row and the 3l paragraph. This file.
 
@@ -85,5 +85,9 @@ the zone names, the NBA, NHL and NFL tabs, other browsers, phone widths, any day
 | verify | run 47475068231, 03:46:16Z to 03:52:37Z (6 min 21 s) | success, 26 of 26 steps |
 | deploy | run 47475621910, `workflow_run`, head `f697f7f`, 03:52:38Z to 03:53:54Z (1 min 16 s) | success, including "Confirm the deployed page actually serves this commit" |
 | live probe | trigger commit `8858287`, run 47475765032, record commit `6e8a869` | PASS, 8 of 8 (see Verified) |
+| the wording fix | `b01cb21` (one line of `probe()`, and the edits to this doc above), direct to `main` at 04:04Z | confidence gate 14 of 14 on its tree before the commit (`PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`) |
+| verify | run 47476651567, `push`, 04:04:24Z to 04:10:40Z (6 min 16 s) | success, 26 of 26 steps |
+| deploy | run 47477225536, `workflow_run`, head `b01cb21`, 04:10:44Z to 04:12:06Z (1 min 22 s) | success, including "Confirm the deployed page actually serves this commit" |
+| re-run | run 47477362833, `workflow_dispatch` (the first use of that path for this workflow), head `b01cb21`, 04:12:15Z to 04:12:39Z (24 s); record commit `8cd492e` | PASS; `siteVersion` `b01cb21029616c88007e7cb1e2ec3c7ad94ea05d`, the commit deploy run 47477225536 published; the record's `generated_at` is 04:12:30Z |
 
-The coverage sentence is corrected by the commit that carries this edit (see "Changed after the first live run"). That commit deploys, and the probe is run again on that deployment; the follow-up docs commit names the run and the version it read.
+The re-run's record is the one in the repository now (`outbox/tonight-standings-lines-probe-latest.json`); the first run's is `6e8a869` in the history. Eleven statements about the re-run's record were checked by a command over the committed file: verdict PASS; `siteVersion` equals `b01cb21`; 8 leagues, every one AGREE; both relay reads 200 for every league; the page equals the relay's body for every league and the body did not change between the two reads; no failure text and no page error; the lines equal the pinned literals for every league; 34 lines over 9 tables; the coverage carries the corrected sentence; and it no longer carries the old one. The two runs agree on every league, row count and line.

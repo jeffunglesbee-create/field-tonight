@@ -64,12 +64,18 @@ The other leagues are as in `1772a5e`. The two zones are "Qualifies for MLS Cup 
 
 ## Not verified, not built
 
-- The live page, and what the live MLS feed states today: the capture is of 2026-11-30. The standings-lines probe (the next commit in the same push, `outbox/cc-session-2026-12-05-standings-lines-probe.md`) reads both
-  on a runner; its record is filed in a follow-up docs commit after the deploy.
 - The full sharded `mutation-run.yml`. 11 records ran locally; the other 1095 predate this edit and were not re-run against it.
 - The zone's name is not shown (a label or tooltip is unbuilt). League One and League Two zone lines exist in the captures but those leagues are not Standings tabs. The NHL's `wildcardSequence` is not read.
 - ADR-002: the lines restate ESPN's own published zone notes and compute nothing; no compliance assessment is made here (Rule 45).
 
 ## Commit, deploy, live check
 
-Recorded in a follow-up docs commit after the push (the commit hash cannot be written into the commit that creates it).
+| step | what | result |
+|---|---|---|
+| gate | `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, once, on the tree of this commit and the probe commit together | 14 of 14 rows, 100% |
+| the commit | `9145d5f`, pushed with `f697f7f` (the probe commit, `outbox/cc-session-2026-12-05-standings-lines-probe.md`) at 03:46Z, direct to `main` | every blob except the CC-CMD equals the staged blob the gate scored; the CC-CMD here is the gated file without the probe's rows (they are in the next commit) and with two wording edits made while the gate ran (docs, read by no row); the rows that need nothing but node, run on this commit's own tree in a scratch worktree: pass (the probe doc says why the first attempt failed `scaffold` and what was supplied) |
+| verify | run 47475068231, `push`, 03:46:16Z to 03:52:37Z (6 min 21 s) | success, 26 of 26 steps |
+| deploy | run 47475621910, `workflow_run`, head `f697f7f`, 03:52:38Z to 03:53:54Z (1 min 16 s) | success, including "Confirm the deployed page actually serves this commit" |
+| live page | the Standings-lines probe, run 47475765032, 2026-12-05 03:54Z, on the page deployed from `f697f7f` | MLS AGREE: two tables headed "Eastern Conference" and "Western Conference", 15 rows each, dashed lines after 7 and 9 in each; the relay's own `usa.1` body, read before and after the tab (both reads 200, unchanged between them), gave the same rows and line positions |
+
+What the live read does not show: the zone names (the page shows none, and the record keeps none), so "the same two zones as the capture" is not claimed, only the same positions.

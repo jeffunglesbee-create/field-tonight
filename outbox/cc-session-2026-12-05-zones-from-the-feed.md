@@ -62,14 +62,19 @@ ranks 3 to 8 as playoffs, the last two under a differently cased name; (3) La Li
 
 ## Not verified, not built
 
-- The live page. Recorded below once the deploy lands; until then nothing in this doc says the lines are live.
 - A screenshot of the new lines. The dashed style is the existing `.tb__row--cut` CSS, unchanged and in use for UEFA since 2026-12-01; the browser gate asserts the class on the right rows, not how it looks.
 - The full sharded `mutation-run.yml`. 7 records ran locally; the other 1090 predate this edit and were not re-run against it.
-- MLS draws no line yet. Its feed states two zones in each conference (the 2026-11-30 capture: lines after 7 and 9) but it is two conference tables with a decoder of its own: the next single-concern commit.
 - The zone's name is not shown, only the line. A label or tooltip is unbuilt.
 - League One and League Two zone lines exist in the captures (`standings-eng3` `[2;6;20]`, `standings-eng4` `[3;7;22]`) but those leagues are not Standings tabs.
 - ADR-002: the lines restate ESPN's own published zone notes and compute nothing; no compliance assessment is made here (Rule 45).
 
 ## Commit, deploy, live check
 
-Recorded in a follow-up docs commit after the push (the commit hash cannot be written into the commit that creates it).
+| step | what | result |
+|---|---|---|
+| the commit | `1772a5e`, direct to `main` | the checks run before it are under Verified above |
+| verify | run 47470479816, `push`, 02:57:08Z to 03:02:56Z (5 min 48 s) | success, 26 of 26 steps |
+| deploy | run 47471037360, `workflow_run`, head `1772a5e`, 03:02:58Z to 03:04:14Z (1 min 16 s) | success, including "Confirm the deployed page actually serves this commit" |
+| live page | the Standings-lines probe, run 47475765032, 2026-12-05 03:54Z, on the page deployed from `f697f7f` (which contains this commit; the MLS commit and the probe came after it) | the seven single-table leagues AGREE with the relay's own bodies, each with the lines in the table above: EPL [4;5;17], UEFA [8;16;24], Championship [2;8;21], La Liga [5;6;7;9;10;17], Bundesliga [4;6;7;15;16], Serie A [4;6;7;17], Ligue 1 [3;4;6;7;15;16] |
+
+MLS, which this commit left without a line, is drawn from `9145d5f` (`outbox/cc-session-2026-12-05-zones-from-the-feed-mls.md`). Still open from the report to the owner above: the three literal applications (UEFA's third line, the Championship's line after 8, La Liga's pair around rank 10) have no ruling yet.
