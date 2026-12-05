@@ -1,0 +1,487 @@
+{
+ "generated_at": "2026-12-05T03:54:35.096Z",
+ "page": "https://field-tonight.jeffunglesbee.workers.dev",
+ "siteVersion": "f697f7f4d19d1821d76d94327861c7f2014abf39",
+ "tabs": [
+  "nba",
+  "nhl",
+  "nfl",
+  "mls",
+  "epl",
+  "ucl",
+  "championship",
+  "laliga",
+  "bundesliga",
+  "seriea",
+  "ligue1"
+ ],
+ "leagues": [
+  {
+   "key": "epl",
+   "label": "Premier League",
+   "route": "/espn-standings/soccer/eng.1/standings",
+   "tabPresent": true,
+   "selected": "epl",
+   "headings": [
+    "Premier League"
+   ],
+   "shown": [
+    {
+     "rows": 20,
+     "lines": [
+      4,
+      5,
+      17
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 20,
+     "lines": [
+      4,
+      5,
+      17
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 20,
+     "lines": [
+      4,
+      5,
+      17
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "ucl",
+   "label": "UEFA league phase",
+   "route": "/espn-standings/soccer/uefa.champions/standings",
+   "tabPresent": true,
+   "selected": "ucl",
+   "headings": [
+    "League phase"
+   ],
+   "shown": [
+    {
+     "rows": 36,
+     "lines": [
+      8,
+      16,
+      24
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 36,
+     "lines": [
+      8,
+      16,
+      24
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 36,
+     "lines": [
+      8,
+      16,
+      24
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "championship",
+   "label": "EFL Championship",
+   "route": "/espn-standings/soccer/eng.2/standings",
+   "tabPresent": true,
+   "selected": "championship",
+   "headings": [
+    "EFL Championship"
+   ],
+   "shown": [
+    {
+     "rows": 24,
+     "lines": [
+      2,
+      8,
+      21
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 24,
+     "lines": [
+      2,
+      8,
+      21
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 24,
+     "lines": [
+      2,
+      8,
+      21
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "laliga",
+   "label": "La Liga",
+   "route": "/espn-standings/soccer/esp.1/standings",
+   "tabPresent": true,
+   "selected": "laliga",
+   "headings": [
+    "La Liga"
+   ],
+   "shown": [
+    {
+     "rows": 20,
+     "lines": [
+      5,
+      6,
+      7,
+      9,
+      10,
+      17
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 20,
+     "lines": [
+      5,
+      6,
+      7,
+      9,
+      10,
+      17
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 20,
+     "lines": [
+      5,
+      6,
+      7,
+      9,
+      10,
+      17
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "bundesliga",
+   "label": "Bundesliga",
+   "route": "/espn-standings/soccer/ger.1/standings",
+   "tabPresent": true,
+   "selected": "bundesliga",
+   "headings": [
+    "Bundesliga"
+   ],
+   "shown": [
+    {
+     "rows": 18,
+     "lines": [
+      4,
+      6,
+      7,
+      15,
+      16
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 18,
+     "lines": [
+      4,
+      6,
+      7,
+      15,
+      16
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 18,
+     "lines": [
+      4,
+      6,
+      7,
+      15,
+      16
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "seriea",
+   "label": "Serie A",
+   "route": "/espn-standings/soccer/ita.1/standings",
+   "tabPresent": true,
+   "selected": "seriea",
+   "headings": [
+    "Serie A"
+   ],
+   "shown": [
+    {
+     "rows": 20,
+     "lines": [
+      4,
+      6,
+      7,
+      17
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 20,
+     "lines": [
+      4,
+      6,
+      7,
+      17
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 20,
+     "lines": [
+      4,
+      6,
+      7,
+      17
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "ligue1",
+   "label": "Ligue 1",
+   "route": "/espn-standings/soccer/fra.1/standings",
+   "tabPresent": true,
+   "selected": "ligue1",
+   "headings": [
+    "Ligue 1"
+   ],
+   "shown": [
+    {
+     "rows": 18,
+     "lines": [
+      3,
+      4,
+      6,
+      7,
+      15,
+      16
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 18,
+     "lines": [
+      3,
+      4,
+      6,
+      7,
+      15,
+      16
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 18,
+     "lines": [
+      3,
+      4,
+      6,
+      7,
+      15,
+      16
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  },
+  {
+   "key": "mls",
+   "label": "MLS",
+   "route": "/espn-standings/soccer/usa.1/standings",
+   "tabPresent": true,
+   "selected": "mls",
+   "headings": [
+    "Eastern Conference",
+    "Western Conference"
+   ],
+   "shown": [
+    {
+     "rows": 15,
+     "lines": [
+      7,
+      9
+     ]
+    },
+    {
+     "rows": 15,
+     "lines": [
+      7,
+      9
+     ]
+    }
+   ],
+   "failure": null,
+   "relayBefore": [
+    {
+     "rows": 15,
+     "lines": [
+      7,
+      9
+     ]
+    },
+    {
+     "rows": 15,
+     "lines": [
+      7,
+      9
+     ]
+    }
+   ],
+   "relayAfter": [
+    {
+     "rows": 15,
+     "lines": [
+      7,
+      9
+     ]
+    },
+    {
+     "rows": 15,
+     "lines": [
+      7,
+      9
+     ]
+    }
+   ],
+   "relayStatus": [
+    200,
+    200
+   ],
+   "verdict": "AGREE"
+  }
+ ],
+ "standingsRequests": [
+  {
+   "path": "/espn-standings/soccer/fra.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/esp.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/ger.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/ita.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/basketball/nba/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/basketball/nba/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/basketball/mens-college-basketball/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/football/college-football/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/eng.2/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/eng.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/uefa.champions/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/usa.1/standings",
+   "status": 200
+  }
+ ],
+ "pageErrors": [],
+ "verdict": "PASS",
+ "coverage": "read 8 of 8 leagues' Standings tabs on the live page (epl, ucl, championship, laliga, bundesliga, seriea, ligue1, mls) against the relay's own body for each, read before and after the tab; 8 of 8 agreed on at least one line (34 lines compared across 9 tables); per table: the row count and the places after which a dashed line falls. NOT checked: the clubs, the cell values, the Tonight pills, the zone names (the page shows none), the NBA, NHL and NFL tabs (their feeds state no zones), other browsers, phone widths, any day but this one."
+}
