@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-05T06:35:55.601Z",
+  "generated_at": "2026-12-05T07:00:00.333Z",
   "mode": "full",
-  "sha": "e417158f5fb3d9a31e7f2b84fcbf5763c14d9bba",
+  "sha": "601e5fb3221b09b3f22bfa661d3f0f1d19ae2f86",
   "dirty": true,
   "total": 14,
   "passed": 14,
@@ -21,13 +21,13 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 44
+      "seconds": 45
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 36
+      "seconds": 37
     },
     {
       "id": "scaffold",
@@ -63,7 +63,7 @@
       "id": "fieldday",
       "name": "a raw string cannot be passed as FieldDay (compile the violation)",
       "outcome": "pass",
-      "seconds": 22
+      "seconds": 23
     },
     {
       "id": "harness-self-tests",
@@ -93,7 +93,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 375
+      "seconds": 376
     }
   ]
 }

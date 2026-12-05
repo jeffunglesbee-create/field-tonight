@@ -18,15 +18,24 @@ let private el (tag: string) (className: string) (text: string) : HTMLElement =
 /// Fetch a relay path and give back its body or the reason it could not be had. Bound to the slate's epoch by Program.fs.
 type Fetch = string -> JS.Promise<Result<string, string>>
 
+type private UefaStage =
+    | LeaguePhase
+    | Knockouts
+
 type private State =
     | Loading
     | Loaded of Tables.Section list * Tables.ProjectionNote option
     | Failed of string
 
+let private isUefa (l: Tables.League) =
+    l = Tables.Ucl || l = Tables.Uel || l = Tables.Uecl
+
 let mutable private games : Game list = []
 let mutable private fetchPath : Fetch = fun _ -> Promise.lift (Error "no fetch bound")
 let mutable private selected : Tables.League = Tables.Nba
+let mutable private uefaStage : UefaStage = LeaguePhase
 let mutable private cache : Map<Tables.League, State> = Map.empty
+let mutable private koCache : Map<Tables.League, Tables.Section list * Tables.ProjectionNote> = Map.empty
 let mutable private mount : HTMLElement = null
 /// Bumped on every `render`: an answer for an earlier slate finds a different number and is ignored.
 let mutable private generation = 0
@@ -81,6 +90,20 @@ let rec private paint () =
             b.addEventListener ("click", fun _ -> choose l)
             bar.appendChild b |> ignore
         mount.appendChild bar |> ignore
+        if isUefa selected then
+            let stageBar = el "div" "tb__tabs tb__stages" ""
+            stageBar.setAttribute ("role", "tablist")
+            let mkStage (labelText: string) (testId: string) (st: UefaStage) =
+                let sb = el "button" "tb__tab" labelText
+                sb.setAttribute ("type", "button")
+                sb.setAttribute ("role", "tab")
+                sb.setAttribute ("data-testid", testId)
+                sb.setAttribute ("aria-selected", if uefaStage = st then "true" else "false")
+                sb.addEventListener ("click", fun _ -> uefaStage <- st; paint ())
+                stageBar.appendChild sb |> ignore
+            mkStage "League Phase" "uefa-stage-league" LeaguePhase
+            mkStage "Knockouts" "uefa-stage-ko" Knockouts
+            mount.appendChild stageBar |> ignore
         let panel = el "div" "tb__panel" ""
         panel.setAttribute ("role", "tabpanel")
         (match Map.tryFind selected cache with
@@ -90,8 +113,15 @@ let rec private paint () =
              p.setAttribute ("role", "status")
              panel.appendChild p |> ignore
          | Some(Loaded(sections, noteOpt)) ->
-             for s in sections do panel.appendChild (sectionTable s) |> ignore
-             match noteOpt with
+             let activeSections, activeNote =
+                 if isUefa selected && uefaStage = Knockouts then
+                     match Map.tryFind selected koCache with
+                     | Some(koSec, koNote) -> koSec, Some koNote
+                     | None -> sections, noteOpt
+                 else
+                     sections, noteOpt
+             for s in activeSections do panel.appendChild (sectionTable s) |> ignore
+             match activeNote with
              | Some(Tables.ProjectionActive(tag, summary)) ->
                  let p = el "p" "tb__proj" summary
                  p.setAttribute ("data-testid", "table-projection-note")
@@ -131,7 +161,8 @@ and private load (league: Tables.League) =
                                 let enriched, note = Tables.withEplProjection body fplRes fxRes sections
                                 cache <- Map.add league (Loaded(enriched, Some note)) cache
                                 if league = selected then paint ()))
-                | Ok sections when league = Tables.Ucl || league = Tables.Uel || league = Tables.Uecl ->
+                | Ok sections when isUefa league ->
+                    koCache <- Map.add league (Tables.withUefaKnockouts body sections) koCache
                     cache <- Map.add league (Loaded(sections, None)) cache
                     if league = selected then paint ()
                     match Tables.uefaScheduleRoute league with
@@ -162,7 +193,9 @@ let render (m: HTMLElement) (slate: Game list) (fetch: Fetch) =
     mount <- m
     games <- slate
     fetchPath <- fetch
+    uefaStage <- LeaguePhase
     cache <- Map.empty
+    koCache <- Map.empty
     selected <- Tables.defaultLeague slate
     load selected
     paint ()
@@ -170,6 +203,8 @@ let render (m: HTMLElement) (slate: Game list) (fetch: Fetch) =
 /// A failed slate empties the panel (nothing about last night's tables is shown beside a named failure).
 let clear (m: HTMLElement) =
     generation <- generation + 1
+    uefaStage <- LeaguePhase
     cache <- Map.empty
+    koCache <- Map.empty
     m.innerHTML <- ""
     m.setAttribute ("data-collapse", "no slate loaded")

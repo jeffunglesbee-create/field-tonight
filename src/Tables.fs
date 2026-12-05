@@ -460,3 +460,39 @@ let uefaScheduleFromBody (standingsBody: string) (scheduleBody: string) : Result
                 | None, _ -> Error(sprintf "UEFA fixture home team id %s is not in the standings table" f.HomeId)
                 | _, None -> Error(sprintf "UEFA fixture away team id %s is not in the standings table" f.AwayId)
         join [] unplayed
+
+/// Build the seeded 24-club UEFA knockout bracket section from an already-fetched standings body.
+let withUefaKnockouts (body: string) (sections: Section list) : Section list * ProjectionNote =
+    let tonightByTeam =
+        sections
+        |> List.collect (fun s -> s.Rows)
+        |> List.map (fun r -> r.Team, r.Tonight)
+        |> Map.ofList
+    match fromString body with
+    | Error why -> [], ProjectionRefused(sprintf "Knockout projection refused: %s" why)
+    | Ok rows ->
+        match SeasonForecast.simulateUefaKnockouts 2000 42u rows with
+        | SeasonForecast.KnockoutRefused why -> [], ProjectionRefused(sprintf "Knockout projection refused: %s" why)
+        | SeasonForecast.KnockoutProjected(_, clubs) ->
+            let koRows =
+                clubs
+                |> List.map (fun k ->
+                    { Rank = k.Seed
+                      Team = k.Team
+                      Cells =
+                        [ string k.Seed
+                          pctText k.R16Prob
+                          pctText k.QfProb
+                          pctText k.SfProb
+                          pctText k.FinalProb
+                          pctText k.ChampProb ]
+                      Tonight = Map.tryFind k.Team tonightByTeam |> Option.flatten })
+            let sec =
+                { Heading = "Seeded Knockout Bracket"
+                  Columns = [ "Seed"; "R16"; "QF"; "SF"; "Final"; "Win" ]
+                  Rows = koRows
+                  CutlineAfter = [ 8 ] }
+            [ sec ],
+            ProjectionActive(
+                SeasonForecast.METHOD_TAG,
+                sprintf "Knockout bracket projection (%s, N=2000, Playoff 9–24 → R16 → QF → SF two-legged + neutral Final)" SeasonForecast.METHOD_TAG)

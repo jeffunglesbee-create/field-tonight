@@ -8063,6 +8063,22 @@ let private tablesRows () =
           [ 8; 16; 24 ]
           [ 8; 24 ]
 
+      Verify.check "Tables.withUefaKnockouts: produces 24-club seeded bracket with cutline after 8 and scoreline-poisson-v1 tag for UCL, UEL, UECL"
+          (fun (bodies: string list) ->
+              bodies
+              |> List.forall (fun body ->
+                  let secs, note = Tables.withUefaKnockouts body []
+                  match secs, note with
+                  | [ sec ], Tables.ProjectionActive(tag, _) ->
+                      sec.Heading = "Seeded Knockout Bracket"
+                      && sec.Columns = [ "Seed"; "R16"; "QF"; "SF"; "Final"; "Win" ]
+                      && sec.CutlineAfter = [ 8 ]
+                      && List.length sec.Rows = 24
+                      && tag = SeasonForecast.METHOD_TAG
+                  | _ -> false))
+          [ Fixtures.standingsUcl (); Fixtures.standingsUel (); Fixtures.standingsUecl () ]
+          [ "{\"children\":[]}" ]
+
       Verify.check "Tables.build EPL: 20 clubs with played, signed goal difference, points and goals for-against"
           (fun (cols: string list) ->
               let epl = sections Tables.Epl (Fixtures.standingsEng1 ())
