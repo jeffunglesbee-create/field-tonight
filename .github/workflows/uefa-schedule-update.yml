@@ -1,0 +1,26 @@
+# UEFA league-phase schedules (UCL, UEL, UECL) -> the relay's R2 bucket (served at GET /uefa/schedule/{slug}).
+name: uefa-schedule-update
+
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Self-test
+        run: node scripts/build-uefa-schedule.mjs --self-test
+      - name: Build and publish to R2
+        env:
+          CLOUDFLARE_ACCOUNT_ID: b57e9af57ab46c52ca9215804e689c29
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/build-uefa-schedule.mjs

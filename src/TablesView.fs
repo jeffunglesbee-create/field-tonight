@@ -132,9 +132,21 @@ and private load (league: Tables.League) =
                                 cache <- Map.add league (Loaded(enriched, Some note)) cache
                                 if league = selected then paint ()))
                 | Ok sections when league = Tables.Ucl || league = Tables.Uel || league = Tables.Uecl ->
-                    let _, note = Tables.withUefaProjection league body (Error "remaining UEFA schedule route not on relay") sections
-                    cache <- Map.add league (Loaded(sections, Some note)) cache
+                    cache <- Map.add league (Loaded(sections, None)) cache
                     if league = selected then paint ()
+                    match Tables.uefaScheduleRoute league with
+                    | None -> ()
+                    | Some schRoute ->
+                        fetchPath schRoute
+                        |> Promise.iter (fun schRes ->
+                            if g = generation then
+                                let fxRes =
+                                    match schRes with
+                                    | Error why -> Error(sprintf "UEFA schedule unavailable (%s)" why)
+                                    | Ok schBody -> Tables.uefaScheduleFromBody body schBody
+                                let enriched, note = Tables.withUefaProjection league body fxRes sections
+                                cache <- Map.add league (Loaded(enriched, Some note)) cache
+                                if league = selected then paint ())
                 | Ok sections ->
                     cache <- Map.add league (Loaded(sections, None)) cache
                     if league = selected then paint ())

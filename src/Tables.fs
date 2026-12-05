@@ -424,3 +424,39 @@ let withUefaProjection (league: League) (body: string) (fxResult: Result<SeasonF
         ProjectionActive(
             SeasonForecast.METHOD_TAG,
             sprintf "League-phase projection (%s, %d matches, N=2000, berths from %s: %d R16 / %d Playoff / %d Out)" SeasonForecast.METHOD_TAG totalMatches berths.Source berths.Ucl berths.Uel berths.Relegation)
+
+let uefaScheduleRoute (league: League) : string option =
+    match league with
+    | Ucl -> Some "/uefa/schedule/uefa.champions"
+    | Uel -> Some "/uefa/schedule/uefa.europa"
+    | Uecl -> Some "/uefa/schedule/uefa.europa.conf"
+    | _ -> None
+
+type private RawUefaFixture =
+    { Completed: bool
+      HomeId: string
+      AwayId: string }
+
+let private rawUefaFixtureDecoder : Thoth.Json.Decoder<RawUefaFixture> =
+    Thoth.Json.Decode.object (fun get ->
+        { Completed = get.Required.Field "completed" Thoth.Json.Decode.bool
+          HomeId = get.Required.Field "homeId" Thoth.Json.Decode.string
+          AwayId = get.Required.Field "awayId" Thoth.Json.Decode.string })
+
+/// Decode `/uefa/schedule/{slug}` and join unplayed fixtures onto `standingsBody` via ESPN team IDs.
+let uefaScheduleFromBody (standingsBody: string) (scheduleBody: string) : Result<SeasonForecast.Fixture list, string> =
+    match teamIdsFromString standingsBody, Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "fixtures" (Thoth.Json.Decode.list rawUefaFixtureDecoder)) scheduleBody with
+    | Error why, _ -> Error why
+    | _, Error why -> Error(sprintf "UEFA schedule unreadable (%s)" why)
+    | _, Ok [] -> Error "UEFA schedule has no fixtures"
+    | Ok byId, Ok raw ->
+        let unplayed = raw |> List.filter (fun f -> not f.Completed)
+        let rec join acc (fs: RawUefaFixture list) =
+            match fs with
+            | [] -> Ok(List.rev acc)
+            | f :: rest ->
+                match Map.tryFind f.HomeId byId, Map.tryFind f.AwayId byId with
+                | Some h, Some a -> join ({ SeasonForecast.Home = h; SeasonForecast.Away = a } :: acc) rest
+                | None, _ -> Error(sprintf "UEFA fixture home team id %s is not in the standings table" f.HomeId)
+                | _, None -> Error(sprintf "UEFA fixture away team id %s is not in the standings table" f.AwayId)
+        join [] unplayed

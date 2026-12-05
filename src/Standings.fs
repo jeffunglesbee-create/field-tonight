@@ -447,6 +447,19 @@ let zoneBoundaries (rows: ZoneRow list) : (ZoneRow * ZoneRow) list =
 let zoneCutlines (rows: ZoneRow list) : int list =
     zoneBoundaries rows |> List.map (fun (a, _) -> a.Rank)
 
+/// Map ESPN `team.id` -> `team.shortDisplayName` (matching `TableRow.Team`) from a standings payload.
+let teamIdsFromString (json: string) : Result<Map<string, string>, string> =
+    let entryIdDecoder =
+        Decode.object (fun get ->
+            get.Required.At [ "team"; "id" ] Decode.string,
+            get.Required.At [ "team"; "shortDisplayName" ] Decode.string)
+    let decoder =
+        Decode.field "children" (Decode.index 0 (Decode.at [ "standings"; "entries" ] (Decode.list entryIdDecoder)))
+        |> Decode.andThen (fun pairs ->
+            if List.isEmpty pairs then Decode.fail "the table has no entries"
+            else Decode.succeed (Map.ofList pairs))
+    Decode.fromString decoder json
+
 // ── NFL (/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc) ──────────────────────────────────────
 //
 // Probed 2026-12-03 (runner capture `capture-feeds.yml` run 47203030698, `test/fixtures/standings-nfl-2026-12-03.json`): 32 clubs in two conferences of 16, each carrying `playoffSeed`

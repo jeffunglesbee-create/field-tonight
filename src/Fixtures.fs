@@ -61,6 +61,9 @@ let paths =
       "fixtures/fpl-fixtures-2026-12-05.json"
       "fixtures/standings-uel-2026-12-05.json"
       "fixtures/standings-uecl-2026-12-05.json"
+      "fixtures/schedule-uefa.champions.json"
+      "fixtures/schedule-uefa.europa.json"
+      "fixtures/schedule-uefa.europa.conf.json"
       "fixtures/nfl-team-epa-2026-12-03.json"
       "fixtures/nfl-team-epa-recent-2026-12-03.json"
       "fixtures/nfl-ngs-passing-2026-12-03.json"
@@ -201,6 +204,11 @@ let fplFixtures () : string = read "fixtures/fpl-fixtures-2026-12-05.json"
 /// UEFA Europa League and Conference League standings captured on 2026-12-05 (`outbox/season-probes-20261205T0432Z/`).
 let standingsUel () : string = read "fixtures/standings-uel-2026-12-05.json"
 let standingsUecl () : string = read "fixtures/standings-uecl-2026-12-05.json"
+
+/// UEFA 2026-27 league-phase schedules from ESPN core API (`scripts/build-uefa-schedule.mjs --dry-run`).
+let scheduleUcl () : string = read "fixtures/schedule-uefa.champions.json"
+let scheduleUel () : string = read "fixtures/schedule-uefa.europa.json"
+let scheduleUecl () : string = read "fixtures/schedule-uefa.europa.conf.json"
 
 /// Production's recorded statsapi schedule response.
 ///

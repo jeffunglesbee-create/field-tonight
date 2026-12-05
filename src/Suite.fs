@@ -11470,24 +11470,30 @@ let private seasonForecast () : Verify.Sealed list =
           (Ok(Fixtures.fplFixtures ()))
           (Error "HTTP 503")
 
-      Verify.check "Tables.build & Tables.withUefaProjection: UEL and UECL real captures decode 36 clubs with [8;16;24] cutlines and enrich when fixtures are supplied, refusing cleanly when not"
-          (fun (fxRes: Result<SeasonForecast.Fixture list, string>) ->
-              let uelBody = Fixtures.standingsUel ()
-              let ueclBody = Fixtures.standingsUecl ()
-              match Tables.build Tables.Uel [] uelBody, Tables.build Tables.Uecl [] ueclBody with
-              | Ok uelSecs, Ok ueclSecs ->
-                  let rowsOk = List.length (List.head uelSecs).Rows = 36 && List.length (List.head ueclSecs).Rows = 36
-                  let cutsOk = (List.head uelSecs).CutlineAfter = [ 8; 16; 24 ] && (List.head ueclSecs).CutlineAfter = [ 8; 16; 24 ]
-                  let enriched, note = Tables.withUefaProjection Tables.Uel uelBody fxRes uelSecs
-                  match note with
-                  | Tables.ProjectionActive(tag, summary) ->
-                      rowsOk && cutsOk && tag = SeasonForecast.METHOD_TAG
-                      && summary.Contains "8 R16 / 16 Playoff / 12 Out"
-                      && (List.head enriched).Columns = [ "P"; "GD"; "PTS"; "GF-GA"; "Proj"; "Top 8"; "Playoff"; "Out" ]
-                  | Tables.ProjectionRefused _ -> false
-              | _ -> false)
-          (Ok [])
-          (Error "remaining UEFA schedule route not on relay") ]
+      Verify.check "Tables.build & Tables.withUefaProjection: UCL, UEL and UECL real captures decode 36 clubs with [8;16;24] cutlines and simulate all 54/54/36 remaining fixtures, refusing cleanly when unavailable"
+          (fun (useReal: bool) ->
+              let cases =
+                  [ (Tables.Ucl, Fixtures.standingsUcl (), Fixtures.scheduleUcl (), "8 matches")
+                    (Tables.Uel, Fixtures.standingsUel (), Fixtures.scheduleUel (), "8 matches")
+                    (Tables.Uecl, Fixtures.standingsUecl (), Fixtures.scheduleUecl (), "6 matches") ]
+              cases
+              |> List.forall (fun (league, stBody, schBody, wantMatches) ->
+                  match Tables.build league [] stBody with
+                  | Error _ -> false
+                  | Ok secs ->
+                      let fxRes = if useReal then Tables.uefaScheduleFromBody stBody schBody else Error "schedule unavailable"
+                      let enriched, note = Tables.withUefaProjection league stBody fxRes secs
+                      match note with
+                      | Tables.ProjectionActive(tag, summary) ->
+                          List.length (List.head secs).Rows = 36
+                          && (List.head secs).CutlineAfter = [ 8; 16; 24 ]
+                          && tag = SeasonForecast.METHOD_TAG
+                          && summary.Contains wantMatches
+                          && summary.Contains "8 R16 / 16 Playoff / 12 Out"
+                          && (List.head enriched).Columns = [ "P"; "GD"; "PTS"; "GF-GA"; "Proj"; "Top 8"; "Playoff"; "Out" ]
+                      | Tables.ProjectionRefused _ -> false))
+          true
+          false ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()

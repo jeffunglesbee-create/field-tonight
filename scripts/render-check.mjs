@@ -117,6 +117,10 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.europa/standings') return tableStatus === 200 ? json(route, fx('standings-uel-2026-12-05.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.europa.conf/standings') return tableStatus === 200 ? json(route, fx('standings-uecl-2026-12-05.json')) : json(route, { error: 'down' }, tableStatus)
+    if (p.startsWith('/uefa/schedule/')) {
+      const slug = p.slice('/uefa/schedule/'.length)
+      return tableStatus === 200 ? json(route, fx(`schedule-${slug}.json`)) : json(route, { error: 'down' }, tableStatus)
+    }
     // the English tables WITH the zones ESPN names (real captures of 2026-12-01), read by Scout's table-stakes gate
     { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return tableStatus === 200 ? json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) : json(route, { error: 'down' }, tableStatus) }
     // La Liga, the Bundesliga, Serie A and Ligue 1 (real captures of 2026-12-03), read by their Standings tabs and by the Dossier's goals per game
@@ -1194,8 +1198,10 @@ const main = async () => {
     const lines = await cutRanks()
     check('...at ranks 8, 16 and 24 exactly', lines.join() === '8,16,24', lines.join())
     const uel = await pressed('uel'), uelLines = await cutRanks()
+    const uelMethod = await T.page.evaluate(() => document.querySelector('#panel-tables [data-testid="table-projection-note"]')?.getAttribute('data-method') ?? '')
     const uecl = await pressed('uecl'), ueclLines = await cutRanks()
-    check('UEL and UECL tabs each render 36 clubs with [8,16,24] cutlines and a named projection-refused note', uel.rows === 36 && uecl.rows === 36 && uelLines.join() === '8,16,24' && ueclLines.join() === '8,16,24', JSON.stringify({ uel: uel.rows, uecl: uecl.rows, uelLines, ueclLines }))
+    const ueclMethod = await T.page.evaluate(() => document.querySelector('#panel-tables [data-testid="table-projection-note"]')?.getAttribute('data-method') ?? '')
+    check('UEL and UECL tabs each render 36 clubs with [8,16,24] cutlines and scoreline-poisson-v1 league-phase projection', uel.rows === 36 && uecl.rows === 36 && uelLines.join() === '8,16,24' && ueclLines.join() === '8,16,24' && uelMethod === 'scoreline-poisson-v1' && ueclMethod === 'scoreline-poisson-v1', JSON.stringify({ uel: uel.rows, uecl: uecl.rows, uelLines, ueclLines, uelMethod, ueclMethod }))
     const mls = await pressed('mls')
     const mlsLines = await T.page.$$eval('#panel-tables [data-testid="table-section"]', secs => secs.map(sec => [...sec.querySelectorAll('.tb__row')].map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean)))
     const epl = await pressed('epl')
