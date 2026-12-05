@@ -109,6 +109,23 @@ export const slateVerdictOf = (slate, cards) => {
 }
 
 /** The whole verdict. NOT-DEPLOYED when the line is absent; PASS only when BOTH sources, the draw links AND both draw pages (a live tournament, and a control with none in play) agree. Pure. */
+/** One UEFA tab of the Tables panel (Lens `pickem`): 36 clubs and a projection note tagged with the method. A tab not read, a wrong row count, an absent note, a refused note or another tag is named, never AGREE. Pure. */
+export const UEFA_METHOD = 'scoreline-poisson-v1'
+export const uefaProjectionVerdictOf = ({ rows, note }) => {
+  if (rows === null || rows === undefined) return 'TAB-NOT-READ'
+  if (rows !== 36) return `ROWS-${rows}`
+  if (!note) return 'NO-NOTE'
+  if (note.refused) return 'PROJECTION-REFUSED'
+  if (note.method !== UEFA_METHOD) return `METHOD-${note.method ?? 'none'}`
+  return 'AGREE'
+}
+/** The three tabs together: AGREE only when ucl, uel and uecl each say AGREE (a tab that is missing from the object is not AGREE). Pure. */
+export const uefaVerdictOf = verdicts => ['ucl', 'uel', 'uecl'].every(k => verdicts?.[k] === 'AGREE') ? 'AGREE' : 'NOT-AGREE'
+
+/** The verdict the run exits on: the line's verdict, held to NOT-PASS unless the slate, the brief coverage, the headers and the UEFA tables each say AGREE. Pure. */
+export const finalVerdictOf = (verdict0, { slate, briefCoverage, headers, uefa }) =>
+  verdict0 === 'PASS' && (slate !== 'AGREE' || briefCoverage !== 'AGREE' || headers !== 'AGREE' || uefa !== 'AGREE') ? 'NOT-PASS' : verdict0
+
 export const verdictOf = ({ present, tennis, soccer, draws, drawLive, drawControl }) => {
   if (!present) return 'NOT-DEPLOYED'
   return [tennis, soccer, draws, drawLive, drawControl].every(v => v === 'AGREE' || v === 'AGREE-NO-BRACKET') ? 'PASS' : 'NOT-PASS'
@@ -178,6 +195,25 @@ const selfTest = () => {
     headersVerdictOf({ homeCache: 'no-cache', bundleCache: 'public, max-age=31536000, immutable', fontCache: 'public, max-age=31536000, immutable', nosniff: 'nosniff', manifestStatus: 200, siteReqs: 6 }), 'AGREE')
   eq('headers verdict fails when bundle is not immutable',
     headersVerdictOf({ homeCache: 'no-cache', bundleCache: 'max-age=0', fontCache: 'immutable', nosniff: 'nosniff', manifestStatus: 200, siteReqs: 6 }), 'BAD:bundle-cache')
+  const note = { method: 'scoreline-poisson-v1', refused: false }
+  eq('uefa: 36 clubs and the method tag agree', uefaProjectionVerdictOf({ rows: 36, note }), 'AGREE')
+  eq('uefa: a tab that was not read is named', uefaProjectionVerdictOf({ rows: null, note: null }), 'TAB-NOT-READ')
+  eq('uefa: 35 clubs is named with the count', uefaProjectionVerdictOf({ rows: 35, note }), 'ROWS-35')
+  eq('uefa: 36 clubs and no note is named', uefaProjectionVerdictOf({ rows: 36, note: null }), 'NO-NOTE')
+  eq('uefa: a refused projection is named (the note exists, so NO-NOTE would be the wrong word)', uefaProjectionVerdictOf({ rows: 36, note: { method: null, refused: true } }), 'PROJECTION-REFUSED')
+  eq('uefa: another method tag is named', uefaProjectionVerdictOf({ rows: 36, note: { method: 'elo-v0', refused: false } }), 'METHOD-elo-v0')
+  eq('uefa: a note with no method tag is named', uefaProjectionVerdictOf({ rows: 36, note: { method: null, refused: false } }), 'METHOD-none')
+  eq('uefa: all three tabs agree', uefaVerdictOf({ ucl: 'AGREE', uel: 'AGREE', uecl: 'AGREE' }), 'AGREE')
+  eq('uefa: one tab disagreeing is NOT-AGREE', uefaVerdictOf({ ucl: 'AGREE', uel: 'ROWS-35', uecl: 'AGREE' }), 'NOT-AGREE')
+  eq('uefa: a tab missing from the object is NOT-AGREE', uefaVerdictOf({ ucl: 'AGREE', uel: 'AGREE' }), 'NOT-AGREE')
+  eq('uefa: no object at all is NOT-AGREE', uefaVerdictOf(undefined), 'NOT-AGREE')
+  const ok4 = { slate: 'AGREE', briefCoverage: 'AGREE', headers: 'AGREE', uefa: 'AGREE' }
+  eq('final: the line passing and all four agreeing is PASS', finalVerdictOf('PASS', ok4), 'PASS')
+  eq('final: the UEFA tables disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, uefa: 'NOT-AGREE' }), 'NOT-PASS')
+  eq('final: the slate disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, slate: 'DISAGREE' }), 'NOT-PASS')
+  eq('final: the brief coverage disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, briefCoverage: 'TOTAL-MISMATCH' }), 'NOT-PASS')
+  eq('final: the headers disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, headers: 'BAD:bundle-cache' }), 'NOT-PASS')
+  eq('final: a NOT-DEPLOYED line stays NOT-DEPLOYED', finalVerdictOf('NOT-DEPLOYED', ok4), 'NOT-DEPLOYED')
   // Rule 90: a wrong expectation must be refused, or this self-test cannot fail.
   const n0 = bad.length; eq('MUST-FAIL', sourceVerdict(3, 4, 5), 'AGREE')
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
@@ -256,6 +292,32 @@ const main = async () => {
   const homeH = await headOf('/'), bundleH = bundleSrc ? await headOf(bundleSrc.replace(/^\.\//, '/')) : { status: null, cache: null }, fontH = await headOf('/fonts/dm-sans-variable.woff2'), manH = await headOf('/manifest.json')
   const headers = { homeCache: homeH.cache, bundleCache: bundleH.cache, fontCache: fontH.cache, nosniff: homeH.nosniff, manifestStatus: manH.status, siteReqs: siteReqs.length }
   const headersVerdict = headersVerdictOf(headers)
+  // THE UEFA PROJECTION (Lens `pickem`, the Tables panel). Added 2026-12-05: /uefa/schedule/{slug} went live that day and nothing had read its effect on the deployed page. Each of the
+  // three tabs must show 36 clubs and a projection note tagged with the method; a refused note, an absent one or another tag is named and is NOT-PASS. Nothing is mocked.
+  // (`?lens=pickem` is the key; `?lens=3` is not one and silently opens the board.)
+  const readUefaTabs = async () => {
+    const pg = await browser.newPage({ viewport: { width: 1000, height: 900 } })
+    const errs = []
+    pg.on('pageerror', e => errs.push(String(e)))
+    const tabs = {}
+    try {
+      await pg.goto(`${URL}/?lens=pickem`, { waitUntil: 'load', timeout: 60000 })
+      await pg.waitForSelector('#panel-tables .tb__tab', { timeout: 45000 })
+      for (const league of ['ucl', 'uel', 'uecl']) {
+        try {
+          await pg.click(`#panel-tables .tb__tab[data-league="${league}"]`)
+          await pg.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 30000 })
+          await pg.waitForSelector('#panel-tables [data-testid="table-projection-note"]', { timeout: 20000 }).catch(() => {})
+          const rows = await pg.$$eval('#panel-tables .tb__row', r => r.length)
+          const note = await pg.$eval('#panel-tables [data-testid="table-projection-note"]', n => ({ method: n.getAttribute('data-method'), refused: n.getAttribute('data-proj-refused') === 'true', text: n.textContent.slice(0, 160) })).catch(() => null)
+          tabs[league] = { rows, note, verdict: uefaProjectionVerdictOf({ rows, note }) }
+        } catch (e) { tabs[league] = { rows: null, note: null, error: String(e && e.message || e).slice(0, 200), verdict: uefaProjectionVerdictOf({ rows: null, note: null }) } }
+      }
+    } finally { await pg.close() }
+    return { tabs, pageErrors: errs }
+  }
+  const uefaRead = await readUefaTabs().catch(e => ({ tabs: {}, pageErrors: [], error: String(e && e.message || e).slice(0, 200) }))
+  const uefaProjection = { ...uefaRead, verdict: uefaVerdictOf(Object.fromEntries(Object.entries(uefaRead.tabs).map(([k, v]) => [k, v.verdict]))) }
   await page.screenshot({ path: 'outbox/tonight-deployed-latest.png' })
   await browser.close()
   const sources = {
@@ -267,9 +329,9 @@ const main = async () => {
   drawLinks.verdict = linksVerdict(drawLinks.linkedIds, drawLinks.relayBefore, drawLinks.relayAfter)
   if (drawLinks.verdict !== 'AGREE') drawLinks.diff = { before: linkDiff(drawLinks.linkedIds, beforeT.body), after: linkDiff(drawLinks.linkedIds, afterT.body) }
   const verdict0 = verdictOf({ present, tennis: sources['BSD tennis'].verdict, soccer: sources['BSD soccer'].verdict, draws: drawLinks.verdict, drawLive: drawLive.verdict, drawControl: drawControl.verdict })
-  const verdict = verdict0 === 'PASS' && (slateVerdict !== 'AGREE' || briefCoverageVerdict !== 'AGREE' || headersVerdict !== 'AGREE') ? 'NOT-PASS' : verdict0
-  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
-    coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget', verdict }
+  const verdict = finalVerdictOf(verdict0, { slate: slateVerdict, briefCoverage: briefCoverageVerdict, headers: headersVerdict, uefa: uefaProjection.verdict })
+  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, uefaProjection, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
+    coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget; and the UEFA tables (3 of 3 tabs: ucl, uel, uecl) for 36 clubs and the projection method tag, read from Lens pickem', verdict }
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/tonight-deployed-manifest-latest.json', JSON.stringify(manifest, null, 2) + '\n')
   console.log(JSON.stringify(manifest, null, 2))
