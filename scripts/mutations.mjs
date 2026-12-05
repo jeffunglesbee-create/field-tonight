@@ -5640,7 +5640,7 @@ export const MUTATIONS = [
  },
  {
   "id": "tonight-stakes-case-sensitive-zones",
-  "file": "src/Stakes.fs",
+  "file": "src/Standings.fs",
   "claim": "ESPN's two spellings of one zone make two zones",
   "find": "let private zoneKey (r: ZoneRow) = r.Zone |> Option.map (fun z -> z.ToLowerInvariant())",
   "replace": "let private zoneKey (r: ZoneRow) = r.Zone",

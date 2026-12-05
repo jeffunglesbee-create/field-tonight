@@ -435,6 +435,18 @@ let zoneTablesFromString (json: string) : Result<(string * ZoneRow list) list, s
         |> Decode.andThen (fun tables -> if List.isEmpty tables then Decode.fail "the standings have no table" else Decode.succeed tables)
     Decode.fromString decoder json
 
+let private zoneKey (r: ZoneRow) = r.Zone |> Option.map (fun z -> z.ToLowerInvariant())
+
+/// Adjacent pairs in rank order whose stated zone differs. Single source of truth for Stakes and Tables cutlines.
+let zoneBoundaries (rows: ZoneRow list) : (ZoneRow * ZoneRow) list =
+    rows
+    |> List.pairwise
+    |> List.filter (fun (a, b) -> zoneKey a <> zoneKey b)
+
+/// 1-based ranks after which a zone boundary falls.
+let zoneCutlines (rows: ZoneRow list) : int list =
+    zoneBoundaries rows |> List.map (fun (a, _) -> a.Rank)
+
 // ── NFL (/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc) ──────────────────────────────────────
 //
 // Probed 2026-12-03 (runner capture `capture-feeds.yml` run 47203030698, `test/fixtures/standings-nfl-2026-12-03.json`): 32 clubs in two conferences of 16, each carrying `playoffSeed`

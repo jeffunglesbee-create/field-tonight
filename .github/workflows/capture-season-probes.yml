@@ -1,0 +1,30 @@
+# Dispatch only: Step 1 pre-build probes for season/league-phase forecaster (/fpl/fixtures, UEL/UECL standings, UEFA scoreboard date range).
+name: capture-season-probes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe
+        id: cap
+        continue-on-error: true
+        run: node scripts/capture-season-probes.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: |
+          d=$(ls -d outbox/season-probes-* 2>/dev/null | tail -1)
+          bash scripts/commit-record.sh "capture: Step 1 season forecaster probes (/fpl/fixtures, UEL/UECL standings, UEFA scoreboard range)" "" "$d/manifest.json" "$d/*.json"
+      - name: Fail if all probes failed
+        if: steps.cap.outcome == 'failure'
+        run: exit 1

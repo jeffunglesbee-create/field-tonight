@@ -49,13 +49,10 @@ type Line =
     { Above: ZoneRow
       Below: ZoneRow }
 
-let private zoneKey (r: ZoneRow) = r.Zone |> Option.map (fun z -> z.ToLowerInvariant())
-
 /// Every line of a table, top to bottom. A table whose entries state no zone has none.
 let linesOf (rows: ZoneRow list) : Line list =
-    rows
-    |> List.pairwise
-    |> List.choose (fun (a, b) -> if zoneKey a <> zoneKey b then Some { Above = a; Below = b } else None)
+    Standings.zoneBoundaries rows
+    |> List.map (fun (a, b) -> { Above = a; Below = b })
 
 let private zoneName (r: ZoneRow) = r.Zone |> Option.defaultValue "mid-table"
 
