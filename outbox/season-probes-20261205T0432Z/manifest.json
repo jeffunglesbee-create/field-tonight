@@ -1,0 +1,76 @@
+{
+  "capturedAt": "2026-12-05T04:32:38.900Z",
+  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+  "results": {
+    "fpl-fixtures": {
+      "path": "/fpl/fixtures",
+      "status": 200,
+      "bytes": 415402,
+      "shape": {
+        "type": "array",
+        "length": 380,
+        "sampleKeys": [
+          "code",
+          "event",
+          "finished",
+          "finished_provisional",
+          "id",
+          "kickoff_time",
+          "minutes",
+          "provisional_start_time",
+          "started",
+          "team_a",
+          "team_a_score",
+          "team_h",
+          "team_h_score",
+          "stats",
+          "team_h_difficulty",
+          "team_a_difficulty",
+          "pulse_id"
+        ]
+      }
+    },
+    "standings-uel": {
+      "path": "/espn-standings/soccer/uefa.europa/standings",
+      "status": 200,
+      "bytes": 135249,
+      "shape": {
+        "type": "standings",
+        "entries": 36,
+        "zones": [
+          "Qualifies for round of 16",
+          "Knockout phase playoffs - seeded",
+          "Knockout phase playoffs - unseeded",
+          "Eliminated"
+        ]
+      }
+    },
+    "standings-uecl": {
+      "path": "/espn-standings/soccer/uefa.europa.conf/standings",
+      "status": 200,
+      "bytes": 116589,
+      "shape": {
+        "type": "standings",
+        "entries": 36,
+        "zones": [
+          "Qualifies for round of 16",
+          "Knockout phase playoffs - seeded",
+          "Knockout phase playoffs - unseeded",
+          "Eliminated"
+        ]
+      }
+    },
+    "scoreboard-ucl-range": {
+      "path": "/espn-scoreboard/sports/soccer/uefa.champions/scoreboard?dates=20261208-20261210",
+      "status": 403,
+      "bytes": 16,
+      "bodyHead": "Path not allowed"
+    },
+    "scoreboard-ucl-single": {
+      "path": "/espn-scoreboard/sports/soccer/uefa.champions/scoreboard?dates=20261208",
+      "status": 403,
+      "bytes": 16,
+      "bodyHead": "Path not allowed"
+    }
+  }
+}
