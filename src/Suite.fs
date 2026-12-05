@@ -9180,7 +9180,7 @@ let private nflStandingsRows () =
           (fun (order: string list, route: string) ->
               (Tables.all |> List.map Tables.key) = order
               && Tables.route Tables.Nfl = route && Tables.sportOf Tables.Nfl = Sport.NFL && Tables.label Tables.Nfl = "NFL")
-          ([ "nba"; "nhl"; "nfl"; "mls"; "epl"; "ucl"; "championship"; "laliga"; "bundesliga"; "seriea"; "ligue1" ], "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc")
+          ([ "nba"; "nhl"; "nfl"; "mls"; "epl"; "ucl"; "uel"; "uecl"; "championship"; "laliga"; "bundesliga"; "seriea"; "ligue1" ], "/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc")
           ([ "nba"; "nhl"; "mls"; "epl"; "ucl"; "nfl" ], "/espn-standings/football/nfl/standings")
 
       Verify.check "Tables.defaultLeague: a slate of only an NFL game opens on the NFL tab, and an NBA game still comes first"
@@ -11468,7 +11468,26 @@ let private seasonForecast () : Verify.Sealed list =
                       && List.length (List.head enriched).Rows = 20
                   | Tables.ProjectionRefused _ -> false)
           (Ok(Fixtures.fplFixtures ()))
-          (Error "HTTP 503") ]
+          (Error "HTTP 503")
+
+      Verify.check "Tables.build & Tables.withUefaProjection: UEL and UECL real captures decode 36 clubs with [8;16;24] cutlines and enrich when fixtures are supplied, refusing cleanly when not"
+          (fun (fxRes: Result<SeasonForecast.Fixture list, string>) ->
+              let uelBody = Fixtures.standingsUel ()
+              let ueclBody = Fixtures.standingsUecl ()
+              match Tables.build Tables.Uel [] uelBody, Tables.build Tables.Uecl [] ueclBody with
+              | Ok uelSecs, Ok ueclSecs ->
+                  let rowsOk = List.length (List.head uelSecs).Rows = 36 && List.length (List.head ueclSecs).Rows = 36
+                  let cutsOk = (List.head uelSecs).CutlineAfter = [ 8; 16; 24 ] && (List.head ueclSecs).CutlineAfter = [ 8; 16; 24 ]
+                  let enriched, note = Tables.withUefaProjection Tables.Uel uelBody fxRes uelSecs
+                  match note with
+                  | Tables.ProjectionActive(tag, summary) ->
+                      rowsOk && cutsOk && tag = SeasonForecast.METHOD_TAG
+                      && summary.Contains "8 R16 / 16 Playoff / 12 Out"
+                      && (List.head enriched).Columns = [ "P"; "GD"; "PTS"; "GF-GA"; "Proj"; "Top 8"; "Playoff"; "Out" ]
+                  | Tables.ProjectionRefused _ -> false
+              | _ -> false)
+          (Ok [])
+          (Error "remaining UEFA schedule route not on relay") ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()

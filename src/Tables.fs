@@ -21,6 +21,8 @@ type League =
     | Mls
     | Epl
     | Ucl
+    | Uel
+    | Uecl
     | Championship
     | LaLiga
     | Bundesliga
@@ -28,7 +30,7 @@ type League =
     | Ligue1
 
 /// In the order of the tabs. The five domestic soccer leagues of consumers slice 3c come last, so the tabs that were there keep their places (and `defaultLeague` still picks the first of them with a game).
-let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl; Championship; LaLiga; Bundesliga; SerieA; Ligue1 ]
+let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl; Uel; Uecl; Championship; LaLiga; Bundesliga; SerieA; Ligue1 ]
 
 let key (l: League) =
     match l with
@@ -38,6 +40,8 @@ let key (l: League) =
     | Mls -> "mls"
     | Epl -> "epl"
     | Ucl -> "ucl"
+    | Uel -> "uel"
+    | Uecl -> "uecl"
     | Championship -> "championship"
     | LaLiga -> "laliga"
     | Bundesliga -> "bundesliga"
@@ -51,7 +55,9 @@ let label (l: League) =
     | Nfl -> "NFL"
     | Mls -> "MLS"
     | Epl -> "Premier League"
-    | Ucl -> "UEFA Table v1"
+    | Ucl -> "Champions League"
+    | Uel -> "Europa League"
+    | Uecl -> "Conference League"
     | Championship -> "EFL Championship"
     | LaLiga -> "La Liga"
     | Bundesliga -> "Bundesliga"
@@ -67,13 +73,15 @@ let sportOf (l: League) : Sport =
     | Mls -> Sport.MLS
     | Epl -> Sport.EPL
     | Ucl -> Sport.UEFAChampionsLeague
+    | Uel -> Sport.UEFAEuropaLeague
+    | Uecl -> Sport.UEFAEuropaConferenceLeague
     | Championship -> Sport.EFLChampionship
     | LaLiga -> Sport.LaLiga
     | Bundesliga -> Sport.Bundesliga
     | SerieA -> Sport.SerieA
     | Ligue1 -> Sport.Ligue1
 
-/// The relay route a league's table is read from (the same routes the captures of 2026-11-30 were taken from). Pulled when a tab is pressed, once per slate.
+/// The relay route a league's table is read from (the same routes the captures of 2026-11-30 and 2026-12-05 were taken from). Pulled when a tab is pressed, once per slate.
 let route (l: League) : string =
     match l with
     | Nba -> "/espn-standings/basketball/nba/standings"
@@ -83,6 +91,8 @@ let route (l: League) : string =
     | Mls -> "/espn-standings/soccer/usa.1/standings"
     | Epl -> "/espn-standings/soccer/eng.1/standings"
     | Ucl -> "/espn-standings/soccer/uefa.champions/standings"
+    | Uel -> "/espn-standings/soccer/uefa.europa/standings"
+    | Uecl -> "/espn-standings/soccer/uefa.europa.conf/standings"
     | Championship -> "/espn-standings/soccer/eng.2/standings"
     | LaLiga -> "/espn-standings/soccer/esp.1/standings"
     | Bundesliga -> "/espn-standings/soccer/ger.1/standings"
@@ -264,6 +274,8 @@ let build (league: League) (games: Game list) (body: string) : Result<Section li
             | Ok zones -> ofMls games zones rows
     | Epl -> soccerBody body |> Result.map (fun (rows, cut) -> ofEpl games cut rows)
     | Ucl -> soccerBody body |> Result.map (fun (rows, cut) -> ofUcl games cut rows)
+    | Uel -> soccerBody body |> Result.map (fun (rows, cut) -> soccer Uel games "League phase" cut rows)
+    | Uecl -> soccerBody body |> Result.map (fun (rows, cut) -> soccer Uecl games "League phase" cut rows)
     | Championship -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic Championship "EFL Championship" games cut rows)
     | LaLiga -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic LaLiga "La Liga" games cut rows)
     | Bundesliga -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic Bundesliga "Bundesliga" games cut rows)
@@ -352,3 +364,63 @@ let withEplProjection (body: string) (fplResult: Result<string, string>) (fxResu
         ProjectionActive(
             SeasonForecast.METHOD_TAG,
             sprintf "Season projection (%s, N=2000, berths from %s: %d UCL / %d UEL / %d UECL / %d Rel)" SeasonForecast.METHOD_TAG berths.Source berths.Ucl berths.Uel berths.Uecl berths.Relegation)
+
+/// Derive UEFA league-phase berths (direct R16 + knockout playoffs) directly from the feed's zone notes.
+let uefaBerthsFromZones (zones: ZoneRow list) : SeasonForecast.BerthSpec =
+    let countNote (needle: string) =
+        zones
+        |> List.filter (fun z -> z.Zone |> Option.exists (fun d -> d.ToLowerInvariant().Contains needle))
+        |> List.length
+    { Ucl = countNote "round of 16"
+      Uel = countNote "knockout phase playoffs"
+      Uecl = 0
+      Relegation = countNote "eliminated"
+      Source = "espn-standings:uefa" }
+
+let uefaTotalMatches (league: League) : int option =
+    match league with
+    | Ucl | Uel -> Some 8
+    | Uecl -> Some 6
+    | _ -> None
+
+/// Enrich an already-decoded UEFA league-phase section list with SeasonForecast columns (`Proj`, `Top 8`, `Playoff`, `Out`)
+/// or return the original sections with a named refusal note.
+let withUefaProjection (league: League) (body: string) (fxResult: Result<SeasonForecast.Fixture list, string>) (sections: Section list) : Section list * ProjectionNote =
+    let projResult =
+        match uefaTotalMatches league, fromString body, zonesFromString body, fxResult with
+        | None, _, _, _ -> Error "not a UEFA league-phase competition"
+        | _, Error why, _, _ -> Error why
+        | _, _, Error why, _ -> Error(sprintf "zone notes: %s" why)
+        | _, _, _, Error why -> Error why
+        | Some totalMatches, Ok rows, Ok zones, Ok rem ->
+            let berths = uefaBerthsFromZones zones
+            let cfg = { SeasonForecast.TotalMatches = totalMatches; SeasonForecast.Berths = berths; SeasonForecast.Simulations = 2000; SeasonForecast.Seed = 20261204u }
+            match SeasonForecast.simulate cfg rows rem with
+            | SeasonForecast.Refused why -> Error(sprintf "%A" why)
+            | SeasonForecast.Projected(_, clubs) -> Ok(berths, totalMatches, clubs)
+    match projResult with
+    | Error why -> sections, ProjectionRefused(sprintf "Season projection unavailable: %s" why)
+    | Ok(berths, totalMatches, clubs) ->
+        let byTeam = clubs |> List.map (fun c -> c.Team, c) |> Map.ofList
+        let enriched =
+            sections
+            |> List.map (fun s ->
+                { s with
+                    Columns = s.Columns @ [ "Proj"; "Top 8"; "Playoff"; "Out" ]
+                    Rows =
+                      s.Rows
+                      |> List.map (fun r ->
+                          match Map.tryFind r.Team byTeam with
+                          | Some c ->
+                              { r with
+                                  Cells =
+                                    r.Cells
+                                    @ [ sprintf "%.1f" c.ProjPoints
+                                        envelopeText c.UclRange
+                                        envelopeText c.UelRange
+                                        clinchPctText c.RelegationClinch c.RelegationProb ] }
+                          | None -> { r with Cells = r.Cells @ [ "—"; "—"; "—"; "—" ] }) })
+        enriched,
+        ProjectionActive(
+            SeasonForecast.METHOD_TAG,
+            sprintf "League-phase projection (%s, %d matches, N=2000, berths from %s: %d R16 / %d Playoff / %d Out)" SeasonForecast.METHOD_TAG totalMatches berths.Source berths.Ucl berths.Uel berths.Relegation)

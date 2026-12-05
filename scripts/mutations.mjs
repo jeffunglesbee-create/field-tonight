@@ -6704,8 +6704,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-std-tables-tab-last",
   "file": "src/Tables.fs",
   "claim": "the NFL tab is last, not after the NHL",
-  "find": "let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl; Championship; LaLiga; Bundesliga; SerieA; Ligue1 ]",
-  "replace": "let all = [ Nba; Nhl; Mls; Epl; Ucl; Championship; LaLiga; Bundesliga; SerieA; Ligue1; Nfl ]",
+  "find": "let all = [ Nba; Nhl; Nfl; Mls; Epl; Ucl; Uel; Uecl; Championship; LaLiga; Bundesliga; SerieA; Ligue1 ]",
+  "replace": "let all = [ Nba; Nhl; Mls; Epl; Ucl; Uel; Uecl; Championship; LaLiga; Bundesliga; SerieA; Ligue1; Nfl ]",
   "caughtBy": "the NFL is a tab of its own",
   "origin": "field-tonight"
  },

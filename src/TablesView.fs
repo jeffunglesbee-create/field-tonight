@@ -93,12 +93,12 @@ let rec private paint () =
              for s in sections do panel.appendChild (sectionTable s) |> ignore
              match noteOpt with
              | Some(Tables.ProjectionActive(tag, summary)) ->
-                 let p = el "p" "tb__state" summary
+                 let p = el "p" "tb__proj" summary
                  p.setAttribute ("data-testid", "table-projection-note")
                  p.setAttribute ("data-method", tag)
                  panel.appendChild p |> ignore
              | Some(Tables.ProjectionRefused why) ->
-                 let p = el "p" "tb__state tb__state--failed" why
+                 let p = el "p" "tb__proj tb__proj--refused" why
                  p.setAttribute ("data-testid", "table-projection-note")
                  p.setAttribute ("data-proj-refused", "true")
                  panel.appendChild p |> ignore
@@ -131,6 +131,10 @@ and private load (league: Tables.League) =
                                 let enriched, note = Tables.withEplProjection body fplRes fxRes sections
                                 cache <- Map.add league (Loaded(enriched, Some note)) cache
                                 if league = selected then paint ()))
+                | Ok sections when league = Tables.Ucl || league = Tables.Uel || league = Tables.Uecl ->
+                    let _, note = Tables.withUefaProjection league body (Error "remaining UEFA schedule route not on relay") sections
+                    cache <- Map.add league (Loaded(sections, Some note)) cache
+                    if league = selected then paint ()
                 | Ok sections ->
                     cache <- Map.add league (Loaded(sections, None)) cache
                     if league = selected then paint ())

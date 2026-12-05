@@ -59,6 +59,8 @@ let paths =
       "fixtures/standings-fra1-2026-12-03.json"
       "fixtures/fpl-bootstrap-static-2026-12-03-subset.json"
       "fixtures/fpl-fixtures-2026-12-05.json"
+      "fixtures/standings-uel-2026-12-05.json"
+      "fixtures/standings-uecl-2026-12-05.json"
       "fixtures/nfl-team-epa-2026-12-03.json"
       "fixtures/nfl-team-epa-recent-2026-12-03.json"
       "fixtures/nfl-ngs-passing-2026-12-03.json"
@@ -195,6 +197,10 @@ let fplBootstrap () : string = read "fixtures/fpl-bootstrap-static-2026-12-03-su
 
 /// FPL's `/fpl/fixtures` as the relay served it on 2026-12-05 (380 fixtures, captured on a runner: `outbox/season-probes-20261205T0432Z/fpl-fixtures.json`).
 let fplFixtures () : string = read "fixtures/fpl-fixtures-2026-12-05.json"
+
+/// UEFA Europa League and Conference League standings captured on 2026-12-05 (`outbox/season-probes-20261205T0432Z/`).
+let standingsUel () : string = read "fixtures/standings-uel-2026-12-05.json"
+let standingsUecl () : string = read "fixtures/standings-uecl-2026-12-05.json"
 
 /// Production's recorded statsapi schedule response.
 ///

@@ -115,6 +115,8 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p === '/espn-standings/soccer/usa.1/standings') return tableStatus === 200 ? json(route, fx('standings-mls-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/football/nfl/standings') return tableStatus === 200 ? json(route, fx('standings-nfl-2026-12-03.json')) : json(route, { error: 'down' }, tableStatus)
     if (p === '/espn-standings/soccer/uefa.champions/standings') return tableStatus === 200 ? json(route, fx('standings-ucl-2026-11-30.json')) : json(route, { error: 'down' }, tableStatus)
+    if (p === '/espn-standings/soccer/uefa.europa/standings') return tableStatus === 200 ? json(route, fx('standings-uel-2026-12-05.json')) : json(route, { error: 'down' }, tableStatus)
+    if (p === '/espn-standings/soccer/uefa.europa.conf/standings') return tableStatus === 200 ? json(route, fx('standings-uecl-2026-12-05.json')) : json(route, { error: 'down' }, tableStatus)
     // the English tables WITH the zones ESPN names (real captures of 2026-12-01), read by Scout's table-stakes gate
     { const eng = p.match(/^\/espn-standings\/soccer\/eng\.([1-4])\/standings$/); if (eng) return tableStatus === 200 ? json(route, fx(`standings-eng${eng[1]}-2026-12-01.json`)) : json(route, { error: 'down' }, tableStatus) }
     // La Liga, the Bundesliga, Serie A and Ligue 1 (real captures of 2026-12-03), read by their Standings tabs and by the Dossier's goals per game
@@ -1176,7 +1178,7 @@ const main = async () => {
       text: document.getElementById('panel-tables').innerText }))
     const pressed = async league => { await T.page.click(`#panel-tables .tb__tab[data-league="${league}"]`); await T.page.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 8000 }).catch(() => {}); await T.page.waitForTimeout(100); return tb() }
     const nba = await tb()
-    check('the switcher offers the six decoded leagues and then the five domestic soccer leagues, and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,nfl:false,mls:false,epl:false,ucl:false,championship:false,laliga:false,bundesliga:false,seriea:false,ligue1:false', JSON.stringify(nba.tabs))
+    check('the switcher offers the decoded leagues (including UEL and UECL) and then the five domestic soccer leagues, and opens on the first with a game tonight (the NBA)', nba.tabs.join() === 'nba:true,nhl:false,nfl:false,mls:false,epl:false,ucl:false,uel:false,uecl:false,championship:false,laliga:false,bundesliga:false,seriea:false,ligue1:false', JSON.stringify(nba.tabs))
     check('the NBA table is two conferences of 15 teams, with no cutline drawn (none is in the feed or ruled)', nba.sections === 2 && nba.rows === 30 && nba.cuts === 0 && nba.heads.length === 2, JSON.stringify({ s: nba.sections, r: nba.rows, c: nba.cuts, h: nba.heads }))
     check('teams playing on the slate carry a Tonight pill (the 2026-10-10 slate has two NBA games, four teams)', nba.pills === 4, String(nba.pills))
     await T.page.click('#panel-tables .tb__tonight'); await T.page.waitForTimeout(200)
@@ -1191,6 +1193,9 @@ const main = async () => {
     const cutRanks = () => T.page.$$eval('#panel-tables .tb__row', rs => rs.map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean))
     const lines = await cutRanks()
     check('...at ranks 8, 16 and 24 exactly', lines.join() === '8,16,24', lines.join())
+    const uel = await pressed('uel'), uelLines = await cutRanks()
+    const uecl = await pressed('uecl'), ueclLines = await cutRanks()
+    check('UEL and UECL tabs each render 36 clubs with [8,16,24] cutlines and a named projection-refused note', uel.rows === 36 && uecl.rows === 36 && uelLines.join() === '8,16,24' && ueclLines.join() === '8,16,24', JSON.stringify({ uel: uel.rows, uecl: uecl.rows, uelLines, ueclLines }))
     const mls = await pressed('mls')
     const mlsLines = await T.page.$$eval('#panel-tables [data-testid="table-section"]', secs => secs.map(sec => [...sec.querySelectorAll('.tb__row')].map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean)))
     const epl = await pressed('epl')
@@ -1737,7 +1742,7 @@ const main = async () => {
       })
       const asked = T.seen.map(u => new URL(u)).filter(u => u.pathname === '/espn-standings/football/nfl/standings').length
       check('the Standings tab opens on the NFL when it is the only league with a game: two conferences of 16 in seed order, the columns, no cutline, a Tonight pill on exactly the two clubs playing',
-        t.tabs === 'nba:false,nhl:false,nfl:true,mls:false,epl:false,ucl:false,championship:false,laliga:false,bundesliga:false,seriea:false,ligue1:false' && JSON.stringify(t.headings) === JSON.stringify(['American Football Conference', 'National Football Conference'])
+        t.tabs === 'nba:false,nhl:false,nfl:true,mls:false,epl:false,ucl:false,uel:false,uecl:false,championship:false,laliga:false,bundesliga:false,seriea:false,ligue1:false' && JSON.stringify(t.headings) === JSON.stringify(['American Football Conference', 'National Football Conference'])
           && JSON.stringify(t.head) === JSON.stringify(['#', 'Team', 'W-L-T', 'PCT', 'HOME', 'ROAD', 'PF', 'PA', 'DIFF', 'STRK']) && t.rows.every(r => r.length === 16) && t.cuts === 0
           && JSON.stringify(t.pills.sort()) === JSON.stringify(['Chiefs', 'Rams']), JSON.stringify({ tabs: t.tabs, headings: t.headings, head: t.head, cuts: t.cuts, pills: t.pills }))
       check('NFL Standings tab: the first club of each conference is its seed 1 with ESPN\'s own text, and a club with a tie carries it (Bills 10-1; Giants 7-3-1 with a tied road record)',
@@ -2008,7 +2013,7 @@ const main = async () => {
   // with the dashed lines where the feed's own zone notes change (owner, 2026-12-05: the places derived from the raw JSON by a script that shares no code with the page), the block gives rate and rank among the clubs that
   // have played with ESPN's table as its source, one request serves the tab, the Dossier and the block, a row without team ids says why, and a sport with no table draws nothing.
   {
-    const KEYS = 'nba,nhl,nfl,mls,epl,ucl,championship,laliga,bundesliga,seriea,ligue1'
+    const KEYS = 'nba,nhl,nfl,mls,epl,ucl,uel,uecl,championship,laliga,bundesliga,seriea,ligue1'
     const T = await open(`/?date=${DAY}`, { lens: 'pickem' }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
     const tabKeys = await T.page.evaluate(() => [...document.querySelectorAll('#panel-tables .tb__tab')].map(b => b.getAttribute('data-league')).join())
     check('the Standings tabs are the six that were there and then the five domestic leagues, in that order', tabKeys === KEYS, tabKeys)

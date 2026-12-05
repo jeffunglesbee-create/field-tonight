@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-05T05:21:57.999Z",
+  "generated_at": "2026-12-05T05:49:15.324Z",
   "mode": "full",
-  "sha": "b3b5fa7c4656699f6efc8598ffdb9dc2919c8255",
+  "sha": "66e820373e981c2fc154b1fda3677ae35ba3209a",
   "dirty": true,
   "total": 14,
   "passed": 14,
@@ -21,7 +21,7 @@
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 43
+      "seconds": 45
     },
     {
       "id": "no-warnings",
@@ -51,19 +51,19 @@
       "id": "suite",
       "name": "the F# suite: every row holds",
       "outcome": "pass",
-      "seconds": 11
+      "seconds": 12
     },
     {
       "id": "fs0025",
       "name": "an unhandled case is a compile error (compile the violation)",
       "outcome": "pass",
-      "seconds": 22
+      "seconds": 20
     },
     {
       "id": "fieldday",
       "name": "a raw string cannot be passed as FieldDay (compile the violation)",
       "outcome": "pass",
-      "seconds": 22
+      "seconds": 21
     },
     {
       "id": "harness-self-tests",
@@ -93,7 +93,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 382
+      "seconds": 373
     }
   ]
 }
