@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-03T22:12:14.041Z",
+  "generated_at": "2026-12-05T18:35:28.776Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
-    "text": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+    "text": "decoded 128 game(s) for 2026-12-05 · CBB: 54 of 121 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
     "state": "ok"
   },
-  "cardCount": 31,
+  "cardCount": 128,
   "slateVerdict": "AGREE",
-  "briefCoverageText": "briefs: 17 / 31 games",
+  "briefCoverageText": "briefs: 71 / 128 games",
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "",
-    "stale": null
+    "text": "soccer feed updated 1m ago",
+    "stale": "false"
   },
   "headers": {
     "homeCache": "no-cache",
@@ -23,82 +23,124 @@
     "siteReqs": 5
   },
   "headersVerdict": "AGREE",
+  "uefaProjection": {
+    "tabs": {
+      "ucl": {
+        "rows": 36,
+        "note": {
+          "method": "scoreline-poisson-v1",
+          "refused": false,
+          "text": "League-phase projection (scoreline-poisson-v1, 8 matches, N=2000, berths from espn-standings:uefa: 8 R16 / 16 Playoff / 12 Out)"
+        },
+        "verdict": "AGREE"
+      },
+      "uel": {
+        "rows": 36,
+        "note": {
+          "method": "scoreline-poisson-v1",
+          "refused": false,
+          "text": "League-phase projection (scoreline-poisson-v1, 8 matches, N=2000, berths from espn-standings:uefa: 8 R16 / 16 Playoff / 12 Out)"
+        },
+        "verdict": "AGREE"
+      },
+      "uecl": {
+        "rows": 36,
+        "note": {
+          "method": "scoreline-poisson-v1",
+          "refused": false,
+          "text": "League-phase projection (scoreline-poisson-v1, 6 matches, N=2000, berths from espn-standings:uefa: 8 R16 / 16 Playoff / 12 Out)"
+        },
+        "verdict": "AGREE"
+      }
+    },
+    "pageErrors": [],
+    "verdict": "AGREE"
+  },
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 10 live · BSD soccer: 0 live",
+  "text": "Live now — scoreboard cards: 18 live · BSD tennis: 13 live, 1 with a status word not seen before (interrupted) · BSD soccer: 16 live, 7 already finished, 1 not started",
   "sources": {
     "BSD tennis": {
-      "shown": 10,
-      "relayBefore": 10,
-      "relayAfter": 10,
+      "shown": 13,
+      "relayBefore": 13,
+      "relayAfter": 13,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 0,
-      "relayBefore": 0,
-      "relayAfter": 0,
+      "shown": 16,
+      "relayBefore": 16,
+      "relayAfter": 16,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
     "linkedIds": [
+      1,
+      216,
       346,
-      917,
       918,
       919,
       920,
-      921
+      921,
+      922
     ],
     "relayBefore": [
+      1,
+      216,
       346,
-      917,
       918,
       919,
       920,
-      921
+      921,
+      922
     ],
     "relayAfter": [
+      1,
+      216,
       346,
-      917,
       918,
       919,
       920,
-      921
+      921,
+      922
     ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 346,
+    "tid": 1,
     "relayBefore": 1,
     "relayAfter": 1,
     "relayDrawStatus": 200,
-    "relayNodes": 0,
+    "relayNodes": 31,
     "panel": {
-      "loaded": false,
-      "live": null,
+      "loaded": true,
+      "live": "live",
       "collapse": null,
       "finished": false,
-      "line": null,
-      "title": null,
-      "head": "Draw Close draw No draw in this payload."
+      "line": "Live now: 1 match of this tournament in play (BSD tennis)",
+      "title": "Angers, France",
+      "head": "Angers, France Close draw 2026 31 matches · 29 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 3 rounds comp"
     },
     "pageErrors": [],
     "diag": {
-      "url": "/?draw=346",
+      "url": "/?draw=1",
       "panelHidden": false,
-      "panelText": "Draw Close draw No draw in this payload.",
-      "decodeStatus": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "panelText": "Angers, France Close draw 2026 31 matches · 29 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 3 rounds compared, none short. 2 exempt. Entered without winning a match in the round before:",
+      "decodeStatus": "decoded 128 game(s) for 2026-12-05 · CBB: 54 of 121 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 31
+      "cards": 128
     },
     "drawRequests": [
       {
         "status": 200,
-        "url": "/bsd/tennis/draw?tournament=346"
+        "url": "/bsd/tennis/draw?tournament=1"
       }
     ],
-    "console": [],
-    "verdict": "AGREE-NO-BRACKET"
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+    ],
+    "verdict": "AGREE"
   },
   "drawControl": {
     "tid": 77,
@@ -120,9 +162,9 @@
       "url": "/?draw=77&season=2026",
       "panelHidden": false,
       "panelText": "",
-      "decodeStatus": "decoded 31 game(s) for 2026-12-03 · CBB: 5 of 29 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "decodeStatus": "decoded 128 game(s) for 2026-12-05 · CBB: 54 of 121 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 31
+      "cards": 128
     },
     "drawRequests": [
       {
@@ -130,10 +172,13 @@
         "url": "/bsd/tennis/draw?tournament=77&season=2026"
       }
     ],
-    "console": [],
+    "console": [
+      "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+      "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+    ],
     "verdict": "AGREE"
   },
   "pageErrors": [],
-  "coverage": "checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget",
+  "coverage": "checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget; and the UEFA tables (3 of 3 tabs: ucl, uel, uecl) for 36 clubs and the projection method tag, read from Lens pickem",
   "verdict": "PASS"
 }
