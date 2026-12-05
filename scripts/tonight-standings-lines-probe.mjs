@@ -214,7 +214,7 @@ export const probe = async (opts = {}) => {
   const compared = leagues.filter(l => l.verdict === 'AGREE')
   out.coverage = `read ${leagues.filter(l => l.shown).length} of ${LEAGUES.length} leagues' Standings tabs on the live page (${LEAGUES.map(L => L.key).join(', ')}) against the relay's own body for each, read before and after the tab; `
     + `${compared.length} of ${LEAGUES.length} agreed on at least one line (${compared.reduce((n, l) => n + l.shown.reduce((m, t) => m + t.lines.length, 0), 0)} lines compared across ${compared.reduce((n, l) => n + l.shown.length, 0)} tables); `
-    + `per table: the row count and the places after which a dashed line falls. NOT checked: the clubs, the cell values, the Tonight pills, the zone names (the page shows none), the NBA, NHL and NFL tabs (their feeds state no zones), `
+    + `per table: the row count and the places after which a dashed line falls. NOT checked: the clubs, the cell values, the Tonight pills, the zone names (the page shows none), the NBA, NHL and NFL tabs (no entry in their captures carries a zone note, and the NHL's wildcardSequence is not read), `
     + `other browsers, phone widths, any day but this one.`
   if (opts.write !== false) {
     mkdirSync('outbox', { recursive: true })

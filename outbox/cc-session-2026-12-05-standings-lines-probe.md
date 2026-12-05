@@ -21,6 +21,14 @@ and the authoring sandbox cannot reach `*.workers.dev`, so a runner does (standi
 - `scripts/confidence.mjs`: the `harness-self-tests` row also runs the probe's `--self-test`.
 - `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md`: the 3k row and the 3l paragraph. This file.
 
+## Changed after the first live run (one line of code)
+
+Reading the first record, the coverage sentence said the NBA, NHL and NFL feeds "state no zones". That contradicts the correction made in `9145d5f` for the CC-CMD (3l, "Not built" item 3), so one command settled it before the sentence was
+published again (Rule 100). Over every object of the three captures (`standings-nba-2026-11-30.json`, `standings-nfl-2026-12-03.json`, `standings-nhl-2026-11-30.json`): NBA 30 entries and NFL 32 entries, none with a `note` key, and no key
+anywhere that matches `wild|note|zone|clinch|playoff`; NHL 32 entries, none with a `note` key, but the keys `wildcardSequence` and `wildCardIndicator` exist. So "state no zones" held for two of the three and overreached for the NHL.
+`scripts/tonight-standings-lines-probe.mjs` (the sentence in `probe()`, one line) now says "no entry in their captures carries a zone note, and the NHL's wildcardSequence is not read". The self-test does not pin the sentence; the dry run prints it
+(checked: the new sentence is in its output and the old one is not). The verdict logic is untouched.
+
 ## How the verdict is decided (Rule 91: the probe states its coverage in its own output)
 
 Per league: AGREE (the page's tables equal the oracle's and at least one line is drawn), AGREE-NO-LINES (equal, no line anywhere: the drawing was not exercised, so it does not count as a proof), DISAGREE, PAGE-UNREADABLE (no table
@@ -53,16 +61,29 @@ the zone names, the NBA, NHL and NFL tabs, other browsers, phone widths, any day
 - The dry run against the two scratch builds of the MLS commit with a break in `ofMls` (`--public`): lines dropped, MLS DISAGREE (the page drew none, the oracle [7;9] in each conference); lines on the wrong side, MLS DISAGREE
   (the page drew [8;10] in each conference where the oracle says [7;9], two lines each, as a correct page does: only the positions differ); the seven single-table leagues AGREE in both.
 - The workflow's shape against the proven one (a `diff` of the two files): the same steps and the same record commit; the differences are the header, the push trigger, and the trigger file passed to `scripts/commit-record.sh`.
-- Cost of a run, from a comparable workflow's last two dispatch runs (the Serie A probe, run 47393321629 and 47386164187): 1 minute 56 seconds and 2 minutes 21 seconds, the probe step about 80 seconds. This probe presses eight tabs
-  rather than walking a Dossier, so expect about the same (an estimate; this workflow has not run).
+- The live run, 2026-12-05 (the first live read, and the first run of the push trigger): trigger commit `8858287` pushed 03:54:19Z; run 47475765032 created 03:54:21Z with event `push` (the verify workflow did not start: `outbox/**` is in its
+  `paths-ignore`); success, 21 seconds (run_started_at 03:54:21Z, updated_at 03:54:42Z); the step "The probe's result decides the job" was skipped, and its condition is `steps.probe.outcome == 'failure'`, so the probe step exited 0;
+  the workflow's own commit `6e8a869` removed the trigger file and committed the record. Each statement below about the record (`outbox/tonight-standings-lines-probe-latest.json`, generated_at 03:54:35Z) was checked by a command over the committed
+  file, not read off a print: verdict PASS; `siteVersion` `f697f7f4d19d1821d76d94327861c7f2014abf39`, the commit deploy run 47475621910 published; 8 leagues, every one AGREE; both relay reads 200 for every league; the page's tables equal the
+  relay's body in every league, and the body did not change between the two reads; no failure text and no page error; 34 lines compared across 9 tables. Per league the lines equal the literals the suite, the browser gate and the self-test pin
+  from the 2026-11-30 to 2026-12-03 captures: EPL [4;5;17], UEFA [8;16;24], Championship [2;8;21], La Liga [5;6;7;9;10;17], Bundesliga [4;6;7;15;16], Serie A [4;6;7;17], Ligue 1 [3;4;6;7;15;16], MLS [7;9] in each of its two
+  conferences (15 rows each).
+- Cost of a run: 21 seconds, measured on that run. The estimate written before it ran (about 2 minutes, from the Serie A probe's 1 minute 56 seconds and 2 minutes 21 seconds, runs 47393321629 and 47386164187) was too high; why was not measured.
 
 ## Not verified, not built
 
-- The live run. The record is filed in a follow-up docs commit after the deploy, with `siteVersion` (read from the page's `/version.txt`) compared against the commit.
-- That the push trigger starts the workflow (never run). `bdl-milestone-probe.yml` uses the same shape; this one is not yet exercised.
-- What the live relay serves today for each league: the captures are of 2026-11-30 to 2026-12-03. The probe reads the live bodies; whether any of the eight has no zone notes today is its answer to give.
+- One run on one day: the eight live bodies of 2026-12-05 matched the page. The workflow has no schedule, so nothing watches the page after today; a later change to the page or to a feed is read only when someone dispatches the workflow or pushes the trigger file.
 - The clubs, the cell values, the Tonight pills, the zone names (the page shows none), the NBA, NHL and NFL tabs, other browsers and phone widths.
+- The NHL's `wildcardSequence` and `wildCardIndicator` are not read by the page or by the probe (CC-CMD 3l, "Not built" item 3).
 
 ## Commit, deploy, live check
 
-Recorded in a follow-up docs commit after the push (the commit hash cannot be written into the commit that creates it).
+| step | what | result |
+|---|---|---|
+| gate | `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, once, on the tree of this commit and the MLS commit together | 14 of 14 rows, 100% |
+| the commit | `f697f7f`, pushed with `9145d5f` (MLS) at 03:46Z | each commit also checked on its own: the rows that need nothing but node, run on `9145d5f`'s own tree in a scratch worktree (the first attempt failed `scaffold` for two reasons that belong to the scratch directory, its name, from which the check takes the repository name, and the absent `public/version.txt`; both were supplied as the real environment supplies them and the row then passed), and `check-record-commits` over the pushed tree: 24 of 24 workflow files, 0 offences |
+| verify | run 47475068231, 03:46:16Z to 03:52:37Z (6 min 21 s) | success, 26 of 26 steps |
+| deploy | run 47475621910, `workflow_run`, head `f697f7f`, 03:52:38Z to 03:53:54Z (1 min 16 s) | success, including "Confirm the deployed page actually serves this commit" |
+| live probe | trigger commit `8858287`, run 47475765032, record commit `6e8a869` | PASS, 8 of 8 (see Verified) |
+
+The coverage sentence is corrected by the commit that carries this edit (see "Changed after the first live run"). That commit deploys, and the probe is run again on that deployment; the follow-up docs commit names the run and the version it read.
