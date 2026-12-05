@@ -23,6 +23,7 @@
     <Compile Include="Palette.fs" />
     <Compile Include="Market.fs" />
     <Compile Include="Forecast.fs" />
+    <Compile Include="SeasonForecast.fs" />
     <Compile Include="Typography.fs" />
     <Compile Include="Journalism.fs" />
     <Compile Include="Scoreline.fs" />

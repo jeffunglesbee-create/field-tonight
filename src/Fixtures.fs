@@ -58,6 +58,7 @@ let paths =
       "fixtures/standings-ita1-2026-12-03.json"
       "fixtures/standings-fra1-2026-12-03.json"
       "fixtures/fpl-bootstrap-static-2026-12-03-subset.json"
+      "fixtures/fpl-fixtures-2026-12-05.json"
       "fixtures/nfl-team-epa-2026-12-03.json"
       "fixtures/nfl-team-epa-recent-2026-12-03.json"
       "fixtures/nfl-ngs-passing-2026-12-03.json"
@@ -191,6 +192,9 @@ let soccerTable (key: string) : string =
 /// `Fpl` reads: for each of the 20 clubs its `id`, `name` and `short_name`, and for each of the 677 players his `id`, `web_name`, `team`, `element_type`, `status`, `news`, `minutes`,
 /// `goals_scored`, `expected_goals`, `expected_assists`, `expected_goal_involvements` and `form` (twelve of the 109 each player carries, and no other top-level key), every value KEPT AS THE CAPTURE HAS IT (the expected values and the form are strings there). No row is dropped.
 let fplBootstrap () : string = read "fixtures/fpl-bootstrap-static-2026-12-03-subset.json"
+
+/// FPL's `/fpl/fixtures` as the relay served it on 2026-12-05 (380 fixtures, captured on a runner: `outbox/season-probes-20261205T0432Z/fpl-fixtures.json`).
+let fplFixtures () : string = read "fixtures/fpl-fixtures-2026-12-05.json"
 
 /// Production's recorded statsapi schedule response.
 ///

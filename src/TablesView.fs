@@ -20,7 +20,7 @@ type Fetch = string -> JS.Promise<Result<string, string>>
 
 type private State =
     | Loading
-    | Loaded of Tables.Section list
+    | Loaded of Tables.Section list * Tables.ProjectionNote option
     | Failed of string
 
 let mutable private games : Game list = []
@@ -89,7 +89,20 @@ let rec private paint () =
              let p = el "p" "tb__state tb__state--failed" (sprintf "The %s table did not load: %s" (Tables.label selected) why)
              p.setAttribute ("role", "status")
              panel.appendChild p |> ignore
-         | Some(Loaded sections) -> for s in sections do panel.appendChild (sectionTable s) |> ignore)
+         | Some(Loaded(sections, noteOpt)) ->
+             for s in sections do panel.appendChild (sectionTable s) |> ignore
+             match noteOpt with
+             | Some(Tables.ProjectionActive(tag, summary)) ->
+                 let p = el "p" "tb__state" summary
+                 p.setAttribute ("data-testid", "table-projection-note")
+                 p.setAttribute ("data-method", tag)
+                 panel.appendChild p |> ignore
+             | Some(Tables.ProjectionRefused why) ->
+                 let p = el "p" "tb__state tb__state--failed" why
+                 p.setAttribute ("data-testid", "table-projection-note")
+                 p.setAttribute ("data-proj-refused", "true")
+                 panel.appendChild p |> ignore
+             | None -> ())
         mount.appendChild panel |> ignore
 
 and private load (league: Tables.League) =
@@ -98,15 +111,29 @@ and private load (league: Tables.League) =
     fetchPath (Tables.route league)
     |> Promise.iter (fun result ->
         if g = generation then
-            let state =
-                match result with
-                | Error why -> Failed why
-                | Ok body ->
-                    match Tables.build league games body with
-                    | Ok sections -> Loaded sections
-                    | Error why -> Failed(sprintf "unreadable: %s" why)
-            cache <- Map.add league state cache
-            if league = selected then paint ())
+            match result with
+            | Error why ->
+                cache <- Map.add league (Failed why) cache
+                if league = selected then paint ()
+            | Ok body ->
+                match Tables.build league games body with
+                | Error why ->
+                    cache <- Map.add league (Failed(sprintf "unreadable: %s" why)) cache
+                    if league = selected then paint ()
+                | Ok sections when league = Tables.Epl ->
+                    cache <- Map.add league (Loaded(sections, None)) cache
+                    if league = selected then paint ()
+                    fetchPath "/fpl/bootstrap-static"
+                    |> Promise.iter (fun fplRes ->
+                        fetchPath "/fpl/fixtures"
+                        |> Promise.iter (fun fxRes ->
+                            if g = generation then
+                                let enriched, note = Tables.withEplProjection body fplRes fxRes sections
+                                cache <- Map.add league (Loaded(enriched, Some note)) cache
+                                if league = selected then paint ()))
+                | Ok sections ->
+                    cache <- Map.add league (Loaded(sections, None)) cache
+                    if league = selected then paint ())
 
 and private choose (league: Tables.League) =
     selected <- league

@@ -273,3 +273,82 @@ let build (league: League) (games: Game list) (body: string) : Result<Section li
 /// The tab to show first: the first league (in tab order) with a game on tonight's slate, else the first league. A reader's own choice replaces it.
 let defaultLeague (games: Game list) : League =
     all |> List.tryFind (fun l -> games |> List.exists (fun g -> g.Sport = sportOf l)) |> Option.defaultValue Nba
+
+/// Derive EPL European and relegation berth counts directly from the feed's zone notes.
+let berthsFromZones (zones: ZoneRow list) : SeasonForecast.BerthSpec =
+    let countNote (needle: string) =
+        zones
+        |> List.filter (fun z -> z.Zone |> Option.exists (fun d -> d.ToLowerInvariant().Contains needle))
+        |> List.length
+    { Ucl = countNote "champions league"
+      Uel = countNote "europa league"
+      Uecl = 1
+      Relegation = countNote "relegation"
+      Source = "espn-standings:eng.1" }
+
+type ProjectionNote =
+    | ProjectionActive of MethodTag: string * Summary: string
+    | ProjectionRefused of Reason: string
+
+let private pctText (p: float) : string = sprintf "%d%%" (int (System.Math.Round(p * 100.0)))
+
+let private envelopeText (e: SeasonForecast.Envelope) : string =
+    let lo = int (System.Math.Round(e.Floor * 100.0))
+    let hi = int (System.Math.Round(e.Ceiling * 100.0))
+    if lo = hi then sprintf "%d%%" lo else sprintf "%d–%d%%" lo hi
+
+let private clinchPctText (c: SeasonForecast.ClinchState) (p: float) : string =
+    match c with
+    | SeasonForecast.Clinched -> "100%"
+    | SeasonForecast.Eliminated -> "0%"
+    | SeasonForecast.Sampled -> pctText p
+
+/// Enrich an already-decoded EPL section list with SeasonForecast columns (`Proj`, `Title`, `UCL`, `UEL`, `Rel`)
+/// or return the original sections with a named refusal note.
+let withEplProjection (body: string) (fplResult: Result<string, string>) (fxResult: Result<string, string>) (sections: Section list) : Section list * ProjectionNote =
+    let projResult =
+        match fromString body, zonesFromString body, fplResult, fxResult with
+        | Error why, _, _, _ -> Error why
+        | _, Error why, _, _ -> Error(sprintf "zone notes: %s" why)
+        | _, _, Error why, _ -> Error(sprintf "FPL clubs unavailable (%s)" why)
+        | _, _, _, Error why -> Error(sprintf "FPL fixtures unavailable (%s)" why)
+        | Ok rows, Ok zones, Ok fplJson, Ok fxJson ->
+            match Fpl.ofString fplJson, Fpl.fixturesFromString fxJson with
+            | Error why, _ -> Error(sprintf "FPL clubs unreadable (%s)" why)
+            | _, Error why -> Error(sprintf "FPL fixtures unreadable (%s)" why)
+            | Ok boot, Ok rawFx ->
+                match Fpl.remainingForTable rows boot rawFx with
+                | Error why -> Error why
+                | Ok rem ->
+                    let berths = berthsFromZones zones
+                    let cfg = { SeasonForecast.TotalMatches = 38; SeasonForecast.Berths = berths; SeasonForecast.Simulations = 2000; SeasonForecast.Seed = 20261204u }
+                    match SeasonForecast.simulate cfg rows rem with
+                    | SeasonForecast.Refused why -> Error(sprintf "%A" why)
+                    | SeasonForecast.Projected(_, clubs) -> Ok(berths, clubs)
+    match projResult with
+    | Error why -> sections, ProjectionRefused(sprintf "Season projection unavailable: %s" why)
+    | Ok(berths, clubs) ->
+        let byTeam = clubs |> List.map (fun c -> c.Team, c) |> Map.ofList
+        let enriched =
+            sections
+            |> List.map (fun s ->
+                { s with
+                    Columns = s.Columns @ [ "Proj"; "Title"; "UCL"; "UEL"; "Rel" ]
+                    Rows =
+                      s.Rows
+                      |> List.map (fun r ->
+                          match Map.tryFind r.Team byTeam with
+                          | Some c ->
+                              { r with
+                                  Cells =
+                                    r.Cells
+                                    @ [ sprintf "%.1f" c.ProjPoints
+                                        clinchPctText c.TitleClinch c.TitleProb
+                                        envelopeText c.UclRange
+                                        envelopeText c.UelRange
+                                        clinchPctText c.RelegationClinch c.RelegationProb ] }
+                          | None -> { r with Cells = r.Cells @ [ "—"; "—"; "—"; "—"; "—" ] }) })
+        enriched,
+        ProjectionActive(
+            SeasonForecast.METHOD_TAG,
+            sprintf "Season projection (%s, N=2000, berths from %s: %d UCL / %d UEL / %d UECL / %d Rel)" SeasonForecast.METHOD_TAG berths.Source berths.Ucl berths.Uel berths.Uecl berths.Relegation)

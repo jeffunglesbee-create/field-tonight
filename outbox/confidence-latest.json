@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-05T04:30:29.101Z",
+  "generated_at": "2026-12-05T05:21:57.999Z",
   "mode": "full",
-  "sha": "c87bad05cca9c2d1297c350162886ed865324137",
+  "sha": "b3b5fa7c4656699f6efc8598ffdb9dc2919c8255",
   "dirty": true,
   "total": 14,
   "passed": 14,
@@ -51,7 +51,7 @@
       "id": "suite",
       "name": "the F# suite: every row holds",
       "outcome": "pass",
-      "seconds": 10
+      "seconds": 11
     },
     {
       "id": "fs0025",
@@ -93,7 +93,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 370
+      "seconds": 382
     }
   ]
 }

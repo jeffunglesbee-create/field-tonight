@@ -930,6 +930,23 @@ let private start () =
                 | Ok () -> setSvcStorageErr None
                 | Error err -> setSvcStorageErr (Some err)
 
+            // One pull per relay path per slate, whoever asks first: Lens 3 tabs, Dossier, and FPL bootstrap read the SAME body.
+            let pulled = System.Collections.Generic.Dictionary<string, Fable.Core.JS.Promise<Result<string, string>>>()
+            let fetchTable (path: string) : Fable.Core.JS.Promise<Result<string, string>> =
+                match queryParam "data" with
+                | Some _ -> Promise.lift (Error "not fetched on a pinned capture")
+                | None ->
+                    match pulled.TryGetValue path with
+                    | true, p -> p
+                    | _ ->
+                        let p =
+                            promise {
+                                let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + path)
+                                return r |> Result.map (fun resp -> resp.Body)
+                            }
+                        pulled.[path] <- p
+                        p
+
             match document.getElementById "desk" with
             | null -> ()
             | mount ->
@@ -1123,22 +1140,6 @@ let private start () =
                 match document.getElementById "panel-tables" with
                 | null -> ()
                 | tm ->
-                    // One pull per table per slate, whoever asks first: the tab and the Dossier read the SAME body.
-                    let pulled = System.Collections.Generic.Dictionary<string, Fable.Core.JS.Promise<Result<string, string>>>()
-                    let fetchTable (path: string) : Fable.Core.JS.Promise<Result<string, string>> =
-                        match queryParam "data" with
-                        | Some _ -> Promise.lift (Error "not fetched on a pinned capture")
-                        | None ->
-                            match pulled.TryGetValue path with
-                            | true, p -> p
-                            | _ ->
-                                let p =
-                                    promise {
-                                        let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + path)
-                                        return r |> Result.map (fun resp -> resp.Body)
-                                    }
-                                pulled.[path] <- p
-                                p
                     TablesView.render tm games fetchTable
                     // The Dossier's "In the standings" reads the tables of the leagues that have a game on this slate (NBA's rows are already in its matchup block).
                     for league in Tables.all |> List.filter (fun l -> l <> Tables.Nba) do
@@ -1307,10 +1308,10 @@ let private start () =
                 match queryParam "data" with
                 | Some _ -> setFplFeed Fpl.pinned
                 | None ->
-                    Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + "/fpl/bootstrap-static")
+                    fetchTable "/fpl/bootstrap-static"
                     |> Promise.iter (fun r ->
                         Epoch.commit epoch (fun () ->
-                            setFplFeed (Fpl.Answered(r |> Result.bind (fun resp -> Fpl.ofString resp.Body)))
+                            setFplFeed (Fpl.Answered(r |> Result.bind Fpl.ofString))
                             onStatsSync |> Option.iter (fun sync -> sync ())
                             DossierView.refresh ()))
 

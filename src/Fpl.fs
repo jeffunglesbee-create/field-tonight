@@ -252,3 +252,44 @@ let squadFor (b: Bootstrap) (club: Club) : Squad =
         here
         |> List.filter (fun p -> p.Status = Doubtful || p.Status = Injured || p.Status = NotAvailable || p.Status = Suspended)
         |> List.sortBy (fun p -> -p.Minutes, p.Name) }
+
+/// One fixture row from `/fpl/fixtures`.
+type RawFixture =
+    { Finished: bool
+      TeamH: int
+      TeamA: int }
+
+let private rawFixtureDecoder : Decoder<RawFixture> =
+    Decode.object (fun get ->
+        { Finished = get.Required.Field "finished" Decode.bool
+          TeamH = get.Required.Field "team_h" Decode.int
+          TeamA = get.Required.Field "team_a" Decode.int })
+
+/// Decode `/fpl/fixtures`, refusing an empty array.
+let fixturesFromString (json: string) : Result<RawFixture list, string> =
+    Decode.fromString (Decode.list rawFixtureDecoder) json
+    |> Result.bind (fun xs -> if List.isEmpty xs then Error "FPL fixtures array is empty" else Ok xs)
+
+/// Join unplayed `/fpl/fixtures` onto ESPN `TableRow` names via `Bootstrap` + `clubOfAbbrev`,
+/// refusing if any fixture club fails to resolve.
+let remainingForTable (rows: Forecast.TableRow list) (b: Bootstrap) (raw: RawFixture list) : Result<SeasonForecast.Fixture list, string> =
+    let rec mapRows acc (rs: Forecast.TableRow list) =
+        match rs with
+        | [] -> Ok acc
+        | r :: rest ->
+            match clubOfAbbrev b r.Abbrev with
+            | Error why -> Error why
+            | Ok club -> mapRows (Map.add club.Id r.Team acc) rest
+    match mapRows Map.empty rows with
+    | Error why -> Error why
+    | Ok byId ->
+        let unplayed = raw |> List.filter (fun f -> not f.Finished)
+        let rec join acc (fs: RawFixture list) =
+            match fs with
+            | [] -> Ok(List.rev acc)
+            | f :: rest ->
+                match Map.tryFind f.TeamH byId, Map.tryFind f.TeamA byId with
+                | Some h, Some a -> join ({ SeasonForecast.Home = h; SeasonForecast.Away = a } :: acc) rest
+                | None, _ -> Error(sprintf "FPL fixture home club id %d is not in the standings table" f.TeamH)
+                | _, None -> Error(sprintf "FPL fixture away club id %d is not in the standings table" f.TeamA)
+        join [] unplayed

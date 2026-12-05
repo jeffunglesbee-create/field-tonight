@@ -160,6 +160,11 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
       if (fplDelay) return void setTimeout(() => { json(route, fx('fpl-bootstrap-static-2026-12-03-subset.json')) }, fplDelay)
       return json(route, fx('fpl-bootstrap-static-2026-12-03-subset.json'))
     }
+    if (p === '/fpl/fixtures') {
+      if (fpl === null) return route.abort()
+      if (fpl === 'fail') return json(route, { error: 'down' }, 500)
+      return json(route, fx('fpl-fixtures-2026-12-05.json'))
+    }
     // ESPN's match summary through the relay (`/espn-summary/sports/<sport>/<league>/summary?event=<id>`), the real captures of 2026-12-03 cut to their three keys, answered only when a section asks
     // (`summary`: true answers each from its capture by "<league>-<event>", 'fail' answers every one with a 500, or a list of those names that 500); a name with no capture is a 404; otherwise unmocked.
     if (p.startsWith('/espn-summary/')) {
@@ -1193,9 +1198,21 @@ const main = async () => {
     check('MLS is 30 teams and the Premier League 20 clubs, each from its own route', mls.rows === 30 && epl.rows === 20, JSON.stringify({ mls: mls.rows, epl: epl.rows }))
     check('the MLS table is two conferences, each with its own dashed lines after 7 and 9 (the seven Round One places, the two Wild Card places), read from the feed\'s own zone notes', mls.sections === 2 && mls.cuts === 4 && JSON.stringify(mlsLines) === '[[7,9],[7,9]]', JSON.stringify({ s: mls.sections, c: mls.cuts, at: mlsLines }))
     check('the Premier League table has the dashed lines after 4, 5 and 17 (the Champions League places, the Europa League place, the Relegation places), read from the feed\'s own zone notes', epl.cuts === 3 && eplLines.join() === '4,5,17', JSON.stringify({ c: epl.cuts, at: eplLines }))
+    const eplRefused = await T.page.evaluate(() => document.querySelector('#panel-tables [data-testid="table-projection-note"]')?.getAttribute('data-proj-refused'))
+    check('EPL shows a named projection-refused note when FPL fixtures are unmocked/unavailable', eplRefused === 'true', String(eplRefused))
     check('nothing in the panel says "check back later" or promises a table that is not there', !/check back|next matchday|coming soon|not available yet|placeholder/i.test(epl.text + nba.text + ucl.text), '')
     check('no page error', T.errors.length === 0, T.errors.join(' | '))
     await T.page.close()
+    // EPL with FPL bootstrap + fixtures mocked: 9 columns and scoreline-poisson-v1 method tag
+    const EP = await open(`/?date=${DAY}`, { lens: 'pickem', fpl: true }); await EP.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
+    await EP.page.click('#panel-tables .tb__tab[data-league="epl"]')
+    await EP.page.waitForSelector('#panel-tables [data-testid="table-projection-note"][data-method]', { timeout: 10000 }).catch(() => {})
+    const epInfo = await EP.page.evaluate(() => ({
+      method: document.querySelector('#panel-tables [data-testid="table-projection-note"]')?.getAttribute('data-method') ?? '',
+      cols: [...document.querySelectorAll('#panel-tables thead th')].map(th => th.textContent)
+    }))
+    check('EPL with /fpl/fixtures renders method-tagged SeasonForecast projection columns', epInfo.method === 'scoreline-poisson-v1' && ['Proj', 'Title', 'UCL', 'UEL', 'Rel'].every(c => epInfo.cols.includes(c)), JSON.stringify(epInfo))
+    await EP.page.close()
     // a league whose route fails: named, no table, no other league's table in its place
     const F = await open(`/?date=${DAY}`, { lens: 'pickem', tableStatus: 500, clashStatus: 500 })   // the NBA route is shared with Scout's Gate C, whose mock status is clashStatus; await F.page.waitForSelector('#panel-tables .tb__state', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
     const fl = await F.page.evaluate(() => ({ state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '', rows: document.querySelectorAll('#panel-tables .tb__row').length, role: document.querySelector('#panel-tables .tb__state')?.getAttribute('role') }))
