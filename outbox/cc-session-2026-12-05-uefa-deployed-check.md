@@ -37,3 +37,21 @@ These mutate the verdict functions. They do not reach `readUefaTabs` (the browse
 ## Done condition (artifact)
 
 A dispatch of `tonight-deployed-probe.yml` on `main` after this commit, whose committed `outbox/tonight-deployed-manifest-latest.json` has `uefaProjection.verdict` equal to `AGREE` with `ucl`, `uel` and `uecl` each `rows` 36 and `note.method` `scoreline-poisson-v1`. If it is not `AGREE`, the verdict names which tab and why; that is the finding. Result below.
+
+## Result, 2026-12-05 (artifact: `outbox/tonight-deployed-manifest-latest.json` committed by run 47554470322)
+
+Run 47554470322 (`tonight-deployed-probe.yml`, dispatched on `main`, head `f7cb3a3`, success; its manifest commit is `24d0ce2`). The page read was `https://field-tonight.jeffunglesbee.workers.dev/?lens=pickem` at 2026-12-05T18:35:28Z; the manifest's overall `verdict` is `PASS`.
+
+| tab | `rows` | `note.method` | `note.refused` | verdict |
+|---|---|---|---|---|
+| ucl | 36 | `scoreline-poisson-v1` | false | AGREE |
+| uel | 36 | `scoreline-poisson-v1` | false | AGREE |
+| uecl | 36 | `scoreline-poisson-v1` | false | AGREE |
+
+`uefaProjection.verdict` is `AGREE`; `pageErrors` on that page load is `[]`; `slateVerdict`, `headersVerdict` and `briefCoverageVerdict` are `AGREE` in the same manifest. The done condition holds: the deployed page, reading `/uefa/schedule/{slug}` through the relay, shows the league-phase projection on all three tabs rather than "UEFA schedule unavailable".
+
+## What this does not show
+
+- **It does not count the live fixtures.** The note says `8 matches`, `8 matches`, `6 matches`, but `uefaTotalMatches` in `src/Tables.fs` is a constant per league, so those numbers are not read from the live body. What `AGREE` proves is that the live body parsed through `uefaScheduleFromBody` into a projection, not that it holds 144 / 144 / 108 fixtures. That count stays inferred from equal byte lengths (relay `outbox/cc-session-2026-12-05-uefa-schedule-provenance-fix.md`).
+- **One reading.** A single run at 18:35Z, 26 minutes after the schedule files' 06:17Z capture; the daily writer's later runs are not read.
+- **The negative path of the browser read** (a refused or absent note on the real page) was not exercised on the live site; the verdict functions that name those states are proved by the 10 mutants above, and `readUefaTabs` is not.
