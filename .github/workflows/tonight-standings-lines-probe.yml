@@ -1,0 +1,46 @@
+# The DEPLOYED page's Standings lines in a real Chromium (scripts/tonight-standings-lines-probe.mjs): does each of the eight Standings tabs that draw the feed's own zone lines (Premier League, UEFA, EFL
+# Championship, La Liga, Bundesliga, Serie A, Ligue 1, MLS) draw them after the same places the relay's own body for that league puts them? The "Zones from the feed" commits (owner order 2026-12-05) were proven
+# against captures; this reads the deployed page. The sandbox cannot reach *.workers.dev.
+# Output: outbox/tonight-standings-lines-probe-latest.json (verdict, coverage, per league the page's tables and the relay's two readings, the site version).
+# Triggers: a push of outbox/.trigger-tonight-standings-lines-probe, or workflow_dispatch. No schedule (a monitor is a recurring Actions cost). The workflow's own commit removes the trigger file so a later
+# merge cannot re-fire it. outbox/** is in verify's paths-ignore, so this commit costs no verify run.
+name: tonight-standings-lines-probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-tonight-standings-lines-probe'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tonight-standings-lines-probe.mjs --self-test
+      - name: Read the deployed Standings lines
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-standings-lines-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        # scripts/commit-record.sh: adds only the paths that exist, wins a conflict with a newer record, and FAILS unless this run's record is the one on the branch.
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed page's Standings lines against the relay's feeds" "outbox/.trigger-tonight-standings-lines-probe" "outbox/tonight-standings-lines-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "tonight-standings-lines-probe did not PASS: see the step summary and the record"
+          exit 1

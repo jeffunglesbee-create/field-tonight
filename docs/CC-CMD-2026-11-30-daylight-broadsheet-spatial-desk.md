@@ -173,6 +173,7 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Scout Gate F table stakes (within six points of any line ESPN's table states) and three-way level read for Gate E | built; 16 new mutations CAUGHT locally; awaiting the sharded run and the live Deep Cuts probe | `cc-session-2026-12-01-table-stakes.md` |
 | Zones from the feed (3l; row added 2026-12-05): the seven single-table soccer leagues' dashed lines are the feed's own zone notes, with two named refusals | BUILT and gate-passed locally; the deploy and the live-page check are recorded in the session doc | `cc-session-2026-12-05-zones-from-the-feed.md` |
 | Zones from the feed, MLS (two conference tables, `Standings.zoneTablesFromString`, `Tables.ofMls`): each conference draws the lines its own notes make (after 7 and 9 in the 2026-11-30 capture) | BUILT and gate-passed locally; the deploy and the live-page check are recorded in the session doc | `cc-session-2026-12-05-zones-from-the-feed-mls.md` |
+| `tonight-standings-lines-probe` (the deployed page's eight Standings tabs against the relay's own bodies: `scripts/tonight-standings-lines-probe.mjs`, `.github/workflows/tonight-standings-lines-probe.yml`) | BUILT; self-test pinned to the real captures and to `Tables.fs`, 17 of 17 breaks caught; the live run is recorded in the session doc | `cc-session-2026-12-05-zones-from-the-feed-mls.md` |
 | Phase F | deferred by ruling | |
 
 Mutation table 665 (the fifth sharded run recorded 649 of 649 CAUGHT; 16 table-stakes entries are CAUGHT locally and wait for a sharded run); the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
@@ -204,6 +205,8 @@ Derived from the raw captures (`test/fixtures/standings-*.json`) by a script tha
 1. UEFA gains a third line after 16: the feed splits the play-off places into "seeded" (9-16) and "unseeded" (17-24). The earlier standing had lines at 8 and 24 only.
 2. The Championship's second line falls after 8, not 6: the feed flags ranks 3-8 as playoffs, ranks 7 and 8 under a differently cased name. Scout's Gate F reads the same notes.
 3. La Liga draws two lines around the lone "Europa League" at rank 10: the feed marks that one club on its own.
+
+**The live page.** The suite and the browser gate read captures. `scripts/tonight-standings-lines-probe.mjs` (dispatch, or push `outbox/.trigger-tonight-standings-lines-probe`) presses each of the eight tabs on the deployed page and compares, per table, the row count and the places after which a dashed line falls with the same derived from the relay's own body for that league, read before and after. It states its coverage in its own output and its verdict only passes when at least one line was compared. Its record is `outbox/tonight-standings-lines-probe-latest.json`.
 
 **Not built (said here so nobody reads this as done).**
 1. The zone's name is not shown, only the line. A label or tooltip is unbuilt.
