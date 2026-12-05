@@ -1159,8 +1159,8 @@ const main = async () => {
     await L.page.close()
   }
 
-  // AA. Phase E: the standings switcher (Lens 3). One tab per league with a decoded feed; the table is read when its tab is shown or pressed; a failure names itself; the one cutline the owner
-  // stated (UEFA 8 and 24) is drawn and no other; a team playing tonight carries a pill that opens its game's Dossier; nothing says "check back later".
+  // AA. Phase E: the standings switcher (Lens 3). One tab per league with a decoded feed; the table is read when its tab is shown or pressed; a failure names itself; the dashed lines are the feed's own zone
+  // notes (owner, 2026-12-05: UEFA 8, 16 and 24; the Premier League 4, 5 and 17) and a table whose feed states none has none; a team playing tonight carries a pill that opens its game's Dossier; nothing says "check back later".
   {
     const T = await open(`/?date=${DAY}`, { lens: 'pickem' }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
     const tb = () => T.page.evaluate(() => ({
@@ -1182,11 +1182,14 @@ const main = async () => {
     const nflTab = await pressed('nfl')
     check('the NFL tab reads its own route: 32 clubs in two conferences, no Tonight pill on a slate with no NFL game, no cutline', nflTab.sections === 2 && nflTab.rows === 32 && nflTab.pills === 0 && nflTab.cuts === 0 && nflTab.tabs.includes('nfl:true'), JSON.stringify({ s: nflTab.sections, r: nflTab.rows, p: nflTab.pills, c: nflTab.cuts }))
     const ucl = await pressed('ucl')
-    check('the UEFA table is 36 clubs in one table with the dashed lines after 8 and 24, and only those', ucl.sections === 1 && ucl.rows === 36 && ucl.cuts === 2, JSON.stringify({ s: ucl.sections, r: ucl.rows, c: ucl.cuts }))
-    const lines = await T.page.$$eval('#panel-tables .tb__row', rs => rs.map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean))
-    check('...at ranks 8 and 24 exactly', lines.join() === '8,24', lines.join())
+    check('the UEFA table is 36 clubs in one table with the dashed lines after 8, 16 and 24, and only those', ucl.sections === 1 && ucl.rows === 36 && ucl.cuts === 3, JSON.stringify({ s: ucl.sections, r: ucl.rows, c: ucl.cuts }))
+    const cutRanks = () => T.page.$$eval('#panel-tables .tb__row', rs => rs.map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean))
+    const lines = await cutRanks()
+    check('...at ranks 8, 16 and 24 exactly', lines.join() === '8,16,24', lines.join())
     const mls = await pressed('mls'), epl = await pressed('epl')
+    const eplLines = await cutRanks()
     check('MLS is 30 teams and the Premier League 20 clubs, each from its own route', mls.rows === 30 && epl.rows === 20, JSON.stringify({ mls: mls.rows, epl: epl.rows }))
+    check('the Premier League table has the dashed lines after 4, 5 and 17 (the Champions League places, the Europa League place, the Relegation places), read from the feed\'s own zone notes', epl.cuts === 3 && eplLines.join() === '4,5,17', JSON.stringify({ c: epl.cuts, at: eplLines }))
     check('nothing in the panel says "check back later" or promises a table that is not there', !/check back|next matchday|coming soon|not available yet|placeholder/i.test(epl.text + nba.text + ucl.text), '')
     check('no page error', T.errors.length === 0, T.errors.join(' | '))
     await T.page.close()
@@ -1982,8 +1985,8 @@ const main = async () => {
   // AM. The soccer leagues' tables and goals per game (consumers slice 3c, the plan's "Other Soccer" row: attack goals/gm against defense conceded/gm, Table/GD/Pts, surfaces Dossier and Standings): the five
   // domestic leagues are Standings tabs of their own (real captures of 2026-12-01 and 2026-12-03 through the relay's routes), and every soccer game's Dossier gets a goals-per-game block from the SAME table the
   // tab reads. Expected values were computed from the capture files by a one-off script that does not use the decoder. What this proves: each tab reads its own route and draws its league's clubs in the feed's order
-  // with no cutline, the block gives rate and rank among the clubs that have played with ESPN's table as its source, one request serves the tab, the Dossier and the block, a row without team ids says why, and a sport
-  // with no table draws nothing.
+  // with the dashed lines where the feed's own zone notes change (owner, 2026-12-05: the places derived from the raw JSON by a script that shares no code with the page), the block gives rate and rank among the clubs that
+  // have played with ESPN's table as its source, one request serves the tab, the Dossier and the block, a row without team ids says why, and a sport with no table draws nothing.
   {
     const KEYS = 'nba,nhl,nfl,mls,epl,ucl,championship,laliga,bundesliga,seriea,ligue1'
     const T = await open(`/?date=${DAY}`, { lens: 'pickem' }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
@@ -1993,17 +1996,19 @@ const main = async () => {
       await T.page.click(`#panel-tables .tb__tab[data-league="${league}"]`)
       await T.page.waitForFunction(() => !document.querySelector('#panel-tables .tb__state') || /did not load/.test(document.querySelector('#panel-tables .tb__state').textContent), null, { timeout: 8000 }).catch(() => {})
       await T.page.waitForTimeout(150)
-      return T.page.evaluate(() => { const secs = [...document.querySelectorAll('#panel-tables [data-testid="table-section"]')]; const rows = secs.flatMap(sec => [...sec.querySelectorAll('tbody tr')].map(tr => [...tr.children].map(c => c.textContent)))
+      return T.page.evaluate(() => { const secs = [...document.querySelectorAll('#panel-tables [data-testid="table-section"]')]; const trs = secs.flatMap(sec => [...sec.querySelectorAll('tbody tr')]); const rows = trs.map(tr => [...tr.children].map(c => c.textContent))
         return { sections: secs.length, heading: secs[0]?.querySelector('.tb__heading')?.textContent ?? '', head: secs[0] ? [...secs[0].querySelectorAll('thead th')].map(th => th.textContent) : [], rows: rows.length, first: rows[0] ?? null, last: rows[rows.length - 1] ?? null,
-          cuts: document.querySelectorAll('#panel-tables .tb__row--cut').length, state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '' } })
+          cuts: document.querySelectorAll('#panel-tables .tb__row--cut').length, lines: trs.map((tr, i) => tr.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean),
+          state: document.querySelector('#panel-tables .tb__state')?.textContent ?? '' } })
     }
-    const expected = { championship: ['EFL Championship', 24, ['1', 'Boro', '18', '+12', '35', '34-22'], ['24', 'Derby', '18', '-21', '11', '14-35']], laliga: ['La Liga', 20, ['1', 'Barcelona', '15', '+41', '42', '58-17'], ['20', 'Málaga', '14', '-16', '5', '12-28']],
-      bundesliga: ['Bundesliga', 18, ['1', 'Dortmund', '11', '+9', '24', '18-9'], ['18', 'Gladbach', '11', '-14', '5', '15-29']], seriea: ['Serie A', 20, ['1', 'Lazio', '13', '+20', '35', '30-10'], ['20', 'Venezia', '13', '-17', '7', '8-25']],
-      ligue1: ['Ligue 1', 18, ['1', 'PSG', '12', '+15', '29', '27-12'], ['18', 'Le Havre AC', '12', '-17', '2', '11-28']] }
-    for (const [league, [heading, n, first, last]] of Object.entries(expected)) {
+    // the last element is where the dashed lines fall (after those ranks), read off each capture's raw zone notes: a line sits between two adjacent places whose zone names differ
+    const expected = { championship: ['EFL Championship', 24, ['1', 'Boro', '18', '+12', '35', '34-22'], ['24', 'Derby', '18', '-21', '11', '14-35'], [2, 8, 21]], laliga: ['La Liga', 20, ['1', 'Barcelona', '15', '+41', '42', '58-17'], ['20', 'Málaga', '14', '-16', '5', '12-28'], [5, 6, 7, 9, 10, 17]],
+      bundesliga: ['Bundesliga', 18, ['1', 'Dortmund', '11', '+9', '24', '18-9'], ['18', 'Gladbach', '11', '-14', '5', '15-29'], [4, 6, 7, 15, 16]], seriea: ['Serie A', 20, ['1', 'Lazio', '13', '+20', '35', '30-10'], ['20', 'Venezia', '13', '-17', '7', '8-25'], [4, 6, 7, 17]],
+      ligue1: ['Ligue 1', 18, ['1', 'PSG', '12', '+15', '29', '27-12'], ['18', 'Le Havre AC', '12', '-17', '2', '11-28'], [3, 4, 6, 7, 15, 16]] }
+    for (const [league, [heading, n, first, last, cut]] of Object.entries(expected)) {
       const r = await press(league)
-      check(`the ${heading} tab reads its own route: ${n} clubs in the feed's order from ${first[1]} to ${last[1]}, played, goal difference, points and goals for-against, one section and no cutline`,
-        r.sections === 1 && r.heading === heading && r.rows === n && JSON.stringify(r.head) === JSON.stringify(['#', 'Team', 'P', 'GD', 'PTS', 'GF-GA']) && JSON.stringify(r.first) === JSON.stringify(first) && JSON.stringify(r.last) === JSON.stringify(last) && r.cuts === 0 && !/did not load/.test(r.state), JSON.stringify(r))
+      check(`the ${heading} tab reads its own route: ${n} clubs in the feed's order from ${first[1]} to ${last[1]}, played, goal difference, points and goals for-against, one section and the dashed lines after ${cut.join(', ')}`,
+        r.sections === 1 && r.heading === heading && r.rows === n && JSON.stringify(r.head) === JSON.stringify(['#', 'Team', 'P', 'GD', 'PTS', 'GF-GA']) && JSON.stringify(r.first) === JSON.stringify(first) && JSON.stringify(r.last) === JSON.stringify(last) && r.cuts === cut.length && JSON.stringify(r.lines) === JSON.stringify(cut) && !/did not load/.test(r.state), JSON.stringify(r))
     }
     check('pressing five tabs made one request to each of their five routes and the page has no error',
       ['eng.2', 'esp.1', 'ger.1', 'ita.1', 'fra.1'].every(k => T.seen.filter(u => new URL(u).pathname === `/espn-standings/soccer/${k}/standings`).length === 1) && T.errors.length === 0, JSON.stringify(T.errors))

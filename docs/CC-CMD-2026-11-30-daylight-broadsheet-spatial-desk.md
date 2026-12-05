@@ -171,9 +171,41 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | EFL leagues, Golazo, US listings overlay (CC-CMD-2026-12-01-efl-streaming-listings Parts 1-4) | DONE and live; Golazo EFL title-format fixture waits for the 2026-12-03/05 captures | `cc-session-2026-12-01-efl-part1-leagues.md` .. `efl-part4-wiring.md` |
 | Scout: streaming-only broadcast class (owner ruling) | DONE | `cc-session-2026-12-01-efl-part2-golazo.md` |
 | Scout Gate F table stakes (within six points of any line ESPN's table states) and three-way level read for Gate E | built; 16 new mutations CAUGHT locally; awaiting the sharded run and the live Deep Cuts probe | `cc-session-2026-12-01-table-stakes.md` |
+| Zones from the feed (3l; row added 2026-12-05): the seven single-table soccer leagues' dashed lines are the feed's own zone notes, with two named refusals | BUILT and gate-passed locally; the deploy and the live-page check are recorded in the session doc | `cc-session-2026-12-05-zones-from-the-feed.md` |
+| Zones from the feed, MLS (two conference tables, its own decoder) | NOT BUILT; next single-concern commit | 3l |
 | Phase F | deferred by ruling | |
 
 Mutation table 665 (the fifth sharded run recorded 649 of 649 CAUGHT; 16 table-stakes entries are CAUGHT locally and wait for a sharded run); the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
+
+## 3l. Zones from the feed (owner, 2026-12-05): Lens 3's dashed lines are the feed's own
+
+**Ruling.** Asked to reply `zones from the feed` or `zones stay owner-stated`, the owner answered `Zones from the feed`: Tables reads its lines from the zone notes ESPN's standings entries carry, as Scout's table-stakes gate already does (`Stakes.linesOf`, the 2026-12-01 ruling in `cc-session-2026-12-01-table-stakes.md`). It REPLACES the standing that drew only the UEFA lines after ranks 8 and 24 and none for any other league (`cc-session-2026-12-01-phase-e-standings-tables.md`: "the one cutline the owner stated").
+
+**What a line is.** A dashed line between two adjacent places whose zone names differ, compared lower-cased; a place with no note is a zone of its own. One definition (`Stakes.linesOf`) serves the page and Scout's Gate F, and `Tables.fs` names no zone and no rank of its own. A feed that states no zone gets no line: the NBA, NHL and NFL captures carry no note, so those tables are unchanged.
+
+**Built (`src/Tables.fs`, `soccerBody`).** Each single-table soccer feed is read twice by the two strict decoders (`fromString` for the rows, `zonesFromString` for the notes). Two refusals, both by name and neither a table drawn without its lines: notes that cannot be read (`zone notes: ...`), and a table whose feed order and rank order name different clubs (the lines would fall under the wrong ones). The seven arms (Premier League, UEFA league phase, Championship, La Liga, Bundesliga, Serie A, Ligue 1) take their `cut` from it.
+
+| League | Lines after rank | Zones the feed names, in order (places) |
+|---|---|---|
+| Premier League | 4, 5, 17 | Champions League (4), Europa League (1), none (12), Relegation (3) |
+| UEFA league phase | 8, 16, 24 | Qualifies for round of 16 (8), Knockout phase playoffs - seeded (8), - unseeded (8), Eliminated (12) |
+| EFL Championship | 2, 8, 21 | Promotion (2), Promotion playoffs (4), Promotion Playoffs (2), none (13), Relegation (3) |
+| La Liga | 5, 6, 7, 9, 10, 17 | Champions League (5), Europa League (1), Conference League qualifying (1), none (2), Europa League (1), none (7), Relegation (3) |
+| Bundesliga | 4, 6, 7, 15, 16 | Champions League (4), Europa League (2), Conference League qualifying (1), none (8), Relegation playoff (1), Relegation (2) |
+| Serie A | 4, 6, 7, 17 | Champions League (4), Europa League (2), Conference League qualifying (1), none (10), Relegated (3) |
+| Ligue 1 | 3, 4, 6, 7, 15, 16 | Champions League (3), Champions League qualifying (1), Europa League (2), Conference League qualifying (1), none (8), Relegation playoff (1), Relegation (2) |
+
+Derived from the raw captures (`test/fixtures/standings-*.json`) by a script that shares no code with the page, then pinned by suite rows (each with a counterexample) and by the browser gate (`scripts/render-check.mjs`). Evidence, mutations and the live check: `cc-session-2026-12-05-zones-from-the-feed.md`.
+
+**Where the feed differs from what was stated before (reported, not corrected).**
+1. UEFA gains a third line after 16: the feed splits the play-off places into "seeded" (9-16) and "unseeded" (17-24). The earlier standing had lines at 8 and 24 only.
+2. The Championship's second line falls after 8, not 6: the feed flags ranks 3-8 as playoffs, ranks 7 and 8 under a differently cased name. Scout's Gate F reads the same notes.
+3. La Liga draws two lines around the lone "Europa League" at rank 10: the feed marks that one club on its own.
+
+**Not built (said here so nobody reads this as done).**
+1. MLS draws no line yet. Its feed states zones too (the 2026-11-30 capture names two in each conference, lines after 7 and 9), but it is two conference tables with a decoder of its own (`mlsFromString`), so it is the next single-concern commit.
+2. The zone's name is not shown, only the line. A label or tooltip is unbuilt.
+3. League One and League Two are not Standings tabs, so their zone lines are not drawn anywhere on the page.
 
 ## 4. The contract surface the redesign must not break silently
 

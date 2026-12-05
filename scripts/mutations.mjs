@@ -4741,10 +4741,55 @@ export const MUTATIONS = [
  {
   "id": "tonight-tables-ucl-cut-moved",
   "file": "src/Tables.fs",
-  "claim": "the UEFA cutlines are after 8 and 24",
-  "find": "soccer Ucl games \"League phase\" [ 8; 24 ] rows",
-  "replace": "soccer Ucl games \"League phase\" [ 8; 25 ] rows",
-  "caughtBy": "dashed lines after 8 and 24",
+  "claim": "the UEFA lines are after 8, 16 and 24, where the feed's own notes change (re-anchored 2026-12-05 for the owner ruling \"Zones from the feed\"; it moved the hard-coded 8 and 24, it now moves the lines the feed's notes drew)",
+  "find": "ofUcl games cut rows",
+  "replace": "ofUcl games (cut |> List.map (fun r -> r + 1)) rows",
+  "caughtBy": "dashed lines after 8, 16 and 24",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-epl-lines-dropped",
+  "file": "src/Tables.fs",
+  "claim": "the Premier League table is drawn without the lines its own zone notes give (4, 5 and 17)",
+  "find": "ofEpl games cut rows",
+  "replace": "ofEpl games [] rows",
+  "caughtBy": "Tables.build EPL: the dashed lines are after 4, 5 and 17",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-zone-line-below-the-change",
+  "file": "src/Tables.fs",
+  "claim": "a zone line falls under the first place of the next zone instead of after the last place of the one above it (Stakes.linesOf's Above read as Below)",
+  "find": "Stakes.linesOf zones |> List.map (fun l -> l.Above.Rank)",
+  "replace": "Stakes.linesOf zones |> List.map (fun l -> l.Below.Rank)",
+  "caughtBy": "Tables.build EPL: the dashed lines are after 4, 5 and 17",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-zone-lines-ignored",
+  "file": "src/Tables.fs",
+  "claim": "a soccer table decodes its zone notes and then draws no line from them",
+  "find": "| Ok zones -> Ok(rows, Stakes.linesOf zones |> List.map (fun l -> l.Above.Rank))",
+  "replace": "| Ok _ -> Ok(rows, [])",
+  "caughtBy": "Tables.build EPL: the dashed lines are after 4, 5 and 17",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-zone-decode-swallowed",
+  "file": "src/Tables.fs",
+  "claim": "a soccer body whose zone notes cannot be read is drawn as a table with its lines quietly missing, instead of a named refusal",
+  "find": "| Error why -> Error(sprintf \"zone notes: %s\" why)",
+  "replace": "| Error _ -> Ok(rows, [])",
+  "caughtBy": "a soccer body whose zone notes cannot be read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-order-check-counts-only",
+  "file": "src/Tables.fs",
+  "claim": "the check that the table's order and its ranks name the same clubs in the same places compares only how many there are",
+  "find": "| Ok zones when (zones |> List.map (fun z -> z.Team)) <> (rows |> List.map (fun r -> r.Team)) ->",
+  "replace": "| Ok zones when List.length zones <> List.length rows ->",
+  "caughtBy": "a soccer body whose order and ranks disagree",
   "origin": "field-tonight"
  },
  {
@@ -8296,9 +8341,9 @@ export const MUTATIONS = [
  {
   "id": "tonight-goals-domestic-cutline-invented",
   "file": "src/Tables.fs",
-  "claim": "a domestic league is given a cutline no feed names",
-  "find": "soccer league games heading [] rows",
-  "replace": "soccer league games heading [ 4 ] rows",
+  "claim": "a domestic league is drawn a line its feed does not state (a hard-coded place in place of the feed's own; re-anchored 2026-12-05 for the owner ruling \"Zones from the feed\")",
+  "find": "ofDomestic Ligue1 \"Ligue 1\" games cut rows",
+  "replace": "ofDomestic Ligue1 \"Ligue 1\" games [ 4 ] rows",
   "caughtBy": "Tables.build, the domestic leagues: each real capture is one table",
   "origin": "field-tonight"
  },

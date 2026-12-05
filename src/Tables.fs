@@ -7,9 +7,11 @@ open Standings
 // and nothing else. A league without a decoded source has no tab (no placeholder, no fallback). This module is the pure part: which leagues, which relay routes, what each table's
 // columns and rows are, which rows are teams playing on tonight's slate, and where a cutline is drawn. `TablesView.fs` draws it.
 //
-// CUTLINES: only the one the owner stated. The UEFA league phase is 36 clubs and the first 8 go straight to the round of 16, 9 to 24 play the knockout play-offs (handoff 3.5). The other
-// leagues' qualification lines (the NBA's play-in, the NHL's wildcard, the NFL's seven places a conference, MLS's playoff places) are not in any of the five feeds and were not ruled, so no line is drawn for them: a
-// line that the page asserts and no source supplies is the thing this project refuses.
+// CUTLINES: the feed's own (owner ruling 2026-12-05, "Zones from the feed"; it replaces the 2026-11-30 ruling that allowed only the UEFA lines at 8 and 24). ESPN's standings entries carry a zone name on the places
+// that mean something ("Champions League", "Relegation", "Qualifies for round of 16", ...), and a line is drawn between two adjacent places whose zones differ, by `Stakes.linesOf`: the one definition of a line this site
+// has, shared with Scout's table-stakes gate. The page names no zone of its own, so a table whose feed states none has no line (the NBA, NHL and NFL captures carry no note at all). Read here for the seven single-table
+// soccer leagues; MLS's feed states its zones too, in two conference tables with a decoder of their own, and no line is drawn for it yet. Zone notes that cannot be read are a named refusal, not a table drawn with its
+// lines quietly missing. A line that the page asserts and no source supplies is the thing this project refuses.
 
 type League =
     | Nba
@@ -143,13 +145,26 @@ let private soccer (league: League) (games: Game list) (heading: string) (cut: i
                 Cells = [ string r.Played; signed (r.GoalsFor - r.GoalsAgainst); string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
                 Tonight = tonightGame league games teams r.Team }) } ]
 
-let ofEpl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Epl games "Premier League" [] rows
+/// A single-table soccer feed's rows AND the lines its own zone notes draw, or why not. The two decoders read the same entries, so the order the table is drawn in (the feed's) and the order the ranks give must name the same clubs
+/// in the same places: if they do not, the lines would fall under the wrong clubs, and that is a refusal by name. Zone notes that cannot be read are a refusal too, never a table drawn with its lines quietly missing.
+let private soccerBody (body: string) : Result<Forecast.TableRow list * int list, string> =
+    match fromString body with
+    | Error why -> Error why
+    | Ok rows ->
+        match zonesFromString body with
+        | Error why -> Error(sprintf "zone notes: %s" why)
+        | Ok zones when (zones |> List.map (fun z -> z.Team)) <> (rows |> List.map (fun r -> r.Team)) ->
+            Error "the table's order and its ranks disagree, so the zone lines would fall under the wrong clubs"
+        | Ok zones -> Ok(rows, Stakes.linesOf zones |> List.map (fun l -> l.Above.Rank))
 
-/// The UEFA league phase: 36 clubs, one table; the first 8 qualify directly for the round of 16 and 9 to 24 play the knockout play-offs (owner, handoff 3.5).
-let ofUcl (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer Ucl games "League phase" [ 8; 24 ] rows
+/// The Premier League: 20 clubs, one table, with the lines its own notes draw (`cut`: after the four Champions League places, the Europa League place and the 17th place, on the real captures).
+let ofEpl (games: Game list) (cut: int list) (rows: Forecast.TableRow list) : Section list = soccer Epl games "Premier League" cut rows
 
-/// A domestic league of consumers slice 3c: one table, in the feed's own order, NO cutline (no feed here names the promotion, relegation or European places, and none was ruled: a line the page asserts and no source supplies is what this project refuses).
-let ofDomestic (league: League) (heading: string) (games: Game list) (rows: Forecast.TableRow list) : Section list = soccer league games heading [] rows
+/// The UEFA league phase: 36 clubs, one table, with the lines its own notes draw (`cut`: on the real capture after 8, 16 and 24, where "Qualifies for round of 16", the seeded and the unseeded play-offs and "Eliminated" change).
+let ofUcl (games: Game list) (cut: int list) (rows: Forecast.TableRow list) : Section list = soccer Ucl games "League phase" cut rows
+
+/// A domestic league of consumers slice 3c: one table, in the feed's own order, with the lines its own notes draw (`cut`); a feed whose entries state no zone gets none.
+let ofDomestic (league: League) (heading: string) (games: Game list) (cut: int list) (rows: Forecast.TableRow list) : Section list = soccer league games heading cut rows
 
 let ofNba (games: Game list) (rows: NbaRow list) : Section list =
     let teams = rows |> List.map (fun r -> r.Team)
@@ -229,13 +244,13 @@ let build (league: League) (games: Game list) (body: string) : Result<Section li
     | Nhl -> nhlFromString body |> Result.map (ofNhl games)
     | Nfl -> nflFromString body |> Result.map (ofNfl games)
     | Mls -> mlsFromString body |> Result.map (ofMls games)
-    | Epl -> fromString body |> Result.map (ofEpl games)
-    | Ucl -> fromString body |> Result.map (ofUcl games)
-    | Championship -> fromString body |> Result.map (ofDomestic Championship "EFL Championship" games)
-    | LaLiga -> fromString body |> Result.map (ofDomestic LaLiga "La Liga" games)
-    | Bundesliga -> fromString body |> Result.map (ofDomestic Bundesliga "Bundesliga" games)
-    | SerieA -> fromString body |> Result.map (ofDomestic SerieA "Serie A" games)
-    | Ligue1 -> fromString body |> Result.map (ofDomestic Ligue1 "Ligue 1" games)
+    | Epl -> soccerBody body |> Result.map (fun (rows, cut) -> ofEpl games cut rows)
+    | Ucl -> soccerBody body |> Result.map (fun (rows, cut) -> ofUcl games cut rows)
+    | Championship -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic Championship "EFL Championship" games cut rows)
+    | LaLiga -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic LaLiga "La Liga" games cut rows)
+    | Bundesliga -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic Bundesliga "Bundesliga" games cut rows)
+    | SerieA -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic SerieA "Serie A" games cut rows)
+    | Ligue1 -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic Ligue1 "Ligue 1" games cut rows)
 
 /// The tab to show first: the first league (in tab order) with a game on tonight's slate, else the first league. A reader's own choice replaces it.
 let defaultLeague (games: Game list) : League =

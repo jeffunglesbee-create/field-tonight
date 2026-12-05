@@ -7967,14 +7967,14 @@ let private tablesRows () =
           30
           36
 
-      Verify.check "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8 and 24 (the owner's format), and no other league has a line"
+      Verify.check "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8, 16 and 24, where the feed's own notes change; the NBA and the NHL (no notes in their feeds) and MLS (not read yet) have none"
           (fun (cut: int list) ->
               let ucl = sections Tables.Ucl (Fixtures.standingsUcl ())
               List.length (rowsOf ucl) = 36 && (ucl |> List.collect (fun s -> s.CutlineAfter)) = cut
-              && ([ sections Tables.Nba (Fixtures.standingsNba ()); sections Tables.Nhl (Fixtures.standingsNhl ()); sections Tables.Mls (Fixtures.standingsMls ()); sections Tables.Epl (Fixtures.standingsEng1 ()) ]
+              && ([ sections Tables.Nba (Fixtures.standingsNba ()); sections Tables.Nhl (Fixtures.standingsNhl ()); sections Tables.Mls (Fixtures.standingsMls ()) ]
                   |> List.forall (fun secs -> secs |> List.forall (fun s -> s.CutlineAfter.IsEmpty))))
+          [ 8; 16; 24 ]
           [ 8; 24 ]
-          [ 8 ]
 
       Verify.check "Tables.build EPL: 20 clubs with played, signed goal difference, points and goals for-against"
           (fun (cols: string list) ->
@@ -7983,10 +7983,25 @@ let private tablesRows () =
           [ "P"; "GD"; "PTS"; "GF-GA" ]
           [ "P"; "GD"; "PTS" ]
 
+      Verify.check "Tables.build EPL: the dashed lines are after 4, 5 and 17 (the four Champions League places, the Europa League place, then the three Relegation places), where the feed's own notes change"
+          (fun (cut: int list) -> sections Tables.Epl (Fixtures.standingsEng1 ()) |> List.collect (fun s -> s.CutlineAfter) = cut)
+          [ 4; 5; 17 ]
+          [ 4; 17 ]
+
       Verify.check "Tables.build: a body that does not decode is an Error carrying the decoder's reason, never an empty table"
           (fun (body: string) -> (match built Tables.Nba body with Error why -> why.Length > 0 | Ok _ -> false))
           "{\"children\":[]}"
           (Fixtures.standingsNba ())
+
+      Verify.check "Tables.build, a soccer body whose zone notes cannot be read (a note's description that is a number) is an Error naming the zone notes, never a table drawn with its lines quietly missing"
+          (fun (body: string) -> (match built Tables.Epl body with Error why -> why.StartsWith "zone notes:" | Ok _ -> false))
+          ((Fixtures.standingsEng1 ()).Replace("\"description\":\"Champions League\"", "\"description\":7"))
+          (Fixtures.standingsEng1 ())
+
+      Verify.check "Tables.build, a soccer body whose order and ranks disagree (Arsenal and Brighton swap ranks 1 and 2) is an Error, never lines under the wrong clubs"
+          (fun (body: string) -> (match built Tables.Epl body with Error why -> why.Contains "order and its ranks disagree" | Ok _ -> false))
+          ((Fixtures.standingsEng1 ()).Replace("\"type\":\"rank\",\"value\":1.0,\"displayValue\":\"1\"", "@swap@").Replace("\"type\":\"rank\",\"value\":2.0,\"displayValue\":\"2\"", "\"type\":\"rank\",\"value\":1.0,\"displayValue\":\"1\"").Replace("@swap@", "\"type\":\"rank\",\"value\":2.0,\"displayValue\":\"2\""))
+          (Fixtures.standingsEng1 ())
 
       Verify.check "MLS standings refuses a table with no entries, never returning an empty table"
           (fun (body: string) -> (Standings.mlsFromString body).IsError)
@@ -10666,18 +10681,19 @@ let private soccerGoalsRows () =
             (Tables.Bundesliga, "bundesliga", "Bundesliga", Sport.Bundesliga, "ger.1"); (Tables.SerieA, "seriea", "Serie A", Sport.SerieA, "ita.1"); (Tables.Ligue1, "ligue1", "Ligue 1", Sport.Ligue1, "fra.1") ]
           [ (Tables.LaLiga, "laliga", "La Liga", Sport.LaLiga, "ita.1") ]
 
-      Verify.check "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, no cutline, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
-          (fun (cases: (Tables.League * string * int * string * string list) list) ->
+      Verify.check "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, the dashed lines where the feed's own notes change, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+          (fun (cases: (Tables.League * string * int * string * string list * int list) list) ->
               cases
-              |> List.forall (fun (league, key, n, first, firstCells) ->
+              |> List.forall (fun (league, key, n, first, firstCells, cut) ->
                   match Tables.build league [] (Fixtures.soccerTable key) with
                   | Ok [ s ] ->
-                      List.length s.Rows = n && s.Heading = Tables.label league && s.CutlineAfter.IsEmpty && s.Columns = [ "P"; "GD"; "PTS"; "GF-GA" ] && (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. n ]
+                      List.length s.Rows = n && s.Heading = Tables.label league && s.CutlineAfter = cut && s.Columns = [ "P"; "GD"; "PTS"; "GF-GA" ] && (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. n ]
                       && (match s.Rows with r :: _ -> r.Team = first && r.Cells = firstCells | [] -> false)
                   | _ -> false))
-          [ (Tables.Championship, "eng.2", 24, "Boro", [ "18"; "+12"; "35"; "34-22" ]); (Tables.LaLiga, "esp.1", 20, "Barcelona", [ "15"; "+41"; "42"; "58-17" ])
-            (Tables.Bundesliga, "ger.1", 18, "Dortmund", [ "11"; "+9"; "24"; "18-9" ]); (Tables.SerieA, "ita.1", 20, "Lazio", [ "13"; "+20"; "35"; "30-10" ]); (Tables.Ligue1, "fra.1", 18, "PSG", [ "12"; "+15"; "29"; "27-12" ]) ]
-          [ (Tables.LaLiga, "esp.1", 20, "Barcelona", [ "15"; "+41"; "42"; "58-18" ]) ]
+          [ (Tables.Championship, "eng.2", 24, "Boro", [ "18"; "+12"; "35"; "34-22" ], [ 2; 8; 21 ]); (Tables.LaLiga, "esp.1", 20, "Barcelona", [ "15"; "+41"; "42"; "58-17" ], [ 5; 6; 7; 9; 10; 17 ])
+            (Tables.Bundesliga, "ger.1", 18, "Dortmund", [ "11"; "+9"; "24"; "18-9" ], [ 4; 6; 7; 15; 16 ]); (Tables.SerieA, "ita.1", 20, "Lazio", [ "13"; "+20"; "35"; "30-10" ], [ 4; 6; 7; 17 ])
+            (Tables.Ligue1, "fra.1", 18, "PSG", [ "12"; "+15"; "29"; "27-12" ], [ 3; 4; 6; 7; 15; 16 ]) ]
+          [ (Tables.LaLiga, "esp.1", 20, "Barcelona", [ "15"; "+41"; "42"; "58-18" ], [ 5; 6; 7; 9; 10; 17 ]) ]
 
       Verify.check "Tables.build, the domestic leagues: a body that is not a table is an Error carrying the decoder's reason, never an empty table"
           (fun (leagues: Tables.League list) -> leagues |> List.forall (fun l -> match Tables.build l [] "{\"children\":[{\"standings\":{\"entries\":[]}}]}" with Error why -> why.Contains "the table has no entries" | Ok _ -> false))
