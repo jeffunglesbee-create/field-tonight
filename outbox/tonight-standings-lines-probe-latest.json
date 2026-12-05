@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-05T03:54:35.096Z",
+ "generated_at": "2026-12-05T04:12:30.265Z",
  "page": "https://field-tonight.jeffunglesbee.workers.dev",
- "siteVersion": "f697f7f4d19d1821d76d94327861c7f2014abf39",
+ "siteVersion": "b01cb21029616c88007e7cb1e2ec3c7ad94ea05d",
  "tabs": [
   "nba",
   "nhl",
@@ -433,7 +433,27 @@
  ],
  "standingsRequests": [
   {
+   "path": "/espn-standings/soccer/ita.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/soccer/eng.2/standings",
+   "status": 200
+  },
+  {
    "path": "/espn-standings/soccer/fra.1/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/basketball/nba/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/basketball/nba/standings",
+   "status": 200
+  },
+  {
+   "path": "/espn-standings/football/college-football/standings",
    "status": 200
   },
   {
@@ -445,27 +465,7 @@
    "status": 200
   },
   {
-   "path": "/espn-standings/soccer/ita.1/standings",
-   "status": 200
-  },
-  {
-   "path": "/espn-standings/basketball/nba/standings",
-   "status": 200
-  },
-  {
-   "path": "/espn-standings/basketball/nba/standings",
-   "status": 200
-  },
-  {
    "path": "/espn-standings/basketball/mens-college-basketball/standings",
-   "status": 200
-  },
-  {
-   "path": "/espn-standings/football/college-football/standings",
-   "status": 200
-  },
-  {
-   "path": "/espn-standings/soccer/eng.2/standings",
    "status": 200
   },
   {
@@ -483,5 +483,5 @@
  ],
  "pageErrors": [],
  "verdict": "PASS",
- "coverage": "read 8 of 8 leagues' Standings tabs on the live page (epl, ucl, championship, laliga, bundesliga, seriea, ligue1, mls) against the relay's own body for each, read before and after the tab; 8 of 8 agreed on at least one line (34 lines compared across 9 tables); per table: the row count and the places after which a dashed line falls. NOT checked: the clubs, the cell values, the Tonight pills, the zone names (the page shows none), the NBA, NHL and NFL tabs (their feeds state no zones), other browsers, phone widths, any day but this one."
+ "coverage": "read 8 of 8 leagues' Standings tabs on the live page (epl, ucl, championship, laliga, bundesliga, seriea, ligue1, mls) against the relay's own body for each, read before and after the tab; 8 of 8 agreed on at least one line (34 lines compared across 9 tables); per table: the row count and the places after which a dashed line falls. NOT checked: the clubs, the cell values, the Tonight pills, the zone names (the page shows none), the NBA, NHL and NFL tabs (no entry in their captures carries a zone note, and the NHL's wildcardSequence is not read), other browsers, phone widths, any day but this one."
 }
