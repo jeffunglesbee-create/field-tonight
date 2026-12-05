@@ -1160,7 +1160,7 @@ const main = async () => {
   }
 
   // AA. Phase E: the standings switcher (Lens 3). One tab per league with a decoded feed; the table is read when its tab is shown or pressed; a failure names itself; the dashed lines are the feed's own zone
-  // notes (owner, 2026-12-05: UEFA 8, 16 and 24; the Premier League 4, 5 and 17) and a table whose feed states none has none; a team playing tonight carries a pill that opens its game's Dossier; nothing says "check back later".
+  // notes (owner, 2026-12-05: UEFA 8, 16 and 24; the Premier League 4, 5 and 17; MLS 7 and 9 in each conference) and a table whose feed states none has none; a team playing tonight carries a pill that opens its game's Dossier; nothing says "check back later".
   {
     const T = await open(`/?date=${DAY}`, { lens: 'pickem' }); await T.page.waitForSelector('[data-testid="table-section"]', { timeout: 15000 }).catch(() => {})
     const tb = () => T.page.evaluate(() => ({
@@ -1186,9 +1186,12 @@ const main = async () => {
     const cutRanks = () => T.page.$$eval('#panel-tables .tb__row', rs => rs.map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean))
     const lines = await cutRanks()
     check('...at ranks 8, 16 and 24 exactly', lines.join() === '8,16,24', lines.join())
-    const mls = await pressed('mls'), epl = await pressed('epl')
+    const mls = await pressed('mls')
+    const mlsLines = await T.page.$$eval('#panel-tables [data-testid="table-section"]', secs => secs.map(sec => [...sec.querySelectorAll('.tb__row')].map((r, i) => r.classList.contains('tb__row--cut') ? i + 1 : 0).filter(Boolean)))
+    const epl = await pressed('epl')
     const eplLines = await cutRanks()
     check('MLS is 30 teams and the Premier League 20 clubs, each from its own route', mls.rows === 30 && epl.rows === 20, JSON.stringify({ mls: mls.rows, epl: epl.rows }))
+    check('the MLS table is two conferences, each with its own dashed lines after 7 and 9 (the seven Round One places, the two Wild Card places), read from the feed\'s own zone notes', mls.sections === 2 && mls.cuts === 4 && JSON.stringify(mlsLines) === '[[7,9],[7,9]]', JSON.stringify({ s: mls.sections, c: mls.cuts, at: mlsLines }))
     check('the Premier League table has the dashed lines after 4, 5 and 17 (the Champions League places, the Europa League place, the Relegation places), read from the feed\'s own zone notes', epl.cuts === 3 && eplLines.join() === '4,5,17', JSON.stringify({ c: epl.cuts, at: eplLines }))
     check('nothing in the panel says "check back later" or promises a table that is not there', !/check back|next matchday|coming soon|not available yet|placeholder/i.test(epl.text + nba.text + ucl.text), '')
     check('no page error', T.errors.length === 0, T.errors.join(' | '))

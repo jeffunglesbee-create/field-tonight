@@ -7794,6 +7794,41 @@ let private tableStakesRows () =
           2
           3
 
+      // a league whose standings are several tables (MLS: the two conferences) is read table by table, each under the name the feed gives it, each held to what a single table is held to
+      Verify.check "the zones decoder, for a league of several tables, reads each table under the name the feed gives it, in rank order, with the zone ESPN names (MLS: the two conferences, 15 clubs each, 7 Round One places and 2 Wild Card places)"
+          (fun (conf: string, firstTeam: string, lastTeam: string, roundOne: int, wildCard: int) ->
+              match Standings.zoneTablesFromString (Fixtures.standingsMls ()) with
+              | Error _ -> false
+              | Ok tables ->
+                  match tables |> List.tryFind (fun (name, _) -> name = conf) with
+                  | None -> false
+                  | Some(_, rows) ->
+                      let zoned (zone: string) = rows |> List.filter (fun r -> r.Zone = Some zone) |> List.length
+                      List.map fst tables = [ "Eastern Conference"; "Western Conference" ]
+                      && (rows |> List.map (fun r -> r.Rank)) = [ 1 .. 15 ] && (List.head rows).Team = firstTeam && (List.last rows).Team = lastTeam
+                      && zoned "Qualifies for MLS Cup Playoffs - Round One Best-of-3 series" = roundOne && zoned "Qualifies for MLS Cup Playoffs - Wild Card Matches" = wildCard)
+          ("Western Conference", "Vancouver", "Kansas City", 7, 2)
+          ("Western Conference", "Vancouver", "Kansas City", 6, 2)
+
+      Verify.check "the zones decoder, for a league of several tables, refuses a feed with no table, a table with no entries, a table that repeats a rank, a table that skips one and a table with no name (a table that cannot be trusted gives no lines, in any conference)"
+          (fun (shapes: string list) ->
+              let entry (team: string) (rank: int) =
+                  sprintf "{\"team\":{\"shortDisplayName\":\"%s\"},\"stats\":[{\"name\":\"rank\",\"value\":%d.0,\"displayValue\":\"%d\"},{\"name\":\"points\",\"value\":10.0,\"displayValue\":\"10\"}]}" team rank rank
+              let table (name: string) (entries: string list) = sprintf "{\"name\":\"%s\",\"standings\":{\"entries\":[%s]}}" name (String.concat "," entries)
+              let feed (tables: string list) = sprintf "{\"children\":[%s]}" (String.concat "," tables)
+              let east = table "East" [ entry "Alpha" 1; entry "Bravo" 2 ]
+              let bodyOf (shape: string) =
+                  match shape with
+                  | "no table" -> "{\"children\":[]}"
+                  | "no entries" -> feed [ east; table "West" [] ]
+                  | "repeated rank" -> feed [ east; table "West" [ entry "Charlie" 1; entry "Delta" 1 ] ]
+                  | "skipped rank" -> feed [ east; table "West" [ entry "Charlie" 1; entry "Delta" 3 ] ]
+                  | "no name" -> feed [ east; "{\"standings\":{\"entries\":[" + entry "Charlie" 1 + "]}}" ]
+                  | _ -> feed [ east; table "West" [ entry "Charlie" 1; entry "Delta" 2 ] ]
+              shapes |> List.forall (fun shape -> match Standings.zoneTablesFromString (bodyOf shape) with Error why -> why.Length > 0 | Ok _ -> false))
+          [ "no table"; "no entries"; "repeated rank"; "skipped rank"; "no name" ]
+          [ "no table"; "no entries"; "repeated rank"; "skipped rank"; "no name"; "a table that is fine" ]
+
       // the lines: the boundary between adjacent places whose zones differ (ESPN writes "Promotion playoffs" and "Promotion Playoffs" for one zone: the comparison ignores case)
       Verify.check "the lines of the four English tables, after which rank each runs"
           (fun (l: string, want: int list) -> lineAfter (table l) = want)
@@ -7960,18 +7995,70 @@ let private tablesRows () =
           32
           30
 
+      // MLS's table can now be refused (its notes and its rows must name the same clubs), and a refusal must make a row red, not throw out of the row and abort the whole run (`sections` throws): the MLS rows read `built`
       Verify.check "Tables.build MLS: 30 teams in two conferences, ranked from 1 within each"
           (fun (total: int) ->
-              let secs = sections Tables.Mls (Fixtures.standingsMls ())
-              List.length (rowsOf secs) = total && secs |> List.forall (fun s -> (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. List.length s.Rows ]))
+              match built Tables.Mls (Fixtures.standingsMls ()) with
+              | Error _ -> false
+              | Ok secs -> List.length (rowsOf secs) = total && secs |> List.forall (fun s -> (s.Rows |> List.map (fun r -> r.Rank)) = [ 1 .. List.length s.Rows ]))
           30
           36
 
-      Verify.check "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8, 16 and 24, where the feed's own notes change; the NBA and the NHL (no notes in their feeds) and MLS (not read yet) have none"
+      // MLS's feed is two conference tables. Each draws the lines ITS OWN notes make (the capture of 2026-11-30: seven Round One places, two Wild Card places, six with no note, in each conference), so after 7 and after 9
+      Verify.check "Tables.build MLS: each conference's dashed lines are after 7 (the last Round One place) and after 9 (the last Wild Card place), where that conference's own notes change"
+          (fun (want: (string * int list) list) ->
+              match built Tables.Mls (Fixtures.standingsMls ()) with
+              | Error _ -> false
+              | Ok secs -> (secs |> List.map (fun s -> s.Heading, s.CutlineAfter)) = want)
+          [ "Eastern Conference", [ 7; 9 ]; "Western Conference", [ 7; 9 ] ]
+          [ "Eastern Conference", [ 7; 9 ]; "Western Conference", [ 7 ] ]
+
+      // both conferences have the same two zones in the same places, so the capture cannot tell one conference's notes from the other's: the West's two Wild Card places are rewritten as Round One places (its Round One zone then
+      // runs to 9 and its only line is after 9) and the East keeps 7 and 9
+      Verify.check "Tables.build MLS: each conference's lines come from that conference's own notes (the West's two Wild Card places rewritten as Round One places leave it one line, after 9, and the East keeps 7 and 9)"
+          (fun (want: (string * int list) list) ->
+              let body = Fixtures.standingsMls ()
+              let at = body.IndexOf("\"Western Conference\"")
+              let crafted = body.Substring(0, at) + body.Substring(at).Replace("Wild Card Matches", "Round One Best-of-3 series")
+              match built Tables.Mls crafted with
+              | Error _ -> false
+              | Ok secs -> at > 0 && (secs |> List.map (fun s -> s.Heading, s.CutlineAfter)) = want)
+          [ "Eastern Conference", [ 7; 9 ]; "Western Conference", [ 9 ] ]
+          [ "Eastern Conference", [ 7; 9 ]; "Western Conference", [ 7; 9 ] ]
+
+      Verify.check "Tables.build, an MLS body whose zone notes cannot be read (a note's description that is a number) is an Error naming the zone notes, never conference tables drawn with their lines quietly missing"
+          (fun (body: string) -> (match built Tables.Mls body with Error why -> why.StartsWith "zone notes:" | Ok _ -> false))
+          ((Fixtures.standingsMls ()).Replace("\"description\":\"Qualifies for MLS Cup Playoffs - Round One Best-of-3 series\"", "\"description\":7"))
+          (Fixtures.standingsMls ())
+
+      // the rows and the notes are two readings of one feed, so decoded from one body they cannot disagree about a club. The refusal is for a reading that does, and it is reached by handing `ofMls` notes that name other
+      // clubs, so it is tested where it can be tried
+      Verify.check "Tables.ofMls, zone notes that do not name a conference's clubs in the same places (a club renamed, a club missing, two clubs swapped, a conference the notes do not have) are an Error naming that conference, never lines under the wrong clubs"
+          (fun (damages: int list) ->
+              let body = Fixtures.standingsMls ()
+              match Standings.mlsFromString body, Standings.zoneTablesFromString body with
+              | Ok rows, Ok zones ->
+                  let damaged (damage: int) =
+                      zones
+                      |> List.map (fun (name, zs) ->
+                          if name <> "Eastern Conference" then name, zs
+                          else
+                              match damage, zs with
+                              | 1, _ -> name, zs |> List.map (fun z -> if z.Rank = 1 then { z with Team = "Nowhere FC" } else z)
+                              | 2, _ :: rest -> name, rest
+                              | 3, a :: b :: rest -> name, { a with Team = b.Team } :: { b with Team = a.Team } :: rest
+                              | 4, _ -> "East", zs
+                              | _ -> name, zs)
+                  damages |> List.forall (fun damage -> match Tables.ofMls slate (damaged damage) rows with Error why -> why.StartsWith "Eastern Conference:" | Ok _ -> false)
+              | _ -> false)
+          [ 1; 2; 3; 4 ]
+          [ 0; 1; 2; 3; 4 ]
+
+      Verify.check "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8, 16 and 24, where the feed's own notes change; the NBA and the NHL (no notes in their feeds) have none"
           (fun (cut: int list) ->
               let ucl = sections Tables.Ucl (Fixtures.standingsUcl ())
               List.length (rowsOf ucl) = 36 && (ucl |> List.collect (fun s -> s.CutlineAfter)) = cut
-              && ([ sections Tables.Nba (Fixtures.standingsNba ()); sections Tables.Nhl (Fixtures.standingsNhl ()); sections Tables.Mls (Fixtures.standingsMls ()) ]
+              && ([ sections Tables.Nba (Fixtures.standingsNba ()); sections Tables.Nhl (Fixtures.standingsNhl ()) ]
                   |> List.forall (fun secs -> secs |> List.forall (fun s -> s.CutlineAfter.IsEmpty))))
           [ 8; 16; 24 ]
           [ 8; 24 ]

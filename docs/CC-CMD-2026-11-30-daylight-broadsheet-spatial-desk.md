@@ -172,7 +172,7 @@ The four decoders added in `c277cf5` (`nbaFromString`, `nhlFromString`, `nhlSumm
 | Scout: streaming-only broadcast class (owner ruling) | DONE | `cc-session-2026-12-01-efl-part2-golazo.md` |
 | Scout Gate F table stakes (within six points of any line ESPN's table states) and three-way level read for Gate E | built; 16 new mutations CAUGHT locally; awaiting the sharded run and the live Deep Cuts probe | `cc-session-2026-12-01-table-stakes.md` |
 | Zones from the feed (3l; row added 2026-12-05): the seven single-table soccer leagues' dashed lines are the feed's own zone notes, with two named refusals | BUILT and gate-passed locally; the deploy and the live-page check are recorded in the session doc | `cc-session-2026-12-05-zones-from-the-feed.md` |
-| Zones from the feed, MLS (two conference tables, its own decoder) | NOT BUILT; next single-concern commit | 3l |
+| Zones from the feed, MLS (two conference tables, `Standings.zoneTablesFromString`, `Tables.ofMls`): each conference draws the lines its own notes make (after 7 and 9 in the 2026-11-30 capture) | BUILT and gate-passed locally; the deploy and the live-page check are recorded in the session doc | `cc-session-2026-12-05-zones-from-the-feed-mls.md` |
 | Phase F | deferred by ruling | |
 
 Mutation table 665 (the fifth sharded run recorded 649 of 649 CAUGHT; 16 table-stakes entries are CAUGHT locally and wait for a sharded run); the sharded run for all of it was triggered at the end of the Phase C core (`outbox/mutation-latest.json` is the record to read, and `confidence-latest.json` for the runner gate). Until it records, the local gate's `mutation-record` row is the only red row.
@@ -181,9 +181,11 @@ Mutation table 665 (the fifth sharded run recorded 649 of 649 CAUGHT; 16 table-s
 
 **Ruling.** Asked to reply `zones from the feed` or `zones stay owner-stated`, the owner answered `Zones from the feed`: Tables reads its lines from the zone notes ESPN's standings entries carry, as Scout's table-stakes gate already does (`Stakes.linesOf`, the 2026-12-01 ruling in `cc-session-2026-12-01-table-stakes.md`). It REPLACES the standing that drew only the UEFA lines after ranks 8 and 24 and none for any other league (`cc-session-2026-12-01-phase-e-standings-tables.md`: "the one cutline the owner stated").
 
-**What a line is.** A dashed line between two adjacent places whose zone names differ, compared lower-cased; a place with no note is a zone of its own. One definition (`Stakes.linesOf`) serves the page and Scout's Gate F, and `Tables.fs` names no zone and no rank of its own. A feed that states no zone gets no line: the NBA, NHL and NFL captures carry no note, so those tables are unchanged.
+**What a line is.** A dashed line between two adjacent places whose zone names differ, compared lower-cased; the places with no note share one unnamed zone, so a line falls between a noted place and an unnoted one and never between two unnoted ones. One definition (`Stakes.linesOf`) serves the page and Scout's Gate F, and `Tables.fs` names no zone and no rank of its own. A feed that states no zone gets no line: the NBA, NHL and NFL captures carry no note, so those tables are unchanged.
 
 **Built (`src/Tables.fs`, `soccerBody`).** Each single-table soccer feed is read twice by the two strict decoders (`fromString` for the rows, `zonesFromString` for the notes). Two refusals, both by name and neither a table drawn without its lines: notes that cannot be read (`zone notes: ...`), and a table whose feed order and rank order name different clubs (the lines would fall under the wrong ones). The seven arms (Premier League, UEFA league phase, Championship, La Liga, Bundesliga, Serie A, Ligue 1) take their `cut` from it.
+
+**Built for MLS (`src/Standings.fs` `zoneTablesFromString`, `src/Tables.fs` `ofMls`; the commit after `1772a5e`).** MLS's feed is two conference tables. `mlsFromString` still reads the rows; the new `zoneTablesFromString` reads the notes of every table under the name the feed gives it, each held to what `zonesFromString` holds a single table to (the two now share one validator, `zoneTableDecoder`). `ofMls` joins them by conference name, and refuses by name, as the single-table arms do: notes that cannot be read (`zone notes: ...`), and a conference whose notes and rows do not name the same clubs in the same places (`<conference>: the zone notes and the rows do not name the same clubs in the same places, so the zone lines would fall under the wrong clubs`). `ofMls` now returns a `Result`; `build` is its only caller outside the suite.
 
 | League | Lines after rank | Zones the feed names, in order (places) |
 |---|---|---|
@@ -194,6 +196,7 @@ Mutation table 665 (the fifth sharded run recorded 649 of 649 CAUGHT; 16 table-s
 | Bundesliga | 4, 6, 7, 15, 16 | Champions League (4), Europa League (2), Conference League qualifying (1), none (8), Relegation playoff (1), Relegation (2) |
 | Serie A | 4, 6, 7, 17 | Champions League (4), Europa League (2), Conference League qualifying (1), none (10), Relegated (3) |
 | Ligue 1 | 3, 4, 6, 7, 15, 16 | Champions League (3), Champions League qualifying (1), Europa League (2), Conference League qualifying (1), none (8), Relegation playoff (1), Relegation (2) |
+| MLS (each conference, 15 clubs) | 7, 9 in the East and in the West | Qualifies for MLS Cup Playoffs - Round One Best-of-3 series (7), - Wild Card Matches (2), none (6) |
 
 Derived from the raw captures (`test/fixtures/standings-*.json`) by a script that shares no code with the page, then pinned by suite rows (each with a counterexample) and by the browser gate (`scripts/render-check.mjs`). Evidence, mutations and the live check: `cc-session-2026-12-05-zones-from-the-feed.md`.
 
@@ -203,9 +206,9 @@ Derived from the raw captures (`test/fixtures/standings-*.json`) by a script tha
 3. La Liga draws two lines around the lone "Europa League" at rank 10: the feed marks that one club on its own.
 
 **Not built (said here so nobody reads this as done).**
-1. MLS draws no line yet. Its feed states zones too (the 2026-11-30 capture names two in each conference, lines after 7 and 9), but it is two conference tables with a decoder of its own (`mlsFromString`), so it is the next single-concern commit.
-2. The zone's name is not shown, only the line. A label or tooltip is unbuilt.
-3. League One and League Two are not Standings tabs, so their zone lines are not drawn anywhere on the page.
+1. The zone's name is not shown, only the line. A label or tooltip is unbuilt.
+2. League One and League Two are not Standings tabs, so their zone lines are not drawn anywhere on the page.
+3. NBA, NHL and NFL still draw no line: none of their captures carries a `note` key (NBA, 2026-11-30: 30 entries, none with a note; NFL, 2026-12-03: 32 entries, none). The NHL feed is the NHL's own API (`/nhl/v1/standings/now`, 2026-11-30 capture): no `note` key, but it does carry `wildcardSequence` and a top-level `wildCardIndicator`, a different mechanism this page does not read. Whether those fields could draw a line is not measured.
 
 ## 4. The contract surface the redesign must not break silently
 

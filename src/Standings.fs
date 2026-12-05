@@ -402,20 +402,37 @@ let private zoneEntryDecoder : Decoder<ZoneRow> =
         | Ok rank, Ok points -> Decode.succeed { Team = team; Rank = rank; Points = points; Zone = zone }
         | Error why, _ | _, Error why -> Decode.fail (sprintf "%s: %s" team why))
 
+/// One table's zone rows in rank order, or the fault that makes it untrustworthy as a table: no entries, a repeated or non-consecutive rank, a repeated club.
+let private zoneTableDecoder (rows: ZoneRow list) : Decoder<ZoneRow list> =
+    let ordered = rows |> List.sortBy (fun r -> r.Rank)
+    match ordered with
+    | [] -> Decode.fail "the table has no entries"
+    | _ when (ordered |> List.map (fun r -> r.Rank)) <> [ 1 .. List.length ordered ] -> Decode.fail "the ranks are not 1..n, each once"
+    | _ ->
+        match duplicatedBy (fun r -> r.Team) ordered with
+        | [] -> Decode.succeed ordered
+        | names -> Decode.fail (sprintf "more than one row answers to: %s" (String.concat ", " names))
+
 /// The rows of a league table with their zones, in rank order. An empty table, a repeated club, a repeated or non-consecutive rank, is an error naming the fault: a table that cannot be
 /// trusted to be a table gives no lines.
 let zonesFromString (json: string) : Result<ZoneRow list, string> =
     let decoder =
         Decode.field "children" (Decode.index 0 (Decode.at [ "standings"; "entries" ] (Decode.list zoneEntryDecoder)))
-        |> Decode.andThen (fun rows ->
-            let ordered = rows |> List.sortBy (fun r -> r.Rank)
-            match ordered with
-            | [] -> Decode.fail "the table has no entries"
-            | _ when (ordered |> List.map (fun r -> r.Rank)) <> [ 1 .. List.length ordered ] -> Decode.fail "the ranks are not 1..n, each once"
-            | _ ->
-                match duplicatedBy (fun r -> r.Team) ordered with
-                | [] -> Decode.succeed ordered
-                | names -> Decode.fail (sprintf "more than one row answers to: %s" (String.concat ", " names)))
+        |> Decode.andThen zoneTableDecoder
+    Decode.fromString decoder json
+
+/// The zones of a league whose standings are several tables, each under the name the feed gives it (MLS: the two conferences), each held to what `zonesFromString` holds a single table to. A feed with no table at all
+/// is an error too.
+let zoneTablesFromString (json: string) : Result<(string * ZoneRow list) list, string> =
+    let table =
+        Decode.field "name" Decode.string
+        |> Decode.andThen (fun name ->
+            Decode.at [ "standings"; "entries" ] (Decode.list zoneEntryDecoder)
+            |> Decode.andThen zoneTableDecoder
+            |> Decode.map (fun rows -> name, rows))
+    let decoder =
+        Decode.field "children" (Decode.list table)
+        |> Decode.andThen (fun tables -> if List.isEmpty tables then Decode.fail "the standings have no table" else Decode.succeed tables)
     Decode.fromString decoder json
 
 // ── NFL (/espn-standings/football/nfl/standings?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc) ──────────────────────────────────────

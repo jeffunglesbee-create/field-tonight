@@ -10,8 +10,9 @@ open Standings
 // CUTLINES: the feed's own (owner ruling 2026-12-05, "Zones from the feed"; it replaces the 2026-11-30 ruling that allowed only the UEFA lines at 8 and 24). ESPN's standings entries carry a zone name on the places
 // that mean something ("Champions League", "Relegation", "Qualifies for round of 16", ...), and a line is drawn between two adjacent places whose zones differ, by `Stakes.linesOf`: the one definition of a line this site
 // has, shared with Scout's table-stakes gate. The page names no zone of its own, so a table whose feed states none has no line (the NBA, NHL and NFL captures carry no note at all). Read here for the seven single-table
-// soccer leagues; MLS's feed states its zones too, in two conference tables with a decoder of their own, and no line is drawn for it yet. Zone notes that cannot be read are a named refusal, not a table drawn with its
-// lines quietly missing. A line that the page asserts and no source supplies is the thing this project refuses.
+// soccer leagues, and for MLS, whose feed is two conference tables: each conference draws the lines its own notes make (`Standings.zoneTablesFromString`, joined by conference name in `ofMls`). Zone notes that cannot be read
+// are a named refusal, and so is a conference whose notes and rows do not name the same clubs in the same places: never a table drawn with its lines quietly missing or under the wrong clubs. A line that the page asserts
+// and no source supplies is the thing this project refuses.
 
 type League =
     | Nba
@@ -220,22 +221,33 @@ let ofNfl (games: Game list) (rows: NflRow list) : Section list =
                   Cells = [ record; r.WinPct; r.Home; r.Road; string r.PointsFor; string r.PointsAgainst; signed r.Diff; r.Streak ]
                   Tonight = tonightGame Nfl games teams r.Team }) })
 
-let ofMls (games: Game list) (rows: MlsRow list) : Section list =
+/// MLS: two conference tables, each ranked within its conference, each with the lines ITS OWN notes draw (`zones`: the notes of each conference, `Stakes.linesOf` over that conference's table). The rows and the notes are
+/// two readings of one feed, so a conference's clubs must come out in the same places in both; if the notes name no such conference, or other clubs in other places, the lines would fall under the wrong clubs, and
+/// that is a refusal by name.
+let ofMls (games: Game list) (zones: (string * ZoneRow list) list) (rows: MlsRow list) : Result<Section list, string> =
     let teams = rows |> List.map (fun r -> r.Team)
-    rows
-    |> List.groupBy (fun r -> r.Conference)
-    |> List.map (fun (conf, rs) ->
-        { Heading = conf
-          Columns = [ "GP"; "W-D-L"; "GD"; "PTS"; "GF-GA" ]
-          CutlineAfter = []
-          Rows =
-            rs
-            |> List.sortBy (fun r -> r.Rank)
-            |> List.map (fun r ->
-                { Rank = r.Rank
-                  Team = r.Team
-                  Cells = [ string r.Played; sprintf "%d-%d-%d" r.Wins r.Ties r.Losses; signed r.GoalDiff; string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
-                  Tonight = tonightGame Mls games teams r.Team }) })
+    let built =
+        rows
+        |> List.groupBy (fun r -> r.Conference)
+        |> List.map (fun (conf, rs) ->
+            let ranked = rs |> List.sortBy (fun r -> r.Rank)
+            match zones |> List.tryFind (fun (name, _) -> name = conf) with
+            | Some(_, zs) when (zs |> List.map (fun z -> z.Team)) = (ranked |> List.map (fun r -> r.Team)) ->
+                Ok
+                    { Heading = conf
+                      Columns = [ "GP"; "W-D-L"; "GD"; "PTS"; "GF-GA" ]
+                      CutlineAfter = Stakes.linesOf zs |> List.map (fun l -> l.Above.Rank)
+                      Rows =
+                        ranked
+                        |> List.map (fun r ->
+                            { Rank = r.Rank
+                              Team = r.Team
+                              Cells = [ string r.Played; sprintf "%d-%d-%d" r.Wins r.Ties r.Losses; signed r.GoalDiff; string r.Points; sprintf "%d-%d" r.GoalsFor r.GoalsAgainst ]
+                              Tonight = tonightGame Mls games teams r.Team }) }
+            | _ -> Error(sprintf "%s: the zone notes and the rows do not name the same clubs in the same places, so the zone lines would fall under the wrong clubs" conf))
+    match built |> List.tryPick (function Error why -> Some why | Ok _ -> None) with
+    | Some why -> Error why
+    | None -> Ok(built |> List.choose (function Ok section -> Some section | Error _ -> None))
 
 /// Decode a league's body and build its sections. A body that does not decode is an `Error` with the decoder's own reason, never an empty table.
 let build (league: League) (games: Game list) (body: string) : Result<Section list, string> =
@@ -243,7 +255,13 @@ let build (league: League) (games: Game list) (body: string) : Result<Section li
     | Nba -> nbaFromString body |> Result.map (ofNba games)
     | Nhl -> nhlFromString body |> Result.map (ofNhl games)
     | Nfl -> nflFromString body |> Result.map (ofNfl games)
-    | Mls -> mlsFromString body |> Result.map (ofMls games)
+    | Mls ->
+        match mlsFromString body with
+        | Error why -> Error why
+        | Ok rows ->
+            match zoneTablesFromString body with
+            | Error why -> Error(sprintf "zone notes: %s" why)
+            | Ok zones -> ofMls games zones rows
     | Epl -> soccerBody body |> Result.map (fun (rows, cut) -> ofEpl games cut rows)
     | Ucl -> soccerBody body |> Result.map (fun (rows, cut) -> ofUcl games cut rows)
     | Championship -> soccerBody body |> Result.map (fun (rows, cut) -> ofDomestic Championship "EFL Championship" games cut rows)

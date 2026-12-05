@@ -4778,8 +4778,8 @@ export const MUTATIONS = [
   "id": "tonight-tables-zone-decode-swallowed",
   "file": "src/Tables.fs",
   "claim": "a soccer body whose zone notes cannot be read is drawn as a table with its lines quietly missing, instead of a named refusal",
-  "find": "| Error why -> Error(sprintf \"zone notes: %s\" why)",
-  "replace": "| Error _ -> Ok(rows, [])",
+  "find": "match zonesFromString body with\n        | Error why -> Error(sprintf \"zone notes: %s\" why)",
+  "replace": "match zonesFromString body with\n        | Error _ -> Ok(rows, [])",
   "caughtBy": "a soccer body whose zone notes cannot be read",
   "origin": "field-tonight"
  },
@@ -5696,7 +5696,7 @@ export const MUTATIONS = [
   "id": "tonight-zones-ranks-not-checked",
   "file": "src/Standings.fs",
   "claim": "a table with a repeated rank is accepted",
-  "find": "            | _ when (ordered |> List.map (fun r -> r.Rank)) <> [ 1 .. List.length ordered ] -> Decode.fail \"the ranks are not 1..n, each once\"\n",
+  "find": "    | _ when (ordered |> List.map (fun r -> r.Rank)) <> [ 1 .. List.length ordered ] -> Decode.fail \"the ranks are not 1..n, each once\"\n",
   "replace": "",
   "caughtBy": "the zones decoder accepts places 1 and 2",
   "origin": "field-tonight"
@@ -9596,6 +9596,87 @@ export const MUTATIONS = [
   "find": "        | Cfb.NotLoaded why -> Cannot(sprintf \"College football ratings (the board did not load: %s)\" why)\n",
   "replace": "        | Cfb.NotLoaded _ -> Cannot \"College football ratings (the relay attached none to this board)\"\n",
   "caughtBy": "Ratings (college football) cannot be drawn without saying why",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-lines-dropped",
+  "file": "src/Tables.fs",
+  "claim": "MLS draws no line though its feed states where its zones change",
+  "find": "CutlineAfter = Stakes.linesOf zs |> List.map (fun l -> l.Above.Rank)",
+  "replace": "CutlineAfter = []",
+  "caughtBy": "Tables.build MLS: each conference's dashed lines are after 7",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-zone-line-below-the-change",
+  "file": "src/Tables.fs",
+  "claim": "an MLS line falls after the first place of the new zone instead of after the last place of the one above",
+  "find": "CutlineAfter = Stakes.linesOf zs |> List.map (fun l -> l.Above.Rank)",
+  "replace": "CutlineAfter = Stakes.linesOf zs |> List.map (fun l -> l.Below.Rank)",
+  "caughtBy": "Tables.build MLS: each conference's dashed lines are after 7",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-conference-by-position",
+  "file": "src/Tables.fs",
+  "claim": "a conference's notes are taken from the first table the feed lists, not from the table of that conference's name",
+  "find": "match zones |> List.tryFind (fun (name, _) -> name = conf) with",
+  "replace": "match zones |> List.tryHead with",
+  "caughtBy": "each conference's lines come from that conference's own notes",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-club-check-removed",
+  "file": "src/Tables.fs",
+  "claim": "MLS's lines are drawn from notes that name other clubs than the rows they are drawn under",
+  "find": "| Some(_, zs) when (zs |> List.map (fun z -> z.Team)) = (ranked |> List.map (fun r -> r.Team)) ->",
+  "replace": "| Some(_, zs) ->",
+  "caughtBy": "Tables.ofMls, zone notes that do not name a conference's clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-club-check-counts-only",
+  "file": "src/Tables.fs",
+  "claim": "MLS's notes are accepted when they have as many clubs as the rows, whichever clubs those are",
+  "find": "| Some(_, zs) when (zs |> List.map (fun z -> z.Team)) = (ranked |> List.map (fun r -> r.Team)) ->",
+  "replace": "| Some(_, zs) when List.length zs = List.length ranked ->",
+  "caughtBy": "Tables.ofMls, zone notes that do not name a conference's clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-bad-conference-dropped",
+  "file": "src/Tables.fs",
+  "claim": "a conference whose notes do not match its rows is left off the page instead of refused",
+  "find": "| Some why -> Error why\n    | None -> Ok(built |> List.choose (function Ok section -> Some section | Error _ -> None))",
+  "replace": "| Some _ -> Ok(built |> List.choose (function Ok section -> Some section | Error _ -> None))\n    | None -> Ok(built |> List.choose (function Ok section -> Some section | Error _ -> None))",
+  "caughtBy": "Tables.ofMls, zone notes that do not name a conference's clubs",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-tables-mls-zone-notes-unnamed",
+  "file": "src/Tables.fs",
+  "claim": "an MLS body whose notes cannot be read is refused in the decoder's raw words, not named as the zone notes",
+  "find": "| Error why -> Error(sprintf \"zone notes: %s\" why)\n            | Ok zones -> ofMls games zones rows",
+  "replace": "| Error why -> Error why\n            | Ok zones -> ofMls games zones rows",
+  "caughtBy": "an MLS body whose zone notes cannot be read",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-zone-tables-validation-dropped",
+  "file": "src/Standings.fs",
+  "claim": "a conference table is accepted whatever its entries (none, a repeated or skipped rank, a repeated club): only its order by rank is kept",
+  "find": "Decode.at [ \"standings\"; \"entries\" ] (Decode.list zoneEntryDecoder)\n            |> Decode.andThen zoneTableDecoder\n",
+  "replace": "Decode.at [ \"standings\"; \"entries\" ] (Decode.list zoneEntryDecoder)\n            |> Decode.map (List.sortBy (fun r -> r.Rank))\n",
+  "caughtBy": "refuses a feed with no table, a table with no entries",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-zone-tables-first-table-only",
+  "file": "src/Standings.fs",
+  "claim": "only the first table of a feed of several is read, so the second conference has no notes",
+  "find": "Decode.field \"children\" (Decode.list table)",
+  "replace": "Decode.field \"children\" (Decode.list table |> Decode.map (List.truncate 1))",
+  "caughtBy": "reads each table under the name the feed gives it",
   "origin": "field-tonight"
  }
 ]
