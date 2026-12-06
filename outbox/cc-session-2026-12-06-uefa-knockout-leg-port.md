@@ -40,3 +40,30 @@
 ## HEAD progression
 
 `8c59e13` (origin/main and the session branch on arrival) -> the commit this entry is in (session branch, 13 of 14) -> the record commit by `mutation-run.yml` -> the commit on `main` that carries both and the `confidence.mjs --record` result.
+
+## Closing, 2026-12-06 (after the covering mutation-run)
+
+What happened between the 13 of 14 above and 14 of 14, in order, with the id or commit of each step:
+
+| step | result |
+|---|---|
+| `mutation-run` 47600276194 on `b614b8f` | not clean, and not because of the 13 new ids: shard 13/21 `forecast-standings-long-name-read` CRASHED on both attempts (a predicate raised, `Verify.run` had no catch); shards 14/21 and 20/21 stopped on a restore-build compiler crash after one attempt, and passed on re-run. Merged record `ok: false`, `{"CAUGHT":1118,"CRASHED":1}`. Reproduced at `8c59e13` (the commit before this port): pre-existing |
+| cause of the CRASHED id | bisected by worktree runs of that one mutation: CAUGHT (20 rows) at `1772a5e^`, CRASHED at `1772a5e`, `9145d5f` and `8c59e13`. The committed record (generated `2026-12-05T03:24:11Z`) said CAUGHT on 8 rows: it described a tree that is not the one it sat in |
+| the fix, laboratory first | `7acecb69` on laboratory `main`: `Verify.run` catches a raising predicate as `Threw`; laboratory `verify` run 47612010149 **success** |
+| the port | `cda4592` (session branch): `Verify.fs`, four `VerifyMain` rows, `failingRows` reads `THREW`, five mutations. `forecast-standings-long-name-read` CAUGHT on 30 rows |
+| the restore-crash retry | `de90985`: `isCompilerCrash` also matches the compiler's own stack frame (the two stops above) |
+| `mutation-run` 47612740891 on `de90985` | **success**, 23 of 23 jobs. Merged record `570395d`: `ok: true`, `{"CAUGHT":1124}`, `checked 1124 of 1124 mutations in the table`, 0 missing, 0 unknown, 0 not good, 0 trees not restored clean. 20 mutated builds and 18 restore builds were retried after a compiler crash; every one recovered on attempt 2 (the maximum attempts seen in 1124 records is 2) |
+| the gate | `PW_USE_SYSTEM_CHROMIUM=1 node scripts/confidence.mjs --record` at HEAD `570395d`, tree clean: **14 of 14 rows, 100%, PASS** (6 min 4 s; `page-in-a-browser` PASS 276 s); `outbox/confidence-latest.json` rewritten |
+
+The 13 UEFA mutations are among the 1124 CAUGHT. Under `src/`, the commits after `b614b8f` change only `Verify.fs` and `VerifyMain.fs` (`git diff b614b8f HEAD --stat -- src`), and `grep -ln "Verify\." src/*.fs` names only `Suite.fs` and `VerifyMain.fs` as users of `Verify`: the page's code is untouched. The rest is the mutation engine, the table and documents.
+
+The record of 2026-12-05 that said `1106 of 1106 CAUGHT` (cited in `docs/CC-CMD-2026-11-30-daylight-broadsheet-spatial-desk.md`) was true of the ids it covered on the tree it was generated from, and false of `9145d5f`, which it was committed with. That document's line is dated and is left as written.
+
+### Not verified here
+
+1. **The deployed page after the push to `main`.** `deploy.yml` follows `verify.yml`; its own run and the `version.txt` check are the proof, read after the push and cited in the next entry, not claimed here.
+2. **That a compiler crash with only a stack frame (no "internal error" line) now recovers in place.** The run above retried 38 builds, all of which recovered on attempt 2, but which of those carried no "internal error" line is not recorded (`failureHead` now picks the first line that matches the widened pattern, which can be the frame line ahead of the message). Rule (a) of `docs/CC-CMD-2026-12-03-mutation-compiler-crash-evidence.md` is not needed on this evidence.
+
+## HEAD progression (final)
+
+`8c59e13` -> `b614b8f` (port, 13 of 14) -> `c9eb3ea`, `c0816d9` (record commits, `ok: false`) -> `cda4592` (`Verify.run` port) -> `de90985` (restore-crash retry) -> `570395d` (record commit, `ok: true`) -> the commit that carries this closing section and `confidence-latest.json`, which is what `main` receives.
