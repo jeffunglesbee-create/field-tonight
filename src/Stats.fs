@@ -103,7 +103,7 @@ let comebackTextFor (sport: Sport) (m: LiveMargin) : string =
     else
         match sport with
         | Sport.MLB -> comebackText m
-        | Sport.NBA | Sport.WNBA ->
+        | Sport.NBA | Sport.WNBA | Sport.CBB ->
             if d <= 5 then sprintf "Within %d pts — 1-2 possessions" d
             elif d <= 12 then sprintf "%d-pt gap" d
             else sprintf "%d pts down — needs a run" d

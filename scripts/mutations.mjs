@@ -5804,8 +5804,8 @@ export const MUTATIONS = [
   "id": "tonight-cbb-missing-cbbd-key-tolerated",
   "file": "src/Cbb.fs",
   "claim": "an attached board whose side has no cbbd key reads as a side the vendor has no team for",
-  "find": "            if attached then get.Required.Field \"cbbd\" (Decode.option sideValues)\n            else get.Optional.Field \"cbbd\" sideValues })",
-  "replace": "            get.Optional.Field \"cbbd\" sideValues })",
+  "find": "            if attached then get.Required.Field \"cbbd\" (Decode.option sideValues)\n            else get.Optional.Field \"cbbd\" sideValues",
+  "replace": "            get.Optional.Field \"cbbd\" sideValues",
   "caughtBy": "Cbb.decode refuses",
   "origin": "field-tonight"
  },

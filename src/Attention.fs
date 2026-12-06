@@ -100,6 +100,8 @@ let private isCloseLate (sport: Sport) (margin: int) (clkOpt: string option) : b
             match sport with
             | Sport.NBA | Sport.WNBA ->
                 margin <= 5 && (upper.StartsWith "Q4" || isOvertimeClock clk)
+            | Sport.CBB ->
+                margin <= 5 && (upper.StartsWith "H2" || isOvertimeClock clk)
             | Sport.NFL | Sport.CFB | Sport.CFL | Sport.UFL ->
                 margin <= 8 && (upper.StartsWith "Q4" || isOvertimeClock clk)
             | Sport.NHL ->

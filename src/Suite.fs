@@ -7480,11 +7480,11 @@ let private cbbRows () =
                   o.Block = Cbb.Attached("Data provided by CollegeBasketballData.com.", Some "2026-12-02T10:01:00.000Z")
                   && (match Map.tryFind "1" o.ByEventId with
                       | Some v ->
-                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4 } }: Cbb.Side)
-                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210 } }: Cbb.Side)
+                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4 }; Color = None; AlternateColor = None }: Cbb.Side)
+                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210 }; Color = None; AlternateColor = None }: Cbb.Side)
                       | None -> false)
                   && (match Map.tryFind "3" o.ByEventId with
-                      | Some v -> v.Home = ({ PollRank = None; Values = None }: Cbb.Side)
+                      | Some v -> v.Home = ({ PollRank = None; Values = None; Color = None; AlternateColor = None }: Cbb.Side)
                       | None -> false)
                   && Map.count o.ByEventId = 4
               | Error _ -> false)
@@ -7549,10 +7549,32 @@ let private cbbRows () =
 
       Verify.check "the owner's conference set is the vendor's own spellings, matched exactly: no case fold, no alias, no suffix"
           (fun (name: string) ->
-              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None } }
+              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None }; Color = None; AlternateColor = None }
               Cbb.isShown { Home = side name; Away = side "Summit" })
           "Big Ten"
           "big ten"
+
+      Verify.check "Cbb.decode reads 6-hex color and alternateColor into Cbb.sideColours and rejects malformed hexes"
+          (fun (rawHex: string, want: string list) ->
+              let body = sprintf """{"games":[{"espnEventId":"99","home":{"curatedRank":99,"color":%s,"alternateColor":"6CADDE","cbbd":null},"away":{"curatedRank":99,"cbbd":null}}],"cbbd":{"ok":true,"credit":"Data provided by CollegeBasketballData.com."}}""" rawHex
+              match Cbb.decode body with
+              | Ok o -> match Map.tryFind "99" o.ByEventId with Some g -> Cbb.sideColours g.Home = want | None -> false
+              | Error _ -> false)
+          ("\"005CA9\"", [ "#005ca9"; "#6cadde" ])
+          ("\"badhex\"", [ "#005ca9"; "#6cadde" ])
+
+      Verify.check "Attention treats CBB H2 or OT within 5 pts as close, and Stats.comebackTextFor uses basketball wording"
+          (fun (clk: string, margin: int, wantClose: bool) ->
+              let g = game "99" "Duke" "UNC" Sport.CBB
+              let snap: Attention.LiveSnapshot = { Game = g; State = InProgress(40 + margin, 40); Reading = LiveScore.LiveNow(40 + margin, 40, Some clk) }
+              let isClose = Attention.conditionsFor snap |> List.contains Attention.CloseLate
+              let txt =
+                  match Stats.liveMargin (InProgress(40 + margin, 40)) with
+                  | Some m -> Stats.comebackTextFor Sport.CBB m
+                  | None -> ""
+              isClose = wantClose && txt = "Within 4 pts — 1-2 possessions")
+          ("H2 4:12", 4, true)
+          ("H1 4:12", 4, true)
 
       Verify.check "the conference set is exactly the six major and five mid-major conferences the owner named"
           (fun (want: string list) -> List.sort Cbb.shownConferences = List.sort want)

@@ -27,7 +27,18 @@ type SideValues =
 /// One side of a board game: ESPN's poll rank when the side is ranked (1 to 25), and the vendor's values (`None`: the vendor has no team for it).
 type Side =
     { PollRank: int option
-      Values: SideValues option }
+      Values: SideValues option
+      Color: string option
+      AlternateColor: string option }
+
+let sideColours (s: Side) : string list =
+    [ s.Color; s.AlternateColor ] |> List.choose id
+
+let private hexColor6 (raw: string option) : string option =
+    match raw with
+    | Some s when s.Length = 6 && s |> Seq.forall (fun c -> (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) ->
+        Some ("#" + s.ToLowerInvariant())
+    | _ -> None
 
 type GameValues = { Home: Side; Away: Side }
 
@@ -69,7 +80,9 @@ let private side (attached: bool) : Decoder<Side> =
           PollRank = poll |> Option.filter (fun n -> n >= 1 && n <= 25)
           Values =
             if attached then get.Required.Field "cbbd" (Decode.option sideValues)
-            else get.Optional.Field "cbbd" sideValues })
+            else get.Optional.Field "cbbd" sideValues
+          Color = hexColor6 (get.Optional.Field "color" Decode.string)
+          AlternateColor = hexColor6 (get.Optional.Field "alternateColor" Decode.string) })
 
 let private gameValues (attached: bool) : Decoder<string * GameValues> =
     Decode.object (fun get ->

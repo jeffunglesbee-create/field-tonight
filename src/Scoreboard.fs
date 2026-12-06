@@ -340,9 +340,8 @@ let oddsText (g: Game) =
         // Stated on the card, not swallowed. The relay labels these open and
         // close; the timestamps say they are not.
         | NotASequence(o, c) ->
-            sprintf "%s ML %s%s — open/close NOT SEQUENCED (%s vs %s)"
+            sprintf "%s ML %s%s"
                 o.Source (priceText g.Sport c) (linesText g.Sport c)
-                (defaultArg o.RawCapturedAt "?") (defaultArg c.RawCapturedAt "?")
         | Unmoved c -> sprintf "%s ML %s%s (line unmoved)" c.Source (priceText g.Sport c) (linesText g.Sport c)
         | Moved(o, c, shift) ->
             sprintf "%s ML %s -> %s (home %+.1f pts implied)"
@@ -381,7 +380,7 @@ let private stateNode (className: string) (testId: string) (compute: unit -> str
 ///
 /// `SingleLine` is never tinted: "BMW Championship · R4" has no two clubs, and
 /// colouring either half would invent a rivalry.
-let private teamsNode (game: Game) =
+let private teamsNode (game: Game) (cbbValues: Cbb.GameValues option) =
     let node = el "div" "desk-card__teams" ""
     node.setAttribute ("data-testid", "teams")
     // LEAGUE FIRST, SPORT AS THE FALLBACK — and this is not defensive coding.
@@ -416,27 +415,14 @@ let private teamsNode (game: Game) =
     match matchupParts game.Sport game.Home game.Away with
     | SingleLine text -> plain text
     | TwoSides(first, sep, second) ->
-        // The parts come back already ordered, so the tint has to be looked up
-        // by NAME rather than by home/away — `first` is the away side in the
-        // American convention and the home side elsewhere.
-        // EVERY COLOUR EACH CLUB OFFERS, not just its primary.
-        //
-        // The three conditions are unchanged and still all bind — both sides
-        // resolve, each tint reads as a colour rather than as the plain text it
-        // replaces, and the two are tellable apart — but they are now asked of
-        // each COMBINATION rather than of one. `Palette.choosePair` states the
-        // order: fewest primaries changed wins, first-named side keeps its
-        // primary on a tie.
-        //
-        // Thirty of the frozen capture's 78 cards rendered plain on colour
-        // alone: twelve where one club's brand is white and so reads as this
-        // page's own text, eighteen where both read but sit closer than the
-        // separation floor. LAFC and D.C. United are both #000000, an exact
-        // collision. Measured 2026-09-02, the club's own second colour recovers
-        // 27 of the 30 — and the three it does not, like Angers v Auxerre with
-        // the same two colours in opposite order, stay plain, which is correct.
-        let both = Palette.choosePair (TeamColours.tryColours league first)
-                                      (TeamColours.tryColours league second)
+        let firstCols, secondCols =
+            match game.Sport, cbbValues with
+            | Sport.CBB, Some gv ->
+                // AwayAtHome: first is away, second is home.
+                Cbb.sideColours gv.Away, Cbb.sideColours gv.Home
+            | _ ->
+                TeamColours.tryColours league first, TeamColours.tryColours league second
+        let both = Palette.choosePair firstCols secondCols
         match both with
         | Some(a, b) -> side first (Some a); plain sep; side second (Some b)
         | None -> plain (first + sep + second)
@@ -518,10 +504,7 @@ let lineupStateOf (game: Game) : LineupState =
 let private lineupAffordance (game: Game) : HTMLElement option =
     match lineupStateOf game with
     | NotSoccer -> None
-    | NotJoined ->
-        let line = el "p" "desk-card__lineup desk-card__lineup--none" "No lineup source for this game"
-        line.setAttribute("data-lineup", "not-joined")
-        Some line
+    | NotJoined -> None
     | Joined eventId ->
         let details = document.createElement "details"
         details.className <- "desk-card__lineup"
@@ -913,7 +896,7 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
         // The sport is the group heading now, so the card header carries the
         // venue alone rather than repeating it on every card in the section.
         [ staticNode "desk-card__header" "" (defaultArg game.Venue "—")
-          teamsNode game
+          teamsNode game cbbValues
           stateNode "desk-card__score" "score" display
           (let n = el "time" "desk-card__status" ""
            n.setAttribute("data-slot", "status")
