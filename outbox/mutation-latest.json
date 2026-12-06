@@ -1,63 +1,12 @@
 {
-  "generated_at": "2026-12-06T03:59:30.986Z",
+  "generated_at": "2026-12-06T04:53:35.174Z",
   "shards": 21,
   "ok": false,
   "tally": {
-    "CAUGHT": 1068,
+    "CAUGHT": 1118,
     "CRASHED": 1
   },
-  "missing": [
-    "ms-career-assist-cap",
-    "fieldday-ofiso-year-separator-is-a-hyphen",
-    "epoch-ondispose-registers-the-cleanup",
-    "lattice-stopped-outranks-live",
-    "canonical-v2-post-is-final",
-    "canonical-reading-delay-is-live",
-    "canonical-alias-nycfc",
-    "canonical-join-no-id-no-match-is-unmatched",
-    "lattice-stamped-newer-source-direction",
-    "canonical-soccer-notstarted",
-    "tonight-palette-daylight-tint-starts-high",
-    "tonight-clash-bottom-band-off-by-one",
-    "tonight-finder-ota-keyword-dropped",
-    "tonight-tables-zone-line-below-the-change",
-    "tonight-edition-final-leads-without-debrief",
-    "tonight-dossier-tap-at-1024-opens",
-    "tonight-efl-league-one-label-resolves-wrong",
-    "tonight-efl-channel-order-reversed",
-    "tonight-zones-note-ignored",
-    "tonight-cbb-rating-unsigned",
-    "tonight-nfl-rusher-lead-by-fewest",
-    "tonight-nfl-splits-club-failure-unnamed",
-    "tonight-nfl-inj-splits-no-none-row",
-    "tonight-nfl-std-tables-record-drops-ties",
-    "tonight-nfl-clash-duplicate-club-allowed",
-    "tonight-nfl-stats-sides-reversed",
-    "tonight-espn-summary-unknown-letter-accepted",
-    "tonight-espn-summary-score-negative-accepted",
-    "tonight-espn-summary-slate-home-id-from-away-key",
-    "tonight-soccer-rates-on-totals",
-    "tonight-fpl-xg-truncated-not-rounded",
-    "tonight-fpl-leaders-include-left",
-    "tonight-fpl-epl-fpl-reason-lost",
-    "tonight-fpl-epl-none-above-zero-blank",
-    "tonight-goals-serie-a-heading-wrong",
-    "tonight-soccer-clash-attack-lower-is-better",
-    "tonight-statssoccer-kept-is-the-nfl-list",
-    "tonight-statssoccer-flags-are-the-names",
-    "tonight-college-cfb-crosschecks-on",
-    "tonight-college-diff-vs-points-unchecked",
-    "tonight-college-teamsof-same-id-allowed",
-    "tonight-college-unplayed-counted-in-rank",
-    "tonight-college-ratings-rank-unmarked",
-    "tonight-college-gate-defence-is-points-for",
-    "tonight-college-credit-prefix-off-by-one",
-    "tonight-espn-summary-college-basketball-under-football",
-    "tonight-desk-queryparam-decoded-twice",
-    "tonight-cfb-positive-sign-dropped",
-    "tonight-zone-tables-first-table-only",
-    "uefa-card-semi-final-is-a-final"
-  ],
+  "missing": [],
   "unknown": [],
   "notGood": [
     {
@@ -65,21 +14,9 @@
       "verdict": "CRASHED",
       "restoredClean": true,
       "note": null
-    },
-    {
-      "id": "at-overtime-clock-words",
-      "verdict": "CAUGHT",
-      "restoredClean": false,
-      "note": null
-    },
-    {
-      "id": "tonight-fpl-negative-decimal-accepted",
-      "verdict": "CAUGHT",
-      "restoredClean": false,
-      "note": null
     }
   ],
-  "coverage": "checked 1069 of 1119 mutations in the table",
+  "coverage": "checked 1119 of 1119 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -3074,7 +3011,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 50
     },
     {
       "id": "forecast-card-sport-guard-dropped",
@@ -3088,7 +3025,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 50
     },
     {
       "id": "forecast-standings-long-name-read",
@@ -3100,7 +3037,7 @@
       "failingCount": 0,
       "crashTail": "t must hold\n\n1/3 checks held\n\n  2 FAILING ROW(S). The 33% above is not the pass condition —\n  every row must hold.\nPASS      runAll counts both bad outcomes\nPASS      a suite where every row holds Passes\nPASS      the passing witness counts the rows it saw\nPASS      NINE OF TEN IS BLOCKED, and the score says 90\nPASS      a blocked gate names the row that failed\nPASS      the exit code comes from the decision, not the score\nPASS      an empty suite passes with a witness of zero, not of one\n\n  self-test: the harness can still tell the difference\n\nF# suite\n\n\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nException {\n  message: \"the table's order and its ranks disagree, so the zone lines would fall under the wrong clubs\",\n  innerException: undefined\n}\n\nNode.js v22.23.5\n",
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 47
     },
     {
       "id": "live-window-excludes-the-start",
@@ -3115,7 +3052,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 50
     },
     {
       "id": "feed-card-without-an-id-reads-nothing",
@@ -3128,7 +3065,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 49
     },
     {
       "id": "poll-answer-told-every-league-seen-by-the-suite",
@@ -3141,7 +3078,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 51
     },
     {
       "id": "live-halftime-read-from-a-game-not-started",
@@ -3154,7 +3091,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 50
     },
     {
       "id": "twin-order-reversed",
@@ -3171,7 +3108,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 50
     },
     {
       "id": "other-name-join-flips-sides",
@@ -3188,7 +3125,7 @@
       ],
       "failingCount": 10,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 52
     },
     {
       "id": "tonight-lineups-mark-direction",
@@ -3201,7 +3138,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 51
     },
     {
       "id": "bc-outlet-is-trimmed",
@@ -3214,7 +3151,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 52
     },
     {
       "id": "db-late-capture-no-story",
@@ -3228,7 +3165,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 52
     },
     {
       "id": "at-mlb-close-margin",
@@ -3241,7 +3178,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 52
     },
     {
       "id": "ms-career-edge",
@@ -3256,7 +3193,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 51
     },
     {
       "id": "fieldday-ofiso-is-ten-characters",
@@ -3269,7 +3206,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 53
     },
     {
       "id": "epoch-ondispose-after-dispose-runs-at-once",
@@ -3282,7 +3219,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 51
     },
     {
       "id": "lattice-stopped-ranks-with-half-time",
@@ -3296,7 +3233,11 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 38
+      "restoreAttempts": 2,
+      "restoreCrashes": [
+        "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
+      ],
+      "seconds": 78
     },
     {
       "id": "canonical-v2-live-halftime",
@@ -3309,7 +3250,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 50
     },
     {
       "id": "canonical-reading-intermission-is-live",
@@ -3322,7 +3263,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 49
     },
     {
       "id": "canonical-alias-lafc",
@@ -3335,7 +3276,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 50
     },
     {
       "id": "canonical-join-ambiguous",
@@ -3348,7 +3289,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 42
+      "seconds": 48
     },
     {
       "id": "lattice-stamped-older-source-direction",
@@ -3363,7 +3304,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 48
     },
     {
       "id": "canonical-soccer-finished",
@@ -3376,7 +3317,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 41
+      "seconds": 49
     },
     {
       "id": "fieldday-ofiso-day-is-two-digits",
@@ -3393,7 +3334,7 @@
       ],
       "failingCount": 11,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 50
     },
     {
       "id": "tonight-clash-guard-and-to-or",
@@ -3410,7 +3351,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 52
     },
     {
       "id": "tonight-finder-any-word-matches",
@@ -3425,7 +3366,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 52
     },
     {
       "id": "tonight-tables-epl-lines-dropped",
@@ -3438,7 +3379,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 51
     },
     {
       "id": "tonight-edition-named-condition-not-first",
@@ -3452,7 +3393,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 52
     },
     {
       "id": "tonight-splits-nba-diff-unsigned",
@@ -3465,7 +3406,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 51
     },
     {
       "id": "tonight-efl-championship-convention-flipped",
@@ -3478,7 +3419,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 50
     },
     {
       "id": "tonight-efl-golazo-constant-wrong",
@@ -3493,7 +3434,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 50
     },
     {
       "id": "tonight-zones-ranks-not-checked",
@@ -3507,7 +3448,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 50
     },
     {
       "id": "tonight-cbb-rating-two-decimals",
@@ -3522,7 +3463,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 50
     },
     {
       "id": "tonight-nfl-receiver-lead-by-fewest",
@@ -3538,7 +3479,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 50
     },
     {
       "id": "tonight-nfl-splits-sport-guard-widened",
@@ -3552,7 +3493,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 50
     },
     {
       "id": "tonight-nfl-inj-splits-empty-rows-always-drawn",
@@ -3567,7 +3508,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 49
     },
     {
       "id": "tonight-nfl-std-tables-record-always-three",
@@ -3583,7 +3524,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 50
     },
     {
       "id": "tonight-nfl-clash-played-always-high",
@@ -3600,7 +3541,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 49
     },
     {
       "id": "tonight-nfl-stats-side-has-no-colon",
@@ -3617,7 +3558,7 @@
       ],
       "failingCount": 12,
       "restoredClean": true,
-      "seconds": 31
+      "seconds": 50
     },
     {
       "id": "tonight-espn-summary-result-letter-disagreement-ignored",
@@ -3630,7 +3571,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 50
     },
     {
       "id": "tonight-espn-summary-score-cap-removed",
@@ -3643,7 +3584,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 49
     },
     {
       "id": "tonight-espn-summary-no-ids-read-anyway",
@@ -3656,7 +3597,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 51
     },
     {
       "id": "tonight-soccer-clubs-no-ids-reason-lost",
@@ -3672,7 +3613,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 50
     },
     {
       "id": "tonight-fpl-abbrev-unplaced-guessed",
@@ -3687,7 +3628,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 50
     },
     {
       "id": "tonight-fpl-epl-not-read-is-not-applicable",
@@ -3701,7 +3642,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 49
     },
     {
       "id": "tonight-goals-domestic-cutline-invented",
@@ -3714,7 +3655,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 48
     },
     {
       "id": "tonight-statssoccer-record-kept",
@@ -3727,7 +3668,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 49
     },
     {
       "id": "tonight-college-cbb-crosschecks-off",
@@ -3740,7 +3681,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 48
     },
     {
       "id": "tonight-college-rowsfor-not-read-says-not-asked",
@@ -3757,7 +3698,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 49
     },
     {
       "id": "tonight-college-ratings-source-not-credit",
@@ -3771,7 +3712,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 50
     },
     {
       "id": "tonight-college-credit-tag-keeps-period",
@@ -3784,7 +3725,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 50
     },
     {
       "id": "tonight-desk-queryparam-malformed-dropped",
@@ -3797,7 +3738,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 51
     },
     {
       "id": "tonight-zone-tables-validation-dropped",
@@ -3810,7 +3751,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 43
+      "seconds": 51
     },
     {
       "id": "venue-sourced-slate-row-deleted",
@@ -3823,7 +3764,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 58
+      "seconds": 59
     },
     {
       "id": "forecast-card-away-club-not-named",
@@ -3867,7 +3808,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 58
+      "seconds": 57
     },
     {
       "id": "feed-empty-clock-is-a-clock",
@@ -3895,7 +3836,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 57
+      "seconds": 58
     },
     {
       "id": "live-halftime-note-says-full-time",
@@ -3936,7 +3877,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 59
+      "seconds": 56
     },
     {
       "id": "tonight-draw-complete-needs-winner",
@@ -3962,7 +3903,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 58
+      "seconds": 57
     },
     {
       "id": "db-favourite-is-lower-moneyline",
@@ -3991,18 +3932,575 @@
         "Attention: extra time (ET) and a shootout (SO) clocks are overtime"
       ],
       "failingCount": 1,
-      "restoredClean": false,
-      "restoreAttempts": 1,
-      "restoreCrashes": [
-        "at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000"
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "ms-career-assist-cap",
+      "file": "src/Milestones.fs",
+      "claim": "a career assist milestone must be within 18 assists",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Milestones: today's career candidates include Harden 8,992 of 9,000 assists and Washington 997 of 1,000, and number eight in all"
       ],
-      "notClean": {
-        "rebuilt": false,
-        "sourceBack": true,
-        "digestBack": false,
-        "tail": "   at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000 |    at FSharp.Compiler.Diagnostics.FSharpDiagnostic.CreateFromException(PhasedDiag"
-      },
-      "seconds": 40
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "fieldday-ofiso-year-separator-is-a-hyphen",
+      "file": "src/FieldDay.fs",
+      "claim": "the year is followed by a hyphen",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FieldDay.ofIso refuses anything that is not exactly YYYY-MM-DD with hyphens"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "epoch-ondispose-registers-the-cleanup",
+      "file": "src/Epoch.fs",
+      "claim": "a cleanup registered on a live epoch is kept for its disposal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Epoch.dispose runs the registered cleanups last-in-first-out, each once, however often it is called"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "lattice-stopped-outranks-live",
+      "file": "src/LiveScore.fs",
+      "claim": "stopped updates rank above a live clock",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.readingRank orders the phases: no reading = unavailable < live < half time = stopped < full time = game over",
+        "LiveScore.mergeReading never erases or undoes what is known, keeps the larger score into a stop, and breaks ties by the newer clock"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "canonical-v2-post-is-final",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the v2 word post is a finished game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfV2 maps every known /v2/games word to its phase and names an unseen one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "canonical-reading-delay-is-live",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "a weather delay reads as live with the word Delayed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.toLiveReading turns each phase into the reading the page shows, home score first, soccer finals as full time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "canonical-alias-nycfc",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the short name \"nycfc\" resolves to \"new york city\"",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.canonicalClub gives one name to the spellings of a club: case, accents, punctuation, dropped suffixes and short names"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "canonical-join-no-id-no-match-is-unmatched",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "no club-pair match is unmatched",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.joinCard joins by ESPN id first, then by club pair only among feed entries without an id, never guessing between several"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "lattice-stamped-newer-source-direction",
+      "file": "src/LiveScore.fs",
+      "claim": "a reading is newer when its source time is later than the current one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "LiveScore.mergeStampedReading allows a VAR score correction only when SourceTime strictly advances",
+        "LiveScore.mergeStampedReading never takes a reading from an older source time, and an equal source time is not a newer one"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "canonical-soccer-notstarted",
+      "file": "src/CanonicalFeed.fs",
+      "claim": "the BSD soccer word notstarted is Pre",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "CanonicalFeed.phaseOfBsdSoccer maps every known BSD soccer word and period to its phase and names an unseen word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-palette-daylight-tint-starts-high",
+      "file": "src/Palette.fs",
+      "claim": "Daylight keeps a dark brand colour at its own lightness",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a tint is only moved as far as it must be [Daylight]",
+        "A TINT TOO CLOSE TO THE TEXT COLOUR IS NOT A COLOUR [Daylight]",
+        "on Daylight a dark club colour that already clears AA is left exactly alone",
+        "a pair that holds on Evening but collides on Daylight is refused",
+        "THE FEWEST-CHANGES COMBINATION WINS, first-named side first"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-clash-bottom-band-off-by-one",
+      "file": "src/Clash.fs",
+      "claim": "the 26th of 30 defenses is bottom-5 and the 25th is not",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C: the FIFTH-best defense is a top defense and the sixth is not",
+        "Gate C: the 26th of 30 defenses is bottom-5 and the 25th is not"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-finder-ota-keyword-dropped",
+      "file": "src/Finder.fs",
+      "claim": "a free-OTA game is found by OTA",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Finder.search: OTA finds a game whose best way to watch is free over the air, and only that",
+        "Finder.search: every word of the query must match (\"heat ota\" is the free Heat game, \"ducks ota\" is nothing)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-tables-zone-line-below-the-change",
+      "file": "src/Tables.fs",
+      "claim": "a zone line falls under the first place of the next zone instead of after the last place of the one above it (Stakes.linesOf's Above read as Below)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build & Tables.withUefaProjection: UCL, UEL and UECL real captures decode 36 clubs with [8;16;24] cutlines and simulate all 54/54/36 remaining fixtures, refusing cleanly when unavailable",
+        "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8, 16 and 24, where the feed's own notes change; the NBA and the NHL (no notes in their feeds) have none",
+        "Tables.build EPL: the dashed lines are after 4, 5 and 17 (the four Champions League places, the Europa League place, then the three Relegation places), where the feed's own notes change",
+        "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, the dashed lines where the feed's own notes change, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-edition-final-leads-without-debrief",
+      "file": "src/Edition.fs",
+      "claim": "a final with nothing to say can lead",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Edition.chooseLead: a final leads only when it has a debrief, and then the most recently finished one leads",
+        "Edition.chooseLead: no games, or only finals with nothing to say, is no lead (nothing is invented to fill the slot)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-dossier-tap-at-1024-opens",
+      "file": "src/Dossier.fs",
+      "claim": "a tap opens the Dossier at 1024 px too",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-efl-league-one-label-resolves-wrong",
+      "file": "src/Desk.fs",
+      "claim": "the relay's \"EFL League One\" resolves to the League Two case",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's three EFL labels each resolve to their own modelled football case"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-efl-channel-order-reversed",
+      "file": "src/EflListings.fs",
+      "claim": "the outlets are listed Golazo first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-zones-note-ignored",
+      "file": "src/Standings.fs",
+      "claim": "the zone ESPN names is dropped",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Fpl.fixturesFromString & Tables.withEplProjection: real eng.1 + bootstrap + 380 /fpl/fixtures capture enriches EPL with feed-driven berths, and refuses cleanly when fixtures fail",
+        "Tables.build & Tables.withUefaProjection: UCL, UEL and UECL real captures decode 36 clubs with [8;16;24] cutlines and simulate all 54/54/36 remaining fixtures, refusing cleanly when unavailable",
+        "Tables.build MLS: each conference's dashed lines are after 7 (the last Round One place) and after 9 (the last Wild Card place), where that conference's own notes change",
+        "Tables.build MLS: each conference's lines come from that conference's own notes (the West's two Wild Card places rewritten as Round One places leave it one line, after 9, and the East keeps 7 and 9)",
+        "Tables.build UEFA: the league phase is one table of 36 clubs with the dashed lines after 8, 16 and 24, where the feed's own notes change; the NBA and the NHL (no notes in their feeds) have none"
+      ],
+      "failingCount": 17,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-cbb-rating-unsigned",
+      "file": "src/Cbb.fs",
+      "claim": "a positive net rating is shown without its sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card's values line: away side first, its conference, net rating rounded to one decimal with its sign and rank, ESPN's poll rank when ranked; a side the vendor has no team for contributes nothing",
+        "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)",
+        "Stats card, college: Harvard at Duke reads `Harvard: figure | Duke: figure` with the credit line on the ratings, and a football game with nothing read gets three notes (the ratings, the standings and the points) and no rows; a game that is not a college game gets neither"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-rusher-lead-by-fewest",
+      "file": "src/Nfl.fs",
+      "claim": "the lead rusher is the one with the fewest carries",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ngs-rushing.json decodes to 70 rushers; KC's lead is Walker (159 attempts), LAR's Williams, WAS held as WSH",
+        "the lead of every club is the player with the most attempts, targets or carries among that club's rows (the real files, all 32 clubs)",
+        "Key players (Rams v Chiefs): each club's lead passer, rusher and receiver with the Next Gen Stats that were asked for",
+        "Stats tab, NFL: the three key players, each club's leader by attempts or targets, from Next Gen Stats (Mahomes and Stafford, Walker and Williams, Downs and Nacua)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-splits-club-failure-unnamed",
+      "file": "src/Splits.fs",
+      "claim": "a club the 32 do not place is not named",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a club the 32 do not place makes the block Cannot, naming it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-nfl-inj-splits-no-none-row",
+      "file": "src/Splits.fs",
+      "claim": "two clubs with no designation draw no row saying so",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "when neither club has a designation one row says none (Cardinals v Bills) instead of three empty rows"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-nfl-std-tables-record-drops-ties",
+      "file": "src/Tables.fs",
+      "claim": "a club with a tie shows no tie in its record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables NFL: a club with a tie shows it in the record",
+        "Tables NFL: a negative difference keeps its own sign (Commanders -15)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-clash-duplicate-club-allowed",
+      "file": "src/Clash.fs",
+      "claim": "two standings rows for one club are resolved by position",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Clash NFL: two standings rows for one club are Cannot and named, never resolved by position (Bills spelled LAR beside the Rams)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-nfl-stats-sides-reversed",
+      "file": "src/StatsView.fs",
+      "claim": "the two clubs are named in the wrong order",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats card, college football: the four ratings rows in the card's order, each as `Visitor: figure | Home: figure`, with the vendor's credit as their source, beside the two standings notes when the standings were not read; a basketball game and a game that is not a college game get none",
+        "Stats tab, NFL: the season rows name the VISITOR first (NFL is away-at-home) and each club carries its rank of 32 (Chiefs +0.115 (#5), Rams +0.075 (#8) on offense; the lowest EPA allowed is #1 on defense)",
+        "Stats tab, NFL: with the clubs the other way round the order follows the header (Chiefs at home: the Rams are named first), the figures staying with their own club",
+        "Stats tab, NFL: the three key players, each club's leader by attempts or targets, from Next Gen Stats (Mahomes and Stafford, Walker and Williams, Downs and Nacua)",
+        "Stats tab, NFL: where the clubs stand is ESPN's own text for seed, record, home, road, points for and against and streak (Chiefs #5 AFC 8-3, Rams #7 NFC 7-4)"
+      ],
+      "failingCount": 12,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-espn-summary-unknown-letter-accepted",
+      "file": "src/EspnSummary.fs",
+      "claim": "a result letter that is not W, D or L is read as a draw",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a result letter that is not W, D or L (a tie's letter in the NFL is unknown) is an Error naming the value"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-espn-summary-score-negative-accepted",
+      "file": "src/EspnSummary.fs",
+      "claim": "a score may carry a minus sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary, last five: a score that is not whole digits (a decimal, a negative one) is an Error naming the event"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-espn-summary-slate-home-id-from-away-key",
+      "file": "src/Desk.fs",
+      "claim": "the slate's home team id is read from the away key",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Slate row: home_team_id and away_team_id decode into HomeTeamId and AwayTeamId (Spurs 367 v Fulham 370; Rams 14 v Chiefs 12)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-soccer-rates-on-totals",
+      "file": "src/Soccer.fs",
+      "claim": "goals per game is the season total",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Soccer: goals per game and the ranks of the clubs that have played, on the real Premier League table (Spurs 14 in 12 and 11 against: #13 attack, #4 defence; Fulham 12 in 12 and 15 against: #18, #10; Manchester City and Brighton share #1 attack on 2.00; Arsenal and Brighton share #1 defence on 0.77)",
+        "Soccer: goals per game are goals over games PLAYED, not a total (20 goals in 10 games, 2.00 a game, outranks 30 in 20, 1.50 a game, though 30 is the bigger total)",
+        "Goals per game, real captures: each club's goals for and against per game played, with its rank among the clubs that have played and how many that is (Tottenham 1.17 #13 and 0.92 #4 of 20 against Fulham 1.00 #18 and 1.25 #10; Manchester City and Brighton level at 2.00 and both #1; Real Madrid 3.60 #3 and PSG 4.40 #1 of the 36; MLS Chicago 1.88 #7 and Columbus 1.74 #11 of 30)",
+        "Goals per game: clubs level on a rate share a rank, and a club with no game played is not ranked (A and B both 2.00 and 1.00 and #1 of 3; C 0.50 and 2.00 and #3 of 3; D unplayed leaves the ranked count at 3)",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-fpl-xg-truncated-not-rounded",
+      "file": "src/Fpl.fs",
+      "claim": "expected goals are cut to hundredths instead of rounded",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: each club's expected goals (the players' added up, to two places) and goals, with its rank of the 20, on the real capture (Brighton 24.88 is #1 and Coventry 14.35 is #20 on expected goals; Manchester City's 26 goals are #1 and Sunderland's 9 are #20)",
+        "EPL Dossier: clubs are placed by ESPN's table, so the two Manchester clubs reach FPL's MCI and MUN and a game of them reads FPL's numbers (Manchester City 24.30 #3 on xG and 26 goals #1; Manchester United 22.48 #6 and 14 goals #13)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-fpl-epl-fpl-reason-lost",
+      "file": "src/Splits.fs",
+      "claim": "FPL's refusal reason is replaced by a generic one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier: a block that cannot be drawn says why, in its own words (FPL not read yet; FPL refused with the reason; the slate row without team ids; the league table not read; a club ESPN's abbreviation of which FPL has no club for), never a row of blanks",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)",
+        "StatsView.reportWith: the notes for a soccer game's unread feeds come back with its report (a refused FPL file: the three Premier League notes)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-goals-serie-a-heading-wrong",
+      "file": "src/Tables.fs",
+      "claim": "the Serie A table is headed otherwise",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build, the domestic leagues: each real capture is one table in the feed's order with played, signed goal difference, points and goals for-against, the dashed lines where the feed's own notes change, ranked from 1 (the Championship's 24 clubs from Boro, La Liga's 20 from Barcelona, the Bundesliga's 18 from Dortmund, Serie A's 20 from Lazio, Ligue 1's 18 from PSG)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-statssoccer-kept-is-the-nfl-list",
+      "file": "src/StatsView.fs",
+      "claim": "the soccer card keeps the NFL's columns",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: every figure is the one the Dossier draws, the HOME club first (Spurs 11th on 18 points, +3 and 14-11 after 12 games against Fulham 17th on 11, -3 and 12-15; goals a game 1.17 #13 and 0.92 #4 against 1.00 #18 and 1.25 #10; squad xG 16.70 #16 against 17.58 #13)",
+        "Stats tab, Premier League: a refused FPL file is three notes with its reason and the seven table and goals rows still draw (FPL failing does not take ESPN's rows down)",
+        "Stats tab, Premier League: a failed ESPN table is named in the notes for the goals and for each FPL block (which place the clubs through it) and the five standings rows still draw from the page's other read of it",
+        "Stats tab, La Liga: the five table rows and the two goals rows (Barcelona 1st on 42 points, +41 and 58-17 after 15 games at 3.87 goals a game #1 against Osasuna 12th on 16, -10 and 14-24 after 14 at 1.00), and no Premier League row and no note"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-college-cfb-crosschecks-on",
+      "file": "src/Standings.fs",
+      "claim": "the football table is not held to basketball's losses and averages stats, which it does not carry",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College football table, real capture: all 12 teams decode and each is read by stat TYPE with the season's own figures (UTSA 10-2 6-0 at home and 4-2 away, 379-323 for a +56 and a W3 streak; Utah 12-0 with a +238; San Diego St 6-6 with a -58 and an L1)",
+        "College tables are read by stat TYPE, not by name or position: reversing every team's stats list changes nothing, and an edit that does change a figure (UTSA's streak) changes the rows",
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)",
+        "College.tableOf: a body that decodes is Loaded with every team, a failed pull keeps its own words, and a body that does not decode is Failed with the decoder's reason, never an empty table",
+        "College.rowsFor: the table of the game's sport, or why there is none, in its own words (nothing read, this sport not asked for, a failed pull, a sport with no college table)"
+      ],
+      "failingCount": 17,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-college-teamsof-same-id-allowed",
+      "file": "src/College.fs",
+      "claim": "a slate row naming one team id on both sides is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.teamsOf places both teams by ESPN team id, home first, and names what it cannot place (no ids, one id on both sides, a team the table does not hold: the visitor Jarvis Chrstn, team id 2299, in the basketball table)",
+        "The college blocks that cannot be drawn say why in their own words (nothing read, this sport not asked for, a failed pull, a row with no ids, one id twice, a team the table does not hold, named by the slate's name for it), and a sport with no college table draws nothing",
+        "Gate C, college: a gate that cannot be answered says why, never a no (nothing read, this sport not asked for, a failed pull, no ids, one id twice, and a team the table does not hold: the visitor Jarvis Chrstn)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-college-ratings-rank-unmarked",
+      "file": "src/Splits.fs",
+      "claim": "a national net rank is printed with its hash",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings and poll (college basketball): the vendor's conference, net rating and national net rank and ESPN's poll rank, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that, and a side without a poll rank is unranked (synthetic board, the relay's shape)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-college-credit-prefix-off-by-one",
+      "file": "src/Stats.fs",
+      "claim": "the vendor tag starts one character early, at the space before the vendor",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats.sourceTag: the first word of the source, without a trailing comma; a vendor's credit line (\"Data provided by X.\") is tagged with the vendor X, not with \"Data\", and a credit that names no vendor falls back to its first word"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-desk-queryparam-decoded-twice",
+      "file": "src/Desk.fs",
+      "claim": "a value is decoded twice, so an escaped percent sign is read as the escape it spells",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "queryParamFrom decodes once: an escaped percent sign stays a percent sign and its two digits stay as they were"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-zone-tables-first-table-only",
+      "file": "src/Standings.fs",
+      "claim": "only the first table of a feed of several is read, so the second conference has no notes",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Tables.build MLS: 30 teams in two conferences, ranked from 1 within each",
+        "Tables.build MLS: each conference's dashed lines are after 7 (the last Round One place) and after 9 (the last Wild Card place), where that conference's own notes change",
+        "Tables.build MLS: each conference's lines come from that conference's own notes (the West's two Wild Card places rewritten as Round One places leave it one line, after 9, and the East keeps 7 and 9)",
+        "the zones decoder, for a league of several tables, reads each table under the name the feed gives it, in rank order, with the zone ESPN names (MLS: the two conferences, 15 clubs each, 7 Round One places and 2 Wild Card places)",
+        "Splits.standingsFor MLS: rank in the conference, record, goal difference, points and goals for-against (real ESPN capture)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 59
     },
     {
       "id": "venue-reading-serves-only-its-own-name",
@@ -8541,7 +9039,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 35
+      "seconds": 59
     },
     {
       "id": "forecast-card-away-unplayed-unchecked",
@@ -8554,7 +9052,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 61
     },
     {
       "id": "forecast-model-draw-share-moved",
@@ -8569,7 +9067,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 60
     },
     {
       "id": "live-key-for-epl-is-wrong",
@@ -8586,7 +9084,7 @@
       ],
       "failingCount": 8,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 59
     },
     {
       "id": "feed-final-with-one-side-reads-full-time",
@@ -8603,7 +9101,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 59
     },
     {
       "id": "live-answer-told-before-the-kickoff",
@@ -8616,7 +9114,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 60
     },
     {
       "id": "twin-subset-becomes-equality",
@@ -8633,7 +9131,7 @@
       ],
       "failingCount": 33,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 59
     },
     {
       "id": "twin-id-stub-twin-start-ignored",
@@ -8649,7 +9147,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 59
     },
     {
       "id": "other-id-less-game-accepted",
@@ -8663,7 +9161,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 59
     },
     {
       "id": "tonight-weather-date-gate-allows-past-day",
@@ -8676,7 +9174,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 59
     },
     {
       "id": "bc-total-counts-broadcast-games",
@@ -8689,7 +9187,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 59
     },
     {
       "id": "db-brief-ellipsis",
@@ -8702,7 +9200,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 60
     },
     {
       "id": "at-minutes-round-up",
@@ -8715,7 +9213,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 40
+      "seconds": 60
     },
     {
       "id": "ms-team-matches-the-end",
@@ -8728,7 +9226,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 60
     },
     {
       "id": "fieldday-isbefore-is-strict",
@@ -8745,7 +9243,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 60
     },
     {
       "id": "freshness-unparseable-date-is-none",
@@ -8758,7 +9256,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 60
     },
     {
       "id": "lattice-correction-lets-a-lower-score-through",
@@ -8772,7 +9270,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 60
     },
     {
       "id": "canonical-tennis-live",
@@ -8785,7 +9283,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 61
     },
     {
       "id": "canonical-unrecognized-words-are-distinct",
@@ -8798,7 +9296,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 60
     },
     {
       "id": "canonical-suffix-afc-is-dropped",
@@ -8811,7 +9309,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 58
     },
     {
       "id": "epoch-guard-starts-with-no-active-epoch",
@@ -8825,7 +9323,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 60
     },
     {
       "id": "canonical-source-name-aflw",
@@ -8838,7 +9336,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 58
     },
     {
       "id": "canonical-v2-halftime-flag-is-honoured",
@@ -8851,7 +9349,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 37
+      "seconds": 60
     },
     {
       "id": "tonight-palette-evening-dimtext-too-dark",
@@ -8864,7 +9362,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 59
     },
     {
       "id": "tonight-scout-gate-d-marker-case-sensitive",
@@ -8877,7 +9375,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 59
     },
     {
       "id": "tonight-finder-draw-name-not-searched",
@@ -8890,7 +9388,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 60
     },
     {
       "id": "tonight-tables-team-match-is-substring",
@@ -8904,7 +9402,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 59
     },
     {
       "id": "tonight-edition-hero-on-debriefs",
@@ -8917,7 +9415,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 59
     },
     {
       "id": "tonight-calendar-slate-empty-is-a-file",
@@ -8930,7 +9428,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 60
     },
     {
       "id": "tonight-golazo-key-collides",
@@ -8943,7 +9441,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 32
+      "seconds": 59
     },
     {
       "id": "tonight-scout-streaming-counted-with-the-rest",
@@ -8958,7 +9456,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 59
     },
     {
       "id": "tonight-cbb-label-resolves-to-ncaam",
@@ -8971,7 +9469,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 59
     },
     {
       "id": "tonight-draw-refusal-empty-reason",
@@ -8984,7 +9482,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 60
     },
     {
       "id": "tonight-nfl-recent-source-reads-season",
@@ -9000,7 +9498,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 36
+      "seconds": 59
     },
     {
       "id": "tonight-nfl-splits-recent-missing-away-names-home",
@@ -9013,7 +9511,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 30
+      "seconds": 61
     },
     {
       "id": "tonight-nfl-inj-splits-missing-away-names-home",
@@ -9026,7 +9524,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 58
     },
     {
       "id": "tonight-nfl-std-tables-tab-last",
@@ -9039,7 +9537,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 57
     },
     {
       "id": "tonight-nfl-clash-epa-failure-reason-lost",
@@ -9052,7 +9550,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 38
+      "seconds": 58
     },
     {
       "id": "tonight-nfl-stats-no-matchup-standings-failed",
@@ -9066,7 +9564,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 39
+      "seconds": 59
     },
     {
       "id": "tonight-espn-summary-clubs-matched-by-position",
@@ -9080,7 +9578,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 34
+      "seconds": 60
     },
     {
       "id": "tonight-espn-summary-latest-game-is-the-oldest",
@@ -9097,7 +9595,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 60
     },
     {
       "id": "tonight-soccer-table-goals-swapped",
@@ -9114,7 +9612,7 @@
       ],
       "failingCount": 18,
       "restoredClean": true,
-      "seconds": 33
+      "seconds": 60
     },
     {
       "id": "tonight-fpl-negative-decimal-accepted",
@@ -9126,18 +9624,151 @@
         "FPL bootstrap: a body that is not FPL's, or is, but is not whole, is refused with the reason, naming the player where there is one (text that is not a plain decimal, a value below zero, a status or position FPL does not use, a missing field, a fraction where a count belongs, a player on no club, not 20 clubs, a repeated club or player, no players)"
       ],
       "failingCount": 1,
-      "restoredClean": false,
-      "restoreAttempts": 1,
-      "restoreCrashes": [
-        "at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000"
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-fpl-leaders-include-left",
+      "file": "src/Fpl.fs",
+      "claim": "a player who has left can lead his old club",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "FPL, squads: a player who has left (status u) is in his club's season totals, which he did score, and not in its leaders or its flagged list (Gone: 5 goals, 9.00 xG, so the club has 7 goals and 9.30 xG; the leader is Beta on 0.50)",
+        "FPL, squads: a tie at the top is named whole, the player with more minutes first (Alpha 900 and Beta 1000 are level on expected assists 0.30 and on form 4.0)"
       ],
-      "notClean": {
-        "rebuilt": false,
-        "sourceBack": true,
-        "digestBack": false,
-        "tail": "   at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000 |    at FSharp.Compiler.Diagnostics.FSharpDiagnostic.CreateFromException(PhasedDiag"
-      },
-      "seconds": 24
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-fpl-epl-none-above-zero-blank",
+      "file": "src/Splits.fs",
+      "claim": "a club with no leader is a blank cell",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "EPL Dossier, the words the real capture never needs: a club with no player above zero on a measure says \"none above 0\", and a flagged player whose news is empty says \"no reason given\" (a crafted FPL body and a two-club ESPN table)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-soccer-clash-attack-lower-is-better",
+      "file": "src/Clash.fs",
+      "claim": "the best attack is the one that scores the FEWEST",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, soccer, real captures: a top-5 attack against a top-5 defense (strength against strength) or a bottom-5 defense (strength against weakness) is a clash, worded with both ranks and both per-game figures (Man City #1 attack 2.00 against Arsenal's #1 defense 0.77; against Chelsea's #16 defense 1.85)",
+        "Gate C, soccer: when both directions qualify the stronger kind wins, then the smaller rank sum, then the home side (Barcelona v Real Madrid names Barcelona's attack, the #1 against the #1; Liverpool v Brighton names Liverpool's #5 attack against Brighton's #1 defense)",
+        "Gate C, soccer: a matchup with no top-5 attack meeting a top-5 or bottom-5 defense is a defined NO (Arsenal v Bournemouth; Barcelona v Betis; Lazio v Juventus; Chicago v Columbus; Real Madrid v PSG)",
+        "Gate C, soccer: a clash over only five games is reported when a side is an outlier (Real Madrid's #3 attack in the UEFA league phase, 3.60 a game against Como's #4 defense and Villarreal's #33), whatever the game count",
+        "Gate C, soccer: the early-season guard, both sides of its `or` (six clubs on a spread of rates: over five games the best attack against the worst defense is NOT a clash, no side being an outlier; over ten games it is)"
+      ],
+      "failingCount": 8,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-statssoccer-flags-are-the-names",
+      "file": "src/StatsView.fs",
+      "claim": "the card carries the full flagged list rather than a count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Stats tab, Premier League: a game with every feed read has thirteen matchup rows in the card's order (where the clubs stand, goals per game, squad numbers, key players, the FPL flag counts) and no note",
+        "Stats tab, Premier League: the flag row COUNTS each club's FPL flags by FPL's own status words, the names staying in the Dossier (Spurs 5 injured and Fulham 4; Hull 5 injured, 5 doubtful and 1 suspended against Ipswich with none)",
+        "Stats tab, Premier League: the squad rows are credited to FPL with the ranking they carry, and the goals rows to the ESPN table with what its rank means",
+        "StatsView.reportWith: for a Premier League game the payload's own rows come first and the thirteen soccer rows follow them, with nothing lost from either, and the NFL path adds none"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-college-diff-vs-points-unchecked",
+      "file": "src/Standings.fs",
+      "claim": "ESPN's point difference must be points for minus points against",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-college-unplayed-counted-in-rank",
+      "file": "src/College.fs",
+      "claim": "a team with no games is left out of the ranking",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "College.ratesOf: teams level on a rate share a rank and the next team's rank skips (a copy of Utah under a new id: both #1 for, Boise St #3), and a team with no games has no rate (a row built with 0 played is refused by name, and left out of the count)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-college-gate-defence-is-points-for",
+      "file": "src/Clash.fs",
+      "claim": "a team's defense is its points against per game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Gate C, college, real captures: a top-5 offense meets a top-5 defense (strength against strength) or a bottom-5 one (strength against weakness) and is worded with both ranks and both per-game figures; when both directions qualify the stronger kind wins (Texas Tech's #4 offense at Utah's #5 defense, not Utah's #1 offense against Texas Tech's #8 defense); and a lone outlier clashes before ten games (Tennessee St's #1 offense, 6 games played)",
+        "Gate C, college: no top-5 offense meeting a top-5 or bottom-5 defense is a defined NO, including at the edge (Liberty's #5 offense against Jax State's #6 defense: five teams are worse, so it is not bottom-5), and including a pair whose ranks would clash if the early-season guard did not stop it (Columbia's #4 offense against New Haven's #1 defense, nine games each and no outlier)",
+        "Scout.gateClashFor: a college game reads the college feed, with the clash text when it qualifies, a defined no when it does not, and Unanswerable (never a no) when the table was not read; the NBA feed does not judge a college game",
+        "Scout.gatesWith: the college feed in the Feeds record reaches Gate C for a college game"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-espn-summary-college-basketball-under-football",
+      "file": "src/EspnSummary.fs",
+      "claim": "the college basketball summary is read under the football sport segment",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "ESPN summary: the sports it is read for, each through its probed league (the NFL, college football and men's college basketball, and seven soccer leagues; not the NBA, the NHL, the lower EFL divisions or the cups)",
+        "ESPN summary: the college routes keep the hyphens in the league (the relay's allow-list admits them since field-relay-nba a83179e), and the event id is the slate row's"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-cfb-positive-sign-dropped",
+      "file": "src/Cfb.fs",
+      "claim": "an SP+ rating or FPI above zero is printed without its plus sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Ratings (college football): the vendor's Elo, SP+ rating, SP+ rank and FPI, each beside its team, with the vendor's credit line as the source; a side the vendor has no team for says so, a value the vendor did not send says that (synthetic board, the relay's shape)",
+        "Stats card, college football: the four ratings rows in the card's order, each as `Visitor: figure | Home: figure`, with the vendor's credit as their source, beside the two standings notes when the standings were not read; a basketball game and a game that is not a college game get none"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "uefa-card-semi-final-is-a-final",
+      "file": "src/CardForecast.fs",
+      "claim": "a semi-final is a two-legged round and is priced; only the final is refused by its note",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "UEFA card with a final note is refused as KnockoutTie on a finished table; a semi-final note is priced"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
     },
     {
       "id": "tiebreak-not-distinguished",
