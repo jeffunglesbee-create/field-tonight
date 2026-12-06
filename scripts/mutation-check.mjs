@@ -109,6 +109,7 @@ const selfTest = () => {
     if (!threw) bad.push(`applyOnce must refuse: ${name}`)
   }
   eq('NO TEETH rows are red too, the harness self-test rows are not', failingRows('NO TEETH  toothless\nFAIL      broken\nNO TEETH  a real row\nPASS  x'), ['a real row'])
+  eq('a THREW row is red too: a predicate that raised is a failing row, so its mutation is CAUGHT and not CRASHED (2026-12-06)', failingRows('THREW     a raising row\n          → the predicate raised an exception instead of answering: boom\nPASS  x'), ['a raising row'])
   eq('a compiler crash is recognised, an F# error is not', [isCompilerCrash('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'), isCompilerCrash('error FS0001: type mismatch')], [true, false])
   // what a failed build leaves as evidence (2026-12-02: a restore build crashed and the record kept two stack frames and no message)
   const crashOut = 'Fable: starting\nerror FSHARP: internal error: Object reference not set to an instance of an object. (code 193)\n   at FSharp.Compiler.A in a.fs:line 1\n   at FSharp.Compiler.B in b.fs:line 2\n   at FSharp.Compiler.C in c.fs:line 3'

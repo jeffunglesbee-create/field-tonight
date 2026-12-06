@@ -48,7 +48,7 @@ export const stopLine = (id, rec) => {
 
 /** The names of the red rows in the suite's output: FAIL (the predicate did not hold) and NO TEETH (it also held on the input that must fail). Both are red. */
 export const failingRows = output =>
-  String(output).split('\n').map(l => l.replace(/\x1b\[[0-9;]*m/g, '')).filter(l => /^(FAIL|NO TEETH)\s/.test(l)).map(l => l.replace(/^(FAIL|NO TEETH)\s+/, '').trim()).filter(n => !HARNESS_ROWS.has(n))
+  String(output).split('\n').map(l => l.replace(/\x1b\[[0-9;]*m/g, '')).filter(l => /^(FAIL|NO TEETH|THREW)\s/.test(l)).map(l => l.replace(/^(FAIL|NO TEETH|THREW)\s+/, '').trim()).filter(n => !HARNESS_ROWS.has(n))
 
 /** The verdict for one mutation. Pure.
  *  built:        the compile succeeded

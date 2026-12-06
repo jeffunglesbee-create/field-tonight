@@ -9795,5 +9795,50 @@ export const MUTATIONS = [
   "replace": "        \" · 90 min, this leg only\"\n",
   "caughtBy": "UEFA knockout leg (both clubs on the finished count)",
   "origin": "field-laboratory"
+ },
+ {
+  "id": "verify-run-lets-a-throw-escape",
+  "file": "src/Verify.fs",
+  "claim": "a predicate that raises is a Threw verdict on its row and does not end the suite",
+  "find": "    try\n        judge c\n    with ex ->\n        Threw ex.Message\n",
+  "replace": "    judge c\n",
+  "caughtBy": "a predicate that raises on the input that must hold is THREW",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "verify-a-throw-counts-as-held",
+  "file": "src/Verify.fs",
+  "claim": "a predicate that raises is a failure, never a pass",
+  "find": "        Threw ex.Message\n",
+  "replace": "        Held\n",
+  "caughtBy": "is THREW, with its message",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "verify-threw-drops-the-exception-message",
+  "file": "src/Verify.fs",
+  "claim": "a Threw verdict carries the exception's own message",
+  "find": "        Threw ex.Message\n",
+  "replace": "        Threw \"\"\n",
+  "caughtBy": "is THREW, with its message",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "verify-threw-is-labelled-as-a-pass",
+  "file": "src/Verify.fs",
+  "claim": "a Threw verdict prints its own label, THREW, and never PASS",
+  "find": "    | Threw _ -> \"THREW\"\n",
+  "replace": "    | Threw _ -> \"PASS\"\n",
+  "caughtBy": "THREW has its own label",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "verify-threw-detail-drops-the-message",
+  "file": "src/Verify.fs",
+  "claim": "the detail line of a Threw verdict names the exception's message",
+  "find": "instead of answering: %s\" message\n",
+  "replace": "instead of answering: %s\" \"\"\n",
+  "caughtBy": "THREW has its own label",
+  "origin": "field-laboratory"
  }
 ]
