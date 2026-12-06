@@ -9678,5 +9678,122 @@ export const MUTATIONS = [
   "replace": "Decode.field \"children\" (Decode.list table |> Decode.map (List.truncate 1))",
   "caughtBy": "reads each table under the name the feed gives it",
   "origin": "field-tonight"
+ },
+ {
+  "id": "uefa-knockout-final-is-priced",
+  "file": "src/Forecast.fs",
+  "claim": "a final stage is refused: the pre-registered verdict covered two-legged ties and reported the three finals apart",
+  "find": "    | KnockoutFinal -> NoForecast KnockoutTie\n    | LeaguePhase | KnockoutLeg ->\n",
+  "replace": "    | LeaguePhase | KnockoutLeg | KnockoutFinal ->\n",
+  "caughtBy": "UEFA final stage is refused with KnockoutTie",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-knockout-leg-carries-the-league-method",
+  "file": "src/Forecast.fs",
+  "claim": "a knockout leg's row carries the knockout method statement, so a stored line says which table it was priced from",
+  "find": "        let methodText = if stage = KnockoutLeg then UEFA_KNOCKOUT_METHOD else UEFA_METHOD\n",
+  "replace": "        let methodText = UEFA_METHOD\n",
+  "caughtBy": "UEFA knockout leg row carries the knockout method statement",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-knockout-method-drops-the-ninety-minutes",
+  "file": "src/Forecast.fs",
+  "claim": "the knockout method statement says the line is 90 minutes of one leg, not who advances",
+  "find": "    + \": knockout leg, 90 minutes of this leg only, frozen end-of-league-phase table,",
+  "replace": "    + \": knockout leg, frozen end-of-league-phase table,",
+  "caughtBy": "UEFA knockout method statement keeps the uefa-table-v1 tag",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-knockout-home-advantage-moved",
+  "file": "src/Forecast.fs",
+  "claim": "a leg is priced at the pre-registered home edge 1.34, the same constant as the league phase",
+  "find": "let private UEFA_HOME_ADVANTAGE = 1.34\n",
+  "replace": "let private UEFA_HOME_ADVANTAGE = 1.35\n",
+  "caughtBy": "UEFA knockout leg three-way for worked fixtures",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-final-note-is-priced",
+  "file": "src/CardForecast.fs",
+  "claim": "a card whose note names the final carries no line",
+  "find": "                if isUefaLeaguePhaseSport game.Sport && hasFinalNote game then\n",
+  "replace": "                if isUefaLeaguePhaseSport game.Sport && hasFinalNote game && false then\n",
+  "caughtBy": "UEFA card with a final note is refused as KnockoutTie",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-semi-final-is-a-final",
+  "file": "src/CardForecast.fs",
+  "claim": "a semi-final is a two-legged round and is priced; only the final is refused by its note",
+  "find": "        s.Contains \"final\" && not (s.Contains \"semi\") && not (s.Contains \"quarter\")\n",
+  "replace": "        s.Contains \"final\" && not (s.Contains \"quarter\")\n",
+  "caughtBy": "a semi-final note is priced",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-quarter-final-is-a-final",
+  "file": "src/CardForecast.fs",
+  "claim": "a quarter-final is a two-legged round and is priced; only the final is refused by its note",
+  "find": "        s.Contains \"final\" && not (s.Contains \"semi\") && not (s.Contains \"quarter\")\n",
+  "replace": "        s.Contains \"final\" && not (s.Contains \"semi\")\n",
+  "caughtBy": "a quarter-final there is priced",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-leg-priced-past-the-finished-table",
+  "file": "src/CardForecast.fs",
+  "claim": "a leg is priced from EXACTLY the finished league-phase table: more matches played means the feed moved past it",
+  "find": "                let finished (r: TableRow) = r.Played = maxLeagueMatches\n",
+  "replace": "                let finished (r: TableRow) = r.Played >= maxLeagueMatches\n",
+  "caughtBy": "UEFA card past the finished table",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-mixed-pair-is-priced-as-a-leg",
+  "file": "src/CardForecast.fs",
+  "claim": "a leg needs BOTH clubs on the finished table; one finished and one short is not the pair the rule priced",
+  "find": "                    if finished home && finished away then Some KnockoutLeg\n",
+  "replace": "                    if finished home || finished away then Some KnockoutLeg\n",
+  "caughtBy": "UEFA pair with one club on the finished count",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-knockout-note-on-a-mid-league-table-is-priced",
+  "file": "src/CardForecast.fs",
+  "claim": "a knockout note on a table still mid-league-phase is refused, not priced as a league-phase match",
+  "find": "                    elif midLeague home && midLeague away && not (hasKnockoutNote game) then Some LeaguePhase\n",
+  "replace": "                    elif midLeague home && midLeague away then Some LeaguePhase\n",
+  "caughtBy": "UEFA card with a knockout note on a table still mid-league-phase",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-leg-is-staged-as-league-phase",
+  "file": "src/CardForecast.fs",
+  "claim": "a finished-table pair is staged as a knockout leg, which is what makes its row carry the leg method",
+  "find": "                    if finished home && finished away then Some KnockoutLeg\n",
+  "replace": "                    if finished home && finished away then Some LeaguePhase\n",
+  "caughtBy": "UEFA knockout leg carries the knockout method statement in data-method",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-leg-text-drops-the-ninety-minutes",
+  "file": "src/CardForecast.fs",
+  "claim": "a leg's card text says the line is 90 minutes of this leg, so three percentages on a tie are not read as who advances",
+  "find": "        if m.Method = UEFA_KNOCKOUT_METHOD then \" · 90 min, this leg only\" else \"\"\n",
+  "replace": "        \"\"\n",
+  "caughtBy": "says it is 90 minutes of this leg",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "uefa-card-league-phase-text-claims-a-leg",
+  "file": "src/CardForecast.fs",
+  "claim": "a league-phase card does not say it is one leg of a tie",
+  "find": "        if m.Method = UEFA_KNOCKOUT_METHOD then \" · 90 min, this leg only\" else \"\"\n",
+  "replace": "        \" · 90 min, this leg only\"\n",
+  "caughtBy": "UEFA knockout leg (both clubs on the finished count)",
+  "origin": "field-laboratory"
  }
 ]
