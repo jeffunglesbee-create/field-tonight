@@ -110,6 +110,7 @@ const selfTest = () => {
   }
   eq('NO TEETH rows are red too, the harness self-test rows are not', failingRows('NO TEETH  toothless\nFAIL      broken\nNO TEETH  a real row\nPASS  x'), ['a real row'])
   eq('a THREW row is red too: a predicate that raised is a failing row, so its mutation is CAUGHT and not CRASHED (2026-12-06)', failingRows('THREW     a raising row\n          → the predicate raised an exception instead of answering: boom\nPASS  x'), ['a raising row'])
+  eq('a crash that leaves only the compiler\'s own stack frame is recognised, an ordinary stack line is not (2026-12-06)', [isCompilerCrash('at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000'), isCompilerCrash('error FS0001: type mismatch\n   at Tonight.Suite.all() in src/Suite.fs:line 12')], [true, false])
   eq('a compiler crash is recognised, an F# error is not', [isCompilerCrash('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'), isCompilerCrash('error FS0001: type mismatch')], [true, false])
   // what a failed build leaves as evidence (2026-12-02: a restore build crashed and the record kept two stack frames and no message)
   const crashOut = 'Fable: starting\nerror FSHARP: internal error: Object reference not set to an instance of an object. (code 193)\n   at FSharp.Compiler.A in a.fs:line 1\n   at FSharp.Compiler.B in b.fs:line 2\n   at FSharp.Compiler.C in c.fs:line 3'
@@ -166,16 +167,19 @@ const selfTest = () => {
     // a build that crashes on chosen invocations (counted from the mutation's first build): what a retried or a failed build leaves behind, for the mutated build and for the restore build
     writeFileSync(join(dir, 'build-flaky.mjs'), [
       "import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'node:fs'",
-      "const on = JSON.parse(readFileSync('crash-plan.json', 'utf8')).on",
+      "const plan = JSON.parse(readFileSync('crash-plan.json', 'utf8'))",
+      "const on = plan.on",
       "const n = Number(readFileSync('count.txt', 'utf8')) + 1",
       "writeFileSync('count.txt', String(n))",
-      "if (on.includes(n)) { console.log('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'); console.log('   at FSharp.Compiler.Fake in nowhere.fs:line ' + n); process.exit(1) }",
+      "if (on.includes(n)) { if (!plan.framesOnly) console.log('error FSHARP: internal error: Object reference not set to an instance of an object. (code 193)'); console.log('   at FSharp.Compiler.Fake in nowhere.fs:line ' + n); process.exit(1) }",
       "mkdirSync('out', { recursive: true }); copyFileSync('src.txt', 'out/x.js')", ''].join('\n'))
-    const flaky = crashOn => { writeFileSync(join(dir, 'crash-plan.json'), JSON.stringify({ on: crashOn })); writeFileSync(join(dir, 'count.txt'), '0'); return { ...ctx, buildCmd: 'node build-flaky.mjs' } }
+    const flaky = (crashOn, framesOnly = false) => { writeFileSync(join(dir, 'crash-plan.json'), JSON.stringify({ on: crashOn, framesOnly })); writeFileSync(join(dir, 'count.txt'), '0'); return { ...ctx, buildCmd: 'node build-flaky.mjs' } }
     const rA = runMutation(flaky([1]), entry('mutated-build-crashes-once', 'beta', 'BAD'))
     eq('crash evidence: a mutated build that crashed once is retried, and says so', [rA.verdict, rA.buildRetried, rA.buildAttempts, rA.buildCrashes?.length, /internal error/.test(rA.buildCrashes?.[0] ?? ''), rA.restoredClean, rA.restoreAttempts], ['CAUGHT', true, 2, 1, true, true, undefined])
     const rB = runMutation(flaky([2]), entry('restore-build-crashes-once', 'beta', 'BAD'))
     eq('crash evidence: a restore build that crashed once is retried, and says so', [rB.verdict, rB.buildRetried, rB.restoreAttempts, rB.restoreCrashes?.length, /internal error/.test(rB.restoreCrashes?.[0] ?? ''), rB.restoredClean], ['CAUGHT', undefined, 2, 1, true, true])
+    const rD = runMutation(flaky([2], true), entry('restore-build-crash-leaves-only-stack-frames', 'beta', 'BAD'))   // the 2026-12-06 shape: the compiler's own stack frame and no "internal error" line
+    eq('crash evidence: a restore build whose crash leaves only the compiler\'s own stack frames is retried and recovers (it was not, and the run stopped)', [rD.verdict, rD.restoreAttempts, rD.restoreCrashes?.length, rD.restoredClean, /at FSharp\.Compiler\./.test(rD.restoreCrashes?.[0] ?? '')], ['CAUGHT', 2, 1, true, true])
     const rC = runMutation(flaky(Array.from({ length: BUILD_ATTEMPTS }, (_, i) => i + 2)), entry('restore-build-crashes-every-attempt', 'beta', 'BAD'))   // invocation 1 is the mutated build; the restore build crashes on every attempt it is allowed
     eq('crash evidence: a restore build that crashes on every attempt keeps every attempt\'s head and is not clean', [rC.restoredClean, rC.restoreAttempts, rC.restoreCrashes?.length, (rC.restoreCrashes ?? []).every(h => /internal error/.test(h ?? '')), rC.notClean?.rebuilt, rC.notClean?.sourceBack, stopLine('c', rC).includes(`attempt ${BUILD_ATTEMPTS}: `)], [false, BUILD_ATTEMPTS, BUILD_ATTEMPTS, true, false, true, true])
     eq('crash evidence: the source is byte-identical even when the restore build never succeeded', readFileSync(join(dir, 'src.txt'), 'utf8'), before)

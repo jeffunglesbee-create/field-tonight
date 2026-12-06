@@ -1,6 +1,6 @@
 # CC-CMD-2026-12-03 — The compiler crash in the mutation run: record what it looks like, then decide from the record
 
-**Status:** Task 1 is BUILT (field-tonight `main`, `d9186a4`, the commit that adds `failureHead`; its outbox entry is `outbox/cc-session-2026-12-03-compiler-crash-evidence.md`, which holds the proof). Task 1b is BUILT (`c42d051`, the commit that adds `runExitStatus` and `scripts/proof-engine-main.mjs`; its outbox entry is `outbox/cc-session-2026-12-03-engine-exit-status.md`). Tasks 2 and 3 WAIT, each with its unblock criteria in section 3. Filed 2026-12-03 from the owner's "run it" (`mutation-run` run 46988985363), as the second CC-CMD for the item that run left open (Rule 87.4).
+**Status:** Task 1 is BUILT (field-tonight `main`, `d9186a4`, the commit that adds `failureHead`; its outbox entry is `outbox/cc-session-2026-12-03-compiler-crash-evidence.md`, which holds the proof). Task 1b is BUILT (`c42d051`, the commit that adds `runExitStatus` and `scripts/proof-engine-main.mjs`; its outbox entry is `outbox/cc-session-2026-12-03-engine-exit-status.md`). Task 2 is BUILT 2026-12-06 by its rule (b) (section 6; the retry is built and proven against the 2026-12-06 crash shape on the engine's fake compiler, and has not yet met a real crash). Task 3 WAITS, with its unblock criteria in section 3. Filed 2026-12-03 from the owner's "run it" (`mutation-run` run 46988985363), as the second CC-CMD for the item that run left open (Rule 87.4).
 **Targets:** `jeffunglesbee-create/field-tonight`: `scripts/mutation-check.mjs`, `scripts/mutation-lib.mjs`, `scripts/mutation-merge.mjs` (Task 1); `.github/workflows/` (Task 3 only).
 **Governance:** field-tonight `CLAUDE.md`; BUILD-ON-A. Searched before filing, by content, not title: `grep -rln "FableError\|compiler crash\|Object reference not set\|buildAttempts\|buildRetried\|not provably clean" docs outbox scripts` finds only outbox session documents (`cc-session-2026-11-27-mutation-harness.md`, `cc-session-2026-12-01-ci-red-since-phase-d.md`, this week's two) and the engine itself: no CC-CMD covers it, so nothing is added to an existing one. Rulings read: `cc-session-2026-12-01-ci-red-since-phase-d.md` raised `BUILD_ATTEMPTS` from 2 to 3 and called it "a mitigation of a flake ... not a fix of the crash", and said that if the crash shows up in `verify` again "it gets that bisect". Nothing here undoes that.
 
@@ -44,3 +44,24 @@ Task 1: the self-test and gate artifacts above, and a `mutation-run` log in whic
 ## 5. Not decided here
 
 Whether to spend the runner time on the A/B. At the observed rate (a stop in 2 of the 6 sharded runs from 46686938123 on: 46686938123 and 46988985363 each stopped on their first attempt; 46706026481, 46719447698, 46731198786 and 46747782341 did not; today's stop cost one shard's re-run of 35.3 min), the A/B costs more than the stops it would prevent for some time; that trade is the owner's to call once Task 1 has put numbers behind it.
+
+## 6. Addendum 2026-12-06: the first restore-build events the evidence recorded (Task 2 unblocked, and applied by rule (b))
+
+Task 2's unblock criterion ("a `mutation-run` record or log carries a restore-build event: a `STOP` with heads") was met by `mutation-run` 47600276194, attempt 1 (dispatched 2026-12-06 on the session branch for the UEFA knockout-leg port). Read from the jobs' logs with `gh api repos/jeffunglesbee-create/field-tonight/actions/jobs/<id>/logs` (the artifact host is still 403 through the egress proxy; the log is what the harness's new line prints to):
+
+| shard | job | stopped after | the `STOP` line | the recorded head |
+|---|---|---|---|---|
+| 14/21 | 145926687238 | `at-overtime-clock-words` | `restore build FAILED after 1 attempt(s), source back true, output back false` | `at FSharp.Compiler.CompilerDiagnostics.PhasedDiagnostic.FormatCore(PhasedDiagnostic x, Boolean flattenErrors, Boolean suggestNames) in /home/dev/Projects/fsharp/src/Compiler/Driver/CompilerDiagnostics.fs:line 2000` |
+| 20/21 | 145926687257 | `tonight-fpl-negative-decimal-accepted` | the same | the same |
+
+Both shards succeeded on the re-run (attempt 2: jobs 14/21 and 20/21 `success`, read with `gh api .../runs/47600276194/attempts/2/jobs`).
+
+**What that measures, against the three premises (Rule 100):**
+
+- **P2 holds** for these two events. `restoreAttempts` was 1 (the `STOP` line says "after 1 attempt(s)") and the head is a stack frame that `isCompilerCrash` did not match: `isCompilerCrash(head)` returned `false` on the head text above (a `node` call into `scripts/mutation-lib.mjs`, 2026-12-06), and `failureHead` prefers a line that matches the crash pattern over any other line, so a head that is only a frame means no line of the output matched. The retry loop's condition is `isCompilerCrash(r.out)`, so none was attempted. (The head is the harness's pick of the output, not the output; the full text is still not recorded.)
+- **P1 is not tested**: no restore build has had a second attempt yet. A restore that recovered on a whole-shard re-run says nothing about an in-place retry.
+- **P3 is not touched.** The SDK band was not varied.
+
+**Rule (b) applied, the same day (this repository, `scripts/mutation-lib.mjs`):** `isCompilerCrash` also matches `at FSharp.Compiler.` (a stack frame of the compiler's own code, which an F# error about the source never contains). Two rows in the engine's self-test: the unit row (the head above is a crash, an ordinary `at Tonight.Suite...` stack line is not) and an engine case on the fake compiler whose restore build crashes once with ONLY that frame and no "internal error" line, which must be retried and must recover. Both were broken on purpose, by taking the new pattern out: the unit row printed `got [false,false] want [true,false]` and the engine case printed `got ["CAUGHT",1,1,false,true] want ["CAUGHT",2,1,true,true]` (one attempt, tree not clean: the 2026-12-06 stop, reproduced on the fake), and both are green with it.
+
+**Still waiting (and not claimed):** that a REAL restore crash now recovers in place. Unblocked by the next `mutation-run` that records a retried build (`restoreAttempts` above 1 in a record, or the retry line in a shard log). If a restore build then crashes on every attempt with the same head, rule (a) applies (a deeper clean of `obj/` as well as `build/`), and P1 is no longer a premise. Task 3 (the SDK A/B) is unchanged.

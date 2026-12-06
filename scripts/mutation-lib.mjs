@@ -20,7 +20,8 @@ export const applyOnce = (source, find, replace) => {
 export const HARNESS_ROWS = new Set(['broken', 'toothless'])
 
 /** The Fable compiler crashed in 1 of 400 builds in field-laboratory (a null reference inside the compiler, not an F# error in the source): a build that says so is retried once. */
-export const isCompilerCrash = output => /internal error: Object reference not set|FableError|System\.NullReferenceException/.test(String(output))
+/** `at FSharp.Compiler.` is a stack frame of the compiler's OWN code: it appears in a build's output only when the compiler itself threw, never in an F# error about the source. Added 2026-12-06 because two restore builds in `mutation-run` 47600276194 (shards 14/21 and 20/21) failed with a crash whose recorded head was only that frame (`PhasedDiagnostic.FormatCore`, `CompilerDiagnostics.fs:line 2000`) and no "internal error" line, so the old pattern did not match, no retry happened (`restoreAttempts` 1) and each run stopped (docs/CC-CMD-2026-12-03-mutation-compiler-crash-evidence.md, Task 2 rule (b)). */
+export const isCompilerCrash = output => /internal error: Object reference not set|FableError|System\.NullReferenceException|\bat FSharp\.Compiler\./.test(String(output))
 
 /** The first thing worth reading in a failed build's output: the line that carries the compiler's crash and the two after it, else the first error line, else the first line; on one line,
  *  at most 300 characters. Kept for every failed attempt, because a crash kept only as its stack frames cannot be told from any other failure (the 2026-12-02 stop recorded two frames and no message). */
