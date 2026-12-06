@@ -1,6 +1,6 @@
 # CC-CMD-2026-12-02 — College basketball in the live-attention and comeback words (field-tonight)
 
-**Status:** READY TO BUILD, NOT BUILT. Filed 2026-12-02 as the second CC-CMD for what the CBB build deferred (Rule 87.4); the first is `CC-CMD-2026-12-02-cbb-team-colours.md`.
+**Status:** BUILT in e86abb6, with its Rule 90 coverage added 2026-12-06 (see "Status addendum 2026-12-06" at the end; the sharded-run record is the one open item). Filed 2026-12-02 as the second CC-CMD for what the CBB build deferred (Rule 87.4); the first is `CC-CMD-2026-12-02-cbb-team-colours.md`.
 **Target:** `jeffunglesbee-create/field-tonight` only (`src/Attention.fs`, `src/Stats.fs`, `src/Suite.fs`, `scripts/mutations.mjs`, `scripts/render-check.mjs`).
 **Governance:** field-tonight CLAUDE.md; BUILD-ON-A (the owner's 2026-12-02 CBB plan is cards, ESPN poll rank, conference and net rating, credit line; picks, odds, debriefs and logos are deferred by the owner, and this is none of those).
 
@@ -23,3 +23,15 @@ Neither is a defect that shows a false value: both are a game the page says less
 ## 3. Done condition (an artifact)
 
 `node scripts/render-check.mjs` passes its new CBB attention check; `node build/VerifyMain.js` holds with the new rows; `outbox/mutation-latest.json` records the new entries CAUGHT from a sharded run; and `outbox/` holds the margin distribution that the chosen number rests on.
+
+## Status addendum 2026-12-06 (BUILD-ON-A: added here, not filed again)
+
+| Task | State | Evidence |
+|---|---|---|
+| 0 probe | Done: the CBB branch sits in `Attention.fs` (`isCloseLate`) and `Stats.fs` (`comebackTextFor`) since e86abb6. | the two files |
+| 1 margin distribution from the archive, at least a week | DONE 2026-12-06: the relay's archive table `cbb_games` (D1 `field-archive`, read through the Cloudflare tool, read-only, no ESPN call) holds 324 finals dated 2026-12-01 to 2026-12-07 with both scores. Margin of the final: within 5 points 76 (23.5%), within 8 points 120 (37.0%), median 11. That is the FINAL margin, not the margin at the H2 or overtime moment the rule reads, so it says how often a game ends close, not how often one is close late. The five-point margin and "H2 or overtime" stay the labelled choice the CC-CMD allows; the distribution shows five is a margin a fifth of CBB games end inside, which is the NBA's order of size. | `outbox/cc-session-2026-12-06-cbb-rule90-and-card-checks.md` has the full histogram |
+| 2 build: Suite rows with counterexamples | DONE 2026-12-06: e86abb6's one row held two claims with a weak counterexample; it is now two enumerated-case rows (six clock and margin cases; four thresholds). | `src/Suite.fs` |
+| 2 build: mutations, each caught | DONE 2026-12-06: `tonight-attention-cbb-branch-dropped`, `-margin-widened`, `-overtime-dropped`, `-first-half`, `tonight-stats-cbb-falls-to-the-default`, each CAUGHT on the named row in a local run of the 14 new ids. | |
+| 2 build: render-check, a live CBB card inside the margin appears in the attention strip and one outside does not | DONE 2026-12-06: two checks in section AH (inside five in H2: FIRE, "Close late", Duke named; twelve apart in H2 and five apart in H1: not). Each broken on purpose (branch dropped, first half counted, margin fifteen). | |
+| Done condition: `outbox/mutation-latest.json` records the new ids CAUGHT from a sharded run | OPEN until the covering `mutation-run.yml` run lands its record (named in the outbox entry). | |
+

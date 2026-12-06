@@ -1551,12 +1551,12 @@ const main = async () => {
   // conference set are drawn, each with its values line and the credit line once on the group; and that when the values cannot be read NO CBB card is drawn and the status line says why (no fallback slate).
   {
     const board = (cbbd, games) => ({ sport: 'cbb', date: DAY, games, count: games.length, source: 'espn-wc', ...(cbbd ? { cbbd } : {}), ts: 1 })
-    const side = (poll, vals, attached = true) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, ...(attached ? { cbbd: vals } : {}) })
+    const side = (poll, vals, attached = true, colours = null) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, ...(attached ? { cbbd: vals } : {}), ...(colours ?? {}) })
     const v = (conference, netRating, netRank) => ({ conference, netRating, netRank })
     const ev = (id, home, away) => ({ id: `espn:${id}`, espnEventId: id, sport: 'cbb', league: 'NCAAM', state: 'pre', periodLabel: 'NS', home, away })
     const attached = { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 8, joined: 6 }
     const games = [
-      ev('401900001', side(3, v('ACC', 26.1, 4)), side(99, v('America East', -3.4, 210))),
+      ev('401900001', side(3, v('ACC', 26.1, 4), true, { color: '003087', alternateColor: 'ffffff' }), side(99, v('America East', -3.4, 210), true, { color: 'bf1a2f', alternateColor: '000000' })),
       ev('401900002', side(99, v('Big South', -8.0, 300)), side(99, v('Horizon', -5.5, 250))),
       ev('401900003', side(99, null), side(99, v('Mountain West', 9.2, 60))),
       ev('401900004', side(99, v('Big Ten', 12.0, 40)), side(99, v('SEC', 11.5, 44)))]
@@ -1573,9 +1573,10 @@ const main = async () => {
         const cards = [...document.querySelectorAll('.desk-card')]
         const cbbCard = t => cards.find(c => c.textContent.includes(t))
         const line = t => cbbCard(t)?.querySelector('.desk-card__cbb')?.textContent ?? null
+        const tints = t => [...(cbbCard(t)?.querySelectorAll('.desk-card__teams .desk-card__team') ?? [])].map(s => ({ text: s.textContent, light: s.getAttribute('data-tint-light'), dark: s.getAttribute('data-tint-dark') }))
         return { headings: [...document.querySelectorAll('.sport-group__title')].map(h => h.textContent), status: document.getElementById('decode-status')?.textContent ?? '', state: document.getElementById('decode-status')?.getAttribute('data-state'),
           credits: [...document.querySelectorAll('.sport-group__credit')].map(c => ({ text: c.textContent, inCbb: c.closest('section')?.getAttribute('data-sport') })),
-          drawn: ['Duke', 'Furman', 'Wagner', 'Michigan', 'Ghost'].map(t => !!cbbCard(t)), duke: line('Duke'), wagner: line('Wagner'), michigan: line('Michigan'), furman: line('Furman'),
+          drawn: ['Duke', 'Furman', 'Wagner', 'Michigan', 'Ghost'].map(t => !!cbbCard(t)), duke: line('Duke'), dukeTints: tints('Duke'), michiganTints: tints('Michigan'), wagnerTints: tints('Wagner'), wagner: line('Wagner'), michigan: line('Michigan'), furman: line('Furman'),
           cards: cards.length, banner: !document.getElementById('failure-banner')?.hidden }
       })
       const asked = F.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cbb'))
@@ -1592,7 +1593,34 @@ const main = async () => {
     check('a CBB card carries its values line: away side first, conference, net rating rounded to one decimal with its sign and rank, ESPN\'s poll rank where a side is ranked',
       A.duke === 'Hartford: America East · net rating -3.4 (rank 210)  |  Duke: ACC · net rating +26.1 (rank 4) · No. 3', JSON.stringify(A.duke))
     check('a side the vendor has no team for contributes nothing (the Wagner side is blank, the Boise State side is read) and an unranked side shows no poll rank', A.wagner === 'Boise State: Mountain West · net rating +9.2 (rank 60)' && A.michigan === 'Auburn: SEC · net rating +11.5 (rank 44)  |  Michigan: Big Ten · net rating +12.0 (rank 40)', JSON.stringify({ w: A.wagner, m: A.michigan }))
+    // The tint comes from the BOARD's own colours (the relay's `color` and `alternateColor`), side by side in the card's own order (away first), not from a table: Duke's are the real ESPN values from the relay's capture of
+    // 2026-12-01 (00539b, ffffff: white reads as page text, so the pair falls to the primary), Hartford's bf1a2f is invented. Palette adjusts each hex per theme, so the check reads the HUE rather than pin a derived value:
+    // the away side (Hartford, first) is the red one and the home side (Duke, second) the blue one, in the light tint and in the dark.
+    const hue = hex => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(hex ?? ''); return m ? { r: parseInt(m[1], 16), b: parseInt(m[3], 16) } : null }
+    const redder = hex => { const h = hue(hex); return !!h && h.r > h.b + 40 }
+    const bluer = hex => { const h = hue(hex); return !!h && h.b > h.r + 40 }
+    check('a CBB card whose board sides carry colours is tinted from them: two names, the away side first and red (its own bf1a2f), the home side second and blue (Duke\'s own 00539b), in both themes',
+      A.dukeTints.length === 2 && A.dukeTints[0].text === 'Hartford' && A.dukeTints[1].text === 'Duke' && redder(A.dukeTints[0].light) && redder(A.dukeTints[0].dark) && bluer(A.dukeTints[1].light) && bluer(A.dukeTints[1].dark), JSON.stringify(A.dukeTints))
+    check('a CBB card whose board sides carry no colour stays plain: no tinted name (nothing is invented from a team table)', A.michiganTints.length === 0 && A.wagnerTints.length === 0, JSON.stringify({ michigan: A.michiganTints, wagner: A.wagnerTints }))
     check('the credit line is shown once, on the CBB group, in the relay\'s own words', A.credits.length === 1 && A.credits[0].text === 'Data provided by CollegeBasketballData.com.' && A.credits[0].inCbb === 'CBB', JSON.stringify(A.credits))
+    // The attention strip for a live CBB game (CC-CMD-2026-12-02-cbb-attention-and-comeback): the simulate affordance drives the Duke card (home 61, away 58) to a second-half reading. Within five points in H2 the strip
+    // names the close-late condition; at twelve points it does not. The margin of five rests on the archive's own finals (outbox/cc-session-2026-12-06-cbb-rule90-and-card-checks.md: 76 of 324 finished within five).
+    const drive = async (home, away, clock) => {
+      const G = await open(`/?date=${DAY}&simulate=1`, { contextBody: JSON.stringify(body), cbb: JSON.stringify(board(attached, games)) })
+      await G.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await G.page.waitForTimeout(300)
+      await G.page.evaluate(([h, a, c]) => {
+        const idx = [...document.querySelectorAll('.desk-card')].findIndex(x => x.textContent.includes('Duke'))
+        window.__labSetState && window.__labSetState(idx, 'scheduled')
+        window.__labSetReading && window.__labSetReading(idx, 'live', h, a, c)
+      }, [home, away, clock])
+      const attn = await G.page.evaluate(() => { const el = document.getElementById('panel-attention'); return { hidden: el?.hasAttribute('hidden') ?? true, state: el?.getAttribute('data-otw-state') ?? '', reason: el?.querySelector('[data-testid="otw-reason"]')?.textContent ?? '', text: el?.textContent ?? '' } })
+      await G.page.close(); return { ...attn, errors: G.errors }
+    }
+    const inside = await drive(61, 58, 'H2 3:12'), outside = await drive(70, 58, 'H2 3:12'), firstHalf = await drive(61, 58, 'H1 3:12')
+    check('a live CBB game within five points in the second half is named close late in the attention strip, and Duke is the game it names',
+      !inside.hidden && inside.state === 'fire' && /Close late/.test(inside.reason) && /Duke/.test(inside.text) && inside.errors.length === 0, JSON.stringify(inside))
+    check('a live CBB game twelve points apart in the second half, and one within five points in the first half, are not named close late',
+      !/Close late/.test(outside.reason) && !/Close late/.test(firstHalf.reason) && outside.state !== 'fire' && firstHalf.state !== 'fire' && outside.errors.length === 0 && firstHalf.errors.length === 0, JSON.stringify({ outside, firstHalf }))
     const F = await run('fail')
     check('when the board does not load NO CBB card is drawn and the status line says so, with every other sport still drawn and no banner (no fallback slate)',
       !F.headings.some(h => h.startsWith('CBB')) && F.drawn.every(d => !d) && / · CBB: 5 not drawn — the board did not load \(/.test(F.status) && F.state === 'ok' && F.cards === otherCards && F.credits.length === 0 && !F.banner && F.errors.length === 0, JSON.stringify({ h: F.headings, s: F.status.slice(0, 300), cards: F.cards, errors: F.errors }))
@@ -1603,6 +1631,24 @@ const main = async () => {
     const base0 = await open(`/?date=${DAY}`); await base0.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {})
     check('a day with no CBB game reads no board and says nothing about CBB', base0.seen.filter(u => u.includes('sport=cbb')).length === 0 && !/CBB/.test(await base0.page.evaluate(() => document.getElementById('decode-status')?.textContent ?? '')) && base0.errors.length === 0, JSON.stringify(base0.seen.filter(u => u.includes('sport=cbb'))))
     await base0.page.close()
+  }
+
+  // AI. A soccer game the relay did not join to a BSD event (CC-CMD-2026-12-01-chrome-and-card-cleanup, the owner's ruling on the live screenshot audit): its card carries NO lineup element and no line saying there is
+  // no source; a joined game still carries its disclosure, so the absence is not an empty page. The fixture's own EPL rows are both joined; Arsenal's is nulled here (a payload edit, the relay's own shape for a game it
+  // did not join), and Aston Villa's stays joined as the control.
+  {
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const arsenal = body.games.regular.find(g => g.home === 'Arsenal'); arsenal.bsd_event_id = null
+    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) })
+    await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+    const r = await F.page.evaluate(() => {
+      const card = t => [...document.querySelectorAll('.desk-card')].find(c => c.textContent.includes(t))
+      const st = t => { const c = card(t); return c ? { lineup: [...c.querySelectorAll('[data-lineup]')].map(n => n.getAttribute('data-lineup')), line: /No lineup source/.test(c.textContent) } : null }
+      return { arsenal: st('Arsenal'), villa: st('Aston Villa'), anyLine: /No lineup source/.test(document.body.textContent) }
+    })
+    await F.page.close()
+    check('a soccer card the relay did not join to a BSD event carries no lineup element and no "No lineup source" line, while the joined one beside it still has its lineup disclosure',
+      !!r.arsenal && r.arsenal.lineup.length === 0 && !r.arsenal.line && !!r.villa && JSON.stringify(r.villa.lineup) === JSON.stringify(['joined']) && !r.anyLine && F.errors.length === 0, JSON.stringify({ r, errors: F.errors }))
   }
 
   // R. Scout's Gate B on the page: a milestone from stats.nba.com leagueLeaders (season and career totals joined on PLAYER_ID) qualifies a game, with NBA.com attribution (ADR-003).

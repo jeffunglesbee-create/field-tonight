@@ -1,6 +1,6 @@
 # CC-CMD-2026-12-02 — College basketball team colours (field-tonight, with one additive relay field)
 
-**Status:** READY TO BUILD, NOT BUILT. Filed 2026-12-02 as the second CC-CMD that CC-CMD-2026-12-02-cbb-client-step-2 (field-relay-nba `docs/`) requires for what it deferred (Rule 87.4): the CBB cards ship untinted.
+**Status:** PARTLY BUILT 2026-12-06 (see "Status addendum 2026-12-06" at the end: relay and client built, task 0 and the live reads not done). Filed 2026-12-02 as the second CC-CMD that CC-CMD-2026-12-02-cbb-client-step-2 (field-relay-nba `docs/`) requires for what it deferred (Rule 87.4): the CBB cards ship untinted.
 **Targets:** `jeffunglesbee-create/field-relay-nba` (`adaptESPNBasketball`, cbb sides only) then `jeffunglesbee-create/field-tonight` (`Cbb.fs`, `Scoreboard.fs`, the tint code). Relay first, client second (ATOMIC-A).
 **Governance:** both repos' CLAUDE.md; BUILD-ON-A (nothing here undoes a ruling; the owner's 2026-12-02 plan lists "team colours beyond the existing NCAAF table" as deferred, and this is that item).
 
@@ -30,3 +30,18 @@ The relay forwards ESPN's own `color` and `alternateColor` per cbb side, as sent
 ## 5. Not decided here
 
 Whether a CBB side should ever be tinted when ESPN's two hexes fail the palette's legibility rule (it is then untinted, as any other card is). The owner's "team colours" ask was not specific about basketball-only schools: this document answers it with ESPN's own data and says so; the owner can overrule by naming a registry.
+
+## Status addendum 2026-12-06 (BUILD-ON-A: added here, not filed again)
+
+What exists, measured on the commits named, and what does not.
+
+| Task | State | Evidence |
+|---|---|---|
+| 0 coverage probe, 95% of sides on a day's board | NOT DONE (it reads ESPN: held for the owner's word). A sample only: the relay's capture of 2026-12-01 has 10 of 10 competitors in 5 events with both `team.color` and `team.alternateColor` as 6 hex digits. That is a sample of 10, not the slate probe the task names. | `field-relay-nba` `outbox/fixture-cbb-espn-live-2026-12-01.json` (read by script, 2026-12-06) |
+| 1 relay, forward both fields, cbb only, null when absent or malformed | BUILT, `field-relay-nba` 2303ed6 (`adaptESPNBasketball`, `validHex`), CONTRACTS.md section "FieldGame home/away `color` and `alternateColor`". Its check and mutants were MISSING until b98babac: `check-cbbd-proxy.mjs` V11 to V11d and V7i (508 to 513 assertions) and 15 mutants (413 to 428; the 15 run alone, 15 caught, 0 not applied). | commits above |
+| 1 relay, live verifier hex shape (`cbb-live-verify.mjs`) | NOT DONE (needs an ESPN read on a runner: held). | |
+| 2 client, decode and tint | BUILT, e86abb6 (`Cbb.fs` `hexColor6`, `sideColours`; `Scoreboard.fs` `teamsNode` through `Palette.choosePair`). The Suite rows e86abb6 added were weak and are replaced by enumerated-case rows (8 hex cases; the away side read; colour order); 9 mutations in `scripts/mutations.mjs` (`tonight-cbb-hex-*`, `tonight-cbb-colours-order-swapped`, `tonight-cbb-alternate-colour-unread`, `tonight-cbb-colour-reads-the-alternate-key`, `tonight-cbb-decode-swaps-home-and-away`), all CAUGHT on the named row. | `outbox/cc-session-2026-12-06-cbb-rule90-and-card-checks.md` |
+| 2 client, render-check section | BUILT: two checks in section AH (a tinted CBB card: two names, away first and red, home second and blue, both themes; an untinted card when the board carries no colour). Each broken on purpose: swapping the sides turns the first red, hard-coding the colours turns the second red. The board body stays SYNTHETIC; Duke's `00539b` is the relay capture's own, Hartford's `bf1a2f` is invented. | same outbox entry |
+| 2 client, "the existing legibility check covers the CBB cards" | NOT VERIFIED either way. `Palette.choosePair` applies `readsAsColour` and `distinguishable` in every theme, so a pair that fails is untinted; whether a separate all-tints legibility check enumerates CBB colours was not read. | |
+| Done condition (b): `tonight-deployed-probe` prints a CBB card's tint from the live relay | NOT DONE (reads ESPN through the relay: held). | |
+

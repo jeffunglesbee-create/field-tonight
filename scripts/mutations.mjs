@@ -9840,5 +9840,139 @@ export const MUTATIONS = [
   "replace": "instead of answering: %s\" \"\"\n",
   "caughtBy": "THREW has its own label",
   "origin": "field-laboratory"
+ },
+ {
+  "id": "tonight-cbb-hex-length-loosened",
+  "file": "src/Cbb.fs",
+  "claim": "a colour of six or more characters is accepted, so an eight-character RGBA string reaches the tint",
+  "find": "s.Length = 6 && s |> Seq.forall",
+  "replace": "s.Length >= 6 && s |> Seq.forall",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-hex-letters-loosened",
+  "file": "src/Cbb.fs",
+  "claim": "letters past f count as hex digits, so a word of six letters reaches the tint",
+  "find": "(c >= 'a' && c <= 'f')",
+  "replace": "(c >= 'a' && c <= 'z')",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-hex-uppercase-dropped",
+  "file": "src/Cbb.fs",
+  "claim": "an upper-case hex digit is not a hex digit, so a colour written A-F is dropped",
+  "find": " || (c >= 'A' && c <= 'F')",
+  "replace": "",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-hex-case-kept",
+  "file": "src/Cbb.fs",
+  "claim": "a colour is kept in the case the vendor wrote it instead of lower-cased",
+  "find": "Some (\"#\" + s.ToLowerInvariant())",
+  "replace": "Some (\"#\" + s)",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-hex-hash-dropped",
+  "file": "src/Cbb.fs",
+  "claim": "a colour is returned without its leading #, which is not a CSS colour",
+  "find": "Some (\"#\" + s.ToLowerInvariant())",
+  "replace": "Some (s.ToLowerInvariant())",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-colours-order-swapped",
+  "file": "src/Cbb.fs",
+  "claim": "a side offers its alternate colour before its primary, so the pair choice leads with the wrong one",
+  "find": "[ s.Color; s.AlternateColor ]",
+  "replace": "[ s.AlternateColor; s.Color ]",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-alternate-colour-unread",
+  "file": "src/Cbb.fs",
+  "claim": "the alternate colour is never read from the board",
+  "find": "AlternateColor = hexColor6 (get.Optional.Field \"alternateColor\" Decode.string) })",
+  "replace": "AlternateColor = None })",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-colour-reads-the-alternate-key",
+  "file": "src/Cbb.fs",
+  "claim": "the primary colour is read from the alternateColor key",
+  "find": "Color = hexColor6 (get.Optional.Field \"color\" Decode.string)",
+  "replace": "Color = hexColor6 (get.Optional.Field \"alternateColor\" Decode.string)",
+  "caughtBy": "Cbb.decode reads 6-hex color",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-decode-swaps-home-and-away",
+  "file": "src/Cbb.fs",
+  "claim": "the home side is read from the away key and the away side from the home key",
+  "find": "{ Home = get.Required.Field \"home\" (side attached)\n          Away = get.Required.Field \"away\" (side attached) }",
+  "replace": "{ Home = get.Required.Field \"away\" (side attached)\n          Away = get.Required.Field \"home\" (side attached) }",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-attention-cbb-branch-dropped",
+  "file": "src/Attention.fs",
+  "claim": "college basketball has no close-late window, so it falls to the default of never",
+  "find": "            | Sport.CBB ->\n                margin <= 5 && (upper.StartsWith \"H2\" || isOvertimeClock clk)\n",
+  "replace": "",
+  "caughtBy": "Attention treats a CBB game as close late",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-attention-cbb-margin-widened",
+  "file": "src/Attention.fs",
+  "claim": "a college basketball game is close late at a margin of eight, football's window",
+  "find": "margin <= 5 && (upper.StartsWith \"H2\"",
+  "replace": "margin <= 8 && (upper.StartsWith \"H2\"",
+  "caughtBy": "Attention treats a CBB game as close late",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-attention-cbb-overtime-dropped",
+  "file": "src/Attention.fs",
+  "claim": "a college basketball overtime is not late",
+  "find": "margin <= 5 && (upper.StartsWith \"H2\" || isOvertimeClock clk)",
+  "replace": "margin <= 5 && upper.StartsWith \"H2\"",
+  "caughtBy": "Attention treats a CBB game as close late",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-attention-cbb-first-half",
+  "file": "src/Attention.fs",
+  "claim": "the first half of a college basketball game counts as late",
+  "find": "(upper.StartsWith \"H2\" ||",
+  "replace": "(upper.StartsWith \"H1\" ||",
+  "caughtBy": "Attention treats a CBB game as close late",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-stats-cbb-falls-to-the-default",
+  "file": "src/Stats.fs",
+  "claim": "college basketball gets the generic Margin of N text instead of the basketball wording",
+  "find": "        | Sport.NBA | Sport.WNBA | Sport.CBB ->",
+  "replace": "        | Sport.NBA | Sport.WNBA ->",
+  "caughtBy": "Stats.comebackTextFor gives college basketball",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-odds-not-a-sequence-wording-restored",
+  "file": "src/Scoreboard.fs",
+  "claim": "an open/close pair that is not a sequence prints its two timestamps and the words NOT SEQUENCED on the card face again",
+  "find": "            sprintf \"%s ML %s%s\"\n                o.Source (priceText g.Sport c) (linesText g.Sport c)\n        | Unmoved c",
+  "replace": "            sprintf \"%s ML %s%s \u2014 open/close NOT SEQUENCED (%s vs %s)\"\n                o.Source (priceText g.Sport c) (linesText g.Sport c)\n                (defaultArg o.RawCapturedAt \"?\") (defaultArg c.RawCapturedAt \"?\")\n        | Unmoved c",
+  "caughtBy": "Scoreboard.oddsText: an open/close pair that is not a sequence",
+  "origin": "field-tonight"
  }
 ]

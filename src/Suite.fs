@@ -4691,6 +4691,15 @@ let private domainUpgrades () =
           " · H -10.5 (-115 / -105) · O/U 37.5"
           " · H -10.5 (-105 / -115) · O/U 37.5"
 
+      // e86abb6 (owner's ruling on the live screenshot audit): a card's odds line for an open/close pair that is not a sequence reads as the price alone, with no timestamps and no NOT SEQUENCED wording on the card face.
+      // The finding itself (the pair is one snapshot written twice) stays in Desk.oddsStory, StatsView and Debrief; this row defends only what the CARD says, each of the three cases that print a price.
+      Verify.check "Scoreboard.oddsText: an open/close pair that is not a sequence reads as one price with no timestamp and no NOT SEQUENCED wording, a lone snapshot states when it was taken, a real sequence at the same price says unmoved"
+          (fun (cases: (Desk.Game * string) list) -> cases |> List.forall (fun (g, want) -> Scoreboard.oddsText g = want))
+          [ ({ cfbGame with OpeningOdds = Decoded cfbOdds; ClosingOdds = Decoded cfbOdds }, "draftkings ML -2800 / +1300")
+            (cfbGame, "draftkings ML -2800 / +1300 (one snapshot, 2026-11-28T16:00:00Z)")
+            ({ cfbGame with OpeningOdds = Decoded cfbOdds; ClosingOdds = Decoded { cfbOdds with CapturedAt = Some(at "2026-11-28T18:00:00Z"); RawCapturedAt = Some "2026-11-28T18:00:00Z" } }, "draftkings ML -2800 / +1300 (line unmoved)") ]
+          [ ({ cfbGame with OpeningOdds = Decoded cfbOdds; ClosingOdds = Decoded cfbOdds }, "draftkings ML -2800 / +1300 — open/close NOT SEQUENCED (2026-11-28T16:00:00Z vs 2026-11-28T16:00:00Z)") ]
+
       Verify.check "the win probability line orders through presentByMatchup: away first on @ sports and home first on three-way soccer"
           (fun expectedCfb ->
               let eplLine = Desk.winProbabilityText eplGame
@@ -7554,27 +7563,48 @@ let private cbbRows () =
           "Big Ten"
           "big ten"
 
-      Verify.check "Cbb.decode reads 6-hex color and alternateColor into Cbb.sideColours and rejects malformed hexes"
-          (fun (rawHex: string, want: string list) ->
-              let body = sprintf """{"games":[{"espnEventId":"99","home":{"curatedRank":99,"color":%s,"alternateColor":"6CADDE","cbbd":null},"away":{"curatedRank":99,"cbbd":null}}],"cbbd":{"ok":true,"credit":"Data provided by CollegeBasketballData.com."}}""" rawHex
-              match Cbb.decode body with
-              | Ok o -> match Map.tryFind "99" o.ByEventId with Some g -> Cbb.sideColours g.Home = want | None -> false
-              | Error _ -> false)
-          ("\"005CA9\"", [ "#005ca9"; "#6cadde" ])
-          ("\"badhex\"", [ "#005ca9"; "#6cadde" ])
+      // An enumerated set, not one pair: a lone malformed example cannot tell a hex check that is too loose from one that is right (its want was wrong either way),
+      // so each case names what a tolerant reading would wrongly keep. The away side carries its own colours, so a decode that read one side's keys for both turns red.
+      Verify.check "Cbb.decode reads 6-hex color and alternateColor into Cbb.sideColours, lower-cased with a leading #, and drops anything else: a wrong length, a character outside 0-9 a-f, a leading #, an empty string, a null"
+          (fun (cases: (string * string list) list) ->
+              cases
+              |> List.forall (fun (rawHex, want) ->
+                  let body = sprintf """{"games":[{"espnEventId":"99","home":{"curatedRank":99,"color":%s,"alternateColor":"6CADDE","cbbd":null},"away":{"curatedRank":99,"color":"112233","alternateColor":"aabbcc","cbbd":null}}],"cbbd":{"ok":true,"credit":"Data provided by CollegeBasketballData.com."}}""" rawHex
+                  match Cbb.decode body with
+                  | Ok o ->
+                      match Map.tryFind "99" o.ByEventId with
+                      | Some g -> Cbb.sideColours g.Home = want && Cbb.sideColours g.Away = [ "#112233"; "#aabbcc" ]
+                      | None -> false
+                  | Error _ -> false))
+          [ ("\"005CA9\"", [ "#005ca9"; "#6cadde" ])
+            ("\"005ca9\"", [ "#005ca9"; "#6cadde" ])
+            ("\"005ca9ff\"", [ "#6cadde" ])
+            ("\"05ca9\"", [ "#6cadde" ])
+            ("\"#005CA9\"", [ "#6cadde" ])
+            ("\"gggggg\"", [ "#6cadde" ])
+            ("\"\"", [ "#6cadde" ])
+            ("null", [ "#6cadde" ]) ]
+          [ ("\"005CA9\"", [ "#6cadde" ]) ]
 
-      Verify.check "Attention treats CBB H2 or OT within 5 pts as close, and Stats.comebackTextFor uses basketball wording"
-          (fun (clk: string, margin: int, wantClose: bool) ->
-              let g = game "99" "Duke" "UNC" Sport.CBB
-              let snap: Attention.LiveSnapshot = { Game = g; State = InProgress(40 + margin, 40); Reading = LiveScore.LiveNow(40 + margin, 40, Some clk) }
-              let isClose = Attention.conditionsFor snap |> List.contains Attention.CloseLate
-              let txt =
+      Verify.check "Attention treats a CBB game as close late only in the second half or overtime and within 5 points: a sixth point, the first half and an NBA quarter label are not"
+          (fun (cases: (string * int * bool) list) ->
+              cases
+              |> List.forall (fun (clk, margin, wantClose) ->
+                  let g = game "99" "Duke" "UNC" Sport.CBB
+                  let snap: Attention.LiveSnapshot = { Game = g; State = InProgress(40 + margin, 40); Reading = LiveScore.LiveNow(40 + margin, 40, Some clk) }
+                  (Attention.conditionsFor snap |> List.contains Attention.CloseLate) = wantClose))
+          [ ("H2 4:12", 5, true); ("H2 4:12", 6, false); ("OT 2:00", 3, true); ("2OT 1:10", 2, true); ("H1 4:12", 3, false); ("Q4 4:12", 3, false) ]
+          [ ("H1 4:12", 3, true) ]
+
+      Verify.check "Stats.comebackTextFor gives college basketball the possession wording at each threshold (5, 6, 12 and 13 pts), not the generic 'Margin of N'"
+          (fun (cases: (int * string) list) ->
+              cases
+              |> List.forall (fun (margin, want) ->
                   match Stats.liveMargin (InProgress(40 + margin, 40)) with
-                  | Some m -> Stats.comebackTextFor Sport.CBB m
-                  | None -> ""
-              isClose = wantClose && txt = "Within 4 pts — 1-2 possessions")
-          ("H2 4:12", 4, true)
-          ("H1 4:12", 4, true)
+                  | Some m -> Stats.comebackTextFor Sport.CBB m = want
+                  | None -> false))
+          [ (5, "Within 5 pts — 1-2 possessions"); (6, "6-pt gap"); (12, "12-pt gap"); (13, "13 pts down — needs a run") ]
+          [ (6, "Margin of 6") ]
 
       Verify.check "the conference set is exactly the six major and five mid-major conferences the owner named"
           (fun (want: string list) -> List.sort Cbb.shownConferences = List.sort want)

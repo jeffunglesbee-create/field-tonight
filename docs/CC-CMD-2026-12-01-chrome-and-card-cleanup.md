@@ -1,6 +1,6 @@
 # CC-CMD-2026-12-01 — Chrome Deduplication, Option B Ticker Removal & Card Surface Cleanup (`field-tonight`)
 
-**Status:** READY TO BUILD (owner ruled 2026-12-01 on live screenshot audit)
+**Status:** PARTLY BUILT (owner ruled 2026-12-01 on live screenshot audit; e86abb6 built two card items on 2026-12-06, see "Status addendum 2026-12-06" at the end; tasks 1, 2 and 4 and the rest of 3 are not built)
 **Target repo:** `jeffunglesbee-create/field-tonight`
 **Governance:** Direct commits to `main`, paired `outbox/` session doc, `node scripts/confidence.mjs` ≥ 95 (conjunction), Rule 90 mutation rows, update `scripts/render-check.mjs` where retired chrome checks live.
 
@@ -34,3 +34,12 @@
    - Update checks that previously asserted `#live-ticker` / `#live-now` / `#live-now-draws` in the top bar (lines ~180–256, ~289–300, ~745–767, ~841–848, ~910) to match Option B (diagnostics in status popover/telemetry, tennis draws in `#tennis-draw-picker`, no `JUMP TO` section links, no `No lineup source` / ISO timestamps on cards).
 5. **Verify:**
    - `npm run build` + `node scripts/render-check.mjs` (1280 and 390) + `node scripts/confidence.mjs` ≥ 95.
+
+## Status addendum 2026-12-06 (BUILD-ON-A: added here, not filed again)
+
+| Task | State | Evidence |
+|---|---|---|
+| 3 remove "No lineup source for this game" | BUILT, e86abb6 (`lineupAffordance` returns none for `NotJoined`). Had no render-check coverage; one check added 2026-12-06 (a soccer card with no BSD event carries no lineup element and no such line, while the joined one beside it keeps its disclosure), broken on purpose by restoring the old element. | `scripts/render-check.mjs` section AI |
+| 3 card odds: no ISO timestamps, no bookmaker prefix, no NOT SEQUENCED | PARTLY BUILT, e86abb6: the `NotASequence` text lost its timestamps and the NOT SEQUENCED words. NOT built: the bookmaker prefix is still printed in every branch (`o.Source` / `c.Source`); the single-snapshot line still prints its ISO timestamp (`(one snapshot, <ISO>)`); the moved line is `<book> ML a -> b (home +x pts implied)`, not `ML a / b · Move`. `oddsText` had NO Suite row; one is added 2026-12-06 for the three branches that print a price (the not-a-sequence pair, a lone snapshot, an unmoved sequence), with one mutation (`tonight-odds-not-a-sequence-wording-restored`) CAUGHT. That row pins today's single-snapshot text, timestamp included; it is to be changed with the rest of this task, not kept. | `src/Suite.fs`, `scripts/mutations.mjs` |
+| 1 `#live-ticker` removal; 2 `SOON`, `JUMP TO`, `All sports`, masthead date; 4 render-check updates | NOT BUILT. | |
+
