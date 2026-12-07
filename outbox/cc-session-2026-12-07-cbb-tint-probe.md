@@ -30,4 +30,18 @@ Not measured: the hue behaviour of a colour ESPN has not yet sent (the 987 are c
 
 ## Status of the run
 
-See the section "Result of the first run" below, appended after the run.
+See the section "Result of the first run" below.
+
+## Result of the first run (owner authorised the read 2026-12-07)
+
+`tonight-deployed-probe` run 47727733679 on the deployed page, slate date 2026-12-06 (the page's own status line: `decoded 76 game(s) for 2026-12-06 ... CBB: 24 of 41 drawn`). Verdict NOT-PASS. Per arm, from `outbox/tonight-deployed-manifest-latest.json`: slate AGREE, brief coverage AGREE, headers AGREE, UEFA AGREE, live-tournament links AGREE (no tournament was live, so there was no live draw to open; the control draw, Roland Garros 2026, AGREE), **CBB tints DISAGREE**. The CBB arm is the only cause.
+
+CBB cards read: 24. 18 TINTED, 5 PLAIN, 0 UNJOINED, 0 INVENTED, 0 LONE-TINT, 1 HUE-MISMATCH. Real examples the arm printed: Vermont @ Florida `Vermont #154734/#2f9d73 | Florida #213584/#7086db` against relay `154734/ffc72c` and `0021a5/fa4616`; UT Martin @ South Carolina `#975426/#cd7437 | #5c171d/#d96872`.
+
+**The one HUE-MISMATCH was a defect in the probe, not in the page.** Maryland @ Ohio State: relay away `ce1126/ffffff`, home `ba0c2f/a8adb4`; page `Maryland #b22d3c/#d96774 | Ohio State #616770/#a8adb4`. Ohio State's name is tinted from its near-grey alternate `a8adb4`, and the arm judged a grey tint against the chromatic colour only. The arm's rule "judge a side only against its chromatic colours" was wrong, and the first live run is what showed it (the 987-hex measurement above covered clubs' colours and ten ESPN sides, and said so: "Not measured: the hue behaviour of a colour ESPN has not yet sent").
+
+Premise tested before the fix (Rule 100), one command over `build/Palette.js`: 1974 tints from 987 hexes, 148 from near-grey sources, 1826 from chromatic, **0 crossing the 0.15 saturation line**. So a grey tint comes from a grey colour of that side, and a chromatic tint from a chromatic one.
+
+Fix (`sideHueVerdict`): both tints near-grey: UNJUDGED when the side has a near-grey colour, HUE-MISMATCH when it has none; one tint chromatic and the other grey: HUE-MISMATCH; both chromatic: IN when a chromatic colour of the side is within 10 degrees of both, else HUE-MISMATCH. Self-test cases added: Ohio State's real values (TINTED), both sides grey (TINTED-UNJUDGED), a chromatic tint over only-grey colours (HUE-MISMATCH), a red tint over a grey whose noise hue is near red (OUT; the case that caught the last survivor), a grey tint over only-chromatic colours, one side IN and the other wrong, a name chromatic in light and grey in dark. 39 mutants, 39 caught. Two earlier mutants lost their anchor in the rewrite and were retargeted (the harness reported NOT APPLIED, not a pass), and one survived until the red-over-greys case was added.
+
+Not yet read: the arm after the fix, on the deployed page. It needs a re-dispatch of `tonight-deployed-probe` (authorised), recorded below once read.

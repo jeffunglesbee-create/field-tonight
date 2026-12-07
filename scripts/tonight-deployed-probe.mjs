@@ -129,7 +129,7 @@ export const uefaVerdictOf = verdicts => ['ucl', 'uel', 'uecl'].every(k => verdi
 // CBB capture of 2026-12-01 (987 hexes, 1826 tints from a source with saturation >= 0.15): the largest hue move is 0.8 degrees. HUE_TOLERANCE is 10, so a wrong side or a made-up colour fails and quantisation does not.
 // WHAT IT DOES NOT ASK: whether Palette SHOULD have tinted a card (it refuses a pair that is not legible or not distinguishable, so a card with relay colours may be plain: that is counted, not failed).
 export const HUE_TOLERANCE = 10
-export const MIN_SATURATION = 0.15   // below this a hex is a near-grey and its hue is noise: the side is not judged on hue
+export const MIN_SATURATION = 0.15   // below this a hex is a near-grey and its hue is noise: it is not compared on hue
 const hex6 = v => (typeof v === 'string' && /^#?[0-9a-fA-F]{6}$/.test(v) ? v.replace(/^#/, '').toLowerCase() : null)
 
 /** Hue (0-360) and saturation (0-1) of a 6-hex colour, with or without `#`; null when it is not one. Pure. */
@@ -149,13 +149,17 @@ export const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 1
 /** The ESPN event id a card's `data-game-id` carries (`CBB_2026-12-04_e401926079` -> `401926079`), or null. Pure. */
 export const eventIdOfCard = id => (String(id ?? '').match(/_e(\d+)$/) ?? [])[1] ?? null
 
-/** One tinted name against its own side's relay colours: 'IN' (a colour of that side has this hue, in the light tint AND the dark), 'OUT', or 'UNJUDGED' (every colour of the side is a near-grey, or there is none). Pure. */
+/** One tinted name against its own side's relay colours: 'IN' (a chromatic colour of that side has this hue, in the light tint AND the dark), 'OUT', or 'UNJUDGED' (the tint is a near-grey, which has no hue,
+ *  and the side has a near-grey colour it can have come from). Palette keeps a tint on the same side of the saturation line as its source (measured 2026-12-07: 0 of 1974 tints from 987 hexes cross 0.15), so a
+ *  grey tint comes from a grey colour and a chromatic one from a chromatic one: the first live run (2026-12-07, Ohio State's grey alternate a8adb4) showed the rule "judge only chromatic sources" was wrong. Pure. */
 export const sideHueVerdict = (span, colours) => {
-  const sources = (colours ?? []).map(hueSatOf).filter(x => x && x.sat >= MIN_SATURATION)
-  if (sources.length === 0) return 'UNJUDGED'
   const tints = [span?.light, span?.dark].map(hueSatOf)
   if (tints.some(t => t === null)) return 'OUT'
-  return sources.some(src => tints.every(t => hueDiff(src.hue, t.hue) <= HUE_TOLERANCE)) ? 'IN' : 'OUT'
+  const sources = (colours ?? []).map(hueSatOf).filter(x => x !== null)
+  const chromatic = tints.map(t => t.sat >= MIN_SATURATION)
+  if (chromatic.every(x => !x)) return sources.some(x => x.sat < MIN_SATURATION) ? 'UNJUDGED' : 'OUT'
+  if (!chromatic.every(Boolean)) return 'OUT'
+  return sources.filter(x => x.sat >= MIN_SATURATION).some(src => tints.every(t => hueDiff(src.hue, t.hue) <= HUE_TOLERANCE)) ? 'IN' : 'OUT'
 }
 
 /** One CBB card. `game` is the relay's board game for its event id (null: the board does not list it); `spans` are the card's tinted names in the order drawn (away first). Pure.
@@ -315,9 +319,17 @@ const selfTest = () => {
   eq('a colour the relay should never send (upper case, #) is not a colour: PLAIN-NO-COLOUR', cbbCardState({ game: game(['#BF1A2F'], []), spans: [] }), 'PLAIN-NO-COLOUR')
   eq('a card whose event the board does not list is UNJOINED', cbbCardState({ game: null, spans: [red, blue] }), 'UNJOINED')
   eq('a game that is not an object is UNJOINED', cbbCardState({ game: 'x', spans: [] }), 'UNJOINED')
-  eq('near-grey sources have no hue to judge: the tint stands, TINTED-UNJUDGED', cbbCardState({ game: game(['808080', 'ffffff'], ['777777']), spans: [red, blue] }), 'TINTED-UNJUDGED')
-  eq('one side judged and in tolerance, the other near-grey: TINTED', cbbCardState({ game: game(['bf1a2f'], ['777777']), spans: [red, blue] }), 'TINTED')
-  eq('one side judged and WRONG, the other near-grey: HUE-MISMATCH', cbbCardState({ game: game(['00539b'], ['777777']), spans: [red, blue] }), 'HUE-MISMATCH')
+  // The first live run's card (2026-12-07): Ohio State's alternate a8adb4 is a near-grey, and Palette tinted the name from it.
+  const grey = { text: 'Ohio State', light: '#616770', dark: '#a8adb4' }
+  const maryland = { text: 'Maryland', light: '#b22d3c', dark: '#d96774' }
+  eq('a side tinted from its near-grey alternate: the grey name is UNJUDGED and the other side is IN, so the card is TINTED', cbbCardState({ game: game(['ce1126', 'ffffff'], ['ba0c2f', 'a8adb4']), spans: [maryland, grey] }), 'TINTED')
+  eq('both sides tinted from near-greys: nothing to compare, TINTED-UNJUDGED', cbbCardState({ game: game(['808080', 'ffffff'], ['777777']), spans: [{ ...grey, text: 'a' }, { ...grey, text: 'b' }] }), 'TINTED-UNJUDGED')
+  eq('a CHROMATIC tint from a side whose colours are all near-grey is a HUE-MISMATCH (a hue nobody sent)', cbbCardState({ game: game(['808080', 'ffffff'], ['777777']), spans: [red, blue] }), 'HUE-MISMATCH')
+  eq('a chromatic tint is not matched against a near-grey source whose (noise) hue happens to be near: red over greys is a HUE-MISMATCH', cbbCardState({ game: game(['808080', 'ffffff'], ['777777']), spans: [red, red] }), 'HUE-MISMATCH')
+  eq('...and directly: a red tint over a near-grey source with a red-ish noise hue is OUT', sideHueVerdict({ light: '#ad2c3c', dark: '#d96675' }, ['8a7f80']), 'OUT')
+  eq('a grey tint from a side with only chromatic colours is a HUE-MISMATCH', cbbCardState({ game: game(['bf1a2f'], ['00539b']), spans: [red, grey] }), 'HUE-MISMATCH')
+  eq('one side IN, the other a WRONG hue, is a HUE-MISMATCH', cbbCardState({ game: game(['bf1a2f'], ['00539b']), spans: [red, red] }), 'HUE-MISMATCH')
+  eq('a name chromatic in the light theme and grey in the dark is OUT (the two themes share one hue and one saturation line)', sideHueVerdict({ light: '#1f517c', dark: '#a8adb4' }, ['00539b', 'a8adb4']), 'OUT')
   eq('a span whose hexes are not colours is a HUE-MISMATCH, never IN', cbbCardState({ game: both, spans: [{ text: 'x', light: 'red', dark: 'blue' }, blue] }), 'HUE-MISMATCH')
   eq('hue tolerance: 8 degrees apart is IN', sideHueVerdict({ light: '#ff0000', dark: '#ff0000' }, ['ff2200']), 'IN')
   eq('hue tolerance: 25 degrees apart is OUT', sideHueVerdict({ light: '#ff0000', dark: '#ff0000' }, ['ff6a00']), 'OUT')
