@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T06:41:16.086Z",
+  "generated_at": "2026-12-07T06:59:28.843Z",
   "end": "2026-12-07",
   "days": 7,
   "dayStat": [
@@ -50,6 +50,14 @@
   "tally": {
     "200": 41
   },
+  "statusTally": {
+    "finished": 832,
+    "cancelled": 103,
+    "walkover": 27,
+    "scheduled": 137,
+    "live": 9
+  },
+  "unfinishedTwins": [],
   "results": [
     {
       "id": 1,
