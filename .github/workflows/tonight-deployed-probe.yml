@@ -27,7 +27,9 @@ jobs:
         timeout-minutes: 5
         run: npx playwright install chromium
       - name: The probe's own logic, before it measures anything
-        run: node scripts/tonight-deployed-probe.mjs --self-test
+        run: |
+          node scripts/tonight-deployed-probe.mjs --self-test
+          node scripts/mutate-tonight-deployed-probe.mjs
       - name: Read the deployed page against the relay
         id: probe
         continue-on-error: true

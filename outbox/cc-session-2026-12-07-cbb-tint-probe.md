@@ -1,0 +1,33 @@
+# 2026-12-07: the deployed probe reads a CBB card's tint (colours CC-CMD, done condition (b))
+
+Owner instruction, 2026-12-06, after the previous report asked three questions: "use haiku, run and read ESPN, yes option (e) it does stand. everything else go with claude's best recommendations and state what they are."
+The ESPN authorization is scoped to the named workflows: `cbb-live-verify` (relay), `tonight-slate-probe` and `tonight-deployed-probe` (this repo). This commit builds the arm; the run that reads ESPN through the relay is a separate step recorded below.
+
+## What was built (scripts/tonight-deployed-probe.mjs)
+
+A fifth arm beside the slate, brief coverage, headers and UEFA tables: **CBB tints**. `finalVerdictOf` now needs `cbbTint: 'AGREE'` for a PASS (an absent arm is not AGREE).
+
+- The slate's date is read off the page's own status line (`decoded N game(s) for <date>`); the board is read from the relay (`/v2/games?sport=cbb&date=<that date>`), the same route the page asks for.
+- Every card in `section[data-sport="CBB"]` is read: its `data-game-id` (`CBB_<date>_e<ESPN id>`), its two side names, and for each tinted name `data-tint-light` and `data-tint-dark`.
+- A card joins the board by ESPN event id (`espnEventId`). States: `TINTED`, `TINTED-UNJUDGED`, `PLAIN`, `PLAIN-NO-COLOUR`, and the named failures `UNJOINED`, `INVENTED` (a tint where the relay carries no colour on either side), `LONE-TINT` (Palette tints both names or neither), `HUE-MISMATCH`.
+- The arm is `AGREE` only when no card is a named failure AND at least one card is `TINTED` (a tint read off the page and matched to the relay's own colours). Otherwise it is named: `NO-CBB-GAMES-ON-BOARD`, `NO-CBB-CARDS`, `NONE-TINTED`, `BOARD-UNREADABLE`, `DISAGREE`.
+- The run prints one line per card: `CBB tint <event id>  <teams>  relay away <c>/<alt> home <c>/<alt>  page <name light/dark> | <name light/dark>  -> <state>`, then `CBB tints: <verdict> (N card(s) on the page, M matched ...)`. The manifest (`outbox/tonight-deployed-manifest-latest.json`) carries the same under `cbbTint`, with `counts`.
+
+### The premise the hue check rests on, refuted-or-not before it was written (Rule 100)
+
+The check compares a tinted name's HUE with a colour of its own side, within 10 degrees. That only works if `Palette.teamTint` keeps the hue. Palette says so in a comment ("the hue is the club's in both"); a comment is not a measurement.
+One command: `build/Palette.js` `teamTint` over every 6-hex literal in `src/TeamColours.fs` plus the relay's CBB capture of 2026-12-01 (987 hexes), light and dark, source saturation at least 0.15. Result: 1826 tints judged, **largest hue move 0.8 degrees** (148 near-grey tints skipped: a near-grey has no stable hue). That is why `HUE_TOLERANCE` is 10 and `MIN_SATURATION` is 0.15, and why a near-grey side is `UNJUDGED` rather than failed.
+Not measured: the hue behaviour of a colour ESPN has not yet sent (the 987 are club colours from the registries and ten ESPN sides); the live run is the test of that.
+
+## Rule 90
+
+`scripts/mutate-tonight-deployed-probe.mjs`: 35 mutations of the arm's pure functions in a copy of the probe, each required to turn its `--self-test` red (anchors asserted unique and applied). First run: 29 caught, 1 survived (the hue formula's blue branch: a source and a tint are both blue-dominant, so a wrong blue branch moves both the same way, so the pair test could not see it; a direct test of pure red, green and blue hues was added), 5 not applied (two lists shared one spelling; one anchor was misquoted). Second run: **35 of 35 caught, 0 not applied**. The workflow `tonight-deployed-probe.yml` runs the self-test and the mutations before it measures anything.
+
+## Not verified, and why
+
+- `main()`'s DOM read (`section[data-sport="CBB"] .desk-card`, `.desk-card__teams .desk-card__team`) was not run here: it needs the deployed page and the relay, which this sandbox cannot reach. The selectors are the ones `scripts/render-check.mjs` section AH already uses against the built page, and `section.setAttribute("data-sport", meta.Label)` is `src/Scoreboard.fs:1326`. The first runner run is its proof.
+- Whether `Palette.choosePair` SHOULD have tinted a card the probe sees as `PLAIN` is not asked (it refuses a pair that is not legible or not distinguishable).
+
+## Status of the run
+
+See the section "Result of the first run" below, appended after the run.

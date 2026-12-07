@@ -122,9 +122,81 @@ export const uefaProjectionVerdictOf = ({ rows, note }) => {
 /** The three tabs together: AGREE only when ucl, uel and uecl each say AGREE (a tab that is missing from the object is not AGREE). Pure. */
 export const uefaVerdictOf = verdicts => ['ucl', 'uel', 'uecl'].every(k => verdicts?.[k] === 'AGREE') ? 'AGREE' : 'NOT-AGREE'
 
-/** The verdict the run exits on: the line's verdict, held to NOT-PASS unless the slate, the brief coverage, the headers and the UEFA tables each say AGREE. Pure. */
-export const finalVerdictOf = (verdict0, { slate, briefCoverage, headers, uefa }) =>
-  verdict0 === 'PASS' && (slate !== 'AGREE' || briefCoverage !== 'AGREE' || headers !== 'AGREE' || uefa !== 'AGREE') ? 'NOT-PASS' : verdict0
+// CBB TINT (2026-12-07; docs/CC-CMD-2026-12-02-cbb-team-colours.md, done condition (b)). The page tints a college basketball card from the relay's own `color` / `alternateColor` per side
+// (src/Cbb.fs `sideColours`, then `Palette.choosePair`). The probe reads the board the page read (`/v2/games?sport=cbb&date=<the slate's date>`), reads each CBB card's tinted names off the page,
+// and asks: is a card tinted only where the relay carried a colour, and does each tinted name's HUE come from a colour of its own side (away first, as the card draws it)?
+// WHY HUE: Palette derives a tint per theme by moving LIGHTNESS only ("the hue is the club's in both", src/Palette.fs). Measured 2026-12-07 on every 6-hex literal in src/TeamColours.fs plus the relay's
+// CBB capture of 2026-12-01 (987 hexes, 1826 tints from a source with saturation >= 0.15): the largest hue move is 0.8 degrees. HUE_TOLERANCE is 10, so a wrong side or a made-up colour fails and quantisation does not.
+// WHAT IT DOES NOT ASK: whether Palette SHOULD have tinted a card (it refuses a pair that is not legible or not distinguishable, so a card with relay colours may be plain: that is counted, not failed).
+export const HUE_TOLERANCE = 10
+export const MIN_SATURATION = 0.15   // below this a hex is a near-grey and its hue is noise: the side is not judged on hue
+const hex6 = v => (typeof v === 'string' && /^#?[0-9a-fA-F]{6}$/.test(v) ? v.replace(/^#/, '').toLowerCase() : null)
+
+/** Hue (0-360) and saturation (0-1) of a 6-hex colour, with or without `#`; null when it is not one. Pure. */
+export const hueSatOf = v => {
+  const h = hex6(v); if (h === null) return null
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2
+  if (mx === mn) return { hue: 0, sat: 0 }
+  const d = mx - mn, sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn)
+  const hue = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60
+  return { hue, sat }
+}
+
+/** The smaller angle between two hues, 0-180. Pure. */
+export const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d }
+
+/** The ESPN event id a card's `data-game-id` carries (`CBB_2026-12-04_e401926079` -> `401926079`), or null. Pure. */
+export const eventIdOfCard = id => (String(id ?? '').match(/_e(\d+)$/) ?? [])[1] ?? null
+
+/** One tinted name against its own side's relay colours: 'IN' (a colour of that side has this hue, in the light tint AND the dark), 'OUT', or 'UNJUDGED' (every colour of the side is a near-grey, or there is none). Pure. */
+export const sideHueVerdict = (span, colours) => {
+  const sources = (colours ?? []).map(hueSatOf).filter(x => x && x.sat >= MIN_SATURATION)
+  if (sources.length === 0) return 'UNJUDGED'
+  const tints = [span?.light, span?.dark].map(hueSatOf)
+  if (tints.some(t => t === null)) return 'OUT'
+  return sources.some(src => tints.every(t => hueDiff(src.hue, t.hue) <= HUE_TOLERANCE)) ? 'IN' : 'OUT'
+}
+
+/** One CBB card. `game` is the relay's board game for its event id (null: the board does not list it); `spans` are the card's tinted names in the order drawn (away first). Pure.
+ *  TINTED: two tinted names, each IN or UNJUDGED, at least one IN. TINTED-UNJUDGED: two tinted names, none judgeable. PLAIN / PLAIN-NO-COLOUR: no tint, with / without a relay colour.
+ *  The failures are named: UNJOINED, INVENTED (a tint where the relay carries no colour at all), LONE-TINT (Palette yields both names tinted or neither), HUE-MISMATCH. */
+export const cbbCardState = ({ game, spans }) => {
+  if (!game || typeof game !== 'object') return 'UNJOINED'
+  const coloursOf = side => [side?.color, side?.alternateColor].filter(c => typeof c === 'string' && /^[0-9a-f]{6}$/.test(c))   // the relay's contract: six lower-case hex digits or null (cbb-live-verify checks the shape; here a value that is not one is not a colour)
+  const away = coloursOf(game.away), home = coloursOf(game.home)
+  const tinted = (spans ?? []).filter(x => x && x.light)
+  if (tinted.length === 0) return away.length + home.length === 0 ? 'PLAIN-NO-COLOUR' : 'PLAIN'
+  if (away.length + home.length === 0) return 'INVENTED'
+  if (tinted.length !== 2) return 'LONE-TINT'
+  const v = [sideHueVerdict(tinted[0], away), sideHueVerdict(tinted[1], home)]
+  if (v.includes('OUT')) return 'HUE-MISMATCH'
+  return v.includes('IN') ? 'TINTED' : 'TINTED-UNJUDGED'
+}
+
+/** The arm's verdict from the board read and the page's CBB cards (each `{ state }`). AGREE only when no card is a named failure AND at least one card is TINTED: a tint read and matched to the relay. Pure. */
+export const cbbTintVerdictOf = ({ board, states }) => {
+  if (!board || board.status !== 200 || !Array.isArray(board.games)) return 'BOARD-UNREADABLE'
+  if (!Array.isArray(states) || states.length === 0) return board.games.length === 0 ? 'NO-CBB-GAMES-ON-BOARD' : 'NO-CBB-CARDS'
+  if (states.some(x => ['UNJOINED', 'INVENTED', 'LONE-TINT', 'HUE-MISMATCH'].includes(x))) return 'DISAGREE'
+  return states.includes('TINTED') ? 'AGREE' : 'NONE-TINTED'
+}
+
+/** The page's CBB cards (`{ gameId, teams, spans }`) joined to the relay's board games by ESPN event id (`CBB_<date>_e<id>` on the card, `espnEventId` on the game), each with its state and the line the run prints. Pure. */
+export const joinCbbCards = (pageCards, boardGames) => (pageCards ?? []).map(c => {
+  const eventId = eventIdOfCard(c.gameId)
+  const game = eventId === null || !Array.isArray(boardGames) ? null : boardGames.find(g => g && String(g.espnEventId) === eventId) ?? null
+  const side = x => (x && typeof x === 'object' ? { color: x.color ?? null, alternateColor: x.alternateColor ?? null } : null)
+  const relay = game ? { away: side(game.away), home: side(game.home) } : null
+  const state = cbbCardState({ game, spans: c.spans })
+  const tints = (c.spans ?? []).map(x => `${x.text} ${x.light}/${x.dark}`).join(' | ') || 'none'
+  const shown = r => (r ? `${r.color}/${r.alternateColor}` : 'no side')
+  return { ...c, eventId, relay, state, line: `CBB tint ${eventId}  ${c.teams}  relay ${relay ? `away ${shown(relay.away)} home ${shown(relay.home)}` : 'no game'}  page ${tints}  -> ${state}` }
+})
+
+/** The verdict the run exits on: the line's verdict, held to NOT-PASS unless the slate, the brief coverage, the headers, the UEFA tables and the CBB tints each say AGREE. Pure. */
+export const finalVerdictOf = (verdict0, { slate, briefCoverage, headers, uefa, cbbTint }) =>
+  verdict0 === 'PASS' && (slate !== 'AGREE' || briefCoverage !== 'AGREE' || headers !== 'AGREE' || uefa !== 'AGREE' || cbbTint !== 'AGREE') ? 'NOT-PASS' : verdict0
 
 export const verdictOf = ({ present, tennis, soccer, draws, drawLive, drawControl }) => {
   if (!present) return 'NOT-DEPLOYED'
@@ -207,13 +279,68 @@ const selfTest = () => {
   eq('uefa: one tab disagreeing is NOT-AGREE', uefaVerdictOf({ ucl: 'AGREE', uel: 'ROWS-35', uecl: 'AGREE' }), 'NOT-AGREE')
   eq('uefa: a tab missing from the object is NOT-AGREE', uefaVerdictOf({ ucl: 'AGREE', uel: 'AGREE' }), 'NOT-AGREE')
   eq('uefa: no object at all is NOT-AGREE', uefaVerdictOf(undefined), 'NOT-AGREE')
-  const ok4 = { slate: 'AGREE', briefCoverage: 'AGREE', headers: 'AGREE', uefa: 'AGREE' }
+  const ok4 = { slate: 'AGREE', briefCoverage: 'AGREE', headers: 'AGREE', uefa: 'AGREE', cbbTint: 'AGREE' }
   eq('final: the line passing and all four agreeing is PASS', finalVerdictOf('PASS', ok4), 'PASS')
   eq('final: the UEFA tables disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, uefa: 'NOT-AGREE' }), 'NOT-PASS')
   eq('final: the slate disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, slate: 'DISAGREE' }), 'NOT-PASS')
   eq('final: the brief coverage disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, briefCoverage: 'TOTAL-MISMATCH' }), 'NOT-PASS')
   eq('final: the headers disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, headers: 'BAD:bundle-cache' }), 'NOT-PASS')
+  eq('final: the CBB tints disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, cbbTint: 'DISAGREE' }), 'NOT-PASS')
+  eq('final: a CBB arm that was not read (absent) is not AGREE', finalVerdictOf('PASS', { slate: 'AGREE', briefCoverage: 'AGREE', headers: 'AGREE', uefa: 'AGREE' }), 'NOT-PASS')
   eq('final: a NOT-DEPLOYED line stays NOT-DEPLOYED', finalVerdictOf('NOT-DEPLOYED', ok4), 'NOT-DEPLOYED')
+  // CBB tint. The fixtures: Hartford's bf1a2f (red) and Duke's 00539b (blue), the pair the render-check uses; their tints are what Palette.teamTint derives for those two hexes
+  // (read from build/Palette.js on 2026-12-07: bf1a2f -> #ad2c3c light, #d96675 dark; 00539b -> #1f517c light, #448fd0 dark).
+  const red = { text: 'Hartford', light: '#ad2c3c', dark: '#d96675' }, blue = { text: 'Duke', light: '#1f517c', dark: '#448fd0' }
+  const game = (away, home) => ({ espnEventId: '401', away: { color: away[0] ?? null, alternateColor: away[1] ?? null }, home: { color: home[0] ?? null, alternateColor: home[1] ?? null } })
+  const both = game(['bf1a2f', 'ffffff'], ['00539b', 'ffffff'])
+  eq('hue: bf1a2f is about 352 degrees ((26 - 47) / 165 + 6, times 60) and 76 per cent saturated', [Math.round(hueSatOf('bf1a2f').hue), Math.round(hueSatOf('#bf1a2f').sat * 100)], [352, 76])
+  eq('hue: pure red, green and blue are 0, 120 and 240 degrees (each branch of the formula)', [hueSatOf('ff0000').hue, hueSatOf('00ff00').hue, hueSatOf('0000ff').hue], [0, 120, 240])
+  eq('hue: a grey has no hue to judge (saturation 0)', hueSatOf('808080'), { hue: 0, sat: 0 })
+  eq('hue: not a colour is null (five digits, a name, a number)', [hueSatOf('05ca9'), hueSatOf('zzzzzz'), hueSatOf(123456)], [null, null, null])
+  eq('hueDiff goes the short way round: 355 to 5 is 10', hueDiff(355, 5), 10)
+  eq('hueDiff: 10 to 355 is the same 15', hueDiff(10, 355), 15)
+  eq('hueDiff: opposite hues are 180', hueDiff(0, 180), 180)
+  eq('the event id is the digits after _e', eventIdOfCard('CBB_2026-12-04_e401926079'), '401926079')
+  eq('a card id with no _e<digits> tail has no event id (a trailing word after the digits does not count)', [eventIdOfCard('NBA_2026-12-04_x'), eventIdOfCard(null), eventIdOfCard('CBB_d_e401x')], [null, null, null])
+  eq('a tinted pair from its own sides is TINTED', cbbCardState({ game: both, spans: [red, blue] }), 'TINTED')
+  eq('...and the SAME names in the other order are a HUE-MISMATCH (the away side is first)', cbbCardState({ game: both, spans: [blue, red] }), 'HUE-MISMATCH')
+  eq('a tint whose light hue is right and whose dark hue is not is a HUE-MISMATCH (both themes are read)', cbbCardState({ game: both, spans: [{ ...red, dark: '#448fd0' }, blue] }), 'HUE-MISMATCH')
+  eq('a side tinted from its ALTERNATE colour is TINTED (Palette may use either)', cbbCardState({ game: game(['00539b', 'bf1a2f'], ['00539b', 'ffffff']), spans: [red, blue] }), 'TINTED')
+  eq('a tint where the relay carries no colour on either side is INVENTED', cbbCardState({ game: game([], []), spans: [red, blue] }), 'INVENTED')
+  eq('one tinted name is a LONE-TINT', cbbCardState({ game: both, spans: [red] }), 'LONE-TINT')
+  eq('three tinted names are a LONE-TINT too (a card has two sides)', cbbCardState({ game: both, spans: [red, blue, blue] }), 'LONE-TINT')
+  eq('no tint with a relay colour is PLAIN (Palette refuses some pairs)', cbbCardState({ game: both, spans: [] }), 'PLAIN')
+  eq('a name with no tint attributes is not a tinted name', cbbCardState({ game: both, spans: [{ text: 'x', light: null, dark: null }] }), 'PLAIN')
+  eq('no tint and no relay colour is PLAIN-NO-COLOUR', cbbCardState({ game: game([], []), spans: [] }), 'PLAIN-NO-COLOUR')
+  eq('a colour the relay should never send (upper case, #) is not a colour: PLAIN-NO-COLOUR', cbbCardState({ game: game(['#BF1A2F'], []), spans: [] }), 'PLAIN-NO-COLOUR')
+  eq('a card whose event the board does not list is UNJOINED', cbbCardState({ game: null, spans: [red, blue] }), 'UNJOINED')
+  eq('a game that is not an object is UNJOINED', cbbCardState({ game: 'x', spans: [] }), 'UNJOINED')
+  eq('near-grey sources have no hue to judge: the tint stands, TINTED-UNJUDGED', cbbCardState({ game: game(['808080', 'ffffff'], ['777777']), spans: [red, blue] }), 'TINTED-UNJUDGED')
+  eq('one side judged and in tolerance, the other near-grey: TINTED', cbbCardState({ game: game(['bf1a2f'], ['777777']), spans: [red, blue] }), 'TINTED')
+  eq('one side judged and WRONG, the other near-grey: HUE-MISMATCH', cbbCardState({ game: game(['00539b'], ['777777']), spans: [red, blue] }), 'HUE-MISMATCH')
+  eq('a span whose hexes are not colours is a HUE-MISMATCH, never IN', cbbCardState({ game: both, spans: [{ text: 'x', light: 'red', dark: 'blue' }, blue] }), 'HUE-MISMATCH')
+  eq('hue tolerance: 8 degrees apart is IN', sideHueVerdict({ light: '#ff0000', dark: '#ff0000' }, ['ff2200']), 'IN')
+  eq('hue tolerance: 25 degrees apart is OUT', sideHueVerdict({ light: '#ff0000', dark: '#ff0000' }, ['ff6a00']), 'OUT')
+  eq('hue tolerance wraps: a tint at 355 degrees and a source at 3 are 8 apart: IN', sideHueVerdict({ light: '#ff0015', dark: '#ff0015' }, ['ff0e00']), 'IN')
+  eq('...and a source at 10 is 15 apart the short way: OUT', sideHueVerdict({ light: '#ff0015', dark: '#ff0015' }, ['ff2a00']), 'OUT')
+  const pg = (id, spans) => ({ gameId: id, teams: 'Hartford at Duke', spans })
+  const joined = joinCbbCards([pg('CBB_2026-12-07_e401', [red, blue]), pg('CBB_2026-12-07_e402', []), pg('CBB_2026-12-07_e999', [red, blue]), pg(null, [])], [{ ...both, espnEventId: '401' }, { ...game([], []), espnEventId: '402' }])
+  eq('join: cards are matched to board games by event id, in page order', joined.map(c => [c.eventId, c.state]), [['401', 'TINTED'], ['402', 'PLAIN-NO-COLOUR'], ['999', 'UNJOINED'], [null, 'UNJOINED']])
+  eq('join: a board whose espnEventId is a number still matches (the id is compared as text)', joinCbbCards([pg('CBB_d_e401', [red, blue])], [{ ...both, espnEventId: 401 }]).map(c => c.state), ['TINTED'])
+  eq('join: no board at all leaves every card UNJOINED, never throws', joinCbbCards([pg('CBB_d_e401', [red, blue])], null).map(c => c.state), ['UNJOINED'])
+  eq('join: no cards is an empty list', joinCbbCards(undefined, []), [])
+  eq('join: the printed line names the event, the relay colours, the page tints and the state', joined[0].line, 'CBB tint 401  Hartford at Duke  relay away bf1a2f/ffffff home 00539b/ffffff  page Hartford #ad2c3c/#d96675 | Duke #1f517c/#448fd0  -> TINTED')
+  eq('join: a plain card says none, an unjoined one says no game', [joined[1].line.includes('page none'), joined[2].line.includes('relay no game')], [true, true])
+  const board = games => ({ status: 200, games })
+  eq('arm: no board answer is BOARD-UNREADABLE', [cbbTintVerdictOf({ board: { status: 500, games: null }, states: ['TINTED'] }), cbbTintVerdictOf({ board: null, states: [] })], ['BOARD-UNREADABLE', 'BOARD-UNREADABLE'])
+  eq('arm: a non-200 answer is BOARD-UNREADABLE even with a games array in it', cbbTintVerdictOf({ board: { status: 503, games: [{}] }, states: ['TINTED'] }), 'BOARD-UNREADABLE')
+  eq('arm: a 200 whose games is not an array is BOARD-UNREADABLE', cbbTintVerdictOf({ board: { status: 200, games: {} }, states: [] }), 'BOARD-UNREADABLE')
+  eq('arm: a board with no games and no cards is named, not AGREE', cbbTintVerdictOf({ board: board([]), states: [] }), 'NO-CBB-GAMES-ON-BOARD')
+  eq('arm: a board with games and no CBB card on the page is NO-CBB-CARDS', cbbTintVerdictOf({ board: board([{}]), states: [] }), 'NO-CBB-CARDS')
+  eq('arm: cards that are all plain read nothing: NONE-TINTED', cbbTintVerdictOf({ board: board([{}]), states: ['PLAIN', 'PLAIN-NO-COLOUR'] }), 'NONE-TINTED')
+  eq('arm: only unjudged tints read nothing: NONE-TINTED', cbbTintVerdictOf({ board: board([{}]), states: ['TINTED-UNJUDGED', 'PLAIN'] }), 'NONE-TINTED')
+  eq('arm: one TINTED card and the rest plain is AGREE', cbbTintVerdictOf({ board: board([{}]), states: ['PLAIN', 'TINTED', 'PLAIN-NO-COLOUR'] }), 'AGREE')
+  for (const bad of ['UNJOINED', 'INVENTED', 'LONE-TINT', 'HUE-MISMATCH']) eq(`arm: one ${bad} card among tinted ones is DISAGREE`, cbbTintVerdictOf({ board: board([{}]), states: ['TINTED', bad] }), 'DISAGREE')
   // Rule 90: a wrong expectation must be refused, or this self-test cannot fail.
   const n0 = bad.length; eq('MUST-FAIL', sourceVerdict(3, 4, 5), 'AGREE')
   if (bad.length === n0 + 1) bad.pop(); else bad.push('the deliberately wrong expectation was accepted')
@@ -318,6 +445,19 @@ const main = async () => {
   }
   const uefaRead = await readUefaTabs().catch(e => ({ tabs: {}, pageErrors: [], error: String(e && e.message || e).slice(0, 200) }))
   const uefaProjection = { ...uefaRead, verdict: uefaVerdictOf(Object.fromEntries(Object.entries(uefaRead.tabs).map(([k, v]) => [k, v.verdict]))) }
+  // THE CBB TINTS (done condition (b) of docs/CC-CMD-2026-12-02-cbb-team-colours.md). The board is the one the page asked for: the slate's date is read off the page's own status line, and the cards are
+  // joined to the board by ESPN event id (the id after `_e` in `data-game-id`; the board's `espnEventId`). Nothing is mocked; the colours printed are the relay's own and the tints the page's own.
+  const slateDate = (String(slate.text ?? '').match(/ for (\d{4}-\d{2}-\d{2})/) ?? [])[1] ?? null
+  const cbbBoard = slateDate ? await readRelay(`/v2/games?sport=cbb&date=${slateDate}`) : { status: null, body: null }
+  const cbbBoardGames = cbbBoard.body && Array.isArray(cbbBoard.body.games) ? cbbBoard.body.games : null
+  const cbbPageCards = await page.$$eval('section[data-sport="CBB"] .desk-card', cs => cs.map(c => ({ gameId: c.getAttribute('data-game-id'), teams: (c.querySelector('.desk-card__teams') || {}).textContent ?? null,
+    spans: [...c.querySelectorAll('.desk-card__teams .desk-card__team')].map(x => ({ text: x.textContent, light: x.getAttribute('data-tint-light'), dark: x.getAttribute('data-tint-dark') })) }))).catch(() => [])
+  const cbbCards = joinCbbCards(cbbPageCards, cbbBoardGames)
+  const cbbCount = st => cbbCards.filter(c => c.state === st).length
+  const cbbTint = { date: slateDate, boardStatus: cbbBoard.status, boardGames: cbbBoardGames ? cbbBoardGames.length : null,
+    counts: { cards: cbbCards.length, tinted: cbbCount('TINTED'), tintedUnjudged: cbbCount('TINTED-UNJUDGED'), plain: cbbCount('PLAIN'), plainNoColour: cbbCount('PLAIN-NO-COLOUR'), unjoined: cbbCount('UNJOINED'), invented: cbbCount('INVENTED'), loneTint: cbbCount('LONE-TINT'), hueMismatch: cbbCount('HUE-MISMATCH') },
+    hueToleranceDegrees: HUE_TOLERANCE, minSaturation: MIN_SATURATION, cards: cbbCards,
+    verdict: cbbTintVerdictOf({ board: { status: cbbBoard.status, games: cbbBoardGames }, states: cbbCards.map(c => c.state) }) }
   await page.screenshot({ path: 'outbox/tonight-deployed-latest.png' })
   await browser.close()
   const sources = {
@@ -329,12 +469,14 @@ const main = async () => {
   drawLinks.verdict = linksVerdict(drawLinks.linkedIds, drawLinks.relayBefore, drawLinks.relayAfter)
   if (drawLinks.verdict !== 'AGREE') drawLinks.diff = { before: linkDiff(drawLinks.linkedIds, beforeT.body), after: linkDiff(drawLinks.linkedIds, afterT.body) }
   const verdict0 = verdictOf({ present, tennis: sources['BSD tennis'].verdict, soccer: sources['BSD soccer'].verdict, draws: drawLinks.verdict, drawLive: drawLive.verdict, drawControl: drawControl.verdict })
-  const verdict = finalVerdictOf(verdict0, { slate: slateVerdict, briefCoverage: briefCoverageVerdict, headers: headersVerdict, uefa: uefaProjection.verdict })
-  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, uefaProjection, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
-    coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget; and the UEFA tables (3 of 3 tabs: ucl, uel, uecl) for 36 clubs and the projection method tag, read from Lens pickem', verdict }
+  const verdict = finalVerdictOf(verdict0, { slate: slateVerdict, briefCoverage: briefCoverageVerdict, headers: headersVerdict, uefa: uefaProjection.verdict, cbbTint: cbbTint.verdict })
+  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, uefaProjection, cbbTint, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
+    coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget; and the UEFA tables (3 of 3 tabs: ucl, uel, uecl) for 36 clubs and the projection method tag, read from Lens pickem; and the CBB tints (every card of section CBB the page drew, joined by ESPN event id to the relay\'s /v2/games?sport=cbb board for the slate\'s date: counts.cards of them, counts.tinted matched on hue to a colour of the card\'s own side, no card judged where the board does not list it)', verdict }
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/tonight-deployed-manifest-latest.json', JSON.stringify(manifest, null, 2) + '\n')
   console.log(JSON.stringify(manifest, null, 2))
+  for (const c of cbbCards) console.log(c.line)
+  console.log(`CBB tints: ${cbbTint.verdict} (${cbbTint.counts.cards} card(s) on the page, ${cbbTint.counts.tinted} matched to the relay's colours, board ${cbbTint.boardGames ?? 'unread'} game(s) for ${cbbTint.date ?? 'no date'})`)
   console.log(`verdict: ${verdict}`)
   process.exit(verdict === 'PASS' ? 0 : 1)
 }
