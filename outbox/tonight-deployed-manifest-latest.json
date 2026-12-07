@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T01:16:08.515Z",
+  "generated_at": "2026-12-07T01:27:22.337Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
     "text": "decoded 76 game(s) for 2026-12-06 · 5 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 24 of 41 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
@@ -62,14 +62,14 @@
     "boardGames": 41,
     "counts": {
       "cards": 24,
-      "tinted": 18,
+      "tinted": 19,
       "tintedUnjudged": 0,
       "plain": 5,
       "plainNoColour": 0,
       "unjoined": 0,
       "invented": 0,
       "loneTint": 0,
-      "hueMismatch": 1
+      "hueMismatch": 0
     },
     "hueToleranceDegrees": 10,
     "minSaturation": 0.15,
@@ -158,8 +158,8 @@
             "alternateColor": "a8adb4"
           }
         },
-        "state": "HUE-MISMATCH",
-        "line": "CBB tint 401921881  Maryland @ Ohio State  relay away ce1126/ffffff home ba0c2f/a8adb4  page Maryland #b22d3c/#d96774 | Ohio State #616770/#a8adb4  -> HUE-MISMATCH"
+        "state": "TINTED",
+        "line": "CBB tint 401921881  Maryland @ Ohio State  relay away ce1126/ffffff home ba0c2f/a8adb4  page Maryland #b22d3c/#d96774 | Ohio State #616770/#a8adb4  -> TINTED"
       },
       {
         "gameId": "CBB_2026-12-06_e401909732",
@@ -716,11 +716,11 @@
         "line": "CBB tint 401918059  Vanderbilt @ California  relay away 000000/cfae70 home 041e42/ffc72c  page none  -> PLAIN"
       }
     ],
-    "verdict": "DISAGREE"
+    "verdict": "AGREE"
   },
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 12 live · BSD tennis: 0 live · BSD soccer: 4 live",
+  "text": "Live now — scoreboard cards: 13 live · BSD tennis: 0 live · BSD soccer: 4 live",
   "sources": {
     "BSD tennis": {
       "shown": 0,
