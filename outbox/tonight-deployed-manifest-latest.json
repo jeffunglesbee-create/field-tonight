@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T13:17:49.790Z",
+  "generated_at": "2026-12-07T21:20:47.809Z",
   "notExercised": [],
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
@@ -12,8 +12,8 @@
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "",
-    "stale": null
+    "text": "soccer feed updated <1m ago",
+    "stale": "false"
   },
   "headers": {
     "homeCache": "no-cache",
@@ -301,71 +301,68 @@
   },
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 15 live · BSD soccer: 0 live",
+  "text": "Live now — scoreboard cards: 3 live · BSD tennis: 10 live, 1 with a status word not seen before (interrupted) · BSD soccer: 7 live",
   "sources": {
     "BSD tennis": {
-      "shown": 15,
-      "relayBefore": 15,
-      "relayAfter": 15,
+      "shown": 10,
+      "relayBefore": 10,
+      "relayAfter": 10,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 0,
-      "relayBefore": 0,
-      "relayAfter": 0,
+      "shown": 7,
+      "relayBefore": 7,
+      "relayAfter": 7,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
     "linkedIds": [
-      924,
-      926,
-      928,
-      931,
-      932,
-      933,
-      934
+      935,
+      936,
+      937,
+      938,
+      939,
+      940
     ],
     "relayBefore": [
-      924,
-      926,
-      928,
-      931,
-      932,
-      933,
-      934
+      935,
+      936,
+      937,
+      938,
+      939,
+      940
     ],
     "relayAfter": [
-      924,
-      926,
-      928,
-      931,
-      932,
-      933,
-      934
+      935,
+      936,
+      937,
+      938,
+      939,
+      940
     ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 924,
-    "relayBefore": 1,
-    "relayAfter": 1,
+    "tid": 935,
+    "relayBefore": 2,
+    "relayAfter": 2,
     "relayDrawStatus": 200,
-    "relayNodes": 0,
+    "relayNodes": 11,
     "panel": {
-      "loaded": false,
-      "live": null,
+      "loaded": true,
+      "live": "live",
       "collapse": null,
       "finished": false,
-      "line": null,
-      "title": null,
-      "head": "Draw Close draw No draw in this payload."
+      "line": "Live now: 2 matches of this tournament in play (BSD tennis)",
+      "title": "La Paz, Bolivia",
+      "head": "La Paz, Bolivia Close draw 2026 11 matches · 0 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 0 rounds comp"
     },
     "pageErrors": [],
     "diag": {
-      "url": "/?draw=924",
+      "url": "/?draw=935",
       "panelHidden": false,
-      "panelText": "Draw Close draw No draw in this payload.",
+      "panelText": "La Paz, Bolivia Close draw 2026 11 matches · 0 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 0 rounds compared, none short. 1 exempt. Every player in every round won their way there. Liv",
       "decodeStatus": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
       "cards": 22
@@ -373,11 +370,11 @@
     "drawRequests": [
       {
         "status": 200,
-        "url": "/bsd/tennis/draw?tournament=924"
+        "url": "/bsd/tennis/draw?tournament=935"
       }
     ],
     "console": [],
-    "verdict": "AGREE-NO-BRACKET"
+    "verdict": "AGREE"
   },
   "drawControl": {
     "tid": 77,
