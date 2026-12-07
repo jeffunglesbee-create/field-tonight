@@ -1,5 +1,6 @@
 {
-  "generated_at": "2026-12-07T01:27:22.337Z",
+  "generated_at": "2026-12-07T03:02:00.899Z",
+  "notExercised": [],
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
     "text": "decoded 76 game(s) for 2026-12-06 · 5 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 24 of 41 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
@@ -720,33 +721,68 @@
   },
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 13 live · BSD tennis: 0 live · BSD soccer: 4 live",
+  "text": "Live now — scoreboard cards: 5 live · BSD tennis: 6 live · BSD soccer: 2 live",
   "sources": {
     "BSD tennis": {
-      "shown": 0,
-      "relayBefore": 0,
-      "relayAfter": 0,
+      "shown": 6,
+      "relayBefore": 6,
+      "relayAfter": 6,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 4,
-      "relayBefore": 4,
-      "relayAfter": 4,
+      "shown": 2,
+      "relayBefore": 2,
+      "relayAfter": 2,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
-    "linkedIds": [],
-    "relayBefore": [],
-    "relayAfter": [],
+    "linkedIds": [
+      927,
+      929
+    ],
+    "relayBefore": [
+      927,
+      929
+    ],
+    "relayAfter": [
+      927,
+      929
+    ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": null,
+    "tid": 927,
+    "relayBefore": 3,
+    "relayAfter": 3,
+    "relayDrawStatus": 200,
+    "relayNodes": 0,
     "panel": {
-      "loaded": false
+      "loaded": false,
+      "live": null,
+      "collapse": null,
+      "finished": false,
+      "line": null,
+      "title": null,
+      "head": "Draw Close draw No draw in this payload."
     },
-    "note": "no tournament has a live match at this moment"
+    "pageErrors": [],
+    "diag": {
+      "url": "/?draw=927",
+      "panelHidden": false,
+      "panelText": "Draw Close draw No draw in this payload.",
+      "decodeStatus": "decoded 76 game(s) for 2026-12-06 · 5 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 24 of 41 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "decodeState": "ok",
+      "cards": 76
+    },
+    "drawRequests": [
+      {
+        "status": 200,
+        "url": "/bsd/tennis/draw?tournament=927"
+      }
+    ],
+    "console": [],
+    "verdict": "AGREE-NO-BRACKET"
   },
   "drawControl": {
     "tid": 77,
@@ -783,5 +819,5 @@
   },
   "pageErrors": [],
   "coverage": "checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget; and the UEFA tables (3 of 3 tabs: ucl, uel, uecl) for 36 clubs and the projection method tag, read from Lens pickem; and the CBB tints (every card of section CBB the page drew, joined by ESPN event id to the relay's /v2/games?sport=cbb board for the slate's date: counts.cards of them, counts.tinted matched on hue to a colour of the card's own side, no card judged where the board does not list it)",
-  "verdict": "NOT-PASS"
+  "verdict": "PASS"
 }
