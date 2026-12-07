@@ -16,7 +16,7 @@ type Outcome =
     | Joined of Sport
     /// The same fixture within a day, but the game is in a sport the overlay does not apply to (a Serie A or Concacaf programme on Roku): correctly left alone.
     | OtherSport of Sport
-    /// The same two clubs are on the slate as an EFL game, only on other days (ISO, sorted).
+    /// The slate reaches the listing's day, holds no game of these two clubs on it, and holds one on other days (ISO, sorted): a date that disagrees.
     | DayOutside of string list
     /// The same two clubs within a day, the other way round: home and away disagree between the listing and the relay.
     | Swapped
@@ -75,10 +75,13 @@ let classify (games: Game list) (l: EflListings.Listing) : Outcome =
         | Some g -> OtherSport g.Sport
         | None ->
             let samePair = efl |> List.filter (fun g -> EflListings.canonicalClub g.Home = l.Home && EflListings.canonicalClub g.Away = l.Away)
-            if not (List.isEmpty samePair) then
-                DayOutside(samePair |> List.choose dayOf |> List.distinct |> List.sort)
-            elif not (efl |> List.exists (fun g -> joins { l with Home = EflListings.canonicalClub g.Home; Away = EflListings.canonicalClub g.Away } g)) then
+            // The slate must REACH the listing's day before a different date means anything. The same two clubs on the slate on another day is a reschedule only if the slate holds games
+            // that day and not this one; past the slate's reach it is a rematch (Walsall v Crawley Town: the league game on Dec 5, and Paramount+ listing another on Dec 15).
+            let reaches = efl |> List.exists (fun g -> joins { l with Home = EflListings.canonicalClub g.Home; Away = EflListings.canonicalClub g.Away } g)
+            if not reaches then
                 NoSlateForDay
+            elif not (List.isEmpty samePair) then
+                DayOutside(samePair |> List.choose dayOf |> List.distinct |> List.sort)
             elif efl |> List.exists (joins { l with Home = l.Away; Away = l.Home }) then
                 Swapped
             else

@@ -7959,6 +7959,15 @@ let private eflCensusRows () =
           "2026-12-09T12:30:00Z"
           "2026-12-10T12:30:00Z"
 
+      Verify.check "REAL (Walsall v Crawley Town, 2026-12-15, on Paramount+'s own list; the relay's league game is Dec 5): past the slate's reach the same two clubs on another day are a rematch, NoSlateForDay, not a date that disagrees"
+          (fun (slateAlsoHoldsThatDay: bool) ->
+              let walsall = listing "Walsall" "Crawley Town" "2026-12-15" "Paramount+"
+              let league = slateGame "Walsall" "Crawley" "2026-12-05T15:00:00Z"
+              let games = if slateAlsoHoldsThatDay then [ league; slateGame "Watford" "Millwall" "2026-12-15T19:45:00Z" ] else [ league ]
+              verdict games walsall = EflCensus.NoSlateForDay)
+          false
+          true
+
       Verify.check "a day the slate does not reach is NoSlateForDay, not a miss: the same listing against a slate that has an EFL game that day is judged"
           (fun (start: string) -> verdict [ slateGame "Watford" "Millwall" start ] boro = EflCensus.NoSlateForDay)
           "2026-12-20T15:00:00Z"
