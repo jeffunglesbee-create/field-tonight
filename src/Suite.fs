@@ -7779,6 +7779,9 @@ let private eflListingsRows () =
           EspnEventId = Some "efl-l"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let snapshot (capturedAt: string) (sources: string) = sprintf "{\"capturedAt\":\"%s\",\"sources\":{%s}}" capturedAt sources
     let channels (overlay: EflListings.Overlay) sport home away start = EflListings.channelsFor overlay (game sport home away start None)
+    // the capture of 2026-12-05 17:34Z, read half an hour after it was taken
+    let golazoOverlay () = EflListings.decode (at "2026-12-05T18:00:00Z") (Fixtures.eflListingsGolazo ())
+    let channelsGolazo sport home away start = channels (golazoOverlay ()) sport home away start
 
     // The REAL capture of 2026-12-01 17:22Z (field-laboratory `data/efl-listings`, all seven sources ok), copied whole. Expected values read from the JSON with a script.
     [ Verify.check "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+"
@@ -7898,7 +7901,35 @@ let private eflListingsRows () =
               let overlay = EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src)
               channels overlay Sport.EFLLeagueOne "MK Dons" "Notts County" "2026-12-05T12:30:00Z" = [ "Golazo" ])
           "\"MK Dons\""
-          "null" ]
+          "null"
+
+      // The REAL capture of 2026-12-05 17:34Z (`Fixtures.eflListingsGolazo`, all seven sources ok, copied whole): the first with EFL fixtures on Roku's Golazo guide, which titles them
+      // "Sky Bet Championship: Home vs Away" (the row above invents "EFL League One: ..."). Expected values were read from the JSON by a script that does not use the decoder.
+      Verify.check "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)"
+          (fun (want: string list) -> channelsGolazo Sport.EFLChampionship "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" = want)
+          [ "Paramount+"; "Golazo" ]
+          [ "Paramount+" ]
+
+      Verify.check "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo"
+          (fun (want: string list) -> channelsGolazo Sport.EFLChampionship "Wolves" "Southampton" "2026-12-05T15:00:00Z" = want)
+          [ "Paramount+"; "Golazo" ]
+          [ "Golazo" ]
+
+      Verify.check "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo"
+          (fun (want: string list) -> channelsGolazo Sport.EFLChampionship "Burnley" "Preston" "2026-12-06T12:00:00Z" = want)
+          [ "Paramount+"; "Golazo" ]
+          [ "Paramount+"; "Paramount+"; "Golazo" ]
+
+      Verify.check "the real capture's Golazo guides name 17 fixtures with both teams (12 on Roku, 5 on Pluto); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
+          (fun (n: int) -> (golazoOverlay () |> List.filter (fun l -> l.Channel = "Golazo") |> List.length) = n)
+          17
+          12
+
+      Verify.check "the real 2026-12-05 capture (taken 17:34:18Z) is believed 47 hours 59 minutes later and is an empty overlay 48 hours 1 minute later"
+          (fun (inside: string, outside: string) ->
+              (EflListings.decode (at inside) (Fixtures.eflListingsGolazo ()) <> []) && (EflListings.decode (at outside) (Fixtures.eflListingsGolazo ()) = []))
+          ("2026-12-07T17:33:00Z", "2026-12-07T17:36:00Z")
+          ("2026-12-07T17:36:00Z", "2026-12-07T17:36:00Z") ]
 
 let private tableStakesRows () =
     let zr (rank: int) (team: string) (points: int) (zone: string option) : Standings.ZoneRow = { Team = team; Rank = rank; Points = points; Zone = zone }

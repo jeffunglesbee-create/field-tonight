@@ -48,6 +48,7 @@ let paths =
       "fixtures/standings-ucl-2026-11-30.json"
       "fixtures/standings-mls-2026-11-30.json"
       "fixtures/efl-listings-2026-12-01-1722Z.json"
+      "fixtures/efl-listings-2026-12-05-1734Z.json"
       "fixtures/standings-eng1-2026-12-01.json"
       "fixtures/standings-eng2-2026-12-01.json"
       "fixtures/standings-eng3-2026-12-01.json"
@@ -178,6 +179,11 @@ let espnSummaryNames : string list =
 
 /// The EFL US streaming listings, field-laboratory's capture of 2026-12-01 17:22Z (`data/efl-listings/2026-12-01-1722Z.json`, all seven sources `ok`), copied whole.
 let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"
+
+/// The same capture a few days on, 2026-12-05 17:34Z (`data/efl-listings/2026-12-05-1734Z.json`, all seven sources `ok`), copied whole (sha256 24b61c48...ac03, identical to the laboratory's). The first
+/// one whose Roku guide carries real EFL fixtures, titled "Sky Bet Championship: Middlesbrough vs Derby County" (not "EFL ..."): Middlesbrough v Derby County and Wolves v Southampton (Dec 5) and
+/// Burnley v Preston North End (Dec 6). Roku has 12 programmes with both teams and Pluto 5 (Concacaf, UEFA women's and Serie A shows among them, with Pluto's team names carrying a show prefix).
+let eflListingsGolazo () : string = read "fixtures/efl-listings-2026-12-05-1734Z.json"
 
 /// The four English league tables as the relay served them on 2026-12-01 (`/espn-standings/soccer/eng.1..eng.4/standings`, captured on a runner by `capture-english-standings.yml`), WITH the
 /// zone ESPN names on each entry. "eng.1" is the Premier League, "eng.2" the Championship, "eng.3" League One, "eng.4" League Two.
