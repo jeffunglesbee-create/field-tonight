@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T08:40:50.005Z",
+ "generatedAt": "2026-12-07T09:02:01.006Z",
  "coverage": {
   "captures": [
    {
@@ -204,15 +204,15 @@
   "Paramount+": {
    "joined": 10,
    "other-sport": 0,
-   "day-outside": 1,
+   "day-outside": 0,
    "swapped": 0,
-   "no-slate-for-day": 45,
+   "no-slate-for-day": 46,
    "one-name-unknown": 0,
    "both-known-not-paired": 0,
    "neither-known": 0
   }
  },
- "needsAction": 1,
+ "needsAction": 0,
  "notJoined": [
   {
    "home": "Wrexham AFC",
@@ -858,9 +858,9 @@
    "away": "Crawley Town",
    "day": "2026-12-15",
    "channel": "Paramount+",
-   "verdict": "day-outside",
-   "detail": "the same two clubs are on the slate, on 2026-12-05 only (outside the day either side)",
-   "needsAction": true
+   "verdict": "no-slate-for-day",
+   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "needsAction": false
   },
   {
    "home": "Viking FK",
