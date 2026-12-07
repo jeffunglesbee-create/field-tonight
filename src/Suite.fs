@@ -7931,6 +7931,86 @@ let private eflListingsRows () =
           ("2026-12-07T17:33:00Z", "2026-12-07T17:36:00Z")
           ("2026-12-07T17:36:00Z", "2026-12-07T17:36:00Z") ]
 
+let private eflCensusRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let day (iso: string) = (FieldDay.ofIso iso).Value
+    let game (sport: Sport) (home: string) (away: string) (start: string) : Desk.Game =
+        { Id = "efl-c"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = home; Away = away
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at start); RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "efl-c"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    let listing (home: string) (away: string) (d: string) (channel: string) : EflListings.Listing = { Home = home; Away = away; Day = day d; Channel = channel }
+    // the fixture every row asks about: Middlesbrough v Derby County on Saturday 2026-12-05, on Roku's Golazo guide
+    let boro = listing "Middlesbrough" "Derby County" "2026-12-05" "Golazo"
+    let slateGame home away start = game Sport.EFLChampionship home away start
+    // a game on the slate on the listing's own day, between two clubs nobody asked about: "the slate reaches that day"
+    let nearby = slateGame "Watford" "Millwall" "2026-12-05T15:00:00Z"
+    let verdict (games: Desk.Game list) (l: EflListings.Listing) = EflCensus.classify games l
+
+    // Every verdict is asked of PRODUCTION's join (`EflListings.channelsFor`), so these rows are about what the census says of a listing, and the join itself is pinned by `eflListingsRows`.
+    [ Verify.check "a listing joins an EFL game with the same two clubs on the same day, and says which sport"
+          (fun (start: string) -> verdict [ slateGame "Middlesbrough" "Derby County" start ] boro = EflCensus.Joined Sport.EFLChampionship)
+          "2026-12-05T12:30:00Z"
+          "2026-12-09T12:30:00Z"
+
+      Verify.check "the same two clubs on other days than the listing's (outside the day either side) is DayOutside, and names the day the slate has"
+          (fun (start: string) -> verdict [ nearby; slateGame "Middlesbrough" "Derby County" start ] boro = EflCensus.DayOutside [ "2026-12-09" ])
+          "2026-12-09T12:30:00Z"
+          "2026-12-10T12:30:00Z"
+
+      Verify.check "a day the slate does not reach is NoSlateForDay, not a miss: the same listing against a slate that has an EFL game that day is judged"
+          (fun (start: string) -> verdict [ slateGame "Watford" "Millwall" start ] boro = EflCensus.NoSlateForDay)
+          "2026-12-20T15:00:00Z"
+          "2026-12-05T15:00:00Z"
+
+      Verify.check "home and away exchanged is Swapped (the relay and the listing disagree on who is at home), and the right way round is Joined"
+          (fun (home: string, away: string) -> verdict [ slateGame home away "2026-12-05T12:30:00Z" ] boro = EflCensus.Swapped)
+          ("Derby County", "Middlesbrough")
+          ("Middlesbrough", "Derby County")
+
+      Verify.check "one club the relay spells another way is OneNameUnknown and names the listing's spelling (Burnley v Preston North End against the relay's \"Preston NE\"); a spelling the alias table holds joins"
+          (fun (relaySpelling: string) ->
+              let burnley = listing "Burnley" "Preston North End" "2026-12-06" "Paramount+"
+              verdict [ slateGame "Burnley" relaySpelling "2026-12-06T12:00:00Z" ] burnley = EflCensus.OneNameUnknown "Preston North End")
+          "Preston NE"
+          "Preston"
+
+      Verify.check "the same fixture as a game of another sport (Juventus v Udinese is Serie A) is OtherSport, left alone; as an EFL game it joins"
+          (fun (sport: Sport) -> verdict [ game sport "Juventus" "Udinese" "2026-12-06T17:00:00Z" ] (listing "Juventus" "Udinese" "2026-12-06" "Golazo") = EflCensus.OtherSport sport)
+          Sport.SerieA
+          Sport.EFLChampionship
+
+      Verify.check "both clubs on the EFL slate and in no game together is BothKnownNotPaired; the game itself makes it Joined"
+          (fun (addPair: bool) ->
+              let others = [ slateGame "Middlesbrough" "Watford" "2026-12-05T12:30:00Z"; slateGame "Millwall" "Derby County" "2026-12-05T15:00:00Z" ]
+              let games = if addPair then slateGame "Middlesbrough" "Derby County" "2026-12-05T15:00:00Z" :: others else others
+              verdict games boro = EflCensus.BothKnownNotPaired)
+          false
+          true
+
+      Verify.check "neither club on the EFL slate is NeitherKnown; one of them on it is OneNameUnknown"
+          (fun (relayHome: string) -> verdict [ slateGame relayHome "Millwall" "2026-12-05T15:00:00Z" ] boro = EflCensus.NeitherKnown)
+          "Watford"
+          "Middlesbrough"
+
+      Verify.check "a day, an orientation or a name that disagrees needs action; a day the slate does not reach does not"
+          (fun (o: EflCensus.Outcome) -> EflCensus.needsAction o)
+          EflCensus.Swapped
+          EflCensus.NoSlateForDay
+
+      Verify.check "the same fixture, day and outlet in every capture is ONE listing; a second outlet is a second"
+          (fun (channels: string list) -> List.length (EflCensus.census [ nearby ] [ for c in channels -> { boro with Channel = c } ]) = 1)
+          [ "Golazo"; "Golazo"; "Golazo" ]
+          [ "Golazo"; "Paramount+" ]
+
+      Verify.check "the tally names every verdict for every outlet, zeros included, so a verdict with no listings cannot read as absent"
+          (fun (verdictLabel: string) ->
+              EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro ])
+              |> List.exists (fun (ch, counts) -> ch = "Golazo" && List.contains (verdictLabel, 0) counts))
+          "swapped"
+          "joined" ]
+
 let private tableStakesRows () =
     let zr (rank: int) (team: string) (points: int) (zone: string option) : Standings.ZoneRow = { Team = team; Rank = rank; Points = points; Zone = zone }
     let table (l: string) = match Standings.zonesFromString (Fixtures.englishTable l) with Ok rows -> rows | Error why -> failwith why
@@ -11721,6 +11801,7 @@ let groups () : (string * Verify.Sealed list) list =
       "College basketball", cbbRows ()
       "College football vendor values", cfbRows ()
       "EFL listings overlay", eflListingsRows ()
+      "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()
       "NFL feeds and Dossier blocks", nflRows ()

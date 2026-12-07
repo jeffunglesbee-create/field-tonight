@@ -1,0 +1,60 @@
+# The join census (CC-CMD-2026-12-01-efl-streaming-listings, plan step 3): every listing in field-laboratory's committed EFL captures, against the relay's own slate. Did it join a game,
+# and if not, why? The logic is src/EflCensus.fs and it asks the page's own join (EflListings.channelsFor), so the census cannot disagree with the page.
+# Dispatch, or push outbox/.trigger-efl-join-census. On a runner because the authoring sandbox cannot reach *.workers.dev. The relay is read on /context/date/<day> only (the archive: no vendor
+# credit, no write). Record: outbox/efl-join-census-latest.json (the verdicts, with the denominators), outbox/efl-join-census-slates-manifest.json (every day asked and what came back),
+# outbox/efl-join-census-slates-efl.json (the relay's EFL rows, verbatim, so a later run or a Rule 90 break needs no network). The record is landed by scripts/commit-record.sh,
+# which fails unless it landed. The job goes RED when a listing needs action, when a day or a capture could not be read, or when there was nothing to look at.
+name: efl-listings-join-census
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-efl-join-census'
+
+permissions:
+  contents: write
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: The captures (field-laboratory, public)
+        uses: actions/checkout@v4
+        with:
+          repository: jeffunglesbee-create/field-laboratory
+          path: lab
+          sparse-checkout: data/efl-listings
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci --ignore-scripts
+      - name: The fetch script's own logic, before it fetches anything
+        run: node scripts/efl-census-fetch.mjs --self-test
+      - name: Build (the census runs the compiled page code)
+        run: dotnet fable src/Tonight.fsproj --outDir build
+      - name: Fetch the relay's slate for every day the listings can name
+        id: fetch
+        shell: bash
+        run: node scripts/efl-census-fetch.mjs --captures lab/data/efl-listings --out census-slates --record outbox/efl-join-census-slates-efl.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Census
+        id: census
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: node build/EflCensusMain.js --captures lab/data/efl-listings --slates census-slates --out outbox/efl-join-census-latest.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        shell: bash
+        run: |
+          [ -e census-slates/manifest.json ] && cp census-slates/manifest.json outbox/efl-join-census-slates-manifest.json
+          bash scripts/commit-record.sh "census: the EFL listings against the relay's slate (record)" "outbox/.trigger-efl-join-census" "outbox/efl-join-census-latest.json" "outbox/efl-join-census-slates-manifest.json" "outbox/efl-join-census-slates-efl.json"
+      - name: Fail if the census did not pass
+        if: steps.fetch.outcome == 'failure' || steps.census.outcome == 'failure'
+        run: exit 1

@@ -84,10 +84,12 @@
     <Compile Include="PickView.fs" />
     <Compile Include="StatsView.fs" />
     <Compile Include="DrawView.fs" />
+    <Compile Include="EflCensus.fs" />
     <Compile Include="Suite.fs" />
     <Compile Include="Program.fs" />
     <Compile Include="FixturesNode.fs" />
     <Compile Include="VerifyMain.fs" />
+    <Compile Include="EflCensusMain.fs" />
   </ItemGroup>
 
   <ItemGroup>
