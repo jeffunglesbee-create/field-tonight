@@ -19,6 +19,23 @@ if (run(SRC) !== 'pass' || run(clean) !== 'pass') { console.log('FAIL: the self-
 console.log('baseline: the self-test passes on the source and on an unmutated copy\n')
 
 const M = [
+  // NO PLAY (owner 2026-12-07)
+  ['the final verdict ignores the slate', "if (slate !== 'AGREE' || briefCoverage !== 'AGREE'", "if (briefCoverage !== 'AGREE'"],
+  ['the final verdict ignores the brief coverage', "briefCoverage !== 'AGREE' || headers !== 'AGREE'", "headers !== 'AGREE'"],
+  ['the final verdict ignores the headers', "headers !== 'AGREE' || uefa !== 'AGREE') return 'NOT-PASS'", "uefa !== 'AGREE') return 'NOT-PASS'"],
+  ['the final verdict ignores the UEFA tables', "headers !== 'AGREE' || uefa !== 'AGREE') return 'NOT-PASS'", "headers !== 'AGREE') return 'NOT-PASS'"],
+  ['no live tournament is a PASS, not no play', "if (drawLive === NO_LIVE_TOURNAMENT) return 'NO PLAY'", "if (drawLive === NO_LIVE_TOURNAMENT) return 'PASS'"],
+  ['no play masks a source, link or control that disagrees', "if (![tennis, soccer, draws, drawControl].every(agrees)) return 'NOT-PASS'", ""],
+  ['a live draw that did not agree is a PASS', "return agrees(drawLive) ? 'PASS' : 'NOT-PASS'", "return 'PASS'"],
+  ['a NO PLAY verdict skips the other arms', "if (verdict0 !== 'PASS' && verdict0 !== 'NO PLAY') return verdict0", "if (verdict0 !== 'PASS') return verdict0"],
+  ['any CBB state is no play', "return cbbTint === NO_CBB_GAMES ? 'NO PLAY' : 'NOT-PASS'", "return 'NO PLAY'"],
+  ['no CBB game leaves the PASS a PASS', "return cbbTint === NO_CBB_GAMES ? 'NO PLAY' : 'NOT-PASS'", "return cbbTint === NO_CBB_GAMES ? verdict0 : 'NOT-PASS'"],
+  ['NO PLAY exits 1', "verdict === 'PASS' || verdict === 'NO PLAY' ? 0 : 1", "verdict === 'PASS' ? 0 : 1"],
+  ['every verdict exits 0', "verdict === 'PASS' || verdict === 'NO PLAY' ? 0 : 1", "verdict === 'PASS' || verdict === 'NO PLAY' ? 0 : 0"],
+  ['the draw is not named as not exercised', "...(drawLive === NO_LIVE_TOURNAMENT ? [", "...(false ? ["],
+  ['the live-draw name is another word', "export const NO_LIVE_TOURNAMENT = 'NO-LIVE-TOURNAMENT'", "export const NO_LIVE_TOURNAMENT = 'NO-LIVE'"],
+  ['the CBB name is another word', "export const NO_CBB_GAMES = 'NO-CBB-GAMES-ON-BOARD'", "export const NO_CBB_GAMES = 'NO-CBB'"],
+  ['the idle live-draw slot carries no verdict', "note: 'no tournament has a live match at this moment', verdict: NO_LIVE_TOURNAMENT })", "note: 'no tournament has a live match at this moment' })"],
   ['hue tolerance is 40 degrees', 'export const HUE_TOLERANCE = 10', 'export const HUE_TOLERANCE = 40'],
   ['hue tolerance is 1 degree', 'export const HUE_TOLERANCE = 10', 'export const HUE_TOLERANCE = 1'],
   ['every grey is judged (no saturation floor)', 'export const MIN_SATURATION = 0.15', 'export const MIN_SATURATION = 0'],
@@ -57,7 +74,7 @@ const M = [
   ['the join compares the event ids as they are, not as text', 'String(g.espnEventId) === eventId', 'g.espnEventId === eventId'],
   ['the join takes the first board game whatever its id', 'g && String(g.espnEventId) === eventId', 'g'],
   ['the join keeps the card out of page order', '=> (pageCards ?? []).map(c => {', '=> [...(pageCards ?? [])].reverse().map(c => {'],
-  ['the final verdict ignores the CBB arm', "|| uefa !== 'AGREE' || cbbTint !== 'AGREE')", "|| uefa !== 'AGREE')"],
+  ['the final verdict ignores the CBB arm', "if (cbbTint === 'AGREE') return verdict0", "return verdict0"],
 ]
 let caught = 0, bad = 0
 for (const [label, a, b] of M) {

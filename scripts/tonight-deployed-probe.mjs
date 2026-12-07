@@ -108,7 +108,7 @@ export const slateVerdictOf = (slate, cards) => {
   return n === cards ? 'AGREE' : 'DISAGREE'
 }
 
-/** The whole verdict. NOT-DEPLOYED when the line is absent; PASS only when BOTH sources, the draw links AND both draw pages (a live tournament, and a control with none in play) agree. Pure. */
+/** The whole verdict. NOT-DEPLOYED when the line is absent; PASS only when BOTH sources, the draw links AND both draw pages (a live tournament, and a control with none in play) agree; NO PLAY when everything readable agrees and no tournament is live (the live draw has nothing to open). Pure. */
 /** One UEFA tab of the Tables panel (Lens `pickem`): 36 clubs and a projection note tagged with the method. A tab not read, a wrong row count, an absent note, a refused note or another tag is named, never AGREE. Pure. */
 export const UEFA_METHOD = 'scoreline-poisson-v1'
 export const uefaProjectionVerdictOf = ({ rows, note }) => {
@@ -199,12 +199,32 @@ export const joinCbbCards = (pageCards, boardGames) => (pageCards ?? []).map(c =
 })
 
 /** The verdict the run exits on: the line's verdict, held to NOT-PASS unless the slate, the brief coverage, the headers, the UEFA tables and the CBB tints each say AGREE. Pure. */
-export const finalVerdictOf = (verdict0, { slate, briefCoverage, headers, uefa, cbbTint }) =>
-  verdict0 === 'PASS' && (slate !== 'AGREE' || briefCoverage !== 'AGREE' || headers !== 'AGREE' || uefa !== 'AGREE' || cbbTint !== 'AGREE') ? 'NOT-PASS' : verdict0
+export const NO_LIVE_TOURNAMENT = 'NO-LIVE-TOURNAMENT'   // drawLive.verdict when the relay has no tennis tournament with a match in play: there is no live draw to open
+export const NO_CBB_GAMES = 'NO-CBB-GAMES-ON-BOARD'      // cbbTint.verdict when the relay's board lists no CBB game (the off-season): there is no card to read
+/** NO PLAY (owner, 2026-12-07; the convention jubilant-bassoon's tennis_live_probe.js sets): every arm that could be read agreed, and at least one arm had nothing to read. Exit 0, not PASS and not a failure:
+ *  a PASS on an empty night would let a permanently broken page report green every night, and a red on an empty night trains people to ignore red. NOT-PASS stays for any arm that was readable and did not agree. */
+export const finalVerdictOf = (verdict0, { slate, briefCoverage, headers, uefa, cbbTint }) => {
+  if (verdict0 !== 'PASS' && verdict0 !== 'NO PLAY') return verdict0
+  if (slate !== 'AGREE' || briefCoverage !== 'AGREE' || headers !== 'AGREE' || uefa !== 'AGREE') return 'NOT-PASS'
+  if (cbbTint === 'AGREE') return verdict0
+  return cbbTint === NO_CBB_GAMES ? 'NO PLAY' : 'NOT-PASS'
+}
+/** What the live-draw slot holds when the relay has no tennis tournament with a match in play: named, so the verdict can say NO PLAY and not leave the slot without a verdict. Pure. */
+export const noLiveDraw = () => ({ tid: null, panel: { loaded: false }, note: 'no tournament has a live match at this moment', verdict: NO_LIVE_TOURNAMENT })
+/** Which arms had nothing to read, named where the verdict is read (Rule 91). Pure. */
+export const notExercisedOf = ({ drawLive, cbbTint }) => [
+  ...(drawLive === NO_LIVE_TOURNAMENT ? ['the live tennis draw (no tournament has a match in play)'] : []),
+  ...(cbbTint === NO_CBB_GAMES ? ["the CBB tints (the relay's board lists no CBB game)"] : []),
+]
+/** The exit code: 0 for PASS and NO PLAY, 1 for everything else. Pure. */
+export const exitCodeOf = verdict => verdict === 'PASS' || verdict === 'NO PLAY' ? 0 : 1
 
 export const verdictOf = ({ present, tennis, soccer, draws, drawLive, drawControl }) => {
   if (!present) return 'NOT-DEPLOYED'
-  return [tennis, soccer, draws, drawLive, drawControl].every(v => v === 'AGREE' || v === 'AGREE-NO-BRACKET') ? 'PASS' : 'NOT-PASS'
+  const agrees = v => v === 'AGREE' || v === 'AGREE-NO-BRACKET'
+  if (![tennis, soccer, draws, drawControl].every(agrees)) return 'NOT-PASS'
+  if (drawLive === NO_LIVE_TOURNAMENT) return 'NO PLAY'
+  return agrees(drawLive) ? 'PASS' : 'NOT-PASS'
 }
 
 const selfTest = () => {
@@ -292,6 +312,31 @@ const selfTest = () => {
   eq('final: the CBB tints disagreeing turns a PASS into NOT-PASS', finalVerdictOf('PASS', { ...ok4, cbbTint: 'DISAGREE' }), 'NOT-PASS')
   eq('final: a CBB arm that was not read (absent) is not AGREE', finalVerdictOf('PASS', { slate: 'AGREE', briefCoverage: 'AGREE', headers: 'AGREE', uefa: 'AGREE' }), 'NOT-PASS')
   eq('final: a NOT-DEPLOYED line stays NOT-DEPLOYED', finalVerdictOf('NOT-DEPLOYED', ok4), 'NOT-DEPLOYED')
+  // NO PLAY (owner 2026-12-07): the literals are pinned here, not read from the constants, so a changed constant cannot agree with itself.
+  const agree5 = { present: true, tennis: 'AGREE', soccer: 'AGREE', draws: 'AGREE', drawControl: 'AGREE' }
+  eq('NO PLAY: everything readable agrees and no tournament is live', verdictOf({ ...agree5, drawLive: 'NO-LIVE-TOURNAMENT' }), 'NO PLAY')
+  eq('NO PLAY: the slot the page leaves when no tournament is live carries that name', noLiveDraw().verdict, 'NO-LIVE-TOURNAMENT')
+  eq('NO PLAY: and the verdict function takes it as no play', verdictOf({ ...agree5, drawLive: noLiveDraw().verdict }), 'NO PLAY')
+  eq('NO PLAY does not mask a tennis source that disagrees', verdictOf({ ...agree5, tennis: 'DISAGREE', drawLive: 'NO-LIVE-TOURNAMENT' }), 'NOT-PASS')
+  eq('NO PLAY does not mask a soccer source that disagrees', verdictOf({ ...agree5, soccer: 'DISAGREE', drawLive: 'NO-LIVE-TOURNAMENT' }), 'NOT-PASS')
+  eq('NO PLAY does not mask draw links that disagree', verdictOf({ ...agree5, draws: 'DISAGREE', drawLive: 'NO-LIVE-TOURNAMENT' }), 'NOT-PASS')
+  eq('NO PLAY does not mask a control draw that did not load', verdictOf({ ...agree5, drawControl: 'DRAW-NOT-LOADED', drawLive: 'NO-LIVE-TOURNAMENT' }), 'NOT-PASS')
+  eq('a missing live-draw verdict is NOT-PASS, not NO PLAY (only the named state is no play)', verdictOf({ ...agree5, drawLive: undefined }), 'NOT-PASS')
+  eq('NO PLAY does not hide an absent line', verdictOf({ ...agree5, present: false, drawLive: 'NO-LIVE-TOURNAMENT' }), 'NOT-DEPLOYED')
+  eq('final: NO PLAY with everything else agreeing stays NO PLAY', finalVerdictOf('NO PLAY', ok4), 'NO PLAY')
+  eq('final: NO PLAY does not survive the UEFA tables disagreeing', finalVerdictOf('NO PLAY', { ...ok4, uefa: 'NOT-AGREE' }), 'NOT-PASS')
+  eq('final: NO PLAY does not survive the slate disagreeing', finalVerdictOf('NO PLAY', { ...ok4, slate: 'DISAGREE' }), 'NOT-PASS')
+  eq('final: NO PLAY does not survive the CBB tints disagreeing', finalVerdictOf('NO PLAY', { ...ok4, cbbTint: 'DISAGREE' }), 'NOT-PASS')
+  eq('final: a PASS with no CBB game on the board is NO PLAY (the CBB arm had nothing to read)', finalVerdictOf('PASS', { ...ok4, cbbTint: 'NO-CBB-GAMES-ON-BOARD' }), 'NO PLAY')
+  eq('final: a board with games and no cards is NOT-PASS, not no play', finalVerdictOf('PASS', { ...ok4, cbbTint: 'NO-CBB-CARDS' }), 'NOT-PASS')
+  eq('final: no live draw AND no CBB game is NO PLAY', finalVerdictOf('NO PLAY', { ...ok4, cbbTint: 'NO-CBB-GAMES-ON-BOARD' }), 'NO PLAY')
+  eq('final: a NOT-PASS stays NOT-PASS whatever else agrees', finalVerdictOf('NOT-PASS', ok4), 'NOT-PASS')
+  eq('final: no CBB game does not rescue a failing slate', finalVerdictOf('PASS', { ...ok4, slate: 'DISAGREE', cbbTint: 'NO-CBB-GAMES-ON-BOARD' }), 'NOT-PASS')
+  eq('not exercised: both named', notExercisedOf({ drawLive: 'NO-LIVE-TOURNAMENT', cbbTint: 'NO-CBB-GAMES-ON-BOARD' }), ['the live tennis draw (no tournament has a match in play)', "the CBB tints (the relay's board lists no CBB game)"])
+  eq('not exercised: the draw alone', notExercisedOf({ drawLive: 'NO-LIVE-TOURNAMENT', cbbTint: 'AGREE' }), ['the live tennis draw (no tournament has a match in play)'])
+  eq('not exercised: the CBB arm alone', notExercisedOf({ drawLive: 'AGREE', cbbTint: 'NO-CBB-GAMES-ON-BOARD' }), ["the CBB tints (the relay's board lists no CBB game)"])
+  eq('not exercised: nothing when everything was read', notExercisedOf({ drawLive: 'AGREE', cbbTint: 'AGREE' }), [])
+  eq('exit codes: PASS and NO PLAY are 0; every failure and the unknown are 1', ['PASS', 'NO PLAY', 'NOT-PASS', 'NOT-DEPLOYED', undefined].map(exitCodeOf), [0, 0, 1, 1, 1])
   // CBB tint. The fixtures: Hartford's bf1a2f (red) and Duke's 00539b (blue), the pair the render-check uses; their tints are what Palette.teamTint derives for those two hexes
   // (read from build/Palette.js on 2026-12-07: bf1a2f -> #ad2c3c light, #d96675 dark; 00539b -> #1f517c light, #448fd0 dark).
   const red = { text: 'Hartford', light: '#ad2c3c', dark: '#d96675' }, blue = { text: 'Duke', light: '#1f517c', dark: '#448fd0' }
@@ -399,7 +444,7 @@ const main = async () => {
   // id 77, a finished draw. Each is a real page load of `?draw=<id>&tab=draw`; nothing is mocked.
   const liveIds = relayLiveTournaments(afterT.body) ?? []
   const readDrawPage = async tid => {
-    if (tid === undefined) return { tid: null, panel: { loaded: false }, note: 'no tournament has a live match at this moment' }
+    if (tid === undefined) return noLiveDraw()
     const pg = await browser.newPage({ viewport: { width: 1000, height: 900 } })
     const errs = []
     pg.on('pageerror', e => errs.push(String(e)))
@@ -482,15 +527,16 @@ const main = async () => {
   if (drawLinks.verdict !== 'AGREE') drawLinks.diff = { before: linkDiff(drawLinks.linkedIds, beforeT.body), after: linkDiff(drawLinks.linkedIds, afterT.body) }
   const verdict0 = verdictOf({ present, tennis: sources['BSD tennis'].verdict, soccer: sources['BSD soccer'].verdict, draws: drawLinks.verdict, drawLive: drawLive.verdict, drawControl: drawControl.verdict })
   const verdict = finalVerdictOf(verdict0, { slate: slateVerdict, briefCoverage: briefCoverageVerdict, headers: headersVerdict, uefa: uefaProjection.verdict, cbbTint: cbbTint.verdict })
-  const manifest = { generated_at: new Date().toISOString(), page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, uefaProjection, cbbTint, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
+  const notExercised = notExercisedOf({ drawLive: drawLive.verdict, cbbTint: cbbTint.verdict })
+  const manifest = { generated_at: new Date().toISOString(), notExercised, page: URL, slate, cardCount, slateVerdict, briefCoverageText, briefCoverageVerdict, golfCards, freshness, headers, headersVerdict, uefaProjection, cbbTint, liveNowPresent: present, kind, text, sources, drawLinks, drawLive, drawControl, pageErrors,
     coverage: 'checked the slate (decoded N game(s), N .desk-card elements) and 2 of 2 BSD sources in the line (tennis, soccer) and the live-tournament links against the relay; and two real draw pages (the lowest live tournament, and Roland Garros 2026 as a control with nothing in play); also checked: brief coverage, golf card count, live-feed freshness/staleness, production _headers (Cache-Control/nosniff/manifest.json), and bundled site request budget; and the UEFA tables (3 of 3 tabs: ucl, uel, uecl) for 36 clubs and the projection method tag, read from Lens pickem; and the CBB tints (every card of section CBB the page drew, joined by ESPN event id to the relay\'s /v2/games?sport=cbb board for the slate\'s date: counts.cards of them, counts.tinted matched on hue to a colour of the card\'s own side, no card judged where the board does not list it)', verdict }
   mkdirSync('outbox', { recursive: true })
   writeFileSync('outbox/tonight-deployed-manifest-latest.json', JSON.stringify(manifest, null, 2) + '\n')
   console.log(JSON.stringify(manifest, null, 2))
   for (const c of cbbCards) console.log(c.line)
   console.log(`CBB tints: ${cbbTint.verdict} (${cbbTint.counts.cards} card(s) on the page, ${cbbTint.counts.tinted} matched to the relay's colours, board ${cbbTint.boardGames ?? 'unread'} game(s) for ${cbbTint.date ?? 'no date'})`)
-  console.log(`verdict: ${verdict}`)
-  process.exit(verdict === 'PASS' ? 0 : 1)
+  console.log(`verdict: ${verdict}${notExercised.length ? `  (not exercised: ${notExercised.join('; ')})` : ''}`)
+  process.exit(exitCodeOf(verdict))
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
