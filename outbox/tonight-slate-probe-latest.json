@@ -1,123 +1,162 @@
 {
- "probedAt": "2026-12-04T15:07:46.516Z",
- "date": "2026-12-04",
+ "probedAt": "2026-12-07T00:42:53.837Z",
+ "date": "2026-12-06",
  "relay": {
-  "rows": 40,
-  "withOdds": 14,
+  "rows": 98,
+  "withOdds": 48,
   "bySport": {
-   "golf": {
-    "n": 1,
-    "odds": 0
-   },
    "NBA": {
-    "n": 2,
-    "odds": 2
+    "n": 8,
+    "odds": 7
    },
    "NHL": {
+    "n": 7,
+    "odds": 6
+   },
+   "EPL": {
+    "n": 3,
+    "odds": 3
+   },
+   "MLS": {
+    "n": 7,
+    "odds": 6
+   },
+   "La Liga": {
     "n": 4,
     "odds": 4
    },
-   "La Liga": {
-    "n": 1,
-    "odds": 1
-   },
    "Serie A": {
-    "n": 1,
-    "odds": 1
+    "n": 4,
+    "odds": 4
    },
    "Bundesliga": {
-    "n": 1,
-    "odds": 1
+    "n": 2,
+    "odds": 2
    },
    "Ligue 1": {
-    "n": 1,
-    "odds": 1
+    "n": 3,
+    "odds": 3
    },
    "EFL Championship": {
     "n": 1,
     "odds": 1
    },
    "FA Cup": {
+    "n": 4,
+    "odds": 0
+   },
+   "NFL": {
+    "n": 12,
+    "odds": 12
+   },
+   "golf": {
     "n": 2,
     "odds": 0
    },
-   "CFB": {
-    "n": 5,
-    "odds": 3
-   },
    "CBB": {
-    "n": 21,
+    "n": 41,
     "odds": 0
    }
   },
   "efl": [
-   "EFL Championship: Sheffield Utd v West Ham 2026-12-04T20:00Z"
+   "EFL Championship: Burnley v Preston 2026-12-06T12:00Z"
   ],
   "cbb": {
-   "rows": 21,
-   "withEspnId": 21
+   "rows": 41,
+   "withEspnId": 41
   }
  },
  "page": {
-  "status": "decoded 27 game(s) for 2026-12-04 · CBB: 8 of 21 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+  "status": "decoded 76 game(s) for 2026-12-06 · 5 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 24 of 41 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
   "state": "ok",
   "banner": false,
-  "cards": 27,
-  "cardsWithOdds": 14,
-  "noOdds": 13,
+  "cards": 76,
+  "cardsWithOdds": 45,
+  "noOdds": 31,
   "groups": [
-   "CBB · 8",
-   "CFB · 5",
-   "NHL · 4",
-   "FA Cup · 2",
-   "NBA · 2",
-   "Bundesliga · 1",
-   "EFL Championship · 1",
-   "La Liga · 1",
-   "Ligue 1 · 1",
-   "Serie A · 1",
-   "golf · 1"
+   "CBB · 24",
+   "NFL · 12",
+   "NBA · 7",
+   "NHL · 6",
+   "FA Cup · 4",
+   "La Liga · 4",
+   "MLS · 4",
+   "Serie A · 4",
+   "EPL · 3",
+   "Ligue 1 · 3",
+   "Bundesliga · 2",
+   "golf · 2",
+   "EFL Championship · 1"
   ],
   "deepCuts": {
-   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n12pm · 0 games\n\nNo games kick off in this window.\n\n2pm · 5 games\nWimborne v Bradford\na tournament competition match (FA Cup)\nChosen as the only game that qualifies.\nWatch (ESPN+)\n4pm · 2 games\nSheffield Utd v West Ham\nSheffield Utd (11th, 27 pts) is 1 point from the Promotion Playoffs / mid-table line; West Ham (10th, 27 pts) is 1 point from the Promotion Playoffs / mid-table line (ESPN)\nChosen as the only game that qualifies.\nWest Ham 40% · Draw 28%\nWatch (Paramount+)\n7:30pm · 14 games\n\nNo deep cut in this window: none of its 14 games qualifies.\n\n10pm · 5 games\nSpurs @ Mavericks\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); a NBA Cup game (NBA Cup - Quarterfinals)\nChosen as its qualifying gate comes first in the documented order.\nQuarterfinal\nSpurs 74%\nWatch (Prime Video)\n\nNot placed in a window: 1 not a two-sided contest.",
+   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n7:30am · 4 games\n\nEvery game that qualified in this window has finished (2).\n\n10am · 8 games\n\nEvery game that qualified in this window has finished (3).\n\n12pm · 21 games\n\nEvery game that qualified in this window has finished (2).\n\n2pm · 7 games\n\nNo deep cut in this window: none of its 7 games qualifies.\n\n4pm · 19 games\n\nEvery game that qualified in this window has finished (2).\n\n7:30pm · 13 games\nMagic @ Cavaliers\nlevel with 2 others on the same signals: Clippers @ Timberwolves; Lakers @ Thunder\nJalen Suggs is 15 rebounds from 1,000 career rebounds (NBA.com); the market had it level before the game (Magic 47%, Cavaliers 53%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (53/47)\nDAZN CLE\n10pm · 1 game\n\nNo deep cut in this window: 1 game would qualify, but its broadcast cannot be told.\n\nNot placed in a window: 2 not a two-sided contest, 1 no kickoff time.",
    "collapse": null,
    "hidden": false
   },
-  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 1 others on the same signals\nAtlanta Hawks vs Philadelphia 76ers\nprime time\nDallas Mavericks vs San Antonio Spurs\nprime time",
-  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nSpurs @ Mavericks\nP.J. Washington is 1 assist from 1,000 career assists (NBA.com); a NBA Cup game (NBA Cup - Quarterfinals)\nChosen as its qualifying gate comes first in the documented order.\nQuarterfinal\nSpurs 74%\nWatch (Prim",
+  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Orlando Magic\nprime time\nNew York Knicks vs Washington Wizards\nprime time\nMinnesota Timberwolves vs LA Clippers\nprime t",
+  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nMagic @ Cavaliers\nlevel with 2 others on the same signals: Clippers @ Timberwolves; Lakers @ Thunder\nJalen Suggs is 15 rebounds from 1,000 career rebounds (NBA.com); the market had it level before the game (Magic 47%, Cavalie",
   "soccerCards": [
-   "BRAMALL LANE | Sheffield Utd v West Ham | — | Scheduled 3:00 PM EST | draftkings ML +195 / +140 (one snapshot, 2026-12-04T10:00:52.876Z) | win prob — Sheffield Utd 32% · draw 28% · West Ham 40% | Watch on Paramount+ | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "MENDIZORROTZA | Alavés v Espanyol | — | Scheduled 3:00 PM EST | 48°F | draftkings ML -105 / +320 (one snapshot, 2026-12-04T10:00:48.876Z) | win prob — Alavés 49% · draw 28% · Espanyol 23% | Watch on ESPN+ | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics"
+   "EL SADAR | Osasuna v Elche | 2–0 | Final | arc 19 pts, peak 52 | 39°F | draftkings ML -105 / +320 -> -120 / +350 (home +3.3 pts implied) | Move: ML -105 → -120 | win prob — Osasuna 52% · draw 27% · Elche 21% | Watch on ESPN+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "SAN MAMÉS | Athletic v Real Madrid | 1–1 | Final | arc 19 pts, peak 62 | 44°F | draftkings ML +400 / -165 -> +475 / -190 (home -2.6 pts implied) | Move: ML +400 → +475 | win prob — Athletic 17% · draw 21% · Real Madrid 63% | Watch on ESPN+ | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ESTADIO COLISEUM | Getafe v Valencia | 0–3 | Final | 42°F | draftkings ML +175 / +200 (line unmoved) | win prob — Getafe 35% · draw 33% · Valencia 32% | Watch on ESPN+ | UPSET | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "RIYADH AIR METROPOLITANO | Atlético v Betis | 5–6 | Final | 42°F | draftkings ML -205 / +550 -> -165 / +450 (home -4.9 pts implied) | Move: ML -205 → -165 | win prob — Atlético 60% · draw 23% · Betis 17% | Watch on ESPN+ | UPSET | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "HILL DICKINSON STADIUM | Everton v Fulham | 2–2 | Final | arc 20 pts, peak 62 | 48°F | draftkings ML +135 / +210 -> +125 / +235 (home +1.9 pts implied) | Move: ML +135 → +125 | win prob — Everton 42% · draw 29% · Fulham 28% | Watch on Peacock | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ST. JAMES' PARK | Newcastle v Sunderland | 0–1 | Final | arc 19 pts, peak 70 | 46°F | draftkings ML -125 / +370 -> -135 / +400 (home +1.9 pts implied) | Move: ML -125 → -135 | win prob — Newcastle 55% · draw 26% · Sunderland 19% | Watch on Peacock | UPSET | drama over time (peak 70) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "TOTTENHAM HOTSPUR STADIUM | Spurs v Arsenal | 1–1 | Final | 48°F | draftkings ML +295 / +100 -> +300 / -110 (home -0.3 pts implied) | Move: ML +295 → +300 | win prob — Spurs 24% · draw 26% · Arsenal 50% | FREE OTA | Watch on NBC | DRAW | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "TURF MOOR | Burnley v Preston | 1–1 | Final | 47°F | draftkings ML -125 / +320 -> -135 / +350 (home +1.9 pts implied) | Move: ML -125 → -135 | win prob — Burnley 55% · draw 24% · Preston 21% | Watch on Paramount+ | DRAW | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics"
   ],
   "cbb": {
-   "group": "CBB · 8",
-   "cards": 8,
+   "group": "CBB · 24",
+   "cards": 24,
    "valuesLines": [
-    "Harvard: Ivy · net rating -5.7 (rank 257)  |  Duke: ACC · net rating +19.7 (rank 12) · No. 13",
-    "Kansas St: Big 12 · net rating -5.1 (rank 244)  |  Seton Hall: Big East · net rating +10.8 (rank 61)",
-    "UConn: Big East · net rating +18.9 (rank 15) · No. 16  |  Illinois: Big Ten · net rating +34.0 (rank 1) · No. 4",
-    "Sam Houston: CUSA · net rating +7.7 (rank 87)  |  Rice: American · net rating +1.3 (rank 149)",
-    "Bradley: MVC · net rating -7.9 (rank 281)  |  North Texas: American · net rating -1.9 (rank 191)",
-    "Northern Iowa: MVC · net rating -9.0 (rank 293)",
-    "Loyola Chicago: A-10 · net rating +5.9 (rank 105)",
-    "Hawai'i: Mountain West · net rating -6.0 (rank 260)  |  LMU: WCC · net rating -0.9 (rank 179)"
+    "Vermont: Am. East · net rating -9.9 (rank 285)  |  Florida: SEC · net rating +22.7 (rank 14) · No. 3",
+    "UT Martin: OVC · net rating +7.2 (rank 99)  |  South Carolina: SEC · net rating +13.3 (rank 53)",
+    "Maryland: Big Ten · net rating +7.8 (rank 92)  |  Ohio State: Big Ten · net rating +12.9 (rank 58)",
+    "Wake Forest: ACC · net rating +13.9 (rank 47)  |  UMass: MAC · net rating -1.5 (rank 183)",
+    "American: Patriot · net rating -2.3 (rank 192)  |  UCF: Big 12 · net rating +8.0 (rank 91)",
+    "Le Moyne: NEC · net rating -12.9 (rank 315)  |  Clemson: ACC · net rating +0.8 (rank 160)",
+    "S Indiana: OVC · net rating -11.1 (rank 298)  |  Indiana St: MVC · net rating -9.2 (rank 278)",
+    "SE Missouri: OVC · net rating -11.9 (rank 306)  |  Saint Louis: A-10 · net rating +13.0 (rank 56)",
+    "Navy: Patriot · net rating -18.4 (rank 351)  |  Air Force: Mountain West · net rating -9.5 (rank 283)",
+    "Louisiana: Sun Belt · net rating -13.5 (rank 325)  |  Tulane: American · net rating -4.8 (rank 229)",
+    "Davidson: A-10 · net rating +11.1 (rank 72)  |  Charleston: CAA · net rating +1.7 (rank 142)",
+    "North Alabama: UAC · net rating -5.2 (rank 234)  |  Charlotte: American · net rating +6.3 (rank 106)"
    ],
-   "valuesLineCount": 8,
+   "valuesLineCount": 24,
    "credit": "Data provided by CollegeBasketballData.com.",
-   "liveCards": [],
-   "liveLabelCards": 0
+   "liveCards": [
+    {
+     "score": "26–30",
+     "status": "In progress",
+     "live": "H1 7:09"
+    },
+    {
+     "score": "22–14",
+     "status": "In progress",
+     "live": "H1 2:17"
+    }
+   ],
+   "liveLabelCards": 2
   },
-  "eflCards": [
-   "ADAMS PARK | Wycombe v MK Dons | — | Scheduled 2:45 PM EST | 49°F | no odds | BRIEF › | No lineup source for this game | Inspect ⤢ | ☆ Pin | Link | .ics"
-  ]
+  "eflCards": []
  },
  "errors": [],
  "englishTables": [
   {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68933
+  },
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68933
+  },
+  {
    "url": "espn-standings/soccer/eng.2/standings",
    "status": 200,
-   "bytes": 88536
+   "bytes": 88544
   }
  ],
- "siteVersion": "8f9ebf7f34e280eb80e26f6dd014f758e7a2aaa2"
+ "siteVersion": "49bca357bee6967a25384a284a9743a2f8e67afb"
 }
