@@ -83,4 +83,9 @@ Median final margin 11; largest 94. This is the margin at the final whistle, not
 
 ## Covering run
 
-The 15 new ids are not in `outbox/mutation-latest.json`, so the gate's `mutation-record` row is red on this tree until a sharded run records them. The commit goes to the session branch first; `mutation-run.yml` is dispatched on that ref; `main` is updated after that run and `gate-run` are green. Run ids are appended below.
+The 15 new ids were not in `outbox/mutation-latest.json`, so the gate's `mutation-record` row was red on this tree until a sharded run recorded them. The commit went to the session branch first, `mutation-run.yml` was dispatched on that ref, and `main` is updated only after that run and `gate-run` are green. Both are:
+
+- **mutation-run 47711544219** (ref `ccr-7fa7ff1c-jy4p5q`, 21 shards, all `success`, merge `success`; the record commit is `df9dd8d`): `outbox/mutation-latest.json` reads `shards 21, ok true, tally {"CAUGHT":1139}, missing [], unknown [], notGood []`, coverage `checked 1139 of 1139 mutations in the table`. The 15 ids added in `bdd89e1` are each `CAUGHT` with `restoredClean: true` (read by id from the records, 15 of 15; `tonight-cbb-decode-swaps-home-and-away` fails 5 rows, the other fourteen fail 1 row each).
+- **gate-run 47720597033** (ref `ccr-7fa7ff1c-jy4p5q`, sha `df9dd8df`, mode `full`, `dirty: false`): `outbox/confidence-latest.json` reads `total 14, passed 14, failed [], notApplicable [], percent 100, pass true`. All 14 rows `pass`, including `mutation-record` and `page-in-a-browser` (280 s). The record commit is `90dbf78`.
+
+Not covered by either run: the page against the LIVE relay. `tonight-deployed-probe` and `tonight-slate-probe` read ESPN-derived feeds and were not dispatched (the owner's hold), so the CBB tint on a deployed card is VERIFIED only against the mocked relay in `render-check` (357 checks).
