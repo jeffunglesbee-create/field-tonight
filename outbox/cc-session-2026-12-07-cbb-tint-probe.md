@@ -66,3 +66,9 @@ The 5 PLAIN cards, by what the relay carries: three have a side with `null/null`
 
 **Not verified here:** `main()`'s use of these (`readDrawPage(undefined)` returning `noLiveDraw()`, the manifest field, the printed line, `process.exit(exitCodeOf(verdict))`) needs the deployed page; the run recorded in the next section is the evidence.
 
+### Result of the run after the NO PLAY change
+
+`tonight-deployed-probe` run 47739225563 on `9c42751` (workflow_dispatch; manifest generated 2026-12-07T03:02Z): **`verdict: PASS`, `notExercised: []`, exit 0.** This is the first run of this probe whose overall verdict is PASS: tournaments 927 and 929 were in play (the draw links agree on `[927, 929]`; the live draw page for 927 read `AGREE-NO-BRACKET`; the control draw, Roland Garros 2026, `AGREE`), and the CBB arm read `AGREE` (24 cards, 19 tinted). So the live-draw arm WAS exercised and the verdict that arm gave is the old one.
+
+**The NO PLAY path has therefore NOT been seen on the deployed page.** What proves it is the 23 self-test cases and the 55 mutants over the pure functions; `main()`'s use of them (`readDrawPage(undefined)` returning `noLiveDraw()`, the manifest field, the printed line, the exit code) has not run against a night with no live tournament, and a live run cannot be forced into that state. It will be exercised by the first run on a night when the relay lists no live tennis match. Until one is read, that wiring is unverified; what to look for in that run's manifest: `"verdict": "NO PLAY"`, `"notExercised": ["the live tennis draw (no tournament has a match in play)"]`, a green job.
+
