@@ -8013,6 +8013,23 @@ let private eflCensusRows () =
           [ "Golazo"; "Golazo"; "Golazo" ]
           [ "Golazo"; "Paramount+" ]
 
+      Verify.check "a club a Paramount+ listing names and no EFL game of the slate has is NotOnRelay, by its listing's name; the relay's spelling, through the alias table, is the same club"
+          (fun (relaySpelling: string) ->
+              let l = listing "Watford" "Preston North End" "2026-12-05" "Paramount+"
+              (EflCensus.clubs [ slateGame "Watford" relaySpelling "2026-12-05T15:00:00Z" ] [ l ]).NotOnRelay = [ "Preston North End" ])
+          "Millwall"
+          "Preston"
+
+      Verify.check "Golazo's guides carry every sport: a Serie A club on a Roku listing is not a club the relay lacks, and the same clubs on Paramount+ are"
+          (fun (channel: string) -> (EflCensus.clubs [ nearby ] [ listing "Juventus" "Udinese" "2026-12-06" channel ]).NotOnRelay = [])
+          "Golazo"
+          "Paramount+"
+
+      Verify.check "a club on the slate that no listing names is NeverListed (its listing spelling is unmeasured); one a listing names is not"
+          (fun (listedAway: string) -> (EflCensus.clubs [ nearby ] [ listing "Watford" listedAway "2026-12-05" "Paramount+" ]).NeverListed = [ "Millwall" ])
+          "Burnley"
+          "Millwall"
+
       Verify.check "the tally names every verdict for every outlet, zeros included, so a verdict with no listings cannot read as absent"
           (fun (verdictLabel: string) ->
               EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro ])

@@ -111,3 +111,33 @@ let tally (entries: Entry list) : (string * (string * int) list) list =
     |> List.map (fun ch ->
         let mine = entries |> List.filter (fun e -> e.Listing.Channel = ch)
         ch, labels |> List.map (fun lb -> lb, mine |> List.filter (fun e -> label e.Outcome = lb) |> List.length))
+
+/// The clubs, by name, apart from the days: the join above can only judge a listing whose day the slate reaches (the relay seeds EFL games a few days ahead), but a club's NAME is judged
+/// without a day. All four lists are canonical names (`EflListings.canonicalClub`), sorted.
+type Clubs =
+    { /// every club in an EFL game on the slate
+      Relay: string list
+      /// every club a Paramount+ or CBSSN listing names. Those two outlets list EFL fixtures only; Golazo's Roku and Pluto guides carry every sport, and are left out so a Serie A club is not "not on the relay".
+      Listed: string list
+      /// listed and in no EFL game on the slate: an alias missing, or a club the slate's days do not carry
+      NotOnRelay: string list
+      /// on the slate and named by no listing in these captures: its spelling in a listing is UNMEASURED, and no claim is made about it
+      NeverListed: string list }
+
+let clubs (games: Game list) (listings: EflListings.Listing list) : Clubs =
+    let relay =
+        games
+        |> List.filter (fun g -> EflListings.appliesTo g.Sport)
+        |> List.collect (fun g -> [ EflListings.canonicalClub g.Home; EflListings.canonicalClub g.Away ])
+        |> List.distinct
+        |> List.sort
+    let listed =
+        listings
+        |> List.filter (fun l -> l.Channel = EflListings.PARAMOUNT || l.Channel = EflListings.CBSSN)
+        |> List.collect (fun l -> [ l.Home; l.Away ])
+        |> List.distinct
+        |> List.sort
+    { Relay = relay
+      Listed = listed
+      NotOnRelay = listed |> List.filter (fun c -> not (List.contains c relay))
+      NeverListed = relay |> List.filter (fun c -> not (List.contains c listed)) }

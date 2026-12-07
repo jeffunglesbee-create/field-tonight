@@ -115,6 +115,13 @@ let private run () : int =
         for e in actionable do
             printfn "  %s v %s, %s, %s: %s" e.Listing.Home e.Listing.Away (FieldDay.iso e.Listing.Day) e.Listing.Channel (EflCensus.describe e.Outcome)
         printfn "NOT JOINED, NO ACTION: %d (not EFL fixtures, fixtures the relay does not hold, and days the slate does not reach)" (notJoined.Length - actionable.Length)
+        // the clubs by name, apart from the days (informational: the exit status is the per-listing census above)
+        let clubs = EflCensus.clubs games allListings
+        printfn ""
+        printfn "CLUB NAMES (informational, not a gate)"
+        printfn "  the slate's EFL games name %d clubs; Paramount+ and CBSSN listings name %d" clubs.Relay.Length clubs.Listed.Length
+        printfn "  listed and on no EFL game of the slate: %d%s" clubs.NotOnRelay.Length (if List.isEmpty clubs.NotOnRelay then "" else "  (" + String.concat ", " clubs.NotOnRelay + ")")
+        printfn "  on the slate and named by no listing in these captures: %d (their spelling in a listing is UNMEASURED)" clubs.NeverListed.Length
         for p in problems do
             printfn "PROBLEM: %s" p
 
@@ -128,6 +135,12 @@ let private run () : int =
                         "distinctListings", Encode.int entries.Length
                         "listingsAcrossCaptures", Encode.int allListings.Length ]
                   "tally", Encode.object [ for ch, counts in EflCensus.tally entries -> ch, Encode.object [ for l, n in counts -> l, Encode.int n ] ]
+                  "clubs",
+                  Encode.object
+                      [ "relay", Encode.list [ for c in clubs.Relay -> Encode.string c ]
+                        "listed", Encode.list [ for c in clubs.Listed -> Encode.string c ]
+                        "notOnRelay", Encode.list [ for c in clubs.NotOnRelay -> Encode.string c ]
+                        "neverListed", Encode.list [ for c in clubs.NeverListed -> Encode.string c ] ]
                   "needsAction", Encode.int actionable.Length
                   "notJoined", Encode.list (notJoined |> List.map encodeEntry)
                   "problems", Encode.list [ for p in problems -> Encode.string p ] ]

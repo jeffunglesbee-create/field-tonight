@@ -68,7 +68,7 @@ outbox-pairing rule enforced three ways (`scripts/staged-outbox-check.mjs`: git 
 R2 bucket and served at `GET /nflverse/team_epa_recent.json`. Ported 2026-12-03 from jubilant-bassoon (owner: "port ... everything built in jubilant bassoon to field-tonight"; the relay's
 `docs/CC-CMD-2026-12-03-cross-sport-relay-plan.md` item 2). R2 is the ONLY sink: no committed copy and no fallback, so a missing credential, an unsuccessful write, an empty table or a read-back that
 differs fails the job. `CLOUDFLARE_API_TOKEN` can write R2 (tested: run 47194484461 wrote and read back `nfl/2026/team_epa_recent.json`). The self-test, `scripts/test-team-epa-recent.py` (30 checks, 31 mutants),
-runs in `verify.yml` and in the gate's `harness-self-tests` row. This repo does NOT yet have a consumer of that file: `src/` has no NFL EPA decoder (`outbox/cc-session-2026-12-03-nfl-recent-epa-port.md`).
+runs in `verify.yml` and in the gate's `harness-self-tests` row. It has a consumer now (read 2026-12-07; the port's own session doc, `outbox/cc-session-2026-12-03-nfl-recent-epa-port.md`, says it had none on 2026-12-03): `Nfl.recentFromString` (`src/Nfl.fs`), pulled in `src/Program.fs` and shown as the "NFL recent EPA" block of `src/Splits.fs`.
 
 ## Standing instructions (owner, in force in every FIELD repo)
 
