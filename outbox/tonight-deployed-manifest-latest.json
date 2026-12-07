@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-07T06:43:45.656Z",
+  "generated_at": "2026-12-07T13:17:49.790Z",
   "notExercised": [],
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
-    "text": "decoded 8 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+    "text": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
     "state": "ok"
   },
-  "cardCount": 8,
+  "cardCount": 22,
   "slateVerdict": "AGREE",
-  "briefCoverageText": "briefs: 0 / 8 games",
+  "briefCoverageText": "briefs: 13 / 22 games",
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
@@ -301,12 +301,12 @@
   },
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 8 live · BSD soccer: 0 live",
+  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 15 live · BSD soccer: 0 live",
   "sources": {
     "BSD tennis": {
-      "shown": 8,
-      "relayBefore": 8,
-      "relayAfter": 8,
+      "shown": 15,
+      "relayBefore": 15,
+      "relayAfter": 15,
       "verdict": "AGREE"
     },
     "BSD soccer": {
@@ -318,29 +318,38 @@
   },
   "drawLinks": {
     "linkedIds": [
-      923,
-      927,
-      929,
-      930
+      924,
+      926,
+      928,
+      931,
+      932,
+      933,
+      934
     ],
     "relayBefore": [
-      923,
-      927,
-      929,
-      930
+      924,
+      926,
+      928,
+      931,
+      932,
+      933,
+      934
     ],
     "relayAfter": [
-      923,
-      927,
-      929,
-      930
+      924,
+      926,
+      928,
+      931,
+      932,
+      933,
+      934
     ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 923,
-    "relayBefore": 3,
-    "relayAfter": 3,
+    "tid": 924,
+    "relayBefore": 1,
+    "relayAfter": 1,
     "relayDrawStatus": 200,
     "relayNodes": 0,
     "panel": {
@@ -354,17 +363,17 @@
     },
     "pageErrors": [],
     "diag": {
-      "url": "/?draw=923",
+      "url": "/?draw=924",
       "panelHidden": false,
       "panelText": "Draw Close draw No draw in this payload.",
-      "decodeStatus": "decoded 8 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "decodeStatus": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 8
+      "cards": 22
     },
     "drawRequests": [
       {
         "status": 200,
-        "url": "/bsd/tennis/draw?tournament=923"
+        "url": "/bsd/tennis/draw?tournament=924"
       }
     ],
     "console": [],
@@ -390,9 +399,9 @@
       "url": "/?draw=77&season=2026",
       "panelHidden": false,
       "panelText": "",
-      "decodeStatus": "decoded 8 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "decodeStatus": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 8
+      "cards": 22
     },
     "drawRequests": [
       {
