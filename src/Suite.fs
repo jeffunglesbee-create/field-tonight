@@ -4766,7 +4766,7 @@ let private domainUpgrades () =
 
       Verify.check "Scout's broadcast registry classifies MNMT2 as a local outlet with zero unmodelled outlets"
           (fun outlet ->
-              let g = Scout.gateBroadcast (Some outlet)
+              let g = Scout.gateBroadcast Sport.NBA (Some outlet)
               g.Answer = Scout.Qualifies "no national-only broadcast"
               && Scout.unmodelledOutlets (Some outlet) = [])
           "MNMT2"
@@ -7705,30 +7705,30 @@ let private eflRows () =
       // OWNER RULING 2026-12-01: Paramount+ and Golazo are streaming-only, NOT national ("not on any traditional television channel as national implies"). CBS Sports Network is.
       Verify.check "Scout.broadcastOf: an outlet list that is only streaming (Paramount+, Golazo, CBS Sports Golazo) is StreamingOnly, not national"
           (fun (streams: string, want: bool) ->
-              match Scout.broadcastOf (Some streams) with
+              match Scout.broadcastOf Sport.EPL (Some streams) with
               | Scout.StreamingOnly _ -> want
               | _ -> not want)
           ("Paramount+", true)
           ("CBSSN", true)
 
       Verify.check "Scout.broadcastOf: Golazo and CBS Sports Golazo and both together are StreamingOnly"
-          (fun (streams: string) -> (match Scout.broadcastOf (Some streams) with Scout.StreamingOnly _ -> true | _ -> false))
+          (fun (streams: string) -> (match Scout.broadcastOf Sport.EPL (Some streams) with Scout.StreamingOnly _ -> true | _ -> false))
           "Golazo"
           "Golazo!"
 
       Verify.check "Scout.broadcastOf: a streaming service beside CBS Sports Network (either spelling) is still national, on the channel"
-          (fun (streams: string) -> (match Scout.broadcastOf (Some streams) with Scout.NationalOnly("CBSSN" | "CBS Sports Network") -> true | _ -> false))
+          (fun (streams: string) -> (match Scout.broadcastOf Sport.EPL (Some streams) with Scout.NationalOnly("CBSSN" | "CBS Sports Network") -> true | _ -> false))
           "CBSSN, Paramount+"
           "Paramount+"
 
       Verify.check "Scout.broadcastOf: CBS Sports Network alone is national"
-          (fun (streams: string) -> (match Scout.broadcastOf (Some streams) with Scout.NationalOnly _ -> true | _ -> false))
+          (fun (streams: string) -> (match Scout.broadcastOf Sport.EPL (Some streams) with Scout.NationalOnly _ -> true | _ -> false))
           "CBS Sports Network"
           "Paramount+, Golazo"
 
       Verify.check "Scout.broadcastOf: a streaming service beside a regional outlet is local, and an unlisted outlet beside it is unrecognised, not streaming"
           (fun (streams: string, local: bool) ->
-              match Scout.broadcastOf (Some streams) with
+              match Scout.broadcastOf Sport.EPL (Some streams) with
               | Scout.LocalAvailable -> local
               | Scout.UnrecognisedOutlets _ -> not local
               | _ -> false)
@@ -7737,7 +7737,7 @@ let private eflRows () =
 
       Verify.check "Scout Gate 0: a streaming-only game qualifies (not already easy to find), a CBS Sports Network game does not"
           (fun (streams: string, qualifies: bool) ->
-              match (Scout.gateBroadcast (Some streams)).Answer with
+              match (Scout.gateBroadcast Sport.EPL (Some streams)).Answer with
               | Scout.Qualifies _ -> qualifies
               | Scout.DoesNotQualify _ -> not qualifies
               | Scout.Unanswerable _ -> false)
@@ -7930,6 +7930,70 @@ let private eflListingsRows () =
               (EflListings.decode (at inside) (Fixtures.eflListingsGolazo ()) <> []) && (EflListings.decode (at outside) (Fixtures.eflListingsGolazo ()) = []))
           ("2026-12-07T17:33:00Z", "2026-12-07T17:36:00Z")
           ("2026-12-07T17:36:00Z", "2026-12-07T17:36:00Z") ]
+
+let private sportAwareBroadcastRows () =
+    let kind (sport: Sport) (streams: string) =
+        match Scout.broadcastOf sport (Some streams) with
+        | Scout.NationalOnly o -> "national " + o
+        | Scout.StreamingOnly _ -> "streaming-only"
+        | Scout.LocalAvailable -> "local"
+        | Scout.UnrecognisedOutlets _ -> "unrecognised"
+        | Scout.NoBroadcastListed -> "none"
+    let usPro = [ Sport.NFL; Sport.NBA; Sport.WNBA; Sport.MLB; Sport.NHL ]
+    let soccer = [ Sport.EPL; Sport.EFLChampionship; Sport.EFLLeagueOne; Sport.EFLLeagueTwo; Sport.EFLCup; Sport.EFLTrophy; Sport.SerieA; Sport.Bundesliga; Sport.LaLiga; Sport.Ligue1; Sport.MLS; Sport.FACup; Sport.UEFAChampionsLeague ]
+    let game (sport: Sport) (streams: string) : Desk.Game =
+        { Id = "sab"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "A"; Away = "B"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = Some streams; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "sab"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+
+    // OWNER RULING 2026-12-01, section 5 of docs/CC-CMD-2026-12-01-efl-streaming-listings.md (fa740b1): the classification depends on the sport. The ruling names the US major pro leagues and
+    // all soccer; any other sport is not ruled on and keeps its classification.
+    [ Verify.check "section 5: in the US major pro leagues (NFL, NBA, WNBA, MLB, NHL) Paramount+ is a national streaming package, in soccer it is streaming-only"
+          (fun (sports: Sport list, want: string) -> sports |> List.forall (fun sp -> kind sp "Paramount+" = want))
+          (usPro, "national Paramount+")
+          (soccer, "national Paramount+")
+
+      Verify.check "section 5: Max is a national streaming package in the US major pro leagues, and is not recognised where the ruling is silent"
+          (fun (sports: Sport list) -> sports |> List.forall (fun sp -> kind sp "Max" = "national Max"))
+          usPro
+          [ Sport.NBA; Sport.CFB ]
+
+      Verify.check "section 5: in all soccer Peacock, Apple TV, Apple TV+, Fandango, beIn Sports and ESPN+ are streaming-only (discoverable), where elsewhere they are national (ESPN+ local)"
+          (fun (sports: Sport list) ->
+              sports |> List.forall (fun sp -> [ "Peacock"; "Apple TV"; "Apple TV+"; "Fandango"; "beIn Sports"; "ESPN+" ] |> List.forall (fun o -> kind sp o = "streaming-only")))
+          soccer
+          [ Sport.EPL; Sport.NBA ]
+
+      Verify.check "section 5: a linear national network beside a soccer streaming outlet still wins: the game is national on the channel (ESPN with ESPN+ was local before)"
+          (fun (streams: string) -> soccer |> List.forall (fun sp -> kind sp streams = "national " + streams.Split(',').[0]))
+          "ESPN, ESPN+"
+          "ESPN+"
+
+      Verify.check "section 5: a sport the ruling is silent on is unchanged: Peacock national, ESPN+ local, Paramount+ streaming-only (the interim ruling)"
+          (fun (sport: Sport) -> kind sport "Peacock" = "national Peacock" && kind sport "ESPN+" = "local" && kind sport "Paramount+" = "streaming-only")
+          Sport.CFB
+          Sport.NFL
+
+      Verify.check "section 5: the sport reaches Scoreboard.isNationalTv: the same Paramount+ game is national TV in the NFL and is not in the Premier League"
+          (fun (sport: Sport, want: bool) -> Scoreboard.isNationalTv (game sport "Paramount+") = want)
+          (Sport.NFL, true)
+          (Sport.EPL, true)
+
+      Verify.check "section 5: the sport reaches Scout's Gate 0: a streaming-only soccer game qualifies, the NFL game on the same package is national and does not"
+          (fun (sport: Sport, qualifies: bool) ->
+              match (Scout.gateBroadcast sport (Some "Paramount+")).Answer with
+              | Scout.Qualifies _ -> qualifies
+              | Scout.DoesNotQualify _ -> not qualifies
+              | Scout.Unanswerable _ -> false)
+          (Sport.EPL, true)
+          (Sport.NFL, true)
+
+      Verify.check "section 5: Max and the soccer streaming outlets are modelled, the sentinel does not name them as unmodelled"
+          (fun (streams: string) -> Scout.unmodelledOutlets (Some streams) = [])
+          "Max, Peacock, Apple TV, Apple TV+, Fandango, beIn Sports, ESPN+"
+          "Max2" ]
 
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
@@ -11827,6 +11891,7 @@ let groups () : (string * Verify.Sealed list) list =
       "College basketball", cbbRows ()
       "College football vendor values", cfbRows ()
       "EFL listings overlay", eflListingsRows ()
+      "Sport-aware broadcast classification (owner ruling 2026-12-01, section 5)", sportAwareBroadcastRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

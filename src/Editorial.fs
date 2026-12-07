@@ -169,7 +169,7 @@ let buildStayUpSignal (nowUtc: DateTimeOffset) (etHour: int) (snaps: LiveSnapsho
                         remaining
                         |> List.filter (fun s ->
                             (Broadcast.resolveGame Set.empty s.Game).IsFreeOTA
-                            || (match Scout.broadcastOf s.Game.Streams with Scout.NationalOnly _ -> true | _ -> false))
+                            || (match Scout.broadcastOf s.Game.Sport s.Game.Streams with Scout.NationalOnly _ -> true | _ -> false))
                     if not (List.isEmpty freeOrNational) then
                         let top = freeOrNational.Head.Game
                         Some

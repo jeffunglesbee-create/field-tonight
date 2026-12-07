@@ -188,16 +188,52 @@ let private isEspnNationalPackage (outlets: string list) =
 /// "Paramount+" sat in `nationalOutlets` by name and precedent, which disqualified every game on it; the UEFA competitions and Serie A among them.)
 let private streamingOnlyOutlets = [ "Paramount+"; "Golazo"; "CBS Sports Golazo" ]
 
-let broadcastOf (streams: string option) : Broadcast =
+/// OWNER RULING 2026-12-01, section 5 of `docs/CC-CMD-2026-12-01-efl-streaming-listings.md` (commit fa740b1, 23:19Z; it answers the conflict the first version of this list
+/// recorded, and it came 3.5 hours AFTER the interim ruling above, 2af52b9, 19:51Z, which it extends rather than undoes): the classification depends on the SPORT.
+///   - the US major pro leagues (NFL, NBA, WNBA, MLB, NHL): the exclusive streaming packages (Prime Video, Netflix, Peacock, Paramount+, Apple TV+ / Apple TV, Max, and the ESPN+ +
+///     Disney+ + Hulu trio) are NATIONAL. Paramount+ is therefore national here, not streaming-only.
+///   - all soccer (`IsSoccer`): the streaming-only outlets (Paramount+, Peacock, Golazo, ESPN+, Fandango, Apple TV, beIn Sports) are DISCOVERABLE: they take no part in the national/local
+///     question, as Paramount+ and Golazo already did. A linear national network beside one still wins.
+///   - any other sport: NOT RULED ON, so nothing changes (Paramount+ and Golazo streaming-only by the interim ruling; the rest as classified before).
+type private SportClass =
+    | UsMajorPro
+    | Soccer
+    | NotRuledOn
+
+let private sportClass (sport: Sport) : SportClass =
+    match sport with
+    | Sport.NFL | Sport.NBA | Sport.WNBA | Sport.MLB | Sport.NHL -> UsMajorPro
+    | _ when (sportMeta sport).IsSoccer -> Soccer
+    | _ -> NotRuledOn
+
+/// Named by section 5 and not already in `nationalOutlets`: Paramount+ (national in the US pro leagues) and Max. The rest of its list is there already.
+let private usProStreamingNational = [ "Paramount+"; "Max" ]
+
+/// Named by section 5 for soccer. Peacock, Apple TV, Apple TV+, Fandango and beIn Sports are in `nationalOutlets` for every other sport, and ESPN+ is in `localOutlets`: in soccer the streaming-only check runs FIRST, so they never reach either list.
+let private soccerStreamingOnly = [ "Peacock"; "Apple TV"; "Apple TV+"; "Fandango"; "beIn Sports"; "ESPN+" ]
+
+let private streamingOnlyFor (sport: Sport) : string list =
+    match sportClass sport with
+    | Soccer -> streamingOnlyOutlets @ soccerStreamingOnly
+    | UsMajorPro -> streamingOnlyOutlets |> List.filter (fun o -> o <> "Paramount+")
+    | NotRuledOn -> streamingOnlyOutlets
+
+let private nationalFor (sport: Sport) : string list =
+    match sportClass sport with
+    | UsMajorPro -> nationalOutlets @ usProStreamingNational
+    | _ -> nationalOutlets
+
+let broadcastOf (sport: Sport) (streams: string option) : Broadcast =
+    let streamingOnly, national = streamingOnlyFor sport, nationalFor sport
     match streams |> Option.map splitOutlets with
     | None | Some [] -> NoBroadcastListed
     | Some outlets when isEspnNationalPackage outlets -> NationalOnly "ESPN+"
     | Some outlets ->
-        let isStreaming o = streamingOnlyOutlets |> List.exists (fun s -> s = o)
+        let isStreaming o = streamingOnly |> List.exists (fun s -> s = o)
         match outlets |> List.filter (fun o -> not (isStreaming o)) with
         | [] -> StreamingOnly(String.concat ", " outlets)
         | others ->
-            let isNational o = nationalOutlets |> List.exists (fun n -> n = o)
+            let isNational o = national |> List.exists (fun n -> n = o)
             let isLocal o = localOutlets |> List.exists (fun l -> l = o)
             if others |> List.exists isLocal then LocalAvailable
             else
@@ -214,12 +250,13 @@ let unmodelledOutlets (streams: string option) =
         |> List.filter (fun o ->
             not (nationalOutlets |> List.exists ((=) o))
             && not (localOutlets |> List.exists ((=) o))
-            && not (streamingOnlyOutlets |> List.exists ((=) o)))
+            && not (streamingOnlyOutlets |> List.exists ((=) o))
+            && not (usProStreamingNational |> List.exists ((=) o)))
 
-let gateBroadcast (streams: string option) : Gate =
+let gateBroadcast (sport: Sport) (streams: string option) : Gate =
     { Name = "Gate 0 — already easy to find"
       Answer =
-        match broadcastOf streams with
+        match broadcastOf sport streams with
         | NationalOnly outlet -> DoesNotQualify(sprintf "national broadcast on %s, no local option listed" outlet)
         | LocalAvailable -> Qualifies "no national-only broadcast"
         | StreamingOnly outlets -> Qualifies(sprintf "streaming only (%s), on no traditional television channel" outlets)
@@ -481,7 +518,7 @@ let private stakesDistance (feeds: Feeds) (game: Game) : float option =
 
 /// Every gate for one game, in the architecture doc's order, with the feeds read so far.
 let gatesWith (feeds: Feeds) (game: Game) (seriesEntries: int) : Gate list =
-    [ gateBroadcast game.Streams
+    [ gateBroadcast game.Sport game.Streams
       gateSeries (Some game.League) seriesEntries
       gateMilestoneFor feeds.Milestones game
       gateClashFor feeds.Clash feeds.NflClash feeds.Soccer feeds.College game

@@ -696,7 +696,7 @@ type FilterContext =
 let noFilterContext : FilterContext = { Services = Set.empty; Pinned = Set.empty }
 
 let isNationalTv (g: Game) : bool =
-    match Scout.broadcastOf g.Streams with
+    match Scout.broadcastOf g.Sport g.Streams with
     | Scout.NationalOnly _ -> true
     | _ -> false
 

@@ -5597,8 +5597,8 @@ export const MUTATIONS = [
   "id": "tonight-scout-streaming-outlets-unmodelled",
   "file": "src/Scout.fs",
   "claim": "the sentinel names Paramount+ and Golazo as unmodelled",
-  "find": "            && not (streamingOnlyOutlets |> List.exists ((=) o)))",
-  "replace": "            )",
+  "find": "            && not (streamingOnlyOutlets |> List.exists ((=) o))\n",
+  "replace": "",
   "caughtBy": "Paramount+ and Golazo are modelled",
   "origin": "field-tonight"
  },

@@ -162,7 +162,7 @@ let reportForState (schedule: Schedule.ScheduledGame list) (state: GameState) (g
           | Some _, Some NotScored -> yield DramaRow "not scored by the relay"
           | _ -> ()
 
-          match Scout.broadcastOf game.Streams with
+          match Scout.broadcastOf game.Sport game.Streams with
           | Scout.NoBroadcastListed -> ()
           | Scout.NationalOnly outlet -> yield BroadcastRow(sprintf "national only — %s" outlet)
           | Scout.LocalAvailable -> yield BroadcastRow "a regional, team or streaming-only outlet is listed"
