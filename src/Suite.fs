@@ -4611,6 +4611,50 @@ let private colourOrder () =
           ("AFL", "Not A Club")
           ("AFL", "Adelaide Crows") ]
 
+let private spellingAliases () =
+    // ADDED 2026-12-08 (owner: team colours "displayed as much as possible"; census of the archive's spellings against the table, docs/CC-CMD-2026-12-02-cbb-team-colours.md).
+    // Every card with Man Utd or "Montréal Canadiens" was plain because the spelling the archive serves is not the one the table holds. An alias is a written fact with
+    // evidence beside it (src/TeamColours.fs), never a normaliser: exact match, league-scoped, and its target must exist.
+    [ Verify.check "an aliased spelling has exactly the colours of the spelling the table holds, in its own league"
+          (fun (league: string, served: string, held: string) ->
+              TeamColours.tryColours league served <> [] && TeamColours.tryColours league served = TeamColours.tryColours league held)
+          ("EPL", "Man Utd", "Man United")
+          ("EPL", "Nobody FC", "Man United")
+
+      Verify.check "the Champions League's Man Utd is aliased too, not only the EPL's"
+          (fun (league: string, served: string, held: string) ->
+              TeamColours.tryColours league served <> [] && TeamColours.tryColours league served = TeamColours.tryColours league held)
+          ("UEFA Champions League", "Man Utd", "Man United")
+          ("UEFA Champions League", "Man Utd", "Chelsea")
+
+      Verify.check "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens"
+          (fun (league: string, served: string, held: string) ->
+              TeamColours.tryColours league served <> [] && TeamColours.tryColours league served = TeamColours.tryColours league held)
+          ("NHL", "Montréal Canadiens", "Montreal Canadiens")
+          ("NHL", "Montréal Canadiens", "Bruins")
+
+      Verify.check "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling"
+          (fun (league: string) -> TeamColours.tryColours league "Man Utd" = [])
+          "Premier League"
+          "EPL"
+
+      Verify.check "an alias is an exact spelling: a near miss has no colours"
+          (fun (league: string, served: string) -> TeamColours.tryColours league served = [])
+          ("EPL", "man utd")
+          ("EPL", "Man Utd")
+
+      Verify.check "every alias names a club the table holds in that league (a target that is absent would go plain without a word)"
+          (fun (rows: (string * string * string) list) ->
+              not (List.isEmpty rows) && rows |> List.forall (fun (league, _, held) -> TeamColours.tryColours league held <> []))
+          TeamColours.aliases
+          [ ("EPL", "Man Utd", "Manchester Unitd") ]
+
+      Verify.check "the table's own spelling still resolves, and the brand colour follows the alias too"
+          (fun (league: string, served: string, held: string) ->
+              TeamColours.tryBrand league served = TeamColours.tryBrand league held && TeamColours.tryBrand league served <> None)
+          ("EPL", "Man Utd", "Man United")
+          ("EPL", "Man Utd", "Chelsea") ]
+
 let private domainUpgrades () =
     let baseOdds homeML awayML drawML =
         { Source = "draftkings"
@@ -11910,6 +11954,7 @@ let groups () : (string * Verify.Sealed list) list =
       "The Edition", editionRows ()
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
+      "Team colour spelling aliases", spellingAliases ()
       "Amnesty after kickoff", amnestyAfterKickoff ()
       "Live scores", liveScore ()
       "Live feed", liveFeed ()

@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-07T00:09:51.953Z",
-  "shards": 21,
+  "generated_at": "2026-12-08T14:52:54.447Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1139
+    "CAUGHT": 1147
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1139 of 1139 mutations in the table",
+  "coverage": "checked 1147 of 1147 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -16075,6 +16075,122 @@
       "failingCount": 3,
       "restoredClean": true,
       "seconds": 44
+    },
+    {
+      "id": "tonight-alias-lookup-ignores-aliases",
+      "file": "src/TeamColours.fs",
+      "claim": "an aliased spelling is looked up as served, so it has no colours",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an aliased spelling has exactly the colours of the spelling the table holds, in its own league",
+        "the Champions League's Man Utd is aliased too, not only the EPL's",
+        "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens",
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling",
+        "an alias is an exact spelling: a near miss has no colours"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-crosses-leagues",
+      "file": "src/TeamColours.fs",
+      "claim": "an alias applies in every league, not only the one it was written for",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-matches-any-case",
+      "file": "src/TeamColours.fs",
+      "claim": "an alias matches the served spelling without regard to case",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an alias is an exact spelling: a near miss has no colours"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-alias-target-misspelt",
+      "file": "src/TeamColours.fs",
+      "claim": "the EPL alias names a spelling the table does not hold",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an aliased spelling has exactly the colours of the spelling the table holds, in its own league",
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling",
+        "an alias is an exact spelling: a near miss has no colours",
+        "every alias names a club the table holds in that league (a target that is absent would go plain without a word)",
+        "the table's own spelling still resolves, and the brand colour follows the alias too"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-champions-league-dropped",
+      "file": "src/TeamColours.fs",
+      "claim": "the Champions League alias for Man Utd is not in the table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the Champions League's Man Utd is aliased too, not only the EPL's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-nhl-accent-dropped",
+      "file": "src/TeamColours.fs",
+      "claim": "the NHL alias for the accented Montréal Canadiens is not in the table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-brand-ignores-aliases",
+      "file": "src/TeamColours.fs",
+      "claim": "the brand colour of an aliased spelling is looked up as served",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the table's own spelling still resolves, and the brand colour follows the alias too"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-alias-colours-ignore-aliases",
+      "file": "src/TeamColours.fs",
+      "claim": "the colour list of an aliased spelling is looked up as served",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an aliased spelling has exactly the colours of the spelling the table holds, in its own league",
+        "the Champions League's Man Utd is aliased too, not only the EPL's",
+        "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens",
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling",
+        "an alias is an exact spelling: a near miss has no colours"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 57
     }
   ]
 }

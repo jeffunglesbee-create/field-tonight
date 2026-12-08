@@ -10154,5 +10154,77 @@ export const MUTATIONS = [
   "replace": "            sprintf \"%s ML %s%s \u2014 open/close NOT SEQUENCED (%s vs %s)\"\n                o.Source (priceText g.Sport c) (linesText g.Sport c)\n                (defaultArg o.RawCapturedAt \"?\") (defaultArg c.RawCapturedAt \"?\")\n        | Unmoved c",
   "caughtBy": "Scoreboard.oddsText: an open/close pair that is not a sequence",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-lookup-ignores-aliases",
+  "file": "src/TeamColours.fs",
+  "claim": "an aliased spelling is looked up as served, so it has no colours",
+  "find": "|> List.tryPick (fun (l, spelling, held) -> if l = league && spelling = team then Some held else None)\n    |> Option.defaultValue team",
+  "replace": "|> List.tryPick (fun (l, spelling, held) -> if false then Some held else None)\n    |> Option.defaultValue team",
+  "caughtBy": "an aliased spelling has exactly the colours of the spelling the table holds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-crosses-leagues",
+  "file": "src/TeamColours.fs",
+  "claim": "an alias applies in every league, not only the one it was written for",
+  "find": "if l = league && spelling = team then Some held else None",
+  "replace": "if spelling = team then Some held else None",
+  "caughtBy": "an alias does not cross leagues",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-matches-any-case",
+  "file": "src/TeamColours.fs",
+  "claim": "an alias matches the served spelling without regard to case",
+  "find": "if l = league && spelling = team then Some held else None",
+  "replace": "if l = league && System.String.Equals(spelling, team, System.StringComparison.OrdinalIgnoreCase) then Some held else None",
+  "caughtBy": "an alias is an exact spelling",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-target-misspelt",
+  "file": "src/TeamColours.fs",
+  "claim": "the EPL alias names a spelling the table does not hold",
+  "find": "\"EPL\", \"Man Utd\", \"Man United\"",
+  "replace": "\"EPL\", \"Man Utd\", \"Man Unitd\"",
+  "caughtBy": "every alias names a club the table holds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-champions-league-dropped",
+  "file": "src/TeamColours.fs",
+  "claim": "the Champions League alias for Man Utd is not in the table",
+  "find": "    \"UEFA Champions League\", \"Man Utd\", \"Man United\"\n",
+  "replace": "",
+  "caughtBy": "the Champions League's Man Utd is aliased too",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-nhl-accent-dropped",
+  "file": "src/TeamColours.fs",
+  "claim": "the NHL alias for the accented Montréal Canadiens is not in the table",
+  "find": "    \"NHL\", \"Montréal Canadiens\", \"Montreal Canadiens\"\n",
+  "replace": "",
+  "caughtBy": "the NHL's accented Montréal Canadiens",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-brand-ignores-aliases",
+  "file": "src/TeamColours.fs",
+  "claim": "the brand colour of an aliased spelling is looked up as served",
+  "find": "    let team = heldAs league team\n    entries\n    |> List.tryPick (fun (l, n, hex, _) -> if l = registry && n = team then Some hex else None)",
+  "replace": "    entries\n    |> List.tryPick (fun (l, n, hex, _) -> if l = registry && n = team then Some hex else None)",
+  "caughtBy": "the brand colour follows the alias too",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-alias-colours-ignore-aliases",
+  "file": "src/TeamColours.fs",
+  "claim": "the colour list of an aliased spelling is looked up as served",
+  "find": "    let team = heldAs league team\n    entries\n    |> List.tryPick (fun (l, n, hex, alt) ->",
+  "replace": "    entries\n    |> List.tryPick (fun (l, n, hex, alt) ->",
+  "caughtBy": "an aliased spelling has exactly the colours of the spelling the table holds",
+  "origin": "field-tonight"
  }
 ]

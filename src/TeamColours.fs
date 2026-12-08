@@ -5577,10 +5577,38 @@ let private registryOf (league: string) : string =
     | "EFL Championship" | "EFL League One" | "EFL League Two" -> "EFL Cup"
     | other -> other
 
+/// SPELLINGS THE RELAY SERVES FOR A CLUB THE TABLE HOLDS UNDER ANOTHER SPELLING. Each row is (the league label the card carries, the spelling served, the spelling the table
+/// holds the club under), and the evidence is beside it. An alias is a written fact, not a normaliser: the lookup stays an exact match, an alias never crosses a league, and a
+/// row whose target the table does not hold is a defect that `aliases` lets a check count. Measured 2026-12-08 (the archive, every spelling served since 2026-10-01 against the
+/// table, 568 (league, spelling) pairs in the leagues that have rows): 4 had no colours. Three are the alias rows below (two clubs); the fourth, an NBA row named "Lions", is not a club.
+///
+///   "Man Utd", EPL and UEFA Champions League. The archive wrote "Man United" until 2026-10-25 and "Man Utd" from 2026-10-31 (EPL fixtures weekly, one spelling per fixture, no
+///   overlap), so every Man Utd card since was plain: 6 EPL and 3 Champions League cards by 2026-12-08. Same ESPN team id 360 on all three rows that carry one (2026-12-02, -05,
+///   -08), and the Champions League event 401915371 reads "Man Utd" in the archive and "Manchester United" in the relay's own /v2/games board.
+///   "Montréal Canadiens", NHL. The NHL's own writer (`nhl_` ids) and the ESPN writer (`NHL_` ids) wrote the SAME fixture on 2026-11-28 (Vegas Golden Knights, "Montréal Canadiens"
+///   there, "Canadiens" in the ESPN row) and on 2026-12-05 (Florida Panthers, ESPN team id 10 on the "Canadiens" row). The table holds "Canadiens" and "Montreal Canadiens"
+///   but not the accented spelling.
+let private spellingAliases : (string * string * string) list =
+  [
+    "EPL", "Man Utd", "Man United"
+    "UEFA Champions League", "Man Utd", "Man United"
+    "NHL", "Montréal Canadiens", "Montreal Canadiens"
+  ]
+
+/// The spelling to look a club up under: the table's own for an aliased spelling in that league, else the spelling as served.
+let private heldAs (league: string) (team: string) : string =
+    spellingAliases
+    |> List.tryPick (fun (l, spelling, held) -> if l = league && spelling = team then Some held else None)
+    |> Option.defaultValue team
+
+/// The alias rows, for checks that must count them rather than trust them.
+let aliases = spellingAliases
+
 /// The club's brand colour, or None. None is the honest answer for a spelling
 /// this table has never seen — never the nearest match, and never a default.
 let tryBrand (league: string) (team: string) : string option =
     let registry = registryOf league
+    let team = heldAs league team
     entries
     |> List.tryPick (fun (l, n, hex, _) -> if l = registry && n = team then Some hex else None)
 
@@ -5591,6 +5619,7 @@ let tryBrand (league: string) (team: string) : string option =
 /// table has never seen, the second is a club with no second colour.
 let tryColours (league: string) (team: string) : string list =
     let registry = registryOf league
+    let team = heldAs league team
     entries
     |> List.tryPick (fun (l, n, hex, alt) ->
         if l = registry && n = team then Some (if alt = "" then [ hex ] else [ hex; alt ])
