@@ -42,6 +42,10 @@ const M = [
   ['no cards read is READ', "summary.cards > 0 ? 'READ' : NO_CARDS", "'READ'"],
   ['the percent rounds to a whole number', 'Math.round((1000 * num) / den) / 10', 'Math.round((100 * num) / den)'],
   ['an empty denominator is zero percent', 'den > 0 ? Math.round((1000 * num) / den) / 10 : null', 'den > 0 ? Math.round((1000 * num) / den) / 10 : 0'],
+  ['text after the date is still a request for that day', String.raw`/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())`, String.raw`/^\d{4}-\d{2}-\d{2}/.test(raw.trim())`],
+  ['text before the date is still a request for that day', String.raw`/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())`, String.raw`/\d{4}-\d{2}-\d{2}$/.test(raw.trim())`],
+  ['the requested day is passed on untrimmed', "? raw.trim() : null)", "? raw : null)"],
+  ['a number is read as a day', "typeof raw === 'string' && /", "/"],
   ['the share is taken over all cards', "v.twoSided > 0 ? percent(v.TINTED, v.twoSided) + '%' : 'n/a'", "v.cards > 0 ? percent(v.TINTED, v.cards) + '%' : 'n/a'"],
 ]
 let caught = 0, bad = 0

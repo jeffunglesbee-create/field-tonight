@@ -36,6 +36,10 @@
 - **An FA Cup row on the live `/context/date` route.** Observed: the route's source (`SELECT *`), NBA rows on 2026-12-06 carrying both ids, and the archive's FA Cup rows carrying both ids. Not observed: an FA Cup row in the served JSON (the probe truncates before it).
 - FA Cup clubs outside the 92 ids stay plain. Widening the snapshot is a D1 read (no ESPN read), but only for ids the archive already holds; a club the archive has never recorded cannot be coloured without an ESPN read, which was not named.
 
+## Later: the census can read a given day (so the FA Cup is measured live now, not in January)
+
+The page's own `?date=` reads any archived day, and the archive already holds 20 FA Cup round-two rows (2026-12-04..07). `scripts/tint-census.mjs` takes `CENSUS_DATE=YYYY-MM-DD` (`dayOf`: only a plain date is passed on, anything else reads today's slate, and the record says which: `requestedDay`); a dated read writes `outbox/tint-census-<date>.json` and leaves `tint-census-latest.json` alone. `.github/workflows/tint-census.yml` takes a `date` dispatch input, or a plain date on the first line of `outbox/.trigger-tint-census`; its commit step now requires THAT record on the branch. Self-test: 4 new cases; `mutate-tint-census.mjs`: 28 of 28 caught (4 new: text after the date, text before it, untrimmed, a non-string). The browser half is proven only by the runner (the sandbox cannot reach the deployed page): see the result appended below once the runs land.
+
 ## Residuals
 
 - Other session's work in the tree at the same time: none touched. The mutation-run `48083665837` was not re-run.

@@ -17,7 +17,12 @@
 import { writeFileSync } from 'node:fs'
 
 const URL = process.env.URL ?? 'https://field-tonight.jeffunglesbee.workers.dev'
-const OUT = 'outbox/tint-census-latest.json'
+// An optional day (CENSUS_DATE=YYYY-MM-DD): the page's own `?date=` reads that day's slate from the relay, so a day with a fixture the live slate does not have today (the FA Cup's round two,
+// 2026-12-04..07) can be measured without waiting for it. Nothing but a plain date is passed on: anything else is NOT a request for a day and the census reads today's slate, which its record says.
+export const dayOf = raw => (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? raw.trim() : null)
+const DAY = dayOf(process.env.CENSUS_DATE)
+// A dated read has a record of its own, so it does not overwrite the latest read of today's slate.
+const OUT = DAY ? `outbox/tint-census-${DAY}.json` : 'outbox/tint-census-latest.json'
 
 // The separators `Desk.matchupParts` puts between two sides: ` @ ` (away at home), ` v ` (home versus away, the AFL's and the EFL's own), ` vs ` (no convention known). A single line
 // (`SingleLine`, a golf event) uses ` · ` and is not two-sided.
@@ -113,6 +118,10 @@ const selfTest = () => {
   eq('verdict: no cards is NO-CARDS, never a result', verdictOf(summarise([])), 'NO-CARDS')
   eq('percent: rounds to one decimal', percent(2, 3), 66.7)
   eq('percent: an empty denominator is null, not 0', percent(0, 0), null)
+  eq('day: a plain date is a request for that day', dayOf('2026-12-06'), '2026-12-06')
+  eq('day: surrounding white space (a trigger file) is trimmed', dayOf('2026-12-06\n'), '2026-12-06')
+  eq('day: nothing, an empty string and a non-string are no request', [dayOf(undefined), dayOf(''), dayOf(null), dayOf(20261206)], [null, null, null, null])
+  eq('day: anything but a plain date is no request (nothing is passed on to the URL)', [dayOf('2026-12-06&x=1'), dayOf('today'), dayOf('2026-12-6'), dayOf('x2026-12-06')], [null, null, null, null])
   eq('line: states the share against the two-sided denominator', lineOf('CBB', s.bySport.CBB), 'CBB' + ' '.repeat(32) + 'cards   3   two-sided   3   tinted   1   plain   1   lone 1   share tinted 33.3%')
   eq('line: a sport with no two-sided card says n/a', lineOf('PGA Tour', s.bySport['PGA Tour']).endsWith('share tinted n/a'), true)
   if (failed) { console.error(`${failed} self-test failure(s)`); process.exit(1) }
@@ -125,7 +134,7 @@ const main = async () => {
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 } })
   const errs = []
   page.on('pageerror', e => errs.push(String(e)))
-  await page.goto(URL + '/', { waitUntil: 'load', timeout: 60000 })
+  await page.goto(URL + (DAY ? `/?date=${DAY}` : '/'), { waitUntil: 'load', timeout: 60000 })
   await page.waitForFunction(() => { const s = document.getElementById('decode-status'); return s && s.getAttribute('data-state') !== null }, null, { timeout: 45000 }).catch(() => {})
   const slate = await page.$eval('#decode-status', e => ({ text: e.textContent, state: e.getAttribute('data-state') })).catch(() => ({ text: null, state: null }))
   await page.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
@@ -140,7 +149,7 @@ const main = async () => {
   const verdict = verdictOf(summary)
   const slateDate = (String(slate.text ?? '').match(/ for (\d{4}-\d{2}-\d{2})/) ?? [])[1] ?? null
   const record = {
-    generated_at: new Date().toISOString(), page: URL, slateDate, slateText: slate.text, slateState: slate.state, verdict,
+    generated_at: new Date().toISOString(), page: URL, requestedDay: DAY, slateDate, slateText: slate.text, slateState: slate.state, verdict,
     coverage: `read ${summary.cards} card(s) in ${summary.sections} sport section(s) on the page's slate for ${slateDate ?? 'an unstated date'}; ${summary.twoSided} are two-sided (the share's denominator)`,
     pageErrors: errs, ...summary,
   }

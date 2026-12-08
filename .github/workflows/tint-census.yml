@@ -7,6 +7,11 @@ name: tint-census
 
 on:
   workflow_dispatch:
+    inputs:
+      date:
+        description: 'Read this day (YYYY-MM-DD) instead of today. Empty: today.'
+        required: false
+        default: ''
   push:
     paths:
       - 'outbox/.trigger-tint-census'
@@ -35,13 +40,22 @@ jobs:
         id: census
         continue-on-error: true
         run: |
+          # A day to read: the dispatch input, else the first line of the trigger file when that is a plain date (anything else is no request: scripts/tint-census.mjs `dayOf`).
+          CENSUS_DATE="${{ github.event.inputs.date }}"
+          if [ -z "$CENSUS_DATE" ] && [ -f outbox/.trigger-tint-census ]; then CENSUS_DATE="$(head -n 1 outbox/.trigger-tint-census)"; fi
+          CENSUS_DATE="$(printf %s "$CENSUS_DATE" | tr -d '[:space:]')"
+          export CENSUS_DATE
+          echo "CENSUS_DATE=$CENSUS_DATE" >> "$GITHUB_ENV"
           URL=https://field-tonight.jeffunglesbee.workers.dev node scripts/tint-census.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}
       - name: Commit
         if: always()
         # scripts/commit-record.sh: adds only the paths that exist, wins a conflict with a newer record, and FAILS unless this run's record is the one on the branch.
         run: |
-          bash scripts/commit-record.sh "census: team-colour tints on the deployed page, per sport" "outbox/.trigger-tint-census" "outbox/tint-census-latest.json"
+          # A dated run's record is its own file, and it is THAT record commit-record.sh must find on the branch (a dated run leaves the latest-slate record untouched).
+          rec=outbox/tint-census-latest.json
+          if [[ "${CENSUS_DATE:-}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then rec="outbox/tint-census-${CENSUS_DATE}.json"; fi
+          bash scripts/commit-record.sh "census: team-colour tints on the deployed page, per sport" "outbox/.trigger-tint-census" "$rec"
       - name: The census's result decides the job
         if: steps.census.outcome != 'success'
         run: |
