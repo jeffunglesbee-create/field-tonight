@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-12-08T17:09:05.800Z",
+  "page": "https://field-tonight.jeffunglesbee.workers.dev",
+  "requestedDay": "2026-12-07",
+  "slateDate": "2026-12-07",
+  "slateText": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+  "slateState": "ok",
+  "verdict": "READ",
+  "coverage": "read 22 card(s) in 8 sport section(s) on the page's slate for 2026-12-07; 21 are two-sided (the share's denominator)",
+  "pageErrors": [],
+  "cards": 22,
+  "sections": 8,
+  "twoSided": 21,
+  "total": {
+    "TINTED": 17,
+    "PLAIN": 4,
+    "LONE-TINT": 0,
+    "MALFORMED": 0,
+    "SINGLE-LINE": 1,
+    "NO-TEAMS": 0
+  },
+  "bySport": {
+    "CBB": {
+      "cards": 8,
+      "TINTED": 7,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 8
+    },
+    "NBA": {
+      "cards": 4,
+      "TINTED": 3,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 4
+    },
+    "NHL": {
+      "cards": 4,
+      "TINTED": 4,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 4
+    },
+    "Serie A": {
+      "cards": 2,
+      "TINTED": 1,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 2
+    },
+    "FA Cup": {
+      "cards": 1,
+      "TINTED": 0,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "La Liga": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "NFL": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "golf": {
+      "cards": 1,
+      "TINTED": 0,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 1,
+      "NO-TEAMS": 0,
+      "twoSided": 0
+    }
+  },
+  "plain": [
+    {
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-07_e401906796",
+      "teams": "Alabama A&M @ Mississippi St"
+    },
+    {
+      "sport": "NBA",
+      "gameId": "NBA_2026-12-07_e401937105",
+      "teams": "Nets @ Bulls"
+    },
+    {
+      "sport": "Serie A",
+      "gameId": "Serie A_2026-12-07_e401875011",
+      "teams": "Venezia v Sassuolo"
+    },
+    {
+      "sport": "FA Cup",
+      "gameId": "FA Cup_2026-12-07_e401933801",
+      "teams": "Guiseley v Notts County"
+    }
+  ]
+}
