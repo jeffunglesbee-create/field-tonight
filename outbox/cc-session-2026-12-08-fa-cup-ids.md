@@ -32,13 +32,17 @@
 
 ## NOT verified, and what unblocks it
 
-- **The deployed page drawing an FA Cup card tinted.** No FA Cup fixture is on a slate until the replays or the third round; I have not looked up their dates (not verified). Unblocked when `/context/date/<day>` has an FA Cup row for a future day: find the day with `SELECT date, home, home_team_id FROM regular_season_games WHERE league='FA Cup' AND date > '2026-12-08'` on `field-archive`, run the census on that slate (trigger `outbox/.trigger-tint-census`), read `outbox/tint-census-latest.json` for the FA Cup section: its cards must tint exactly where `scripts/fa-cup-ids-verify.mjs` says for those ids. A scheduled check is set for this (see the end of the chat report).
+- **The deployed page on an FA Cup day that is TODAY's slate.** Not observed: no FA Cup fixture is on a slate from 2026-12-08 on (D1, `date >= '2026-12-08'`: 0 rows), and I have not looked up the replay or third-round dates (not verified). The four past days below were read through the page's own `?date=`, which is the same code path, but they are not "today".
 - **An FA Cup row on the live `/context/date` route.** Observed: the route's source (`SELECT *`), NBA rows on 2026-12-06 carrying both ids, and the archive's FA Cup rows carrying both ids. Not observed: an FA Cup row in the served JSON (the probe truncates before it).
 - FA Cup clubs outside the 92 ids stay plain. Widening the snapshot is a D1 read (no ESPN read), but only for ids the archive already holds; a club the archive has never recorded cannot be coloured without an ESPN read, which was not named.
 
 ## Later: the census can read a given day (so the FA Cup is measured live now, not in January)
 
 The page's own `?date=` reads any archived day, and the archive already holds 20 FA Cup round-two rows (2026-12-04..07). `scripts/tint-census.mjs` takes `CENSUS_DATE=YYYY-MM-DD` (`dayOf`: only a plain date is passed on, anything else reads today's slate, and the record says which: `requestedDay`); a dated read writes `outbox/tint-census-<date>.json` and leaves `tint-census-latest.json` alone. `.github/workflows/tint-census.yml` takes a `date` dispatch input, or a plain date on the first line of `outbox/.trigger-tint-census`; its commit step now requires THAT record on the branch. Self-test: 4 new cases; `mutate-tint-census.mjs`: 28 of 28 caught (4 new: text after the date, text before it, untrimmed, a non-string). The browser half is proven only by the runner (the sandbox cannot reach the deployed page): see the result appended below once the runs land.
+
+## Verified live on the deployed page (2026-12-08, deploy of `d88ceae`, census runs 48114401400, 48114405950, 48114670766, 48114676048)
+
+The census read each of the four FA Cup days through the page's `?date=` (`tint-census-2026-12-04.json`, `-05`, `-06`, `-07`; each `verdict READ`, `slateDate` equal to the day asked for). Compared with the fixture's `expected` column: **20 of 20 rows agree** (2 + 13 + 4 + 1 FA Cup cards read, and 2 + 13 + 4 + 1 rows in the fixture, so none is missing or extra): 11 tinted and 9 plain on the page, exactly the cards `scripts/fa-cup-ids-verify.mjs` named. The one that matters most, Plymouth v Barnet (ids 132948 and 280), is plain on the live page; Crewe v Plymouth (396, 307) is tinted. This also proves the relay serves `home_team_id` and `away_team_id` for FA Cup rows to the page (the page cannot tint an FA Cup card without them), which the 12 KB probe could not show.
 
 ## Residuals
 
