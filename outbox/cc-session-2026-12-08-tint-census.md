@@ -25,3 +25,11 @@
 - NOT built, with the reason: FA Cup through the EFL registry by name. The archive's team ids show "Plymouth" is two clubs in the FA Cup.
 - Not verified here: the effect on the deployed page. After the deploy, `tint-census` should show the 2026-12-08 Man Utd card TINTED if Man Utd v RB Leipzig is still on the slate, otherwise the next slate with Man Utd; it is a verification that waits on a fixture.
 - Record: `outbox/mutation-latest.json` was merged INCREMENTALLY (the recipe of `cc-session-2026-11-28-domain-data-alignment.md`): the 1139 committed records plus the 8 `tonight-alias-*` records from the local run, `node scripts/mutation-merge.mjs` (`1147 of 1147 CAUGHT`), `mutation-record-check.mjs` 0 problems. The 1139 older records were not re-run against this tree; a full `mutation-run.yml` would, at about 700 runner-minutes, and was not run.
+
+## Verified live after the deploy (2026-12-08, 15:41Z)
+
+`tint-census` run 48096491658 on the deployed page (deploy of `7682937` succeeded, run 48093877433), slate 2026-12-08, 75 cards: **64 TINTED (85.3%), 11 PLAIN**, up from 63 and 12 before the aliases. Champions League 8 of 9 (was 7 of 9): Man Utd v RB Leipzig is no longer plain. The other 11 plain cards are the same ones as before (5 CBB, Bradford v Nottm Forest U21, Kraken @ Sharks, Napoli v Club Brugge, Swansea v Bolton, Wrexham v Charlton, Spurs @ Grizzlies). The EPL and NHL aliases were not exercised on the live page (no Man Utd EPL fixture and no Canadiens fixture on that slate); they are verified on the compiled palette only (all 9 Man Utd cards and both Canadiens fixtures of the archive tint).
+
+## Mutation record (open)
+
+`mutation-run` 48083665837 (another session's, on `7a5d389`, 1159 ids) had, at 15:58Z, 4 shards in progress and **shard 12/22 failed with one CRASHED entry (`fieldday-ofiso-day-is-two-digits`, `{"CAUGHT":52,"CRASHED":1}`)**: the merge job refuses a run that is not all CAUGHT, so that run will not land its record as it stands. It is not this session's run and was not re-run here. The committed `outbox/mutation-latest.json` still holds 1147 ids, including this session's 8 `tonight-alias-*`; the table at `main` has 1167 (the other session's 20 are not in it), so `mutation-record` is red on `main` for those 20, not for these 8.
