@@ -1,0 +1,251 @@
+{
+  "generated_at": "2026-12-08T17:08:17.784Z",
+  "page": "https://field-tonight.jeffunglesbee.workers.dev",
+  "requestedDay": "2026-12-05",
+  "slateDate": "2026-12-05",
+  "slateText": "decoded 129 game(s) for 2026-12-05 · 5 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 54 of 121 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+  "slateState": "ok",
+  "verdict": "READ",
+  "coverage": "read 129 card(s) in 15 sport section(s) on the page's slate for 2026-12-05; 127 are two-sided (the share's denominator)",
+  "pageErrors": [],
+  "cards": 129,
+  "sections": 15,
+  "twoSided": 127,
+  "total": {
+    "TINTED": 112,
+    "PLAIN": 15,
+    "LONE-TINT": 0,
+    "MALFORMED": 0,
+    "SINGLE-LINE": 2,
+    "NO-TEAMS": 0
+  },
+  "bySport": {
+    "CBB": {
+      "cards": 54,
+      "TINTED": 51,
+      "PLAIN": 3,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 54
+    },
+    "FA Cup": {
+      "cards": 13,
+      "TINTED": 9,
+      "PLAIN": 4,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 13
+    },
+    "NHL": {
+      "cards": 12,
+      "TINTED": 12,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 12
+    },
+    "EFL Championship": {
+      "cards": 10,
+      "TINTED": 9,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 10
+    },
+    "EPL": {
+      "cards": 7,
+      "TINTED": 7,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 7
+    },
+    "Bundesliga": {
+      "cards": 6,
+      "TINTED": 5,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 6
+    },
+    "CFB": {
+      "cards": 5,
+      "TINTED": 5,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 5
+    },
+    "Ligue 1": {
+      "cards": 5,
+      "TINTED": 2,
+      "PLAIN": 3,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 5
+    },
+    "La Liga": {
+      "cards": 4,
+      "TINTED": 3,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 4
+    },
+    "MLS": {
+      "cards": 3,
+      "TINTED": 1,
+      "PLAIN": 2,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 3
+    },
+    "Serie A": {
+      "cards": 3,
+      "TINTED": 3,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 3
+    },
+    "EFL League Two": {
+      "cards": 2,
+      "TINTED": 2,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 2
+    },
+    "NBA": {
+      "cards": 2,
+      "TINTED": 2,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 2
+    },
+    "golf": {
+      "cards": 2,
+      "TINTED": 0,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 2,
+      "NO-TEAMS": 0,
+      "twoSided": 0
+    },
+    "EFL League One": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    }
+  },
+  "plain": [
+    {
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-05_e401909711",
+      "teams": "Tarleton St @ Pitt"
+    },
+    {
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-05_e401924914",
+      "teams": "UNLV @ San Diego St"
+    },
+    {
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-05_e401922033",
+      "teams": "Montana @ Utah State"
+    },
+    {
+      "sport": "FA Cup",
+      "gameId": "FA Cup_2026-12-05_e401933819",
+      "teams": "Reading v Stockport"
+    },
+    {
+      "sport": "FA Cup",
+      "gameId": "FA Cup_2026-12-05_e401933799",
+      "teams": "York City v Carlisle"
+    },
+    {
+      "sport": "FA Cup",
+      "gameId": "FA Cup_2026-12-05_e401933789",
+      "teams": "Dover v Leicester"
+    },
+    {
+      "sport": "FA Cup",
+      "gameId": "FA Cup_2026-12-05_e401933791",
+      "teams": "Barrow v Kid'minster"
+    },
+    {
+      "sport": "EFL Championship",
+      "gameId": "EFL Championship_2026-12-05_e401880124",
+      "teams": "Bolton v Blackburn"
+    },
+    {
+      "sport": "Bundesliga",
+      "gameId": "Bundesliga_2026-12-05_e401884714",
+      "teams": "Frankfurt v Bremen"
+    },
+    {
+      "sport": "Ligue 1",
+      "gameId": "Ligue 1_2026-12-05_e401876384",
+      "teams": "Lille v Auxerre"
+    },
+    {
+      "sport": "Ligue 1",
+      "gameId": "Ligue 1_2026-12-05_e401876382",
+      "teams": "Monaco v Angers"
+    },
+    {
+      "sport": "Ligue 1",
+      "gameId": "Ligue 1_2026-12-05_e401876381",
+      "teams": "Paris FC v Le Mans"
+    },
+    {
+      "sport": "La Liga",
+      "gameId": "La Liga_2026-12-05_e401882779",
+      "teams": "Rayo v Levante"
+    },
+    {
+      "sport": "MLS",
+      "gameId": "MLS_MLS-COM-000002_QF-01_conferencesemifinals_2026-12-05",
+      "teams": "Vancouver Whitecaps FC v TBC Away"
+    },
+    {
+      "sport": "MLS",
+      "gameId": "MLS_MLS-COM-000002_QF-02_conferencesemifinals_2026-12-05",
+      "teams": "FC Dallas v TBC Away"
+    }
+  ]
+}
