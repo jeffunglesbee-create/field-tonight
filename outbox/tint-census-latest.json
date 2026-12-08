@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T14:28:31.917Z",
+  "generated_at": "2026-12-08T15:41:30.688Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slateDate": "2026-12-08",
   "slateText": "decoded 75 game(s) for 2026-12-08 · CBB: 36 of 56 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
@@ -11,8 +11,8 @@
   "sections": 6,
   "twoSided": 75,
   "total": {
-    "TINTED": 63,
-    "PLAIN": 12,
+    "TINTED": 64,
+    "PLAIN": 11,
     "LONE-TINT": 0,
     "MALFORMED": 0,
     "SINGLE-LINE": 0,
@@ -51,8 +51,8 @@
     },
     "UEFA Champions League": {
       "cards": 9,
-      "TINTED": 7,
-      "PLAIN": 2,
+      "TINTED": 8,
+      "PLAIN": 1,
       "LONE-TINT": 0,
       "MALFORMED": 0,
       "SINGLE-LINE": 0,
@@ -115,11 +115,6 @@
       "sport": "NHL",
       "gameId": "NHL_2026-12-08_e401892890",
       "teams": "Kraken @ Sharks"
-    },
-    {
-      "sport": "UEFA Champions League",
-      "gameId": "UEFA Champions League_2026-12-08_e401915371",
-      "teams": "Man Utd v RB Leipzig"
     },
     {
       "sport": "UEFA Champions League",
