@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-07T21:20:47.809Z",
+  "generated_at": "2026-12-08T14:32:20.101Z",
   "notExercised": [],
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
   "slate": {
-    "text": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+    "text": "decoded 75 game(s) for 2026-12-08 · CBB: 36 of 56 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
     "state": "ok"
   },
-  "cardCount": 22,
+  "cardCount": 75,
   "slateVerdict": "AGREE",
-  "briefCoverageText": "briefs: 13 / 22 games",
+  "briefCoverageText": "briefs: 39 / 75 games",
   "briefCoverageVerdict": "AGREE",
   "golfCards": 0,
   "freshness": {
-    "text": "soccer feed updated <1m ago",
+    "text": "soccer feed updated 1m ago",
     "stale": "false"
   },
   "headers": {
@@ -58,14 +58,14 @@
     "verdict": "AGREE"
   },
   "cbbTint": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "boardStatus": 200,
-    "boardGames": 20,
+    "boardGames": 56,
     "counts": {
-      "cards": 8,
-      "tinted": 7,
+      "cards": 36,
+      "tinted": 31,
       "tintedUnjudged": 0,
-      "plain": 1,
+      "plain": 5,
       "plainNoColour": 0,
       "unjoined": 0,
       "invented": 0,
@@ -76,200 +76,537 @@
     "minSaturation": 0.15,
     "cards": [
       {
-        "gameId": "CBB_2026-12-07_e401906796",
-        "teams": "Alabama A&M @ Mississippi St",
+        "gameId": "CBB_2026-12-08_e401906764",
+        "teams": "Alabama @ Houston",
         "spans": [],
-        "eventId": "401906796",
+        "eventId": "401906764",
         "relay": {
           "away": {
-            "color": "790000",
+            "color": "9e1b32",
             "alternateColor": "ffffff"
           },
           "home": {
-            "color": "5d1725",
-            "alternateColor": "c1c6c8"
+            "color": "c8102e",
+            "alternateColor": "ffffff"
           }
         },
         "state": "PLAIN",
-        "line": "CBB tint 401906796  Alabama A&M @ Mississippi St  relay away 790000/ffffff home 5d1725/c1c6c8  page none  -> PLAIN"
+        "line": "CBB tint 401906764  Alabama @ Houston  relay away 9e1b32/ffffff home c8102e/ffffff  page none  -> PLAIN"
       },
       {
-        "gameId": "CBB_2026-12-07_e401911205",
-        "teams": "FDU @ Fordham",
+        "gameId": "CBB_2026-12-08_e401920684",
+        "teams": "Wagner @ St John's",
         "spans": [
           {
-            "text": "FDU",
-            "light": "#72293c",
-            "dark": "#ca6d85"
+            "text": "Wagner",
+            "light": "#0e3a31",
+            "dark": "#279b84"
           },
           {
-            "text": "Fordham",
-            "light": "#676767",
-            "dark": "#909090"
+            "text": "St John's",
+            "light": "#a72a2a",
+            "dark": "#d96868"
           }
         ],
-        "eventId": "401911205",
+        "eventId": "401920684",
         "relay": {
           "away": {
-            "color": "72293c",
-            "alternateColor": "28334a"
+            "color": "00483a",
+            "alternateColor": "ffffff"
           },
           "home": {
-            "color": "830032",
-            "alternateColor": "909090"
+            "color": "d10000",
+            "alternateColor": "101010"
           }
         },
         "state": "TINTED",
-        "line": "CBB tint 401911205  FDU @ Fordham  relay away 72293c/28334a home 830032/909090  page FDU #72293c/#ca6d85 | Fordham #676767/#909090  -> TINTED"
+        "line": "CBB tint 401920684  Wagner @ St John's  relay away 00483a/ffffff home d10000/101010  page Wagner #0e3a31/#279b84 | St John's #a72a2a/#d96868  -> TINTED"
       },
       {
-        "gameId": "CBB_2026-12-07_e401920204",
-        "teams": "NC Central @ VCU",
+        "gameId": "CBB_2026-12-08_e401921012",
+        "teams": "Denver @ Kansas City",
         "spans": [
           {
-            "text": "NC Central",
-            "light": "#6d1b30",
-            "dark": "#d86482"
+            "text": "Denver",
+            "light": "#791f3a",
+            "dark": "#d86487"
           },
           {
-            "text": "VCU",
-            "light": "#7e6120",
-            "dark": "#cc9c33"
+            "text": "Kansas City",
+            "light": "#1b486c",
+            "dark": "#3f8fcf"
           }
         ],
-        "eventId": "401920204",
+        "eventId": "401921012",
         "relay": {
           "away": {
-            "color": "880023",
-            "alternateColor": "c2c3c0"
+            "color": "98002e",
+            "alternateColor": "a8996e"
           },
           "home": {
-            "color": "ffaf00",
+            "color": "004b87",
+            "alternateColor": "ffc72c"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401921012  Denver @ Kansas City  relay away 98002e/a8996e home 004b87/ffc72c  page Denver #791f3a/#d86487 | Kansas City #1b486c/#3f8fcf  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401909539",
+        "teams": "Fairfield @ Providence",
+        "spans": [],
+        "eventId": "401909539",
+        "relay": {
+          "away": {
+            "color": "000000",
+            "alternateColor": "ebebeb"
+          },
+          "home": {
+            "color": "000000",
+            "alternateColor": "a3a19e"
+          }
+        },
+        "state": "PLAIN",
+        "line": "CBB tint 401909539  Fairfield @ Providence  relay away 000000/ebebeb home 000000/a3a19e  page none  -> PLAIN"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401909721",
+        "teams": "Colgate @ Syracuse",
+        "spans": [
+          {
+            "text": "Colgate",
+            "light": "#751d24",
+            "dark": "#d96871"
+          },
+          {
+            "text": "Syracuse",
+            "light": "#111943",
+            "dark": "#7486dc"
+          }
+        ],
+        "eventId": "401909721",
+        "relay": {
+          "away": {
+            "color": "821019",
+            "alternateColor": "ffffff"
+          },
+          "home": {
+            "color": "000e54",
+            "alternateColor": "ff431b"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401909721  Colgate @ Syracuse  relay away 821019/ffffff home 000e54/ff431b  page Colgate #751d24/#d96871 | Syracuse #111943/#7486dc  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401909733",
+        "teams": "Hampton @ Wake Forest",
+        "spans": [
+          {
+            "text": "Hampton",
+            "light": "#236089",
+            "dark": "#3791cd"
+          },
+          {
+            "text": "Wake Forest",
+            "light": "#7b6433",
+            "dark": "#ceb888"
+          }
+        ],
+        "eventId": "401909733",
+        "relay": {
+          "away": {
+            "color": "0067ac",
+            "alternateColor": null
+          },
+          "home": {
+            "color": "ceb888",
+            "alternateColor": "2c2a29"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401909733  Hampton @ Wake Forest  relay away 0067ac/null home ceb888/2c2a29  page Hampton #236089/#3791cd | Wake Forest #7b6433/#ceb888  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401919024",
+        "teams": "Belmont @ UAB",
+        "spans": [
+          {
+            "text": "Belmont",
+            "light": "#182142",
+            "dark": "#7587cd"
+          },
+          {
+            "text": "UAB",
+            "light": "#1a5632",
+            "dark": "#2f9d5b"
+          }
+        ],
+        "eventId": "401919024",
+        "relay": {
+          "away": {
+            "color": "182142",
+            "alternateColor": "c9262d"
+          },
+          "home": {
+            "color": "1a5632",
+            "alternateColor": "fdb913"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401919024  Belmont @ UAB  relay away 182142/c9262d home 1a5632/fdb913  page Belmont #182142/#7587cd | UAB #1a5632/#2f9d5b  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401919812",
+        "teams": "Long Island @ Notre Dame",
+        "spans": [
+          {
+            "text": "Long Island",
+            "light": "#236e8b",
+            "dark": "#6dbcda"
+          },
+          {
+            "text": "Notre Dame",
+            "light": "#78621e",
+            "dark": "#a58629"
+          }
+        ],
+        "eventId": "401919812",
+        "relay": {
+          "away": {
+            "color": "50c9f7",
+            "alternateColor": "ffbf00"
+          },
+          "home": {
+            "color": "062340",
+            "alternateColor": "c99700"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401919812  Long Island @ Notre Dame  relay away 50c9f7/ffbf00 home 062340/c99700  page Long Island #236e8b/#6dbcda | Notre Dame #78621e/#a58629  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401920079",
+        "teams": "Morgan St @ George Mason",
+        "spans": [
+          {
+            "text": "Morgan St",
+            "light": "#1b466c",
+            "dark": "#4890d1"
+          },
+          {
+            "text": "George Mason",
+            "light": "#155214",
+            "dark": "#299f28"
+          }
+        ],
+        "eventId": "401920079",
+        "relay": {
+          "away": {
+            "color": "014786",
+            "alternateColor": "f47937"
+          },
+          "home": {
+            "color": "016600",
+            "alternateColor": "ecb010"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401920079  Morgan St @ George Mason  relay away 014786/f47937 home 016600/ecb010  page Morgan St #1b466c/#4890d1 | George Mason #155214/#299f28  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401920198",
+        "teams": "Boston U @ Saint Joseph's",
+        "spans": [
+          {
+            "text": "Boston U",
+            "light": "#a32929",
+            "dark": "#d96868"
+          },
+          {
+            "text": "Saint Joseph's",
+            "light": "#646768",
+            "dark": "#888b8c"
+          }
+        ],
+        "eventId": "401920198",
+        "relay": {
+          "away": {
+            "color": "cc0000",
+            "alternateColor": "ffffff"
+          },
+          "home": {
+            "color": "9e1b32",
+            "alternateColor": "6c6f70"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401920198  Boston U @ Saint Joseph's  relay away cc0000/ffffff home 9e1b32/6c6f70  page Boston U #a32929/#d96868 | Saint Joseph's #646768/#888b8c  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401920431",
+        "teams": "Bethune @ Virginia",
+        "spans": [
+          {
+            "text": "Bethune",
+            "light": "#751e34",
+            "dark": "#d86481"
+          },
+          {
+            "text": "Virginia",
+            "light": "#232d4b",
+            "dark": "#7789c0"
+          }
+        ],
+        "eventId": "401920431",
+        "relay": {
+          "away": {
+            "color": "7b1831",
+            "alternateColor": "e9aa12"
+          },
+          "home": {
+            "color": "232d4b",
+            "alternateColor": "f84c1e"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401920431  Bethune @ Virginia  relay away 7b1831/e9aa12 home 232d4b/f84c1e  page Bethune #751e34/#d86481 | Virginia #232d4b/#7789c0  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401920688",
+        "teams": "Miss Valley St @ UConn",
+        "spans": [
+          {
+            "text": "Miss Valley St",
+            "light": "#114229",
+            "dark": "#289f61"
+          },
+          {
+            "text": "UConn",
+            "light": "#0f233d",
+            "dark": "#548dd4"
+          }
+        ],
+        "eventId": "401920688",
+        "relay": {
+          "away": {
+            "color": "005328",
+            "alternateColor": "cf2d34"
+          },
+          "home": {
+            "color": "0c2340",
+            "alternateColor": "a2aaad"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401920688  Miss Valley St @ UConn  relay away 005328/cf2d34 home 0c2340/a2aaad  page Miss Valley St #114229/#289f61 | UConn #0f233d/#548dd4  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401921883",
+        "teams": "Illinois @ Minnesota",
+        "spans": [
+          {
+            "text": "Illinois",
+            "light": "#9b5127",
+            "dark": "#cf733f"
+          },
+          {
+            "text": "Minnesota",
+            "light": "#531530",
+            "dark": "#d86497"
+          }
+        ],
+        "eventId": "401921883",
+        "relay": {
+          "away": {
+            "color": "ff5f05",
+            "alternateColor": "13294b"
+          },
+          "home": {
+            "color": "5e0a2f",
+            "alternateColor": "fab41c"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401921883  Illinois @ Minnesota  relay away ff5f05/13294b home 5e0a2f/fab41c  page Illinois #9b5127/#cf733f | Minnesota #531530/#d86497  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401925815",
+        "teams": "La Salle @ Monmouth",
+        "spans": [
+          {
+            "text": "La Salle",
+            "light": "#76651e",
+            "dark": "#ccae33"
+          },
+          {
+            "text": "Monmouth",
+            "light": "#0f1c3a",
+            "dark": "#688ad9"
+          }
+        ],
+        "eventId": "401925815",
+        "relay": {
+          "away": {
+            "color": "003356",
+            "alternateColor": "ffce00"
+          },
+          "home": {
+            "color": "051844",
+            "alternateColor": null
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401925815  La Salle @ Monmouth  relay away 003356/ffce00 home 051844/null  page La Salle #76651e/#ccae33 | Monmouth #0f1c3a/#688ad9  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401927371",
+        "teams": "Evansville @ Ball State",
+        "spans": [
+          {
+            "text": "Evansville",
+            "light": "#663399",
+            "dark": "#a375d1"
+          },
+          {
+            "text": "Ball State",
+            "light": "#9e2840",
+            "dark": "#d9677e"
+          }
+        ],
+        "eventId": "401927371",
+        "relay": {
+          "away": {
+            "color": "663399",
+            "alternateColor": "ef6f00"
+          },
+          "home": {
+            "color": "ba0c2f",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401927371  Evansville @ Ball State  relay away 663399/ef6f00 home ba0c2f/ffffff  page Evansville #663399/#a375d1 | Ball State #9e2840/#d9677e  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401921135",
+        "teams": "Omaha @ Texas Tech",
+        "spans": [
+          {
+            "text": "Omaha",
+            "light": "#474648",
+            "dark": "#8c8b8e"
+          },
+          {
+            "text": "Texas Tech",
+            "light": "#b8382e",
+            "dark": "#d76961"
+          }
+        ],
+        "eventId": "401921135",
+        "relay": {
+          "away": {
+            "color": "e3193e",
+            "alternateColor": "474648"
+          },
+          "home": {
+            "color": "da291c",
             "alternateColor": "000000"
           }
         },
         "state": "TINTED",
-        "line": "CBB tint 401920204  NC Central @ VCU  relay away 880023/c2c3c0 home ffaf00/000000  page NC Central #6d1b30/#d86482 | VCU #7e6120/#cc9c33  -> TINTED"
+        "line": "CBB tint 401921135  Omaha @ Texas Tech  relay away e3193e/474648 home da291c/000000  page Omaha #474648/#8c8b8e | Texas Tech #b8382e/#d76961  -> TINTED"
       },
       {
-        "gameId": "CBB_2026-12-07_e401920871",
-        "teams": "NJIT @ Seton Hall",
+        "gameId": "CBB_2026-12-08_e401921806",
+        "teams": "Bryant @ Kentucky",
         "spans": [
           {
-            "text": "NJIT",
-            "light": "#ba372f",
-            "dark": "#d86a63"
+            "text": "Bryant",
+            "light": "#786232",
+            "dark": "#a38645"
           },
           {
-            "text": "Seton Hall",
-            "light": "#255994",
-            "dark": "#518ed3"
+            "text": "Kentucky",
+            "light": "#203f80",
+            "dark": "#6489d8"
           }
         ],
-        "eventId": "401920871",
+        "eventId": "401921806",
         "relay": {
           "away": {
-            "color": "ee3024",
-            "alternateColor": "df3e2e"
+            "color": "000000",
+            "alternateColor": "9f8343"
           },
           "home": {
-            "color": "0857b1",
-            "alternateColor": "8a8d8f"
-          }
-        },
-        "state": "TINTED",
-        "line": "CBB tint 401920871  NJIT @ Seton Hall  relay away ee3024/df3e2e home 0857b1/8a8d8f  page NJIT #ba372f/#d86a63 | Seton Hall #255994/#518ed3  -> TINTED"
-      },
-      {
-        "gameId": "CBB_2026-12-07_e401921882",
-        "teams": "Indiana @ Iowa",
-        "spans": [
-          {
-            "text": "Indiana",
-            "light": "#7b1f27",
-            "dark": "#d96872"
-          },
-          {
-            "text": "Iowa",
-            "light": "#75651d",
-            "dark": "#d0b542"
-          }
-        ],
-        "eventId": "401921882",
-        "relay": {
-          "away": {
-            "color": "970310",
+            "color": "0033a0",
             "alternateColor": "ffffff"
-          },
-          "home": {
-            "color": "231f20",
-            "alternateColor": "fcd116"
           }
         },
         "state": "TINTED",
-        "line": "CBB tint 401921882  Indiana @ Iowa  relay away 970310/ffffff home 231f20/fcd116  page Indiana #7b1f27/#d96872 | Iowa #75651d/#d0b542  -> TINTED"
+        "line": "CBB tint 401921806  Bryant @ Kentucky  relay away 000000/9f8343 home 0033a0/ffffff  page Bryant #786232/#a38645 | Kentucky #203f80/#6489d8  -> TINTED"
       },
       {
-        "gameId": "CBB_2026-12-07_e401917562",
-        "teams": "FGCU @ LMU",
+        "gameId": "CBB_2026-12-08_e401906871",
+        "teams": "Jackson St @ Texas",
         "spans": [
           {
-            "text": "FGCU",
-            "light": "#1b6d51",
-            "dark": "#279b74"
+            "text": "Jackson St",
+            "light": "#223a87",
+            "dark": "#6c87da"
           },
           {
-            "text": "LMU",
-            "light": "#6d1b34",
-            "dark": "#d86487"
+            "text": "Texas",
+            "light": "#9c5231",
+            "dark": "#c87651"
           }
         ],
-        "eventId": "401917562",
+        "eventId": "401906871",
         "relay": {
           "away": {
-            "color": "00885a",
-            "alternateColor": "076c3b"
+            "color": "123297",
+            "alternateColor": "b5b7ba"
           },
           "home": {
-            "color": "880029",
-            "alternateColor": "00345b"
+            "color": "af5c37",
+            "alternateColor": "ffffff"
           }
         },
         "state": "TINTED",
-        "line": "CBB tint 401917562  FGCU @ LMU  relay away 00885a/076c3b home 880029/00345b  page FGCU #1b6d51/#279b74 | LMU #6d1b34/#d86487  -> TINTED"
+        "line": "CBB tint 401906871  Jackson St @ Texas  relay away 123297/b5b7ba home af5c37/ffffff  page Jackson St #223a87/#6c87da | Texas #9c5231/#c87651  -> TINTED"
       },
       {
-        "gameId": "CBB_2026-12-07_e401918458",
-        "teams": "William & Mary @ Ole Miss",
+        "gameId": "CBB_2026-12-08_e401918974",
+        "teams": "UTSA @ SMU",
         "spans": [
           {
-            "text": "William & Mary",
-            "light": "#15533f",
-            "dark": "#279b75"
+            "text": "UTSA",
+            "light": "#0f233d",
+            "dark": "#548dd4"
           },
           {
-            "text": "Ole Miss",
-            "light": "#13294b",
-            "dark": "#5c8cd6"
+            "text": "SMU",
+            "light": "#862222",
+            "dark": "#d96868"
           }
         ],
-        "eventId": "401918458",
+        "eventId": "401918974",
         "relay": {
           "away": {
-            "color": "115740",
-            "alternateColor": "f0b323"
+            "color": "0c2340",
+            "alternateColor": "f15a22"
           },
           "home": {
-            "color": "13294b",
-            "alternateColor": "cf142b"
+            "color": "a80000",
+            "alternateColor": "0033a1"
           }
         },
         "state": "TINTED",
-        "line": "CBB tint 401918458  William & Mary @ Ole Miss  relay away 115740/f0b323 home 13294b/cf142b  page William & Mary #15533f/#279b75 | Ole Miss #13294b/#5c8cd6  -> TINTED"
+        "line": "CBB tint 401918974  UTSA @ SMU  relay away 0c2340/f15a22 home a80000/0033a1  page UTSA #0f233d/#548dd4 | SMU #862222/#d96868  -> TINTED"
       },
       {
-        "gameId": "CBB_2026-12-07_e401906810",
-        "teams": "Alabama St @ Oklahoma",
+        "gameId": "CBB_2026-12-08_e401919052",
+        "teams": "Alabama St @ TCU",
         "spans": [
           {
             "text": "Alabama St",
@@ -277,104 +614,538 @@
             "dark": "#ba942f"
           },
           {
-            "text": "Oklahoma",
-            "light": "#7a1f1f",
-            "dark": "#d96868"
+            "text": "TCU",
+            "light": "#4d1d75",
+            "dark": "#aa70db"
           }
         ],
-        "eventId": "401906810",
+        "eventId": "401919052",
         "relay": {
           "away": {
             "color": "e9a900",
             "alternateColor": "0a0a0a"
           },
           "home": {
-            "color": "990000",
+            "color": "4d1979",
             "alternateColor": "ffffff"
           }
         },
         "state": "TINTED",
-        "line": "CBB tint 401906810  Alabama St @ Oklahoma  relay away e9a900/0a0a0a home 990000/ffffff  page Alabama St #7d631f/#ba942f | Oklahoma #7a1f1f/#d96868  -> TINTED"
+        "line": "CBB tint 401919052  Alabama St @ TCU  relay away e9a900/0a0a0a home 4d1979/ffffff  page Alabama St #7d631f/#ba942f | TCU #4d1d75/#aa70db  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401921884",
+        "teams": "Nebraska @ Penn State",
+        "spans": [
+          {
+            "text": "Nebraska",
+            "light": "#bd3045",
+            "dark": "#d86677"
+          },
+          {
+            "text": "Penn State",
+            "light": "#0e1838",
+            "dark": "#6c87da"
+          }
+        ],
+        "eventId": "401921884",
+        "relay": {
+          "away": {
+            "color": "e31937",
+            "alternateColor": "ffffff"
+          },
+          "home": {
+            "color": "061440",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401921884  Nebraska @ Penn State  relay away e31937/ffffff home 061440/ffffff  page Nebraska #bd3045/#d86677 | Penn State #0e1838/#6c87da  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401925110",
+        "teams": "UT Rio Grande @ Texas St",
+        "spans": [
+          {
+            "text": "UT Rio Grande",
+            "light": "#975726",
+            "dark": "#cc7634"
+          },
+          {
+            "text": "Texas St",
+            "light": "#4e1416",
+            "dark": "#d9686c"
+          }
+        ],
+        "eventId": "401925110",
+        "relay": {
+          "away": {
+            "color": "dc6000",
+            "alternateColor": "e1732d"
+          },
+          "home": {
+            "color": "501214",
+            "alternateColor": "6a5638"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401925110  UT Rio Grande @ Texas St  relay away dc6000/e1732d home 501214/6a5638  page UT Rio Grande #975726/#cc7634 | Texas St #4e1416/#d9686c  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401927359",
+        "teams": "Green Bay @ Bradley",
+        "spans": [
+          {
+            "text": "Green Bay",
+            "light": "#145233",
+            "dark": "#289f63"
+          },
+          {
+            "text": "Bradley",
+            "light": "#922526",
+            "dark": "#d96869"
+          }
+        ],
+        "eventId": "401927359",
+        "relay": {
+          "away": {
+            "color": "006633",
+            "alternateColor": "ffffff"
+          },
+          "home": {
+            "color": "b70002",
+            "alternateColor": "c0c0c0"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401927359  Green Bay @ Bradley  relay away 006633/ffffff home b70002/c0c0c0  page Green Bay #145233/#289f63 | Bradley #922526/#d96869  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401929000",
+        "teams": "Saint Xavier @ Valparaiso",
+        "spans": [],
+        "eventId": "401929000",
+        "relay": {
+          "away": {
+            "color": "000000",
+            "alternateColor": null
+          },
+          "home": {
+            "color": "794500",
+            "alternateColor": null
+          }
+        },
+        "state": "PLAIN",
+        "line": "CBB tint 401929000  Saint Xavier @ Valparaiso  relay away 000000/null home 794500/null  page none  -> PLAIN"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401906786",
+        "teams": "Georgia @ Duke",
+        "spans": [
+          {
+            "text": "Georgia",
+            "light": "#9e2840",
+            "dark": "#d9677e"
+          },
+          {
+            "text": "Duke",
+            "light": "#1f517c",
+            "dark": "#448fd0"
+          }
+        ],
+        "eventId": "401906786",
+        "relay": {
+          "away": {
+            "color": "ba0c2f",
+            "alternateColor": "2c2a29"
+          },
+          "home": {
+            "color": "00539b",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401906786  Georgia @ Duke  relay away ba0c2f/2c2a29 home 00539b/ffffff  page Georgia #9e2840/#d9677e | Duke #1f517c/#448fd0  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401909509",
+        "teams": "Maine @ DePaul",
+        "spans": [
+          {
+            "text": "Maine",
+            "light": "#266b96",
+            "dark": "#3391cb"
+          },
+          {
+            "text": "DePaul",
+            "light": "#b22d3b",
+            "dark": "#d96773"
+          }
+        ],
+        "eventId": "401909509",
+        "relay": {
+          "away": {
+            "color": "127dbe",
+            "alternateColor": null
+          },
+          "home": {
+            "color": "2d649c",
+            "alternateColor": "ce1125"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401909509  Maine @ DePaul  relay away 127dbe/null home 2d649c/ce1125  page Maine #266b96/#3391cb | DePaul #b22d3b/#d96773  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401909802",
+        "teams": "IU Indy @ Kansas St",
+        "spans": [
+          {
+            "text": "IU Indy",
+            "light": "#9f2837",
+            "dark": "#d96876"
+          },
+          {
+            "text": "Kansas St",
+            "light": "#32134e",
+            "dark": "#a970db"
+          }
+        ],
+        "eventId": "401909802",
+        "relay": {
+          "away": {
+            "color": "a81f30",
+            "alternateColor": "d59f0f"
+          },
+          "home": {
+            "color": "330a57",
+            "alternateColor": "e2e3e4"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401909802  IU Indy @ Kansas St  relay away a81f30/d59f0f home 330a57/e2e3e4  page IU Indy #9f2837/#d96876 | Kansas St #32134e/#a970db  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401911351",
+        "teams": "N'Western St @ Grand Canyon",
+        "spans": [
+          {
+            "text": "N'Western St",
+            "light": "#a05128",
+            "dark": "#cf7140"
+          },
+          {
+            "text": "Grand Canyon",
+            "light": "#532695",
+            "dark": "#a077dd"
+          }
+        ],
+        "eventId": "401911351",
+        "relay": {
+          "away": {
+            "color": "492f91",
+            "alternateColor": "ed6118"
+          },
+          "home": {
+            "color": "522398",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401911351  N'Western St @ Grand Canyon  relay away 492f91/ed6118 home 522398/ffffff  page N'Western St #a05128/#cf7140 | Grand Canyon #532695/#a077dd  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401921885",
+        "teams": "Purdue @ Wisconsin",
+        "spans": [
+          {
+            "text": "Purdue",
+            "light": "#7b6433",
+            "dark": "#ceb888"
+          },
+          {
+            "text": "Wisconsin",
+            "light": "#802020",
+            "dark": "#d96868"
+          }
+        ],
+        "eventId": "401921885",
+        "relay": {
+          "away": {
+            "color": "ceb888",
+            "alternateColor": "000000"
+          },
+          "home": {
+            "color": "a00000",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401921885  Purdue @ Wisconsin  relay away ceb888/000000 home a00000/ffffff  page Purdue #7b6433/#ceb888 | Wisconsin #802020/#d96868  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401922234",
+        "teams": "Queens @ Colorado St",
+        "spans": [
+          {
+            "text": "Queens",
+            "light": "#1a2c65",
+            "dark": "#6c87da"
+          },
+          {
+            "text": "Colorado St",
+            "light": "#0f3d24",
+            "dark": "#289f5f"
+          }
+        ],
+        "eventId": "401922234",
+        "relay": {
+          "away": {
+            "color": "192c66",
+            "alternateColor": "857040"
+          },
+          "home": {
+            "color": "004c23",
+            "alternateColor": "c8c372"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401922234  Queens @ Colorado St  relay away 192c66/857040 home 004c23/c8c372  page Queens #1a2c65/#6c87da | Colorado St #0f3d24/#289f5f  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401928815",
+        "teams": "Oakland @ Arkansas",
+        "spans": [
+          {
+            "text": "Oakland",
+            "light": "#7e6034",
+            "dark": "#bc955c"
+          },
+          {
+            "text": "Arkansas",
+            "light": "#9d273a",
+            "dark": "#d96678"
+          }
+        ],
+        "eventId": "401928815",
+        "relay": {
+          "away": {
+            "color": "04091c",
+            "alternateColor": "bc955c"
+          },
+          "home": {
+            "color": "a32136",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401928815  Oakland @ Arkansas  relay away 04091c/bc955c home a32136/ffffff  page Oakland #7e6034/#bc955c | Arkansas #9d273a/#d96678  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401917563",
+        "teams": "USC @ San Diego",
+        "spans": [
+          {
+            "text": "USC",
+            "light": "#992638",
+            "dark": "#d96678"
+          },
+          {
+            "text": "San Diego",
+            "light": "#256b92",
+            "dark": "#3697cd"
+          }
+        ],
+        "eventId": "401917563",
+        "relay": {
+          "away": {
+            "color": "9d2235",
+            "alternateColor": "ffc72c"
+          },
+          "home": {
+            "color": "2f99d4",
+            "alternateColor": "2f99d4"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401917563  USC @ San Diego  relay away 9d2235/ffc72c home 2f99d4/2f99d4  page USC #992638/#d96678 | San Diego #256b92/#3697cd  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401911475",
+        "teams": "Long Beach St @ San José St",
+        "spans": [],
+        "eventId": "401911475",
+        "relay": {
+          "away": {
+            "color": "000000",
+            "alternateColor": "f1f2f3"
+          },
+          "home": {
+            "color": "0038a8",
+            "alternateColor": "ffb81a"
+          }
+        },
+        "state": "PLAIN",
+        "line": "CBB tint 401911475  Long Beach St @ San José St  relay away 000000/f1f2f3 home 0038a8/ffb81a  page none  -> PLAIN"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401921736",
+        "teams": "Mercer @ Arizona St",
+        "spans": [
+          {
+            "text": "Mercer",
+            "light": "#975326",
+            "dark": "#d48754"
+          },
+          {
+            "text": "Arizona St",
+            "light": "#7d641f",
+            "dark": "#d4b252"
+          }
+        ],
+        "eventId": "401921736",
+        "relay": {
+          "away": {
+            "color": "ff7f29",
+            "alternateColor": "080808"
+          },
+          "home": {
+            "color": "ffc627",
+            "alternateColor": "8c1d40"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401921736  Mercer @ Arizona St  relay away ff7f29/080808 home ffc627/8c1d40  page Mercer #975326/#d48754 | Arizona St #7d641f/#d4b252  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401925924",
+        "teams": "Southern Utah @ Washington",
+        "spans": [
+          {
+            "text": "Southern Utah",
+            "light": "#b92e33",
+            "dark": "#d9696d"
+          },
+          {
+            "text": "Washington",
+            "light": "#351659",
+            "dark": "#a474dc"
+          }
+        ],
+        "eventId": "401925924",
+        "relay": {
+          "away": {
+            "color": "c72026",
+            "alternateColor": "000000"
+          },
+          "home": {
+            "color": "33006f",
+            "alternateColor": "e8d3a2"
+          }
+        },
+        "state": "TINTED",
+        "line": "CBB tint 401925924  Southern Utah @ Washington  relay away c72026/000000 home 33006f/e8d3a2  page Southern Utah #b92e33/#d9696d | Washington #351659/#a474dc  -> TINTED"
+      },
+      {
+        "gameId": "CBB_2026-12-08_e401929457",
+        "teams": "Grace (CA) @ San Francisco",
+        "spans": [],
+        "eventId": "401929457",
+        "relay": {
+          "away": {
+            "color": null,
+            "alternateColor": null
+          },
+          "home": {
+            "color": "005a36",
+            "alternateColor": "ffffff"
+          }
+        },
+        "state": "PLAIN",
+        "line": "CBB tint 401929457  Grace (CA) @ San Francisco  relay away null/null home 005a36/ffffff  page none  -> PLAIN"
       }
     ],
     "verdict": "AGREE"
   },
   "liveNowPresent": true,
   "kind": "polled",
-  "text": "Live now — scoreboard cards: 3 live · BSD tennis: 10 live, 1 with a status word not seen before (interrupted) · BSD soccer: 7 live",
+  "text": "Live now — scoreboard cards: 0 live · BSD tennis: 14 live · BSD soccer: 3 live, 1 not started",
   "sources": {
     "BSD tennis": {
-      "shown": 10,
-      "relayBefore": 10,
-      "relayAfter": 10,
+      "shown": 14,
+      "relayBefore": 14,
+      "relayAfter": 14,
       "verdict": "AGREE"
     },
     "BSD soccer": {
-      "shown": 7,
-      "relayBefore": 7,
-      "relayAfter": 7,
+      "shown": 3,
+      "relayBefore": 3,
+      "relayAfter": 3,
       "verdict": "AGREE"
     }
   },
   "drawLinks": {
     "linkedIds": [
-      935,
-      936,
-      937,
-      938,
-      939,
-      940
+      924,
+      926,
+      928,
+      931,
+      932,
+      933,
+      934
     ],
     "relayBefore": [
-      935,
-      936,
-      937,
-      938,
-      939,
-      940
+      924,
+      926,
+      928,
+      931,
+      932,
+      933,
+      934
     ],
     "relayAfter": [
-      935,
-      936,
-      937,
-      938,
-      939,
-      940
+      924,
+      926,
+      928,
+      931,
+      932,
+      933,
+      934
     ],
     "verdict": "AGREE"
   },
   "drawLive": {
-    "tid": 935,
+    "tid": 924,
     "relayBefore": 2,
     "relayAfter": 2,
     "relayDrawStatus": 200,
-    "relayNodes": 11,
+    "relayNodes": 0,
     "panel": {
-      "loaded": true,
-      "live": "live",
+      "loaded": false,
+      "live": null,
       "collapse": null,
       "finished": false,
-      "line": "Live now: 2 matches of this tournament in play (BSD tennis)",
-      "title": "La Paz, Bolivia",
-      "head": "La Paz, Bolivia Close draw 2026 11 matches · 0 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 0 rounds comp"
+      "line": null,
+      "title": null,
+      "head": "Draw Close draw No draw in this payload."
     },
     "pageErrors": [],
     "diag": {
-      "url": "/?draw=935",
+      "url": "/?draw=924",
       "panelHidden": false,
-      "panelText": "La Paz, Bolivia Close draw 2026 11 matches · 0 edges, each resolved by winner identity to exactly one next match · 0 scorelines refused No champion yet — this draw is still being played. Canonical-size law: 0 rounds compared, none short. 1 exempt. Every player in every round won their way there. Liv",
-      "decodeStatus": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "panelText": "Draw Close draw No draw in this payload.",
+      "decodeStatus": "decoded 75 game(s) for 2026-12-08 · CBB: 36 of 56 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 22
+      "cards": 75
     },
     "drawRequests": [
       {
         "status": 200,
-        "url": "/bsd/tennis/draw?tournament=935"
+        "url": "/bsd/tennis/draw?tournament=924"
       }
     ],
     "console": [],
-    "verdict": "AGREE"
+    "verdict": "AGREE-NO-BRACKET"
   },
   "drawControl": {
     "tid": 77,
@@ -396,9 +1167,9 @@
       "url": "/?draw=77&season=2026",
       "panelHidden": false,
       "panelText": "",
-      "decodeStatus": "decoded 22 game(s) for 2026-12-07 · CBB: 8 of 20 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+      "decodeStatus": "decoded 75 game(s) for 2026-12-08 · CBB: 36 of 56 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
       "decodeState": "ok",
-      "cards": 22
+      "cards": 75
     },
     "drawRequests": [
       {
