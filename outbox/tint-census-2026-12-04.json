@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-08T17:09:01.783Z",
+  "page": "https://field-tonight.jeffunglesbee.workers.dev",
+  "requestedDay": "2026-12-04",
+  "slateDate": "2026-12-04",
+  "slateText": "decoded 28 game(s) for 2026-12-04 · CBB: 8 of 21 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+  "slateState": "ok",
+  "verdict": "READ",
+  "coverage": "read 28 card(s) in 11 sport section(s) on the page's slate for 2026-12-04; 26 are two-sided (the share's denominator)",
+  "pageErrors": [],
+  "cards": 28,
+  "sections": 11,
+  "twoSided": 26,
+  "total": {
+    "TINTED": 22,
+    "PLAIN": 4,
+    "LONE-TINT": 0,
+    "MALFORMED": 0,
+    "SINGLE-LINE": 2,
+    "NO-TEAMS": 0
+  },
+  "bySport": {
+    "CBB": {
+      "cards": 8,
+      "TINTED": 7,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 8
+    },
+    "CFB": {
+      "cards": 5,
+      "TINTED": 4,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 5
+    },
+    "NHL": {
+      "cards": 4,
+      "TINTED": 4,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 4
+    },
+    "FA Cup": {
+      "cards": 2,
+      "TINTED": 1,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 2
+    },
+    "NBA": {
+      "cards": 2,
+      "TINTED": 1,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 2
+    },
+    "golf": {
+      "cards": 2,
+      "TINTED": 0,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 2,
+      "NO-TEAMS": 0,
+      "twoSided": 0
+    },
+    "Bundesliga": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "EFL Championship": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "La Liga": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "Ligue 1": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    },
+    "Serie A": {
+      "cards": 1,
+      "TINTED": 1,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
+    }
+  },
+  "plain": [
+    {
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-04_e401927393",
+      "teams": "Augustana (IL) @ Loyola Chicago"
+    },
+    {
+      "sport": "CFB",
+      "gameId": "CFB_2026-12-04_e401869533",
+      "teams": "Texas Tech @ Utah"
+    },
+    {
+      "sport": "FA Cup",
+      "gameId": "FA Cup_2026-12-04_e401933793",
+      "teams": "Wimborne v Bradford"
+    },
+    {
+      "sport": "NBA",
+      "gameId": "NBA_2026-12-04_e401909451",
+      "teams": "Spurs @ Mavericks"
+    }
+  ]
+}
