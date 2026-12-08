@@ -1,0 +1,49 @@
+# A census of team-colour tints on the DEPLOYED page, per sport (scripts/tint-census.mjs; owner 2026-12-08: team colours "displayed as much as possible").
+# CI-as-proxy: the authoring sandbox cannot reach *.workers.dev. Output: outbox/tint-census-latest.json (counts per sport and the plain cards by name). A measurement, not a check:
+# the job is red only when it READ nothing (NO-CARDS).
+# Triggers: a push of outbox/.trigger-tint-census, or workflow_dispatch. No schedule (a monitor is a recurring Actions cost).
+# The workflow's own commit removes the trigger file so a later merge cannot re-fire it. outbox/** is in verify's paths-ignore, so this commit costs no verify run.
+name: tint-census
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'outbox/.trigger-tint-census'
+
+permissions:
+  contents: write
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The census's own logic, before it measures anything
+        run: |
+          node scripts/tint-census.mjs --self-test
+          node scripts/mutate-tint-census.mjs
+      - name: Read the deployed page
+        id: census
+        continue-on-error: true
+        run: |
+          URL=https://field-tonight.jeffunglesbee.workers.dev node scripts/tint-census.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        # scripts/commit-record.sh: adds only the paths that exist, wins a conflict with a newer record, and FAILS unless this run's record is the one on the branch.
+        run: |
+          bash scripts/commit-record.sh "census: team-colour tints on the deployed page, per sport" "outbox/.trigger-tint-census" "outbox/tint-census-latest.json"
+      - name: The census's result decides the job
+        if: steps.census.outcome != 'success'
+        run: |
+          echo "tint-census read nothing: see the step summary"
+          exit 1
