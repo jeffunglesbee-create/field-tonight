@@ -5549,6 +5549,186 @@ export const MUTATIONS = [
   "origin": "field-tonight"
  },
  {
+  "id": "tonight-efl-golazo-pluto-dropped",
+  "file": "src/EflListings.fs",
+  "claim": "Pluto's Golazo guide adds nothing (only Roku's is read)",
+  "find": "for e in roku @ pluto do",
+  "replace": "for e in roku do",
+  "caughtBy": "17 fixtures with both teams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-preston-missing",
+  "file": "src/EflListings.fs",
+  "claim": "Preston is not the same club as Preston North End",
+  "find": "          \"Preston\", \"Preston North End\"\n",
+  "replace": "",
+  "caughtBy": "Burnley v Preston (Dec 6)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-swapped-never-named",
+  "file": "src/EflCensus.fs",
+  "claim": "home and away exchanged is never named: it falls through to the name checks",
+  "find": "elif efl |> List.exists (joins { l with Home = l.Away; Away = l.Home }) then",
+  "replace": "elif false then",
+  "caughtBy": "home and away exchanged is Swapped",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-no-slate-day-judged",
+  "file": "src/EflCensus.fs",
+  "claim": "a day the slate does not reach is judged as a miss",
+  "find": "if not reaches then",
+  "replace": "if false then",
+  "caughtBy": "a day the slate does not reach is NoSlateForDay",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-other-sport-is-joined",
+  "file": "src/EflCensus.fs",
+  "claim": "a Serie A programme with the same clubs counts as an EFL join",
+  "find": "| Some g -> OtherSport g.Sport",
+  "replace": "| Some g -> Joined g.Sport",
+  "caughtBy": "is OtherSport, left alone",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-listings-counted-per-capture",
+  "file": "src/EflCensus.fs",
+  "claim": "the same fixture in every capture is counted again",
+  "find": "listings |> List.distinct |> List.map (fun l -> { Listing = l; Outcome = classify games l })",
+  "replace": "listings |> List.map (fun l -> { Listing = l; Outcome = classify games l })",
+  "caughtBy": "is ONE listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-one-name-names-the-wrong-club",
+  "file": "src/EflCensus.fs",
+  "claim": "the unknown name reported is the other club's",
+  "find": "| true, false -> OneNameUnknown l.Away",
+  "replace": "| true, false -> OneNameUnknown l.Home",
+  "caughtBy": "is OneNameUnknown and names the listing's spelling",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-no-slate-needs-action",
+  "file": "src/EflCensus.fs",
+  "claim": "a day past the slate counts as needing action",
+  "find": "| Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown -> false",
+  "replace": "| NoSlateForDay -> true\n    | Joined _ | OtherSport _ | BothKnownNotPaired | NeitherKnown -> false",
+  "caughtBy": "a day, an orientation or a name that disagrees needs action",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-rematch-is-a-reschedule",
+  "file": "src/EflCensus.fs",
+  "claim": "the same two clubs on another day count as a date that disagrees even where the slate does not reach the listing's day",
+  "find": "let reaches = efl |> List.exists (fun g -> joins { l with Home = EflListings.canonicalClub g.Home; Away = EflListings.canonicalClub g.Away } g)",
+  "replace": "let reaches = efl |> List.exists (fun g -> joins { l with Home = EflListings.canonicalClub g.Home; Away = EflListings.canonicalClub g.Away } g) || not (List.isEmpty samePair)",
+  "caughtBy": "REAL (Walsall v Crawley Town",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-clubs-golazo-counted",
+  "file": "src/EflCensus.fs",
+  "claim": "Golazo's Roku and Pluto guides (every sport) count as clubs the listings name",
+  "find": "|> List.filter (fun l -> l.Channel = EflListings.PARAMOUNT || l.Channel = EflListings.CBSSN)",
+  "replace": "|> List.filter (fun _ -> true)",
+  "caughtBy": "Golazo's guides carry every sport",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-clubs-not-on-relay-inverted",
+  "file": "src/EflCensus.fs",
+  "claim": "NotOnRelay lists the listed clubs the relay HAS",
+  "find": "NotOnRelay = listed |> List.filter (fun c -> not (List.contains c relay))",
+  "replace": "NotOnRelay = listed |> List.filter (fun c -> List.contains c relay)",
+  "caughtBy": "a club a Paramount+ listing names and no EFL game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-clubs-never-listed-wrong-side",
+  "file": "src/EflCensus.fs",
+  "claim": "NeverListed is the listed clubs that are not on the relay, not the relay clubs nobody lists",
+  "find": "NeverListed = relay |> List.filter (fun c -> not (List.contains c listed))",
+  "replace": "NeverListed = listed |> List.filter (fun c -> not (List.contains c relay))",
+  "caughtBy": "is NeverListed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-sport-pro-class-drops-nhl",
+  "file": "src/Scout.fs",
+  "claim": "the NHL is not one of the US major pro leagues",
+  "find": "| Sport.NFL | Sport.NBA | Sport.WNBA | Sport.MLB | Sport.NHL -> UsMajorPro",
+  "replace": "| Sport.NFL | Sport.NBA | Sport.WNBA | Sport.MLB -> UsMajorPro",
+  "caughtBy": "in the US major pro leagues (NFL, NBA, WNBA, MLB, NHL) Paramount+",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-sport-soccer-class-lost",
+  "file": "src/Scout.fs",
+  "claim": "no sport is soccer",
+  "find": "| _ when (sportMeta sport).IsSoccer -> Soccer",
+  "replace": "| _ when false -> Soccer",
+  "caughtBy": "in all soccer Peacock",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-sport-paramount-pro-streaming-only",
+  "file": "src/Scout.fs",
+  "claim": "Paramount+ is streaming-only in the US major pro leagues too",
+  "find": "| UsMajorPro -> streamingOnlyOutlets |> List.filter (fun o -> o <> \"Paramount+\")",
+  "replace": "| UsMajorPro -> streamingOnlyOutlets",
+  "caughtBy": "Paramount+ is a national streaming package",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-sport-max-not-national",
+  "file": "src/Scout.fs",
+  "claim": "Max is not a national streaming package in the US major pro leagues",
+  "find": "| UsMajorPro -> nationalOutlets @ usProStreamingNational",
+  "replace": "| UsMajorPro -> nationalOutlets @ [ \"Paramount+\" ]",
+  "caughtBy": "Max is a national streaming package",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-sport-peacock-national-in-soccer",
+  "file": "src/Scout.fs",
+  "claim": "Peacock is national in soccer",
+  "find": "let private soccerStreamingOnly = [ \"Peacock\"; \"Apple TV\";",
+  "replace": "let private soccerStreamingOnly = [ \"Apple TV\";",
+  "caughtBy": "in all soccer Peacock",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-sport-ignored",
+  "file": "src/Scout.fs",
+  "claim": "the classifier ignores the sport it is given and classifies every game as soccer",
+  "find": "let streamingOnly, national = streamingOnlyFor sport, nationalFor sport",
+  "replace": "let streamingOnly, national = streamingOnlyFor Sport.EPL, nationalFor Sport.EPL",
+  "caughtBy": "in the US major pro leagues (NFL, NBA, WNBA, MLB, NHL) Paramount+",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-unmodelled-forgets-max",
+  "file": "src/Scout.fs",
+  "claim": "the sentinel names Max as an unmodelled outlet",
+  "find": "&& not (usProStreamingNational |> List.exists ((=) o)))",
+  "replace": "&& true)",
+  "caughtBy": "Max and the soccer streaming outlets are modelled",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-gate-ignores-sport",
+  "file": "src/Scout.fs",
+  "claim": "Gate 0 classifies every game as soccer",
+  "find": "        match broadcastOf sport streams with",
+  "replace": "        match broadcastOf Sport.EPL streams with",
+  "caughtBy": "the sport reaches Scout's Gate 0",
+  "origin": "field-tonight"
+ },
+ {
   "id": "tonight-scout-paramount-not-streaming",
   "file": "src/Scout.fs",
   "claim": "Paramount+ drops out of the streaming-only list",
