@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T09:18:56.055Z",
+ "generatedAt": "2026-12-08T14:29:22.573Z",
  "coverage": {
   "captures": [
    {
@@ -33,6 +33,10 @@
    {
     "file": "2026-12-06-1731Z.json",
     "listings": 90
+   },
+   {
+    "file": "2026-12-07-2213Z.json",
+    "listings": 84
    }
   ],
   "slateDays": [
@@ -73,13 +77,13 @@
    },
    {
     "day": "2026-12-07",
-    "games": 1,
+    "games": 14,
     "efl": 0
    },
    {
     "day": "2026-12-08",
-    "games": 0,
-    "efl": 0
+    "games": 39,
+    "efl": 18
    },
    {
     "day": "2026-12-09",
@@ -103,7 +107,7 @@
    },
    {
     "day": "2026-12-13",
-    "games": 0,
+    "games": 1,
     "efl": 0
    },
    {
@@ -175,10 +179,15 @@
     "day": "2026-12-27",
     "games": 0,
     "efl": 0
+   },
+   {
+    "day": "2026-12-28",
+    "games": 0,
+    "efl": 0
    }
   ],
-  "distinctListings": 89,
-  "listingsAcrossCaptures": 763
+  "distinctListings": 93,
+  "listingsAcrossCaptures": 847
  },
  "tally": {
   "CBSSN": {
@@ -193,22 +202,22 @@
   },
   "Golazo": {
    "joined": 3,
-   "other-sport": 1,
+   "other-sport": 5,
    "day-outside": 0,
    "swapped": 0,
-   "no-slate-for-day": 2,
+   "no-slate-for-day": 0,
    "one-name-unknown": 0,
    "both-known-not-paired": 0,
-   "neither-known": 25
+   "neither-known": 27
   },
   "Paramount+": {
-   "joined": 10,
+   "joined": 13,
    "other-sport": 0,
    "day-outside": 0,
    "swapped": 0,
-   "no-slate-for-day": 46,
+   "no-slate-for-day": 41,
    "one-name-unknown": 0,
-   "both-known-not-paired": 0,
+   "both-known-not-paired": 2,
    "neither-known": 0
   }
  },
@@ -223,6 +232,7 @@
    "Blackpool",
    "Bolton Wanderers",
    "Bradford City",
+   "Brentford U21",
    "Bristol City",
    "Bristol Rovers",
    "Bromley",
@@ -231,6 +241,7 @@
    "Cambridge United",
    "Cardiff City",
    "Charlton Athletic",
+   "Chelsea U21",
    "Cheltenham Town",
    "Chesterfield",
    "Colchester United",
@@ -251,9 +262,11 @@
    "Mansfield Town",
    "Middlesbrough",
    "Millwall",
+   "Newcastle U21",
    "Newport County",
    "Northampton Town",
    "Norwich City",
+   "Nottm Forest U21",
    "Notts County",
    "Oldham Athletic",
    "Oxford United",
@@ -336,9 +349,11 @@
    "Barnsley",
    "Blackpool",
    "Bradford City",
+   "Brentford U21",
    "Bristol Rovers",
    "Bromley",
    "Burton Albion",
+   "Chelsea U21",
    "Cheltenham Town",
    "Colchester United",
    "Exeter City",
@@ -349,8 +364,10 @@
    "Luton Town",
    "MK Dons",
    "Mansfield Town",
+   "Newcastle U21",
    "Newport County",
    "Northampton Town",
+   "Nottm Forest U21",
    "Notts County",
    "Oldham Athletic",
    "Plymouth Argyle",
@@ -368,39 +385,12 @@
  "needsAction": 0,
  "notJoined": [
   {
-   "home": "Wrexham AFC",
-   "away": "Charlton Athletic",
-   "day": "2026-12-08",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Queens Park Rangers",
-   "away": "Wolverhampton Wanderers",
-   "day": "2026-12-08",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "West Ham United",
-   "away": "Middlesbrough",
-   "day": "2026-12-08",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
    "home": "Lincoln City",
    "away": "Stoke City",
    "day": "2026-12-09",
    "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "verdict": "both-known-not-paired",
+   "detail": "both clubs are on the EFL slate, in no game together",
    "needsAction": false
   },
   {
@@ -408,8 +398,8 @@
    "away": "Burnley",
    "day": "2026-12-09",
    "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "verdict": "both-known-not-paired",
+   "detail": "both clubs are on the EFL slate, in no game together",
    "needsAction": false
   },
   {
@@ -939,8 +929,8 @@
    "away": "Sassuolo",
    "day": "2026-12-07",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a Serie A game: not an EFL fixture, left alone",
    "needsAction": false
   },
   {
@@ -948,8 +938,8 @@
    "away": "Cagliari",
    "day": "2026-12-07",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a Serie A game: not an EFL fixture, left alone",
    "needsAction": false
   },
   {
@@ -1020,8 +1010,8 @@
    "away": "Feyenoord",
    "day": "2026-12-08",
    "channel": "Golazo",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a UEFA Champions League game: not an EFL fixture, left alone",
    "needsAction": false
   },
   {
@@ -1029,8 +1019,44 @@
    "away": "Club Brugge",
    "day": "2026-12-08",
    "channel": "Golazo",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a UEFA Champions League game: not an EFL fixture, left alone",
+   "needsAction": false
+  },
+  {
+   "home": "Real Betis",
+   "away": "Como",
+   "day": "2026-12-09",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Borussia Dortmund",
+   "away": "Internazionale",
+   "day": "2026-12-09",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Concacaf W Championship -- USA",
+   "away": "Mexico",
+   "day": "2026-12-07",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "UEFA Champions League - Arsenal",
+   "away": "Dortmund",
+   "day": "2026-12-07",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
    "needsAction": false
   }
  ],

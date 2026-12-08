@@ -1,8 +1,8 @@
 {
- "fetchedAt": "2026-12-07T09:18:51.071Z",
+ "fetchedAt": "2026-12-08T14:29:14.748Z",
  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
- "captures": 8,
- "requested": 28,
+ "captures": 9,
+ "requested": 29,
  "days": [
   {
    "day": "2026-11-30",
@@ -42,35 +42,35 @@
   {
    "day": "2026-12-05",
    "status": 200,
-   "bytes": 383979,
+   "bytes": 383995,
    "rows": 80,
    "eflRows": 13
   },
   {
    "day": "2026-12-06",
    "status": 200,
-   "bytes": 343228,
+   "bytes": 343873,
    "rows": 57,
    "eflRows": 1
   },
   {
    "day": "2026-12-07",
    "status": 200,
-   "bytes": 160455,
-   "rows": 1,
+   "bytes": 193764,
+   "rows": 14,
    "eflRows": 0
   },
   {
    "day": "2026-12-08",
    "status": 200,
-   "bytes": 126197,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 213857,
+   "rows": 39,
+   "eflRows": 18
   },
   {
    "day": "2026-12-09",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 133914,
    "rows": 0,
    "eflRows": 0
   },
@@ -91,15 +91,15 @@
   {
    "day": "2026-12-12",
    "status": 200,
-   "bytes": 126910,
+   "bytes": 126914,
    "rows": 1,
    "eflRows": 0
   },
   {
    "day": "2026-12-13",
    "status": 200,
-   "bytes": 126197,
-   "rows": 0,
+   "bytes": 126911,
+   "rows": 1,
    "eflRows": 0
   },
   {
@@ -195,6 +195,13 @@
   },
   {
    "day": "2026-12-27",
+   "status": 200,
+   "bytes": 126197,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2026-12-28",
    "status": 200,
    "bytes": 126197,
    "rows": 0,
