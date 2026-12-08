@@ -76,3 +76,33 @@ Owner, 2026-12-07: "run and read ESPN". Scoped to `cbb-live-verify` (relay), `to
 **Not yet measured (named so they are not read as measured):** the share of two-sided cards tinted per sport on the deployed page (the census's first run); the cause of each plain card; whether any of the sports above could borrow a club's colours from a registry the same clubs already have (the page already does this for the three EFL leagues: `TeamColours.registryOf`), which is the lowest-risk supply fix and needs the club names the census records.
 
 **Open for the owner:** (a) whether "as much as possible" overrides the two `Palette.choosePair` rules (a pair that is not legible or not distinguishable in every theme; both sides or neither). The recommendation is no. (b) For a CBB school ESPN carries no colour for, a source other than ESPN needs provenance and has a licensing question that is a human review under Rule 45; nothing is added from any such source until the owner names one.
+
+### Results 2026-12-08 (the census, the cause of every plain card, the spelling census, what was built)
+
+**The census (workflow `tint-census`, run 48081691867 on 21658d5, the deployed page, slate 2026-12-08; record `outbox/tint-census-latest.json`):** 75 cards in 6 sport sections, all two-sided. **63 TINTED = 84.0%, 12 PLAIN, 0 LONE-TINT, 0 MALFORMED.** Per sport (tinted of cards): CBB 31 of 36, EFL Trophy 9 of 10, NHL 9 of 10, UEFA Champions League 7 of 9, EFL Championship 6 of 8, NBA 1 of 2. One day, 75 cards: a measurement of that slate, not a rate. No AFLW, CFL, FA Cup or UEFA qualifying card was on it, so the sports with no registry rows were not exercised.
+
+**Why each of the 12 is plain (method: CBB from the relay's own colours in `tonight-deployed-probe` run 48081975904, same slate; the others from `TeamColours.tryColours` and `Palette.choosePair` on the compiled build, under the card's section label):**
+
+| Cause | Cards | Detail |
+|---|---|---|
+| SUPPLY (2) | Grace (CA) @ San Francisco | the relay carries `null/null` for Grace (CA): ESPN has no colours for it |
+| | Man Utd v RB Leipzig (Champions League) | the archive spells it "Man Utd"; the table holds "Man United". See the alias, below |
+| RULE: `choosePair` returns None although the colours exist (10) | Alabama @ Houston | `9e1b32` against `c8102e`, both alternates white |
+| | Fairfield @ Providence | both sides black with a light grey alternate |
+| | Saint Xavier @ Valparaiso | away `000000`, no alternate |
+| | Long Beach St @ San José St | away `000000` with `f1f2f3` |
+| | Bradford v Nottm Forest U21, Kraken @ Sharks, Napoli v Club Brugge, Swansea v Bolton, Wrexham v Charlton, Spurs @ Grizzlies | two reds, two blues, a navy and a teal, white and black primaries |
+
+Which of the two rules (reads as a colour, tellable apart) refused each of the 10 was not separated. **So tonight the dominant cause is the legibility and distinguishability rules (10 of 12), not missing colours (2 of 12).**
+
+**The spelling census (method: the archive D1 `field-archive`, `regular_season_games`, every home and away spelling since 2026-10-01 against `TeamColours.tryColours`; no ESPN request):** 658 (league, spelling) pairs. In the 19 leagues that have rows, 568 pairs, 4 with no colours: "Man Utd" in EPL and in the Champions League, "Montréal Canadiens" in NHL, and an NBA row "Lions" (not a club; left plain). In the 3 leagues with no rows at all: FA Cup 79 spellings, CFL 9, AFLW 2.
+
+**Built: two spelling aliases (field-tonight `src/TeamColours.fs`, `spellingAliases`; evidence beside each row).** "Man Utd" (EPL and Champions League) resolves to the table's "Man United" and "Montréal Canadiens" (NHL) to "Montreal Canadiens". The archive wrote "Man United" until 2026-10-25 and "Man Utd" from 2026-10-31, so 6 EPL and 3 Champions League cards since then were plain for that reason alone; the evidence for identity is in the code comment (ESPN team id 360 on all three rows that carry one; the same event id read "Man Utd" in the archive and "Manchester United" in the relay's board). The lookup stays an exact match, an alias never crosses a league, and a check requires every alias target to exist. Suite: 7 rows, each with a counterexample; mutations: 8 entries, **8 of 8 CAUGHT** (the first draft of the cross-league row used NBA, where the table holds no Man United either, so removing the league condition would have passed it; the row now uses "Premier League", which holds Man United and has no alias).
+
+**A premise that did not hold (Rule 100), so it was NOT built:** "map FA Cup onto the EFL club registry by spelling, as the three EFL leagues are mapped". Of the 79 FA Cup spellings, 48 equal a spelling in that registry. The archive's team ids, where present on both sides, test it: 31 of those 48 have an id in the FA Cup rows and in the EFL rows; **30 agree and one does not: "Plymouth" carries two ids in the FA Cup (307, the EFL club's, and 132948).** A name-keyed mapping would give another club Plymouth Argyle's colours: the misattribution this document's own section 1 rules out for CFB. 17 of the 48 have no id on one side, so they are unverified either way. FA Cup cards stay plain until a source keyed by team id exists.
+
+**What stays plain, and what it would take (none of it built):**
+
+1. **The 10 rule refusals (13% of tonight's cards).** Keep the rules (recommended), or add a colour mark that is not bound by text legibility (a swatch or edge on the card, which can show a black or white brand colour that a coloured NAME cannot). That is a design change to the card; it is the owner's call and needs a render check in both themes.
+2. **FA Cup (79 spellings, 60 games since 2026-10-01), CFL (9), AFLW (2), CBB schools ESPN has no colours for.** The structural fix is a source keyed by team id: forward ESPN's `team.color`, `alternateColor` and `teamId` per side on the relay's other ESPN adapters, as `adaptESPNBasketball` does for CBB (no new ESPN request: the fields are on the payload the relay already reads). Whether ESPN carries colours for the non-league FA Cup clubs and for the CFL is UNMEASURED, and measuring it is an ESPN read outside the workflows named on 2026-12-07. Blocked on the owner naming one.
+3. **The colour table itself** was generated 2026-09-02 (ESPN team endpoints, laboratory `generate-team-colours.yml`) and has not been regenerated since: the same ESPN-read question.
