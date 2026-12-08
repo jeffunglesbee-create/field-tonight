@@ -1,22 +1,14 @@
 {
-  "generated_at": "2026-12-08T16:17:08.237Z",
-  "shards": 22,
-  "ok": false,
+  "generated_at": "2026-12-08T16:51:44.253Z",
+  "shards": 4,
+  "ok": true,
   "tally": {
-    "CAUGHT": 1158,
-    "CRASHED": 1
+    "CAUGHT": 1178
   },
   "missing": [],
   "unknown": [],
-  "notGood": [
-    {
-      "id": "fieldday-ofiso-day-is-two-digits",
-      "verdict": "CRASHED",
-      "restoredClean": true,
-      "note": null
-    }
-  ],
-  "coverage": "checked 1159 of 1159 mutations in the table",
+  "notGood": [],
+  "coverage": "checked 1178 of 1178 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -2556,18 +2548,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 46
-    },
-    {
-      "id": "fieldday-ofiso-day-is-two-digits",
-      "file": "src/FieldDay.fs",
-      "claim": "the day is two characters, not one",
-      "origin": "field-tonight",
-      "verdict": "CRASHED",
-      "failingRows": [],
-      "failingCount": 0,
-      "crashTail": "ld\n\n1/3 checks held\n\n  2 FAILING ROW(S). The 33% above is not the pass condition —\n  every row must hold.\nPASS      runAll counts both bad outcomes\nPASS      a suite where every row holds Passes\nPASS      the passing witness counts the rows it saw\nPASS      NINE OF TEN IS BLOCKED, and the score says 90\nPASS      a blocked gate names the row that failed\nPASS      a row whose predicate raises is a named failing row and the gate is blocked, not ended\nPASS      the exit code comes from the decision, not the score\nPASS      an empty suite passes with a witness of zero, not of one\n\n  self-test: the harness can still tell the difference\n\nnode:internal/modules/run_main:123\n    triggerUncaughtException(\n    ^\nException { message: 'Option has no value', innerException: undefined }\n\nNode.js v22.23.5\n",
-      "restoredClean": true,
-      "seconds": 41
     },
     {
       "id": "tonight-clash-bottom-band-off-by-one",
@@ -16443,6 +16423,299 @@
       "failingCount": 5,
       "restoredClean": true,
       "seconds": 37
+    },
+    {
+      "id": "tonight-alias-lookup-ignores-aliases",
+      "file": "src/TeamColours.fs",
+      "claim": "an aliased spelling is looked up as served, so it has no colours",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an aliased spelling has exactly the colours of the spelling the table holds, in its own league",
+        "the Champions League's Man Utd is aliased too, not only the EPL's",
+        "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens",
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling",
+        "an alias is an exact spelling: a near miss has no colours"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-crosses-leagues",
+      "file": "src/TeamColours.fs",
+      "claim": "an alias applies in every league, not only the one it was written for",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-matches-any-case",
+      "file": "src/TeamColours.fs",
+      "claim": "an alias matches the served spelling without regard to case",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an alias is an exact spelling: a near miss has no colours"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-alias-target-misspelt",
+      "file": "src/TeamColours.fs",
+      "claim": "the EPL alias names a spelling the table does not hold",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an aliased spelling has exactly the colours of the spelling the table holds, in its own league",
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling",
+        "an alias is an exact spelling: a near miss has no colours",
+        "every alias names a club the table holds in that league (a target that is absent would go plain without a word)",
+        "the table's own spelling still resolves, and the brand colour follows the alias too"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-champions-league-dropped",
+      "file": "src/TeamColours.fs",
+      "claim": "the Champions League alias for Man Utd is not in the table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the Champions League's Man Utd is aliased too, not only the EPL's"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-nhl-accent-dropped",
+      "file": "src/TeamColours.fs",
+      "claim": "the NHL alias for the accented Montréal Canadiens is not in the table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-alias-brand-ignores-aliases",
+      "file": "src/TeamColours.fs",
+      "claim": "the brand colour of an aliased spelling is looked up as served",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the table's own spelling still resolves, and the brand colour follows the alias too"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-alias-colours-ignore-aliases",
+      "file": "src/TeamColours.fs",
+      "claim": "the colour list of an aliased spelling is looked up as served",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an aliased spelling has exactly the colours of the spelling the table holds, in its own league",
+        "the Champions League's Man Utd is aliased too, not only the EPL's",
+        "the NHL's accented Montréal Canadiens has the colours of the table's Montreal Canadiens",
+        "an alias does not cross leagues: a league that holds Man United but has no alias for Man Utd still has no colours for the spelling",
+        "an alias is an exact spelling: a near miss has no colours"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-id-fa-cup-not-keyed",
+      "file": "src/TeamColours.fs",
+      "claim": "the FA Cup is read by spelling like every other league, so a card there has no id-keyed colours",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "in the FA Cup, an id the table holds reads that club's colours (307 is Plymouth Argyle)",
+        "in the FA Cup, an id the table has never seen has no colours (132948 is the other Plymouth)",
+        "in the FA Cup the id decides, not the name shown beside it",
+        "every other league reads by name and ignores the id",
+        "an FA Cup card pairs each side's id with its own name: the home side is named first and takes the first colours"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-id-fa-cup-name-fallback",
+      "file": "src/TeamColours.fs",
+      "claim": "a side with no recognised id falls back to a search of the EFL and EPL tables by name (the refuted design: two clubs are spelled Plymouth)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "in the FA Cup, an id the table holds reads that club's colours (307 is Plymouth Argyle)",
+        "in the FA Cup, an id the table has never seen has no colours (132948 is the other Plymouth)",
+        "in the FA Cup, a side with no id has no colours, even when its name is one the table holds",
+        "a row with no team ids has no colours in the FA Cup (the first round's rows carry none)",
+        "the real round-two fixture, Plymouth (id 132948) v Barnet (id 280): the card has one side coloured and so stays plain, as both-or-neither requires"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-id-contest-swaps-ids",
+      "file": "src/Desk.fs",
+      "claim": "each side's colours are read with the OTHER side's id",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an FA Cup card pairs each side's id with its own name: the home side is named first and takes the first colours",
+        "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away` (Crewe 396 v Plymouth 307, the relay's own field names)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-id-contest-ignores-sport-order",
+      "file": "src/Desk.fs",
+      "claim": "an away-at-home sport lists the home side first, so its colours go to the wrong names",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an away-at-home sport lists the away side first, and its colours go with it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-id-contest-event-has-sides",
+      "file": "src/Desk.fs",
+      "claim": "an event (golf) is given two empty colour lists as if it had two sides",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an event has no two sides to colour"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-id-other-leagues-keyed",
+      "file": "src/TeamColours.fs",
+      "claim": "the EPL is read by id as well, so a spelling the table holds loses its colours when the row's id is not in the table",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "every other league reads by name and ignores the id"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-id-table-wrong-club",
+      "file": "src/TeamIds.fs",
+      "claim": "id 307 names Barnet instead of Plymouth Argyle",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "in the FA Cup, an id the table holds reads that club's colours (307 is Plymouth Argyle)",
+        "in the FA Cup the id decides, not the name shown beside it",
+        "an FA Cup card pairs each side's id with its own name: the home side is named first and takes the first colours",
+        "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away` (Crewe 396 v Plymouth 307, the relay's own field names)",
+        "the real round-two fixture, Plymouth (id 132948) v Barnet (id 280): the card has one side coloured and so stays plain, as both-or-neither requires"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-id-table-duplicate-id",
+      "file": "src/TeamIds.fs",
+      "claim": "Barnet's row carries Plymouth Argyle's id, so an id is held twice",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "every id in the snapshot is held once, and its club has colours in the table",
+        "an FA Cup card pairs each side's id with its own name: the home side is named first and takes the first colours",
+        "the real round-two fixture, Plymouth (id 132948) v Barnet (id 280): the card has one side coloured and so stays plain, as both-or-neither requires"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-id-decode-swaps-ids",
+      "file": "src/Desk.fs",
+      "claim": "the decoder reads the home side's id from `away_team_id`",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Slate row: home_team_id and away_team_id decode into HomeTeamId and AwayTeamId (Spurs 367 v Fulham 370; Rams 14 v Chiefs 12)",
+        "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away` (Crewe 396 v Plymouth 307, the relay's own field names)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-id-game-colours-swaps-ids",
+      "file": "src/Desk.fs",
+      "claim": "a card's colours are read with the sides' ids crossed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away` (Crewe 396 v Plymouth 307, the relay's own field names)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-id-game-colours-drops-ids",
+      "file": "src/Desk.fs",
+      "claim": "a card's colours are read with no ids at all",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away` (Crewe 396 v Plymouth 307, the relay's own field names)",
+        "a row with no team ids has no colours in the FA Cup (the first round's rows carry none)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "fieldday-ofiso-day-is-two-digits",
+      "file": "src/FieldDay.fs",
+      "claim": "the day is two characters, not one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
+        "Wolves / Wolverhampton / Wolverhampton Wanderers are one club: WST, Paramount+ and CBS Sports all join on Wolves v Southampton (3 listings)",
+        "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)",
+        "withStreams adds the outlets AFTER what the relay already served, repeats none, and never touches the kickoff (Paramount+'s streamStart is 40 minutes early)",
+        "CBS Sports' tv decides: a listed tv adds Paramount+, a null tv adds nothing"
+      ],
+      "failingCount": 26,
+      "restoredClean": true,
+      "seconds": 55
     }
   ]
 }

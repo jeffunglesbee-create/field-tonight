@@ -1,0 +1,41 @@
+# 2026-12-08: FA Cup cards tinted by ESPN team id
+
+**Owner, 2026-12-08:** "We want teams colors (colours) to be displayed as much as possible", then, on the two decisions I put to them: "Keep palette rules, user doesn't know an espn resd". Read as: the palette rules stay; no ESPN read is named, so none is authorised. This session built what needs no ESPN read. Full record: `docs/CC-CMD-2026-12-02-cbb-team-colours.md`, "Status addendum 2026-12-08 (later)".
+
+## What was built
+
+| Piece | Where |
+|---|---|
+| 92 ESPN team ids with the league label and spelling the relay writes, from the archive (the id and spelling in the same row) | `outbox/team-id-snapshot-2026-12-08.json` (all 92 re-verified against D1) |
+| The generator and its drift check | `scripts/generate-team-ids.mjs` (`--self-test`, `--check`), output `src/TeamIds.fs` |
+| An FA Cup side is coloured by its id alone; no id or an unknown id is no colour; other leagues unchanged | `TeamColours.cardColours`, `keyedById = [ "FA Cup" ]` |
+| Each side's id travels with its own name through `presentByMatchup` | `Desk.contestColours`, `Desk.gameContestColours`; `Scoreboard.teamsNode` calls it |
+| 13 suite rows, each with a counterexample | `src/Suite.fs`, group "Team colour ids in the FA Cup" (1307 to 1320 rows) |
+| 11 mutations of the route | `scripts/mutations.mjs`, ids `tonight-id-*` |
+| The real 20 round-two rows with their ids and an `expected` column | `test/fixtures/fa-cup-round2-ids-2026-12-08.json`, `scripts/fa-cup-ids-verify.mjs` (`--check` is in the gate's `suite` row) |
+| The page in a browser: 3 hand-made FA Cup cases and the 20 real rows | `scripts/render-check.mjs` blocks AF2 and AF3 (357 to 361 checks) |
+
+## Verified (Rule 90: each check has been made to fail on purpose)
+
+- Suite: 1320 of 1320. The 11 `tonight-id-*` mutations: **11 of 11 CAUGHT**, each by the row it names (not-keyed, name-fallback, ids swapped, sport order ignored, event given two sides, another league keyed by id, wrong club for 307, duplicate id, decoder swaps ids, `gameContestColours` swaps ids, `gameContestColours` drops ids).
+- `node scripts/mutate-team-ids.mjs`: **17 of 17 CAUGHT** (12 breaks of the generator, caught by its self-test or by `--check`; 5 breaks of the generated file or the snapshot, caught by `--check`); every anchor asserted unique and applied. Wired into the gate's `harness-self-tests` row with the generator's `--self-test` and `--check`.
+- Render-check 361 of 361. The wiring broken on purpose (`Scoreboard.teamsNode` reading by name, not by ids): the two FA Cup checks that need ids went red ("0 tinted, 20 plain"), the source was restored byte for byte (`cmp`) and rebuilt. The `expected` column flipped on one card: `fa-cup-ids-verify.mjs --check` exit 1, then restored.
+- Measured, 20 of 20 rows (every FA Cup row in the archive with ids, 2026-12-04..07): **11 tint by id, 9 plain; 0 before**. A name lookup over the EFL/EPL tables would have tinted 12, the extra one being Plymouth v Barnet with the non-league Plymouth (132948) painted in Plymouth Argyle's colours. 8 of the 9 plain have a side whose id the snapshot does not hold; 1 (Reading v Stockport) is refused by `choosePair`.
+
+## A defect found and fixed on the way (not mine; named so it is not rediscovered)
+
+`fieldday-ofiso-day-is-two-digits` was CRASHED in the other session's mutation run 48083665837 (shard 12; the run ended `failure`, its record landed as `0efcf01` with 1158 CAUGHT and that one CRASHED, and without my 8 alias ids). Cause, reproduced locally and read from the source: `eflCensusRows ()` (`src/Suite.fs`, added in `bc92f73`, 2026-12-07) built `boro = (FieldDay.ofIso "2026-12-05").Value` at GROUP-BUILD time, outside any row. With the mutant, `ofIso "2026-12-05"` returns None, `.Value` throws, and the exception ended the process before any row ran: detected only by dying, with no failing row named. Fix: `boro` is now a function (`boro ()`), called inside each predicate, where an exception is a named failing row, as the harness's own self-test requires. Re-run: **CAUGHT, 26 failing rows**. One entry, one group; no other row was touched.
+
+## The mutation record
+
+`outbox/mutation-latest.json` merged incrementally (the recipe of `cc-session-2026-11-28-domain-data-alignment.md`): the 1158 CAUGHT records of `0efcf01`, plus this session's 8 `tonight-alias-*` records (their run is in `cc-session-2026-12-08-tint-census.md`), 11 `tonight-id-*` and the re-run `fieldday-ofiso-day-is-two-digits`: 1178 of 1178 ids, `mutation-record-check` 0 problems. A full table run on a runner would re-derive it; it was not dispatched (Actions budget).
+
+## NOT verified, and what unblocks it
+
+- **The deployed page drawing an FA Cup card tinted.** No FA Cup fixture is on a slate until the replays or the third round; I have not looked up their dates (not verified). Unblocked when `/context/date/<day>` has an FA Cup row for a future day: find the day with `SELECT date, home, home_team_id FROM regular_season_games WHERE league='FA Cup' AND date > '2026-12-08'` on `field-archive`, run the census on that slate (trigger `outbox/.trigger-tint-census`), read `outbox/tint-census-latest.json` for the FA Cup section: its cards must tint exactly where `scripts/fa-cup-ids-verify.mjs` says for those ids. A scheduled check is set for this (see the end of the chat report).
+- **An FA Cup row on the live `/context/date` route.** Observed: the route's source (`SELECT *`), NBA rows on 2026-12-06 carrying both ids, and the archive's FA Cup rows carrying both ids. Not observed: an FA Cup row in the served JSON (the probe truncates before it).
+- FA Cup clubs outside the 92 ids stay plain. Widening the snapshot is a D1 read (no ESPN read), but only for ids the archive already holds; a club the archive has never recorded cannot be coloured without an ESPN read, which was not named.
+
+## Residuals
+
+- Other session's work in the tree at the same time: none touched. The mutation-run `48083665837` was not re-run.

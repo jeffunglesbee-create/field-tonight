@@ -421,7 +421,8 @@ let private teamsNode (game: Game) (cbbValues: Cbb.GameValues option) =
                 // AwayAtHome: first is away, second is home.
                 Cbb.sideColours gv.Away, Cbb.sideColours gv.Home
             | _ ->
-                TeamColours.tryColours league first, TeamColours.tryColours league second
+                // Ordered by the same decision as the names above, with each side's id carried alongside its name (`Desk.gameContestColours`).
+                gameContestColours league game |> Option.defaultValue ([], [])
         let both = Palette.choosePair firstCols secondCols
         match both with
         | Some(a, b) -> side first (Some a); plain sep; side second (Some b)

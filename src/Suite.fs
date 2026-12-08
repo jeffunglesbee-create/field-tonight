@@ -4655,6 +4655,100 @@ let private spellingAliases () =
           ("EPL", "Man Utd", "Man United")
           ("EPL", "Man Utd", "Chelsea") ]
 
+let private teamIdKeyed () =
+    // ADDED 2026-12-08 (owner: team colours "displayed as much as possible"; docs/CC-CMD-2026-12-02-cbb-team-colours.md). The FA Cup spells two different clubs "Plymouth"
+    // (ESPN ids 307, Plymouth Argyle, and 132948, a non-league club; archive rows 2026-12-06), so a lookup by name there tints one of them with the other's colours. The FA Cup is
+    // therefore read by the ESPN team id alone (src/TeamIds.fs, a generated snapshot of 92 ids): an id the table has never seen is no colour, and there is no second chance by name.
+    let plymouthArgyle = TeamColours.tryColours "EFL League One" "Plymouth"
+    let barnet = TeamColours.tryColours "EFL League Two" "Barnet"
+    let fixture sport = contestColours "FA Cup" sport
+
+    [ Verify.check "in the FA Cup, an id the table holds reads that club's colours (307 is Plymouth Argyle)"
+          (fun (id: string option) ->
+              let c = TeamColours.cardColours "FA Cup" "Plymouth" id
+              c <> [] && c = plymouthArgyle)
+          (Some "307")
+          (Some "132948")
+
+      Verify.check "in the FA Cup, an id the table has never seen has no colours (132948 is the other Plymouth)"
+          (fun (id: string option) -> TeamColours.cardColours "FA Cup" "Plymouth" id = [])
+          (Some "132948")
+          (Some "307")
+
+      Verify.check "in the FA Cup, a side with no id has no colours, even when its name is one the table holds"
+          (fun (league: string, team: string) -> TeamColours.cardColours league team None = [])
+          ("FA Cup", "Barnet")
+          ("EFL League Two", "Barnet")
+
+      Verify.check "in the FA Cup the id decides, not the name shown beside it"
+          (fun (name: string, id: string option) -> TeamColours.cardColours "FA Cup" name id = plymouthArgyle)
+          ("Barnet", Some "307")
+          ("Barnet", Some "280")
+
+      Verify.check "every other league reads by name and ignores the id"
+          (fun (league: string, team: string, id: string option) ->
+              TeamColours.cardColours league team id = TeamColours.tryColours league team)
+          ("EPL", "Man Utd", Some "999999")
+          ("FA Cup", "Plymouth", Some "307")
+
+      Verify.check "every id in the snapshot is held once, and its club has colours in the table"
+          (fun (rows: (string * string * string) list) ->
+              let ids = rows |> List.map (fun (id, _, _) -> id)
+              not (List.isEmpty rows)
+              && List.length (List.distinct ids) = List.length ids
+              && rows |> List.forall (fun (id, league, spelling) -> id <> "" && TeamColours.tryColours league spelling <> []))
+          TeamIds.all
+          [ ("1", "EPL", "Nobody FC"); ("1", "EPL", "Man Utd") ]
+
+      Verify.check "an FA Cup card pairs each side's id with its own name: the home side is named first and takes the first colours"
+          (fun (home: string * string option, away: string * string option, expected: string list * string list) ->
+              fixture Sport.FACup home away = Some expected)
+          (("Plymouth", Some "307"), ("Barnet", Some "280"), (plymouthArgyle, barnet))
+          (("Plymouth", Some "307"), ("Barnet", Some "280"), (barnet, plymouthArgyle))
+
+      Verify.check "an away-at-home sport lists the away side first, and its colours go with it"
+          (fun (home: string, away: string, expected: string list * string list) ->
+              contestColours "NBA" Sport.NBA (home, None) (away, None) = Some expected)
+          ("Los Angeles Lakers", "Boston Celtics", (TeamColours.tryColours "NBA" "Boston Celtics", TeamColours.tryColours "NBA" "Los Angeles Lakers"))
+          ("Los Angeles Lakers", "Boston Celtics", (TeamColours.tryColours "NBA" "Los Angeles Lakers", TeamColours.tryColours "NBA" "Boston Celtics"))
+
+      Verify.check "an event has no two sides to colour"
+          (fun (sport: Sport) -> (contestColours "golf" sport ("A", None) ("B", None)).IsNone)
+          Sport.Golf
+          Sport.FACup
+
+      Verify.check "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away` (Crewe 396 v Plymouth 307, the relay's own field names)"
+          (fun (json: string) ->
+              match Thoth.Json.Decode.fromString gameDecoder json with
+              | Ok g -> gameContestColours "FA Cup" g = Some(TeamColours.tryColours "EFL League Two" "Crewe", plymouthArgyle)
+              | Error _ -> false)
+          """{"id":"FA Cup_2026-12-06_e401933794","sport":"FA Cup","league":"FA Cup","date":"2026-12-06","home":"Crewe","away":"Plymouth","home_team_id":"396","away_team_id":"307"}"""
+          """{"id":"FA Cup_2026-12-06_e401933794","sport":"FA Cup","league":"FA Cup","date":"2026-12-06","home":"Crewe","away":"Plymouth","home_team_id":"307","away_team_id":"396"}"""
+
+      Verify.check "a row with no team ids has no colours in the FA Cup (the first round's rows carry none)"
+          (fun (json: string) ->
+              match Thoth.Json.Decode.fromString gameDecoder json with
+              | Ok g -> gameContestColours "FA Cup" g = Some([], [])
+              | Error _ -> false)
+          """{"id":"FA Cup_2026-11-07_e1","sport":"FA Cup","league":"FA Cup","date":"2026-11-07","home":"Crewe","away":"Plymouth"}"""
+          """{"id":"FA Cup_2026-12-06_e401933794","sport":"FA Cup","league":"FA Cup","date":"2026-12-06","home":"Crewe","away":"Plymouth","home_team_id":"396","away_team_id":"307"}"""
+
+      Verify.check "the real round-two fixture, Plymouth (id 132948) v Barnet (id 280): the card has one side coloured and so stays plain, as both-or-neither requires"
+          (fun (plymouthId: string) ->
+              match fixture Sport.FACup ("Plymouth", Some plymouthId) ("Barnet", Some "280") with
+              | Some(a, b) -> Palette.choosePair a b = None
+              | None -> false)
+          "132948"
+          "307"
+
+      Verify.check "the real round-two fixture Crewe v Plymouth (ids 396, 307) tints both sides"
+          (fun (crewe: string option, plymouth: string option) ->
+              match fixture Sport.FACup ("Crewe", crewe) ("Plymouth", plymouth) with
+              | Some(a, b) -> (Palette.choosePair a b).IsSome
+              | None -> false)
+          (Some "396", Some "307")
+          (Some "396", Some "132948") ]
+
 let private domainUpgrades () =
     let baseOdds homeML awayML drawML =
         { Source = "draftkings"
@@ -8050,7 +8144,7 @@ let private eflCensusRows () =
           EspnEventId = Some "efl-c"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
     let listing (home: string) (away: string) (d: string) (channel: string) : EflListings.Listing = { Home = home; Away = away; Day = day d; Channel = channel }
     // the fixture every row asks about: Middlesbrough v Derby County on Saturday 2026-12-05, on Roku's Golazo guide
-    let boro = listing "Middlesbrough" "Derby County" "2026-12-05" "Golazo"
+    let boro () = listing "Middlesbrough" "Derby County" "2026-12-05" "Golazo"
     let slateGame home away start = game Sport.EFLChampionship home away start
     // a game on the slate on the listing's own day, between two clubs nobody asked about: "the slate reaches that day"
     let nearby = slateGame "Watford" "Millwall" "2026-12-05T15:00:00Z"
@@ -8058,12 +8152,12 @@ let private eflCensusRows () =
 
     // Every verdict is asked of PRODUCTION's join (`EflListings.channelsFor`), so these rows are about what the census says of a listing, and the join itself is pinned by `eflListingsRows`.
     [ Verify.check "a listing joins an EFL game with the same two clubs on the same day, and says which sport"
-          (fun (start: string) -> verdict [ slateGame "Middlesbrough" "Derby County" start ] boro = EflCensus.Joined Sport.EFLChampionship)
+          (fun (start: string) -> verdict [ slateGame "Middlesbrough" "Derby County" start ] (boro ()) = EflCensus.Joined Sport.EFLChampionship)
           "2026-12-05T12:30:00Z"
           "2026-12-09T12:30:00Z"
 
       Verify.check "the same two clubs on other days than the listing's (outside the day either side) is DayOutside, and names the day the slate has"
-          (fun (start: string) -> verdict [ nearby; slateGame "Middlesbrough" "Derby County" start ] boro = EflCensus.DayOutside [ "2026-12-09" ])
+          (fun (start: string) -> verdict [ nearby; slateGame "Middlesbrough" "Derby County" start ] (boro ()) = EflCensus.DayOutside [ "2026-12-09" ])
           "2026-12-09T12:30:00Z"
           "2026-12-10T12:30:00Z"
 
@@ -8077,12 +8171,12 @@ let private eflCensusRows () =
           true
 
       Verify.check "a day the slate does not reach is NoSlateForDay, not a miss: the same listing against a slate that has an EFL game that day is judged"
-          (fun (start: string) -> verdict [ slateGame "Watford" "Millwall" start ] boro = EflCensus.NoSlateForDay)
+          (fun (start: string) -> verdict [ slateGame "Watford" "Millwall" start ] (boro ()) = EflCensus.NoSlateForDay)
           "2026-12-20T15:00:00Z"
           "2026-12-05T15:00:00Z"
 
       Verify.check "home and away exchanged is Swapped (the relay and the listing disagree on who is at home), and the right way round is Joined"
-          (fun (home: string, away: string) -> verdict [ slateGame home away "2026-12-05T12:30:00Z" ] boro = EflCensus.Swapped)
+          (fun (home: string, away: string) -> verdict [ slateGame home away "2026-12-05T12:30:00Z" ] (boro ()) = EflCensus.Swapped)
           ("Derby County", "Middlesbrough")
           ("Middlesbrough", "Derby County")
 
@@ -8102,12 +8196,12 @@ let private eflCensusRows () =
           (fun (addPair: bool) ->
               let others = [ slateGame "Middlesbrough" "Watford" "2026-12-05T12:30:00Z"; slateGame "Millwall" "Derby County" "2026-12-05T15:00:00Z" ]
               let games = if addPair then slateGame "Middlesbrough" "Derby County" "2026-12-05T15:00:00Z" :: others else others
-              verdict games boro = EflCensus.BothKnownNotPaired)
+              verdict games (boro ()) = EflCensus.BothKnownNotPaired)
           false
           true
 
       Verify.check "neither club on the EFL slate is NeitherKnown; one of them on it is OneNameUnknown"
-          (fun (relayHome: string) -> verdict [ slateGame relayHome "Millwall" "2026-12-05T15:00:00Z" ] boro = EflCensus.NeitherKnown)
+          (fun (relayHome: string) -> verdict [ slateGame relayHome "Millwall" "2026-12-05T15:00:00Z" ] (boro ()) = EflCensus.NeitherKnown)
           "Watford"
           "Middlesbrough"
 
@@ -8117,7 +8211,7 @@ let private eflCensusRows () =
           EflCensus.NoSlateForDay
 
       Verify.check "the same fixture, day and outlet in every capture is ONE listing; a second outlet is a second"
-          (fun (channels: string list) -> List.length (EflCensus.census [ nearby ] [ for c in channels -> { boro with Channel = c } ]) = 1)
+          (fun (channels: string list) -> List.length (EflCensus.census [ nearby ] [ for c in channels -> { (boro ()) with Channel = c } ]) = 1)
           [ "Golazo"; "Golazo"; "Golazo" ]
           [ "Golazo"; "Paramount+" ]
 
@@ -8140,7 +8234,7 @@ let private eflCensusRows () =
 
       Verify.check "the tally names every verdict for every outlet, zeros included, so a verdict with no listings cannot read as absent"
           (fun (verdictLabel: string) ->
-              EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro ])
+              EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro () ])
               |> List.exists (fun (ch, counts) -> ch = "Golazo" && List.contains (verdictLabel, 0) counts))
           "swapped"
           "joined" ]
@@ -11955,6 +12049,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Team colours", teamTints ()
       "Team colour order", colourOrder ()
       "Team colour spelling aliases", spellingAliases ()
+      "Team colour ids in the FA Cup", teamIdKeyed ()
       "Amnesty after kickoff", amnestyAfterKickoff ()
       "Live scores", liveScore ()
       "Live feed", liveFeed ()

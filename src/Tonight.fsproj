@@ -33,6 +33,7 @@
     <Compile Include="Venues.fs" />
     <Compile Include="Scouting.fs" />
     <Compile Include="Schedule.fs" />
+    <Compile Include="TeamIds.fs" />
     <Compile Include="TeamColours.fs" />
     <Compile Include="Desk.fs" />
     <Compile Include="Broadcast.fs" />

@@ -1,0 +1,190 @@
+{
+ "taken": "2026-12-08",
+ "method": "Cloudflare D1 field-archive (cc49101c-0569-4d41-8e7a-be139cde4f26): SELECT date, home, home_team_id, away, away_team_id, espn_event_id FROM regular_season_games WHERE league = 'FA Cup' AND home_team_id IS NOT NULL ORDER BY date, home",
+ "denominator": "20 rows: every FA Cup row in the archive with a home_team_id on 2026-12-08 (the round-two rows of 2026-12-04..07; the round-one rows of 2026-11-06..09 carry no ids)",
+ "rows": [
+  {
+   "date": "2026-12-04",
+   "home": "Wimborne",
+   "home_team_id": "133370",
+   "away": "Bradford",
+   "away_team_id": "387",
+   "espn_event_id": "401933793"
+  },
+  {
+   "date": "2026-12-04",
+   "home": "Wycombe",
+   "home_team_id": "344",
+   "away": "MK Dons",
+   "away_team_id": "390",
+   "espn_event_id": "401933818"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Barrow",
+   "home_team_id": "642",
+   "away": "Kid'minster",
+   "away_team_id": "319",
+   "espn_event_id": "401933791"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Chesterfield",
+   "home_team_id": "343",
+   "away": "Cheltenham",
+   "away_team_id": "320",
+   "espn_event_id": "401933817"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Colchester",
+   "home_team_id": "339",
+   "away": "Mansfield",
+   "away_team_id": "304",
+   "espn_event_id": "401933790"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Dover",
+   "home_team_id": "293",
+   "away": "Leicester",
+   "away_team_id": "375",
+   "espn_event_id": "401933789"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Exeter",
+   "home_team_id": "324",
+   "away": "Stevenage",
+   "away_team_id": "285",
+   "espn_event_id": "401933816"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Grimsby",
+   "home_team_id": "386",
+   "away": "Oldham",
+   "away_team_id": "332",
+   "espn_event_id": "401933797"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Port Vale",
+   "home_team_id": "348",
+   "away": "Leyton Orient",
+   "away_team_id": "309",
+   "espn_event_id": "401933788"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Reading",
+   "home_team_id": "338",
+   "away": "Stockport",
+   "away_team_id": "400",
+   "espn_event_id": "401933819"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Rochdale",
+   "home_team_id": "303",
+   "away": "Newport",
+   "away_team_id": "635",
+   "espn_event_id": "401933798"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Rotherham",
+   "home_team_id": "402",
+   "away": "Bristol Rovers",
+   "away_team_id": "308",
+   "espn_event_id": "401933802"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Shrewsbury",
+   "home_team_id": "302",
+   "away": "Burton Albion",
+   "away_team_id": "2567",
+   "espn_event_id": "401933796"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "Wigan",
+   "home_team_id": "350",
+   "away": "Barnsley",
+   "away_team_id": "397",
+   "espn_event_id": "401933800"
+  },
+  {
+   "date": "2026-12-05",
+   "home": "York City",
+   "home_team_id": "315",
+   "away": "Carlisle",
+   "away_team_id": "322",
+   "espn_event_id": "401933799"
+  },
+  {
+   "date": "2026-12-06",
+   "home": "AFC Fylde",
+   "home_team_id": "13884",
+   "away": "Luton",
+   "away_team_id": "301",
+   "espn_event_id": "401933792"
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Crewe",
+   "home_team_id": "396",
+   "away": "Plymouth",
+   "away_team_id": "307",
+   "espn_event_id": "401933794"
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Plymouth",
+   "home_team_id": "132948",
+   "away": "Barnet",
+   "away_team_id": "280",
+   "espn_event_id": "401933815"
+  },
+  {
+   "date": "2026-12-06",
+   "home": "Salisbury",
+   "home_team_id": "132144",
+   "away": "Blackpool",
+   "away_team_id": "346",
+   "espn_event_id": "401933795"
+  },
+  {
+   "date": "2026-12-07",
+   "home": "Guiseley",
+   "home_team_id": "2588",
+   "away": "Notts County",
+   "away_team_id": "340",
+   "espn_event_id": "401933801"
+  }
+ ],
+ "expectedMethod": "Derived 2026-12-08 by scripts/fa-cup-ids-verify.mjs from the compiled build (TeamColours.cardColours, Palette.choosePair) at commit 0efcf01b plus the id-keyed change; scripts/fa-cup-ids-verify.mjs --check fails when the build disagrees, and render-check block AF3 requires the page to agree with it.",
+ "expected": {
+  "Wimborne v Bradford": "PLAIN",
+  "Wycombe v MK Dons": "TINT",
+  "Barrow v Kid'minster": "PLAIN",
+  "Chesterfield v Cheltenham": "TINT",
+  "Colchester v Mansfield": "TINT",
+  "Dover v Leicester": "PLAIN",
+  "Exeter v Stevenage": "TINT",
+  "Grimsby v Oldham": "TINT",
+  "Port Vale v Leyton Orient": "TINT",
+  "Reading v Stockport": "PLAIN",
+  "Rochdale v Newport": "TINT",
+  "Rotherham v Bristol Rovers": "TINT",
+  "Shrewsbury v Burton Albion": "TINT",
+  "Wigan v Barnsley": "TINT",
+  "York City v Carlisle": "PLAIN",
+  "AFC Fylde v Luton": "PLAIN",
+  "Crewe v Plymouth": "TINT",
+  "Plymouth v Barnet": "PLAIN",
+  "Salisbury v Blackpool": "PLAIN",
+  "Guiseley v Notts County": "PLAIN"
+ }
+}

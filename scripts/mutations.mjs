@@ -10226,5 +10226,104 @@ export const MUTATIONS = [
   "replace": "    entries\n    |> List.tryPick (fun (l, n, hex, alt) ->",
   "caughtBy": "an aliased spelling has exactly the colours of the spelling the table holds",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-fa-cup-not-keyed",
+  "file": "src/TeamColours.fs",
+  "claim": "the FA Cup is read by spelling like every other league, so a card there has no id-keyed colours",
+  "find": "let private keyedById : string list = [ \"FA Cup\" ]",
+  "replace": "let private keyedById : string list = [ ]",
+  "caughtBy": "in the FA Cup, an id the table holds reads that club's colours (307 is Plymouth Argyle)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-fa-cup-name-fallback",
+  "file": "src/TeamColours.fs",
+  "claim": "a side with no recognised id falls back to a search of the EFL and EPL tables by name (the refuted design: two clubs are spelled Plymouth)",
+  "find": "        | None -> []\n    else tryColours league team",
+  "replace": "        | None ->\n            [ \"EFL Championship\"; \"EFL League One\"; \"EFL League Two\"; \"EPL\" ]\n            |> List.tryPick (fun l -> match tryColours l team with [] -> None | c -> Some c)\n            |> Option.defaultValue []\n    else tryColours league team",
+  "caughtBy": "in the FA Cup, a side with no id has no colours, even when its name is one the table holds",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-contest-swaps-ids",
+  "file": "src/Desk.fs",
+  "claim": "each side's colours are read with the OTHER side's id",
+  "find": "Some(TeamColours.cardColours league first firstId, TeamColours.cardColours league second secondId)",
+  "replace": "Some(TeamColours.cardColours league first secondId, TeamColours.cardColours league second firstId)",
+  "caughtBy": "an FA Cup card pairs each side's id with its own name: the home side is named first and takes the first colours",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-contest-ignores-sport-order",
+  "file": "src/Desk.fs",
+  "claim": "an away-at-home sport lists the home side first, so its colours go to the wrong names",
+  "find": "    match presentByMatchup sport (home, homeId) (away, awayId) with\n    | Contest((first, firstId), (second, secondId))",
+  "replace": "    match presentByMatchup (match sport with Sport.NBA -> Sport.FACup | s -> s) (home, homeId) (away, awayId) with\n    | Contest((first, firstId), (second, secondId))",
+  "caughtBy": "an away-at-home sport lists the away side first, and its colours go with it",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-contest-event-has-sides",
+  "file": "src/Desk.fs",
+  "claim": "an event (golf) is given two empty colour lists as if it had two sides",
+  "find": "    | Event _ -> None\n\nlet matchupText",
+  "replace": "    | Event _ -> Some([], [])\n\nlet matchupText",
+  "caughtBy": "an event has no two sides to colour",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-other-leagues-keyed",
+  "file": "src/TeamColours.fs",
+  "claim": "the EPL is read by id as well, so a spelling the table holds loses its colours when the row's id is not in the table",
+  "find": "let private keyedById : string list = [ \"FA Cup\" ]",
+  "replace": "let private keyedById : string list = [ \"FA Cup\"; \"EPL\" ]",
+  "caughtBy": "every other league reads by name and ignores the id",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-table-wrong-club",
+  "file": "src/TeamIds.fs",
+  "claim": "id 307 names Barnet instead of Plymouth Argyle",
+  "find": "\"307\", \"EFL League One\", \"Plymouth\"",
+  "replace": "\"307\", \"EFL League Two\", \"Barnet\"",
+  "caughtBy": "in the FA Cup, an id the table holds reads that club's colours (307 is Plymouth Argyle)",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-table-duplicate-id",
+  "file": "src/TeamIds.fs",
+  "claim": "Barnet's row carries Plymouth Argyle's id, so an id is held twice",
+  "find": "\"280\", \"EFL League Two\", \"Barnet\"",
+  "replace": "\"307\", \"EFL League Two\", \"Barnet\"",
+  "caughtBy": "every id in the snapshot is held once, and its club has colours in the table",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-decode-swaps-ids",
+  "file": "src/Desk.fs",
+  "claim": "the decoder reads the home side's id from `away_team_id`",
+  "find": "HomeTeamId = get.Optional.Field \"home_team_id\" Decode.string",
+  "replace": "HomeTeamId = get.Optional.Field \"away_team_id\" Decode.string",
+  "caughtBy": "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away`",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-game-colours-swaps-ids",
+  "file": "src/Desk.fs",
+  "claim": "a card's colours are read with the sides' ids crossed",
+  "find": "(game.Home, game.HomeTeamId) (game.Away, game.AwayTeamId)",
+  "replace": "(game.Home, game.AwayTeamId) (game.Away, game.HomeTeamId)",
+  "caughtBy": "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away`",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-id-game-colours-drops-ids",
+  "file": "src/Desk.fs",
+  "claim": "a card's colours are read with no ids at all",
+  "find": "(game.Home, game.HomeTeamId) (game.Away, game.AwayTeamId)",
+  "replace": "(game.Home, None) (game.Away, None)",
+  "caughtBy": "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away`",
+  "origin": "field-tonight"
  }
 ]

@@ -1,0 +1,173 @@
+{
+ "taken": "2026-12-08",
+ "source": "test/fixtures/fa-cup-round2-ids-2026-12-08.json",
+ "coverage": "rows 20 of 20: every FA Cup row in the fixture (20 rows: every FA Cup row in the archive with a home_team_id on 2026-12-08 (the round-two rows of 2026-12-04..07; the round-one rows of 2026-11-06..09 carry no ids))",
+ "tintedById": 11,
+ "plainById": 9,
+ "tintedByName": 12,
+ "nameLookupWouldPaintAnotherClub": [
+  "Plymouth v Barnet"
+ ],
+ "rows": [
+  {
+   "card": "Wimborne v Bradford",
+   "ids": "133370 / 387",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": true,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "Wycombe v MK Dons",
+   "ids": "344 / 390",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Barrow v Kid'minster",
+   "ids": "642 / 319",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": false,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "Chesterfield v Cheltenham",
+   "ids": "343 / 320",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Colchester v Mansfield",
+   "ids": "339 / 304",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Dover v Leicester",
+   "ids": "293 / 375",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": true,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "Exeter v Stevenage",
+   "ids": "324 / 285",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Grimsby v Oldham",
+   "ids": "386 / 332",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Port Vale v Leyton Orient",
+   "ids": "348 / 309",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Reading v Stockport",
+   "ids": "338 / 400",
+   "byId": "PLAIN",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "Rochdale v Newport",
+   "ids": "303 / 635",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Rotherham v Bristol Rovers",
+   "ids": "402 / 308",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Shrewsbury v Burton Albion",
+   "ids": "302 / 2567",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Wigan v Barnsley",
+   "ids": "350 / 397",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "York City v Carlisle",
+   "ids": "315 / 322",
+   "byId": "PLAIN",
+   "homeHasColours": true,
+   "awayHasColours": false,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "AFC Fylde v Luton",
+   "ids": "13884 / 301",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": true,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "Crewe v Plymouth",
+   "ids": "396 / 307",
+   "byId": "TINT",
+   "homeHasColours": true,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Plymouth v Barnet",
+   "ids": "132948 / 280",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": true,
+   "byName": "TINT"
+  },
+  {
+   "card": "Salisbury v Blackpool",
+   "ids": "132144 / 346",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": true,
+   "byName": "PLAIN"
+  },
+  {
+   "card": "Guiseley v Notts County",
+   "ids": "2588 / 340",
+   "byId": "PLAIN",
+   "homeHasColours": false,
+   "awayHasColours": true,
+   "byName": "PLAIN"
+  }
+ ]
+}

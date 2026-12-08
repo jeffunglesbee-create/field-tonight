@@ -5626,6 +5626,20 @@ let tryColours (league: string) (team: string) : string list =
         else None)
     |> Option.defaultValue []
 
+/// The competitions whose clubs are identified by their ESPN team id, never by spelling. The FA Cup: the archive writes two different clubs as "Plymouth" there (ids 307 and
+/// 132948), so a card there is tinted only when each side's id names a club in `TeamIds` and that club has colours. No id, or an id the table has never seen, is no colour: there is
+/// no second chance by name, because a name that fits two clubs is exactly what this exists to refuse.
+let private keyedById : string list = [ "FA Cup" ]
+
+/// The colours one SIDE of a card offers, PRIMARY FIRST, or an empty list. Every league but those in `keyedById` reads by spelling, as `tryColours` does; a competition keyed by id
+/// reads the club its id names (`TeamIds.tryClub`) and then that club's rows under the league label they were filed under.
+let cardColours (league: string) (team: string) (teamId: string option) : string list =
+    if List.contains league keyedById then
+        match teamId |> Option.bind TeamIds.tryClub with
+        | Some(clubLeague, spelling) -> tryColours clubLeague spelling
+        | None -> []
+    else tryColours league team
+
 /// The legible tint, or None. The two Nones differ and both are correct: no
 /// entry for this spelling, or an entry whose hex will not parse.
 let tryTint (league: string) (team: string) : Palette.TeamTint option =

@@ -1,0 +1,468 @@
+{
+ "taken": "2026-12-08",
+ "source": "the relay's archive, D1 field-archive, table regular_season_games: every (league, home or away spelling, home_team_id or away_team_id) in the leagues EFL Championship, EFL League One, EFL League Two, EPL, EFL Cup, with a non-null team id. The id and the spelling are written in the same row by the relay's own writer.",
+ "query": "WITH t AS (SELECT COALESCE(NULLIF(league,''),sport) lg, home nm, home_team_id tid FROM regular_season_games UNION ALL SELECT COALESCE(NULLIF(league,''),sport), away, away_team_id FROM regular_season_games) SELECT tid, group_concat(DISTINCT lg || '=' || nm) AS seen, COUNT(DISTINCT nm) AS spellings FROM t WHERE tid IS NOT NULL AND lg IN ('EFL Championship','EFL League One','EFL League Two','EPL','EFL Cup') GROUP BY tid",
+ "result": "92 ids, each seen under exactly one spelling in exactly one league (EFL League One 24, EFL League Two 24, EFL Championship 24, EPL 20; EFL Cup carried no ids).",
+ "rows": [
+  {
+   "id": "279",
+   "league": "EFL League One",
+   "spelling": "Doncaster"
+  },
+  {
+   "id": "285",
+   "league": "EFL League One",
+   "spelling": "Stevenage"
+  },
+  {
+   "id": "301",
+   "league": "EFL League One",
+   "spelling": "Luton"
+  },
+  {
+   "id": "304",
+   "league": "EFL League One",
+   "spelling": "Mansfield"
+  },
+  {
+   "id": "307",
+   "league": "EFL League One",
+   "spelling": "Plymouth"
+  },
+  {
+   "id": "309",
+   "league": "EFL League One",
+   "spelling": "Leyton Orient"
+  },
+  {
+   "id": "311",
+   "league": "EFL League One",
+   "spelling": "Oxford Utd"
+  },
+  {
+   "id": "335",
+   "league": "EFL League One",
+   "spelling": "Huddersfield"
+  },
+  {
+   "id": "338",
+   "league": "EFL League One",
+   "spelling": "Reading"
+  },
+  {
+   "id": "340",
+   "league": "EFL League One",
+   "spelling": "Notts County"
+  },
+  {
+   "id": "342",
+   "league": "EFL League One",
+   "spelling": "Peterborough"
+  },
+  {
+   "id": "344",
+   "league": "EFL League One",
+   "spelling": "Wycombe"
+  },
+  {
+   "id": "346",
+   "league": "EFL League One",
+   "spelling": "Blackpool"
+  },
+  {
+   "id": "350",
+   "league": "EFL League One",
+   "spelling": "Wigan"
+  },
+  {
+   "id": "351",
+   "league": "EFL League One",
+   "spelling": "Cambridge"
+  },
+  {
+   "id": "375",
+   "league": "EFL League One",
+   "spelling": "Leicester"
+  },
+  {
+   "id": "387",
+   "league": "EFL League One",
+   "spelling": "Bradford"
+  },
+  {
+   "id": "390",
+   "league": "EFL League One",
+   "spelling": "MK Dons"
+  },
+  {
+   "id": "397",
+   "league": "EFL League One",
+   "spelling": "Barnsley"
+  },
+  {
+   "id": "399",
+   "league": "EFL League One",
+   "spelling": "Sheffield Wed"
+  },
+  {
+   "id": "400",
+   "league": "EFL League One",
+   "spelling": "Stockport"
+  },
+  {
+   "id": "2567",
+   "league": "EFL League One",
+   "spelling": "Burton Albion"
+  },
+  {
+   "id": "3129",
+   "league": "EFL League One",
+   "spelling": "Bromley"
+  },
+  {
+   "id": "3802",
+   "league": "EFL League One",
+   "spelling": "Wimbledon"
+  },
+  {
+   "id": "280",
+   "league": "EFL League Two",
+   "spelling": "Barnet"
+  },
+  {
+   "id": "302",
+   "league": "EFL League Two",
+   "spelling": "Shrewsbury"
+  },
+  {
+   "id": "303",
+   "league": "EFL League Two",
+   "spelling": "Rochdale"
+  },
+  {
+   "id": "308",
+   "league": "EFL League Two",
+   "spelling": "Bristol Rovers"
+  },
+  {
+   "id": "315",
+   "league": "EFL League Two",
+   "spelling": "York City"
+  },
+  {
+   "id": "320",
+   "league": "EFL League Two",
+   "spelling": "Cheltenham"
+  },
+  {
+   "id": "324",
+   "league": "EFL League Two",
+   "spelling": "Exeter"
+  },
+  {
+   "id": "332",
+   "league": "EFL League Two",
+   "spelling": "Oldham"
+  },
+  {
+   "id": "339",
+   "league": "EFL League Two",
+   "spelling": "Colchester"
+  },
+  {
+   "id": "341",
+   "league": "EFL League Two",
+   "spelling": "Swindon"
+  },
+  {
+   "id": "343",
+   "league": "EFL League Two",
+   "spelling": "Chesterfield"
+  },
+  {
+   "id": "345",
+   "league": "EFL League Two",
+   "spelling": "Tranmere"
+  },
+  {
+   "id": "348",
+   "league": "EFL League Two",
+   "spelling": "Port Vale"
+  },
+  {
+   "id": "353",
+   "league": "EFL League Two",
+   "spelling": "Northampton"
+  },
+  {
+   "id": "386",
+   "league": "EFL League Two",
+   "spelling": "Grimsby"
+  },
+  {
+   "id": "389",
+   "league": "EFL League Two",
+   "spelling": "Gillingham"
+  },
+  {
+   "id": "396",
+   "league": "EFL League Two",
+   "spelling": "Crewe"
+  },
+  {
+   "id": "401",
+   "league": "EFL League Two",
+   "spelling": "Walsall"
+  },
+  {
+   "id": "402",
+   "league": "EFL League Two",
+   "spelling": "Rotherham"
+  },
+  {
+   "id": "635",
+   "league": "EFL League Two",
+   "spelling": "Newport"
+  },
+  {
+   "id": "2594",
+   "league": "EFL League Two",
+   "spelling": "Crawley"
+  },
+  {
+   "id": "2731",
+   "league": "EFL League Two",
+   "spelling": "Accrington"
+  },
+  {
+   "id": "3891",
+   "league": "EFL League Two",
+   "spelling": "Fleetwood Town"
+  },
+  {
+   "id": "4703",
+   "league": "EFL League Two",
+   "spelling": "Salford City"
+  },
+  {
+   "id": "314",
+   "league": "EFL Championship",
+   "spelling": "Lincoln City"
+  },
+  {
+   "id": "318",
+   "league": "EFL Championship",
+   "spelling": "Swansea"
+  },
+  {
+   "id": "333",
+   "league": "EFL Championship",
+   "spelling": "Bristol City"
+  },
+  {
+   "id": "334",
+   "league": "EFL Championship",
+   "spelling": "QPR"
+  },
+  {
+   "id": "336",
+   "league": "EFL Championship",
+   "spelling": "Stoke"
+  },
+  {
+   "id": "347",
+   "league": "EFL Championship",
+   "spelling": "Cardiff"
+  },
+  {
+   "id": "352",
+   "league": "EFL Championship",
+   "spelling": "Wrexham"
+  },
+  {
+   "id": "358",
+   "league": "EFL Championship",
+   "spelling": "Bolton"
+  },
+  {
+   "id": "365",
+   "league": "EFL Championship",
+   "spelling": "Blackburn"
+  },
+  {
+   "id": "369",
+   "league": "EFL Championship",
+   "spelling": "Boro"
+  },
+  {
+   "id": "371",
+   "league": "EFL Championship",
+   "spelling": "West Ham"
+  },
+  {
+   "id": "372",
+   "league": "EFL Championship",
+   "spelling": "Charlton"
+  },
+  {
+   "id": "374",
+   "league": "EFL Championship",
+   "spelling": "Derby"
+  },
+  {
+   "id": "376",
+   "league": "EFL Championship",
+   "spelling": "Southampton"
+  },
+  {
+   "id": "379",
+   "league": "EFL Championship",
+   "spelling": "Burnley"
+  },
+  {
+   "id": "380",
+   "league": "EFL Championship",
+   "spelling": "Wolves"
+  },
+  {
+   "id": "381",
+   "league": "EFL Championship",
+   "spelling": "Norwich City"
+  },
+  {
+   "id": "383",
+   "league": "EFL Championship",
+   "spelling": "West Brom"
+  },
+  {
+   "id": "385",
+   "league": "EFL Championship",
+   "spelling": "Portsmouth"
+  },
+  {
+   "id": "391",
+   "league": "EFL Championship",
+   "spelling": "Millwall"
+  },
+  {
+   "id": "392",
+   "league": "EFL Championship",
+   "spelling": "Birmingham"
+  },
+  {
+   "id": "394",
+   "league": "EFL Championship",
+   "spelling": "Preston"
+  },
+  {
+   "id": "395",
+   "league": "EFL Championship",
+   "spelling": "Watford"
+  },
+  {
+   "id": "398",
+   "league": "EFL Championship",
+   "spelling": "Sheffield Utd"
+  },
+  {
+   "id": "306",
+   "league": "EPL",
+   "spelling": "Hull"
+  },
+  {
+   "id": "331",
+   "league": "EPL",
+   "spelling": "Brighton"
+  },
+  {
+   "id": "337",
+   "league": "EPL",
+   "spelling": "Brentford"
+  },
+  {
+   "id": "349",
+   "league": "EPL",
+   "spelling": "Bournemouth"
+  },
+  {
+   "id": "357",
+   "league": "EPL",
+   "spelling": "Leeds"
+  },
+  {
+   "id": "359",
+   "league": "EPL",
+   "spelling": "Arsenal"
+  },
+  {
+   "id": "360",
+   "league": "EPL",
+   "spelling": "Man Utd"
+  },
+  {
+   "id": "361",
+   "league": "EPL",
+   "spelling": "Newcastle"
+  },
+  {
+   "id": "362",
+   "league": "EPL",
+   "spelling": "Aston Villa"
+  },
+  {
+   "id": "363",
+   "league": "EPL",
+   "spelling": "Chelsea"
+  },
+  {
+   "id": "364",
+   "league": "EPL",
+   "spelling": "Liverpool"
+  },
+  {
+   "id": "366",
+   "league": "EPL",
+   "spelling": "Sunderland"
+  },
+  {
+   "id": "367",
+   "league": "EPL",
+   "spelling": "Spurs"
+  },
+  {
+   "id": "368",
+   "league": "EPL",
+   "spelling": "Everton"
+  },
+  {
+   "id": "370",
+   "league": "EPL",
+   "spelling": "Fulham"
+  },
+  {
+   "id": "373",
+   "league": "EPL",
+   "spelling": "Ipswich"
+  },
+  {
+   "id": "382",
+   "league": "EPL",
+   "spelling": "Man City"
+  },
+  {
+   "id": "384",
+   "league": "EPL",
+   "spelling": "C Palace"
+  },
+  {
+   "id": "388",
+   "league": "EPL",
+   "spelling": "Coventry"
+  },
+  {
+   "id": "393",
+   "league": "EPL",
+   "spelling": "Nottm Forest"
+  }
+ ]
+}

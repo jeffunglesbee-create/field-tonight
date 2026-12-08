@@ -691,6 +691,15 @@ let matchupParts (sport: Sport) (home: string) (away: string) =
         // from saying.
         SingleLine(sprintf "%s · %s" home away)
 
+/// The colours of a contest's two sides, in the order the card NAMES them (the same `presentByMatchup` decision `matchupParts` makes), or None for an event.
+///
+/// Each side travels with its own ESPN team id, so a name and its id cannot be reordered apart: the id decides the colours in a competition keyed by id
+/// (`TeamColours.cardColours`), and a swap here would paint Plymouth Argyle's green on Barnet.
+let contestColours (league: string) (sport: Sport) (home: string, homeId: string option) (away: string, awayId: string option) : (string list * string list) option =
+    match presentByMatchup sport (home, homeId) (away, awayId) with
+    | Contest((first, firstId), (second, secondId)) -> Some(TeamColours.cardColours league first firstId, TeamColours.cardColours league second secondId)
+    | Event _ -> None
+
 let matchupText (sport: Sport) (home: string) (away: string) =
     match matchupParts sport home away with
     | TwoSides(a, sep, b) -> a + sep + b
@@ -847,6 +856,11 @@ type Game =
       /// matched to the slate row by these ids so a summary of the other way round, or of another game, is refused rather than drawn under the wrong clubs.
       HomeTeamId: string option
       AwayTeamId: string option }
+
+/// The two sides' colour lists for a card, from the row's own names and ESPN team ids, in the order the card names the sides (`contestColours`). Pure, so the suite can say that
+/// `HomeTeamId` goes with `Home` and `AwayTeamId` with `Away`; `Scoreboard.teamsNode` calls this and nothing else for every sport but college basketball.
+let gameContestColours (league: string) (game: Game) : (string list * string list) option =
+    contestColours league game.Sport (game.Home, game.HomeTeamId) (game.Away, game.AwayTeamId)
 
 /// A row from the relay's `briefs` table.
 ///

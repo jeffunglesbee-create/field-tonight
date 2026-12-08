@@ -1502,6 +1502,48 @@ const main = async () => {
     await F.page.close()
   }
 
+  // AF2. The FA Cup is tinted by ESPN team id and never by name (docs/CC-CMD-2026-12-02-cbb-team-colours.md, the owner's "teams colours displayed as much as possible" of 2026-12-08). The archive spells two
+  // different clubs "Plymouth" (ids 307, Plymouth Argyle, and 132948, a club the id table does not hold: the real round-two rows of 2026-12-06), so a name lookup would paint one with the other's colours.
+  // The ids and names below are those real rows; the rest of each row is the capture's own EPL row, as block AF does.
+  {
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const epl = body.games.regular.find(g => g.sport === 'EPL')
+    const cup = (id, home, away, hid, aid) => ({ ...epl, id, sport: 'FA Cup', league: 'FA Cup', home, away, home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null,
+      opening_odds: null, closing_odds: null, start_time: '2026-10-10T14:00:00.000Z', venue: 'Ground', streams: null, espn_event_id: id, home_team_id: hid, away_team_id: aid })
+    body.games.regular.push(cup('cup-ids', 'Crewe', 'Plymouth', '396', '307'), cup('cup-other-plymouth', 'Plymouth', 'Barnet', '132948', '280'), cup('cup-no-ids', 'Wycombe', 'MK Dons', null, null))
+    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+    const r = await F.page.evaluate(() => {
+      const card = re => [...document.querySelectorAll('.desk-card')].find(c => re.test(c.textContent))
+      const read = c => c ? { text: (c.querySelector('.desk-card__teams') ?? c).textContent, tinted: [...c.querySelectorAll('[data-tint-light]')].map(t => ({ name: t.textContent, light: t.getAttribute('data-tint-light'), dark: t.getAttribute('data-tint-dark') })) } : null
+      return { ids: read(card(/Crewe/)), other: read(card(/Barnet/)), none: read(card(/Wycombe/)) }
+    })
+    check('an FA Cup card whose two sides carry ESPN team ids the table holds is tinted: Crewe (396) v Plymouth (307), both names, home first with a v, and a tint for each theme on each',
+      r.ids && /Crewe v Plymouth/.test(r.ids.text) && r.ids.tinted.length === 2 && r.ids.tinted[0].name === 'Crewe' && r.ids.tinted[1].name === 'Plymouth' && r.ids.tinted.every(t => t.light && t.dark), JSON.stringify(r.ids))
+    check('an FA Cup card with a side whose id the table does not hold (Plymouth 132948, not Plymouth Argyle) stays plain: Barnet is not tinted alone and Plymouth is not given Argyle\'s colours',
+      r.other && /Plymouth v Barnet/.test(r.other.text) && r.other.tinted.length === 0, JSON.stringify(r.other))
+    check('an FA Cup card whose row carries no team ids stays plain: nothing is looked up by name', r.none && /Wycombe v MK Dons/.test(r.none.text) && r.none.tinted.length === 0, JSON.stringify(r.none))
+    await F.page.close()
+  }
+
+  // AF3. All twenty real FA Cup round-two rows of 2026-12-04..07, ids and names as the archive wrote them (test/fixtures/fa-cup-round2-ids-2026-12-08.json): the page must tint exactly the cards the fixture's
+  // `expected` column says (scripts/fa-cup-ids-verify.mjs derives it from the compiled colour code and `--check` keeps it honest). Coverage is printed with the check: N of N rows.
+  {
+    const fixture = JSON.parse(fx('fa-cup-round2-ids-2026-12-08.json'))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const epl = body.games.regular.find(g => g.sport === 'EPL')
+    fixture.rows.forEach((r, i) => body.games.regular.push({ ...epl, id: `cup-r2-${i}`, sport: 'FA Cup', league: 'FA Cup', home: r.home, away: r.away, home_score: null, away_score: null, finalized_at: null, went_to_ot: null,
+      drama_peak: null, drama_arc: null, opening_odds: null, closing_odds: null, start_time: '2026-10-10T14:00:00.000Z', venue: 'Ground', streams: null, espn_event_id: `cup-r2-${i}`, home_team_id: r.home_team_id, away_team_id: r.away_team_id }))
+    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(500)
+    const seen = await F.page.evaluate(rows => rows.map(r => {
+      const c = [...document.querySelectorAll('.desk-card')].find(c => (c.querySelector('.desk-card__teams') ?? c).textContent.trim() === `${r.home} v ${r.away}`)
+      return { card: `${r.home} v ${r.away}`, found: !!c, tinted: c ? c.querySelectorAll('[data-tint-light]').length : -1 }
+    }), fixture.rows)
+    const want = fixture.expected
+    const wrong = seen.filter(s => !s.found || s.tinted !== (want[s.card] === 'TINT' ? 2 : 0)).map(s => `${s.card}: ${s.found ? s.tinted + ' tinted' : 'no card'}, wanted ${want[s.card]}`)
+    check(`every real FA Cup round-two card is tinted exactly as the id table says (${seen.length} of ${fixture.rows.length} rows found; ${seen.filter(s => s.tinted === 2).length} tinted, ${seen.filter(s => s.tinted === 0).length} plain)`, seen.length === fixture.rows.length && wrong.length === 0, wrong.join(' | '))
+    await F.page.close()
+  }
+
   // AG. The EFL listings overlay on the page (CC-CMD-2026-12-01-efl-streaming-listings, Part 4): fetched in parallel with the slate, added to the EFL games' outlets, never defaulted, silent on failure.
   {
     const body = JSON.parse(fx('context-2026-10-10-subset.json'))
