@@ -53,3 +53,9 @@ A second full run is about 420 runner-minutes. It is the only way to produce a r
 - `7a5d389`: 20 table entries (1139 to 1159).
 - `d88ceae` (another session's): carries the `boro ()` fix, unannounced.
 - (this commit): this entry only.
+
+## Owner decision, 2026-12-09: batch
+
+Asked whether to start the second full run now or hold it, the owner answered "Batch". So no run is started for the crash fix alone. The next commit that changes `scripts/mutations.mjs` carries the one full `mutation-run.yml` dispatch (gh api workflow_dispatch, or push `outbox/.trigger-mutation-run`) AFTER the table is final, and that run covers every id in the table at that moment, which includes the 8 `tonight-alias-*` ids and the id that crashed.
+
+Done condition, unchanged: `node scripts/mutation-record-check.mjs` prints no problem line, the record names `fieldday-ofiso-day-is-two-digits` CAUGHT, and `confidence.mjs` reports 14 of 14. Until then `mutation-record` is the one red gate row, by design. Nothing is scheduled: the trigger is the next table change, not a date. Table at the time of this note: 1167 ids; record: 1159.
