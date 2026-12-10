@@ -26,10 +26,10 @@ What that means, from field-laboratory's CLAUDE.md:
 
 - **A confidence gate before any commit** (>= 95, else report verbatim and stop): `node scripts/confidence.mjs`. A CONJUNCTION, not an average: every row
   must pass, so a row cannot be paid for with others (the laboratory's measured hole). Each row runs a real command; the score is earned from exit codes.
-  The browser row needs a Chromium. A sandbox that has one runs all 14 rows: in a Claude Code cloud container (measured 2026-11-30) `PW_USE_SYSTEM_CHROMIUM=1 node scripts/confidence.mjs`
+  The browser row needs a Chromium. A sandbox that has one runs all 15 rows: in a Claude Code cloud container (measured 2026-11-30) `PW_USE_SYSTEM_CHROMIUM=1 node scripts/confidence.mjs`
   and `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs` both passed 14 of 14, and the default launch failed with `Executable doesn't exist`
   (the repo's Playwright wants revision 1255, that container ships 1243). A sandbox with no Chromium sets `GATE_NO_BROWSER=1`, and its run says `NOT A PASS (rows not run)`
-  (13 of 14, 93%). The full run on a runner is `gate-run.yml` (trigger `outbox/.trigger-gate-run`, or workflow_dispatch), which records `outbox/confidence-latest.json`. A commit
+  (14 of 15, 93%). The full run on a runner is `gate-run.yml` (trigger `outbox/.trigger-gate-run`, or workflow_dispatch), which records `outbox/confidence-latest.json`. A commit
   cites that run, or names the rows it did not run.
 - **An assertion is not trusted until it has failed on purpose** (Rule 90): break the thing, watch the check go red, restore. A check that
   has only ever passed has proven nothing. A mutation harness must assert its own anchor is unique and applied.
@@ -58,7 +58,7 @@ mutation survived); `scripts/mutation-check.mjs` + `mutation-lib.mjs` + `mutatio
 here; the engine's self-test and the anchors run in `verify.yml`, the 284 mutations run in `mutation-run.yml`, sharded, on request: merged result `outbox/mutation-latest.json`,
 284 of 284 CAUGHT, run 46351717294); `scripts/tonight-deployed-probe.mjs` (the live page against the relay's own feeds). **Staged, not ported:** the general
 proof checker, the rest of the laboratory's mutation table (2,276 entries, of which 198 target the F# suite; the remainder test the laboratory's own tooling), its
-crash-safe lock files and watch builder, and the laboratory's row-confidence and confidence-record checks (the gate here has 14 rows, not the laboratory's).
+crash-safe lock files and watch builder, and the laboratory's row-confidence and confidence-record checks (the gate here has 15 rows, not the laboratory's).
 Each is a task with its own done condition, not a promise. **Also added 2026-11-28:** `scripts/confidence.mjs` and `scripts/mutation-record-check.mjs` (the gate); the
 outbox-pairing rule enforced three ways (`scripts/staged-outbox-check.mjs`: git hook, Claude hook, and a `verify.yml` step over every commit in a push).
 
