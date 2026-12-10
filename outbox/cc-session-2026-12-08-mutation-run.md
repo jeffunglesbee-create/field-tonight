@@ -59,3 +59,7 @@ A second full run is about 420 runner-minutes. It is the only way to produce a r
 Asked whether to start the second full run now or hold it, the owner answered "Batch". So no run is started for the crash fix alone. The next commit that changes `scripts/mutations.mjs` carries the one full `mutation-run.yml` dispatch (gh api workflow_dispatch, or push `outbox/.trigger-mutation-run`) AFTER the table is final, and that run covers every id in the table at that moment, which includes the 8 `tonight-alias-*` ids and the id that crashed.
 
 Done condition, unchanged: `node scripts/mutation-record-check.mjs` prints no problem line, the record names `fieldday-ofiso-day-is-two-digits` CAUGHT, and `confidence.mjs` reports 14 of 14. Until then `mutation-record` is the one red gate row, by design. Nothing is scheduled: the trigger is the next table change, not a date. Table at the time of this note: 1167 ids; record: 1159.
+
+### Refinement, 2026-12-10: the batch point is after Saturday's matches
+
+Owner: "After Saturday's set of matches" (2026-12-12). The full run is armed for Sunday 2026-12-13 10:00 ET (reminder `trig_012D8NvxPwhwUwR8Rn2A1ikX`, fires into this session): re-census with Saturday's EFL round in the captures, finalise the table, gate, one `mutation-run.yml` dispatch, record check, outbox entry `cc-session-2026-12-13-mutation-run-2.md`. Done condition as above. Nothing runs before then.
