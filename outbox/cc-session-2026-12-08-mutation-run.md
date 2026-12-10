@@ -63,3 +63,13 @@ Done condition, unchanged: `node scripts/mutation-record-check.mjs` prints no pr
 ### Refinement, 2026-12-10: the batch point is after Saturday's matches
 
 Owner: "After Saturday's set of matches" (2026-12-12). The full run is armed for Sunday 2026-12-13 10:00 ET (reminder `trig_012D8NvxPwhwUwR8Rn2A1ikX`, fires into this session): re-census with Saturday's EFL round in the captures, finalise the table, gate, one `mutation-run.yml` dispatch, record check, outbox entry `cc-session-2026-12-13-mutation-run-2.md`. Done condition as above. Nothing runs before then.
+
+## Correction, 2026-12-10: the "record 1159, second run needed" premise was stale
+
+The sections above say the record covers 1159 of 1167 ids and that a second full run is needed. That was measured BEFORE the rebase that brought in `d88ceae` (another session, 2026-12-08 16:59Z), and I did not re-run `mutation-record-check.mjs` after the rebase. `d88ceae` landed `outbox/mutation-latest.json` merged to **1178 of 1178** (generated 2026-12-08T16:51:44Z, 4 shards, `ok: true`, `{"CAUGHT":1178}`), which holds the 8 `tonight-alias-*` ids, 11 id mutants and the re-run `fieldday-ofiso-day-is-two-digits` as CAUGHT.
+
+Probed 2026-12-10 on `cefe836`: `mutation-record-check`: `checked 1178 recorded ids against 1178 in the table: 0 problem(s)`; `confidence.mjs`: 100% (14 of 14), tree clean.
+
+Provenance, stated plainly: that record is the repo's own engine run locally in 4 shards and merged with `mutation-merge.mjs`, not a `mutation-run.yml` run on a runner. The checker accepts it. The 22-shard runner run 48083665837 (1158 CAUGHT on the 1159 table) stands beside it as the independent runner measurement.
+
+So the batched full run is not needed for the gate. The Sunday 2026-12-13 reminder is reduced to the census after Saturday's matches; a full run happens only if that census changes the table, or the owner wants a runner-produced record.
