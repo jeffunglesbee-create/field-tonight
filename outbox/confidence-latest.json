@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-07T00:17:01.825Z",
+  "generated_at": "2026-12-11T00:17:28.238Z",
   "mode": "full",
-  "sha": "df9dd8dfc454a9bbb09426048680e57f4730b991",
+  "sha": "014cbcbc75ab5e20b09c58916c0f3cd40561fbb4",
   "dirty": false,
-  "total": 14,
-  "passed": 14,
+  "total": 15,
+  "passed": 15,
   "failed": [],
   "notApplicable": [],
   "percent": 100,
@@ -18,16 +18,22 @@
       "seconds": 0
     },
     {
+      "id": "no-session-overlap",
+      "name": "no file this tree changes was also changed on origin/main by another commit since they last shared one (fetches origin; no answer is a fail)",
+      "outcome": "pass",
+      "seconds": 4
+    },
+    {
       "id": "build",
       "name": "the page builds (dotnet fable + build-site)",
       "outcome": "pass",
-      "seconds": 34
+      "seconds": 33
     },
     {
       "id": "no-warnings",
       "name": "the F# project compiles with no warning",
       "outcome": "pass",
-      "seconds": 22
+      "seconds": 21
     },
     {
       "id": "scaffold",
@@ -69,7 +75,7 @@
       "id": "harness-self-tests",
       "name": "the checkers' own logic (mutation engine and its main, merge, the record's commit step, outbox pairing, probes, this gate, the NFL recent-EPA builder)",
       "outcome": "pass",
-      "seconds": 15
+      "seconds": 53
     },
     {
       "id": "mutation-anchors",
@@ -93,7 +99,7 @@
       "id": "page-in-a-browser",
       "name": "the page in a real browser against a mocked relay",
       "outcome": "pass",
-      "seconds": 280
+      "seconds": 284
     }
   ]
 }

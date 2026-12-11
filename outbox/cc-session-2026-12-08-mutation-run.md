@@ -73,3 +73,7 @@ Probed 2026-12-10 on `cefe836`: `mutation-record-check`: `checked 1178 recorded 
 Provenance, stated plainly: that record is the repo's own engine run locally in 4 shards and merged with `mutation-merge.mjs`, not a `mutation-run.yml` run on a runner. The checker accepts it. The 22-shard runner run 48083665837 (1158 CAUGHT on the 1159 table) stands beside it as the independent runner measurement.
 
 So the batched full run is not needed for the gate. The Sunday 2026-12-13 reminder is reduced to the census after Saturday's matches; a full run happens only if that census changes the table, or the owner wants a runner-produced record.
+
+### Owner ruling, 2026-12-11: skip the runner record
+
+No `mutation-run.yml` run is dispatched for the 1178-id record; the locally merged record stands. Sunday's reminder (`trig_012D8NvxPwhwUwR8Rn2A1ikX`) runs the census only and merges any new ids locally.
