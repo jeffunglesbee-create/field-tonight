@@ -34,7 +34,7 @@ Coverage is printed with every result (Rule 91), for example `compared 9 file(s)
 
 ## Not verified
 
-- The row on a runner. `gate-run.yml` checks out at depth 1; the self-test covers a depth-1 clone and the real-history probe ran on a shallow clone, but `gate-run.yml` itself has not run with the new row. A runner's tree is clean at the commit under test, so there `mine` is empty and the row can only fail if the fetch fails. Verify: dispatch `gate-run.yml` (or push `outbox/.trigger-gate-run`) and read `no-session-overlap` in `outbox/confidence-latest.json`.
+- ~~The row on a runner.~~ **Read 2026-12-11:** `gate-run` run 48679098237 (dispatched on the owner's "yes, dispatch gate-run"), head `014cbcb`, depth-1 checkout, `outbox/confidence-latest.json` as committed in `ada51fc`: mode full, `dirty` false, **15 of 15 PASS**, `no-session-overlap` 4 s. What that shows: the fetch with the runner's credentials, the merge-base on a shallow checkout and the whole row work there. What it cannot show: a runner's tree is clean at the commit under test, so `mine` is empty and the row there can only fail when the fetch or the merge-base fails; an overlap is only ever caught on a session's own tree.
 - Whether sessions will in fact run it before they build. The row is in the gate, which is run before a commit; a session that never runs the gate until the end finds the overlap at the end. `node scripts/overlap-check.mjs` alone takes about a second and is the early form.
 - Other branches. A session working on a mirror branch that has not reached `main` is invisible to it.
 
