@@ -1,0 +1,46 @@
+# The DEPLOYED page's "Ratings, every field" Dossier block in a real Chromium (scripts/tonight-ratings-all-probe.mjs): does the block on a college football game draw every leaf of the vendor's six
+# files (Elo, SRS, SP+, FPI, CORE, WEPA), and the block on a college basketball game every leaf of /ratings/adjusted, each cell equal to what the relay's own board says, with the vendor's credit line?
+# The consumer (src/VendorTree.fs, Splits.cfbRatingsFor / cbbRatingsFor, DossierView.ratingsBlock) was proven against SYNTHETIC rows; this reads the deployed page against the relay's real boards, so
+# it also answers whether the deployed decoders accept the live bodies. The sandbox cannot reach *.workers.dev. Run it AFTER the field-tonight deploy of the commit that carries the block
+# (deploy.yml PASS first) and after the relay serves the rows (field-relay-nba 3f8c90476, deployed 2026-12-12).
+# Output: outbox/tonight-ratings-all-probe-latest.json (verdict, coverage, per-game counts and the first differing PATHS, never a vendor value: the vendor's Terms section 5).
+# Dispatch only, no schedule (a monitor is a recurring Actions cost). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+# PROBE_LOOKBACK is how many days back the probe may look for drawn games after tomorrow and today (default 10).
+name: tonight-ratings-all-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: |
+          node scripts/tonight-ratings-all-probe.mjs --self-test
+          node scripts/mutate-tonight-ratings-all-probe.mjs
+      - name: Read the deployed Ratings, every field blocks
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-ratings-all-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed Ratings, every field Dossier blocks" "" "outbox/tonight-ratings-all-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "tonight-ratings-all-probe did not PASS: see the step summary and the manifest"
+          exit 1
