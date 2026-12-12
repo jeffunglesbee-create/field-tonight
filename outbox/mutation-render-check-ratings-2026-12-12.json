@@ -1,0 +1,287 @@
+{
+  "generated_at": "2026-12-12T23:44:31.917Z",
+  "what": "Rule 90 for the render check's every-field checks: each page-layer mutant must turn red the check NAMED for the claim (scripts/mutate-render-check-ratings.mjs). Shapes and verdicts only; no vendor value.",
+  "base": "field-tonight cead7690a plus the uncommitted consumer build of 2026-12-12",
+  "coverage": "checked 14 of 14 render-check mutants",
+  "tally": {
+    "CAUGHT": 14
+  },
+  "runs": {
+    "d": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-all-files-closed",
+        "rc-all-data-path-dropped",
+        "rc-all-tooltip-dropped"
+      ]
+    },
+    "e": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-all-source-dropped",
+        "rc-all-empty-file-draws-table",
+        "rc-all-file-not-collapsible"
+      ]
+    },
+    "f": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-all-empty-file-wording",
+        "rc-all-sub-headings-dropped",
+        "rc-all-cells-nowrap"
+      ]
+    },
+    "g": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-tonight-vendor-tree-number-four-decimals",
+        "rc-tonight-ratings-home-away-swapped",
+        "rc-tonight-vendor-tree-null-printed-blank"
+      ]
+    },
+    "h": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-all-football-also-draws-a-basketball-block"
+      ]
+    },
+    "c": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-all-football-also-draws-a-basketball-block",
+        "rc-all-basketball-also-draws-a-football-block"
+      ]
+    },
+    "j": {
+      "sourceRestored": true,
+      "cleanRebuild": true,
+      "ids": [
+        "rc-all-cells-nowrap"
+      ]
+    }
+  },
+  "notes": [
+    "Ran in parallel in scratch copies of the working tree; each run restores the source and rebuilds clean (sourceRestored and cleanRebuild per run above).",
+    "rc-all-cells-nowrap first SURVIVED (run f): the overflow check ran at the desktop width only. A 390 px check was added to scripts/render-check.mjs and the mutant re-run (run j): CAUGHT by it. The first record is kept in history.",
+    "rc-all-football-also-draws-a-basketball-block: run c reported CRASHED for it because the author killed the render-check process by hand (a pkill of every render-check process); it was re-run alone (run h). Run c's CRASHED record is discarded for that reason, not for its verdict.",
+    "The first drafts of the two 'other sport' mutants renamed the block's own test id; the run ended at the collapse check's click timeout before the named check was reached (CAUGHT-WRONG-CHECK / CRASHED). They were rewritten to add a second block instead.",
+    "Every mutant except rc-all-cells-nowrap ran against a render-check WITHOUT the 390 px check; that check was added afterwards and changes no earlier check."
+  ],
+  "history": [
+    {
+      "id": "rc-all-cells-nowrap",
+      "expect": "no table overflows its block",
+      "files": [
+        "site/index.html"
+      ],
+      "verdict": "SURVIVED",
+      "failingCount": 0,
+      "failing": [],
+      "run": "f"
+    }
+  ],
+  "records": [
+    {
+      "id": "rc-all-files-closed",
+      "expect": "under the four headline rows",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 3,
+      "failing": [
+        "CFB Dossier, every field: under the four headline rows a \"Ratings, every field\" block holds the six vendor files in order (Elo, SRS, SP+, FPI, CORE, WEPA), each",
+        "CFB Dossier, every field: clicking a file's heading collapses that file alone (its rows go, the others stay) and clicking again opens it",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t"
+      ],
+      "run": "d"
+    },
+    {
+      "id": "rc-all-data-path-dropped",
+      "expect": "each row carries its exact vendor path",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 4,
+      "failing": [
+        "CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), eac",
+        "CFB Dossier, every field: each row carries its exact vendor path (file.path) and shows it as a tooltip, so a label read as words is never the only trace of the ",
+        "CFB Dossier, every field: clicking a file's heading collapses that file alone (its rows go, the others stay) and clicking again opens it",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t"
+      ],
+      "run": "d"
+    },
+    {
+      "id": "rc-all-tooltip-dropped",
+      "expect": "each row carries its exact vendor path",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 2,
+      "failing": [
+        "CFB Dossier, every field: each row carries its exact vendor path (file.path) and shows it as a tooltip, so a label read as words is never the only trace of the ",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t"
+      ],
+      "run": "d"
+    },
+    {
+      "id": "rc-all-source-dropped",
+      "expect": "under the four headline rows",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 3,
+      "failing": [
+        "CFB Dossier, every field: under the four headline rows a \"Ratings, every field\" block holds the six vendor files in order (Elo, SRS, SP+, FPI, CORE, WEPA), each",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t",
+        "CBB Dossier, every field: a game whose two sides the vendor lists but whose /ratings/adjusted file holds no row for either keeps the block and says so in its he"
+      ],
+      "run": "e"
+    },
+    {
+      "id": "rc-all-empty-file-draws-table",
+      "expect": "a game whose two sides the vendor lists",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 1,
+      "failing": [
+        "CBB Dossier, every field: a game whose two sides the vendor lists but whose /ratings/adjusted file holds no row for either keeps the block and says so in its he"
+      ],
+      "run": "e"
+    },
+    {
+      "id": "rc-all-empty-file-wording",
+      "expect": "a game whose two sides the vendor lists",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 1,
+      "failing": [
+        "CBB Dossier, every field: a game whose two sides the vendor lists but whose /ratings/adjusted file holds no row for either keeps the block and says so in its he"
+      ],
+      "run": "f"
+    },
+    {
+      "id": "rc-all-sub-headings-dropped",
+      "expect": "each file draws EVERY leaf",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 2,
+      "failing": [
+        "CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), eac",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t"
+      ],
+      "run": "f"
+    },
+    {
+      "id": "rc-all-file-not-collapsible",
+      "expect": "clicking a file",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 5,
+      "failing": [
+        "CFB Dossier, every field: under the four headline rows a \"Ratings, every field\" block holds the six vendor files in order (Elo, SRS, SP+, FPI, CORE, WEPA), each",
+        "CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), eac",
+        "CFB Dossier, every field: clicking a file's heading collapses that file alone (its rows go, the others stay) and clicking again opens it",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t"
+      ],
+      "run": "e"
+    },
+    {
+      "id": "rc-all-football-also-draws-a-basketball-block",
+      "expect": "a football Dossier draws no basketball all-fields block",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 1,
+      "failing": [
+        "a football Dossier draws no basketball all-fields block"
+      ],
+      "run": "h"
+    },
+    {
+      "id": "rc-all-basketball-also-draws-a-football-block",
+      "expect": "the basketball block draws no football all-fields block",
+      "files": [
+        "src/DossierView.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 1,
+      "failing": [
+        "CBB Dossier, every field: the basketball block draws no football all-fields block"
+      ],
+      "run": "c"
+    },
+    {
+      "id": "rc-all-cells-nowrap",
+      "expect": "at 390 px: no file",
+      "files": [
+        "site/index.html"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 1,
+      "failing": [
+        "CFB Dossier, every field, at 390 px: no file's table is wider than its block and the drawer does not scroll sideways (a long label or a vendor string wraps insi"
+      ],
+      "run": "j"
+    },
+    {
+      "id": "rc-tonight-vendor-tree-number-four-decimals",
+      "expect": "each file draws EVERY leaf",
+      "files": [
+        "src/VendorTree.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 1,
+      "failing": [
+        "CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), eac"
+      ],
+      "run": "g"
+    },
+    {
+      "id": "rc-tonight-ratings-home-away-swapped",
+      "expect": "each file draws EVERY leaf",
+      "files": [
+        "src/Splits.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 2,
+      "failing": [
+        "CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), eac",
+        "CBB Dossier, every field: a \"Ratings, every field\" block holds the vendor's /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (t"
+      ],
+      "run": "g"
+    },
+    {
+      "id": "rc-tonight-vendor-tree-null-printed-blank",
+      "expect": "no cell is blank",
+      "files": [
+        "src/VendorTree.fs"
+      ],
+      "verdict": "CAUGHT",
+      "failingCount": 2,
+      "failing": [
+        "CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), eac",
+        "CFB Dossier, every field: no cell is blank, \"-0\", NaN, undefined or null, and no table overflows its block"
+      ],
+      "run": "g"
+    }
+  ]
+}
