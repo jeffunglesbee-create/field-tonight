@@ -285,6 +285,19 @@
   .dossier__splits-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
   .dossier__splits-table th, .dossier__splits-table td { padding: .2rem .4rem; text-align: right; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
   .dossier__splits-table th:first-child { text-align: left; font-weight: 500; color: var(--dim-text); }
+  /* Every rating field (Splits.cbbRatingsFor / cfbRatingsFor): one table per vendor file, fixed columns so the label, home and away line up from one file to the next. */
+  .dossier__ratings-table { table-layout: fixed; }
+  .dossier__ratings-table th:first-child { width: 46%; }
+  .dossier__ratings-table th, .dossier__ratings-table td { overflow-wrap: anywhere; }
+  .dossier__ratings-table tr:first-child th { font-size: .7rem; font-weight: 600; color: var(--dim-text); }
+  .dossier__sub th { padding-top: .55rem; font-size: .68rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--dim-text); border-bottom: 0; text-align: left; }
+  .dossier__file { margin: .2rem 0 .5rem; }
+  .dossier__file > summary { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; cursor: pointer; list-style: none; padding: .3rem 0; border-bottom: 1px solid var(--edge-strong); }
+  .dossier__file > summary::-webkit-details-marker { display: none; }
+  .dossier__file > summary::before { content: '\25B8'; flex: none; width: 1rem; color: var(--dim-text); }
+  .dossier__file[open] > summary::before { content: '\25BE'; }
+  .dossier__file-title { flex: 1; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .dossier__count { font-size: .72rem; color: var(--dim-text); font-variant-numeric: tabular-nums; }
   .dossier__meetings-list { margin: .25rem 0 .3rem; padding-left: 1.1rem; font-size: .85rem; }
   .dossier__meetings-list li { margin: 0 0 .15rem; font-variant-numeric: tabular-nums; }
   /* The Shield: a debrief and any text written after the final whistle are gone; a live status line (it carries the score) blurs like a card's score does. */

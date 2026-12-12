@@ -7584,10 +7584,23 @@ let private cbbRows () =
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
           EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    // the flat values and, beside them, the vendor's whole /ratings/adjusted row (the relay's shape since 2026-12-12): the same conference, net rating and net rank inside it, with invented offensive and defensive ratings
     let vals (conference: string) (rating: string) (rank: string) =
-        sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
+        sprintf """{ "conference": %s, "netRating": %s, "netRank": %s, "adjusted": { "conference": %s, "offensiveRating": 118.2, "defensiveRating": 94.7, "netRating": %s, "rankings": { "offense": 9, "defense": 41, "net": %s } } }""" conference rating rank conference rating rank
     let side (poll: string) (cbbd: string) =
         sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "curatedRank": %s, "cbbd": %s }""" poll cbbd
+    let adjustedOf (conference: string) (net: float) (rank: float) : VendorTree.Leaves =
+        [ [ "conference" ], VendorTree.Text conference
+          [ "offensiveRating" ], VendorTree.Number 118.2
+          [ "defensiveRating" ], VendorTree.Number 94.7
+          [ "netRating" ], VendorTree.Number net
+          [ "rankings"; "offense" ], VendorTree.Number 9.0
+          [ "rankings"; "defense" ], VendorTree.Number 41.0
+          [ "rankings"; "net" ], VendorTree.Number rank ]
+    let ratingCells (r: Splits.Ratings) =
+        match r with
+        | Splits.Ratings(src, files) -> Some(src, files |> List.map (fun f -> f.Key, f.Title, f.Sections |> List.map (fun sec -> sec.Heading, sec.Rows |> List.map (fun x -> x.Path, x.Label, x.Home, x.Away))))
+        | Splits.NoRatings -> None
     let ev (id: string) (home: string) (away: string) =
         sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cbb", "state": "pre", "home": %s, "away": %s }""" id id home away
     let attached =
@@ -7627,8 +7640,8 @@ let private cbbRows () =
                   o.Block = Cbb.Attached("Data provided by CollegeBasketballData.com.", Some "2026-12-02T10:01:00.000Z")
                   && (match Map.tryFind "1" o.ByEventId with
                       | Some v ->
-                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4 }; Color = None; AlternateColor = None }: Cbb.Side)
-                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210 }; Color = None; AlternateColor = None }: Cbb.Side)
+                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4; Adjusted = Some(adjustedOf "ACC" 26.1 4.0) }; Color = None; AlternateColor = None }: Cbb.Side)
+                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210; Adjusted = Some(adjustedOf "Summit" -3.4 210.0) }; Color = None; AlternateColor = None }: Cbb.Side)
                       | None -> false)
                   && (match Map.tryFind "3" o.ByEventId with
                       | Some v -> v.Home = ({ PollRank = None; Values = None; Color = None; AlternateColor = None }: Cbb.Side)
@@ -7644,6 +7657,10 @@ let private cbbRows () =
           [ board attached [ ev "1" """{ "name": "x", "curatedRank": 3 }""" (side "99" "null") ]
             board attached [ ev "1" (side "3" (vals "\"ACC\"" "\"26.1\"" "4")) (side "99" "null") ]
             board attached [ ev "1" (side "3" (vals "\"ACC\"" "26.1" "4.5")) (side "99" "null") ]
+            // the vendor's whole row (2026-12-12): a side whose cbbd has no `adjusted` key, an `adjusted` that is not an object, and a row holding an array are each named, never a card quietly without its fields
+            board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4 }""") (side "99" "null") ]
+            board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": "x" }""") (side "99" "null") ]
+            board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": { "rankings": [ 1, 2 ] } }""") (side "99" "null") ]
             board attached [ """{ "id": "espn:1", "sport": "cbb", "state": "pre", "home": {}, "away": {} }""" ]
             board attached [ g1; g1 ]
             board """"cbbd": { "ok": true, "credit": "" }""" [ g1 ]
@@ -7696,7 +7713,7 @@ let private cbbRows () =
 
       Verify.check "the owner's conference set is the vendor's own spellings, matched exactly: no case fold, no alias, no suffix"
           (fun (name: string) ->
-              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None }; Color = None; AlternateColor = None }
+              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None; Adjusted = None }; Color = None; AlternateColor = None }
               Cbb.isShown { Home = side name; Away = side "Summit" })
           "Big Ten"
           "big ten"
@@ -7764,7 +7781,99 @@ let private cbbRows () =
       Verify.check "the credit line is the relay's own words and exists only when the values were attached"
           (fun (o: Cbb.Overlay) -> Cbb.creditOf o = Some "Data provided by CollegeBasketballData.com.")
           overlay
-          Cbb.notServed ]
+          Cbb.notServed
+
+      // ── the vendor's whole rows (2026-12-12): the walk, the print, the grouping, the page rows ───────────────────────────────────────────────────────────────────────────────�
+      Verify.check "VendorTree.decode walks a vendor row to its leaves by path, in the order sent (nested objects flattened; a string, a number, a boolean and a null each kept as its own kind; an empty object contributes nothing) and refuses a number, a string, an array or a null in place of the row, and an array inside it"
+          (fun (cases: (string * VendorTree.Leaves option) list) ->
+              cases
+              |> List.forall (fun (json, want) ->
+                  match Thoth.Json.Decode.fromString VendorTree.decode json with
+                  | Ok leaves -> Some leaves = want
+                  | Error _ -> want = None))
+          [ ("""{ "a": 1, "b": { "c": "x", "d": null, "e": { "f": true } }, "g": {} }""",
+             Some [ [ "a" ], VendorTree.Number 1.0; [ "b"; "c" ], VendorTree.Text "x"; [ "b"; "d" ], VendorTree.NotSent; [ "b"; "e"; "f" ], VendorTree.Flag true ])
+            ("5", None); ("\"x\"", None); ("[ 1 ]", None); ("null", None); ("""{ "a": [ 1 ] }""", None) ]
+          [ ("""{ "a": 1 }""", Some [ [ "a" ], VendorTree.Number 2.0 ]) ]
+
+      Verify.check "VendorTree.number prints at most three decimals with trailing zeros dropped and never `-0` (14 stays 14, 0.421 stays 0.421, 0.123456 is 0.123, -0.016544 is -0.017, -0.0004 is 0, 1789 stays 1789), and VendorTree.words reads a key as lower-case words"
+          (fun (nums: (float * string) list, keys: (string * string) list) ->
+              nums |> List.forall (fun (n, want) -> VendorTree.number n = want)
+              && keys |> List.forall (fun (k, want) -> VendorTree.words k = want))
+          ([ (14.0, "14"); (0.421, "0.421"); (0.42100000001, "0.421"); (0.123456, "0.123"); (-0.016544, "-0.017"); (-0.0004, "0"); (1789.0, "1789"); (-3.2, "-3.2"); (100.5, "100.5") ],
+           [ ("frontSeven", "front seven"); ("successRateAllowed", "success rate allowed"); ("db", "db"); ("throughSeasonType", "through season type"); ("epaAllowed", "epa allowed"); ("netRating", "net rating") ])
+          ([ (14.0, "14.000") ], [ ("frontSeven", "frontSeven") ])
+
+      Verify.check "Splits.ratingFile groups a file's rows by the object each leaf sits in, in the order each object is first met (home side's paths first, then any only the visitor has), labels each by its last key as words and keeps the exact path; a path one side's row lacks says `not in this row`"
+          (fun (files: Splits.RatingFile list) ->
+              let home: VendorTree.Leaves = [ [ "conference" ], VendorTree.Text "A"; [ "defense"; "havoc"; "db" ], VendorTree.Number 1.5; [ "defense"; "rating" ], VendorTree.Number 2.0; [ "ranking" ], VendorTree.Number 7.0 ]
+              let away: VendorTree.Leaves = [ [ "conference" ], VendorTree.Text "B"; [ "offense"; "passingDowns" ], VendorTree.Number 3.0; [ "defense"; "rating" ], VendorTree.Number 2.5 ]
+              let f = Splits.ratingFile "sp" "SP+" (Some home) (Some away) "x" "y"
+              files = [ f ]
+              && f.Sections |> List.map (fun sec -> sec.Heading, sec.Rows |> List.map (fun r -> r.Path, r.Label, r.Home, r.Away))
+                 = [ "", [ ("conference", "conference", "A", "B"); ("ranking", "ranking", "7", "not in this row") ]
+                     "defense · havoc", [ ("defense.havoc.db", "db", "1.5", "not in this row") ]
+                     "defense", [ ("defense.rating", "rating", "2", "2.5") ]
+                     "offense", [ ("offense.passingDowns", "passing downs", "not in this row", "3") ] ])
+          [ Splits.ratingFile "sp" "SP+" (Some [ [ "conference" ], VendorTree.Text "A"; [ "defense"; "havoc"; "db" ], VendorTree.Number 1.5; [ "defense"; "rating" ], VendorTree.Number 2.0; [ "ranking" ], VendorTree.Number 7.0 ])
+                                   (Some [ [ "conference" ], VendorTree.Text "B"; [ "offense"; "passingDowns" ], VendorTree.Number 3.0; [ "defense"; "rating" ], VendorTree.Number 2.5 ]) "x" "y" ]
+          [ Splits.ratingFile "elo" "Elo" None None "x" "y" ]
+
+      Verify.check "Cbb.decode reads a side whose `adjusted` is null as no row (the vendor lists the team but its ratings file holds none) and keeps the three flat numbers beside it"
+          (fun (text: string) ->
+              match Cbb.decode text with
+              | Ok o ->
+                  match Map.tryFind "1" o.ByEventId with
+                  | Some v -> v.Home.Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4; Adjusted = None }
+                  | None -> false
+              | Error _ -> false)
+          (board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": null }""") (side "99" "null") ])
+          good
+
+      Verify.check "Splits.cbbRatingsFor shows the vendor's whole /ratings/adjusted row for both sides, every leaf, the top-level values first and the rankings under their own heading, credited in the relay's words; a side the vendor has no team for says so on each row"
+          (fun (gameId: string, want: (string * (string * string * string * string) list) list) ->
+              let g = slate |> List.find (fun x -> x.Id = "cbb-" + gameId)
+              match ratingCells (Splits.cbbRatingsFor overlay g) with
+              | Some(src, [ ("adjusted", "Adjusted", sections) ]) -> src = "Data provided by CollegeBasketballData.com." && sections = want
+              | _ -> false)
+          ("1",
+           [ "", [ ("conference", "conference", "ACC", "Summit"); ("offensiveRating", "offensive rating", "118.2", "118.2"); ("defensiveRating", "defensive rating", "94.7", "94.7"); ("netRating", "net rating", "26.1", "-3.4") ]
+             "rankings", [ ("rankings.offense", "offense", "9", "9"); ("rankings.defense", "defense", "41", "41"); ("rankings.net", "net", "4", "210") ] ])
+          ("3",
+           [ "", [ ("conference", "conference", "ACC", "Summit") ] ])
+
+      Verify.check "Splits.cbbRatingsFor says so on each row for a side the vendor has no team for (here the home side of game 3: the visitor's row, Mountain West, 9.2 and rank 60, stands alone)"
+          (fun (gameId: string) ->
+              let g = slate |> List.find (fun x -> x.Id = "cbb-" + gameId)
+              match ratingCells (Splits.cbbRatingsFor overlay g) with
+              | Some(_, [ (_, _, sections) ]) ->
+                  let rows = sections |> List.collect snd
+                  List.length rows = 7
+                  && rows |> List.forall (fun (_, _, home, _) -> home = "not in the vendor's ratings")
+                  && rows |> List.map (fun (path, _, _, away) -> path, away)
+                     = [ ("conference", "Mountain West"); ("offensiveRating", "118.2"); ("defensiveRating", "94.7"); ("netRating", "9.2"); ("rankings.offense", "9"); ("rankings.defense", "41"); ("rankings.net", "60") ]
+              | _ -> false)
+          "3"
+          "1"
+
+      Verify.check "Splits.cbbRatingsFor says nothing where the headline block already says why or has nothing to add: a game the board does not list, a game of another sport, a board the relay attached nothing to, a board never served, and a game whose two sides the vendor has no team for"
+          (fun (cases: (Cbb.Overlay * Desk.Game) list) -> cases |> List.forall (fun (o, g) -> Splits.cbbRatingsFor o g = Splits.NoRatings))
+          [ (overlay, game "7" "Ghost" "Missing" Sport.CBB)
+            (overlay, game "9" "Lakers" "Celtics" Sport.NBA)
+            (({ Block = Cbb.NotAttached "ratings-429"; ByEventId = overlay.ByEventId }: Cbb.Overlay), game "1" "Duke" "Hartford" Sport.CBB)
+            (Cbb.notServed, game "1" "Duke" "Hartford" Sport.CBB)
+            ((match Cbb.decode (board attached [ ev "5" (side "null" "null") (side "null" "null") ]) with Ok o -> o | Error why -> failwith why), game "5" "Home" "Away" Sport.CBB) ]
+          [ (overlay, game "1" "Duke" "Hartford" Sport.CBB) ]
+
+      Verify.check "Splits.cbbRatingsFor reads a side whose `adjusted` is null as `no row in this file` on every row of that side, beside the other side's row"
+          (fun (o: Cbb.Overlay) ->
+              match ratingCells (Splits.cbbRatingsFor o (game "1" "Duke" "Hartford" Sport.CBB)) with
+              | Some(_, [ (_, _, sections) ]) ->
+                  let rows = sections |> List.collect snd
+                  List.length rows = 7 && rows |> List.forall (fun (_, _, home, away) -> home = "no row in this file" && away <> "no row in this file")
+              | _ -> false)
+          (match Cbb.decode (board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": null }""") (side "99" (vals "\"Summit\"" "-3.4" "210")) ]) with Ok o -> o | Error why -> failwith why)
+          overlay ]
 
 let private eflRows () =
     let game (sport: Sport) (home: string) (away: string) : Desk.Game =
@@ -11440,7 +11549,17 @@ let private cfbRows () =
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
           EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
-    let vals (elo: string) (sp: string) (rank: string) (fpi: string) = sprintf """{ "elo": %s, "spRating": %s, "spRank": %s, "fpi": %s }""" elo sp rank fpi
+    // the four flat numbers and, beside them, the team table's conference and the six rating files (the relay's shape since 2026-12-12): Elo, SP+ and FPI rows that repeat the flat numbers, SRS, CORE and WEPA with none
+    let vals (elo: string) (sp: string) (rank: string) (fpi: string) =
+        sprintf """{ "elo": %s, "spRating": %s, "spRank": %s, "fpi": %s, "conference": "Sun Belt", "ratings": { "elo": { "conference": "Sun Belt", "elo": %s }, "srs": null, "sp": { "conference": "Sun Belt", "rating": %s, "ranking": %s }, "fpi": { "conference": "Sun Belt", "fpi": %s }, "core": null, "wepa": null } }""" elo sp rank fpi elo sp rank fpi
+    let leaf (v: float option) = match v with Some x -> VendorTree.Number x | None -> VendorTree.NotSent
+    let ratingsOf (elo: float option) (sp: float option) (rank: float option) (fpi: float option) : Cfb.Ratings =
+        { Elo = Some [ [ "conference" ], VendorTree.Text "Sun Belt"; [ "elo" ], leaf elo ]
+          Srs = None
+          Sp = Some [ [ "conference" ], VendorTree.Text "Sun Belt"; [ "rating" ], leaf sp; [ "ranking" ], leaf rank ]
+          Fpi = Some [ [ "conference" ], VendorTree.Text "Sun Belt"; [ "fpi" ], leaf fpi ]
+          Core = None
+          Wepa = None }
     let side (cfbd: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": %s }""" cfbd
     let ev (id: string) (home: string) (away: string) = sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cfb", "state": "pre", "home": %s, "away": %s }""" id id home away
     let attached = """"cfbd": { "ok": true, "season": 2026, "at": "2026-12-04T10:01:00.000Z", "source": "api.collegefootballdata.com", "credit": "Data provided by CollegeFootballData.com.", "sides": 6, "joined": 5 }"""
@@ -11454,7 +11573,8 @@ let private cfbRows () =
           ev "1002" (side "null") (side (vals "1500" "-10.0" "110" "-8.5"))
           ev "1003" (side (vals "null" "null" "null" "3.2")) (side (vals "null" "null" "null" "null")) ]
     let good = board attached events
-    let overlayOf (block: string) (games: string list) = match Cfb.decode (board block games) with Ok o -> o | Error why -> failwith why
+    // A board that does not decode is an overlay that says so (a named red row wherever it is used), never an exception at construction: a decoder made stricter on purpose (a mutation) once ended the whole run before any row printed (`tonight-vendor-tree-null-leaf-refused`, CRASHED, 2026-12-12)
+    let overlayOf (block: string) (games: string list) = match Cfb.decode (board block games) with Ok o -> o | Error why -> { Cfb.notServed with Block = Cfb.NotLoaded ("the test board did not decode: " + why) }
     let ratings = overlayOf attached events
     let ratingsBuilding = overlayOf notAttached [ ev "1001" """{ "name": "x" }""" """{ "name": "y" }""" ]
     let credit = "Data provided by CollegeFootballData.com."
@@ -11479,14 +11599,14 @@ let private cfbRows () =
                   o.Block = Cfb.Attached(credit, Some "2026-12-04T10:01:00.000Z")
                   && (match Map.tryFind "1001" o.ByEventId with
                       | Some v ->
-                          v.Home = Some({ Elo = Some 1830.0; SpRating = Some 18.4; SpRank = Some 22; Fpi = Some 12.6 }: Cfb.SideValues)
-                          && v.Away = Some({ Elo = Some 1650.0; SpRating = Some(-2.1); SpRank = Some 71; Fpi = Some(-0.9) }: Cfb.SideValues)
+                          v.Home = Some({ Elo = Some 1830.0; SpRating = Some 18.4; SpRank = Some 22; Fpi = Some 12.6; Conference = Some "Sun Belt"; Ratings = ratingsOf (Some 1830.0) (Some 18.4) (Some 22.0) (Some 12.6) }: Cfb.SideValues)
+                          && v.Away = Some({ Elo = Some 1650.0; SpRating = Some(-2.1); SpRank = Some 71; Fpi = Some(-0.9); Conference = Some "Sun Belt"; Ratings = ratingsOf (Some 1650.0) (Some(-2.1)) (Some 71.0) (Some(-0.9)) }: Cfb.SideValues)
                       | None -> false)
                   && (match Map.tryFind "1002" o.ByEventId with
                       | Some v -> v.Home = None && v.Away.IsSome
                       | None -> false)
                   && (match Map.tryFind "1003" o.ByEventId with
-                      | Some v -> v.Home = Some({ Elo = None; SpRating = None; SpRank = None; Fpi = Some 3.2 }: Cfb.SideValues)
+                      | Some v -> v.Home = Some({ Elo = None; SpRating = None; SpRank = None; Fpi = Some 3.2; Conference = Some "Sun Belt"; Ratings = ratingsOf None None None (Some 3.2) }: Cfb.SideValues)
                       | None -> false)
                   && Map.count o.ByEventId = 3
               | Error _ -> false)
@@ -11500,6 +11620,13 @@ let private cfbRows () =
             board attached [ ev "1" (side (vals "\"1830\"" "18.4" "22" "12.6")) (side "null") ]
             board attached [ ev "1" (side (vals "1830" "18.4" "22.5" "12.6")) (side "null") ]
             board attached [ ev "1" (side (vals "1830" "18.4" "-3" "12.6")) (side "null") ]
+            // the vendor's whole rows (2026-12-12): a side with no `conference` or no `ratings` key, a ratings object missing one of the six files, a file that is not an object, a conference that is not a string, and a file holding an array
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X" }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X", "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X", "ratings": { "elo": "x", "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": 7, "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X", "ratings": { "elo": null, "srs": null, "sp": { "a": [ 1 ] }, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
             board attached [ """{ "id": "espn:1", "sport": "cfb", "state": "pre", "home": {}, "away": {} }""" ]
             board attached [ ev "1" (side "null") (side "null"); ev "1" (side "null") (side "null") ]
             board """"cfbd": { "ok": true, "credit": "" }""" [ ev "1" (side "null") (side "null") ]
@@ -11551,7 +11678,83 @@ let private cfbRows () =
                   statRows (matchup o) g1 = [] && List.contains note (statNotes (matchup o) g1)))
           [ (ratingsBuilding, "Unavailable: College football ratings (the relay attached none to this board: building)")
             (Cfb.notServed, "Unavailable: College football ratings (the relay attached none to this board)") ]
-          [ (ratings, "Unavailable: College football ratings (the relay attached none to this board)") ] ]
+          [ (ratings, "Unavailable: College football ratings (the relay attached none to this board)") ]
+
+      // ── every rating field the relay forwards (2026-12-12): the six files, both sides, every leaf ───────────────────────────────────────────────────────────────────────────────�
+      // The rows are the SYNTHETIC ones (`test/fixtures/synthetic-ratings-rows.json`: the relay's measured key paths, invented values), so the oracle below is a JavaScript walk of the same file (`Fixtures.leafOracle`), not `VendorTree`.
+      Verify.check "Splits.cfbRatingsFor shows every leaf of the six files for both sides (77 rows: Elo 2, SRS 4, SP+ 27, FPI 12, CORE 9, WEPA 23, in that order), and each side's printed value equals the independent walk's for the same path, so a column can be neither swapped nor short"
+          (fun (homeJson: string, awayJson: string) ->
+              let g = game "2001" "Home U" "Away U" Sport.CFB
+              let sideOf (json: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": { "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": %s } }""" json
+              let o = overlayOf attached [ ev "2001" (sideOf (Fixtures.syntheticRatings "home")) (sideOf (Fixtures.syntheticRatings "away")) ]
+              match Splits.cfbRatingsFor o g with
+              | Splits.Ratings(src, files) ->
+                  let rows = [ for f in files do for sec in f.Sections do for r in sec.Rows -> f.Key + "." + r.Path, r ]
+                  let mine (pick: Splits.RatingRow -> string) = rows |> List.map (fun (path, r) -> path + "\t" + pick r) |> List.sort
+                  src = credit
+                  && (files |> List.map (fun f -> f.Key, f.Title, f.Sections |> List.sumBy (fun sec -> List.length sec.Rows)))
+                     = [ ("elo", "Elo", 2); ("srs", "SRS", 4); ("sp", "SP+", 27); ("fpi", "FPI", 12); ("core", "CORE", 9); ("wepa", "WEPA", 23) ]
+                  && mine (fun r -> r.Home) = (Fixtures.leafOracle homeJson |> Array.toList |> List.sort)
+                  && mine (fun r -> r.Away) = (Fixtures.leafOracle awayJson |> Array.toList |> List.sort)
+              | Splits.NoRatings -> false)
+          (Fixtures.syntheticRatings "home", Fixtures.syntheticRatings "away")
+          (Fixtures.syntheticRatings "away", Fixtures.syntheticRatings "home")
+
+      Verify.check "Splits.cfbRatingsFor pins the SP+ file's layout and three values by hand: the top-level values first (conference, ranking, rating, second order wins, sos), then the defense, defense havoc, offense and special teams objects, with a six-decimal number cut to three (-0.016544 is -0.017) and the vendor's null as `not sent`"
+          (fun (g: Desk.Game) ->
+              let sideOf (json: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": { "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": %s } }""" json
+              let o = overlayOf attached [ ev "2001" (sideOf (Fixtures.syntheticRatings "home")) (sideOf (Fixtures.syntheticRatings "away")) ]
+              match Splits.cfbRatingsFor o g with
+              | Splits.Ratings(_, files) ->
+                  match files |> List.tryFind (fun f -> f.Key = "sp") with
+                  | Some sp ->
+                      let rowsOf (heading: string) = sp.Sections |> List.find (fun sec -> sec.Heading = heading) |> fun sec -> sec.Rows
+                      (sp.Sections |> List.map (fun sec -> sec.Heading)) = [ ""; "defense"; "defense · havoc"; "offense"; "special teams" ]
+                      && (rowsOf "" |> List.map (fun r -> r.Label)) = [ "conference"; "ranking"; "rating"; "second order wins"; "sos" ]
+                      && (rowsOf "defense · havoc" |> List.map (fun r -> r.Label, r.Home)) = [ ("db", "-0.88"); ("front seven", "-0.51"); ("total", "-0.017") ]
+                      && (rowsOf "" |> List.find (fun r -> r.Label = "sos")).Home = "not sent"
+                  | None -> false
+              | Splits.NoRatings -> false)
+          (game "2001" "Home U" "Away U" Sport.CFB)
+          (game "2001" "Home U" "Away U" Sport.CBB)
+
+      Verify.check "Splits.cfbRatingsFor names each absence in its own words: a side the vendor has no team for says `not in the vendor's ratings` on every row, a side with a team but no row in a file says `no row in this file`, and a file that neither side has a row in is kept, with no rows (SRS here)"
+          (fun (o: Cfb.Overlay) ->
+              match Splits.cfbRatingsFor o g2 with
+              | Splits.Ratings(_, files) ->
+                  let rowsOf (key: string) = files |> List.find (fun f -> f.Key = key) |> fun f -> f.Sections |> List.collect (fun sec -> sec.Rows)
+                  let all = files |> List.collect (fun f -> f.Sections |> List.collect (fun sec -> sec.Rows))
+                  List.length files = 6
+                  && all |> List.forall (fun r -> r.Home = "not in the vendor's ratings")
+                  && (rowsOf "srs" = [])
+                  && (rowsOf "elo" |> List.map (fun r -> r.Path, r.Away)) = [ ("conference", "Sun Belt"); ("elo", "1500") ]
+                  && (files |> List.find (fun f -> f.Key = "core") |> fun f -> f.Sections = [])
+              | Splits.NoRatings -> false)
+          ratings
+          (overlayOf attached [ ev "1002" (side (vals "1830" "18.4" "22" "12.6")) (side (vals "1500" "-10.0" "110" "-8.5")) ])
+
+      Verify.check "Splits.cfbRatingsFor says `no row in this file` for a side with a team and no row where the other side has one (g1's SRS is null for both, so the rows come from a board whose away side holds an SRS row)"
+          (fun (srsAway: string) ->
+              let withSrs = sprintf """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": { "elo": null, "srs": %s, "sp": null, "fpi": null, "core": null, "wepa": null } }""" srsAway
+              let noSrs = """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }"""
+              let o = overlayOf attached [ ev "3001" (side noSrs) (side withSrs) ]
+              match Splits.cfbRatingsFor o (game "3001" "Charlotte" "Marshall" Sport.CFB) with
+              | Splits.Ratings(_, files) ->
+                  let srs = files |> List.find (fun f -> f.Key = "srs") |> fun f -> f.Sections |> List.collect (fun sec -> sec.Rows)
+                  (srs |> List.map (fun r -> r.Path, r.Home, r.Away))
+                  = [ ("conference", "no row in this file", "Sun Belt"); ("division", "no row in this file", "East"); ("ranking", "no row in this file", "12"); ("rating", "no row in this file", "-0.4") ]
+              | Splits.NoRatings -> false)
+          """{ "conference": "Sun Belt", "division": "East", "ranking": 12, "rating": -0.4 }"""
+          """{ "conference": "Sun Belt", "division": "East", "ranking": 12, "rating": -0.5 }"""
+
+      Verify.check "Splits.cfbRatingsFor says nothing where the headline block already says why or has nothing to add: no block, a block that attached nothing, a game the board does not list, a game of another sport, and a game whose two sides the vendor has no team for"
+          (fun (cases: (Cfb.Overlay * Desk.Game) list) -> cases |> List.forall (fun (o, g) -> Splits.cfbRatingsFor o g = Splits.NoRatings))
+          [ (Cfb.notServed, g1)
+            (ratingsBuilding, g1)
+            (ratings, gNotListed)
+            (ratings, gCbb)
+            (overlayOf attached [ ev "4001" (side "null") (side "null") ], game "4001" "A" "B" Sport.CFB) ]
+          [ (ratings, g1) ] ]
 
 let private collegeRows () =
     let cfbBody = Fixtures.collegeTable "cfb"
@@ -11595,14 +11798,15 @@ let private collegeRows () =
     let clashText (o: Clash.Outcome) = match o with Clash.Clash t -> Some t | _ -> None
     let noClash = Clash.NoClash "no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)"
     // a synthetic board in the relay's shape (field-relay-nba CONTRACTS.md, "The vendor's values"), as `cbbRows` builds one; the numbers are invented and say nothing about any team
-    let vals (conference: string) (rating: string) (rank: string) = sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
+    let vals (conference: string) (rating: string) (rank: string) = sprintf """{ "conference": %s, "netRating": %s, "netRank": %s, "adjusted": null }""" conference rating rank
     let side (poll: string) (cbbd: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "curatedRank": %s, "cbbd": %s }""" poll cbbd
     let ev (id: string) (home: string) (away: string) = sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cbb", "state": "pre", "home": %s, "away": %s }""" id id home away
     let attached = """"cbbd": { "ok": true, "season": 2027, "at": "2026-12-04T10:01:00.000Z", "source": "api.collegebasketballdata.com", "credit": "Data provided by CollegeBasketballData.com.", "sides": 6, "joined": 4 }"""
     let notAttached = """"cbbd": { "ok": false, "why": "ratings-429", "season": 2027 }"""
     let board (block: string) (games: string list) =
         sprintf """{ "sport": "cbb", "date": "2026-12-04", "games": [ %s ], "count": %d, "source": "espn-wc", %s, "ts": 1 }""" (String.concat ", " games) (List.length games) block
-    let overlayOf (block: string) (games: string list) = match Cbb.decode (board block games) with Ok o -> o | Error why -> failwith why
+    // As in the college football group: a board that does not decode is an overlay that says so, not an exception at construction
+    let overlayOf (block: string) (games: string list) = match Cbb.decode (board block games) with Ok o -> o | Error why -> { Cbb.notServed with Block = Cbb.NotAttached ("the test board did not decode: " + why) }
     // event 1: Duke ranked 3rd by the poll, the visitor unranked; event 2: the vendor has no team for the home side; event 3: the vendor has the teams but sent no rank and, for one, no conference
     let ratings =
         overlayOf attached

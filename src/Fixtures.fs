@@ -76,6 +76,7 @@ let paths =
       "fixtures/context-2026-12-03-nfl-subset.json"
       "fixtures/context-2026-12-04-cfb-subset.json"
       "fixtures/context-2026-12-04-cbb-subset.json"
+      "fixtures/synthetic-ratings-rows.json"
       "fixtures/standings-cfb-2026-12-04-subset.json"
       "fixtures/standings-cbb-2026-12-04-subset.json"
       "fixtures/summary-college-football-401869535-subset.json"
@@ -163,6 +164,19 @@ let collegeTable (key: string) : string =
     | "cfb" | "cbb" -> read (sprintf "fixtures/standings-%s-2026-12-04-subset.json" key)
     | other -> invalidArg "key" (sprintf "no college table fixture for %s" other)
 
+[<Emit("JSON.stringify(JSON.parse($0)[$1][$2])")>]
+let private pickJson (text: string) (side: string) (part: string) : string = Fable.Core.Util.jsNative
+
+/// The vendor's rating rows for one side of a game in the relay's shape, with INVENTED values (`scripts/make-synthetic-ratings-rows.mjs`; the file says why they are not a capture): `side` is "home" or
+/// "away". `syntheticAdjusted` is the `/ratings/adjusted` row (a college basketball side's `adjusted`); `syntheticRatings` is the six college football files (a side's `ratings`). Each is JSON text.
+let syntheticAdjusted (side: string) : string = pickJson (read "fixtures/synthetic-ratings-rows.json") side "adjusted"
+let syntheticRatings (side: string) : string = pickJson (read "fixtures/synthetic-ratings-rows.json") side "ratings"
+
+/// The independent oracle for those rows: every leaf of one of them as `path<TAB>printed`, found by a JavaScript walk that does not use `VendorTree` (a number printed with at most three decimals and
+/// trailing zeros dropped, null as `not sent`, a string as it is), in the order the JSON gives them.
+[<Emit("(function (t) { var out = []; (function w(o, p) { Object.keys(o).forEach(function (k) { var v = o[k], q = p ? p + '.' + k : k; if (v !== null && typeof v === 'object') w(v, q); else out.push(q + '\\t' + (v === null ? 'not sent' : typeof v === 'number' ? (function (s) { s = s.indexOf('.') >= 0 ? s.replace(/0+$/, '').replace(/\\.$/, '') : s; return s === '-0' ? '0' : s })(v.toFixed(3)) : String(v))) }) })(JSON.parse(t), ''); return out })($0)")>]
+let leafOracle (json: string) : string[] = Fable.Core.Util.jsNative
+
 /// ESPN's match summary for one game, as the relay served it on 2026-12-03 (`/espn-summary/sports/<sport>/<league>/summary?event=<id>`, captured on a runner, `outbox/captures/20261203T2106Z/summary-<name>.json`),
 /// cut to the three top-level keys `EspnSummary` reads (`header`, `lastFiveGames`, `seasonseries`), each KEPT VERBATIM and every other key dropped; a key the capture does not have is not here either. `name` is
 /// "<league>-<event>": nfl-401873096 (Chiefs at Rams, scheduled: lastFiveGames, no seasonseries), nfl-401873094 and nfl-401873086 (finished: neither), eng.1-401878749 (Spurs v Fulham) and ten more soccer games;
@@ -232,7 +246,7 @@ let statsapiSchedule () : string = read "data/statsapi-schedule-2026-06-29.json"
 /// real games array rather than by hand, so the nested test runs on the same
 /// real data as the flat one and cannot quietly diverge from it.
 [<Emit("JSON.stringify({ dates: [ { games: JSON.parse($0).games } ] })")>]
-let private nestGames (json: string) : string = jsNative
+let private nestGames (json: string) : string = Fable.Core.Util.jsNative
 
 let statsapiNested () : string = nestGames (statsapiSchedule ())
 

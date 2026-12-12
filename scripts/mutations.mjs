@@ -5993,8 +5993,8 @@ export const MUTATIONS = [
   "id": "tonight-cbb-fractional-rank-truncated",
   "file": "src/Cbb.fs",
   "claim": "a fractional net rank is truncated to a whole one instead of refused",
-  "find": "          NetRank = get.Required.Field \"netRank\" (Decode.option LiveFeed.wholeScore) })",
-  "replace": "          NetRank = get.Required.Field \"netRank\" (Decode.option (Decode.float |> Decode.map int)) })",
+  "find": "          NetRank = get.Required.Field \"netRank\" (Decode.option LiveFeed.wholeScore)\n",
+  "replace": "          NetRank = get.Required.Field \"netRank\" (Decode.option (Decode.float |> Decode.map int))\n",
   "caughtBy": "Cbb.decode refuses",
   "origin": "field-tonight"
  },
@@ -10324,6 +10324,213 @@ export const MUTATIONS = [
   "find": "(game.Home, game.HomeTeamId) (game.Away, game.AwayTeamId)",
   "replace": "(game.Home, None) (game.Away, None)",
   "caughtBy": "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away`",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-null-leaf-refused",
+  "file": "src/VendorTree.fs",
+  "claim": "a null the vendor sent is a leaf (not sent), not a refusal of the whole row",
+  "find": "              Decode.nil (Value NotSent)\n",
+  "replace": "",
+  "caughtBy": "VendorTree.decode walks a vendor row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-boolean-refused",
+  "file": "src/VendorTree.fs",
+  "claim": "a boolean the relay forwards is a leaf, not a refusal of the whole row",
+  "find": "              Decode.bool |> Decode.map (Flag >> Value)\n",
+  "replace": "",
+  "caughtBy": "VendorTree.decode walks a vendor row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-path-loses-parents",
+  "file": "src/VendorTree.fs",
+  "claim": "a leaf's path keeps every object above it",
+  "find": "flatten (prefix @ [ key ]) inner",
+  "replace": "flatten [ key ] inner",
+  "caughtBy": "VendorTree.decode walks a vendor row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-number-four-decimals",
+  "file": "src/VendorTree.fs",
+  "claim": "a vendor number is printed with at most three decimals",
+  "find": "n.ToString(\"F3\")",
+  "replace": "n.ToString(\"F4\")",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-number-negative-zero",
+  "file": "src/VendorTree.fs",
+  "claim": "a number that rounds to zero is printed 0, never -0",
+  "find": "if trimmed = \"-0\" then \"0\" else trimmed",
+  "replace": "trimmed",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-number-keeps-zeros",
+  "file": "src/VendorTree.fs",
+  "claim": "trailing zeros of a printed number are dropped",
+  "find": "fixedThree.TrimEnd('0').TrimEnd('.')",
+  "replace": "fixedThree",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-words-not-split",
+  "file": "src/VendorTree.fs",
+  "claim": "a camelCase key is read as separate words",
+  "find": "if i > 0 && System.Char.IsUpper c && not (System.Char.IsUpper key.[i - 1])",
+  "replace": "if false && System.Char.IsUpper c && not (System.Char.IsUpper key.[i - 1])",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-null-printed-blank",
+  "file": "src/VendorTree.fs",
+  "claim": "the vendor's null is printed as not sent, never blank",
+  "find": "    | NotSent -> \"not sent\"",
+  "replace": "    | NotSent -> \"\"",
+  "caughtBy": "Splits.cfbRatingsFor",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-adjusted-key-optional",
+  "file": "src/Cbb.fs",
+  "claim": "a cbbd object with no adjusted key is refused, not read as no row",
+  "find": "Adjusted = get.Required.Field \"adjusted\" (Decode.option VendorTree.decode) })",
+  "replace": "Adjusted = (get.Optional.Field \"adjusted\" (Decode.option VendorTree.decode) |> Option.flatten) })",
+  "caughtBy": "Cbb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-adjusted-row-dropped",
+  "file": "src/Cbb.fs",
+  "claim": "the vendor's adjusted row is kept on the side, not discarded",
+  "find": "Adjusted = get.Required.Field \"adjusted\" (Decode.option VendorTree.decode) })",
+  "replace": "Adjusted = None })",
+  "caughtBy": "Cbb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-ratings-key-optional",
+  "file": "src/Cfb.fs",
+  "claim": "a cfbd object with no ratings key is refused, not read as six empty files",
+  "find": "Ratings = get.Required.Field \"ratings\" ratings })",
+  "replace": "Ratings = (get.Optional.Field \"ratings\" ratings |> Option.defaultValue { Elo = None; Srs = None; Sp = None; Fpi = None; Core = None; Wepa = None }) })",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-wepa-file-key-optional",
+  "file": "src/Cfb.fs",
+  "claim": "a ratings object missing the wepa file is refused",
+  "find": "Wepa = get.Required.Field \"wepa\" (Decode.option VendorTree.decode) })",
+  "replace": "Wepa = get.Optional.Field \"wepa\" VendorTree.decode })",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-wepa-read-from-sp",
+  "file": "src/Cfb.fs",
+  "claim": "the wepa file is read from its own key",
+  "find": "Wepa = get.Required.Field \"wepa\" (Decode.option VendorTree.decode) })",
+  "replace": "Wepa = get.Required.Field \"sp\" (Decode.option VendorTree.decode) })",
+  "caughtBy": "Cfb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-conference-dropped",
+  "file": "src/Cfb.fs",
+  "claim": "the team table's conference is kept on the side",
+  "find": "Conference = get.Required.Field \"conference\" (Decode.option words)",
+  "replace": "Conference = None",
+  "caughtBy": "Cfb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-away-only-paths-dropped",
+  "file": "src/Splits.fs",
+  "claim": "a path only the visitor's row has still gets a row",
+  "find": "let paths = pathsOf home @ (pathsOf away |> List.filter (fun p -> not (List.contains p (pathsOf home)))) |> List.distinct",
+  "replace": "let paths = pathsOf home |> List.distinct",
+  "caughtBy": "Splits.ratingFile groups",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-label-is-the-path",
+  "file": "src/Splits.fs",
+  "claim": "a row is labelled by its key read as words",
+  "find": "Label = VendorTree.words (List.last path)",
+  "replace": "Label = VendorTree.pathText path",
+  "caughtBy": "Splits.cbbRatingsFor shows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "each side's value sits in its own column",
+  "find": "          Home = cell home homeAbsent path\n          Away = cell away awayAbsent path }",
+  "replace": "          Home = cell away awayAbsent path\n          Away = cell home homeAbsent path }",
+  "caughtBy": "Splits.cbbRatingsFor shows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-missing-path-blank",
+  "file": "src/Splits.fs",
+  "claim": "a path one side lacks says so",
+  "find": " | None -> \"not in this row\"",
+  "replace": " | None -> \"\"",
+  "caughtBy": "Splits.ratingFile groups",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cbb-absences-merged",
+  "file": "src/Splits.fs",
+  "claim": "no row in a file and no vendor team are said differently",
+  "find": "let absent (s: Cbb.Side) = if Option.isNone s.Values then \"not in the vendor's ratings\" else \"no row in this file\"",
+  "replace": "let absent (s: Cbb.Side) = \"not in the vendor's ratings\"",
+  "caughtBy": "Splits.cbbRatingsFor reads a side whose",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cfb-srs-reads-sp",
+  "file": "src/Splits.fs",
+  "claim": "the SRS file shows the SRS row",
+  "find": "file \"srs\" \"SRS\" (fun r -> r.Srs)",
+  "replace": "file \"srs\" \"SRS\" (fun r -> r.Sp)",
+  "caughtBy": "Splits.cfbRatingsFor shows every leaf",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cfb-shown-with-no-team",
+  "file": "src/Splits.fs",
+  "claim": "a game whose two sides the vendor has no team for gets no all-fields block",
+  "find": "        | Cfb.Attached(credit, _), Some v when Option.isSome v.Home || Option.isSome v.Away ->",
+  "replace": "        | Cfb.Attached(credit, _), Some v ->",
+  "caughtBy": "Splits.cfbRatingsFor says nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cbb-shown-with-no-team",
+  "file": "src/Splits.fs",
+  "claim": "a basketball game whose two sides the vendor has no team for gets no all-fields block",
+  "find": "            if Option.isNone v.Home.Values && Option.isNone v.Away.Values then\n                NoRatings\n            else\n",
+  "replace": "            if false then\n                NoRatings\n            else\n",
+  "caughtBy": "Splits.cbbRatingsFor says nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-sections-not-grouped",
+  "file": "src/Splits.fs",
+  "claim": "a file groups its rows by the object they sit in",
+  "find": "    let parents = paths |> List.map (fun p -> List.take (List.length p - 1) p) |> List.distinct",
+  "replace": "    let parents = [ [] ]",
+  "caughtBy": "Splits.ratingFile groups",
   "origin": "field-tonight"
  }
 ]

@@ -82,6 +82,8 @@ const serve = () => new Promise(resolve => {
 
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
+// the vendor's rating rows in the relay's shape with INVENTED values on the measured key paths (scripts/make-synthetic-ratings-rows.mjs; test/fixtures/synthetic-ratings-rows.json says why they are not a capture)
+const SYN = JSON.parse(fx('synthetic-ratings-rows.json'))
 
 const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
   const seen = []
@@ -1594,7 +1596,8 @@ const main = async () => {
   {
     const board = (cbbd, games) => ({ sport: 'cbb', date: DAY, games, count: games.length, source: 'espn-wc', ...(cbbd ? { cbbd } : {}), ts: 1 })
     const side = (poll, vals, attached = true, colours = null) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, ...(attached ? { cbbd: vals } : {}), ...(colours ?? {}) })
-    const v = (conference, netRating, netRank) => ({ conference, netRating, netRank })
+    // `adjusted: null` here: this section is about which cards are drawn and their values line; the vendor's whole row is shown by section AO
+    const v = (conference, netRating, netRank) => ({ conference, netRating, netRank, adjusted: null })
     const ev = (id, home, away) => ({ id: `espn:${id}`, espnEventId: id, sport: 'cbb', league: 'NCAAM', state: 'pre', periodLabel: 'NS', home, away })
     const attached = { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 8, joined: 6 }
     const games = [
@@ -2251,18 +2254,24 @@ const main = async () => {
     const cfbBody = fx('context-2026-12-04-cfb-subset.json'), cbbBody = fx('context-2026-12-04-cbb-subset.json')
     const board = (() => {
       const side = (poll, vals) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, cbbd: vals })
-      const v = (conference, netRating, netRank) => ({ conference, netRating, netRank })
+      const v = (conference, netRating, netRank, adjusted = null) => ({ conference, netRating, netRank, adjusted })
       const ev = (id, home, away) => ({ id: `espn:${id}`, espnEventId: id, sport: 'cbb', league: 'NCAAM', state: 'pre', periodLabel: 'NS', home, away })
       const attached = { ok: true, season: 2027, at: '2026-12-04T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 4, joined: 4 }
-      const games = [ev('401909569', side(3, v('ACC', 26.1, 4)), side(99, v('Ivy', -3.4, 210))), ev('401926079', side(99, v('Big East', 0, 200)), side(99, v('Big East', 0, 201)))]
+      // Duke at home to Harvard carries the vendor's whole adjusted row (the synthetic one: home and away rows differ in every value); Prairie View's game carries none, so its Dossier shows `no row in this file`
+      const games = [ev('401909569', side(3, v('ACC', 26.1, 4, SYN.home.adjusted)), side(99, v('Ivy', -3.4, 210, SYN.away.adjusted))), ev('401926079', side(99, v('Big East', 0, 200)), side(99, v('Big East', 0, 201)))]
       return JSON.stringify({ sport: 'cbb', date: DAY4, games, count: games.length, source: 'espn-wc', cbbd: attached, ts: 1 })
     })()
     // The college football board the relay served on 2026-12-04, byte for byte (scripts/capture-cfb-board.mjs, capture-cfb-board.yml run 47433044523): five games, ten sides, all ten with the vendor's values. It replaces an
     // invented one-game board, so this block now renders numbers the relay actually served, including an SP+ that is a whole number (15) and an FPI with three decimals (4.445). One day of one board, kept by the owner's ruling
     // (outbox/cc-session-2026-12-04-cfb-board-capture.md). The EXPECTED rows are computed here from the board's own numbers and the context capture's names by a formatter written for this block (Elo whole, SP+ and FPI signed to
     // one decimal, rank with a hash), not copied from what the page drew; the home and away order is checked against the context capture's own team ids.
-    const cfbBoard = readFileSync(join(ROOT, 'outbox', 'captures', 'cfb-board-2026-12-04.json'), 'utf8')
-    const realBoard = JSON.parse(cfbBoard)
+    const capturedCfbBoard = readFileSync(join(ROOT, 'outbox', 'captures', 'cfb-board-2026-12-04.json'), 'utf8')
+    const realBoard = JSON.parse(capturedCfbBoard)
+    // The capture predates the relay's change of 2026-12-12 (each side's `conference` and six `ratings` files, whole), so it holds the four numbers per side and nothing else, and the page now REQUIRES the two new keys.
+    // The board the page is given is therefore the capture, byte for byte in every value it has, PLUS those two keys on each side with the SYNTHETIC rows (home side gets the synthetic home rows, away the away rows).
+    // The expected rows of the four-number blocks are still read from `realBoard`; the all-fields blocks are checked against `SYN`. No real capture of the new keys is committed: scripts/make-synthetic-ratings-rows.mjs says why.
+    const withRatings = (cfbd, which) => cfbd === null ? null : { ...cfbd, conference: SYN[which].ratings.sp.conference, ratings: SYN[which].ratings }
+    const cfbBoard = JSON.stringify({ ...realBoard, games: realBoard.games.map(g => ({ ...g, home: { ...g.home, cfbd: withRatings(g.home.cfbd, 'home') }, away: { ...g.away, cfbd: withRatings(g.away.cfbd, 'away') } })) })
     const cfbCtxGames = (() => { const c = JSON.parse(cfbBody); return [...c.games.regular, ...c.games.postseason] })()
     const whole = n => n.toFixed(0), signed = n => (n >= 0 ? '+' : '') + n.toFixed(1), hashed = n => '#' + n
     const cfbWant = g => {
@@ -2288,6 +2297,27 @@ const main = async () => {
     const asks = (P, path) => P.seen.filter(u => new URL(u).pathname === path).length
     const STAND_SRC = 'Source: ESPN standings, season to date', POINTS_SRC = 'Source: ESPN standings, season to date; points per game played, 1 is the most scored and the fewest allowed'
 
+    // ── every rating field (2026-12-12): the oracle for the all-fields blocks. It is written HERE, in JavaScript, from the synthetic rows: it does not call the page, the F# or `Fixtures.leafOracle`. The rule it states is the
+    // page's own: every leaf of each vendor file, grouped by the object it sits in in the order each object is first met (home side's paths first, then any only the visitor has), a number with at most three decimals, null as `not sent`.
+    const printed = v => v === null ? 'not sent' : typeof v === 'number' ? (t => t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t)(v.toFixed(3)).replace(/^-0$/, '0') : String(v)
+    const leavesOf = (o, p = []) => Object.entries(o).flatMap(([k, v]) => v !== null && typeof v === 'object' ? leavesOf(v, [...p, k]) : [[[...p, k], v]])
+    const sameSet = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort())
+    const asWords = k => k.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+    const fileRows = (home, away) => {
+      const h = home ? leavesOf(home) : [], a = away ? leavesOf(away) : []
+      const paths = [...h.map(([p]) => p.join('.')), ...a.map(([p]) => p.join('.')).filter(p => !h.some(([q]) => q.join('.') === p))]
+      const cell = (leaves, p) => leaves.find(([q]) => q.join('.') === p)?.[1]
+      const parentOf = p => p.split('.').slice(0, -1).join('.')
+      const parents = [...new Set(paths.map(parentOf))]
+      return parents.flatMap(par => [...(par === '' ? [] : [[par.split('.').map(asWords).join(' · ')]]), ...paths.filter(p => parentOf(p) === par).map(p => [asWords(p.split('.').pop()), home ? (cell(h, p) === undefined ? 'not in this row' : printed(cell(h, p))) : 'X', away ? (cell(a, p) === undefined ? 'not in this row' : printed(cell(a, p))) : 'X'])])
+    }
+    const readAll = (P, id) => P.page.evaluate(testId => {
+      const b = document.querySelector(`#inspector-drawer [data-testid="${testId}"]`)
+      if (!b) return null
+      return { title: b.querySelector('h3')?.textContent ?? '', source: b.querySelector('.dossier__source')?.textContent ?? '',
+        files: [...b.querySelectorAll('details')].map(d => ({ id: d.getAttribute('data-testid'), open: d.hasAttribute('open'), title: d.querySelector('summary .dossier__file-title')?.textContent ?? '', count: d.querySelector('summary .dossier__count')?.textContent ?? '',
+          rows: [...d.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), paths: [...d.querySelectorAll('tr[data-path]')].map(tr => tr.getAttribute('data-path')),
+          tips: [...d.querySelectorAll('tr[data-path] > th')].map(th => th.getAttribute('title')), overflow: d.querySelector('table') ? d.querySelector('table').scrollWidth > d.clientWidth + 1 : false })) } }, id)
     const jax = await opened(CFBID, cfbBody, { cfb: cfbBoard }); const jb = await readBlocks(jax)
     check('CFB Dossier: In the standings gives Liberty 11-1 and Jax State 9-3 with the home, away, conference and AP Top 25 records and the streak, credited to ESPN',
       jb.open && jb.standings?.title === 'In the standings' && JSON.stringify(jb.standings?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Record', '11-1', '9-3'], ['Home', '6-0', '6-0'], ['Away', '5-1', '3-3'], ['vs Conference', '8-0', '7-1'], ['vs AP Top 25', '0-0', '0-0'], ['Streak', 'W11', 'W2']])
@@ -2305,6 +2335,42 @@ const main = async () => {
       JSON.stringify({ drawn: cfbAll, want: realBoard.games.map(g => cfbWant(g).dossier) }))
     check('a football Dossier draws no basketball ratings block and no note about one, asks for the football board once for the viewed day, the football table once and the basketball table (6.1 MB) not at all, and the page has no error',
       jb.ratings === null && jb.ratingsNote === '' && jax.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cfb') && u.includes(`date=${DAY4}`)).length === 1 && asks(jax, CFB_ROUTE) === 1 && asks(jax, CBB_ROUTE) === 0 && jax.errors.length === 0, JSON.stringify({ ratings: jb.ratings, note: jb.ratingsNote, cfb: asks(jax, CFB_ROUTE), cbb: asks(jax, CBB_ROUTE), errors: jax.errors }))
+    // The all-fields block of the football Dossier (Liberty at home, so the synthetic HOME rows are Liberty's and the AWAY rows Jax State's)
+    const FILES = [['elo', 'Elo'], ['srs', 'SRS'], ['sp', 'SP+'], ['fpi', 'FPI'], ['core', 'CORE'], ['wepa', 'WEPA']]
+    const allCfb = await readAll(jax, 'dossier-cfb-ratings-all')
+    const wantCfb = FILES.map(([k]) => [['', 'Liberty', 'Jax State'], ...fileRows(SYN.home.ratings[k], SYN.away.ratings[k])])
+    check('CFB Dossier, every field: under the four headline rows a "Ratings, every field" block holds the six vendor files in order (Elo, SRS, SP+, FPI, CORE, WEPA), each open, with its count (2, 4, 27, 12, 9, 23 values) and the credit line',
+      allCfb !== null && allCfb.title === 'Ratings, every field' && allCfb.source === 'Source: Data provided by CollegeFootballData.com.'
+        && JSON.stringify(allCfb.files.map(f => [f.id, f.title, f.count, f.open])) === JSON.stringify(FILES.map(([k, t], i) => [`dossier-cfb-ratings-all-${k}`, t, `${[2, 4, 27, 12, 9, 23][i]} values`, true])), JSON.stringify(allCfb?.files?.map(f => [f.id, f.title, f.count, f.open])))
+    check('CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), each number with at most three decimals, null as "not sent", in the order the oracle derives from the rows (77 rows in all)',
+      allCfb !== null && JSON.stringify(allCfb.files.map(f => f.rows)) === JSON.stringify(wantCfb) && allCfb.files.reduce((n, f) => n + f.paths.length, 0) === 77,
+      JSON.stringify(allCfb?.files?.map((f, i) => JSON.stringify(f.rows) === JSON.stringify(wantCfb[i]) ? 'same' : { got: f.rows.slice(0, 6), want: wantCfb[i].slice(0, 6) })))
+    check('CFB Dossier, every field: each row carries its exact vendor path (file.path) and shows it as a tooltip, so a label read as words is never the only trace of the key',
+      allCfb !== null && allCfb.files.every((f, i) => { const k = FILES[i][0], want = leavesOf(SYN.home.ratings[k]).map(([p]) => p.join('.')); return sameSet(f.paths, want.map(p => `${k}.${p}`)) && sameSet(f.tips, want) }),
+      JSON.stringify(allCfb?.files?.map(f => [f.paths.length, f.tips.length])))
+    check('CFB Dossier, every field: no cell is blank, "-0", NaN, undefined or null, and no table overflows its block',
+      allCfb !== null && allCfb.files.every(f => !f.overflow && f.rows.every(r => r.every(c => c !== '' || r === f.rows[0]) && r.every(c => !/^-0$|NaN|undefined|null/.test(c)))), JSON.stringify(allCfb?.files?.map(f => f.overflow)))
+    // the same block on a phone: at 390 px a long label or a vendor string wraps inside its cell (`overflow-wrap: anywhere`, `table-layout: fixed`) and no file's table, nor the drawer, grows wider than its block.
+    // Added because the overflow check above ran only at the desktop width, where a mutation making every cell `nowrap` still fit (rc-all-cells-nowrap SURVIVED, 2026-12-12).
+    await jax.page.setViewportSize({ width: 390, height: 844 })
+    await jax.page.waitForTimeout(300)
+    const narrow = await readAll(jax, 'dossier-cfb-ratings-all')
+    const drawerWide = await jax.page.evaluate(() => { const d = document.getElementById('inspector-drawer'); return d.scrollWidth > d.clientWidth + 1 })
+    await jax.page.setViewportSize({ width: 1280, height: 1600 })
+    await jax.page.waitForTimeout(300)
+    check('CFB Dossier, every field, at 390 px: no file\'s table is wider than its block and the drawer does not scroll sideways (a long label or a vendor string wraps inside its cell)',
+      narrow !== null && narrow.files.length === 6 && narrow.files.every(f => !f.overflow) && drawerWide === false, JSON.stringify({ tables: narrow?.files?.map(f => f.overflow), drawerWide }))
+    const spSel = '#inspector-drawer [data-testid="dossier-cfb-ratings-all-sp"]'
+    const visibleRows = sel => jax.page.locator(`${sel} tr[data-path]`).first().isVisible()
+    const before = [await visibleRows(spSel), await visibleRows('#inspector-drawer [data-testid="dossier-cfb-ratings-all-wepa"]')]
+    await jax.page.click(`${spSel} summary`)
+    const collapsed = [await visibleRows(spSel), await visibleRows('#inspector-drawer [data-testid="dossier-cfb-ratings-all-wepa"]'), await jax.page.locator(spSel).evaluate(d => d.hasAttribute('open'))]
+    await jax.page.click(`${spSel} summary`)
+    const reopened = [await visibleRows(spSel), await jax.page.locator(spSel).evaluate(d => d.hasAttribute('open'))]
+    check('CFB Dossier, every field: clicking a file\'s heading collapses that file alone (its rows go, the others stay) and clicking again opens it',
+      before[0] === true && before[1] === true && collapsed[0] === false && collapsed[1] === true && collapsed[2] === false && reopened[0] === true && reopened[1] === true, JSON.stringify({ before, collapsed, reopened }))
+    check('a football Dossier draws no basketball all-fields block',
+      (await readAll(jax, 'dossier-cbb-ratings-all')) === null, 'a basketball block on a football game')
     await jax.page.close()
 
     const duke = await opened(CBBID, cbbBody, { cbb: board }); const db = await readBlocks(duke)
@@ -2318,6 +2384,15 @@ const main = async () => {
       JSON.stringify(db.points?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Points for / game', '83.38 (#2 of 12)', '65.30 (#11 of 12)'], ['Points against / game', '65.88 (#2 of 12)', '65.90 (#3 of 12)']]) && db.points?.source === POINTS_SRC && db.pointsNote === '', JSON.stringify({ block: db.points, note: db.pointsNote }))
     check('a basketball slate asks for the board once and the basketball table once, never the football table, and the page has no error',
       duke.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cbb')).length === 1 && asks(duke, CBB_ROUTE) === 1 && asks(duke, CFB_ROUTE) === 0 && duke.errors.length === 0, JSON.stringify({ boards: duke.seen.filter(u => u.includes('/v2/games')), cbb: asks(duke, CBB_ROUTE), cfb: asks(duke, CFB_ROUTE), errors: duke.errors }))
+    const allCbb = await readAll(duke, 'dossier-cbb-ratings-all')
+    const wantCbb = [['', 'Duke', 'Harvard'], ...fileRows(SYN.home.adjusted, SYN.away.adjusted)]
+    check('CBB Dossier, every field: a "Ratings, every field" block holds the vendor\'s /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (the top-level values, then the rankings under their own heading), the exact path on each row and the credit line',
+      allCbb !== null && allCbb.title === 'Ratings, every field' && allCbb.source === 'Source: Data provided by CollegeBasketballData.com.' && allCbb.files.length === 1
+        && allCbb.files[0].id === 'dossier-cbb-ratings-all-adjusted' && allCbb.files[0].title === 'Adjusted' && allCbb.files[0].count === '7 values' && allCbb.files[0].open === true
+        && JSON.stringify(allCbb.files[0].rows) === JSON.stringify(wantCbb) && sameSet(allCbb.files[0].paths, leavesOf(SYN.home.adjusted).map(([p]) => `adjusted.${p.join('.')}`)) && sameSet(allCbb.files[0].tips, leavesOf(SYN.home.adjusted).map(([p]) => p.join('.'))),
+      JSON.stringify({ got: allCbb?.files?.[0]?.rows, want: wantCbb }))
+    check('CBB Dossier, every field: the basketball block draws no football all-fields block',
+      (await readAll(duke, 'dossier-cfb-ratings-all')) === null, 'a football block on a basketball game')
     await duke.page.close()
 
     // Jarvis Chrstn (ESPN team id 2299), the visitor at Prairie View, is not in the 12-team basketball table: the gap is named in words, per block, and the ratings (which the board does list) still draw
@@ -2325,6 +2400,9 @@ const main = async () => {
     check('a team the table does not hold is named in both ESPN blocks and nothing is guessed in its place, while the ratings block (the board lists this game) still draws',
       pb.standings === null && pb.points === null && pb.standingsNote === 'College standings unavailable: College standings (Jarvis Chrstn (team id 2299) is not in the table)'
         && pb.pointsNote === 'Points per game unavailable: Points per game (Jarvis Chrstn (team id 2299) is not in the table)' && pb.ratings?.title === 'Ratings and poll' && pv.errors.length === 0, JSON.stringify({ standings: pb.standingsNote, points: pb.pointsNote, ratings: pb.ratings?.title, errors: pv.errors }))
+    const allPv = await readAll(pv, 'dossier-cbb-ratings-all')
+    check('CBB Dossier, every field: a game whose two sides the vendor lists but whose /ratings/adjusted file holds no row for either keeps the block and says so in its heading ("no row for either side"), draws no table, and still carries the credit line',
+      allPv !== null && allPv.files.length === 1 && allPv.files[0].count === 'no row for either side' && allPv.files[0].rows.length === 0 && allPv.source === 'Source: Data provided by CollegeBasketballData.com.', JSON.stringify(allPv))
     await pv.page.close()
 
     // ESPN's match summary for the college games (the same Last five games and Head to head blocks, the two captures `probe-college` read on 2026-12-04, answered by the mock's /espn-summary route under the

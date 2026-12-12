@@ -186,6 +186,51 @@ let private splitsBlock (panel: HTMLElement) (g: Game) (title: string) (testId: 
         panel.appendChild note |> ignore
     | Splits.NotApplicable -> ()
 
+/// Every field of the vendor's rating rows (`Splits.cbbRatingsFor`, `Splits.cfbRatingsFor`), under the headline rows: one collapsible table per vendor file, open, each value on a row whose label is the
+/// vendor's key read as words and whose exact path is on the row (`data-path`) and in its tooltip. Nothing is marked, ordered or compared; the credit line closes the block.
+let private ratingsBlock (panel: HTMLElement) (g: Game) (title: string) (testId: string) (outcome: Splits.Ratings) =
+    match outcome with
+    | Splits.Ratings(source, files) ->
+        let block = el "div" "dossier__block dossier__ratings" ""
+        block.setAttribute ("data-testid", testId)
+        block.appendChild (el "h3" "dossier__h" title) |> ignore
+        for f in files do
+            let details = el "details" "dossier__file" ""
+            details.setAttribute ("open", "")
+            details.setAttribute ("data-testid", testId + "-" + f.Key)
+            let count = f.Sections |> List.sumBy (fun sec -> List.length sec.Rows)
+            let summary = el "summary" "" ""
+            summary.appendChild (el "span" "dossier__file-title" f.Title) |> ignore
+            summary.appendChild (el "span" "dossier__count" (if count = 0 then "no row for either side" else sprintf "%d values" count)) |> ignore
+            details.appendChild summary |> ignore
+            let table = el "table" "dossier__splits-table dossier__ratings-table" ""
+            let head = el "tr" "" ""
+            head.appendChild (el "th" "" "") |> ignore
+            head.appendChild (el "th" "" g.Home) |> ignore
+            head.appendChild (el "th" "" g.Away) |> ignore
+            table.appendChild head |> ignore
+            for sec in f.Sections do
+                if sec.Heading <> "" then
+                    let sub = el "tr" "dossier__sub" ""
+                    let th = el "th" "" sec.Heading
+                    th.setAttribute ("colspan", "3")
+                    sub.appendChild th |> ignore
+                    table.appendChild sub |> ignore
+                for r in sec.Rows do
+                    let tr = el "tr" "" ""
+                    tr.setAttribute ("data-path", f.Key + "." + r.Path)
+                    let label = el "th" "" r.Label
+                    label.setAttribute ("title", r.Path)
+                    tr.appendChild label |> ignore
+                    tr.appendChild (el "td" "" r.Home) |> ignore
+                    tr.appendChild (el "td" "" r.Away) |> ignore
+                    table.appendChild tr |> ignore
+            if count > 0 then details.appendChild table |> ignore
+            block.appendChild details |> ignore
+        block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
+        panel.appendChild block |> ignore
+    | Splits.NoRatings -> ()
+
 /// The head-to-head: ESPN's own sentence, then its meetings newest first, one line each. A game whose summary has none says so, in words.
 let private meetingsBlock (panel: HTMLElement) (outcome: Splits.Meetings) =
     match outcome with
@@ -243,6 +288,8 @@ let private overviewTab (g: Game) : HTMLElement =
     splitsBlock panel g "Key players" "dossier-epl-players" "dossier-epl-players-cannot" "Premier League key players unavailable: " (Splits.eplPlayersFor (ctx.Fpl ()) (ctx.Soccer ()) g)
     splitsBlock panel g "Ratings and poll" "dossier-cbb-ratings" "dossier-cbb-ratings-cannot" "College basketball ratings unavailable: " (Splits.cbbValuesFor (ctx.Cbb ()) g)
     splitsBlock panel g "Ratings" "dossier-cfb-ratings" "dossier-cfb-ratings-cannot" "College football ratings unavailable: " (Splits.cfbValuesFor (ctx.Cfb ()) g)
+    ratingsBlock panel g "Ratings, every field" "dossier-cbb-ratings-all" (Splits.cbbRatingsFor (ctx.Cbb ()) g)
+    ratingsBlock panel g "Ratings, every field" "dossier-cfb-ratings-all" (Splits.cfbRatingsFor (ctx.Cfb ()) g)
     splitsBlock panel g "Points per game" "dossier-college-points" "dossier-college-points-cannot" "Points per game unavailable: " (Splits.collegePointsFor (ctx.College ()) g)
     splitsBlock panel g "In the standings" "dossier-college-standings" "dossier-college-standings-cannot" "College standings unavailable: " (Splits.collegeStandingsFor (ctx.College ()) g)
     splitsBlock panel g "In the standings" "dossier-standings" "dossier-standings-cannot" "Standings unavailable: " (Splits.standingsFor ctx.Standings g.Sport g.Home g.Away)

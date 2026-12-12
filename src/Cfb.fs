@@ -7,21 +7,35 @@ open Desk
 //
 // WHAT THIS READS. The relay's `GET /v2/games?sport=cfb&date=<ET day>` (field-relay-nba CONTRACTS.md, "GET /v2/games?sport=cfb — the vendor's values on each side"): per side the vendor's
 // (CollegeFootballData.com) Elo, SP+ rating, SP+ rank and FPI, forwarded AS SENT by the relay, which does the join; and an envelope block `cfbd` saying whether the values were attached and the
-// credit line the vendor's terms ask to be shown beside them. This page never reads the vendor, never holds a key, and shows no other vendor field. It is `Cbb.fs`'s sibling and is written the
+// credit line the vendor's terms ask to be shown beside them. Since 2026-12-12 (the owner: "every field in /ratings/adjusted and the CFBD ratings files. we want it all.") the side also carries the team table's
+// conference and the six rating files' rows whole (`ratings`), which `VendorTree` walks to leaves and the Dossier shows. This page never reads the vendor and never holds a key. It is `Cbb.fs`'s sibling and is written the
 // same way on purpose (so the two boards fail the same way), with ONE difference: the page DRAWS every CFB game, so there is no `applyToSlate` here and nothing in this module can hide a card.
 //
 // WHAT IT DECIDES, all in pure code the Suite exercises:
 //   - `decode`: the board into an `Overlay`. A shape the relay's contract does not allow is an ERROR that says so, never a game quietly without values. A side's `cfbd` is `null` (the vendor has no
-//     team for it: an FCS side, shown as "not in the vendor's ratings", never guessed) or an object of exactly four nullable fields.
+//     team for it: an FCS side, shown as "not in the vendor's ratings", never guessed) or an object of the four nullable numbers, the conference and the six rows (each null or an object).
 //   - `valuesFor` / `creditOf`: which values belong to a card, and the credit line, which exists only when the relay says it attached them.
 //   - `elo`, `signed`: how a number is PRINTED (display only: the value is the vendor's, as sent). No rank is computed here: SP+ carries the vendor's own rank; Elo and FPI carry none and none is made up.
 
-/// One side's four vendor numbers, as the relay sent them. Any may be `None`: the relay sends null for a value the vendor did not send or sent as a non-number.
+/// The vendor's six rating files' rows for one team, as the relay sent them (2026-12-12): each is `None` when the vendor's file holds no row for the team (the relay sends null: SRS has none for Charlotte and
+/// Troy, because the vendor repeats both names), else every leaf of the row by path. The identity the join used (`year`, `team`, `teamId`) is not in them.
+type Ratings =
+    { Elo: VendorTree.Leaves option
+      Srs: VendorTree.Leaves option
+      Sp: VendorTree.Leaves option
+      Fpi: VendorTree.Leaves option
+      Core: VendorTree.Leaves option
+      Wepa: VendorTree.Leaves option }
+
+/// One side's four vendor numbers, as the relay sent them, the team table's conference and the six rating rows. Any number may be `None`: the relay sends null for a value the vendor did not send or sent as a
+/// non-number. `Conference` is the TEAM TABLE's; `Ratings.Wepa`'s own `conference` leaf is an abbreviation (`MWC`, `B12`) and is never compared with it.
 type SideValues =
     { Elo: float option
       SpRating: float option
       SpRank: int option
-      Fpi: float option }
+      Fpi: float option
+      Conference: string option
+      Ratings: Ratings }
 
 /// Both sides of a board game: `None` for a side the vendor has no team for (the relay sends `cfbd: null`).
 type GameValues =
@@ -54,12 +68,23 @@ let private words: Decoder<string> =
         if System.String.IsNullOrWhiteSpace s then Decode.fail "Expecting a non-empty string but instead got an empty one"
         else Decode.succeed s)
 
+let private ratings: Decoder<Ratings> =
+    Decode.object (fun get ->
+        { Elo = get.Required.Field "elo" (Decode.option VendorTree.decode)
+          Srs = get.Required.Field "srs" (Decode.option VendorTree.decode)
+          Sp = get.Required.Field "sp" (Decode.option VendorTree.decode)
+          Fpi = get.Required.Field "fpi" (Decode.option VendorTree.decode)
+          Core = get.Required.Field "core" (Decode.option VendorTree.decode)
+          Wepa = get.Required.Field "wepa" (Decode.option VendorTree.decode) })
+
 let private sideValues: Decoder<SideValues> =
     Decode.object (fun get ->
         { Elo = get.Required.Field "elo" (Decode.option Decode.float)
           SpRating = get.Required.Field "spRating" (Decode.option Decode.float)
           SpRank = get.Required.Field "spRank" (Decode.option LiveFeed.wholeScore)
-          Fpi = get.Required.Field "fpi" (Decode.option Decode.float) })
+          Fpi = get.Required.Field "fpi" (Decode.option Decode.float)
+          Conference = get.Required.Field "conference" (Decode.option words)
+          Ratings = get.Required.Field "ratings" ratings })
 
 /// `attached`: the envelope said the values were attached, so EVERY side must carry the `cfbd` key (null or an object): a missing key then means the relay's shape changed, and it is named.
 let private side (attached: bool) : Decoder<SideValues option> =
