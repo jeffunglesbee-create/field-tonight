@@ -36,6 +36,9 @@ let mutable private selected : Tables.League = Tables.Nba
 let mutable private uefaStage : UefaStage = LeaguePhase
 let mutable private cache : Map<Tables.League, State> = Map.empty
 let mutable private koCache : Map<Tables.League, Tables.Section list * Tables.ProjectionNote> = Map.empty
+let mutable private nflScenarioTeam : string = "WSH"
+let mutable private nflScenarios : Result<string * int * Tables.NflScenarioItem list, string> option = None
+let mutable private nflScenariosLoading : bool = false
 let mutable private mount : HTMLElement = null
 /// Bumped on every `render`: an answer for an earlier slate finds a different number and is ignored.
 let mutable private generation = 0
@@ -133,7 +136,69 @@ let rec private paint () =
                  p.setAttribute ("data-proj-refused", "true")
                  panel.appendChild p |> ignore
              | None -> ())
+        if selected = Tables.Nfl then
+            let scenBox = el "div" "tb__scenarios" ""
+            scenBox.setAttribute ("data-testid", "nfl-scenarios")
+            scenBox.appendChild (el "h3" "tb__scen-heading" "NFL Playoff Scenarios & Game Leverage") |> ignore
+            let ctrl = el "div" "tb__scen-ctrl" ""
+            let sel = document.createElement "select" :?> HTMLSelectElement
+            sel.className <- "tb__scen-select"
+            sel.setAttribute ("aria-label", "Target NFL team for playoff scenarios")
+            for ab in [ "WSH"; "NYG"; "SEA"; "LAR"; "GB"; "CHI"; "MIN"; "DET"; "SF"; "CAR"; "TB"; "DAL"; "PHI"; "ATL"; "NO"; "ARI"; "BUF"; "KC"; "DEN"; "JAX"; "CIN"; "PIT"; "CLE"; "NE"; "LV"; "HOU"; "BAL"; "IND"; "NYJ"; "TEN"; "LAC"; "MIA" ] do
+                let opt = document.createElement "option" :?> HTMLOptionElement
+                opt.value <- ab
+                opt.textContent <- ab
+                if ab = nflScenarioTeam then opt.selected <- true
+                sel.appendChild opt |> ignore
+            sel.addEventListener ("change", fun _ -> nflScenarioTeam <- sel.value)
+            ctrl.appendChild sel |> ignore
+            let btn = el "button" "tb__scen-btn" (if nflScenariosLoading then "Computing…" else "Load scenarios")
+            btn.setAttribute ("type", "button")
+            btn.setAttribute ("data-testid", "nfl-scenarios-load")
+            btn.addEventListener ("click", fun _ -> loadNflScenarios nflScenarioTeam)
+            ctrl.appendChild btn |> ignore
+            scenBox.appendChild ctrl |> ignore
+            (match nflScenarios with
+             | None -> ()
+             | Some(Error why) ->
+                 scenBox.appendChild (el "p" "tb__state tb__state--failed" (sprintf "Scenarios unavailable: %s" why)) |> ignore
+             | Some(Ok(teamAbbr, sims, items)) ->
+                 let cap = el "p" "tb__proj" (sprintf "Top-leverage games for %s (N=%d)" teamAbbr sims)
+                 scenBox.appendChild cap |> ignore
+                 let tbl = el "table" "tb" ""
+                 let hd = el "thead" "" ""
+                 let hr = el "tr" "" ""
+                 for h in [ "Game"; "Swing"; "If Away Wins"; "If Home Wins" ] do
+                     hr.appendChild (el "th" "tb__num" h) |> ignore
+                 hd.appendChild hr |> ignore
+                 tbl.appendChild hd |> ignore
+                 let bd = el "tbody" "" ""
+                 for it in items do
+                     let tr = el "tr" "tb__row" ""
+                     tr.appendChild (el "td" "tb__team" it.GameLabel) |> ignore
+                     tr.appendChild (el "td" "tb__num" (sprintf "%.1f pp" (it.Swing * 100.0))) |> ignore
+                     tr.appendChild (el "td" "tb__num" (sprintf "%s: %.1f%% (%+.1f)" it.AwayWinner (it.AwayProb * 100.0) (it.AwayDelta * 100.0))) |> ignore
+                     tr.appendChild (el "td" "tb__num" (sprintf "%s: %.1f%% (%+.1f)" it.HomeWinner (it.HomeProb * 100.0) (it.HomeDelta * 100.0))) |> ignore
+                     bd.appendChild tr |> ignore
+                 tbl.appendChild bd |> ignore
+                 scenBox.appendChild tbl |> ignore)
+            panel.appendChild scenBox |> ignore
         mount.appendChild panel |> ignore
+
+and private loadNflScenarios (teamAbbr: string) =
+    let g = generation
+    nflScenariosLoading <- true
+    paint ()
+    fetchPath (sprintf "/nfl/scenarios?team=%s" teamAbbr)
+    |> Promise.iter (fun res ->
+        if g = generation then
+            nflScenariosLoading <- false
+            nflScenarios <-
+                Some(
+                    match res with
+                    | Error why -> Error why
+                    | Ok body -> Tables.nflScenariosFromString body)
+            if selected = Tables.Nfl then paint ())
 
 and private load (league: Tables.League) =
     let g = generation
@@ -161,6 +226,15 @@ and private load (league: Tables.League) =
                                 let enriched, note = Tables.withEplProjection body fplRes fxRes sections
                                 cache <- Map.add league (Loaded(enriched, Some note)) cache
                                 if league = selected then paint ()))
+                | Ok sections when league = Tables.Nfl ->
+                    cache <- Map.add league (Loaded(sections, None)) cache
+                    if league = selected then paint ()
+                    fetchPath "/nfl/projections"
+                    |> Promise.iter (fun projRes ->
+                        if g = generation then
+                            let enriched, note = Tables.withNflProjection body projRes sections
+                            cache <- Map.add league (Loaded(enriched, Some note)) cache
+                            if league = selected then paint ())
                 | Ok sections when isUefa league ->
                     koCache <- Map.add league (Tables.withUefaKnockouts body sections) koCache
                     cache <- Map.add league (Loaded(sections, None)) cache

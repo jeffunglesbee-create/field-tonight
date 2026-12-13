@@ -1,5 +1,6 @@
 module Tables
 
+open Thoth.Json
 open Desk
 open Standings
 
@@ -496,3 +497,101 @@ let withUefaKnockouts (body: string) (sections: Section list) : Section list * P
             ProjectionActive(
                 SeasonForecast.METHOD_TAG,
                 sprintf "Knockout bracket projection (%s, N=2000, Playoff 9–24 → R16 → QF → SF two-legged + neutral Final)" SeasonForecast.METHOD_TAG)
+
+type NflTeamProj =
+    { Abbr: string
+      AvgWins: float
+      PlayoffProb: float
+      DivisionProb: float
+      ByeProb: float
+      Status: string }
+
+type NflScenarioItem =
+    { Week: int
+      GameLabel: string
+      HomeWinner: string
+      HomeProb: float
+      HomeDelta: float
+      AwayWinner: string
+      AwayProb: float
+      AwayDelta: float
+      Swing: float }
+
+let private nflTeamProjDecoder : Decoder<NflTeamProj> =
+    Decode.object (fun get ->
+        { Abbr = get.Required.Field "abbr" Decode.string
+          AvgWins = get.Required.At [ "projected"; "avgWins" ] Decode.float
+          PlayoffProb = get.Required.At [ "projected"; "playoffProb" ] Decode.float
+          DivisionProb = get.Required.At [ "projected"; "divisionProb" ] Decode.float
+          ByeProb = get.Required.At [ "projected"; "byeProb" ] Decode.float
+          Status = get.Required.Field "status" Decode.string })
+
+let private nflProjResponseDecoder : Decoder<string * int * NflTeamProj list> =
+    Decode.object (fun get ->
+        get.Required.Field "method" Decode.string,
+        get.Required.Field "simulations" Decode.int,
+        get.Required.Field "teams" (Decode.list nflTeamProjDecoder))
+
+let private nflScenarioItemDecoder : Decoder<NflScenarioItem> =
+    Decode.object (fun get ->
+        let wk = get.Required.At [ "game"; "week" ] Decode.int
+        let away = get.Required.At [ "game"; "away" ] Decode.string
+        let home = get.Required.At [ "game"; "home" ] Decode.string
+        { Week = wk
+          GameLabel = sprintf "Wk %d: %s @ %s" wk away home
+          HomeWinner = get.Required.At [ "ifHomeWins"; "winner" ] Decode.string
+          HomeProb = get.Required.At [ "ifHomeWins"; "playoffProb" ] Decode.float
+          HomeDelta = get.Required.At [ "ifHomeWins"; "deltaPlayoff" ] Decode.float
+          AwayWinner = get.Required.At [ "ifAwayWins"; "winner" ] Decode.string
+          AwayProb = get.Required.At [ "ifAwayWins"; "playoffProb" ] Decode.float
+          AwayDelta = get.Required.At [ "ifAwayWins"; "deltaPlayoff" ] Decode.float
+          Swing = get.Required.Field "swingPlayoff" Decode.float })
+
+/// Decode `/nfl/scenarios?team=...` into a list of scenario items.
+let nflScenariosFromString (json: string) : Result<string * int * NflScenarioItem list, string> =
+    Decode.fromString
+        (Decode.object (fun get ->
+            get.Required.Field "targetTeam" Decode.string,
+            get.Required.Field "simulations" Decode.int,
+            get.Required.Field "scenarios" (Decode.list nflScenarioItemDecoder)))
+        json
+
+/// Enrich an already-decoded NFL section list with Monte Carlo playoff columns (`Avg W`, `PO%`, `Div%`, `Bye%`).
+let withNflProjection (standingsBody: string) (projResult: Result<string, string>) (sections: Section list) : Section list * ProjectionNote =
+    let projDecoded =
+        match nflFromString standingsBody, projResult with
+        | Error why, _ -> Error why
+        | _, Error why -> Error(sprintf "NFL projections unavailable (%s)" why)
+        | Ok nflRows, Ok projJson ->
+            Decode.fromString nflProjResponseDecoder projJson
+            |> Result.map (fun (methodTag, sims, teams) -> nflRows, methodTag, sims, teams)
+    match projDecoded with
+    | Error why -> sections, ProjectionRefused(sprintf "Playoff projection unavailable: %s" why)
+    | Ok(nflRows, methodTag, sims, teams) ->
+        let abbrevByName = nflRows |> List.map (fun r -> r.Team, r.Abbrev) |> Map.ofList
+        let byAbbr = teams |> List.map (fun t -> t.Abbr, t) |> Map.ofList
+        let enriched =
+            sections
+            |> List.map (fun s ->
+                { s with
+                    Columns = s.Columns @ [ "Avg W"; "PO%"; "Div%"; "Bye%" ]
+                    Rows =
+                      s.Rows
+                      |> List.map (fun r ->
+                          let projOpt =
+                              Map.tryFind r.Team abbrevByName
+                              |> Option.bind (fun ab -> Map.tryFind ab byAbbr)
+                          match projOpt with
+                          | Some p ->
+                              { r with
+                                  Cells =
+                                    r.Cells
+                                    @ [ sprintf "%.1f" p.AvgWins
+                                        pctText p.PlayoffProb
+                                        pctText p.DivisionProb
+                                        pctText p.ByeProb ] }
+                          | None -> { r with Cells = r.Cells @ [ "—"; "—"; "—"; "—" ] }) })
+        enriched,
+        ProjectionActive(
+            methodTag,
+            sprintf "NFL playoff projection (%s, N=%d, EPA/play Monte Carlo + NFL tiebreakers)" methodTag sims)
