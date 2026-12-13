@@ -664,3 +664,24 @@ let cfbRatingsFor (overlay: Cfb.Overlay) (g: Game) : Ratings =
             )
         | _ -> NoRatings
 
+/// NBA per-game season leaders (scoring, rebounding, assists) from stats.nba.com leagueLeaders, attributed to NBA.com (ADR-003).
+let nbaLeadersFor (feed: Milestones.SeasonFeed) (sport: Sport) (home: string) (away: string) : Outcome =
+    if sport <> Sport.NBA then
+        NotApplicable
+    else
+        match feed with
+        | Milestones.SeasonNotRead -> Cannot "NBA season leaders (not read yet)"
+        | Milestones.SeasonFailed why -> Cannot(sprintf "NBA season leaders (%s)" why)
+        | Milestones.SeasonLoaded players ->
+            let cell stat team =
+                match Milestones.teamLeader stat players team with
+                | Some(name, avg) -> sprintf "%s (%.1f)" name avg
+                | None -> "none listed"
+            let row label stat = { Label = label; Home = cell stat home; Away = cell stat away }
+            Splits(
+                "NBA.com",
+                [ row "Scoring leader" Milestones.Points
+                  row "Rebounding leader" Milestones.Rebounds
+                  row "Assists leader" Milestones.Assists ]
+            )
+

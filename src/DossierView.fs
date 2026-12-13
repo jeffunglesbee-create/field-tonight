@@ -30,13 +30,15 @@ type Context =
       TableOf: Sport -> CardForecast.TableState
       /// The team-stat feeds Scout's Gate C reads; the Matchup block draws from them.
       TeamStats: unit -> Clash.Feed
+      /// NBA season player leaders (stats.nba.com leagueLeaders) for team PTS/REB/AST leaders.
+      NbaLeaders: unit -> Milestones.SeasonFeed
       /// The nflverse feeds the NFL blocks of the Overview read (`Nfl.fs`); `Nfl.NotRead` until the page has asked.
       Nfl: unit -> Nfl.Feed
       /// What the page has read of each league's table (the Standings tab's own decoded tables), for the "In the standings" block.
       Standings: Tables.League -> Splits.StandingsState
       /// The soccer league tables as typed rows (`Soccer.fs`), which place a game's clubs by their ESPN team ids; `Soccer.NotRead` until the page has asked.
       Soccer: unit -> Soccer.Feed
-      /// The college football and basketball tables as typed rows (`College.fs`), placed by ESPN team id; `College.NotRead` until the page has asked (once per slate, only for a sport with a game on it).
+      /// The college football and basketball tables as typed rows (`College.fs`), placed by ESPN team id; `College.NotRead` until the page has been asked (once per slate, only for a sport with a game on it).
       College: unit -> College.Feed
       /// The college basketball board's vendor values and ESPN's poll ranks (`Cbb.fs`), read once per slate before the slate is drawn; `Cbb.notServed` when there was no CBB game or the page is pinned.
       Cbb: unit -> Cbb.Overlay
@@ -60,6 +62,7 @@ let private emptyContext : Context =
       Services = fun () -> Set.empty
       TableOf = fun _ -> CardForecast.Unavailable "no slate yet"
       TeamStats = fun () -> Clash.NotRead
+      NbaLeaders = fun () -> Milestones.SeasonNotRead
       Nfl = fun () -> Nfl.NotRead
       Standings = fun _ -> Splits.StandingsNotRead
       Soccer = fun () -> Soccer.NotRead
@@ -91,10 +94,15 @@ let private hasMarket (g: Game) : bool =
     || (Scoreboard.oddsText g <> "no odds" && not ((Scoreboard.oddsText g).StartsWith "ODDS MALFORMED"))
     || (match forecastLine g with CardForecast.NoLine -> false | _ -> true)
 
+let private hasOfficials (g: Game) : bool =
+    match ctx.Summary g with
+    | EspnSummary.Read s -> not (List.isEmpty s.Officials)
+    | _ -> false
+
 let private facts (g: Game) : Dossier.Facts =
     { HasMarket = hasMarket g
       HasLineup = (match Scoreboard.lineupStateOf g with Scoreboard.Joined _ -> true | _ -> false)
-      HasVenue = (match g.Venue with Some v -> v.Trim() <> "" | None -> false)
+      HasVenue = (match g.Venue with Some v -> v.Trim() <> "" | None -> false) || hasOfficials g
       HasAvailability = (g.Sport = Sport.NFL) }
 
 // ── the pieces ─────────────────────────────────────────────────────────
@@ -254,6 +262,66 @@ let private meetingsBlock (panel: HTMLElement) (outcome: Splits.Meetings) =
         panel.appendChild note |> ignore
     | Splits.MeetingsNotApplicable -> ()
 
+let private periodHeads (sport: Sport) (count: int) : string list =
+    if sport = Sport.CBB then
+        [ for i in 1 .. count ->
+            if i = 1 then "1H"
+            elif i = 2 then "2H"
+            elif i = 3 then "OT"
+            else sprintf "OT%d" (i - 2) ]
+    else
+        [ for i in 1 .. count ->
+            if i <= 4 then sprintf "Q%d" i
+            elif i = 5 then "OT"
+            else sprintf "OT%d" (i - 4) ]
+
+let private linescoresBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary.Feed) =
+    match summary with
+    | EspnSummary.Read { Linescores = Some ls } ->
+        let block = el "div" "dossier__block dossier__splits" ""
+        block.setAttribute ("data-testid", "dossier-linescores")
+        block.appendChild (el "h3" "dossier__h" "Scoring by period") |> ignore
+        let table = el "table" "dossier__splits-table" ""
+        let head = el "tr" "" ""
+        head.appendChild (el "th" "" "") |> ignore
+        for h in periodHeads g.Sport (List.length ls.Home) do
+            head.appendChild (el "th" "" h) |> ignore
+        table.appendChild head |> ignore
+        let addRow (name: string) (vals: string list) =
+            let tr = el "tr" "" ""
+            tr.appendChild (el "th" "" name) |> ignore
+            for v in vals do
+                tr.appendChild (el "td" "" v) |> ignore
+            table.appendChild tr |> ignore
+        addRow g.Away ls.Away
+        addRow g.Home ls.Home
+        block.appendChild table |> ignore
+        block.appendChild (el "p" "dossier__line dossier__source" "Source: ESPN") |> ignore
+        panel.appendChild block |> ignore
+    | _ -> ()
+
+let private formatPlayerLine (p: EspnSummary.PlayerLine) : string =
+    let pm = match p.PlusMinus with Some v when v.Trim() <> "" -> sprintf " · %s" v | _ -> ""
+    sprintf "%s — %d PTS · %d REB · %d AST · %s FG · %s 3PT%s" p.Name p.Pts p.Reb p.Ast p.Fg p.ThreePt pm
+
+let private boxLeadersBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary.Feed) =
+    match summary with
+    | EspnSummary.Read { Leaders = Some bl } ->
+        let block = el "div" "dossier__block" ""
+        block.setAttribute ("data-testid", "dossier-box-leaders")
+        block.appendChild (el "h3" "dossier__h" "Box score leaders") |> ignore
+        let addTeam (team: string) (players: EspnSummary.PlayerLine list) =
+            block.appendChild (el "p" "dossier__line dossier__kicker" team) |> ignore
+            let list = el "ul" "dossier__meetings-list" ""
+            for p in players do
+                list.appendChild (el "li" "" (formatPlayerLine p)) |> ignore
+            block.appendChild list |> ignore
+        addTeam g.Away bl.Away
+        addTeam g.Home bl.Home
+        block.appendChild (el "p" "dossier__line dossier__source" "Source: ESPN") |> ignore
+        panel.appendChild block |> ignore
+    | _ -> ()
+
 let private overviewTab (g: Game) : HTMLElement =
     let panel = el "div" "dossier__panel" ""
     let state = ctx.StateOf g
@@ -279,7 +347,10 @@ let private overviewTab (g: Game) : HTMLElement =
          let note = el "p" "dossier__sealed" Dossier.sealedNote
          note.setAttribute ("data-testid", "dossier-sealed")
          panel.appendChild note |> ignore)
+    linescoresBlock panel g (ctx.Summary g)
+    boxLeadersBlock panel g (ctx.Summary g)
     splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
+    splitsBlock panel g "Season leaders" "dossier-nba-leaders" "dossier-nba-leaders-cannot" "NBA season leaders unavailable: " (Splits.nbaLeadersFor (ctx.NbaLeaders ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Tonight's matchup" "dossier-nfl-season" "dossier-nfl-season-cannot" "NFL team stats unavailable: " (Splits.nflSeasonFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Recent weeks against the season" "dossier-nfl-recent" "dossier-nfl-recent-cannot" "NFL recent form unavailable: " (Splits.nflRecentFor (ctx.Nfl ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Key players" "dossier-nfl-players" "dossier-nfl-players-cannot" "NFL key players unavailable: " (Splits.nflPlayersFor (ctx.Nfl ()) g.Sport g.Home g.Away)
@@ -373,6 +444,15 @@ let private lineupsTab (g: Game) : HTMLElement =
               block.appendChild wx |> ignore
               block.appendChild (el "p" "dossier__line dossier__wx-note" (Weather.cardChipTitle vw)) |> ignore
           | None -> ())
+         panel.appendChild block |> ignore
+     | _ -> ())
+    (match ctx.Summary g with
+     | EspnSummary.Read { Officials = xs } when not (List.isEmpty xs) ->
+         let block = el "div" "dossier__block" ""
+         block.setAttribute ("data-testid", "dossier-officials")
+         block.appendChild (el "h3" "dossier__h" "Officials") |> ignore
+         block.appendChild (el "p" "dossier__line" (String.concat ", " xs)) |> ignore
+         block.appendChild (el "p" "dossier__line dossier__source" "Source: ESPN") |> ignore
          panel.appendChild block |> ignore
      | _ -> ())
     panel

@@ -2025,8 +2025,8 @@ const main = async () => {
       noIds.asked.length === 0 && noIds.recent === null && noIds.h2h === null && noIds.recentNote === 'Last five games unavailable: ESPN match summary (the slate row carries no team ids to match ESPN\'s clubs against)'
         && noIds.h2hNote === 'Head to head unavailable: ESPN match summary (the slate row carries no team ids to match ESPN\'s clubs against)' && noIds.errors.length === 0, JSON.stringify({ asked: noIds.asked, note: noIds.recentNote }))
     // a sport with no probed summary route asks nothing and draws neither block nor note
-    const nba = await dossier('NBA_2026-10-10_e401902645', fx('context-2026-10-10-subset.json'), { summary: true }, '2026-10-10')
-    check('an NBA game (no probed summary route) makes no request and draws neither block nor note', nba.open && nba.asked.length === 0 && nba.recent === null && nba.h2h === null && nba.recentNote === '' && nba.h2hNote === '' && nba.errors.length === 0, JSON.stringify({ asked: nba.asked }))
+    const nhl = await dossier('NHL_2026-10-10_e401892469', fx('context-2026-10-10-subset.json'), { summary: true }, '2026-10-10')
+    check('an NHL game (no probed summary route) makes no request and draws neither block nor note', nhl.open && nhl.asked.length === 0 && nhl.recent === null && nhl.h2h === null && nhl.recentNote === '' && nhl.h2hNote === '' && nhl.errors.length === 0, JSON.stringify({ asked: nhl.asked }))
     // the pull is on Dossier open only: a slate with a Dossier never opened asks for no summary
     {
       const none = await open('/?date=2026-12-03', { lens: 'board', contextBody: nflBody, summary: true }); await none.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await none.page.waitForTimeout(600)

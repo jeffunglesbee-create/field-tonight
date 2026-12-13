@@ -10030,7 +10030,7 @@ let private nflStatsRows () =
     let body = Fixtures.standingsNfl ()
     let loaded (json: string) : Tables.League -> Splits.StandingsState =
         fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
-    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = st }
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = st }
     let real () = m (feed ()) (loaded body)
     let game (home: string) (away: string) (sport: Sport) : Desk.Game =
         { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -10205,7 +10205,7 @@ let private soccerStatsRows () =
         let built = pairs |> List.map (fun (l, body) -> l, (match Tables.build l [] body with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why)) |> Map.ofList
         fun l -> Map.tryFind l built |> Option.defaultValue Splits.StandingsNotRead
     let stReal = standingsOf [ (Tables.Epl, Fixtures.soccerTable "eng.1"); (Tables.LaLiga, Fixtures.soccerTable "esp.1"); (Tables.Mls, Fixtures.soccerTable "usa.1") ]
-    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; Standings = st }
+    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = st }
     let real () = mt socReal fplReal stReal
     let rowsOf (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.soccerMatchup m g)
     let notesOf (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.soccerMatchup m g)
@@ -10653,7 +10653,7 @@ let private espnSummaryRows () =
             Sport.MLS, Some "soccer/usa.1"
             Sport.CFB, Some "football/college-football"
             Sport.CBB, Some "basketball/mens-college-basketball"
-            Sport.NBA, None
+            Sport.NBA, Some "basketball/nba"
             Sport.NHL, None
             Sport.EFLLeagueOne, None
             Sport.UEFAChampionsLeague, None ]
@@ -10672,7 +10672,7 @@ let private espnSummaryRows () =
 
       Verify.check "ESPN summary: a sport with no probed league has no route at all"
           (fun (sport: Sport) -> EspnSummary.routeFor sport "1" = None)
-          Sport.NBA
+          Sport.NHL
           Sport.CFB
 
       // ---- the rows the Dossier draws
@@ -10836,11 +10836,11 @@ let private espnSummaryRows () =
                   let b = body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ]
                   Splits.headToHeadFor (readFeed b) sport = Splits.Meetings("ESPN match summary", "HOME leads series 1-0", [ "2026-03-01 · Fulham 2-1 Tottenham Hotspur · 2025-26 English Premier League" ])))
           [ Sport.CFB; Sport.CBB ]
-          [ Sport.NBA ]
+          [ Sport.NHL ]
 
-      Verify.check "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NBA game never asks, and draws no block)"
+      Verify.check "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NHL game never asks, and draws no block)"
           (fun (sport: Sport) -> Splits.recentGamesFor (EspnSummary.Failed "x") sport = Splits.NotApplicable && Splits.recentGamesFor EspnSummary.NotRead sport = Splits.NotApplicable)
-          Sport.NBA
+          Sport.NHL
           Sport.EPL
 
       Verify.check "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence"
@@ -10888,7 +10888,7 @@ let private espnSummaryRows () =
 
       Verify.check "Dossier, head-to-head: a sport with no probed summary is MeetingsNotApplicable whatever the feed holds"
           (fun (sport: Sport) -> Splits.headToHeadFor (EspnSummary.Failed "x") sport = Splits.MeetingsNotApplicable)
-          Sport.NBA
+          Sport.NHL
           Sport.NFL ]
 
 // ── Soccer league tables, typed (consumers slice 3a) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -11586,7 +11586,7 @@ let private cfbRows () =
     let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
     let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
     let matchup (cfb: Cfb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -11815,7 +11815,7 @@ let private collegeRows () =
               ev "401911708" (side "99" (vals "\"ACC\"" "null" "null")) (side "12" (vals "null" "5.0" "null")) ]
     let ratingsNotAttached = overlayOf notAttached [ ev "401909569" (side "3" "null") (side "99" "null") ]
     let feedMatchup (college: College.Feed) (cbb: Cbb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -12276,7 +12276,64 @@ let groups () : (string * Verify.Sealed list) list =
       "Broadcast routing and arbitrage", broadcastRouting ()
       "Post-game debriefs", postGameDebriefs ()
       "Named-condition live attention", namedAttention ()
-      "Cross-sport depth and editorial signals", crossSportAndEditorial () ]
+      "Cross-sport depth and editorial signals", crossSportAndEditorial ()
+      "Basketball additions (NBA Stats, ESPN summary boxscore/linescores/officials, NBA season leaders)",
+      (let nbaGame : Desk.Game =
+          { Id = "nba-1"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Boston Celtics"; Away = "Los Angeles Lakers"
+            HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = None; Note = None; LocalNote = None
+            Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+            DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+            EspnEventId = Some "401937103"; BsdEventId = None; FinalizedAt = None; HomeTeamId = Some "2"; AwayTeamId = Some "13" }
+       let summaryJson =
+          """{"header":{"competitions":[{"competitors":[{"homeAway":"home","team":{"id":"2","displayName":"Boston Celtics"},"linescores":[{"displayValue":"30"},{"displayValue":"28"},{"displayValue":"25"},{"displayValue":"31"}]},{"homeAway":"away","team":{"id":"13","displayName":"Los Angeles Lakers"},"linescores":[{"displayValue":"24"},{"displayValue":"32"},{"displayValue":"22"},{"displayValue":"29"}]}]}]},"boxscore":{"players":[{"team":{"id":"2","abbreviation":"BOS"},"statistics":[{"names":["MIN","PTS","FG","3PT","FT","REB","AST","+/-"],"athletes":[{"athlete":{"displayName":"Jayson Tatum"},"didNotPlay":false,"stats":["38","34","12-22","5-10","5-5","9","6","+11"]},{"athlete":{"displayName":"Bench DNP"},"didNotPlay":true,"stats":["0","99","0-0","0-0","0-0","0","0","0"]}]}]},{"team":{"id":"13","abbreviation":"LAL"},"statistics":[{"names":["MIN","PTS","FG","3PT","FT","REB","AST","+/-"],"athletes":[{"athlete":{"displayName":"Luka Doncic"},"didNotPlay":false,"stats":["39","36","13-24","4-11","6-6","8","10","-7"]}]}]}]},"gameInfo":{"officials":[{"fullName":"Jacyn Goble"},{"fullName":"Karl Lane"}]}}"""
+       let seasonFeed = Milestones.seasonPlayersOf (Ok (Fixtures.nbaLeadersSeason ()))
+       let standingsFeed = Clash.ofBodies (Ok (Fixtures.standingsNba ())) (Error "not needed")
+       let clashVal =
+          match standingsFeed with
+          | Clash.Answered(nbaPart, _) -> Clash.Answered(nbaPart, Clash.Failed "not needed")
+          | Clash.NotRead -> Clash.NotRead
+       let matchupVal : StatsView.Matchup =
+          { StatsView.noMatchup with TeamStats = clashVal; NbaLeaders = seasonFeed }
+       [ Verify.check "EspnSummary.leagueOf maps Sport.NBA and Sport.WNBA to their ESPN basketball slugs"
+             (fun (s: Sport, want: string option) -> EspnSummary.leagueOf s = want)
+             (Sport.NBA, Some "basketball/nba")
+             (Sport.NBA, None)
+         Verify.check "EspnSummary.leagueOf maps Sport.WNBA"
+             (fun (s: Sport, want: string option) -> EspnSummary.leagueOf s = want)
+             (Sport.WNBA, Some "basketball/wnba")
+             (Sport.WNBA, None)
+         Verify.check "EspnSummary.ofBody decodes linescores, boxscore leaders (excluding didNotPlay), and officials when present"
+             (fun (body: string) ->
+                 match EspnSummary.ofBody body with
+                 | Ok s ->
+                     s.Linescores = Some { Home = [ "30"; "28"; "25"; "31" ]; Away = [ "24"; "32"; "22"; "29" ] }
+                     && s.Officials = [ "Jacyn Goble"; "Karl Lane" ]
+                     && (match s.Leaders with
+                         | Some bl ->
+                             (bl.Home |> List.map (fun p -> p.Name)) = [ "Jayson Tatum" ]
+                             && (bl.Away |> List.map (fun p -> p.Name)) = [ "Luka Doncic" ]
+                         | None -> false)
+                 | Error _ -> false)
+             summaryJson
+             """{"header":{"competitions":[{"competitors":[{"homeAway":"home","team":{"id":"2","displayName":"Boston Celtics"}},{"homeAway":"away","team":{"id":"13","displayName":"Los Angeles Lakers"}}]}]}}"""
+         Verify.check "StatsView.nbaMatchup emits Record, PPG, and NBA.com Scoring/Rebounding/Assists leaders for NBA games and nothing for other sports"
+             (fun (g: Desk.Game) ->
+                 let rows, notes = StatsView.nbaMatchup matchupVal g
+                 let labels = rows |> List.map Stats.rowLabel
+                 notes = []
+                 && List.contains "RECORD" labels
+                 && List.contains "SCORING LEADER" labels
+                 && rows |> List.exists (fun r -> Stats.rowLabel r = "SCORING LEADER" && Stats.rowSource r = Some "NBA.com"))
+             nbaGame
+             { nbaGame with Sport = Sport.NHL }
+         Verify.check "Splits.nbaLeadersFor formats per-game leaders from the real leagueLeaders season capture with NBA.com attribution"
+             (fun (feed: Milestones.SeasonFeed) ->
+                 match Splits.nbaLeadersFor feed Sport.NBA "Boston Celtics" "Los Angeles Lakers" with
+                 | Splits.Splits("NBA.com", rows) ->
+                     rows |> List.exists (fun r -> r.Label = "Scoring leader" && r.Away.Contains "Luka Don")
+                 | _ -> false)
+             seasonFeed
+             Milestones.SeasonNotRead ]) ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

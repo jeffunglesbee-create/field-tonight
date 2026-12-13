@@ -863,6 +863,7 @@ let private start () =
             let userServices, setUserServices = Solid.createSignal initialServices
             // Scout's Gate B input (stats.nba.com leagueLeaders through the relay): read ONCE per slate load, below, and held here so the Scout panels redraw when it lands.
             let milestoneFeed, setMilestoneFeed = Solid.createSignal Milestones.NotRead
+            let nbaSeasonFeed, setNbaSeasonFeed = Solid.createSignal Milestones.SeasonNotRead
             // Scout's Gate C reads two more feeds (below); the gates take both as ONE record.
             // The rail's pinned list redraws when a pin changes (a card's button, the Dossier's, My Slate's): a signal the pin code bumps, read by the rail's effect below.
             let pinTick, setPinTick = Solid.createSignal 0
@@ -993,6 +994,7 @@ let private start () =
                           Services = userServices
                           TableOf = fun sport -> tableFor sport
                           TeamStats = clashFeed
+                          NbaLeaders = nbaSeasonFeed
                           Nfl = nflFeed
                           Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead
                           Soccer = soccerFeed
@@ -1122,6 +1124,8 @@ let private start () =
                       Cbb = cbbOverlay
                       Cfb = cfbOverlay
                       Fpl = fplFeed ()
+                      TeamStats = clashFeed ()
+                      NbaLeaders = nbaSeasonFeed ()
                       Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead }
                 let syncStats () =
                     match document.getElementById "panel-stats" with
@@ -1221,19 +1225,26 @@ let private start () =
                 | Some _, _ ->
                     let pinned = Milestones.Failed "not fetched on a pinned capture"
                     setMilestoneFeed (Milestones.Answered(pinned, pinned))
+                    setNbaSeasonFeed (Milestones.SeasonFailed "not fetched on a pinned capture")
                 | None, None ->
                     let bad = Milestones.Failed(sprintf "the slate date %s is not an ISO date, so the season is unknown" payload.Date)
                     setMilestoneFeed (Milestones.Answered(bad, bad))
+                    setNbaSeasonFeed (Milestones.SeasonFailed(sprintf "the slate date %s is not an ISO date, so the season is unknown" payload.Date))
                 | None, Some season ->
                     let leaders = RELAY_BASE + "/nba-stats/leagueLeaders?LeagueID=00&PerMode=Totals&Scope=S&SeasonType=Regular+Season&StatCategory=PTS"
                     Epoch.fetchText epoch FETCH_TIMEOUT_MS (leaders + "&Season=" + season)
                     |> Promise.iter (fun seasonResult ->
+                        let seasonBody = seasonResult |> Result.map (fun r -> r.Body)
+                        Epoch.commit epoch (fun () ->
+                            setNbaSeasonFeed (Milestones.seasonPlayersOf seasonBody)
+                            DossierView.refresh ()
+                            onStatsSync |> Option.iter (fun sync -> sync ()))
                         Epoch.fetchText epoch FETCH_TIMEOUT_MS (leaders + "&Season=All+Time&ActiveFlag=Yes")
                         |> Promise.iter (fun careerResult ->
                             Epoch.commit epoch (fun () ->
                                 setMilestoneFeed (
                                     Milestones.ofBodies
-                                        (seasonResult |> Result.map (fun r -> r.Body))
+                                        seasonBody
                                         (careerResult |> Result.map (fun r -> r.Body))))))
 
             // Scout's Gate C (a matchup clash): the NBA's standings with points for and against (ESPN) and the NHL's team summary with power-play and penalty-kill (NHL.com), both
@@ -1268,7 +1279,8 @@ let private start () =
                                         (nbaResult |> Result.map (fun r -> r.Body))
                                         (nhlResult |> Result.map (fun r -> r.Body)))
                                 // a Dossier opened before the stats arrived (`?game=` on load) shows them now
-                                DossierView.refresh ())))
+                                DossierView.refresh ()
+                                onStatsSync |> Option.iter (fun sync -> sync ()))))
 
             // The NFL's Dossier blocks (`Nfl.fs`): the six nflverse files through the relay, once per slate load and only when the slate has an NFL game; the other sports spend nothing. A pinned
             // capture reads nothing and says so in every source; each file fails on its own, named. No timer and no retry: the next date navigation asks again, which is a reader's action (ADR-002 Rule A).
