@@ -34,3 +34,12 @@ Nothing. Per the reminder, no alias, suite row or mutation entry is added when n
 ## Not covered
 
 The census judges listings the 16 captures contain against the days the relay's slate reaches (through 2027-01-03; EFL games exist on 10 of those 35 days). The 36 relay clubs no listing has named stay unmeasured, as before.
+
+## Addendum, 2026-12-13: the 37 Golazo `neither-known` listings, read one by one
+
+Source: `outbox/efl-join-census-latest.json`, `notJoined` filtered to channel Golazo and verdict `neither-known`: 37 rows, each `needsAction: false`, detail "neither club is on the EFL slate".
+
+- **0 of 37 name an EFL club.** Tested every home and away name against the record's 76 relay clubs by exact match: 0 hits. A looser substring test gave 2 hits, both false: "Chelsea" against "Chelsea U21" (the listing is Chelsea v London City Lionesses, 2026-12-12) and "Rangers" against "Queens Park Rangers" (the listing is Hibernian v Rangers, 2026-12-13).
+- **What they are, by the names alone:** 7 titled "Concacaf W Championship" (USA, Jamaica, Mexico; semifinals, third place, final); 11 more national-team pairings (Spain v Chile, Spain v Venezuela, England v Ukraine, Sweden v Scotland, Italy v Finland, Germany v Peru, Canada v Mexico, El Salvador v Costa Rica, Jamaica v Canada, and two "Star Cam" USA v Mexico rows); 3 titled "UEFA Champions League"; 2 Costa Rican league (Cartaginés v Alajuelense, both orders, 12-02 and 12-06); 14 other club games (Serie A, La Liga, Bundesliga, Liga MX, Scottish, NWSL and the like, e.g. Internazionale v Genoa, Cruz Azul v Guadalajara, Washington Spirit v KC Current). 7 + 11 + 3 + 2 + 14 = 37.
+- **What the names do not say:** whether a given row is the men's or women's side. Not probed, and not needed for the verdict.
+- **Conclusion:** the verdict is right for all 37. These are Golazo's guide entries for sports the EFL overlay does not cover, not EFL fixtures with unrecognised spellings. No alias, no table change.
