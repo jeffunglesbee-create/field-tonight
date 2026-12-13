@@ -1,8 +1,8 @@
 {
- "fetchedAt": "2026-12-08T14:29:14.748Z",
+ "fetchedAt": "2026-12-13T15:01:31.667Z",
  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
- "captures": 9,
- "requested": 29,
+ "captures": 16,
+ "requested": 35,
  "days": [
   {
    "day": "2026-11-30",
@@ -49,161 +49,203 @@
   {
    "day": "2026-12-06",
    "status": 200,
-   "bytes": 343873,
+   "bytes": 343845,
    "rows": 57,
    "eflRows": 1
   },
   {
    "day": "2026-12-07",
    "status": 200,
-   "bytes": 193764,
+   "bytes": 193737,
    "rows": 14,
    "eflRows": 0
   },
   {
    "day": "2026-12-08",
    "status": 200,
-   "bytes": 213857,
+   "bytes": 260707,
    "rows": 39,
    "eflRows": 18
   },
   {
    "day": "2026-12-09",
    "status": 200,
-   "bytes": 133914,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 221546,
+   "rows": 18,
+   "eflRows": 5
   },
   {
    "day": "2026-12-10",
    "status": 200,
-   "bytes": 126197,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 321334,
+   "rows": 63,
+   "eflRows": 1
   },
   {
    "day": "2026-12-11",
    "status": 200,
-   "bytes": 126197,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 229328,
+   "rows": 12,
+   "eflRows": 1
   },
   {
    "day": "2026-12-12",
    "status": 200,
-   "bytes": 126914,
-   "rows": 1,
-   "eflRows": 0
+   "bytes": 453592,
+   "rows": 85,
+   "eflRows": 33
   },
   {
    "day": "2026-12-13",
    "status": 200,
-   "bytes": 126911,
-   "rows": 1,
-   "eflRows": 0
+   "bytes": 409601,
+   "rows": 95,
+   "eflRows": 1
   },
   {
    "day": "2026-12-14",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 129359,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-15",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127106,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-16",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 126890,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-17",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127028,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-18",
    "status": 200,
-   "bytes": 126197,
-   "rows": 0,
+   "bytes": 128722,
+   "rows": 1,
    "eflRows": 0
   },
   {
    "day": "2026-12-19",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 129672,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-20",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127832,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-21",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127676,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-22",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127804,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-23",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 128620,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-24",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 128374,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-25",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127018,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-26",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 129571,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-27",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 126943,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-28",
    "status": 200,
-   "bytes": 126197,
+   "bytes": 127690,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2026-12-29",
+   "status": 200,
+   "bytes": 127707,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2026-12-30",
+   "status": 200,
+   "bytes": 128833,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2026-12-31",
+   "status": 200,
+   "bytes": 129254,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-01",
+   "status": 200,
+   "bytes": 128661,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-02",
+   "status": 200,
+   "bytes": 129092,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-03",
+   "status": 200,
+   "bytes": 126884,
    "rows": 0,
    "eflRows": 0
   }

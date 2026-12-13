@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T14:29:22.573Z",
+ "generatedAt": "2026-12-13T15:01:38.075Z",
  "coverage": {
   "captures": [
    {
@@ -37,6 +37,34 @@
    {
     "file": "2026-12-07-2213Z.json",
     "listings": 84
+   },
+   {
+    "file": "2026-12-08-2058Z.json",
+    "listings": 79
+   },
+   {
+    "file": "2026-12-09-2345Z.json",
+    "listings": 75
+   },
+   {
+    "file": "2026-12-11-0207Z.json",
+    "listings": 77
+   },
+   {
+    "file": "2026-12-11-0341Z.json",
+    "listings": 77
+   },
+   {
+    "file": "2026-12-12-0158Z.json",
+    "listings": 83
+   },
+   {
+    "file": "2026-12-13-0041Z.json",
+    "listings": 78
+   },
+   {
+    "file": "2026-12-13-0209Z.json",
+    "listings": 80
    }
   ],
   "slateDays": [
@@ -87,28 +115,28 @@
    },
    {
     "day": "2026-12-09",
-    "games": 0,
-    "efl": 0
+    "games": 18,
+    "efl": 5
    },
    {
     "day": "2026-12-10",
-    "games": 0,
-    "efl": 0
+    "games": 63,
+    "efl": 1
    },
    {
     "day": "2026-12-11",
-    "games": 0,
-    "efl": 0
+    "games": 12,
+    "efl": 1
    },
    {
     "day": "2026-12-12",
-    "games": 1,
-    "efl": 0
+    "games": 85,
+    "efl": 33
    },
    {
     "day": "2026-12-13",
-    "games": 1,
-    "efl": 0
+    "games": 95,
+    "efl": 1
    },
    {
     "day": "2026-12-14",
@@ -132,7 +160,7 @@
    },
    {
     "day": "2026-12-18",
-    "games": 0,
+    "games": 1,
     "efl": 0
    },
    {
@@ -184,10 +212,40 @@
     "day": "2026-12-28",
     "games": 0,
     "efl": 0
+   },
+   {
+    "day": "2026-12-29",
+    "games": 0,
+    "efl": 0
+   },
+   {
+    "day": "2026-12-30",
+    "games": 0,
+    "efl": 0
+   },
+   {
+    "day": "2026-12-31",
+    "games": 0,
+    "efl": 0
+   },
+   {
+    "day": "2027-01-01",
+    "games": 0,
+    "efl": 0
+   },
+   {
+    "day": "2027-01-02",
+    "games": 0,
+    "efl": 0
+   },
+   {
+    "day": "2027-01-03",
+    "games": 0,
+    "efl": 0
    }
   ],
-  "distinctListings": 93,
-  "listingsAcrossCaptures": 847
+  "distinctListings": 109,
+  "listingsAcrossCaptures": 1396
  },
  "tally": {
   "CBSSN": {
@@ -195,29 +253,29 @@
    "other-sport": 0,
    "day-outside": 0,
    "swapped": 0,
-   "no-slate-for-day": 0,
+   "no-slate-for-day": 2,
    "one-name-unknown": 0,
    "both-known-not-paired": 0,
    "neither-known": 0
   },
   "Golazo": {
-   "joined": 3,
-   "other-sport": 5,
+   "joined": 4,
+   "other-sport": 8,
    "day-outside": 0,
    "swapped": 0,
    "no-slate-for-day": 0,
    "one-name-unknown": 0,
    "both-known-not-paired": 0,
-   "neither-known": 27
+   "neither-known": 37
   },
   "Paramount+": {
-   "joined": 13,
+   "joined": 26,
    "other-sport": 0,
    "day-outside": 0,
    "swapped": 0,
-   "no-slate-for-day": 41,
+   "no-slate-for-day": 30,
    "one-name-unknown": 0,
-   "both-known-not-paired": 2,
+   "both-known-not-paired": 0,
    "neither-known": 0
   }
  },
@@ -384,105 +442,6 @@
  },
  "needsAction": 0,
  "notJoined": [
-  {
-   "home": "Lincoln City",
-   "away": "Stoke City",
-   "day": "2026-12-09",
-   "channel": "Paramount+",
-   "verdict": "both-known-not-paired",
-   "detail": "both clubs are on the EFL slate, in no game together",
-   "needsAction": false
-  },
-  {
-   "home": "Southampton",
-   "away": "Burnley",
-   "day": "2026-12-09",
-   "channel": "Paramount+",
-   "verdict": "both-known-not-paired",
-   "detail": "both clubs are on the EFL slate, in no game together",
-   "needsAction": false
-  },
-  {
-   "home": "Bolton Wanderers",
-   "away": "Wrexham AFC",
-   "day": "2026-12-11",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Stoke City",
-   "away": "West Bromwich Albion",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Preston North End",
-   "away": "Middlesbrough",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Wolverhampton Wanderers",
-   "away": "Millwall",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Cardiff City",
-   "away": "Southampton",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Sheffield United",
-   "away": "Burnley",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "West Ham United",
-   "away": "Bristol City",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Charlton Athletic",
-   "away": "Swansea City",
-   "day": "2026-12-12",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Lincoln City",
-   "away": "Norwich City",
-   "day": "2026-12-13",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
   {
    "home": "West Bromwich Albion",
    "away": "Sheffield United",
@@ -664,15 +623,6 @@
    "needsAction": false
   },
   {
-   "home": "Leicester City",
-   "away": "Sheffield Wednesday",
-   "day": "2026-12-10",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
    "home": "Internazionale",
    "away": "Genoa",
    "day": "2026-12-01",
@@ -766,15 +716,6 @@
    "home": "Peterborough United",
    "away": "Wycombe Wanderers",
    "day": "2026-12-26",
-   "channel": "Paramount+",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
-   "needsAction": false
-  },
-  {
-   "home": "Chesterfield",
-   "away": "Grimsby Town",
-   "day": "2026-12-12",
    "channel": "Paramount+",
    "verdict": "no-slate-for-day",
    "detail": "the slate holds no EFL game within a day of it: not judged",
@@ -1054,6 +995,141 @@
    "home": "UEFA Champions League - Arsenal",
    "away": "Dortmund",
    "day": "2026-12-07",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Everton",
+   "away": "Arsenal",
+   "day": "2026-12-11",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Cruz Azul",
+   "away": "Guadalajara",
+   "day": "2026-12-10",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Chelsea",
+   "away": "London City Lionesses",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Lecce",
+   "away": "Sassuolo",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a Serie A game: not an EFL fixture, left alone",
+   "needsAction": false
+  },
+  {
+   "home": "Como",
+   "away": "Bologna",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a Serie A game: not an EFL fixture, left alone",
+   "needsAction": false
+  },
+  {
+   "home": "SS Lazio",
+   "away": "AS Roma",
+   "day": "2026-12-13",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Milan",
+   "away": "Parma",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Swansea City",
+   "away": "Preston North End",
+   "day": "2026-12-19",
+   "channel": "CBSSN",
+   "verdict": "no-slate-for-day",
+   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "needsAction": false
+  },
+  {
+   "home": "Norwich City",
+   "away": "Wolverhampton Wanderers",
+   "day": "2026-12-19",
+   "channel": "CBSSN",
+   "verdict": "no-slate-for-day",
+   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "needsAction": false
+  },
+  {
+   "home": "UEFA Champions League - Barcelona",
+   "away": "Man. City",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "UEFA Champions League: Arsenal",
+   "away": "Real Madrid",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Lazio",
+   "away": "AS Roma",
+   "day": "2026-12-13",
+   "channel": "Golazo",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a Serie A game: not an EFL fixture, left alone",
+   "needsAction": false
+  },
+  {
+   "home": "Barcelona",
+   "away": "Man. City",
+   "day": "2026-12-13",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Arsenal",
+   "away": "Real Madrid",
+   "day": "2026-12-13",
+   "channel": "Golazo",
+   "verdict": "neither-known",
+   "detail": "neither club is on the EFL slate",
+   "needsAction": false
+  },
+  {
+   "home": "Hibernian",
+   "away": "Rangers",
+   "day": "2026-12-13",
    "channel": "Golazo",
    "verdict": "neither-known",
    "detail": "neither club is on the EFL slate",
