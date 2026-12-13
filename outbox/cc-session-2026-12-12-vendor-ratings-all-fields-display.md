@@ -51,7 +51,7 @@ A Dossier block **"Ratings, every field"** under the existing headline ratings r
 
 - Relay contract: `GET /v2/games?sport=cbb|cfb`, `side.cbbd.adjusted`, `side.cfbd.ratings.{elo,srs,sp,fpi,core,wepa}`, `side.cfbd.conference` (relay `CONTRACTS.md`).
 - Client consumer: `Cbb.decode`, `Cfb.decode` -> `Splits.cbbRatingsFor` / `cfbRatingsFor` -> `DossierView.ratingsBlock`.
-- Status: **STAGED** for the deployed page against live relay rows; the consumer, its suite, its mutation records and the browser check against a mocked relay are VERIFIED (above).
+- Status: **VERIFIED live 2026-12-13** (addendum below); originally written as STAGED for the deployed page against live relay rows; the consumer, its suite, its mutation records and the browser check against a mocked relay are VERIFIED (above).
   - What is staged: the live probe `tonight-ratings-all-probe.yml` (`scripts/tonight-ratings-all-probe.mjs`) reading the deployed page against the relay's own `/v2/games?sport=cfb|cbb` board for the same slate.
   - What blocks it: the sandbox proxy refuses `*.workers.dev` and both vendor hosts, so the probe can only run on a runner, and the deployed Worker must carry this commit first.
   - What unblocks it: `deploy.yml` publishes this commit and confirms the live `version.txt` equals it.
@@ -64,3 +64,10 @@ A Dossier block **"Ratings, every field"** under the existing headline ratings r
 - Phone widths other than 390 px, other browsers, other days.
 - The F# mutation record for the 23 new ids covers the SUITE; the page layer is covered by the render-check mutation record (14 mutants), not by `mutations.mjs`.
 - A full `mutation-run.yml` dispatch (Actions cost, on the owner's request only).
+
+## Addendum 2026-12-13: pushed, deployed, read live
+
+- Pushed to `main`: `06c24fa` (consumer), `530a373` (render-check harness), `a0b7aec` (probe). HEAD equalled origin/main after the push.
+- `verify` run 49042899051: success. `deploy` run 49043567819: success, including "Confirm the deployed page actually serves this commit".
+- Live probe run 49043709282 (dispatched through the REST API): verdict **PASS**; `adjustedShown`, `ratingsShown`, `creditShown` true; CFB 3 games at 77 of 77 paths, CBB 3 games at 7 of 7 paths; `coverage`: CFB opened 3 of 6 rows (6 had a card), CBB opened 3 of 466 (252 had a card). Artifact: `outbox/tonight-ratings-all-probe-latest.json` (shapes only, committed by the runner as `7d054e4`). The deployed decoders therefore accept live bodies.
+- Still not verified: every game beyond those six, other days, other browsers, the probe at phone width.

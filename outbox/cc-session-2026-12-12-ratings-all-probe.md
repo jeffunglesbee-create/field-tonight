@@ -12,7 +12,7 @@ Companion to `outbox/cc-session-2026-12-12-vendor-ratings-all-fields-display.md`
 
 Shapes only (vendor Terms section 5): counts, verdicts, the first differing PATHS, the booleans `adjustedShown`, `ratingsShown`, `creditShown`, and a `coverage` string "opened N of M ...". No vendor value is written.
 
-## Status: STAGED (Rule 74)
+## Status: RAN, PASS (run 49043709282, 2026-12-13); the STAGED block below is kept as the record of what was needed
 
 - What is staged: the run of the probe against the deployed page and the live relay.
 - What blocks it: the sandbox proxy refuses `*.workers.dev` and the vendor hosts; the probe runs on a runner. The deployed Worker must carry the consumer commit first.
@@ -27,6 +27,10 @@ node -e 'const m=JSON.parse(require("fs").readFileSync("outbox/tonight-ratings-a
 
 - Done condition: verdict PASS, the three booleans true, and a printed `coverage` with its denominator.
 
+## Result of the first run (2026-12-13)
+
+Verdict PASS on site version `a0b7aecf9a9a000d0cb5a5b28977c78de80eaadd`: CFB 3 games at 77 of 77 paths, CBB 3 games at 7 of 7; `adjustedShown`, `ratingsShown`, `creditShown` true; coverage "opened 3 of 6" CFB rows and "3 of 466" CBB rows.
+
 ## Not verified
 
-- The probe has not yet run against the deployed page. Its oracle is proven by its self-test and 37 mutants, not by a live read.
+- Every other game, other days, other browsers and phone widths (the probe opens three games per sport; the 390 px layout is covered by the render-check against a mocked relay, not by this probe).
