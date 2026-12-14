@@ -12414,7 +12414,14 @@ let groups () : (string * Verify.Sealed list) list =
                      rows |> List.exists (fun r -> r.Label = "Scoring leader" && r.Away.Contains "Luka Don")
                  | _ -> false)
              seasonFeed
-             Milestones.SeasonNotRead ]) ]
+             Milestones.SeasonNotRead
+         Verify.check "Gio.fromString decodes field.gio.v1 strictly and refuses unknown provenance or schema"
+             (fun (raw: string) ->
+                 match Gio.fromString raw with
+                 | Ok g -> g.Schema = "field.gio.v1" && g.ArchiveId = Some "NBA_2026-12-13_e401910098" && g.Provenance.Context = Gio.SourceOk
+                 | Error _ -> false)
+             """{"schema":"field.gio.v1","id":"espn:401910098","archiveId":"NBA_2026-12-13_e401910098","espnEventId":"401910098","sport":"nba","league":"NBA","state":"final","venue":{"name":"Barclays Center","city":"Brooklyn","state":"NY","indoor":true},"broadcast":{"streams":[],"hasOta":false},"competitors":{"away":{"name":"Boston Celtics","abbr":"BOS","score":115},"home":{"name":"Brooklyn Nets","abbr":"BKN","score":105}},"market":{"provider":"DraftKings","details":"BOS -7.5","overUnder":213.5,"impliedWinProb":{"away":0.729,"home":0.271,"draw":null}},"context":{"brief":null,"seasonSeriesSummary":null},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"ok","summary":"ok"}}}"""
+             """{"schema":"field.gio.v2","id":"espn:401910098","sport":"nba","league":"NBA","state":"final","venue":{},"broadcast":{"hasOta":false},"competitors":{"away":{},"home":{}},"context":{},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"bogus","summary":"ok"}}}""" ]) ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.
