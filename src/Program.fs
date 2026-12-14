@@ -915,6 +915,11 @@ let private start () =
                 match g.BsdEventId with
                 | Some id -> bsdRosters () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
                 | None -> SoccerMatch.NotRead
+            let bsdMetadata, setBsdMetadata = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.MatchMetadata>>)
+            let bsdMetadataOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.MatchMetadata> =
+                match g.BsdEventId with
+                | Some id -> bsdMetadata () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
+                | None -> SoccerMatch.NotRead
             let fifaRankingOf (team: string) : SoccerIntel.FifaFeed =
                 fifaRankings () |> Map.tryFind team |> Option.defaultValue SoccerIntel.FifaNotRead
             let wantSummary (g: Game) =
@@ -1122,6 +1127,46 @@ let private start () =
                                 }
                                 |> ignore
                     | _ -> ()
+                    match SoccerMatch.bsdMetadataPath bid with
+                    | Some route when not (Map.containsKey bid (bsdMetadata ())) ->
+                        match queryParam "data" with
+                        | Some _ -> setBsdMetadata (Map.add bid SoccerMatch.pinned (bsdMetadata ()))
+                        | None ->
+                            let metaKey = "field-tonight:bsd-metadata:" + bid
+                            let cached =
+                                if isFinal then
+                                    try
+                                        match window.localStorage.getItem metaKey with
+                                        | null | "" -> None
+                                        | raw ->
+                                            match SoccerMatch.decodeBsdMetadata raw with
+                                            | Ok m -> Some m
+                                            | Error _ -> None
+                                    with _ -> None
+                                else None
+                            match cached with
+                            | Some m ->
+                                setBsdMetadata (Map.add bid (SoccerMatch.Read m) (bsdMetadata ()))
+                            | None ->
+                                setBsdMetadata (Map.add bid SoccerMatch.Pending (bsdMetadata ()))
+                                promise {
+                                    let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                                    Epoch.commit epoch (fun () ->
+                                        let feed =
+                                            match r with
+                                            | Error why -> SoccerMatch.Failed why
+                                            | Ok resp ->
+                                                match SoccerMatch.decodeBsdMetadata resp.Body with
+                                                | Ok m ->
+                                                    if isFinal then
+                                                        (try window.localStorage.setItem (metaKey, resp.Body) with _ -> ())
+                                                    SoccerMatch.Read m
+                                                | Error why -> SoccerMatch.Failed why
+                                        setBsdMetadata (Map.add bid feed (bsdMetadata ()))
+                                        DossierView.refresh ())
+                                }
+                                |> ignore
+                    | _ -> ()
                 | None -> ()
                 if g.Sport = Sport.FIFAWorldCup then
                     for team in [ g.Home; g.Away ] do
@@ -1234,6 +1279,7 @@ let private start () =
                           BsdShotmap = bsdShotmapOf
                           BsdIncidents = bsdIncidentsOf
                           BsdRoster = bsdRosterOf
+                          BsdMetadata = bsdMetadataOf
                           MlsMetrics = mlsMetricsFeed
                           FplSetPieces = fplSetPieceFeed
                           Tournament = tournamentFeed

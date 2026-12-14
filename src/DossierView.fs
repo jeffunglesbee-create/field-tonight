@@ -52,6 +52,8 @@ type Context =
       BsdIncidents: Game -> SoccerMatch.FeedState<SoccerMatch.Incident list>
       /// BSD lineup roster (`playerId -> (shortName, position)`) for live shooter & unit resolution.
       BsdRoster: Game -> SoccerMatch.FeedState<Map<int, string * string option>>
+      /// BSD match metadata (`jerseys` confirmed kit colours and `funfacts`) for a game with `BsdEventId`.
+      BsdMetadata: Game -> SoccerMatch.FeedState<SoccerMatch.MatchMetadata>
       /// MLS season attack profile (`/mls/stats/team-metrics`).
       MlsMetrics: unit -> SoccerIntel.MlsFeed
       /// FPL set-piece taker notes (`/fpl/set-piece-notes`).
@@ -89,6 +91,7 @@ let private emptyContext : Context =
       BsdShotmap = fun _ -> SoccerMatch.NotRead
       BsdIncidents = fun _ -> SoccerMatch.NotRead
       BsdRoster = fun _ -> SoccerMatch.NotRead
+      BsdMetadata = fun _ -> SoccerMatch.NotRead
       MlsMetrics = fun () -> SoccerIntel.MlsNotRead
       FplSetPieces = fun () -> SoccerIntel.SetPieceNotRead
       Tournament = fun () -> SoccerIntel.TournamentNotRead
@@ -486,10 +489,18 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
             match ctx.BsdIncidents g with
             | SoccerMatch.Read xs -> xs
             | _ -> []
-        let homeCol, awayCol =
+        let defaultHome, defaultAway =
             match TeamColours.cardColours g.League g.Home g.HomeTeamId, TeamColours.cardColours g.League g.Away g.AwayTeamId with
             | hc :: _, ac :: _ -> hc, ac
             | _ -> "#ba3733", "#0066b2"
+        let homeCol, awayCol =
+            match ctx.BsdMetadata g with
+            | SoccerMatch.Read meta ->
+                let h = SoccerMatch.hexKitColor meta.HomePlayer |> Option.defaultValue defaultHome
+                let a = SoccerMatch.hexKitColor meta.AwayPlayer |> Option.defaultValue defaultAway
+                if h = a then h, (if defaultAway <> h then defaultAway else "#0066b2")
+                else h, a
+            | _ -> defaultHome, defaultAway
         let lineupRoster =
             match ctx.BsdRoster g with
             | SoccerMatch.Read m -> m

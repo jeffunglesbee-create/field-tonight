@@ -85,6 +85,21 @@ type BsdShotmap =
       Momentum: MomentumBin list
       Roster: Map<int, string * string option> }
 
+type KitColors =
+    { Base: string
+      Sleeve: string option
+      Number: string option
+      KitType: string option
+      Real: bool }
+
+type MatchMetadata =
+    { EventId: int option
+      HomePlayer: KitColors option
+      AwayPlayer: KitColors option
+      HomeGk: KitColors option
+      AwayGk: KitColors option
+      FunFacts: string list }
+
 type Incident =
     | GoalEvent of minute: int * added: int option * isHome: bool * player: string * playerId: int option * assist: string option * homeScore: int option * awayScore: int option
     | CardEvent of minute: int * added: int option * isHome: bool * player: string * playerId: int option * cardType: string * reason: string option
@@ -337,6 +352,60 @@ let decodeBsdLineupRoster (json: string) : Result<Map<int, string * string optio
             let home = get.Optional.At [ "lineups"; "home" ] lineupSideDecoder |> Option.defaultValue []
             let away = get.Optional.At [ "lineups"; "away" ] lineupSideDecoder |> Option.defaultValue []
             (home @ away) |> Map.ofList)
+    Decode.fromString decoder json
+
+let bsdMetadataPath (bsdEventId: string) : string option =
+    if bsdEventId <> "" && (bsdEventId |> Seq.forall (fun c -> c >= '0' && c <= '9')) then
+        Some(sprintf "/bsd/events/%s/metadata" bsdEventId)
+    else None
+
+let private isHex6 (s: string) : bool =
+    let t = s.Trim()
+    t.Length = 6 && (t |> Seq.forall (fun c -> (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+
+let hexKitColor (k: KitColors option) : string option =
+    match k with
+    | Some c when c.Real && isHex6 c.Base -> Some("#" + c.Base.Trim().ToLowerInvariant())
+    | _ -> None
+
+let private kitColorsDecoder : Decoder<KitColors option> =
+    Decode.object (fun get ->
+        let baseCol = get.Required.Raw(optStringField "base")
+        match baseCol with
+        | Some b when isHex6 b ->
+            Some
+                { Base = b.Trim().ToLowerInvariant()
+                  Sleeve = get.Required.Raw(optStringField "sleeve")
+                  Number = get.Required.Raw(optStringField "number")
+                  KitType = get.Required.Raw(optStringField "type")
+                  Real = get.Optional.Field "real" Decode.bool |> Option.defaultValue false }
+        | _ -> None)
+
+let private funFactDecoder : Decoder<string option> =
+    Decode.oneOf
+        [ Decode.string |> Decode.map Some
+          Decode.object (fun get -> get.Required.Raw(optStringField "sentence"))
+          Decode.succeed None ]
+
+/// Decode `/bsd/events/{id}/metadata`.
+let decodeBsdMetadata (json: string) : Result<MatchMetadata, string> =
+    let decoder =
+        Decode.object (fun get ->
+            let eid = get.Required.Raw(optIntField "event_id")
+            let kitAt path =
+                get.Optional.At path (Decode.oneOf [ kitColorsDecoder; Decode.nil None ])
+                |> Option.flatten
+            let facts =
+                get.Optional.Field "funfacts" (Decode.list funFactDecoder)
+                |> Option.defaultValue []
+                |> List.choose id
+                |> List.filter (fun s -> not (String.IsNullOrWhiteSpace s))
+            { EventId = eid
+              HomePlayer = kitAt [ "jerseys"; "home"; "player" ]
+              AwayPlayer = kitAt [ "jerseys"; "away"; "player" ]
+              HomeGk = kitAt [ "jerseys"; "home"; "GK" ]
+              AwayGk = kitAt [ "jerseys"; "away"; "GK" ]
+              FunFacts = facts })
     Decode.fromString decoder json
 
 let formatMinute (minute: int) (added: int option) : string =

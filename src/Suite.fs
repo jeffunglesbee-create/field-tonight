@@ -12314,7 +12314,18 @@ let private soccerAnalyticsRows () : Verify.Sealed list =
           ("""{"shotmap":[{"min":10,"home":true,"type":"goal","gtype":"own","xg":0.8,"player_id":734},{"min":20,"home":false,"type":"miss","xg":0.15,"player_id":30733}]}""",
            """{"lineups":{"home":{"players":[{"id":6191,"short_name":"O. McBurnie","position":"F"}],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"},{"id":30733,"short_name":"B. Johnson","position":"F"}],"substitutes":[]}}}""")
           ("""{"shotmap":[{"min":10,"home":true,"type":"goal","xg":0.8,"player_id":734}]}""",
-           """{"lineups":{"home":{"players":[],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"}],"substitutes":[]}}}""") ]
+           """{"lineups":{"home":{"players":[],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"}],"substitutes":[]}}}""")
+
+      Verify.check "decodeBsdMetadata and hexKitColor extract confirmed match-day kit colors (real:true) and ignore unconfirmed defaults"
+          (fun (metaJson: string) ->
+              match SoccerMatch.decodeBsdMetadata metaJson with
+              | Ok m ->
+                  SoccerMatch.hexKitColor m.HomePlayer = Some "#ba3733"
+                  && SoccerMatch.hexKitColor m.AwayPlayer = None
+                  && List.length m.FunFacts = 1
+              | Error _ -> false)
+          """{"event_id":642951,"jerseys":{"home":{"player":{"base":"BA3733","sleeve":"ffffff","number":"ffffff","type":"color","real":true},"GK":null},"away":{"player":{"base":"0066b2","real":false},"GK":null}},"funfacts":[{"sentence":"First meeting since 2017."}]}"""
+          """{"event_id":642951,"jerseys":{"home":{"player":{"base":"BA3733","real":false},"GK":null},"away":{"player":{"base":"0066b2","real":true},"GK":null}},"funfacts":[]}""" ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()

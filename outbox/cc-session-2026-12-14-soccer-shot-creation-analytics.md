@@ -31,3 +31,9 @@
 - `src/DossierView.fs` & `src/Program.fs`: Wired `BsdRoster` (`/bsd/events/{id}/lineups`, persisted for `Final _` games) into `renderSoccerMatchBlock` so live shooters and position units resolve to player names immediately during play.
 - `src/Suite.fs`: Added `Verify.check` row with counterexample for own-goal exclusion and `decodeBsdLineupRoster`.
 - **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` (14/14 non-browser rows) and `render-check.mjs --self-test && render-check.mjs` (371/371 checks).
+
+## Follow-up: BSD Match Metadata & Confirmed Kit Colors (`/bsd/events/{id}/metadata`)
+- `src/SoccerMatch.fs`: Added `KitColors`, `MatchMetadata`, `bsdMetadataPath`, `decodeBsdMetadata`, and `hexKitColor` (requires `real: true` and 6-hex `base`).
+- `src/DossierView.fs` & `src/Program.fs`: Wired `BsdMetadata` (`/bsd/events/{id}/metadata`, cached in `localStorage` for `Final _` games) into `renderSoccerMatchBlock` so team swatches and SVG shot map dots use confirmed match-day kit colors (with clash guard).
+- `src/Suite.fs`: Added `Verify.check` row with counterexample for `decodeBsdMetadata` and `hexKitColor`.
+- **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` + `render-check.mjs --self-test && render-check.mjs`.
