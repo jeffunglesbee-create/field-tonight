@@ -682,3 +682,81 @@ let flowRunsSummary (homeName: string) (awayName: string) (shots: Shot list) : s
             curShots <- curShots @ xs
     flush ()
     Seq.toList runs
+
+// ---------------------------------------------------------------------------
+// Soccer scoring & xG intervals (15-min + first 5', last 5', stoppage time)
+// ---------------------------------------------------------------------------
+
+type IntervalRow =
+    { Label: string
+      HomeGoals: int
+      AwayGoals: int
+      HomeShots: int
+      AwayShots: int
+      HomeOnTarget: int
+      AwayOnTarget: int
+      HomeXg: float
+      AwayXg: float }
+
+type IntervalSummary =
+    { FifteenMin: IntervalRow list
+      Specialized: IntervalRow list }
+
+let intervalBreakdown (shots: Shot list) (incidents: Incident list) : IntervalSummary =
+    let goalEvents =
+        let fromInc =
+            incidents
+            |> List.choose (function
+                | GoalEvent(m, addOpt, isH, _, _, _, _, _) ->
+                    Some(m, Option.defaultValue 0 addOpt, isH)
+                | _ -> None)
+        if not (List.isEmpty fromInc) then
+            fromInc
+        else
+            shots
+            |> List.choose (fun s ->
+                if s.Outcome = Goal then Some(s.Minute, s.Added, s.IsHome) else None)
+
+    let buildRow (label: string) (pred: int -> int -> bool) : IntervalRow =
+        let sh = shots |> List.filter (fun s -> pred s.Minute s.Added)
+        let gs = goalEvents |> List.filter (fun (m, add, _) -> pred m add)
+        let hSh = sh |> List.filter (fun s -> s.IsHome)
+        let aSh = sh |> List.filter (fun s -> not s.IsHome)
+        let isSot s = s.Outcome = Goal || s.Outcome = Saved
+        { Label = label
+          HomeGoals = gs |> List.filter (fun (_, _, h) -> h) |> List.length
+          AwayGoals = gs |> List.filter (fun (_, _, h) -> not h) |> List.length
+          HomeShots = List.length hSh
+          AwayShots = List.length aSh
+          HomeOnTarget = hSh |> List.filter isSot |> List.length
+          AwayOnTarget = aSh |> List.filter isSot |> List.length
+          HomeXg = hSh |> List.sumBy (fun s -> s.Xg)
+          AwayXg = aSh |> List.sumBy (fun s -> s.Xg) }
+
+    let hasExtraTime =
+        (shots |> List.exists (fun s -> s.Minute > 90))
+        || (goalEvents |> List.exists (fun (m, _, _) -> m > 90))
+
+    let fifteenMin =
+        [ yield buildRow "1–15'" (fun m _ -> m >= 1 && m <= 15)
+          yield buildRow "16–30'" (fun m _ -> m >= 16 && m <= 30)
+          yield buildRow "31–45'" (fun m add -> m >= 31 && m <= 45 && add = 0)
+          yield buildRow "45+'" (fun m add -> m = 45 && add > 0)
+          yield buildRow "46–60'" (fun m _ -> m >= 46 && m <= 60)
+          yield buildRow "61–75'" (fun m _ -> m >= 61 && m <= 75)
+          yield buildRow "76–90'" (fun m add -> m >= 76 && m <= 90 && add = 0)
+          yield buildRow "90+'" (fun m add -> m = 90 && add > 0)
+          if hasExtraTime then
+              yield buildRow "ET (91+')" (fun m _ -> m > 90) ]
+
+    let specialized =
+        [ buildRow "1H First 5' (1–5')" (fun m _ -> m >= 1 && m <= 5)
+          buildRow "1H Last 5' (41–45')" (fun m add -> m >= 41 && m <= 45 && add = 0)
+          buildRow "1H Stoppage (45+')" (fun m add -> m = 45 && add > 0)
+          buildRow "2H First 5' (46–50')" (fun m _ -> m >= 46 && m <= 50)
+          buildRow "2H Last 5' (86–90')" (fun m add -> m >= 86 && m <= 90 && add = 0)
+          buildRow "2H Stoppage (90+')" (fun m add -> m = 90 && add > 0) ]
+
+    { FifteenMin = fifteenMin
+      Specialized = specialized }
+

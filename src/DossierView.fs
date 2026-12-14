@@ -313,6 +313,14 @@ let private periodHeads (sport: Sport) (count: int) : string list =
             elif i = 2 then "2H"
             elif i = 3 then "OT"
             else sprintf "OT%d" (i - 2) ]
+    elif sport = Sport.NHL then
+        [ for i in 1 .. count ->
+            if i <= 3 then sprintf "P%d" i
+            elif i = 4 then "OT"
+            elif i = 5 then "SO"
+            else sprintf "OT%d" (i - 3) ]
+    elif sport = Sport.MLB then
+        [ for i in 1 .. count -> string i ]
     else
         [ for i in 1 .. count ->
             if i <= 4 then sprintf "Q%d" i
@@ -330,12 +338,22 @@ let private linescoresBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
         head.appendChild (el "th" "" "") |> ignore
         for h in periodHeads g.Sport (List.length ls.Home) do
             head.appendChild (el "th" "" h) |> ignore
+        head.appendChild (el "th" "" "T") |> ignore
         table.appendChild head |> ignore
+        let sumVals (vals: string list) =
+            let parsed =
+                vals
+                |> List.choose (fun v ->
+                    match Int32.TryParse(v.Trim()) with
+                    | true, n -> Some n
+                    | _ -> None)
+            if List.isEmpty parsed then "" else string (List.sum parsed)
         let addRow (name: string) (vals: string list) =
             let tr = el "tr" "" ""
             tr.appendChild (el "th" "" name) |> ignore
             for v in vals do
                 tr.appendChild (el "td" "" v) |> ignore
+            tr.appendChild (el "td" "" (sumVals vals)) |> ignore
             table.appendChild tr |> ignore
         addRow g.Away ls.Away
         addRow g.Home ls.Home
@@ -577,6 +595,28 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
             for ev in keyEvents do
                 evUl.appendChild (el "li" "" ev) |> ignore
             block.appendChild evUl |> ignore
+
+        if not (List.isEmpty sm.Shots) || not (List.isEmpty incidents) then
+            let intervals = SoccerMatch.intervalBreakdown sm.Shots incidents
+            let renderIntervalTable (heading: string) (rows: SoccerMatch.IntervalRow list) =
+                block.appendChild (el "div" "sm-sub-h" heading) |> ignore
+                let tbl = el "table" "dossier__splits-table" ""
+                let hdr = el "tr" "" ""
+                hdr.appendChild (el "th" "" "Window") |> ignore
+                hdr.appendChild (el "th" "" g.Home) |> ignore
+                hdr.appendChild (el "th" "" g.Away) |> ignore
+                tbl.appendChild hdr |> ignore
+                let fmtSide (goals: int) (sh: int) (sot: int) (xg: float) =
+                    sprintf "%dG · %d (%d) · %.2f" goals sh sot xg
+                for r in rows do
+                    let tr = el "tr" "" ""
+                    tr.appendChild (el "th" "" r.Label) |> ignore
+                    tr.appendChild (el "td" "" (fmtSide r.HomeGoals r.HomeShots r.HomeOnTarget r.HomeXg)) |> ignore
+                    tr.appendChild (el "td" "" (fmtSide r.AwayGoals r.AwayShots r.AwayOnTarget r.AwayXg)) |> ignore
+                    tbl.appendChild tr |> ignore
+                block.appendChild tbl |> ignore
+            renderIntervalTable "Scoring & xG by 15-min interval (G · Sh (SoT) · xG)" intervals.FifteenMin
+            renderIntervalTable "Half-boundary windows (first 5', last 5', stoppage)" intervals.Specialized
 
         panel.appendChild block |> ignore
     | _ -> ()

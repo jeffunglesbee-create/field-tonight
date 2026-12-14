@@ -12468,7 +12468,31 @@ let groups () : (string * Verify.Sealed list) list =
                  | Ok g -> g.Schema = "field.gio.v1" && g.ArchiveId = Some "NBA_2026-12-13_e401910098" && g.Provenance.Context = Gio.SourceOk
                  | Error _ -> false)
              """{"schema":"field.gio.v1","id":"espn:401910098","archiveId":"NBA_2026-12-13_e401910098","espnEventId":"401910098","sport":"nba","league":"NBA","state":"final","venue":{"name":"Barclays Center","city":"Brooklyn","state":"NY","indoor":true},"broadcast":{"streams":[],"hasOta":false},"competitors":{"away":{"name":"Boston Celtics","abbr":"BOS","score":115},"home":{"name":"Brooklyn Nets","abbr":"BKN","score":105}},"market":{"provider":"DraftKings","details":"BOS -7.5","overUnder":213.5,"impliedWinProb":{"away":0.729,"home":0.271,"draw":null}},"context":{"brief":null,"seasonSeriesSummary":null},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"ok","summary":"ok"}}}"""
-             """{"schema":"field.gio.v2","id":"espn:401910098","sport":"nba","league":"NBA","state":"final","venue":{},"broadcast":{"hasOta":false},"competitors":{"away":{},"home":{}},"context":{},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"bogus","summary":"ok"}}}""" ]) ]
+             """{"schema":"field.gio.v2","id":"espn:401910098","sport":"nba","league":"NBA","state":"final","venue":{},"broadcast":{"hasOta":false},"competitors":{"away":{},"home":{}},"context":{},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"bogus","summary":"ok"}}}"""
+         Verify.check "SoccerMatch.intervalBreakdown separates 45+' and 90+' stoppage from regulation and buckets first 5' and last 5' per half"
+             (fun (shots: SoccerMatch.Shot list) ->
+                 let res = SoccerMatch.intervalBreakdown shots []
+                 let findRow lbl rows = rows |> List.tryFind (fun (r: SoccerMatch.IntervalRow) -> r.Label = lbl)
+                 match findRow "45+'" res.FifteenMin,
+                       findRow "1H Last 5' (41–45')" res.Specialized,
+                       findRow "1H First 5' (1–5')" res.Specialized,
+                       findRow "2H First 5' (46–50')" res.Specialized,
+                       findRow "2H Last 5' (86–90')" res.Specialized,
+                       findRow "2H Stoppage (90+')" res.Specialized with
+                 | Some s45, Some l1, Some f1, Some f2, Some l2, Some s90 ->
+                     s45.HomeGoals = 1
+                     && l1.HomeShots = 0
+                     && f1.HomeShots = 1
+                     && f2.AwayShots = 1
+                     && l2.HomeShots = 1
+                     && s90.AwayGoals = 1
+                 | _ -> false)
+             [ { Minute = 3; Added = 0; IsHome = true; Xg = 0.2; Xgot = None; Outcome = SoccerMatch.Saved; X = 90.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 45; Added = 2; IsHome = true; Xg = 0.4; Xgot = None; Outcome = SoccerMatch.Goal; X = 92.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 48; Added = 0; IsHome = false; Xg = 0.1; Xgot = None; Outcome = SoccerMatch.Missed; X = 12.0; Y = 45.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 88; Added = 0; IsHome = true; Xg = 0.15; Xgot = None; Outcome = SoccerMatch.Saved; X = 88.0; Y = 52.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 90; Added = 3; IsHome = false; Xg = 0.5; Xgot = None; Outcome = SoccerMatch.Goal; X = 10.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None } ]
+             [] ]) ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.
