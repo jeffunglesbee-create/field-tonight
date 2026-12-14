@@ -2120,6 +2120,8 @@ let private lineups () =
     // A name on the sheet AND on the injury list, and the same shape without it.
     let clash =
         """{"lineup_status":"confirmed","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"A","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
+    let clashPredicted =
+        """{"lineup_status":"predicted","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"A","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
     let noClash =
         """{"lineup_status":"confirmed","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"Z","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
     let clashUnstated =
@@ -2474,26 +2476,20 @@ let private lineups () =
           confirmed
           predicted
 
-      // --- a name on both lists --------------------------------------------
+      // --- Game-Time Decision (GTD) policy & name on both lists -------------
       //
-      // NOT HYPOTHETICAL. data/lineups-confirmed.json names Idan Toklomati in
-      // Charlotte FC's starting eleven and lists him under unavailable_players
-      // as "injured · Knee Injury" — on a CONFIRMED sheet, the kind this page
-      // tells the reader is the names as submitted. Both halves rendered, side
-      // by side, and nothing said so.
-      //
-      // The MustFail is the SAME SHAPE with a different name on the injury
-      // list, so the check cannot pass by firing on any sheet that has an
-      // unavailable list at all.
-      Verify.check "A NAME ON THE SHEET AND ON THE INJURY LIST IS REPORTED"
+      // On a PREDICTED or UNSTATED sheet, a player named on the sheet AND in
+      // `unavailable_players` is reported as a conflict for the reader.
+      // On a CONFIRMED sheet, the official matchday squad supersedes pre-match
+      // availability (GTD cleared via `clearedGtdForSide`) rather than firing
+      // "THE PAYLOAD DISAGREES WITH ITSELF".
+      Verify.check "A NAME ON A PREDICTED SHEET AND ON THE INJURY LIST IS REPORTED"
           (fun (json: string) ->
               Lineups.disagreements (Lineups.fromString json)
               |> List.exists (fun n -> n.Contains "AND listed unavailable"))
-          clash
+          clashPredicted
           noClash
 
-      // It is a fact about two lists, not about the standing, so it must fire
-      // on a sheet whose kind the vendor never stated.
       Verify.check "...on a sheet of unstated kind too, where there is no standing to contradict"
           (fun (json: string) ->
               Lineups.disagreements (Lineups.fromString json)
@@ -2501,9 +2497,22 @@ let private lineups () =
           clashUnstated
           noClash
 
-      // Reported, never resolved. Which half is wrong is the vendor's question
-      // and dropping either would be this page answering it.
-      Verify.check "...and NEITHER half is dropped — the player stays on the sheet"
+      Verify.check "A CONFIRMED matchday squad clears pre-match GTD without firing a disagreement"
+          (fun (json: string) ->
+              let r = Lineups.fromString json
+              let noBanner =
+                  Lineups.disagreements r
+                  |> List.exists (fun n -> n.Contains "AND listed unavailable")
+                  |> not
+              let cleared =
+                  match Lineups.sidesOf r.Answer with
+                  | Some(h, _) -> Map.containsKey "A" (Lineups.clearedGtdForSide h r.UnavailableHome)
+                  | None -> false
+              noBanner && cleared)
+          clash
+          noClash
+
+      Verify.check "...and the cleared player stays on the confirmed sheet"
           (fun (json: string) ->
               match Lineups.sidesOf (Lineups.fromString json).Answer with
               | Some(h, _) -> h.Players |> List.exists (fun p -> Lineups.playerName p.Name = "A")
@@ -2511,7 +2520,7 @@ let private lineups () =
           clash
           emptySheet
 
-      Verify.check "...and stays on the injury list"
+      Verify.check "...and stays in raw UnavailableHome for the view to filter/annotate"
           (fun (json: string) ->
               (Lineups.fromString json).UnavailableHome
               |> List.exists (fun u -> Lineups.playerName u.Who = "A"))

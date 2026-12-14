@@ -344,7 +344,7 @@ let oddsText (g: Game) =
                 o.Source (priceText g.Sport c) (linesText g.Sport c)
         | Unmoved c -> sprintf "%s ML %s%s (line unmoved)" c.Source (priceText g.Sport c) (linesText g.Sport c)
         | Moved(o, c, shift) ->
-            sprintf "%s ML %s -> %s (home %+.1f pts implied)"
+            sprintf "%s ML %s -> %s (home %+.1f%% implied)"
                 c.Source (priceText g.Sport o) (priceText g.Sport c) (float shift * 100.0)
 
 /// A node whose text is a function of the game's live state. Creating it also

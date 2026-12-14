@@ -52,7 +52,7 @@ let private slotText (p: Player) =
     | None, None -> ""
 
 /// One player's row. THREE columns, and the third is the mark.
-let private playerRow (mount: HTMLElement) (mark: RowMark) (p: Player) =
+let private playerRow (mount: HTMLElement) (mark: RowMark) (cleared: Map<string, Unavailable>) (p: Player) =
     let node = child mount (el "div" "lu-row" "")
     // The mark is in the DOM as data as well as as text, so a check can assert
     // "every row on this sheet is marked" without matching prose.
@@ -60,16 +60,30 @@ let private playerRow (mount: HTMLElement) (mark: RowMark) (p: Player) =
     child node (el "div" "lu-row__slot" (slotText p)) |> ignore
     child node (el "div" "lu-row__name" (playerName p.Name)) |> ignore
     // The word, every row. See the header for why this is not once per card.
-    let word = child node (el "div" "lu-row__mark" (markWord mark))
+    let markText, gtdTitle =
+        match Map.tryFind (playerName p.Name) cleared with
+        | Some u ->
+            let why =
+                match u.Status, u.Reason with
+                | Some s, Some r -> sprintf "%s · %s" s r
+                | Some s, None -> s
+                | None, Some r -> r
+                | None, None -> "listed unavailable pre-match"
+            sprintf "%s · GTD" (markWord mark), Some (sprintf "Cleared for matchday squad (pre-match: %s)" why)
+        | None -> markWord mark, None
+    let word = child node (el "div" "lu-row__mark" markText)
     word.setAttribute
         ("style", sprintf "color:%s" (Palette.cssVar (markSemantic mark)))
+    match gtdTitle with
+    | Some t -> word.setAttribute ("title", t)
+    | None -> ()
 
 /// One side's sheet.
 ///
 /// The formation is rendered and the CONFIDENCE IS NOT. `Lineups.SealedScore`
 /// has no formatter, so this is not a decision taken here — there is no way to
 /// write the number into the DOM from this file, which is the point of the seal.
-let private sideBlock (mount: HTMLElement) (mark: RowMark) (side: SideSheet) =
+let private sideBlock (mount: HTMLElement) (mark: RowMark) (cleared: Map<string, Unavailable>) (side: SideSheet) =
     let block = child mount (el "div" "lu-side" "")
     block.setAttribute ("data-team", side.Team)
     let head = child block (el "div" "lu-side__head" "")
@@ -80,7 +94,7 @@ let private sideBlock (mount: HTMLElement) (mark: RowMark) (side: SideSheet) =
 
     let rows = child block (el "div" "lu-rows" "")
     for p in side.Players do
-        playerRow rows mark p
+        playerRow rows mark cleared p
 
     // Substitutes are a named list, not a continuation of the eleven. The
     // payload separates them and conflating them would turn a sheet of eleven
@@ -91,7 +105,7 @@ let private sideBlock (mount: HTMLElement) (mark: RowMark) (side: SideSheet) =
         child block (el "div" "lu-subs__label" (sprintf "SUBSTITUTES (%d)" (List.length subs))) |> ignore
         let subRows = child block (el "div" "lu-rows lu-rows--subs" "")
         for p in subs do
-            playerRow subRows mark p
+            playerRow subRows mark cleared p
 
 /// The unavailable list.
 ///
@@ -177,14 +191,22 @@ let render (mount: HTMLElement) (reply: Reply) =
 
     match sidesOf reply.Answer, markFor reply.Answer with
     | Some(home, away), Some mark ->
+        let isConfirmed =
+            match reply.Answer with
+            | Sheet(Standing.Confirmed, _, _) -> true
+            | _ -> false
+        let clearedHome = if isConfirmed then clearedGtdForSide home reply.UnavailableHome else Map.empty
+        let clearedAway = if isConfirmed then clearedGtdForSide away reply.UnavailableAway else Map.empty
         let sides = child panel (el "div" "lu-sides" "")
         // Home first, the ordering rule the rest of this page uses for a line
         // carrying both sides.
-        sideBlock sides mark home
-        sideBlock sides mark away
+        sideBlock sides mark clearedHome home
+        sideBlock sides mark clearedAway away
         let unavail = child panel (el "div" "lu-unavails" "")
-        unavailableBlock unavail home.Team reply.UnavailableHome
-        unavailableBlock unavail away.Team reply.UnavailableAway
+        let remHome = reply.UnavailableHome |> List.filter (fun u -> not (Map.containsKey (playerName u.Who) clearedHome))
+        let remAway = reply.UnavailableAway |> List.filter (fun u -> not (Map.containsKey (playerName u.Who) clearedAway))
+        unavailableBlock unavail home.Team remHome
+        unavailableBlock unavail away.Team remAway
     | _ ->
         // NO GRID. The five non-answers get their sentence and nothing that
         // looks like a sheet — which is the whole of Task 3.
