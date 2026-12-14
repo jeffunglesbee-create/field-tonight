@@ -25,3 +25,9 @@
 - `src/LiveFeed.fs` & `src/Desk.fs`: Added `LiveWinProb`, `decodeWinProbs`, `winProbFor`, and `formatLiveWinProb` (respecting `presentByMatchup` ordering).
 - `src/Scoreboard.fs`, `src/DossierView.fs`, `src/Program.fs`: Wired live `winProb` from the existing 60-second `/v2/games` poll into `CardHandle` (`SetWinProb`/`LiveWinProb`), reactive `desk-card__winprob`, and `DossierView.probBar`.
 - **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` + `render-check.mjs --self-test && render-check.mjs`. Live poll verified against `/v2/games` soccer & NHL payloads.
+
+## Follow-up: Live Lineup Roster Resolution & Own-Goal Exclusion
+- `src/SoccerMatch.fs`: Added `GoalType` (`gtype`) / `isOwnGoal` so own goals (e.g. opposing keeper `A. Kinský`) are excluded from `TopShooters` and `ByUnit`; added `bsdLineupsPath` and `decodeBsdLineupRoster` for `/bsd/events/{id}/lineups`.
+- `src/DossierView.fs` & `src/Program.fs`: Wired `BsdRoster` (`/bsd/events/{id}/lineups`, persisted for `Final _` games) into `renderSoccerMatchBlock` so live shooters and position units resolve to player names immediately during play.
+- `src/Suite.fs`: Added `Verify.check` row with counterexample for own-goal exclusion and `decodeBsdLineupRoster`.
+- **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` (14/14 non-browser rows) and `render-check.mjs --self-test && render-check.mjs` (371/371 checks).

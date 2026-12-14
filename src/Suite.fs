@@ -12299,7 +12299,22 @@ let private soccerAnalyticsRows () : Verify.Sealed list =
                   txt.Contains "Atalanta 97%" && txt.Contains "draw 3%"
               | None -> false)
           """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":{"homeWin":0.97,"draw":0.03,"awayWin":0.0}}]}"""
-          """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":null}]}""" ]
+          """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":null}]}"""
+
+      Verify.check "Own goals (gtype: own) are excluded from TopShooters/ByUnit and decodeBsdLineupRoster resolves live names & positions"
+          (fun (shotJson: string, lineupJson: string) ->
+              match SoccerMatch.decodeBsdShotmap shotJson, SoccerMatch.decodeBsdLineupRoster lineupJson with
+              | Ok sm, Ok roster ->
+                  let h = SoccerMatch.computeTeamAnalytics true sm [] roster
+                  let a = SoccerMatch.computeTeamAnalytics false sm [] roster
+                  (h.TopShooters |> List.exists (fun r -> r.Name = "A. Kinský") |> not)
+                  && (a.TopShooters |> List.exists (fun r -> r.Name = "B. Johnson"))
+                  && (a.ByUnit |> List.exists (fun u -> u.Unit = "F"))
+              | _ -> false)
+          ("""{"shotmap":[{"min":10,"home":true,"type":"goal","gtype":"own","xg":0.8,"player_id":734},{"min":20,"home":false,"type":"miss","xg":0.15,"player_id":30733}]}""",
+           """{"lineups":{"home":{"players":[{"id":6191,"short_name":"O. McBurnie","position":"F"}],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"},{"id":30733,"short_name":"B. Johnson","position":"F"}],"substitutes":[]}}}""")
+          ("""{"shotmap":[{"min":10,"home":true,"type":"goal","xg":0.8,"player_id":734}]}""",
+           """{"lineups":{"home":{"players":[],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"}],"substitutes":[]}}}""") ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()

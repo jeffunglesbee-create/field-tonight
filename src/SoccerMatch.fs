@@ -49,7 +49,10 @@ type Shot =
       Y: float
       Body: string option
       Situation: string
+      GoalType: string option
       PlayerId: int option }
+
+let isOwnGoal (s: Shot) : bool = s.GoalType = Some "own"
 
 type MomentumBin =
     { Minute: int
@@ -168,6 +171,7 @@ let private shotDecoder : Decoder<Shot> =
           Y = y
           Body = get.Required.Raw(optStringField "body")
           Situation = get.Optional.Field "sit" Decode.string |> Option.defaultValue "regular"
+          GoalType = get.Required.Raw(optStringField "gtype")
           PlayerId = get.Required.Raw(optIntField "player_id") })
 
 let private momentumDecoder : Decoder<MomentumBin> =
@@ -294,6 +298,46 @@ let bsdR2IncidentsPath (slug: string) (bsdEventId: string) : string option =
     if slug <> "" && bsdEventId <> "" && (bsdEventId |> Seq.forall (fun c -> c >= '0' && c <= '9')) then
         Some(sprintf "/bsd/r2/read?key=bsd/%s/%s/incidents.json" slug bsdEventId)
     else None
+
+let bsdLineupsPath (bsdEventId: string) : string option =
+    if bsdEventId <> "" && (bsdEventId |> Seq.forall (fun c -> c >= '0' && c <= '9')) then
+        Some(sprintf "/bsd/events/%s/lineups" bsdEventId)
+    else None
+
+let private lineupPlayerDecoder : Decoder<(int * (string * string option)) option> =
+    Decode.object (fun get ->
+        let pid = get.Required.Raw(optIntField "id")
+        let shortName = get.Required.Raw(optStringField "short_name")
+        let fullName = get.Required.Raw(optStringField "name")
+        let pos = get.Required.Raw(optStringField "position")
+        let nm =
+            match shortName with
+            | Some s when not (String.IsNullOrWhiteSpace s) -> Some s
+            | _ -> fullName |> Option.filter (fun s -> not (String.IsNullOrWhiteSpace s))
+        match pid, nm with
+        | Some id, Some n -> Some(id, (n, pos))
+        | _ -> None)
+
+let private lineupSideDecoder : Decoder<(int * (string * string option)) list> =
+    Decode.object (fun get ->
+        let starters =
+            get.Optional.Field "players" (Decode.list lineupPlayerDecoder)
+            |> Option.defaultValue []
+            |> List.choose id
+        let subs =
+            get.Optional.Field "substitutes" (Decode.list lineupPlayerDecoder)
+            |> Option.defaultValue []
+            |> List.choose id
+        starters @ subs)
+
+/// Decode `/bsd/events/{id}/lineups` into `Map<playerId, (shortName, position)>` for live shooter/unit resolution.
+let decodeBsdLineupRoster (json: string) : Result<Map<int, string * string option>, string> =
+    let decoder =
+        Decode.object (fun get ->
+            let home = get.Optional.At [ "lineups"; "home" ] lineupSideDecoder |> Option.defaultValue []
+            let away = get.Optional.At [ "lineups"; "away" ] lineupSideDecoder |> Option.defaultValue []
+            (home @ away) |> Map.ofList)
+    Decode.fromString decoder json
 
 let formatMinute (minute: int) (added: int option) : string =
     match added with
@@ -432,6 +476,7 @@ let computeTeamAnalytics
 
     let byUnit =
         sh
+        |> List.filter (fun s -> not (isOwnGoal s))
         |> List.choose (fun s ->
             s.PlayerId
             |> Option.bind (fun pid -> Map.tryFind pid nameMap)
@@ -452,6 +497,7 @@ let computeTeamAnalytics
 
     let topShooters =
         sh
+        |> List.filter (fun s -> not (isOwnGoal s))
         |> List.choose (fun s ->
             s.PlayerId |> Option.map (fun pid -> pid, s))
         |> List.groupBy fst

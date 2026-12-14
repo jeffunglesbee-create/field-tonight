@@ -894,6 +894,7 @@ let private start () =
             let summaries, setSummaries = Solid.createSignal (Map.empty : Map<string, EspnSummary.Feed>)
             let bsdShotmaps, setBsdShotmaps = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.BsdShotmap>>)
             let bsdIncidents, setBsdIncidents = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.Incident list>>)
+            let bsdRosters, setBsdRosters = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<Map<int, string * string option>>>)
             let mlsMetricsFeed, setMlsMetricsFeed = Solid.createSignal SoccerIntel.MlsNotRead
             let fplSetPieceFeed, setFplSetPieceFeed = Solid.createSignal SoccerIntel.SetPieceNotRead
             let tournamentFeed, setTournamentFeed = Solid.createSignal SoccerIntel.TournamentNotRead
@@ -909,6 +910,10 @@ let private start () =
             let bsdIncidentsOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.Incident list> =
                 match g.BsdEventId with
                 | Some id -> bsdIncidents () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
+                | None -> SoccerMatch.NotRead
+            let bsdRosterOf (g: Game) : SoccerMatch.FeedState<Map<int, string * string option>> =
+                match g.BsdEventId with
+                | Some id -> bsdRosters () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
                 | None -> SoccerMatch.NotRead
             let fifaRankingOf (team: string) : SoccerIntel.FifaFeed =
                 fifaRankings () |> Map.tryFind team |> Option.defaultValue SoccerIntel.FifaNotRead
@@ -1077,6 +1082,46 @@ let private start () =
                                 }
                                 |> ignore
                     | _ -> ()
+                    match SoccerMatch.bsdLineupsPath bid with
+                    | Some route when not (Map.containsKey bid (bsdRosters ())) ->
+                        match queryParam "data" with
+                        | Some _ -> setBsdRosters (Map.add bid SoccerMatch.pinned (bsdRosters ()))
+                        | None ->
+                            let rosterKey = "field-tonight:bsd-roster:" + bid
+                            let cached =
+                                if isFinal then
+                                    try
+                                        match window.localStorage.getItem rosterKey with
+                                        | null | "" -> None
+                                        | raw ->
+                                            match SoccerMatch.decodeBsdLineupRoster raw with
+                                            | Ok m when not (Map.isEmpty m) -> Some m
+                                            | _ -> None
+                                    with _ -> None
+                                else None
+                            match cached with
+                            | Some m ->
+                                setBsdRosters (Map.add bid (SoccerMatch.Read m) (bsdRosters ()))
+                            | None ->
+                                setBsdRosters (Map.add bid SoccerMatch.Pending (bsdRosters ()))
+                                promise {
+                                    let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                                    Epoch.commit epoch (fun () ->
+                                        let feed =
+                                            match r with
+                                            | Error why -> SoccerMatch.Failed why
+                                            | Ok resp ->
+                                                match SoccerMatch.decodeBsdLineupRoster resp.Body with
+                                                | Ok m ->
+                                                    if isFinal && not (Map.isEmpty m) then
+                                                        (try window.localStorage.setItem (rosterKey, resp.Body) with _ -> ())
+                                                    SoccerMatch.Read m
+                                                | Error why -> SoccerMatch.Failed why
+                                        setBsdRosters (Map.add bid feed (bsdRosters ()))
+                                        DossierView.refresh ())
+                                }
+                                |> ignore
+                    | _ -> ()
                 | None -> ()
                 if g.Sport = Sport.FIFAWorldCup then
                     for team in [ g.Home; g.Away ] do
@@ -1188,6 +1233,7 @@ let private start () =
                           Fpl = fplFeed
                           BsdShotmap = bsdShotmapOf
                           BsdIncidents = bsdIncidentsOf
+                          BsdRoster = bsdRosterOf
                           MlsMetrics = mlsMetricsFeed
                           FplSetPieces = fplSetPieceFeed
                           Tournament = tournamentFeed
