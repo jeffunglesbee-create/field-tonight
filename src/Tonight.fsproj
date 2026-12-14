@@ -56,6 +56,7 @@
     <Compile Include="Nfl.fs" />
     <Compile Include="EspnSummary.fs" />
     <Compile Include="Soccer.fs" />
+    <Compile Include="SoccerMatch.fs" />
     <Compile Include="College.fs" />
     <Compile Include="Fpl.fs" />
     <Compile Include="Clash.fs" />
@@ -73,6 +74,7 @@
     <Compile Include="Scoreboard.fs" />
     <Compile Include="Tables.fs" />
     <Compile Include="Splits.fs" />
+    <Compile Include="SoccerIntel.fs" />
     <Compile Include="EflListings.fs" />
     <Compile Include="Edition.fs" />
     <Compile Include="BroadcastView.fs" />

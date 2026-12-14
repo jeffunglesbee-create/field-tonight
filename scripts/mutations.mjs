@@ -7253,8 +7253,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-is-pinned",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says it was pinned to a capture",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7262,8 +7262,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-standings-failed",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says its standings failed",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -8810,8 +8810,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-nomatchup-soccer-answered",
   "file": "src/StatsView.fs",
   "claim": "nothing read is an empty answer from the tables",
-  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes",
   "origin": "field-tonight"
  },

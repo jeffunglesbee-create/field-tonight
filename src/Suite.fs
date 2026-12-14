@@ -10030,7 +10030,7 @@ let private nflStatsRows () =
     let body = Fixtures.standingsNfl ()
     let loaded (json: string) : Tables.League -> Splits.StandingsState =
         fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
-    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = st }
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = st }
     let real () = m (feed ()) (loaded body)
     let game (home: string) (away: string) (sport: Sport) : Desk.Game =
         { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -10205,7 +10205,7 @@ let private soccerStatsRows () =
         let built = pairs |> List.map (fun (l, body) -> l, (match Tables.build l [] body with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why)) |> Map.ofList
         fun l -> Map.tryFind l built |> Option.defaultValue Splits.StandingsNotRead
     let stReal = standingsOf [ (Tables.Epl, Fixtures.soccerTable "eng.1"); (Tables.LaLiga, Fixtures.soccerTable "esp.1"); (Tables.Mls, Fixtures.soccerTable "usa.1") ]
-    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = st }
+    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = st }
     let real () = mt socReal fplReal stReal
     let rowsOf (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.soccerMatchup m g)
     let notesOf (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.soccerMatchup m g)
@@ -11586,7 +11586,7 @@ let private cfbRows () =
     let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
     let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
     let matchup (cfb: Cfb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -11815,7 +11815,7 @@ let private collegeRows () =
               ev "401911708" (side "99" (vals "\"ACC\"" "null" "null")) (side "12" (vals "null" "5.0" "null")) ]
     let ratingsNotAttached = overlayOf notAttached [ ev "401909569" (side "3" "null") (side "99" "null") ]
     let feedMatchup (college: College.Feed) (cbb: Cbb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -12209,6 +12209,86 @@ let private seasonForecast () : Verify.Sealed list =
           true
           false ]
 
+let private soccerAnalyticsRows () : Verify.Sealed list =
+    let mlsJson =
+        """{"teams":[{"team_id":"1","team_name":"Inter Miami CF","matches_played":10,"secondAssistShare":0.32,"insideBoxShotShare":0.68,"counterAttacksPerGame":1.8,"shotBodyPartSplit":{"rightLeg":0.50,"leftLeg":0.30,"head":0.18,"other":0.02}},{"team_id":"2","team_name":"LAFC","matches_played":10,"secondAssistShare":0.25,"insideBoxShotShare":0.61,"counterAttacksPerGame":2.1,"shotBodyPartSplit":{"rightLeg":0.45,"leftLeg":0.35,"head":0.15,"other":0.05}}]}"""
+    let mlsGame : Desk.Game =
+        { Id = "mls-1"; Sport = Sport.MLS; League = "usa.1"; Day = None; Home = "Inter Miami CF"; Away = "LAFC"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = None; BsdEventId = Some "999"; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    let wcJson =
+        """{"groups":{"A":[{"team":"USA","played":3,"won":2,"drawn":1,"lost":0,"gd":3,"points":7},{"team":"Mexico","played":3,"won":1,"drawn":1,"lost":1,"gd":0,"points":4}]}}"""
+    let spJson =
+        """{"teams":[{"id":1,"notes":[{"info_message":"Saka on corners and pens"}]}]}"""
+    let fifaOk = """{"ok":true,"team":"USA","rank":14,"points":1680.5}"""
+    let fifaBad = """{"ok":false}"""
+    [ Verify.check "BSD shotmap fixture decodes all 41 shots with side stats and momentum"
+          (fun (json: string) ->
+              match SoccerMatch.decodeBsdShotmap json with
+              | Ok sm -> List.length sm.Shots = 41 && sm.Home.TotalShots.IsSome && not (List.isEmpty sm.Momentum)
+              | Error _ -> false)
+          (Fixtures.bsdShotmap ())
+          "{}"
+
+      Verify.check "BSD incidents fixture decodes chronological goals and substitutions"
+          (fun (json: string) ->
+              match SoccerMatch.decodeBsdIncidents json with
+              | Ok xs ->
+                  let mins = xs |> List.map SoccerMatch.incidentMinute
+                  not (List.isEmpty xs)
+                  && mins = List.sort mins
+                  && xs |> List.exists (function SoccerMatch.GoalEvent _ -> true | _ -> false)
+                  && xs |> List.exists (function SoccerMatch.SubEvent _ -> true | _ -> false)
+              | Error _ -> false)
+          (Fixtures.bsdIncidents ())
+          """{"incidents":[{"type":"goal"}]}"""
+
+      Verify.check "computeTeamAnalytics partitions Starters + Subs, Outcomes, and Situations to total shots"
+          (fun (shotJson: string, incJson: string) ->
+              match SoccerMatch.decodeBsdShotmap shotJson, SoccerMatch.decodeBsdIncidents incJson with
+              | Ok sm, Ok inc ->
+                  let h = SoccerMatch.computeTeamAnalytics true sm inc Map.empty
+                  let a = SoccerMatch.computeTeamAnalytics false sm inc Map.empty
+                  h.Shots > 0
+                  && a.Shots > 0
+                  && h.Starters.Shots + h.Subs.Shots = h.Shots
+                  && a.Starters.Shots + a.Subs.Shots = a.Shots
+                  && (h.Outcomes |> List.sumBy (fun o -> o.Count)) = h.Shots
+                  && (h.Situations |> List.sumBy (fun s -> s.Shots)) = h.Shots
+              | _ -> false)
+          (Fixtures.bsdShotmap (), Fixtures.bsdIncidents ())
+          ("{}", """{"incidents":[]}""")
+
+      Verify.check "flowRunsSummary detects unopposed 3+ shot runs in the BSD fixture"
+          (fun (shotJson: string) ->
+              match SoccerMatch.decodeBsdShotmap shotJson with
+              | Ok sm -> not (List.isEmpty (SoccerMatch.flowRunsSummary "Augsburg" "Bayern" sm.Shots))
+              | Error _ -> false)
+          (Fixtures.bsdShotmap ())
+          "{}"
+
+      Verify.check "MLS metrics decoder and mlsProfileFor produce Splits for MLS and NotApplicable for EPL"
+          (fun (json: string, sport: Sport) ->
+              match SoccerIntel.decodeMlsMetrics json with
+              | Ok xs ->
+                  let g = { mlsGame with Sport = sport }
+                  match SoccerIntel.mlsProfileFor (SoccerIntel.MlsAnswered(Ok xs)) g with
+                  | Splits.Splits(_, rows) -> List.length rows = 4
+                  | _ -> false
+              | Error _ -> false)
+          (mlsJson, Sport.MLS)
+          (mlsJson, Sport.EPL)
+
+      Verify.check "SoccerIntel set-piece, group standings, and FIFA ranking decoders accept valid payloads and reject ok:false"
+          (fun (sp: string, wc: string, fifa: string) ->
+              match SoccerIntel.decodeSetPieceNotes sp, SoccerIntel.decodeGroupStandings wc, SoccerIntel.decodeFifaRanking fifa with
+              | Ok sps, Ok grp, Ok r -> List.length sps = 1 && List.length grp = 2 && r.Rank = 14
+              | _ -> false)
+          (spJson, wcJson, fifaOk)
+          (spJson, wcJson, fifaBad) ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -12248,6 +12328,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Soccer goals per game and the domestic league tabs", soccerGoalsRows ()
       "Scout Gate C for the soccer leagues", soccerClashRows ()
       "Soccer rows on the Stats tab's scouting card", soccerStatsRows ()
+      "Soccer match & league analytics (ESPN-free)", soccerAnalyticsRows ()
       "College football and basketball (tables, Dossier blocks, Gate C, Stats card)", collegeRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()

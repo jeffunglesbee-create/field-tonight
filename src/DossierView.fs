@@ -46,6 +46,18 @@ type Context =
       Cfb: unit -> Cfb.Overlay
       /// Fantasy Premier League's squad numbers (`Fpl.fs`) for a Premier League game; `Fpl.NotRead` until the page has asked.
       Fpl: unit -> Fpl.Feed
+      /// BSD match shotmap/stats/momentum for a game with `BsdEventId`.
+      BsdShotmap: Game -> SoccerMatch.FeedState<SoccerMatch.BsdShotmap>
+      /// BSD match incidents (goals, cards, substitutions) for a game with `BsdEventId`.
+      BsdIncidents: Game -> SoccerMatch.FeedState<SoccerMatch.Incident list>
+      /// MLS season attack profile (`/mls/stats/team-metrics`).
+      MlsMetrics: unit -> SoccerIntel.MlsFeed
+      /// FPL set-piece taker notes (`/fpl/set-piece-notes`).
+      FplSetPieces: unit -> SoccerIntel.SetPieceFeed
+      /// Reusable international tournament group standings.
+      Tournament: unit -> SoccerIntel.TournamentFeed
+      /// FIFA men's ranking by team name.
+      FifaRanking: string -> SoccerIntel.FifaFeed
       /// What the page has read of one game's ESPN match summary (its last five games and head-to-head); `EspnSummary.NotRead` until the game's Dossier has been opened.
       Summary: Game -> EspnSummary.Feed
       /// Called when the Dossier shows a game: the page reads what that game needs (its summary), once. Idempotent: it is called again on every redraw.
@@ -70,6 +82,12 @@ let private emptyContext : Context =
       Cbb = fun () -> Cbb.notServed
       Cfb = fun () -> Cfb.notServed
       Fpl = fun () -> Fpl.NotRead
+      BsdShotmap = fun _ -> SoccerMatch.NotRead
+      BsdIncidents = fun _ -> SoccerMatch.NotRead
+      MlsMetrics = fun () -> SoccerIntel.MlsNotRead
+      FplSetPieces = fun () -> SoccerIntel.SetPieceNotRead
+      Tournament = fun () -> SoccerIntel.TournamentNotRead
+      FifaRanking = fun _ -> SoccerIntel.FifaNotRead
       Summary = fun _ -> EspnSummary.NotRead
       Want = ignore
       PickemDay = fun () -> ""
@@ -263,7 +281,14 @@ let private meetingsBlock (panel: HTMLElement) (outcome: Splits.Meetings) =
     | Splits.MeetingsNotApplicable -> ()
 
 let private periodHeads (sport: Sport) (count: int) : string list =
-    if sport = Sport.CBB then
+    if Soccer.leagueOf sport |> Option.isSome then
+        [ for i in 1 .. count ->
+            if i = 1 then "1H"
+            elif i = 2 then "2H"
+            elif i = 3 then "ET1"
+            elif i = 4 then "ET2"
+            else sprintf "P%d" i ]
+    elif sport = Sport.CBB then
         [ for i in 1 .. count ->
             if i = 1 then "1H"
             elif i = 2 then "2H"
@@ -322,6 +347,208 @@ let private boxLeadersBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
         panel.appendChild block |> ignore
     | _ -> ()
 
+let private svgEl (tag: string) (attrs: (string * string) list) : Element =
+    let node = document.createElementNS ("http://www.w3.org/2000/svg", tag)
+    for k, v in attrs do node.setAttribute (k, v)
+    node
+
+let private renderSoccerTeamCol (parent: HTMLElement) (name: string) (color: string) (a: SoccerMatch.TeamAnalytics) =
+    let col = el "div" "sm-col" ""
+    let h = el "h4" "sm-col__h" ""
+    let sw = el "span" "sm-swatch" ""
+    sw.setAttribute ("style", sprintf "background:%s" color)
+    h.appendChild sw |> ignore
+    h.appendChild (document.createTextNode name) |> ignore
+    col.appendChild h |> ignore
+
+    let ul = el "ul" "sm-facts" ""
+    let addFact (label: string) (text: string) =
+        let li = el "li" "" ""
+        li.appendChild (el "strong" "" label) |> ignore
+        li.appendChild (document.createTextNode text) |> ignore
+        ul.appendChild li |> ignore
+
+    addFact "Shots vs SoT" (sprintf "%d/%d SoT (%d%%), %dG" a.OnTarget a.Shots a.SotPct a.Goals)
+    let bcTxt =
+        match a.Stats.BigChances, a.Stats.BigChancesScored with
+        | Some tot, Some sc -> sprintf " · %d/%d big chances" sc tot
+        | Some tot, None -> sprintf " · %d big chances" tot
+        | _ -> ""
+    addFact "Quality" (sprintf "%.2f xG/shot · %.2f xGOT/SoT%s" a.XgPerShot a.XgotPerSot bcTxt)
+    (match a.Stats.Possession, a.Stats.Corners with
+     | Some pos, Some cr -> addFact "Control" (sprintf "%d%% poss · %d corners" pos cr)
+     | Some pos, None -> addFact "Control" (sprintf "%d%% poss" pos)
+     | None, Some cr -> addFact "Control" (sprintf "%d corners" cr)
+     | None, None -> ())
+
+    if not (List.isEmpty a.ByUnit) then
+        let unitTxt =
+            a.ByUnit
+            |> List.map (fun u ->
+                let lbl = match u.Unit with "F" -> "FWD" | "M" -> "MID" | "D" -> "DEF" | other -> other
+                sprintf "%s %d/%d (%.2f xG)" lbl u.OnTarget u.Shots u.Xg)
+            |> String.concat " · "
+        addFact "By unit" unitTxt
+
+    let fmtGrp (g: SoccerMatch.GroupSplit) =
+        if g.Shots = 0 then "0 shots"
+        else
+            let acc = int (Math.Round(float g.OnTarget / float g.Shots * 100.0))
+            sprintf "%d/%d SoT (%d%%), %dG · %.2f xG (%.2f/shot, %d%% of xG)" g.OnTarget g.Shots acc g.Goals g.Xg (g.Xg / float g.Shots) g.ShareOfXgPct
+
+    addFact "Starting XI" (fmtGrp a.Starters)
+    let subSuffix =
+        if List.isEmpty a.SubNames then ""
+        else " · " + (a.SubNames |> List.map (fun (nm, m) -> sprintf "%s (%d')" nm m) |> String.concat ", ")
+    addFact "Substitutes" (fmtGrp a.Subs + subSuffix)
+
+    if not (List.isEmpty a.TopShooters) then
+        let topTxt =
+            a.TopShooters
+            |> List.map (fun s ->
+                let tag =
+                    match s.Pos, s.IsSub with
+                    | Some p, true -> sprintf " (%s, sub)" p
+                    | Some p, false -> sprintf " (%s)" p
+                    | None, true -> " (sub)"
+                    | None, false -> ""
+                sprintf "%s%s %d/%d, %.2f xG" s.Name tag s.OnTarget s.Shots s.Xg)
+            |> String.concat " · "
+        addFact "Top shooters" topTxt
+
+    match a.Stats.Clearances, a.Stats.Interceptions, a.Stats.Recoveries with
+    | Some cl, Some it, Some recov ->
+        let errTxt = match a.Stats.ErrorsLeadToGoal with Some e -> sprintf " · %d goal err" e | None -> ""
+        addFact "Defending" (sprintf "%d clearances · %d interceptions · %d recoveries%s" cl it recov errTxt)
+    | _ -> ()
+
+    match a.Stats.GoalsPrevented with
+    | Some gp when gp > 0.0 -> addFact "Keeper" (sprintf "+%.2f goals prevented" gp)
+    | _ -> ()
+
+    match a.Stats.TouchesInBox, a.Stats.FinalThirdEntries with
+    | Some bx, Some f3 -> addFact "Box control" (sprintf "%d box touches · %d final-third entries" bx f3)
+    | _ -> ()
+
+    col.appendChild ul |> ignore
+
+    if not (List.isEmpty a.Outcomes) then
+        col.appendChild (el "div" "sm-sub-h" (sprintf "Shot outcomes (%d shots · %.2f xG)" a.Shots a.TotalXg)) |> ignore
+        let bar = el "div" "sm-bar" ""
+        for o in a.Outcomes do
+            let seg = el "span" "" ""
+            seg.setAttribute ("style", sprintf "width:%.1f%%;background:%s" o.Pct o.Color)
+            seg.setAttribute ("title", sprintf "%s: %d" o.Label o.Count)
+            bar.appendChild seg |> ignore
+        col.appendChild bar |> ignore
+
+        let outUl = el "ul" "sm-list" ""
+        for o in a.Outcomes do
+            let li = el "li" "" ""
+            li.appendChild (el "b" "" o.Label) |> ignore
+            let xgotTxt = if o.TotalXgot > 0.0 then sprintf ", %.2f xGOT" o.TotalXgot else ""
+            li.appendChild (document.createTextNode (sprintf "%d (%.0f%%) · %.2f xG (%.2f/shot%s) · avg %d yd" o.Count o.Pct o.TotalXg o.AvgXg xgotTxt o.AvgDistYards)) |> ignore
+            outUl.appendChild li |> ignore
+        col.appendChild outUl |> ignore
+
+    if not (List.isEmpty a.Situations) then
+        col.appendChild (el "div" "sm-sub-h" "How chances came about") |> ignore
+        let sitUl = el "ul" "sm-list" ""
+        for s in a.Situations do
+            let li = el "li" "" ""
+            li.appendChild (el "b" "" s.Label) |> ignore
+            li.appendChild (document.createTextNode (sprintf "%d (%d%% of xG) · %.2f xG · %d SoT · %dG (%d%%)" s.Shots s.ShareOfXgPct s.Xg s.OnTarget s.Goals s.ConvPct)) |> ignore
+            sitUl.appendChild li |> ignore
+        col.appendChild sitUl |> ignore
+
+    parent.appendChild col |> ignore
+
+let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
+    match ctx.BsdShotmap g with
+    | SoccerMatch.Read sm when not (List.isEmpty sm.Shots) ->
+        let incidents =
+            match ctx.BsdIncidents g with
+            | SoccerMatch.Read xs -> xs
+            | _ -> []
+        let homeCol, awayCol =
+            match TeamColours.cardColours g.League g.Home g.HomeTeamId, TeamColours.cardColours g.League g.Away g.AwayTeamId with
+            | hc :: _, ac :: _ -> hc, ac
+            | _ -> "#ba3733", "#0066b2"
+        let homeA = SoccerMatch.computeTeamAnalytics true sm incidents Map.empty
+        let awayA = SoccerMatch.computeTeamAnalytics false sm incidents Map.empty
+
+        let block = el "div" "dossier__block sm-block" ""
+        block.setAttribute ("data-testid", "dossier-soccer-analytics")
+        let grid = el "div" "sm-grid" ""
+        renderSoccerTeamCol grid g.Home homeCol homeA
+        renderSoccerTeamCol grid g.Away awayCol awayA
+        block.appendChild grid |> ignore
+
+        let flows = SoccerMatch.flowRunsSummary g.Home g.Away sm.Shots
+        if not (List.isEmpty flows) then
+            let flowLine = el "p" "dossier__line" ("Unopposed 3+ shot runs: " + String.concat " · " flows)
+            block.appendChild flowLine |> ignore
+
+        // Compact inline SVG shot map
+        let pitchWrap = el "div" "sm-pitch-wrap" ""
+        let svg = svgEl "svg" [ "viewBox", "0 0 100 68"; "class", "sm-pitch"; "aria-label", "Shot map" ]
+        svg.appendChild (svgEl "rect" [ "x", "0"; "y", "0"; "width", "100"; "height", "68"; "fill", "#eef3ec" ]) |> ignore
+        svg.appendChild (svgEl "line" [ "x1", "50"; "y1", "0"; "x2", "50"; "y2", "68"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
+        svg.appendChild (svgEl "circle" [ "cx", "50"; "cy", "34"; "r", "9.15"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
+        svg.appendChild (svgEl "rect" [ "x", "0"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
+        svg.appendChild (svgEl "rect" [ "x", "83.5"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
+
+        let tip = el "div" "sm-tip" (sprintf "%s (left) · %s (right) · ● goal · ○ shot — tap or hover a dot" g.Home g.Away)
+        for s in sm.Shots do
+            let cx = if s.IsHome then 100.0 - s.X else s.X
+            let cy = (if s.IsHome then s.Y else 100.0 - s.Y) * 0.68
+            let r = Math.Max(1.2, Math.Min(3.4, 1.1 + Math.Sqrt s.Xg * 2.4))
+            let c = if s.IsHome then homeCol else awayCol
+            let isGoal = s.Outcome = SoccerMatch.Goal
+            let dot =
+                svgEl "circle"
+                    [ "cx", sprintf "%.2f" cx
+                      "cy", sprintf "%.2f" cy
+                      "r", sprintf "%.2f" r
+                      "fill", (if isGoal then c else "#faf9f6")
+                      "fill-opacity", (if isGoal then "0.95" else "0.78")
+                      "stroke", (if isGoal then "#141413" else c)
+                      "stroke-width", (if isGoal then "0.55" else "0.45")
+                      "style", "cursor:pointer" ]
+            let sideName = if s.IsHome then g.Home else g.Away
+            let mTxt = SoccerMatch.formatMinute s.Minute (if s.Added > 0 then Some s.Added else None)
+            let label = sprintf "%s %s · %.2f xG (%s) — %s" mTxt sideName s.Xg (SoccerMatch.situationLabel s.Situation) (SoccerMatch.shotOutcomeLabel s.Outcome)
+            dot.appendChild (svgEl "title" [] |> fun t -> t.textContent <- label; t) |> ignore
+            dot.addEventListener ("mouseenter", fun _ -> tip.textContent <- label)
+            dot.addEventListener ("click", fun _ -> tip.textContent <- label)
+            svg.appendChild dot |> ignore
+
+        pitchWrap.appendChild (svg :?> HTMLElement) |> ignore
+        pitchWrap.appendChild tip |> ignore
+        block.appendChild pitchWrap |> ignore
+
+        let keyEvents =
+            incidents
+            |> List.choose (function
+                | SoccerMatch.GoalEvent(m, add, isH, p, _, ast, _, _) ->
+                    let side = if isH then g.Home else g.Away
+                    let astTxt = match ast with Some a when a.Trim() <> "" -> sprintf " (ast %s)" a | _ -> ""
+                    Some(sprintf "%s Goal · %s%s (%s)" (SoccerMatch.formatMinute m add) p astTxt side)
+                | SoccerMatch.CardEvent(m, add, isH, p, _, cardType, _) ->
+                    let side = if isH then g.Home else g.Away
+                    let cLbl = if cardType.ToLowerInvariant().Contains "red" then "Red Card" else "Yellow Card"
+                    Some(sprintf "%s %s · %s (%s)" (SoccerMatch.formatMinute m add) cLbl p side)
+                | SoccerMatch.SubEvent _ -> None)
+        if not (List.isEmpty keyEvents) then
+            block.appendChild (el "div" "sm-sub-h" "Match events") |> ignore
+            let evUl = el "ul" "sm-list" ""
+            for ev in keyEvents do
+                evUl.appendChild (el "li" "" ev) |> ignore
+            block.appendChild evUl |> ignore
+
+        panel.appendChild block |> ignore
+    | _ -> ()
+
 let private overviewTab (g: Game) : HTMLElement =
     let panel = el "div" "dossier__panel" ""
     let state = ctx.StateOf g
@@ -349,6 +576,7 @@ let private overviewTab (g: Game) : HTMLElement =
          panel.appendChild note |> ignore)
     linescoresBlock panel g (ctx.Summary g)
     boxLeadersBlock panel g (ctx.Summary g)
+    renderSoccerMatchBlock panel g
     splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Season leaders" "dossier-nba-leaders" "dossier-nba-leaders-cannot" "NBA season leaders unavailable: " (Splits.nbaLeadersFor (ctx.NbaLeaders ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Tonight's matchup" "dossier-nfl-season" "dossier-nfl-season-cannot" "NFL team stats unavailable: " (Splits.nflSeasonFor (ctx.Nfl ()) g.Sport g.Home g.Away)
@@ -357,6 +585,10 @@ let private overviewTab (g: Game) : HTMLElement =
     splitsBlock panel g "Goals per game" "dossier-soccer-goals" "dossier-soccer-goals-cannot" "Goals per game unavailable: " (Splits.soccerGoalsFor (ctx.Soccer ()) g)
     splitsBlock panel g "Squad, season to date" "dossier-epl-squad" "dossier-epl-squad-cannot" "Premier League squad numbers unavailable: " (Splits.eplSquadFor (ctx.Fpl ()) (ctx.Soccer ()) g)
     splitsBlock panel g "Key players" "dossier-epl-players" "dossier-epl-players-cannot" "Premier League key players unavailable: " (Splits.eplPlayersFor (ctx.Fpl ()) (ctx.Soccer ()) g)
+    splitsBlock panel g "Creation by unit" "dossier-epl-units" "dossier-epl-units-cannot" "Premier League unit creation unavailable: " (SoccerIntel.eplUnitCreationFor (ctx.Fpl ()) (ctx.Soccer ()) g)
+    splitsBlock panel g "Set-piece takers" "dossier-epl-setpieces" "dossier-epl-setpieces-cannot" "Set-piece notes unavailable: " (SoccerIntel.setPiecesFor (ctx.FplSetPieces ()) (ctx.Fpl ()) (ctx.Soccer ()) g)
+    splitsBlock panel g "MLS attack profile" "dossier-mls-profile" "dossier-mls-profile-cannot" "MLS attack profile unavailable: " (SoccerIntel.mlsProfileFor (ctx.MlsMetrics ()) g)
+    splitsBlock panel g "Tournament & FIFA" "dossier-tournament-ctx" "dossier-tournament-ctx-cannot" "Tournament context unavailable: " (SoccerIntel.tournamentContextFor (ctx.Tournament ()) ctx.FifaRanking g)
     splitsBlock panel g "Ratings and poll" "dossier-cbb-ratings" "dossier-cbb-ratings-cannot" "College basketball ratings unavailable: " (Splits.cbbValuesFor (ctx.Cbb ()) g)
     splitsBlock panel g "Ratings" "dossier-cfb-ratings" "dossier-cfb-ratings-cannot" "College football ratings unavailable: " (Splits.cfbValuesFor (ctx.Cfb ()) g)
     ratingsBlock panel g "Ratings, every field" "dossier-cbb-ratings-all" (Splits.cbbRatingsFor (ctx.Cbb ()) g)

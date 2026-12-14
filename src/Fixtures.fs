@@ -94,6 +94,8 @@ let paths =
       "fixtures/summary-nfl-401873094-subset.json"
       "fixtures/summary-nfl-401873096-subset.json"
       "fixtures/summary-usa.1-401933715-subset.json"
+      "fixtures/bsd-flow-finished-stats.json"
+      "fixtures/bsd-flow-finished-incidents.json"
       "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
       "data/tennis-draw.json"
@@ -415,3 +417,7 @@ let tennisDrawSetCorrupted () : string =
 /// `scripts/capture-nhl-fixture.mjs` (data/PROVENANCE.md names the game). The
 /// capture workflow rewrites both files, so the rows over them are relational
 /// and never anchored to a value inside them.
+
+/// Real BSD finished-match shotmap and incidents capture (FC Augsburg 2-2 Bayern Munich, 41 shots).
+let bsdShotmap () : string = read "fixtures/bsd-flow-finished-stats.json"
+let bsdIncidents () : string = read "fixtures/bsd-flow-finished-incidents.json"

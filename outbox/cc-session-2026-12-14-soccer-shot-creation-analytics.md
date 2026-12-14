@@ -1,0 +1,16 @@
+# Session: ESPN-Free Additive Soccer Analytics & League Intelligence
+
+- **Date:** 2026-12-14
+- **Command:** `docs/CC-CMD-2026-12-14-soccer-shot-creation-analytics.md`
+- **Summary of Changes:**
+  - `src/SoccerMatch.fs`: BSD shotmap/incidents decoders, per-team shot/SoT/xG/xGOT/Starter-vs-Sub/unit/outcome/situation/flow analytics.
+  - `src/SoccerIntel.fs`: MLS attack profile, EPL set-piece takers & `xA` unit creation, reusable tournament group + FIFA ranking context, Bundesliga BAPI broadcast decoders.
+  - `src/DossierView.fs` & `site/index.html`: Zero-chrome Dossier rendering including compact inline SVG shot map and `SoccerIntel` splits blocks.
+  - `src/StatsView.fs` & `src/Program.fs`: Pull-only slate and Dossier-open wiring.
+  - `src/Tonight.fsproj`, `src/Fixtures.fs`, `src/Suite.fs`, `test/fixtures/bsd-flow-finished-{stats,incidents}.json`: Compile order and `Verify.check` suite coverage.
+- **Verification:**
+  - `dotnet build src/Tonight.fsproj --no-restore`: 0 warnings, 0 errors.
+  - `npm run build && node build/VerifyMain.js`: 1326/1326 checks held (including 6 new `SoccerMatch` / `SoccerIntel` checks with counterexamples).
+  - `PW_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome node scripts/confidence.mjs`: 14/15 rows passed (`tree-not-mutated`, `no-session-overlap`, `build`, `no-warnings`, `scaffold`, `poll-governance`, `forecast-pull-only`, `suite`, `fs0025`, `fieldday`, `harness-self-tests`, `mutation-anchors`, `mutation-record`, `outbox-pairing`); timed out at 10m wall-clock during `page-in-a-browser`.
+  - `PW_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome node scripts/render-check.mjs` (standalone): 371/371 checks passed.
+  - **Not verified:** live relay endpoints (mocked in `render-check.mjs`), other browsers.

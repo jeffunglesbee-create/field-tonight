@@ -884,10 +884,26 @@ let private start () =
             // ESPN's match summary, one per game, read when that game's Dossier is shown (`EspnSummary.fs`: the last five games and the head-to-head). Pull only, memoised by ESPN event id for this slate: a
             // second look at the same game asks nothing. A pinned capture reads nothing and says so. A sport with no probed summary route asks nothing.
             let summaries, setSummaries = Solid.createSignal (Map.empty : Map<string, EspnSummary.Feed>)
+            let bsdShotmaps, setBsdShotmaps = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.BsdShotmap>>)
+            let bsdIncidents, setBsdIncidents = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.Incident list>>)
+            let mlsMetricsFeed, setMlsMetricsFeed = Solid.createSignal SoccerIntel.MlsNotRead
+            let fplSetPieceFeed, setFplSetPieceFeed = Solid.createSignal SoccerIntel.SetPieceNotRead
+            let tournamentFeed, setTournamentFeed = Solid.createSignal SoccerIntel.TournamentNotRead
+            let fifaRankings, setFifaRankings = Solid.createSignal (Map.empty : Map<string, SoccerIntel.FifaFeed>)
             let summaryOf (g: Game) : EspnSummary.Feed =
                 match g.EspnEventId with
                 | Some id -> summaries () |> Map.tryFind id |> Option.defaultValue EspnSummary.NotRead
                 | None -> EspnSummary.Failed "the slate row carries no ESPN event id"
+            let bsdShotmapOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.BsdShotmap> =
+                match g.BsdEventId with
+                | Some id -> bsdShotmaps () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
+                | None -> SoccerMatch.NotRead
+            let bsdIncidentsOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.Incident list> =
+                match g.BsdEventId with
+                | Some id -> bsdIncidents () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
+                | None -> SoccerMatch.NotRead
+            let fifaRankingOf (team: string) : SoccerIntel.FifaFeed =
+                fifaRankings () |> Map.tryFind team |> Option.defaultValue SoccerIntel.FifaNotRead
             let wantSummary (g: Game) =
                 match EspnSummary.routeFor g.Sport (defaultArg g.EspnEventId ""), g.EspnEventId with
                 | Some route, Some id when not (Map.containsKey id (summaries ())) ->
@@ -912,6 +928,108 @@ let private start () =
                         }
                         |> ignore
                 | _ -> ()
+                match g.BsdEventId with
+                | Some bid ->
+                    let isFinal = match gameState g with Final _ -> true | _ -> false
+                    let smKey = "field-tonight:bsd-shotmap:" + bid
+                    let incKey = "field-tonight:bsd-incidents:" + bid
+                    match SoccerMatch.bsdShotmapPath bid with
+                    | Some route when not (Map.containsKey bid (bsdShotmaps ())) ->
+                        match queryParam "data" with
+                        | Some _ -> setBsdShotmaps (Map.add bid SoccerMatch.pinned (bsdShotmaps ()))
+                        | None ->
+                            let cached =
+                                if isFinal then
+                                    try
+                                        match window.localStorage.getItem smKey with
+                                        | null | "" -> None
+                                        | raw ->
+                                            match SoccerMatch.decodeBsdShotmap raw with
+                                            | Ok sm -> Some sm
+                                            | Error _ -> None
+                                    with _ -> None
+                                else None
+                            match cached with
+                            | Some sm ->
+                                setBsdShotmaps (Map.add bid (SoccerMatch.Read sm) (bsdShotmaps ()))
+                            | None ->
+                                setBsdShotmaps (Map.add bid SoccerMatch.Pending (bsdShotmaps ()))
+                                promise {
+                                    let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                                    Epoch.commit epoch (fun () ->
+                                        let feed =
+                                            match r with
+                                            | Error why -> SoccerMatch.Failed why
+                                            | Ok resp ->
+                                                match SoccerMatch.decodeBsdShotmap resp.Body with
+                                                | Ok sm ->
+                                                    if isFinal && not (List.isEmpty sm.Shots) then
+                                                        (try window.localStorage.setItem (smKey, resp.Body) with _ -> ())
+                                                    SoccerMatch.Read sm
+                                                | Error why -> SoccerMatch.Failed why
+                                        setBsdShotmaps (Map.add bid feed (bsdShotmaps ()))
+                                        DossierView.refresh ())
+                                }
+                                |> ignore
+                    | _ -> ()
+                    match SoccerMatch.bsdIncidentsPath bid with
+                    | Some route when not (Map.containsKey bid (bsdIncidents ())) ->
+                        match queryParam "data" with
+                        | Some _ -> setBsdIncidents (Map.add bid SoccerMatch.pinned (bsdIncidents ()))
+                        | None ->
+                            let cached =
+                                if isFinal then
+                                    try
+                                        match window.localStorage.getItem incKey with
+                                        | null | "" -> None
+                                        | raw ->
+                                            match SoccerMatch.decodeBsdIncidents raw with
+                                            | Ok inc -> Some inc
+                                            | Error _ -> None
+                                    with _ -> None
+                                else None
+                            match cached with
+                            | Some inc ->
+                                setBsdIncidents (Map.add bid (SoccerMatch.Read inc) (bsdIncidents ()))
+                            | None ->
+                                setBsdIncidents (Map.add bid SoccerMatch.Pending (bsdIncidents ()))
+                                promise {
+                                    let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                                    Epoch.commit epoch (fun () ->
+                                        let feed =
+                                            match r with
+                                            | Error why -> SoccerMatch.Failed why
+                                            | Ok resp ->
+                                                match SoccerMatch.decodeBsdIncidents resp.Body with
+                                                | Ok inc ->
+                                                    if isFinal && not (List.isEmpty inc) then
+                                                        (try window.localStorage.setItem (incKey, resp.Body) with _ -> ())
+                                                    SoccerMatch.Read inc
+                                                | Error why -> SoccerMatch.Failed why
+                                        setBsdIncidents (Map.add bid feed (bsdIncidents ()))
+                                        DossierView.refresh ())
+                                }
+                                |> ignore
+                    | _ -> ()
+                | None -> ()
+                if g.Sport = Sport.FIFAWorldCup then
+                    for team in [ g.Home; g.Away ] do
+                        if team <> "" && not (Map.containsKey team (fifaRankings ())) then
+                            match queryParam "data" with
+                            | Some _ -> setFifaRankings (Map.add team SoccerIntel.fifaPinned (fifaRankings ()))
+                            | None ->
+                                setFifaRankings (Map.add team SoccerIntel.FifaNotRead (fifaRankings ()))
+                                promise {
+                                    let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + "/fifa-rankings/" + Fable.Core.JS.encodeURIComponent team)
+                                    Epoch.commit epoch (fun () ->
+                                        let feed =
+                                            match r with
+                                            | Error why -> SoccerIntel.FifaAnswered(Error why)
+                                            | Ok resp -> SoccerIntel.FifaAnswered(SoccerIntel.decodeFifaRanking resp.Body)
+                                        setFifaRankings (Map.add team feed (fifaRankings ()))
+                                        DossierView.refresh ())
+                                }
+                                |> ignore
             // The NFL's games played (ESPN standings, typed rows), for Gate C's early-season guard; `None` until the table has been asked for and has answered or failed.
             let nflStandings, setNflStandings = Solid.createSignal (None : Result<Standings.NflRow list, string> option)
             let nflClashFeed () : Clash.NflFeed =
@@ -1002,6 +1120,12 @@ let private start () =
                           Cbb = fun () -> cbbOverlay
                           Cfb = fun () -> cfbOverlay
                           Fpl = fplFeed
+                          BsdShotmap = bsdShotmapOf
+                          BsdIncidents = bsdIncidentsOf
+                          MlsMetrics = mlsMetricsFeed
+                          FplSetPieces = fplSetPieceFeed
+                          Tournament = tournamentFeed
+                          FifaRanking = fifaRankingOf
                           Summary = summaryOf
                           Want = wantSummary
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
@@ -1126,6 +1250,7 @@ let private start () =
                       Fpl = fplFeed ()
                       TeamStats = clashFeed ()
                       NbaLeaders = nbaSeasonFeed ()
+                      MlsMetrics = mlsMetricsFeed ()
                       Standings = fun l -> standingsState () |> Map.tryFind l |> Option.defaultValue Splits.StandingsNotRead }
                 let syncStats () =
                     match document.getElementById "panel-stats" with
@@ -1318,13 +1443,41 @@ let private start () =
             // sports spend nothing. A pinned capture reads nothing and says so. A failure is a named `Answered(Error ...)`. No timer and no retry: the next date navigation asks again (ADR-002 Rule A).
             if games |> List.exists (fun g -> g.Sport = Sport.EPL) then
                 match queryParam "data" with
-                | Some _ -> setFplFeed Fpl.pinned
+                | Some _ ->
+                    setFplFeed Fpl.pinned
+                    setFplSetPieceFeed SoccerIntel.setPiecePinned
                 | None ->
                     fetchTable "/fpl/bootstrap-static"
                     |> Promise.iter (fun r ->
                         Epoch.commit epoch (fun () ->
                             setFplFeed (Fpl.Answered(r |> Result.bind Fpl.ofString))
                             onStatsSync |> Option.iter (fun sync -> sync ())
+                            DossierView.refresh ()))
+                    fetchTable "/fpl/set-piece-notes"
+                    |> Promise.iter (fun r ->
+                        Epoch.commit epoch (fun () ->
+                            setFplSetPieceFeed (SoccerIntel.SetPieceAnswered(r |> Result.bind SoccerIntel.decodeSetPieceNotes))
+                            DossierView.refresh ()))
+
+            if games |> List.exists (fun g -> g.Sport = Sport.MLS) then
+                match queryParam "data" with
+                | Some _ -> setMlsMetricsFeed SoccerIntel.mlsPinned
+                | None ->
+                    fetchTable "/mls/stats/team-metrics"
+                    |> Promise.iter (fun r ->
+                        Epoch.commit epoch (fun () ->
+                            setMlsMetricsFeed (SoccerIntel.MlsAnswered(r |> Result.bind SoccerIntel.decodeMlsMetrics))
+                            onStatsSync |> Option.iter (fun sync -> sync ())
+                            DossierView.refresh ()))
+
+            if games |> List.exists (fun g -> g.Sport = Sport.FIFAWorldCup) then
+                match queryParam "data" with
+                | Some _ -> setTournamentFeed SoccerIntel.tournamentPinned
+                | None ->
+                    fetchTable "/wc/standings"
+                    |> Promise.iter (fun r ->
+                        Epoch.commit epoch (fun () ->
+                            setTournamentFeed (SoccerIntel.TournamentAnswered(r |> Result.bind SoccerIntel.decodeGroupStandings))
                             DossierView.refresh ()))
 
             let payloadDay = FieldDay.ofIso payload.Date
