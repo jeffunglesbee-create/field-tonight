@@ -474,8 +474,8 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
             match TeamColours.cardColours g.League g.Home g.HomeTeamId, TeamColours.cardColours g.League g.Away g.AwayTeamId with
             | hc :: _, ac :: _ -> hc, ac
             | _ -> "#ba3733", "#0066b2"
-        let homeA = SoccerMatch.computeTeamAnalytics true sm incidents Map.empty
-        let awayA = SoccerMatch.computeTeamAnalytics false sm incidents Map.empty
+        let homeA = SoccerMatch.computeTeamAnalytics true sm incidents sm.Roster
+        let awayA = SoccerMatch.computeTeamAnalytics false sm incidents sm.Roster
 
         let block = el "div" "dossier__block sm-block" ""
         block.setAttribute ("data-testid", "dossier-soccer-analytics")
@@ -489,7 +489,7 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
             let flowLine = el "p" "dossier__line" ("Unopposed 3+ shot runs: " + String.concat " · " flows)
             block.appendChild flowLine |> ignore
 
-        // Compact inline SVG shot map
+        // Compact inline SVG shot map (sharedPitch: Home attacks x=100, Away attacks x=0)
         let pitchWrap = el "div" "sm-pitch-wrap" ""
         let svg = svgEl "svg" [ "viewBox", "0 0 100 68"; "class", "sm-pitch"; "aria-label", "Shot map" ]
         svg.appendChild (svgEl "rect" [ "x", "0"; "y", "0"; "width", "100"; "height", "68"; "fill", "#eef3ec" ]) |> ignore
@@ -498,10 +498,10 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
         svg.appendChild (svgEl "rect" [ "x", "0"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
         svg.appendChild (svgEl "rect" [ "x", "83.5"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
 
-        let tip = el "div" "sm-tip" (sprintf "%s (left) · %s (right) · ● goal · ○ shot — tap or hover a dot" g.Home g.Away)
+        let tip = el "div" "sm-tip" (sprintf "%s attacks ← · %s attacks → · ● goal · ○ shot — tap or hover a dot" g.Away g.Home)
         for s in sm.Shots do
             let cx = if s.IsHome then 100.0 - s.X else s.X
-            let cy = (if s.IsHome then s.Y else 100.0 - s.Y) * 0.68
+            let cy = (if s.IsHome then 100.0 - s.Y else s.Y) * 0.68
             let r = Math.Max(1.2, Math.Min(3.4, 1.1 + Math.Sqrt s.Xg * 2.4))
             let c = if s.IsHome then homeCol else awayCol
             let isGoal = s.Outcome = SoccerMatch.Goal

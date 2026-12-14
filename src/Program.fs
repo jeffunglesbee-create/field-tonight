@@ -928,11 +928,29 @@ let private start () =
                         }
                         |> ignore
                 | _ -> ()
+                let bsdR2SlugOf (game: Game) : string option =
+                    match game.Sport with
+                    | Sport.EPL -> Some "epl"
+                    | Sport.MLS -> Some "mls"
+                    | Sport.LaLiga -> Some "laliga"
+                    | Sport.SerieA -> Some "seriea"
+                    | Sport.Bundesliga -> Some "bundesliga"
+                    | Sport.Ligue1 -> Some "ligue1"
+                    | Sport.EFLChampionship -> Some "eflchamp"
+                    | Sport.EFLCup -> Some "eflcup"
+                    | Sport.UEFAChampionsLeague -> Some "ucl"
+                    | Sport.FIFAWorldCup -> Some "wc26"
+                    | _ ->
+                        match game.League with
+                        | "uefa.europa" | "uefa.europa_qual" -> Some "europa"
+                        | "uefa.europa.conf" | "uefa.europa.conf_qual" -> Some "conference"
+                        | _ -> None
                 match g.BsdEventId with
                 | Some bid ->
                     let isFinal = match gameState g with Final _ -> true | _ -> false
                     let smKey = "field-tonight:bsd-shotmap:" + bid
                     let incKey = "field-tonight:bsd-incidents:" + bid
+                    let r2Slug = bsdR2SlugOf g
                     match SoccerMatch.bsdShotmapPath bid with
                     | Some route when not (Map.containsKey bid (bsdShotmaps ())) ->
                         match queryParam "data" with
@@ -956,17 +974,37 @@ let private start () =
                                 setBsdShotmaps (Map.add bid SoccerMatch.Pending (bsdShotmaps ()))
                                 promise {
                                     let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                                    let primary =
+                                        match r with
+                                        | Error why -> Error why
+                                        | Ok resp ->
+                                            match SoccerMatch.decodeBsdShotmap resp.Body with
+                                            | Ok sm when not (List.isEmpty sm.Shots) -> Ok(resp.Body, sm)
+                                            | Ok _ -> Error "empty shotmap"
+                                            | Error why -> Error why
+                                    let! finalRes =
+                                        match primary, isFinal, r2Slug |> Option.bind (fun s -> SoccerMatch.bsdR2StatsPath s bid) with
+                                        | Ok(body, sm), _, _ -> Promise.lift (Ok(body, sm))
+                                        | Error _, true, Some r2Route ->
+                                            promise {
+                                                let! r2 = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + r2Route)
+                                                return
+                                                    match r2 with
+                                                    | Error why -> Error why
+                                                    | Ok resp ->
+                                                        match SoccerMatch.decodeBsdShotmap resp.Body with
+                                                        | Ok sm -> Ok(resp.Body, sm)
+                                                        | Error why -> Error why
+                                            }
+                                        | Error why, _, _ -> Promise.lift (Error why)
                                     Epoch.commit epoch (fun () ->
                                         let feed =
-                                            match r with
+                                            match finalRes with
                                             | Error why -> SoccerMatch.Failed why
-                                            | Ok resp ->
-                                                match SoccerMatch.decodeBsdShotmap resp.Body with
-                                                | Ok sm ->
-                                                    if isFinal && not (List.isEmpty sm.Shots) then
-                                                        (try window.localStorage.setItem (smKey, resp.Body) with _ -> ())
-                                                    SoccerMatch.Read sm
-                                                | Error why -> SoccerMatch.Failed why
+                                            | Ok(body, sm) ->
+                                                if isFinal && not (List.isEmpty sm.Shots) then
+                                                    (try window.localStorage.setItem (smKey, body) with _ -> ())
+                                                SoccerMatch.Read sm
                                         setBsdShotmaps (Map.add bid feed (bsdShotmaps ()))
                                         DossierView.refresh ())
                                 }
@@ -995,17 +1033,37 @@ let private start () =
                                 setBsdIncidents (Map.add bid SoccerMatch.Pending (bsdIncidents ()))
                                 promise {
                                     let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
+                                    let primary =
+                                        match r with
+                                        | Error why -> Error why
+                                        | Ok resp ->
+                                            match SoccerMatch.decodeBsdIncidents resp.Body with
+                                            | Ok inc when not (List.isEmpty inc) -> Ok(resp.Body, inc)
+                                            | Ok _ -> Error "empty incidents"
+                                            | Error why -> Error why
+                                    let! finalRes =
+                                        match primary, isFinal, r2Slug |> Option.bind (fun s -> SoccerMatch.bsdR2IncidentsPath s bid) with
+                                        | Ok(body, inc), _, _ -> Promise.lift (Ok(body, inc))
+                                        | Error _, true, Some r2Route ->
+                                            promise {
+                                                let! r2 = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + r2Route)
+                                                return
+                                                    match r2 with
+                                                    | Error why -> Error why
+                                                    | Ok resp ->
+                                                        match SoccerMatch.decodeBsdIncidents resp.Body with
+                                                        | Ok inc -> Ok(resp.Body, inc)
+                                                        | Error why -> Error why
+                                            }
+                                        | Error why, _, _ -> Promise.lift (Error why)
                                     Epoch.commit epoch (fun () ->
                                         let feed =
-                                            match r with
+                                            match finalRes with
                                             | Error why -> SoccerMatch.Failed why
-                                            | Ok resp ->
-                                                match SoccerMatch.decodeBsdIncidents resp.Body with
-                                                | Ok inc ->
-                                                    if isFinal && not (List.isEmpty inc) then
-                                                        (try window.localStorage.setItem (incKey, resp.Body) with _ -> ())
-                                                    SoccerMatch.Read inc
-                                                | Error why -> SoccerMatch.Failed why
+                                            | Ok(body, inc) ->
+                                                if isFinal && not (List.isEmpty inc) then
+                                                    (try window.localStorage.setItem (incKey, body) with _ -> ())
+                                                SoccerMatch.Read inc
                                         setBsdIncidents (Map.add bid feed (bsdIncidents ()))
                                         DossierView.refresh ())
                                 }

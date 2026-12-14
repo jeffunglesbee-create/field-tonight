@@ -14,3 +14,9 @@
   - `PW_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome node scripts/confidence.mjs`: 14/15 rows passed (`tree-not-mutated`, `no-session-overlap`, `build`, `no-warnings`, `scaffold`, `poll-governance`, `forecast-pull-only`, `suite`, `fs0025`, `fieldday`, `harness-self-tests`, `mutation-anchors`, `mutation-record`, `outbox-pairing`); timed out at 10m wall-clock during `page-in-a-browser`.
   - `PW_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome node scripts/render-check.mjs` (standalone): 371/371 checks passed.
   - **Not verified:** live relay endpoints (mocked in `render-check.mjs`), other browsers.
+
+## Follow-up: `average_positions`, `sharedPitch` y-transform, and `/bsd/r2/read` fallback
+- `src/SoccerMatch.fs`: Decoded `average_positions.{home,away}` (`player_id`, `name`, `pos`) into `BsdShotmap.Roster`; added `bsdR2StatsPath` and `bsdR2IncidentsPath`.
+- `src/DossierView.fs`: Passed `sm.Roster` to `computeTeamAnalytics` (enabling `By unit` and full `Top shooters` names); fixed `sharedPitch` `y` transform (`100.0 - s.Y` for home, `s.Y` for away) and legend (`Away attacks ← · Home attacks →`).
+- `src/Program.fs`: Added `/bsd/r2/read?key=bsd/{slug}/{id}/{stats,incidents}.json` post-match fallback for `Final _` games when primary `/bsd/events/{id}/shotmap` or `/incidents` fails.
+- **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` (14/14 non-browser rows) and `render-check.mjs --self-test && render-check.mjs` (371/371 checks). Live R2/BSD endpoints not verified in sandbox.

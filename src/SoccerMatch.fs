@@ -79,7 +79,8 @@ type BsdShotmap =
       Home: SideStats
       Away: SideStats
       Shots: Shot list
-      Momentum: MomentumBin list }
+      Momentum: MomentumBin list
+      Roster: Map<int, string * string option> }
 
 type Incident =
     | GoalEvent of minute: int * added: int option * isHome: bool * player: string * playerId: int option * assist: string option * homeScore: int option * awayScore: int option
@@ -174,6 +175,15 @@ let private momentumDecoder : Decoder<MomentumBin> =
         { Minute = get.Required.Field "m" (Decode.float |> Decode.map int)
           Value = get.Required.Field "v" Decode.int })
 
+let private avgPosEntryDecoder : Decoder<(int * (string * string option)) option> =
+    Decode.object (fun get ->
+        let pid = get.Required.Raw(optIntField "player_id")
+        let name = get.Required.Raw(optStringField "name")
+        let pos = get.Required.Raw(optStringField "pos")
+        match pid, name with
+        | Some id, Some nm when not (String.IsNullOrWhiteSpace nm) -> Some(id, (nm, pos))
+        | _ -> None)
+
 let private bsdShotmapDecoder : Decoder<BsdShotmap> =
     Decode.object (fun get ->
         let eid = get.Required.Raw(optIntField "event_id")
@@ -189,11 +199,21 @@ let private bsdShotmapDecoder : Decoder<BsdShotmap> =
         let mom =
             get.Optional.Field "momentum" (Decode.list momentumDecoder)
             |> Option.defaultValue []
+        let avgHome =
+            get.Optional.At [ "average_positions"; "home" ] (Decode.list avgPosEntryDecoder)
+            |> Option.defaultValue []
+            |> List.choose id
+        let avgAway =
+            get.Optional.At [ "average_positions"; "away" ] (Decode.list avgPosEntryDecoder)
+            |> Option.defaultValue []
+            |> List.choose id
+        let roster = (avgHome @ avgAway) |> Map.ofList
         { EventId = eid
           Home = home
           Away = away
           Shots = shots
-          Momentum = mom |> List.sortBy (fun b -> b.Minute) })
+          Momentum = mom |> List.sortBy (fun b -> b.Minute)
+          Roster = roster })
 
 /// Decode `/bsd/events/{id}/shotmap`.
 let decodeBsdShotmap (json: string) : Result<BsdShotmap, string> =
@@ -263,6 +283,16 @@ let bsdShotmapPath (bsdEventId: string) : string option =
 let bsdIncidentsPath (bsdEventId: string) : string option =
     if bsdEventId <> "" && (bsdEventId |> Seq.forall (fun c -> c >= '0' && c <= '9')) then
         Some(sprintf "/bsd/events/%s/incidents" bsdEventId)
+    else None
+
+let bsdR2StatsPath (slug: string) (bsdEventId: string) : string option =
+    if slug <> "" && bsdEventId <> "" && (bsdEventId |> Seq.forall (fun c -> c >= '0' && c <= '9')) then
+        Some(sprintf "/bsd/r2/read?key=bsd/%s/%s/stats.json" slug bsdEventId)
+    else None
+
+let bsdR2IncidentsPath (slug: string) (bsdEventId: string) : string option =
+    if slug <> "" && bsdEventId <> "" && (bsdEventId |> Seq.forall (fun c -> c >= '0' && c <= '9')) then
+        Some(sprintf "/bsd/r2/read?key=bsd/%s/%s/incidents.json" slug bsdEventId)
     else None
 
 let formatMinute (minute: int) (added: int option) : string =
