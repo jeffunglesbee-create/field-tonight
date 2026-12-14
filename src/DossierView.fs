@@ -58,6 +58,8 @@ type Context =
       Tournament: unit -> SoccerIntel.TournamentFeed
       /// FIFA men's ranking by team name.
       FifaRanking: string -> SoccerIntel.FifaFeed
+      /// Live win probability from `/v2/games` when in progress; `None` falls back to pre-game market odds.
+      LiveWinProbOf: Game -> LiveFeed.LiveWinProb option
       /// What the page has read of one game's ESPN match summary (its last five games and head-to-head); `EspnSummary.NotRead` until the game's Dossier has been opened.
       Summary: Game -> EspnSummary.Feed
       /// Called when the Dossier shows a game: the page reads what that game needs (its summary), once. Idempotent: it is called again on every redraw.
@@ -88,6 +90,7 @@ let private emptyContext : Context =
       FplSetPieces = fun () -> SoccerIntel.SetPieceNotRead
       Tournament = fun () -> SoccerIntel.TournamentNotRead
       FifaRanking = fun _ -> SoccerIntel.FifaNotRead
+      LiveWinProbOf = fun _ -> None
       Summary = fun _ -> EspnSummary.NotRead
       Want = ignore
       PickemDay = fun () -> ""
@@ -129,11 +132,21 @@ let private facts (g: Game) : Dossier.Facts =
 /// there are no prices: an empty bar would be a claim.
 let probBar (g: Game) : HTMLElement option =
     let pc (p: float<prob>) = float (toPct p)
-    let segments =
-        match winProbability g with
-        | TwoWayWP tw -> Some [ ("home", pc (Market.twoWayHome tw)); ("away", pc (Market.twoWayAway tw)) ]
-        | ThreeWayWP m -> Some [ ("home", pc (Market.threeWayHome m)); ("draw", pc (Market.threeWayDraw m)); ("away", pc (Market.threeWayAway m)) ]
-        | ThreeWayDrawMissing | NoWinProbability -> None
+    let segments, text =
+        match ctx.LiveWinProbOf g with
+        | Some wp ->
+            let segs =
+                match wp.Draw with
+                | Some d -> [ ("home", wp.HomeWin * 100.0); ("draw", d * 100.0); ("away", wp.AwayWin * 100.0) ]
+                | None -> [ ("home", wp.HomeWin * 100.0); ("away", wp.AwayWin * 100.0) ]
+            Some segs, formatLiveWinProb g wp.HomeWin wp.Draw wp.AwayWin
+        | None ->
+            let segs =
+                match winProbability g with
+                | TwoWayWP tw -> Some [ ("home", pc (Market.twoWayHome tw)); ("away", pc (Market.twoWayAway tw)) ]
+                | ThreeWayWP m -> Some [ ("home", pc (Market.threeWayHome m)); ("draw", pc (Market.threeWayDraw m)); ("away", pc (Market.threeWayAway m)) ]
+                | ThreeWayDrawMissing | NoWinProbability -> None
+            segs, winProbabilityText g
     match segments with
     | None -> None
     | Some segs ->
@@ -141,7 +154,7 @@ let probBar (g: Game) : HTMLElement option =
         wrap.setAttribute ("data-testid", "dossier-prob")
         let bar = el "div" "dossier__probbar" ""
         bar.setAttribute ("role", "img")
-        bar.setAttribute ("aria-label", winProbabilityText g)
+        bar.setAttribute ("aria-label", text)
         for (side, pct) in segs do
             let seg = el "span" (sprintf "dossier__probseg dossier__probseg--%s" side) ""
             seg.setAttribute ("style", sprintf "width:%.1f%%" pct)
@@ -149,7 +162,7 @@ let probBar (g: Game) : HTMLElement option =
             seg.setAttribute ("data-pct", sprintf "%.0f" pct)
             bar.appendChild seg |> ignore
         wrap.appendChild bar |> ignore
-        wrap.appendChild (el "div" "dossier__probtext" (winProbabilityText g)) |> ignore
+        wrap.appendChild (el "div" "dossier__probtext" text) |> ignore
         Some wrap
 
 /// Every outlet the game lists, with what it means for THIS viewer: free over the air, covered by a service they have, or not in their services. Nothing when no outlet is listed.

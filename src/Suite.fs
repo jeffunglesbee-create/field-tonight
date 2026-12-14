@@ -12287,7 +12287,19 @@ let private soccerAnalyticsRows () : Verify.Sealed list =
               | Ok sps, Ok grp, Ok r -> List.length sps = 1 && List.length grp = 2 && r.Rank = 14
               | _ -> false)
           (spJson, wcJson, fifaOk)
-          (spJson, wcJson, fifaBad) ]
+          (spJson, wcJson, fifaBad)
+
+      Verify.check "LiveFeed.decodeWinProbs and Desk.formatLiveWinProb decode three-way soccer WP and ignore missing winProb"
+          (fun (json: string) ->
+              let entries = LiveFeed.decodeWinProbs json
+              let g = { mlsGame with Sport = Sport.SerieA; Home = "Atalanta"; Away = "Genoa"; EspnEventId = Some "401875032" }
+              match LiveFeed.winProbFor entries g with
+              | Some wp ->
+                  let txt = Desk.formatLiveWinProb g wp.HomeWin wp.Draw wp.AwayWin
+                  txt.Contains "Atalanta 97%" && txt.Contains "draw 3%"
+              | None -> false)
+          """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":{"homeWin":0.97,"draw":0.03,"awayWin":0.0}}]}"""
+          """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":null}]}""" ]
 
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()

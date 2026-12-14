@@ -1766,6 +1766,18 @@ let winProbabilityText (g: Game) : string =
     | ThreeWayDrawMissing -> "win prob — three-way market; no draw price served"
     | NoWinProbability -> ""
 
+let formatLiveWinProb (g: Game) (homeWin: float) (draw: float option) (awayWin: float) : string =
+    let hPct = homeWin * 100.0
+    let aPct = awayWin * 100.0
+    match presentByMatchup g.Sport (g.Home, hPct) (g.Away, aPct) with
+    | Contest((firstName, firstPct), (secondName, secondPct)) ->
+        match draw with
+        | Some d when d >= 0.0 && d <= 1.0 ->
+            sprintf "win prob — %s %.0f%% · draw %.0f%% · %s %.0f%%" firstName firstPct (d * 100.0) secondName secondPct
+        | _ ->
+            sprintf "win prob — %s %.0f%% · %s %.0f%%" firstName firstPct secondName secondPct
+    | Event _ -> ""
+
 // ---------------------------------------------------------------------------
 // Which day is a game's `date`?
 // ---------------------------------------------------------------------------

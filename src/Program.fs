@@ -572,9 +572,17 @@ let private startLivePoll (epoch: Epoch.Epoch) (handles: ResizeArray<Scoreboard.
                                                 let reading = LiveScore.LiveUnavailable("unreadable — " + why)
                                                 h.MergeReading(Freshness.stamp http.ReceivedAt http.SourceTime http.ETag reading)
                                         | Ok feed ->
+                                            let wps = LiveFeed.decodeWinProbs http.Body
+                                            let mutable wpChanged = false
                                             for h in cards do
                                                 let reading = LiveFeed.readingFor feed h.Game
                                                 h.MergeReading(Freshness.stamp http.ReceivedAt http.SourceTime http.ETag reading)
+                                                match LiveFeed.winProbFor wps h.Game with
+                                                | Some wp ->
+                                                    h.SetWinProb (Some wp)
+                                                    wpChanged <- true
+                                                | None -> ()
+                                            if wpChanged then DossierView.refresh ()
                                         refreshLiveNow ()))
 
     triggerLiveTick <- Some tick
@@ -1184,6 +1192,7 @@ let private start () =
                           FplSetPieces = fplSetPieceFeed
                           Tournament = tournamentFeed
                           FifaRanking = fifaRankingOf
+                          LiveWinProbOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.bind (fun h -> h.LiveWinProb ())
                           Summary = summaryOf
                           Want = wantSummary
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)

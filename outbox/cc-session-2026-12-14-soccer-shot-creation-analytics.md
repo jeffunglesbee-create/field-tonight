@@ -20,3 +20,8 @@
 - `src/DossierView.fs`: Passed `sm.Roster` to `computeTeamAnalytics` (enabling `By unit` and full `Top shooters` names); fixed `sharedPitch` `y` transform (`100.0 - s.Y` for home, `s.Y` for away) and legend (`Away attacks ← · Home attacks →`).
 - `src/Program.fs`: Added `/bsd/r2/read?key=bsd/{slug}/{id}/{stats,incidents}.json` post-match fallback for `Final _` games when primary `/bsd/events/{id}/shotmap` or `/incidents` fails.
 - **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` (14/14 non-browser rows) and `render-check.mjs --self-test && render-check.mjs` (371/371 checks). Live R2/BSD endpoints not verified in sandbox.
+
+## Follow-up: Live Win Probability from `/v2/games`
+- `src/LiveFeed.fs` & `src/Desk.fs`: Added `LiveWinProb`, `decodeWinProbs`, `winProbFor`, and `formatLiveWinProb` (respecting `presentByMatchup` ordering).
+- `src/Scoreboard.fs`, `src/DossierView.fs`, `src/Program.fs`: Wired live `winProb` from the existing 60-second `/v2/games` poll into `CardHandle` (`SetWinProb`/`LiveWinProb`), reactive `desk-card__winprob`, and `DossierView.probBar`.
+- **Verification:** `GATE_NO_BROWSER=1 node scripts/confidence.mjs` + `render-check.mjs --self-test && render-check.mjs`. Live poll verified against `/v2/games` soccer & NHL payloads.
