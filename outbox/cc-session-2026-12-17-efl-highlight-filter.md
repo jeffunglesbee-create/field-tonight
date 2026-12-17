@@ -49,3 +49,18 @@ Built: `src/EflListings.fs` (`Listing.Competition`, `EFL_COMPETITIONS`, `Prog.Co
 
 Verification of this build: suite 1367 of 1367; the 8 new mutants CAUGHT on their named rows; the 26 older mutants on `EflListings.fs` and `EflCensus.fs` and my 9 earlier ones re-run against the new code (35 in one run): 34 CAUGHT and 1 CAUGHT-WRONG-ROW, `tonight-efl-golazo-pluto-dropped`, whose `caughtBy` still quoted the old wording of a row I had reworded ("17 fixtures with both teams", now "17 rows"); label corrected, re-run CAUGHT. Record merged locally without duplicate ids (owner ruling 2026-12-11): 1218 of 1218, all CAUGHT, `mutation-record-check` 0 problems. Gate 15 of 15. The census re-run on the pushed code is the next step; its numbers go below.
 
+
+## Census on the pushed rulings (`b2f50db`)
+
+`efl-listings-join-census.yml` run 50178637218: **success**, needsAction 0, problems none (the first census of this session to pass).
+
+Coverage first: 22 captures, 140 distinct listings, 1807 across captures; Roku and Pluto rows with both teams 235, left out as not a match slot 38.
+
+Tally over the 140 distinct listings, all outlets: joined 37, no-slate-for-day 53, other-competition 37, other-sport 10, both-known-not-paired 2, repeat-airing 1, and 0 each of day-outside, swapped, one-name-unknown, neither-known.
+
+- **Walsall v Crawley Town (Paramount+, 2026-12-15): `repeat-airing`**, "the same fixture was played on 2026-12-05 (a final score on the slate)".
+- **Crystal Palace v Sunderland (Golazo, 2026-12-16): joined** (the `C Palace` alias).
+- **The 37 other-competition listings** are the former `neither-known` Golazo set (the highlight rows already gone) plus Everton v Arsenal; the 21 names with their counts are in the record's `otherCompetitions`: Serie A 4, "2026 CONCACAF W Championship" 3, Barclays WSL 3, Coppa Italia Frecciarossa 3, Women's World Cup Qualification UEFA 3, then 2s and 1s (UEFA Champions League 2, Liga BBVA MX 1, Scottish League Cup Soccer 1, FA Women's Super League 1, and others). **None is an EFL spelling**: nothing in the list names a League One, League Two or Trophy competition, so the limit stated above did not bite on these captures.
+- Not changed by this run: `no-slate-for-day` 53 are listings past the slate's reach, `both-known-not-paired` 2 and `other-sport` 10 as before in kind.
+
+Not verified: the deployed page against a real EFL game with a highlight show (none exists in the captures).
