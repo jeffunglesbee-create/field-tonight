@@ -49,6 +49,8 @@ let paths =
       "fixtures/standings-mls-2026-11-30.json"
       "fixtures/efl-listings-2026-12-01-1722Z.json"
       "fixtures/efl-listings-2026-12-05-1734Z.json"
+      "fixtures/efl-listings-2026-12-13-0041Z.json"
+      "fixtures/efl-listings-2026-12-13-0209Z.json"
       "fixtures/standings-eng1-2026-12-01.json"
       "fixtures/standings-eng2-2026-12-01.json"
       "fixtures/standings-eng3-2026-12-01.json"
@@ -200,6 +202,12 @@ let eflListings () : string = read "fixtures/efl-listings-2026-12-01-1722Z.json"
 /// one whose Roku guide carries real EFL fixtures, titled "Sky Bet Championship: Middlesbrough vs Derby County" (not "EFL ..."): Middlesbrough v Derby County and Wolves v Southampton (Dec 5) and
 /// Burnley v Preston North End (Dec 6). Roku has 12 programmes with both teams and Pluto 5 (Concacaf, UEFA women's and Serie A shows among them, with Pluto's team names carrying a show prefix).
 let eflListingsGolazo () : string = read "fixtures/efl-listings-2026-12-05-1734Z.json"
+
+/// Two captures of 2026-12-13 (`data/efl-listings/2026-12-13-0041Z.json` and `-0209Z.json` in field-laboratory, all seven sources `ok`), copied whole and byte-identical (cmp). They hold the Golazo guide's
+/// HIGHLIGHT shows with both teams ("90 in 60" 60 minutes, "UCL Extended Highlights" 15 minutes) beside live matches (120 or 135): 0041Z has 12 Roku and Pluto rows with both teams, 3 of them highlight shows;
+/// 0209Z has 13, 3 of them. Pinned by docs/CC-CMD-2026-12-13-efl-listings-highlight-show-filter.md.
+let eflListingsHighlights0041 () : string = read "fixtures/efl-listings-2026-12-13-0041Z.json"
+let eflListingsHighlights0209 () : string = read "fixtures/efl-listings-2026-12-13-0209Z.json"
 
 /// The four English league tables as the relay served them on 2026-12-01 (`/espn-standings/soccer/eng.1..eng.4/standings`, captured on a runner by `capture-english-standings.yml`), WITH the
 /// zone ESPN names on each entry. "eng.1" is the Premier League, "eng.2" the Championship, "eng.3" League One, "eng.4" League Two.

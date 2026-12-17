@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-12T23:55:33.543Z",
-  "shards": 4,
+  "generated_at": "2026-12-17T20:56:24.264Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1201
+    "CAUGHT": 1208
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1201 of 1201 mutations in the table",
+  "coverage": "checked 1208 of 1208 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -17056,6 +17056,109 @@
       "failingCount": 7,
       "restoredClean": true,
       "seconds": 54
+    },
+    {
+      "id": "tonight-efl-highlight-filter-removed",
+      "file": "src/EflListings.fs",
+      "claim": "a Roku or Pluto highlight show with both teams is not a match airing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none",
+        "REAL: Arsenal v Real Madrid and Barcelona v Man. City appear in the 2026-12-13 02:09Z capture only as highlight shows (60 and 15 minutes), so neither is a Golazo listing; a live row of the same capture (Hibernian v Rangers, 120 minutes) is",
+        "REAL: the live Golazo rows of the same capture are still listings (Wolverhampton Wanderers v Millwall, 120 minutes, Roku: Golazo)",
+        "a slot of 90 minutes is a match airing; one of 89 is not (the bound, MIN_MATCH_MINUTES, is 90 and inclusive)",
+        "the slots the captures hold sit on the right sides of the bound: a 120-minute match is a listing, a 60-minute show is not"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 83
+    },
+    {
+      "id": "tonight-efl-highlight-bound-exclusive",
+      "file": "src/EflListings.fs",
+      "claim": "a slot of exactly the minimum length is a match airing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a slot of 90 minutes is a match airing; one of 89 is not (the bound, MIN_MATCH_MINUTES, is 90 and inclusive)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 85
+    },
+    {
+      "id": "tonight-efl-highlight-bound-low",
+      "file": "src/EflListings.fs",
+      "claim": "the bound sits above the longest highlight show and below the shortest match",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a slot of 90 minutes is a match airing; one of 89 is not (the bound, MIN_MATCH_MINUTES, is 90 and inclusive)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 83
+    },
+    {
+      "id": "tonight-efl-highlight-bound-high",
+      "file": "src/EflListings.fs",
+      "claim": "the bound sits below the shortest match slot",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)",
+        "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)",
+        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo",
+        "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo",
+        "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
+      ],
+      "failingCount": 12,
+      "restoredClean": true,
+      "seconds": 81
+    },
+    {
+      "id": "tonight-efl-highlight-no-stop-is-a-match",
+      "file": "src/EflListings.fs",
+      "claim": "a row whose slot length cannot be read is not a match airing",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a row with no readable stop is not a listing: the slot has no length, so it is not a match airing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-efl-highlight-slot-reversed",
+      "file": "src/EflListings.fs",
+      "claim": "the slot is stop minus start",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)",
+        "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)",
+        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo",
+        "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo",
+        "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
+      ],
+      "failingCount": 12,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-efl-highlight-census-count-zero",
+      "file": "src/EflListings.fs",
+      "claim": "the census counts the rows the decoder leaves out",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the census counts what the decoder leaves out with the decoder's own function: the 02:09Z capture has 13 Roku and Pluto rows with both teams, 3 of them highlight shows; the 00:41Z capture has 12 and 3"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
     }
   ]
 }

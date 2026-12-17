@@ -31,6 +31,11 @@ let empty : Overlay = []
 /// How old a snapshot may be and still be believed.
 let MAX_AGE_HOURS = 48.0
 
+/// How long a Roku or Pluto programme slot must be to count as a match airing. Measured over the 16 captures of 2026-12-01 to 2026-12-13 (62 distinct rows with both teams): live matches
+/// fill 120 or 135 minutes, highlight shows ("90 in 60", "UCL Extended Highlights", "Serie A Extended Highlights") 60 or 15, nothing in between. A named constant, not a list of show titles:
+/// the set of shows is open and the slot length is in the row.
+let MIN_MATCH_MINUTES = 90.0
+
 /// The outlets, spelled as `Broadcast.parseOutlet` knows them.
 let [<Literal>] CBSSN = "CBSSN"
 let [<Literal>] PARAMOUNT = "Paramount+"
@@ -172,12 +177,25 @@ let private cbsEvents : Decoder<Cbs list> =
           Day = optString get "date" |> Option.bind cbsDay
           Tv = optString get "tv" })))
 
-type private Prog = { Fx: Fixture; Day: FieldDay.FieldDay option }
+/// A programme slot's length in minutes, from its `start` and `stop`; None when either cannot be read.
+let private slotMinutes (start: string option) (stop: string option) : float option =
+    match start |> Option.map DateTimeOffset.TryParse, stop |> Option.map DateTimeOffset.TryParse with
+    | Some(true, a), Some(true, b) -> Some (b - a).TotalMinutes
+    | _ -> None
+
+/// A slot long enough to be a match airing (at least `MIN_MATCH_MINUTES`); a slot whose length cannot be read is not.
+let isMatchSlot (minutes: float option) : bool =
+    match minutes with
+    | Some m -> m >= MIN_MATCH_MINUTES
+    | None -> false
+
+type private Prog = { Fx: Fixture; Day: FieldDay.FieldDay option; Minutes: float option }
 
 let private programmes : Decoder<Prog list> =
     Decode.field "programmes" (Decode.list (Decode.object (fun get ->
         { Fx = { H = optString get "home"; A = optString get "away" }
-          Day = optString get "start" |> Option.bind instantDay })))
+          Day = optString get "start" |> Option.bind instantDay
+          Minutes = slotMinutes (optString get "start") (optString get "stop") })))
 
 let private listing (fx: Fixture) (day: FieldDay.FieldDay option) (channel: string) : Listing option =
     match fx.H, fx.A, day with
@@ -209,7 +227,8 @@ let decode (now: DateTimeOffset) (json: string) : Overlay =
                   if (match e.Tv with Some t -> t.Trim() <> "" | None -> false) then
                       match listing e.Fx e.Day PARAMOUNT with Some l -> yield l | None -> ()
               for e in roku @ pluto do
-                  match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]
+                  if isMatchSlot e.Minutes then
+                      match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]
         | _ -> empty
 
 // ── applying it ────────────────────────────────────────────────────────
@@ -249,3 +268,16 @@ let withStreams (overlay: Overlay) (g: Game) : Game =
             | None -> []
         let merged = existing @ (added |> List.filter (fun a -> not (List.contains a existing)))
         { g with Streams = Some(String.concat ", " merged) }
+
+/// How many Roku and Pluto rows in a snapshot carry both teams, and how many of those `decode` leaves out for not being a match slot (a highlight show). The same `programmes` reader and
+/// the same `isMatchSlot` the decoder uses; not age-gated, because it describes the snapshot's rows, not whether the snapshot is believed. A snapshot that cannot be read counts as (0, 0).
+let slotCounts (json: string) : int * int =
+    let rows : Decoder<Prog list * Prog list> =
+        Decode.map2 (fun a b -> (a, b)) (sourceOf programmes "roku") (sourceOf programmes "pluto")
+    match Decode.fromString rows json with
+    | Ok(roku, pluto) ->
+        let teamed =
+            roku @ pluto
+            |> List.filter (fun e -> match e.Fx.H, e.Fx.A with Some h, Some a -> h.Trim() <> "" && a.Trim() <> "" | _ -> false)
+        (List.length teamed, teamed |> List.filter (fun e -> not (isMatchSlot e.Minutes)) |> List.length)
+    | Error _ -> (0, 0)

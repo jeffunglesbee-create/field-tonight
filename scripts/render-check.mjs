@@ -1557,7 +1557,7 @@ const main = async () => {
     const snap = (capturedAt = stamp) => JSON.stringify({ capturedAt, sources: {
       wst_l1: { ok: true, events: [{ month: 'October', day: 10, year: 2026, timeEt: '10:00 AM', home: 'MK Dons', away: 'Notts County', services: ['Paramount+', 'Fubo'] }] },
       wst: { ok: true, events: [{ month: 'October', day: 10, year: 2026, timeEt: '10:00 AM', home: 'Bristol City', away: 'Swansea City', services: ['CBS Sports Network', 'Paramount+', 'Fubo'] }] },
-      roku: { ok: true, programmes: [{ start: '2026-10-10T14:00:00Z', title: 'EFL League Two: Bristol Rovers vs Tranmere Rovers', home: 'Bristol Rovers', away: 'Tranmere Rovers' }] } } })
+      roku: { ok: true, programmes: [{ start: '2026-10-10T14:00:00Z', stop: '2026-10-10T16:00:00Z', title: 'EFL League Two: Bristol Rovers vs Tranmere Rovers', home: 'Bristol Rovers', away: 'Tranmere Rovers' }] } } })
     const run = async (eflListings, expectOutlets) => {
       const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
       const errors = []; page.on('pageerror', e => errors.push(String(e)))

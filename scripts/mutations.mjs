@@ -10532,5 +10532,68 @@ export const MUTATIONS = [
   "replace": "    let parents = [ [] ]",
   "caughtBy": "Splits.ratingFile groups",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-filter-removed",
+  "file": "src/EflListings.fs",
+  "claim": "a Roku or Pluto highlight show with both teams is not a match airing",
+  "find": "                  if isMatchSlot e.Minutes then\n                      match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]",
+  "replace": "                  match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]",
+  "caughtBy": "appear in the 2026-12-13 02:09Z capture only as highlight shows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-bound-exclusive",
+  "file": "src/EflListings.fs",
+  "claim": "a slot of exactly the minimum length is a match airing",
+  "find": "    | Some m -> m >= MIN_MATCH_MINUTES",
+  "replace": "    | Some m -> m > MIN_MATCH_MINUTES",
+  "caughtBy": "a slot of 90 minutes is a match airing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-bound-low",
+  "file": "src/EflListings.fs",
+  "claim": "the bound sits above the longest highlight show and below the shortest match",
+  "find": "let MIN_MATCH_MINUTES = 90.0",
+  "replace": "let MIN_MATCH_MINUTES = 61.0",
+  "caughtBy": "a slot of 90 minutes is a match airing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-bound-high",
+  "file": "src/EflListings.fs",
+  "claim": "the bound sits below the shortest match slot",
+  "find": "let MIN_MATCH_MINUTES = 90.0",
+  "replace": "let MIN_MATCH_MINUTES = 121.0",
+  "caughtBy": "a 120-minute match is a listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-no-stop-is-a-match",
+  "file": "src/EflListings.fs",
+  "claim": "a row whose slot length cannot be read is not a match airing",
+  "find": "    | None -> false\n\ntype private Prog",
+  "replace": "    | None -> true\n\ntype private Prog",
+  "caughtBy": "a row with no readable stop is not a listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-slot-reversed",
+  "file": "src/EflListings.fs",
+  "claim": "the slot is stop minus start",
+  "find": "Some (b - a).TotalMinutes",
+  "replace": "Some (a - b).TotalMinutes",
+  "caughtBy": "a 120-minute match is a listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-census-count-zero",
+  "file": "src/EflListings.fs",
+  "claim": "the census counts the rows the decoder leaves out",
+  "find": "teamed |> List.filter (fun e -> not (isMatchSlot e.Minutes)) |> List.length)",
+  "replace": "0)",
+  "caughtBy": "the census counts what the decoder leaves out",
+  "origin": "field-tonight"
  }
 ]

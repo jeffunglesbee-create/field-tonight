@@ -8152,7 +8152,7 @@ let private eflListingsRows () =
 
       Verify.check "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)"
           (fun (home: string) ->
-              let prog = sprintf "{\"start\":\"2026-12-05T12:30:00.000Z\",\"title\":\"EFL League One: MK Dons vs Notts County\",\"home\":%s,\"away\":\"Notts County\"}" home
+              let prog = sprintf "{\"start\":\"2026-12-05T12:30:00.000Z\",\"stop\":\"2026-12-05T14:30:00.000Z\",\"title\":\"EFL League One: MK Dons vs Notts County\",\"home\":%s,\"away\":\"Notts County\"}" home
               let src = sprintf "\"roku\":{\"ok\":true,\"programmes\":[%s]}" prog
               let overlay = EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src)
               channels overlay Sport.EFLLeagueOne "MK Dons" "Notts County" "2026-12-05T12:30:00Z" = [ "Golazo" ])
@@ -8176,10 +8176,10 @@ let private eflListingsRows () =
           [ "Paramount+"; "Golazo" ]
           [ "Paramount+"; "Paramount+"; "Golazo" ]
 
-      Verify.check "the real capture's Golazo guides name 17 fixtures with both teams (12 on Roku, 5 on Pluto); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
+      Verify.check "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
           (fun (n: int) -> (golazoOverlay () |> List.filter (fun l -> l.Channel = "Golazo") |> List.length) = n)
+          15
           17
-          12
 
       Verify.check "the real 2026-12-05 capture (taken 17:34:18Z) is believed 47 hours 59 minutes later and is an empty overlay 48 hours 1 minute later"
           (fun (inside: string, outside: string) ->
@@ -8250,6 +8250,72 @@ let private sportAwareBroadcastRows () =
           (fun (streams: string) -> Scout.unmodelledOutlets (Some streams) = [])
           "Max, Peacock, Apple TV, Apple TV+, Fandango, beIn Sports, ESPN+"
           "Max2" ]
+
+let private eflHighlightRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let snapshot (capturedAt: string) (sources: string) = sprintf "{\"capturedAt\":\"%s\",\"sources\":{%s}}" capturedAt sources
+    // the capture of 2026-12-13 02:09Z, read an hour after it was taken
+    let real () = EflListings.decode (at "2026-12-13T03:00:00Z") (Fixtures.eflListingsHighlights0209 ())
+    let listed (overlay: EflListings.Overlay) (home: string) (away: string) =
+        overlay |> List.exists (fun l -> l.Home = EflListings.canonicalClub home && l.Away = EflListings.canonicalClub away && l.Channel = "Golazo")
+    // a one-row Roku snapshot of Middlesbrough v Derby County on 2026-12-05 12:30Z, the slot and the `stop` field as given
+    let rokuRow (stopField: string) =
+        snapshot "2026-12-05T10:00:00Z"
+            (sprintf "\"roku\":{\"ok\":true,\"programmes\":[{\"start\":\"2026-12-05T12:30:00Z\"%s,\"title\":\"Sky Bet Championship: Middlesbrough vs Derby County\",\"desc\":\"\",\"competition\":\"Sky Bet Championship\",\"home\":\"Middlesbrough\",\"away\":\"Derby County\"}]}" stopField)
+    let stopAfter (minutes: int) = sprintf ",\"stop\":\"%s\"" ((at "2026-12-05T12:30:00Z").AddMinutes(float minutes).ToString("yyyy-MM-ddTHH:mm:ssZ"))
+    let golazoOn (json: string) =
+        let game : Desk.Game =
+            { Id = "efl-h"; Sport = Sport.EFLChampionship; League = (sportMeta Sport.EFLChampionship).Label; Day = None; Home = "Middlesbrough"; Away = "Derby County"
+              HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+              Crew = None; Tags = NotPresent; StartTime = Some(at "2026-12-05T12:30:00Z"); RawStartTime = None; DramaPeak = None
+              DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+              EspnEventId = Some "efl-h"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+        EflListings.channelsFor (EflListings.decode (at "2026-12-05T11:00:00Z") json) game = [ "Golazo" ]
+    // the same one-row snapshot as a Pluto highlight programme: the show's title is its "competition", the match is in the episode name
+    let plutoHighlight (minutes: int) =
+        snapshot "2026-12-05T10:00:00Z"
+            (sprintf "\"pluto\":{\"ok\":true,\"programmes\":[{\"start\":\"2026-12-05T12:30:00.000Z\"%s,\"title\":\"UCL Extended Highlights\",\"episode\":\"Middlesbrough vs. Derby County\",\"desc\":\"\",\"competition\":\"UCL Extended Highlights\",\"home\":\"Middlesbrough\",\"away\":\"Derby County\"}]}" (stopAfter minutes))
+
+    // docs/CC-CMD-2026-12-13-efl-listings-highlight-show-filter.md. REAL rows: the capture of 2026-12-13 02:09Z, whose Pluto guide holds "90 in 60" (60 min) and "UCL Extended Highlights" (15 min) with both teams.
+    [ Verify.check "REAL: Arsenal v Real Madrid and Barcelona v Man. City appear in the 2026-12-13 02:09Z capture only as highlight shows (60 and 15 minutes), so neither is a Golazo listing; a live row of the same capture (Hibernian v Rangers, 120 minutes) is"
+          (fun (home: string, away: string) -> not (listed (real ()) home away))
+          ("Arsenal", "Real Madrid")
+          ("Hibernian", "Rangers")
+
+      Verify.check "REAL: the live Golazo rows of the same capture are still listings (Wolverhampton Wanderers v Millwall, 120 minutes, Roku: Golazo)"
+          (fun (home: string, away: string) -> listed (real ()) home away)
+          ("Wolverhampton Wanderers", "Millwall")
+          ("Barcelona", "Man. City")
+
+      Verify.check "a slot of 90 minutes is a match airing; one of 89 is not (the bound, MIN_MATCH_MINUTES, is 90 and inclusive)"
+          (fun (minutes: int) -> golazoOn (rokuRow (stopAfter minutes)))
+          90
+          89
+
+      Verify.check "the slots the captures hold sit on the right sides of the bound: a 120-minute match is a listing, a 60-minute show is not"
+          (fun (minutes: int) -> golazoOn (rokuRow (stopAfter minutes)))
+          120
+          60
+
+      Verify.check "a row with no readable stop is not a listing: the slot has no length, so it is not a match airing"
+          (fun (stopField: string) -> golazoOn (rokuRow stopField))
+          (stopAfter 120)
+          ""
+
+      Verify.check "an EFL pairing carried as a 15-minute highlight show does not put the game on Golazo; the same row as a 120-minute slot does"
+          (fun (minutes: int) -> golazoOn (plutoHighlight minutes))
+          120
+          15
+
+      Verify.check "the census counts what the decoder leaves out with the decoder's own function: the 02:09Z capture has 13 Roku and Pluto rows with both teams, 3 of them highlight shows; the 00:41Z capture has 12 and 3"
+          (fun (json: string) -> EflListings.slotCounts json = (13, 3))
+          (Fixtures.eflListingsHighlights0209 ())
+          (Fixtures.eflListingsHighlights0041 ())
+
+      Verify.check "slotCounts reads a snapshot that cannot be read as nothing, not as an error"
+          (fun (json: string) -> EflListings.slotCounts json = (0, 0))
+          "<html>502</html>"
+          (Fixtures.eflListingsHighlights0209 ()) ]
 
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
@@ -12361,6 +12427,7 @@ let groups () : (string * Verify.Sealed list) list =
       "College football vendor values", cfbRows ()
       "EFL listings overlay", eflListingsRows ()
       "Sport-aware broadcast classification (owner ruling 2026-12-01, section 5)", sportAwareBroadcastRows ()
+      "EFL listings: a highlight show is not a match airing", eflHighlightRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()
