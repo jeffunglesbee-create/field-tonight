@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-17T21:24:56.020Z",
+ "fetchedAt": "2026-12-17T23:01:16.264Z",
  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
  "captures": 22,
  "requested": 39,
@@ -126,14 +126,14 @@
   {
    "day": "2026-12-17",
    "status": 200,
-   "bytes": 220869,
+   "bytes": 238688,
    "rows": 32,
    "eflRows": 2
   },
   {
    "day": "2026-12-18",
    "status": 200,
-   "bytes": 139580,
+   "bytes": 139806,
    "rows": 1,
    "eflRows": 0
   },

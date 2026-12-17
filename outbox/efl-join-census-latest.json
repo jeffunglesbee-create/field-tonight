@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T21:25:06.672Z",
+ "generatedAt": "2026-12-17T23:01:29.821Z",
  "coverage": {
   "captures": [
    {
@@ -291,7 +291,7 @@
   "teamedRows": 235,
   "leftOutNotAMatchSlot": 38,
   "minMatchMinutes": 90,
-  "distinctListings": 129,
+  "distinctListings": 140,
   "listingsAcrossCaptures": 1807
  },
  "tally": {
@@ -303,27 +303,33 @@
    "no-slate-for-day": 4,
    "one-name-unknown": 0,
    "both-known-not-paired": 0,
-   "neither-known": 0
+   "neither-known": 0,
+   "repeat-airing": 0,
+   "other-competition": 0
   },
   "Golazo": {
-   "joined": 5,
-   "other-sport": 8,
+   "joined": 7,
+   "other-sport": 10,
    "day-outside": 0,
    "swapped": 0,
-   "no-slate-for-day": 4,
-   "one-name-unknown": 2,
+   "no-slate-for-day": 2,
+   "one-name-unknown": 0,
    "both-known-not-paired": 0,
-   "neither-known": 26
+   "neither-known": 0,
+   "repeat-airing": 0,
+   "other-competition": 37
   },
   "Paramount+": {
    "joined": 28,
    "other-sport": 0,
-   "day-outside": 1,
+   "day-outside": 0,
    "swapped": 0,
    "no-slate-for-day": 47,
    "one-name-unknown": 0,
    "both-known-not-paired": 2,
-   "neither-known": 0
+   "neither-known": 0,
+   "repeat-airing": 1,
+   "other-competition": 0
   }
  },
  "clubs": {
@@ -344,7 +350,6 @@
    "Bromley",
    "Burnley",
    "Burton Albion",
-   "C Palace",
    "Cambridge United",
    "Cardiff City",
    "Charlton Athletic",
@@ -354,6 +359,7 @@
    "Colchester United",
    "Crawley Town",
    "Crewe Alexandra",
+   "Crystal Palace",
    "Derby County",
    "Doncaster Rovers",
    "Everton",
@@ -471,10 +477,10 @@
    "Brentford U21",
    "Bromley",
    "Burton Albion",
-   "C Palace",
    "Chelsea U21",
    "Cheltenham Town",
    "Colchester United",
+   "Crystal Palace",
    "Everton",
    "Exeter City",
    "Fleetwood Town",
@@ -499,7 +505,93 @@
    "York City"
   ]
  },
- "needsAction": 3,
+ "otherCompetitions": [
+  {
+   "competition": "Serie A",
+   "listings": 4
+  },
+  {
+   "competition": "2026 CONCACAF W Championship",
+   "listings": 3
+  },
+  {
+   "competition": "Barclays WSL",
+   "listings": 3
+  },
+  {
+   "competition": "Coppa Italia Frecciarossa",
+   "listings": 3
+  },
+  {
+   "competition": "Women's World Cup Qualification UEFA",
+   "listings": 3
+  },
+  {
+   "competition": "CONCACAF Central American Cup",
+   "listings": 2
+  },
+  {
+   "competition": "FIFA Women's World Cup 2027 Qualifying",
+   "listings": 2
+  },
+  {
+   "competition": "UEFA Champions League",
+   "listings": 2
+  },
+  {
+   "competition": "Women's Friendlies",
+   "listings": 2
+  },
+  {
+   "competition": "Women's International Soccer Friendlies",
+   "listings": 2
+  },
+  {
+   "competition": "CONCACAF W Championship",
+   "listings": 1
+  },
+  {
+   "competition": "Concacaf Central American Cup Soccer",
+   "listings": 1
+  },
+  {
+   "competition": "Concacaf W Championship Semifinals USA vs. Jamaica Star Cam",
+   "listings": 1
+  },
+  {
+   "competition": "Concacaf W Championship Third Place",
+   "listings": 1
+  },
+  {
+   "competition": "Concacaf W Championship Third Place: USA vs. Mexico Star Cam",
+   "listings": 1
+  },
+  {
+   "competition": "Coppa Italia",
+   "listings": 1
+  },
+  {
+   "competition": "Coppa Italia Soccer",
+   "listings": 1
+  },
+  {
+   "competition": "FA Women's Super League",
+   "listings": 1
+  },
+  {
+   "competition": "Liga BBVA MX",
+   "listings": 1
+  },
+  {
+   "competition": "Liga MX Soccer",
+   "listings": 1
+  },
+  {
+   "competition": "Scottish League Cup Soccer",
+   "listings": 1
+  }
+ ],
+ "needsAction": 0,
  "notJoined": [
   {
    "home": "West Bromwich Albion",
@@ -686,8 +778,8 @@
    "away": "Genoa",
    "day": "2026-12-01",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Coppa Italia Frecciarossa\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -695,8 +787,8 @@
    "away": "Mexico",
    "day": "2026-12-01",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"2026 CONCACAF W Championship\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -704,8 +796,8 @@
    "away": "Costa Rica",
    "day": "2026-12-02",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"2026 CONCACAF W Championship\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -713,8 +805,8 @@
    "away": "Cremonese",
    "day": "2026-12-02",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Coppa Italia Frecciarossa\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -722,8 +814,8 @@
    "away": "Alajuelense",
    "day": "2026-12-02",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"CONCACAF Central American Cup\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -731,8 +823,17 @@
    "away": "Sassuolo",
    "day": "2026-12-03",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Coppa Italia Frecciarossa\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Internazionale",
+   "away": "Genoa",
+   "day": "2026-12-01",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Coppa Italia\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -740,8 +841,8 @@
    "away": "Jamaica Star Cam",
    "day": "2026-12-01",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Concacaf W Championship Semifinals USA vs. Jamaica Star Cam\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -794,8 +895,17 @@
    "away": "Chile",
    "day": "2026-12-04",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's Friendlies\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Juventus",
+   "away": "Sassuolo",
+   "day": "2026-12-03",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Coppa Italia Soccer\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -803,8 +913,8 @@
    "away": "Venezuela",
    "day": "2026-12-04",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's Friendlies\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -812,8 +922,8 @@
    "away": "Ukraine",
    "day": "2026-12-05",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's World Cup Qualification UEFA\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -821,8 +931,8 @@
    "away": "Canada",
    "day": "2026-12-05",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"CONCACAF W Championship\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -830,8 +940,8 @@
    "away": "Scotland",
    "day": "2026-12-06",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's World Cup Qualification UEFA\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -848,8 +958,8 @@
    "away": "Finland",
    "day": "2026-12-06",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's World Cup Qualification UEFA\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -857,8 +967,17 @@
    "away": "Cartaginés",
    "day": "2026-12-06",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"CONCACAF Central American Cup\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Spain",
+   "away": "Venezuela",
+   "day": "2026-12-04",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's International Soccer Friendlies\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -866,8 +985,8 @@
    "away": "Peru",
    "day": "2026-12-04",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Women's International Soccer Friendlies\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -875,8 +994,8 @@
    "away": "Mexico Star Cam",
    "day": "2026-12-05",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Concacaf W Championship Third Place\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -898,12 +1017,21 @@
    "needsAction": false
   },
   {
+   "home": "England",
+   "away": "Ukraine",
+   "day": "2026-12-05",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"FIFA Women's World Cup 2027 Qualifying\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
    "home": "Concacaf W Championship Third Place: USA",
    "away": "Mexico Star Cam",
    "day": "2026-12-05",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Concacaf W Championship Third Place: USA vs. Mexico Star Cam\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -911,8 +1039,8 @@
    "away": "Canada",
    "day": "2026-12-05",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"2026 CONCACAF W Championship\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -938,9 +1066,9 @@
    "away": "Crawley Town",
    "day": "2026-12-15",
    "channel": "Paramount+",
-   "verdict": "day-outside",
-   "detail": "the same two clubs are on the slate, on 2026-12-05 only (outside the day either side)",
-   "needsAction": true
+   "verdict": "repeat-airing",
+   "detail": "the same fixture was played on 2026-12-05 (a final score on the slate): a repeat airing, not a date that disagrees",
+   "needsAction": false
   },
   {
    "home": "Viking FK",
@@ -961,12 +1089,39 @@
    "needsAction": false
   },
   {
+   "home": "Juventus",
+   "away": "Udinese",
+   "day": "2026-12-06",
+   "channel": "Golazo",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a Serie A game: not an EFL fixture, left alone",
+   "needsAction": false
+  },
+  {
+   "home": "Italy",
+   "away": "Finland",
+   "day": "2026-12-06",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"FIFA Women's World Cup 2027 Qualifying\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Alajuelense",
+   "away": "Cartaginés",
+   "day": "2026-12-06",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Concacaf Central American Cup Soccer\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
    "home": "Real Betis",
    "away": "Como",
    "day": "2026-12-09",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"UEFA Champions League\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -974,8 +1129,8 @@
    "away": "Internazionale",
    "day": "2026-12-09",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"UEFA Champions League\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -983,17 +1138,26 @@
    "away": "Arsenal",
    "day": "2026-12-11",
    "channel": "Golazo",
-   "verdict": "one-name-unknown",
-   "detail": "name not in the alias table, or not on the slate: Arsenal",
-   "needsAction": true
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Barclays WSL\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Napoli",
+   "away": "Club Brugge",
+   "day": "2026-12-08",
+   "channel": "Golazo",
+   "verdict": "other-sport",
+   "detail": "the same fixture is a UEFA Champions League game: not an EFL fixture, left alone",
+   "needsAction": false
   },
   {
    "home": "Cruz Azul",
    "away": "Guadalajara",
    "day": "2026-12-10",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Liga BBVA MX\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -1001,8 +1165,8 @@
    "away": "London City Lionesses",
    "day": "2026-12-12",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Barclays WSL\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -1028,8 +1192,26 @@
    "away": "AS Roma",
    "day": "2026-12-13",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Serie A\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Cruz Azul",
+   "away": "Guadalajara",
+   "day": "2026-12-10",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Liga MX Soccer\", which is not an EFL competition: labelled, not skipped",
+   "needsAction": false
+  },
+  {
+   "home": "Chelsea",
+   "away": "London City Lionesses",
+   "day": "2026-12-12",
+   "channel": "Golazo",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"FA Women's Super League\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -1064,26 +1246,17 @@
    "away": "Rangers",
    "day": "2026-12-13",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Scottish League Cup Soccer\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
-  },
-  {
-   "home": "Crystal Palace",
-   "away": "Sunderland",
-   "day": "2026-12-16",
-   "channel": "Golazo",
-   "verdict": "one-name-unknown",
-   "detail": "name not in the alias table, or not on the slate: Crystal Palace",
-   "needsAction": true
   },
   {
    "home": "Frosinone",
    "away": "SS Lazio",
    "day": "2026-12-18",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Serie A\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -1091,8 +1264,8 @@
    "away": "Internazionale",
    "day": "2026-12-18",
    "channel": "Golazo",
-   "verdict": "neither-known",
-   "detail": "neither club is on the EFL slate",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Serie A\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -1316,8 +1489,8 @@
    "away": "Juventus",
    "day": "2026-12-19",
    "channel": "Golazo",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Serie A\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
@@ -1325,8 +1498,8 @@
    "away": "Arsenal",
    "day": "2026-12-20",
    "channel": "Golazo",
-   "verdict": "no-slate-for-day",
-   "detail": "the slate holds no EFL game within a day of it: not judged",
+   "verdict": "other-competition",
+   "detail": "the guide names the competition \"Barclays WSL\", which is not an EFL competition: labelled, not skipped",
    "needsAction": false
   },
   {
