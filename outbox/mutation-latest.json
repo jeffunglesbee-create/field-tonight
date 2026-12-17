@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-17T20:56:24.264Z",
+  "generated_at": "2026-12-17T21:30:33.413Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1208
+    "CAUGHT": 1210
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1208 of 1208 mutations in the table",
+  "coverage": "checked 1210 of 1210 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -17159,6 +17159,32 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 74
+    },
+    {
+      "id": "tonight-efl-alias-c-palace-removed",
+      "file": "src/EflListings.fs",
+      "claim": "the relay spelling \"C Palace\" is the club Roku calls Crystal Palace",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's \"C Palace\" and Roku's \"Crystal Palace\" are one club: the EFL Cup quarterfinal C Palace v Sunderland (2026-12-16) is on Golazo; the unlisted spelling \"Palace\" is not matched"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 81
+    },
+    {
+      "id": "tonight-efl-alias-c-palace-misspelt",
+      "file": "src/EflListings.fs",
+      "claim": "the alias target is the club exactly as the listings spell it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's \"C Palace\" and Roku's \"Crystal Palace\" are one club: the EFL Cup quarterfinal C Palace v Sunderland (2026-12-16) is on Golazo; the unlisted spelling \"Palace\" is not matched"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
     }
   ]
 }

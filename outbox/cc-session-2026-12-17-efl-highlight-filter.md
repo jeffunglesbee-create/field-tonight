@@ -20,3 +20,19 @@ Owner approved the recommendations ("Recommendations approved", 2026-12-17) for 
 ## Not verified
 
 The deployed page: no EFL game is on a slate today that a highlight show names, so there is no before-and-after on the page itself. The census re-run (task 7) is below once run.
+
+## Task 7: the census re-run on the pushed filter
+
+`efl-listings-join-census.yml` run 50161050974 on `1a51ded` (record `a4baf33`, step "Fail if the census did not pass" red because needsAction is not 0).
+
+Coverage first: 22 captures, 129 distinct listings, 1807 across captures, 35 slate days; **Roku and Pluto rows with both teams across the captures: 235; left out as not a match slot (under 90 minutes): 38** (a row repeated in several captures counts in each).
+
+**The filter's effect:** the Golazo `neither-known` set is 26. None of the 26 is a highlight show: the five Champions League highlight rows ("90 in 60", "UCL Extended Highlights") and every "90 in 60" Concacaf row are gone. (The earlier count was 37 on 16 captures; the two are not the same denominator, so the difference is not a measure of the filter.)
+
+**needsAction is 3, none caused by the filter** (each is a row a match slot kept, or a row the filter does not touch):
+
+1. **Crystal Palace v Sunderland, 2026-12-16, Golazo: `one-name-unknown`, name `Crystal Palace`.** An alias lead. The relay's slate holds the EFL Cup quarterfinal as "C Palace" v Sunderland at Selhurst Park (`outbox/efl-join-census-slates-efl.json`, day 2026-12-16); Roku and Pluto spell it "Crystal Palace" (real rows, capture 2026-12-16 19:11Z, 120 minutes). Fixed in this commit: `"C Palace", "Crystal Palace"` in the alias table (Rule 50, exact), a suite row with the counterexample "Palace" (1359 of 1359), 2 mutants CAUGHT (`tonight-efl-alias-c-palace-removed`, `-misspelt`), record 1210 of 1210.
+2. **Walsall v Crawley Town, 2026-12-15, Paramount+: `day-outside`.** The relay's slate holds the same two clubs on 2026-12-05 only. Reported, no fix guessed: the listing may be a rescheduled fixture, another competition, or a game the relay does not hold. What changed since the 2026-12-08 run (where this was `no-slate-for-day`): the slate now has EFL games on 12-15 (5) and 12-16 (2), so the slate "reaches" the day, and the pair is not among them.
+3. **Everton v Arsenal, 2026-12-11, Golazo: `one-name-unknown`, name `Arsenal`.** Not an EFL fixture: the Roku row is "Barclays WSL: Everton vs Arsenal" (competition "Barclays WSL", Goodison Park). It reads as one name unknown only because "Everton" is now on the slate through the EFL Cup (Fleetwood Town v Everton, 2026-12-17), so one of the two clubs is known. The census classifier judges by club names alone and does not read the row's competition. A decision for the owner (whether the census should exclude rows whose competition is not an EFL competition, which would be a change to the classifier and to the decoder's output); nothing changed.
+
+The census stays red until items 2 and 3 are decided, by design.

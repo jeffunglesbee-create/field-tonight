@@ -10595,5 +10595,23 @@ export const MUTATIONS = [
   "replace": "0)",
   "caughtBy": "the census counts what the decoder leaves out",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-c-palace-removed",
+  "file": "src/EflListings.fs",
+  "claim": "the relay spelling \"C Palace\" is the club Roku calls Crystal Palace",
+  "find": "          \"C Palace\", \"Crystal Palace\"\n",
+  "replace": "",
+  "caughtBy": "are one club: the EFL Cup quarterfinal C Palace v Sunderland",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-c-palace-misspelt",
+  "file": "src/EflListings.fs",
+  "claim": "the alias target is the club exactly as the listings spell it",
+  "find": "          \"C Palace\", \"Crystal Palace\"\n",
+  "replace": "          \"C Palace\", \"Crystal Palac\"\n",
+  "caughtBy": "are one club: the EFL Cup quarterfinal C Palace v Sunderland",
+  "origin": "field-tonight"
  }
 ]

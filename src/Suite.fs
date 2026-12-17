@@ -8317,6 +8317,25 @@ let private eflHighlightRows () =
           "<html>502</html>"
           (Fixtures.eflListingsHighlights0209 ()) ]
 
+let private eflPalaceAliasRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    // the real Roku row of the capture of 2026-12-16 19:11Z (field-laboratory `data/efl-listings/2026-12-16-1911Z.json`), as the guide titled it: "Carabao Cup: Crystal Palace vs Sunderland", 120 minutes
+    let snapshot =
+        "{\"capturedAt\":\"2026-12-16T19:11:00Z\",\"sources\":{\"roku\":{\"ok\":true,\"programmes\":[{\"start\":\"2026-12-16T19:30:00Z\",\"stop\":\"2026-12-16T21:30:00Z\",\"title\":\"Carabao Cup: Crystal Palace vs Sunderland\",\"desc\":\"From Selhurst Park in London.\",\"competition\":\"Carabao Cup\",\"home\":\"Crystal Palace\",\"away\":\"Sunderland\"}]}}}"
+    let game (home: string) : Desk.Game =
+        { Id = "efl-p"; Sport = Sport.EFLCup; League = (sportMeta Sport.EFLCup).Label; Day = None; Home = home; Away = "Sunderland"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-12-16T19:30:00Z"); RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "efl-p"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+
+    // REAL (the census of 2026-12-17, run 50161050974, flagged it): the relay spells Crystal Palace "C Palace" on the EFL Cup quarterfinal of 2026-12-16 (Selhurst Park), Roku's Golazo guide spells it "Crystal Palace".
+    // Rule 50: an exact entry in the alias table, never a substring.
+    [ Verify.check "the relay's \"C Palace\" and Roku's \"Crystal Palace\" are one club: the EFL Cup quarterfinal C Palace v Sunderland (2026-12-16) is on Golazo; the unlisted spelling \"Palace\" is not matched"
+          (fun (relayHome: string) -> EflListings.channelsFor (EflListings.decode (at "2026-12-16T20:00:00Z") snapshot) (game relayHome) = [ "Golazo" ])
+          "C Palace"
+          "Palace" ]
+
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
     let day (iso: string) = (FieldDay.ofIso iso).Value
@@ -12428,6 +12447,7 @@ let groups () : (string * Verify.Sealed list) list =
       "EFL listings overlay", eflListingsRows ()
       "Sport-aware broadcast classification (owner ruling 2026-12-01, section 5)", sportAwareBroadcastRows ()
       "EFL listings: a highlight show is not a match airing", eflHighlightRows ()
+      "EFL listings: the relay's spelling of Crystal Palace", eflPalaceAliasRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

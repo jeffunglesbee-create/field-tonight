@@ -61,6 +61,7 @@ let private aliases : Map<string, string> =
           "Colchester", "Colchester United"
           "Coventry", "Coventry City"
           "Crawley", "Crawley Town"
+          "C Palace", "Crystal Palace"
           "Crewe", "Crewe Alexandra"
           "Derby", "Derby County"
           "Doncaster", "Doncaster Rovers"
