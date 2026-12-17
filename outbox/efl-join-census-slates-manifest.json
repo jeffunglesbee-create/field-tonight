@@ -1,8 +1,8 @@
 {
- "fetchedAt": "2026-12-13T15:01:31.667Z",
+ "fetchedAt": "2026-12-17T21:24:56.020Z",
  "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
- "captures": 16,
- "requested": 35,
+ "captures": 22,
+ "requested": 39,
  "days": [
   {
    "day": "2026-11-30",
@@ -91,161 +91,189 @@
   {
    "day": "2026-12-12",
    "status": 200,
-   "bytes": 453592,
-   "rows": 85,
+   "bytes": 453735,
+   "rows": 86,
    "eflRows": 33
   },
   {
    "day": "2026-12-13",
    "status": 200,
-   "bytes": 409601,
-   "rows": 95,
+   "bytes": 430658,
+   "rows": 49,
    "eflRows": 1
   },
   {
    "day": "2026-12-14",
    "status": 200,
-   "bytes": 129359,
-   "rows": 0,
+   "bytes": 217094,
+   "rows": 23,
    "eflRows": 0
   },
   {
    "day": "2026-12-15",
    "status": 200,
-   "bytes": 127106,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 209521,
+   "rows": 20,
+   "eflRows": 5
   },
   {
    "day": "2026-12-16",
    "status": 200,
-   "bytes": 126890,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 212291,
+   "rows": 20,
+   "eflRows": 2
   },
   {
    "day": "2026-12-17",
    "status": 200,
-   "bytes": 127028,
-   "rows": 0,
-   "eflRows": 0
+   "bytes": 220869,
+   "rows": 32,
+   "eflRows": 2
   },
   {
    "day": "2026-12-18",
    "status": 200,
-   "bytes": 128722,
+   "bytes": 139580,
    "rows": 1,
    "eflRows": 0
   },
   {
    "day": "2026-12-19",
    "status": 200,
-   "bytes": 129672,
-   "rows": 0,
+   "bytes": 133267,
+   "rows": 1,
    "eflRows": 0
   },
   {
    "day": "2026-12-20",
    "status": 200,
-   "bytes": 127832,
+   "bytes": 130661,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-21",
    "status": 200,
-   "bytes": 127676,
+   "bytes": 130542,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-22",
    "status": 200,
-   "bytes": 127804,
+   "bytes": 130722,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-23",
    "status": 200,
-   "bytes": 128620,
+   "bytes": 131840,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-24",
    "status": 200,
-   "bytes": 128374,
+   "bytes": 131562,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-25",
    "status": 200,
-   "bytes": 127018,
+   "bytes": 129788,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-26",
    "status": 200,
-   "bytes": 129571,
+   "bytes": 132160,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-27",
    "status": 200,
-   "bytes": 126943,
+   "bytes": 129651,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-28",
    "status": 200,
-   "bytes": 127690,
+   "bytes": 130494,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-29",
    "status": 200,
-   "bytes": 127707,
+   "bytes": 130574,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-30",
    "status": 200,
-   "bytes": 128833,
+   "bytes": 131700,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2026-12-31",
    "status": 200,
-   "bytes": 129254,
+   "bytes": 132278,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2027-01-01",
    "status": 200,
-   "bytes": 128661,
+   "bytes": 131212,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2027-01-02",
    "status": 200,
-   "bytes": 129092,
+   "bytes": 132190,
    "rows": 0,
    "eflRows": 0
   },
   {
    "day": "2027-01-03",
    "status": 200,
-   "bytes": 126884,
+   "bytes": 129597,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-04",
+   "status": 200,
+   "bytes": 128968,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-05",
+   "status": 200,
+   "bytes": 128968,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-06",
+   "status": 200,
+   "bytes": 128968,
+   "rows": 0,
+   "eflRows": 0
+  },
+  {
+   "day": "2027-01-07",
+   "status": 200,
+   "bytes": 128968,
    "rows": 0,
    "eflRows": 0
   }
