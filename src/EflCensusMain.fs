@@ -123,6 +123,16 @@ let private run () : int =
         for e in actionable do
             printfn "  %s v %s, %s, %s: %s" e.Listing.Home e.Listing.Away (FieldDay.iso e.Listing.Day) e.Listing.Channel (EflCensus.describe e.Outcome)
         printfn "NOT JOINED, NO ACTION: %d (not EFL fixtures, fixtures the relay does not hold, and days the slate does not reach)" (notJoined.Length - actionable.Length)
+        // the competitions the guides name that are not EFL competitions: labelled, not skipped, and listed with their counts so a spelling of an EFL competition that is not in the registry is visible here
+        let otherCompetitions =
+            entries
+            |> List.choose (fun e -> match e.Outcome with EflCensus.OtherCompetition c -> Some c | _ -> None)
+            |> List.countBy id
+            |> List.sortBy (fun (c, n) -> -n, c)
+        printfn ""
+        printfn "OTHER COMPETITIONS (labelled, not skipped; %d listings, %d names; the EFL spellings known are %s)" (otherCompetitions |> List.sumBy snd) otherCompetitions.Length (String.concat ", " EflListings.EFL_COMPETITIONS)
+        for c, n in otherCompetitions do
+            printfn "  %3d  %s" n c
         // the clubs by name, apart from the days (informational: the exit status is the per-listing census above)
         let clubs = EflCensus.clubs games allListings
         printfn ""
@@ -152,6 +162,7 @@ let private run () : int =
                         "listed", Encode.list [ for c in clubs.Listed -> Encode.string c ]
                         "notOnRelay", Encode.list [ for c in clubs.NotOnRelay -> Encode.string c ]
                         "neverListed", Encode.list [ for c in clubs.NeverListed -> Encode.string c ] ]
+                  "otherCompetitions", Encode.list [ for c, n in otherCompetitions -> Encode.object [ "competition", Encode.string c; "listings", Encode.int n ] ]
                   "needsAction", Encode.int actionable.Length
                   "notJoined", Encode.list (notJoined |> List.map encodeEntry)
                   "problems", Encode.list [ for p in problems -> Encode.string p ] ]

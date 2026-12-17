@@ -22,7 +22,9 @@ type Listing =
     { Home: string
       Away: string
       Day: FieldDay.FieldDay
-      Channel: string }
+      Channel: string
+      /// The competition the guide names, when its source says one (Roku's and Pluto's `competition`); None for the sources that list EFL fixtures only. Carried so a listing can be LABELLED, never to drop it.
+      Competition: string option }
 
 type Overlay = Listing list
 
@@ -35,6 +37,10 @@ let MAX_AGE_HOURS = 48.0
 /// fill 120 or 135 minutes, highlight shows ("90 in 60", "UCL Extended Highlights", "Serie A Extended Highlights") 60 or 15, nothing in between. A named constant, not a list of show titles:
 /// the set of shows is open and the slot length is in the row.
 let MIN_MATCH_MINUTES = 90.0
+
+/// The EFL competitions as Golazo's guides spell them, EXACT strings (Rule 50): Roku "Sky Bet Championship" and "Carabao Cup", Pluto "Carabao Cup" and "EFL Cup" (the 22 captures of 2026-12-01 to 2026-12-17; no
+/// League One, League Two or Trophy match has been on Golazo yet, so no spelling for them is known, and none is invented). A listing whose competition is another name is labelled, not dropped.
+let EFL_COMPETITIONS = [ "Sky Bet Championship"; "Carabao Cup"; "EFL Cup" ]
 
 /// The outlets, spelled as `Broadcast.parseOutlet` knows them.
 let [<Literal>] CBSSN = "CBSSN"
@@ -190,17 +196,18 @@ let isMatchSlot (minutes: float option) : bool =
     | Some m -> m >= MIN_MATCH_MINUTES
     | None -> false
 
-type private Prog = { Fx: Fixture; Day: FieldDay.FieldDay option; Minutes: float option }
+type private Prog = { Fx: Fixture; Day: FieldDay.FieldDay option; Minutes: float option; Competition: string option }
 
 let private programmes : Decoder<Prog list> =
     Decode.field "programmes" (Decode.list (Decode.object (fun get ->
         { Fx = { H = optString get "home"; A = optString get "away" }
           Day = optString get "start" |> Option.bind instantDay
-          Minutes = slotMinutes (optString get "start") (optString get "stop") })))
+          Minutes = slotMinutes (optString get "start") (optString get "stop")
+          Competition = optString get "competition" })))
 
-let private listing (fx: Fixture) (day: FieldDay.FieldDay option) (channel: string) : Listing option =
+let private listing (fx: Fixture) (day: FieldDay.FieldDay option) (channel: string) (competition: string option) : Listing option =
     match fx.H, fx.A, day with
-    | Some h, Some a, Some d when h.Trim() <> "" && a.Trim() <> "" -> Some { Home = canonicalClub h; Away = canonicalClub a; Day = d; Channel = channel }
+    | Some h, Some a, Some d when h.Trim() <> "" && a.Trim() <> "" -> Some { Home = canonicalClub h; Away = canonicalClub a; Day = d; Channel = channel; Competition = competition }
     | _ -> None
 
 /// The overlay a snapshot says, or EMPTY: malformed, no `capturedAt`, older than `MAX_AGE_HOURS`, or in the future by more than an hour (a clock that cannot be believed either way).
@@ -221,15 +228,15 @@ let decode (now: DateTimeOffset) (json: string) : Overlay =
                   if List.contains "Paramount+" services then yield PARAMOUNT ]
             [ for e in w @ w1 @ w2 do
                   for c in wstChannels e.Services do
-                      match listing e.Fx e.Day c with Some l -> yield l | None -> ()
+                      match listing e.Fx e.Day c None with Some l -> yield l | None -> ()
               for e in para do
-                  match listing e.Fx e.Day PARAMOUNT with Some l -> yield l | None -> ()
+                  match listing e.Fx e.Day PARAMOUNT None with Some l -> yield l | None -> ()
               for e in cbs do
                   if (match e.Tv with Some t -> t.Trim() <> "" | None -> false) then
-                      match listing e.Fx e.Day PARAMOUNT with Some l -> yield l | None -> ()
+                      match listing e.Fx e.Day PARAMOUNT None with Some l -> yield l | None -> ()
               for e in roku @ pluto do
                   if isMatchSlot e.Minutes then
-                      match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]
+                      match listing e.Fx e.Day GOLAZO e.Competition with Some l -> yield l | None -> () ]
         | _ -> empty
 
 // ── applying it ────────────────────────────────────────────────────────

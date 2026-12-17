@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-17T21:30:33.413Z",
-  "shards": 2,
+  "generated_at": "2026-12-17T22:52:18.633Z",
+  "shards": 4,
   "ok": true,
   "tally": {
-    "CAUGHT": 1210
+    "CAUGHT": 1218
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1210 of 1210 mutations in the table",
+  "coverage": "checked 1218 of 1218 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -8806,364 +8806,6 @@
       "seconds": 45
     },
     {
-      "id": "tonight-efl-alias-wolves-missing",
-      "file": "src/EflListings.fs",
-      "claim": "Wolves is not the same club as Wolverhampton Wanderers",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Wolves / Wolverhampton / Wolverhampton Wanderers are one club: WST, Paramount+ and CBS Sports all join on Wolves v Southampton (3 listings)",
-        "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)",
-        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-efl-alias-wrexham-missing",
-      "file": "src/EflListings.fs",
-      "claim": "Wrexham is not the same club as Wrexham AFC",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 54
-    },
-    {
-      "id": "tonight-efl-alias-barnet-missing",
-      "file": "src/EflListings.fs",
-      "claim": "Barnet F.C. is not Barnet",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Barnet F.C. (World Soccer Talk's spelling) is Barnet"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "tonight-efl-unlisted-defaults-to-paramount",
-      "file": "src/EflListings.fs",
-      "claim": "a match no source lists is given Paramount+",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a game the overlay does not list is returned unchanged (the same record)",
-        "only the EFL competitions are touched: an EPL game with the same clubs and day is returned unchanged"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 64
-    },
-    {
-      "id": "tonight-efl-wst-any-service-is-paramount",
-      "file": "src/EflListings.fs",
-      "claim": "a WST row with any service is read as Paramount+",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "World Soccer Talk's vMVPD services (Fubo, DirecTV Stream, Hulu + Live TV) are ignored, only CBS Sports Network and Paramount+ are read"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 50
-    },
-    {
-      "id": "tonight-efl-snapshot-never-stale",
-      "file": "src/EflListings.fs",
-      "claim": "a snapshot never goes stale",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a snapshot older than 48 hours is an empty overlay; one inside 48 hours is read",
-        "the real 2026-12-05 capture (taken 17:34:18Z) is believed 47 hours 59 minutes later and is an empty overlay 48 hours 1 minute later"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-efl-snapshot-from-the-future-believed",
-      "file": "src/EflListings.fs",
-      "claim": "a snapshot from the future is believed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a snapshot from the future (more than an hour ahead of the clock) is not believed"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "tonight-efl-day-exact-only",
-      "file": "src/EflListings.fs",
-      "claim": "a listing matches only its own day",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a listing matches the day it names and the day either side, and no further (a UTC-derived listing day can sit a day away)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-efl-cbs-null-tv-adds-paramount",
-      "file": "src/EflListings.fs",
-      "claim": "a CBS listing with no tv adds Paramount+",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a match no source lists gets NOTHING (Watford v Millwall: CBS says tv null, and Paramount+ and WST do not list it): never defaulted to Paramount+",
-        "a game the overlay does not list is returned unchanged (the same record)",
-        "a source with ok: false contributes nothing; the others are still read",
-        "CBS Sports' tv decides: a listed tv adds Paramount+, a null tv adds nothing"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 50
-    },
-    {
-      "id": "tonight-efl-golazo-constant-wrong",
-      "file": "src/EflListings.fs",
-      "claim": "Roku and Pluto add the wrong outlet",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
-        "a Paramount+-only match (Middlesbrough v Derby County, Dec 5) overlays Paramount+ and nothing else",
-        "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)",
-        "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)",
-        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo"
-      ],
-      "failingCount": 15,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-efl-channel-order-reversed",
-      "file": "src/EflListings.fs",
-      "claim": "the outlets are listed Golazo first",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
-        "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)",
-        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo",
-        "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-efl-home-away-interchangeable",
-      "file": "src/EflListings.fs",
-      "claim": "home and away are interchangeable",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "home and away are not interchangeable: Swansea City v Bristol City is a different fixture",
-        "home and away exchanged is Swapped (the relay and the listing disagree on who is at home), and the right way round is Joined"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 57
-    },
-    {
-      "id": "tonight-efl-applies-to-every-sport",
-      "file": "src/EflListings.fs",
-      "claim": "the overlay applies to every sport",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "only the EFL competitions are touched: an EPL game with the same clubs and day is returned unchanged",
-        "the same fixture as a game of another sport (Juventus v Udinese is Serie A) is OtherSport, left alone; as an EFL game it joins"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-efl-relay-outlets-dropped",
-      "file": "src/EflListings.fs",
-      "claim": "the overlay replaces what the relay served",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "withStreams adds the outlets AFTER what the relay already served, repeats none, and never touches the kickoff (Paramount+'s streamStart is 40 minutes early)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 38
-    },
-    {
-      "id": "tonight-efl-golazo-pluto-dropped",
-      "file": "src/EflListings.fs",
-      "claim": "Pluto's Golazo guide adds nothing (only Roku's is read)",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the real capture's Golazo guides name 17 fixtures with both teams (12 on Roku, 5 on Pluto); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 62
-    },
-    {
-      "id": "tonight-efl-alias-preston-missing",
-      "file": "src/EflListings.fs",
-      "claim": "Preston is not the same club as Preston North End",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo",
-        "one club the relay spells another way is OneNameUnknown and names the listing's spelling (Burnley v Preston North End against the relay's \"Preston NE\"); a spelling the alias table holds joins",
-        "a club a Paramount+ listing names and no EFL game of the slate has is NotOnRelay, by its listing's name; the relay's spelling, through the alias table, is the same club"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 59
-    },
-    {
-      "id": "tonight-census-swapped-never-named",
-      "file": "src/EflCensus.fs",
-      "claim": "home and away exchanged is never named: it falls through to the name checks",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "home and away exchanged is Swapped (the relay and the listing disagree on who is at home), and the right way round is Joined"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 47
-    },
-    {
-      "id": "tonight-census-no-slate-day-judged",
-      "file": "src/EflCensus.fs",
-      "claim": "a day the slate does not reach is judged as a miss",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "REAL (Walsall v Crawley Town, 2026-12-15, on Paramount+'s own list; the relay's league game is Dec 5): past the slate's reach the same two clubs on another day are a rematch, NoSlateForDay, not a date that disagrees",
-        "a day the slate does not reach is NoSlateForDay, not a miss: the same listing against a slate that has an EFL game that day is judged"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-census-other-sport-is-joined",
-      "file": "src/EflCensus.fs",
-      "claim": "a Serie A programme with the same clubs counts as an EFL join",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the same fixture as a game of another sport (Juventus v Udinese is Serie A) is OtherSport, left alone; as an EFL game it joins"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 58
-    },
-    {
-      "id": "tonight-census-listings-counted-per-capture",
-      "file": "src/EflCensus.fs",
-      "claim": "the same fixture in every capture is counted again",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the same fixture, day and outlet in every capture is ONE listing; a second outlet is a second"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 59
-    },
-    {
-      "id": "tonight-census-one-name-names-the-wrong-club",
-      "file": "src/EflCensus.fs",
-      "claim": "the unknown name reported is the other club's",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "one club the relay spells another way is OneNameUnknown and names the listing's spelling (Burnley v Preston North End against the relay's \"Preston NE\"); a spelling the alias table holds joins"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 63
-    },
-    {
-      "id": "tonight-census-no-slate-needs-action",
-      "file": "src/EflCensus.fs",
-      "claim": "a day past the slate counts as needing action",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a day, an orientation or a name that disagrees needs action; a day the slate does not reach does not"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 46
-    },
-    {
-      "id": "tonight-census-rematch-is-a-reschedule",
-      "file": "src/EflCensus.fs",
-      "claim": "the same two clubs on another day count as a date that disagrees even where the slate does not reach the listing's day",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "REAL (Walsall v Crawley Town, 2026-12-15, on Paramount+'s own list; the relay's league game is Dec 5): past the slate's reach the same two clubs on another day are a rematch, NoSlateForDay, not a date that disagrees"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-census-clubs-golazo-counted",
-      "file": "src/EflCensus.fs",
-      "claim": "Golazo's Roku and Pluto guides (every sport) count as clubs the listings name",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Golazo's guides carry every sport: a Serie A club on a Roku listing is not a club the relay lacks, and the same clubs on Paramount+ are"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 56
-    },
-    {
-      "id": "tonight-census-clubs-not-on-relay-inverted",
-      "file": "src/EflCensus.fs",
-      "claim": "NotOnRelay lists the listed clubs the relay HAS",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a club a Paramount+ listing names and no EFL game of the slate has is NotOnRelay, by its listing's name; the relay's spelling, through the alias table, is the same club",
-        "Golazo's guides carry every sport: a Serie A club on a Roku listing is not a club the relay lacks, and the same clubs on Paramount+ are"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 62
-    },
-    {
-      "id": "tonight-census-clubs-never-listed-wrong-side",
-      "file": "src/EflCensus.fs",
-      "claim": "NeverListed is the listed clubs that are not on the relay, not the relay clubs nobody lists",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a club on the slate that no listing names is NeverListed (its listing spelling is unmeasured); one a listing names is not"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 64
-    },
-    {
       "id": "tonight-scout-sport-pro-class-drops-nhl",
       "file": "src/Scout.fs",
       "claim": "the NHL is not one of the US major pro leagues",
@@ -17058,6 +16700,458 @@
       "seconds": 54
     },
     {
+      "id": "tonight-census-repeat-airing-is-a-date-clash",
+      "file": "src/EflCensus.fs",
+      "claim": "a played game on an earlier day is a repeat airing, not a date that disagrees",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (Walsall v Crawley Town, played 2026-12-05 at Bescot, 0-2; Paramount+ lists 2026-12-15): the same game, with a final score, on an earlier day is a RepeatAiring naming that day; with no score it is a date that disagrees"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "tonight-census-repeat-airing-direction",
+      "file": "src/EflCensus.fs",
+      "claim": "a repeat airs after the game was played, never before",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (Walsall v Crawley Town, played 2026-12-05 at Bescot, 0-2; Paramount+ lists 2026-12-15): the same game, with a final score, on an earlier day is a RepeatAiring naming that day; with no score it is a date that disagrees",
+        "a played game on a LATER day than the listing is still a date that disagrees (a repeat airs after the game, never before)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-census-repeat-airing-unplayed",
+      "file": "src/EflCensus.fs",
+      "claim": "only a game with a final score can be repeated",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (Walsall v Crawley Town, played 2026-12-05 at Bescot, 0-2; Paramount+ lists 2026-12-15): the same game, with a final score, on an earlier day is a RepeatAiring naming that day; with no score it is a date that disagrees"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-census-other-competition-dropped",
+      "file": "src/EflCensus.fs",
+      "claim": "a listing the guide gives another competition is labelled by it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (Everton v Arsenal on Roku, \"Barclays WSL\", 2026-12-11; Everton is on the slate through the EFL Cup): a listing the guide gives another competition is OtherCompetition, naming it; with no competition it is the one-name-unknown it read as",
+        "an EFL competition name (Carabao Cup, as the guide spells it) is not another competition: the same listing is judged as before, one name unknown"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-efl-competition-carabao-dropped",
+      "file": "src/EflListings.fs",
+      "claim": "the EFL Cup is an EFL competition as Roku spells it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an EFL competition name (Carabao Cup, as the guide spells it) is not another competition: the same listing is judged as before, one name unknown"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-census-repeat-airing-needs-action",
+      "file": "src/EflCensus.fs",
+      "claim": "a repeat airing and another competition are not for action",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "RepeatAiring and OtherCompetition are not for action: a date, an orientation or a name that disagrees is"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-census-tally-omits-new-verdicts",
+      "file": "src/EflCensus.fs",
+      "claim": "the tally names every verdict for every outlet, zeros included",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the tally names the two new verdicts for every outlet, zeros included"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-efl-listing-competition-not-read",
+      "file": "src/EflListings.fs",
+      "claim": "the decoder carries the competition the guide names",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL: the decoder carries the competition a Roku or Pluto row names (Hibernian v Rangers on Pluto: \"Scottish League Cup Soccer\"), and the sources that list EFL fixtures only carry none"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-efl-alias-wolves-missing",
+      "file": "src/EflListings.fs",
+      "claim": "Wolves is not the same club as Wolverhampton Wanderers",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Wolves / Wolverhampton / Wolverhampton Wanderers are one club: WST, Paramount+ and CBS Sports all join on Wolves v Southampton (3 listings)",
+        "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)",
+        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-efl-alias-wrexham-missing",
+      "file": "src/EflListings.fs",
+      "claim": "Wrexham is not the same club as Wrexham AFC",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Wrexham / Wrexham AFC and Queens Park / Queens Park Rangers join across the three sources (Wrexham v Charlton Athletic, Queens Park Rangers v Wolves)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-efl-alias-barnet-missing",
+      "file": "src/EflListings.fs",
+      "claim": "Barnet F.C. is not Barnet",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Barnet F.C. (World Soccer Talk's spelling) is Barnet"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-efl-unlisted-defaults-to-paramount",
+      "file": "src/EflListings.fs",
+      "claim": "a match no source lists is given Paramount+",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a game the overlay does not list is returned unchanged (the same record)",
+        "only the EFL competitions are touched: an EPL game with the same clubs and day is returned unchanged"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "tonight-efl-wst-any-service-is-paramount",
+      "file": "src/EflListings.fs",
+      "claim": "a WST row with any service is read as Paramount+",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "World Soccer Talk's vMVPD services (Fubo, DirecTV Stream, Hulu + Live TV) are ignored, only CBS Sports Network and Paramount+ are read"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-efl-snapshot-never-stale",
+      "file": "src/EflListings.fs",
+      "claim": "a snapshot never goes stale",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a snapshot older than 48 hours is an empty overlay; one inside 48 hours is read",
+        "the real 2026-12-05 capture (taken 17:34:18Z) is believed 47 hours 59 minutes later and is an empty overlay 48 hours 1 minute later"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-efl-snapshot-from-the-future-believed",
+      "file": "src/EflListings.fs",
+      "claim": "a snapshot from the future is believed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a snapshot from the future (more than an hour ahead of the clock) is not believed"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "tonight-efl-day-exact-only",
+      "file": "src/EflListings.fs",
+      "claim": "a listing matches only its own day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a listing matches the day it names and the day either side, and no further (a UTC-derived listing day can sit a day away)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "tonight-efl-cbs-null-tv-adds-paramount",
+      "file": "src/EflListings.fs",
+      "claim": "a CBS listing with no tv adds Paramount+",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a match no source lists gets NOTHING (Watford v Millwall: CBS says tv null, and Paramount+ and WST do not list it): never defaulted to Paramount+",
+        "a game the overlay does not list is returned unchanged (the same record)",
+        "a source with ok: false contributes nothing; the others are still read",
+        "CBS Sports' tv decides: a listed tv adds Paramount+, a null tv adds nothing"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-efl-golazo-constant-wrong",
+      "file": "src/EflListings.fs",
+      "claim": "Roku and Pluto add the wrong outlet",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
+        "a Paramount+-only match (Middlesbrough v Derby County, Dec 5) overlays Paramount+ and nothing else",
+        "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)",
+        "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)",
+        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo"
+      ],
+      "failingCount": 26,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-efl-channel-order-reversed",
+      "file": "src/EflListings.fs",
+      "claim": "the outlets are listed Golazo first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a CBSSN + Paramount+ match (Bristol City v Swansea City, Dec 5) overlays both, in the order CBSSN, Paramount+",
+        "Roku's real title is \"Sky Bet Championship: Home vs Away\": Middlesbrough v Derby County (Dec 5) overlays Paramount+ (World Soccer Talk) then Golazo (Roku)",
+        "Wolves v Southampton (Dec 5): the relay's \"Wolves\" joins World Soccer Talk's \"Wolverhampton Wanderers\" and Roku's, so it overlays Paramount+ then Golazo",
+        "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 67
+    },
+    {
+      "id": "tonight-efl-home-away-interchangeable",
+      "file": "src/EflListings.fs",
+      "claim": "home and away are interchangeable",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "home and away are not interchangeable: Swansea City v Bristol City is a different fixture",
+        "home and away exchanged is Swapped (the relay and the listing disagree on who is at home), and the right way round is Joined"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-efl-applies-to-every-sport",
+      "file": "src/EflListings.fs",
+      "claim": "the overlay applies to every sport",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "only the EFL competitions are touched: an EPL game with the same clubs and day is returned unchanged",
+        "the same fixture as a game of another sport (Juventus v Udinese is Serie A) is OtherSport, left alone; as an EFL game it joins"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 66
+    },
+    {
+      "id": "tonight-efl-relay-outlets-dropped",
+      "file": "src/EflListings.fs",
+      "claim": "the overlay replaces what the relay served",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "withStreams adds the outlets AFTER what the relay already served, repeats none, and never touches the kickoff (Paramount+'s streamStart is 40 minutes early)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-efl-alias-preston-missing",
+      "file": "src/EflListings.fs",
+      "claim": "Preston is not the same club as Preston North End",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo",
+        "one club the relay spells another way is OneNameUnknown and names the listing's spelling (Burnley v Preston North End against the relay's \"Preston NE\"); a spelling the alias table holds joins",
+        "a club a Paramount+ listing names and no EFL game of the slate has is NotOnRelay, by its listing's name; the relay's spelling, through the alias table, is the same club"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-census-swapped-never-named",
+      "file": "src/EflCensus.fs",
+      "claim": "home and away exchanged is never named: it falls through to the name checks",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "home and away exchanged is Swapped (the relay and the listing disagree on who is at home), and the right way round is Joined"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "tonight-census-no-slate-day-judged",
+      "file": "src/EflCensus.fs",
+      "claim": "a day the slate does not reach is judged as a miss",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (Walsall v Crawley Town, 2026-12-15, on Paramount+'s own list; the relay's league game is Dec 5): past the slate's reach the same two clubs on another day are a rematch, NoSlateForDay, not a date that disagrees",
+        "a day the slate does not reach is NoSlateForDay, not a miss: the same listing against a slate that has an EFL game that day is judged"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 67
+    },
+    {
+      "id": "tonight-census-other-sport-is-joined",
+      "file": "src/EflCensus.fs",
+      "claim": "a Serie A programme with the same clubs counts as an EFL join",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the same fixture as a game of another sport (Juventus v Udinese is Serie A) is OtherSport, left alone; as an EFL game it joins"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "tonight-census-listings-counted-per-capture",
+      "file": "src/EflCensus.fs",
+      "claim": "the same fixture in every capture is counted again",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the same fixture, day and outlet in every capture is ONE listing; a second outlet is a second"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 66
+    },
+    {
+      "id": "tonight-census-one-name-names-the-wrong-club",
+      "file": "src/EflCensus.fs",
+      "claim": "the unknown name reported is the other club's",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "one club the relay spells another way is OneNameUnknown and names the listing's spelling (Burnley v Preston North End against the relay's \"Preston NE\"); a spelling the alias table holds joins",
+        "an EFL competition name (Carabao Cup, as the guide spells it) is not another competition: the same listing is judged as before, one name unknown"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "tonight-census-no-slate-needs-action",
+      "file": "src/EflCensus.fs",
+      "claim": "a day past the slate counts as needing action",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a day, an orientation or a name that disagrees needs action; a day the slate does not reach does not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-census-rematch-is-a-reschedule",
+      "file": "src/EflCensus.fs",
+      "claim": "the same two clubs on another day count as a date that disagrees even where the slate does not reach the listing's day",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (Walsall v Crawley Town, 2026-12-15, on Paramount+'s own list; the relay's league game is Dec 5): past the slate's reach the same two clubs on another day are a rematch, NoSlateForDay, not a date that disagrees"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "tonight-census-clubs-golazo-counted",
+      "file": "src/EflCensus.fs",
+      "claim": "Golazo's Roku and Pluto guides (every sport) count as clubs the listings name",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Golazo's guides carry every sport: a Serie A club on a Roku listing is not a club the relay lacks, and the same clubs on Paramount+ are"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-census-clubs-not-on-relay-inverted",
+      "file": "src/EflCensus.fs",
+      "claim": "NotOnRelay lists the listed clubs the relay HAS",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a club a Paramount+ listing names and no EFL game of the slate has is NotOnRelay, by its listing's name; the relay's spelling, through the alias table, is the same club",
+        "Golazo's guides carry every sport: a Serie A club on a Roku listing is not a club the relay lacks, and the same clubs on Paramount+ are"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "tonight-census-clubs-never-listed-wrong-side",
+      "file": "src/EflCensus.fs",
+      "claim": "NeverListed is the listed clubs that are not on the relay, not the relay clubs nobody lists",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a club on the slate that no listing names is NeverListed (its listing spelling is unmeasured); one a listing names is not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
       "id": "tonight-efl-highlight-filter-removed",
       "file": "src/EflListings.fs",
       "claim": "a Roku or Pluto highlight show with both teams is not a match airing",
@@ -17072,7 +17166,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 83
+      "seconds": 69
     },
     {
       "id": "tonight-efl-highlight-bound-exclusive",
@@ -17085,7 +17179,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 85
+      "seconds": 70
     },
     {
       "id": "tonight-efl-highlight-bound-low",
@@ -17098,7 +17192,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 83
+      "seconds": 72
     },
     {
       "id": "tonight-efl-highlight-bound-high",
@@ -17113,9 +17207,9 @@
         "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo",
         "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
       ],
-      "failingCount": 12,
+      "failingCount": 14,
       "restoredClean": true,
-      "seconds": 81
+      "seconds": 76
     },
     {
       "id": "tonight-efl-highlight-no-stop-is-a-match",
@@ -17128,7 +17222,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 78
+      "seconds": 77
     },
     {
       "id": "tonight-efl-highlight-slot-reversed",
@@ -17143,9 +17237,9 @@
         "Burnley v Preston (Dec 6) is listed by four sources (Paramount+, World Soccer Talk, CBS Sports with a tv, Roku) and overlays each outlet ONCE: Paramount+ then Golazo",
         "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
       ],
-      "failingCount": 12,
+      "failingCount": 14,
       "restoredClean": true,
-      "seconds": 77
+      "seconds": 74
     },
     {
       "id": "tonight-efl-highlight-census-count-zero",
@@ -17171,7 +17265,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 81
+      "seconds": 75
     },
     {
       "id": "tonight-efl-alias-c-palace-misspelt",
@@ -17184,7 +17278,23 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 79
+      "seconds": 69
+    },
+    {
+      "id": "tonight-efl-golazo-pluto-dropped",
+      "file": "src/EflListings.fs",
+      "claim": "Pluto's Golazo guide adds nothing (only Roku's is read)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none",
+        "REAL: Arsenal v Real Madrid and Barcelona v Man. City appear in the 2026-12-13 02:09Z capture only as highlight shows (60 and 15 minutes), so neither is a Golazo listing; a live row of the same capture (Hibernian v Rangers, 120 minutes) is",
+        "an EFL pairing carried as a 15-minute highlight show does not put the game on Golazo; the same row as a 120-minute slot does",
+        "REAL: the decoder carries the competition a Roku or Pluto row names (Hibernian v Rangers on Pluto: \"Scottish League Cup Soccer\"), and the sources that list EFL fixtures only carry none"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 75
     }
   ]
 }

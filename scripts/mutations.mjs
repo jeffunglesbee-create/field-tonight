@@ -5554,7 +5554,7 @@ export const MUTATIONS = [
   "claim": "Pluto's Golazo guide adds nothing (only Roku's is read)",
   "find": "for e in roku @ pluto do",
   "replace": "for e in roku do",
-  "caughtBy": "17 fixtures with both teams",
+  "caughtBy": "17 rows with both teams",
   "origin": "field-tonight"
  },
  {
@@ -5615,8 +5615,8 @@ export const MUTATIONS = [
   "id": "tonight-census-no-slate-needs-action",
   "file": "src/EflCensus.fs",
   "claim": "a day past the slate counts as needing action",
-  "find": "| Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown -> false",
-  "replace": "| NoSlateForDay -> true\n    | Joined _ | OtherSport _ | BothKnownNotPaired | NeitherKnown -> false",
+  "find": "| Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false",
+  "replace": "| NoSlateForDay -> true\n    | Joined _ | OtherSport _ | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false",
   "caughtBy": "a day, an orientation or a name that disagrees needs action",
   "origin": "field-tonight"
  },
@@ -10537,8 +10537,8 @@ export const MUTATIONS = [
   "id": "tonight-efl-highlight-filter-removed",
   "file": "src/EflListings.fs",
   "claim": "a Roku or Pluto highlight show with both teams is not a match airing",
-  "find": "                  if isMatchSlot e.Minutes then\n                      match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]",
-  "replace": "                  match listing e.Fx e.Day GOLAZO with Some l -> yield l | None -> () ]",
+  "find": "                  if isMatchSlot e.Minutes then\n                      match listing e.Fx e.Day GOLAZO e.Competition with Some l -> yield l | None -> () ]",
+  "replace": "                  match listing e.Fx e.Day GOLAZO e.Competition with Some l -> yield l | None -> () ]",
   "caughtBy": "appear in the 2026-12-13 02:09Z capture only as highlight shows",
   "origin": "field-tonight"
  },
@@ -10612,6 +10612,78 @@ export const MUTATIONS = [
   "find": "          \"C Palace\", \"Crystal Palace\"\n",
   "replace": "          \"C Palace\", \"Crystal Palac\"\n",
   "caughtBy": "are one club: the EFL Cup quarterfinal C Palace v Sunderland",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-is-a-date-clash",
+  "file": "src/EflCensus.fs",
+  "claim": "a played game on an earlier day is a repeat airing, not a date that disagrees",
+  "find": "                | first :: _ -> RepeatAiring first",
+  "replace": "                | first :: _ -> DayOutside [ first ]",
+  "caughtBy": "on an earlier day is a RepeatAiring",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-direction",
+  "file": "src/EflCensus.fs",
+  "claim": "a repeat airs after the game was played, never before",
+  "find": "|> List.filter (fun d -> d < listed)",
+  "replace": "|> List.filter (fun d -> d > listed)",
+  "caughtBy": "on an earlier day is a RepeatAiring",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-unplayed",
+  "file": "src/EflCensus.fs",
+  "claim": "only a game with a final score can be repeated",
+  "find": "samePair |> List.filter (fun g -> g.HomeScore.IsSome && g.AwayScore.IsSome)",
+  "replace": "samePair |> List.filter (fun g -> true)",
+  "caughtBy": "with no score it is a date that disagrees",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-other-competition-dropped",
+  "file": "src/EflCensus.fs",
+  "claim": "a listing the guide gives another competition is labelled by it",
+  "find": "          | Some c when not (List.contains c EflListings.EFL_COMPETITIONS) -> OtherCompetition c",
+  "replace": "          | Some c when false -> OtherCompetition c",
+  "caughtBy": "is OtherCompetition, naming it",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-competition-carabao-dropped",
+  "file": "src/EflListings.fs",
+  "claim": "the EFL Cup is an EFL competition as Roku spells it",
+  "find": "[ \"Sky Bet Championship\"; \"Carabao Cup\"; \"EFL Cup\" ]",
+  "replace": "[ \"Sky Bet Championship\"; \"EFL Cup\" ]",
+  "caughtBy": "is not another competition: the same listing is judged as before",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-needs-action",
+  "file": "src/EflCensus.fs",
+  "claim": "a repeat airing and another competition are not for action",
+  "find": "    | DayOutside _ | Swapped | OneNameUnknown _ -> true\n    | Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false",
+  "replace": "    | DayOutside _ | Swapped | OneNameUnknown _ | RepeatAiring _ -> true\n    | Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | OtherCompetition _ -> false",
+  "caughtBy": "RepeatAiring and OtherCompetition are not for action",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-tally-omits-new-verdicts",
+  "file": "src/EflCensus.fs",
+  "claim": "the tally names every verdict for every outlet, zeros included",
+  "find": "; \"neither-known\"; \"repeat-airing\"; \"other-competition\" ]",
+  "replace": "; \"neither-known\" ]",
+  "caughtBy": "the tally names the two new verdicts",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-listing-competition-not-read",
+  "file": "src/EflListings.fs",
+  "claim": "the decoder carries the competition the guide names",
+  "find": "          Competition = optString get \"competition\" })))",
+  "replace": "          Competition = None })))",
+  "caughtBy": "the decoder carries the competition a Roku or Pluto row names",
   "origin": "field-tonight"
  }
 ]

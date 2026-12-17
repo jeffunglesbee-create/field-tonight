@@ -8345,7 +8345,7 @@ let private eflCensusRows () =
           Crew = None; Tags = NotPresent; StartTime = Some(at start); RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
           EspnEventId = Some "efl-c"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
-    let listing (home: string) (away: string) (d: string) (channel: string) : EflListings.Listing = { Home = home; Away = away; Day = day d; Channel = channel }
+    let listing (home: string) (away: string) (d: string) (channel: string) : EflListings.Listing = { Home = home; Away = away; Day = day d; Channel = channel; Competition = None }
     // the fixture every row asks about: Middlesbrough v Derby County on Saturday 2026-12-05, on Roku's Golazo guide
     let boro () = listing "Middlesbrough" "Derby County" "2026-12-05" "Golazo"
     let slateGame home away start = game Sport.EFLChampionship home away start
@@ -8440,7 +8440,67 @@ let private eflCensusRows () =
               EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro () ])
               |> List.exists (fun (ch, counts) -> ch = "Golazo" && List.contains (verdictLabel, 0) counts))
           "swapped"
-          "joined" ]
+          "joined"
+
+      // OWNER RULINGS 2026-12-17 (census run 50161050974): Walsall v Crawley Town was played 2026-12-05 only, so the Paramount+ listing of 2026-12-15 is a repeat airing; Everton v Arsenal on Roku is the WSL, and a
+      // listing the guide gives another competition is LABELLED, not skipped.
+      Verify.check "REAL (Walsall v Crawley Town, played 2026-12-05 at Bescot, 0-2; Paramount+ lists 2026-12-15): the same game, with a final score, on an earlier day is a RepeatAiring naming that day; with no score it is a date that disagrees"
+          (fun (played: bool) ->
+              let walsall = listing "Walsall" "Crawley Town" "2026-12-15" "Paramount+"
+              let league = slateGame "Walsall" "Crawley" "2026-12-05T15:00:00Z"
+              let league = if played then { league with HomeScore = Some 0; AwayScore = Some 2 } else league
+              verdict [ league; slateGame "Watford" "Millwall" "2026-12-15T19:45:00Z" ] walsall = EflCensus.RepeatAiring "2026-12-05")
+          true
+          false
+
+      Verify.check "a played game on a LATER day than the listing is still a date that disagrees (a repeat airs after the game, never before)"
+          (fun (listedIso: string) ->
+              let l = listing "Walsall" "Crawley Town" listedIso "Paramount+"
+              let league = { slateGame "Walsall" "Crawley" "2026-12-05T15:00:00Z" with HomeScore = Some 0; AwayScore = Some 2 }
+              verdict [ league; slateGame "Watford" "Millwall" "2026-12-01T15:00:00Z" ] l = EflCensus.DayOutside [ "2026-12-05" ])
+          "2026-12-01"
+          "2026-12-15"
+
+      Verify.check "REAL (Everton v Arsenal on Roku, \"Barclays WSL\", 2026-12-11; Everton is on the slate through the EFL Cup): a listing the guide gives another competition is OtherCompetition, naming it; with no competition it is the one-name-unknown it read as"
+          (fun (competition: string option) ->
+              let games = [ game Sport.EFLCup "Fleetwood Town" "Everton" "2026-12-11T19:45:00Z" ]
+              verdict games { listing "Everton" "Arsenal" "2026-12-11" "Golazo" with Competition = competition } = EflCensus.OtherCompetition "Barclays WSL")
+          (Some "Barclays WSL")
+          None
+
+      Verify.check "an EFL competition name (Carabao Cup, as the guide spells it) is not another competition: the same listing is judged as before, one name unknown"
+          (fun (competition: string) ->
+              let games = [ game Sport.EFLCup "Fleetwood Town" "Everton" "2026-12-11T19:45:00Z" ]
+              verdict games { listing "Everton" "Arsenal" "2026-12-11" "Golazo" with Competition = Some competition } = EflCensus.OneNameUnknown "Arsenal")
+          "Carabao Cup"
+          "Barclays WSL"
+
+      Verify.check "a listing that joins an EFL game stays Joined whatever competition the guide names: the page's join is by club and day, the label only describes what joins nothing"
+          (fun (gameOnSlate: bool) ->
+              let games = if gameOnSlate then [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] else [ nearby ]
+              verdict games { boro () with Competition = Some "Barclays WSL" } = EflCensus.Joined Sport.EFLChampionship)
+          true
+          false
+
+      Verify.check "RepeatAiring and OtherCompetition are not for action: a date, an orientation or a name that disagrees is"
+          (fun (o: EflCensus.Outcome) -> not (EflCensus.needsAction o))
+          (EflCensus.RepeatAiring "2026-12-05")
+          EflCensus.Swapped
+
+      Verify.check "the tally names the two new verdicts for every outlet, zeros included"
+          (fun (verdictLabel: string) ->
+              EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro () ])
+              |> List.exists (fun (ch, counts) -> ch = "Golazo" && List.contains (verdictLabel, 0) counts))
+          "repeat-airing"
+          "joined"
+
+      Verify.check "REAL: the decoder carries the competition a Roku or Pluto row names (Hibernian v Rangers on Pluto: \"Scottish League Cup Soccer\"), and the sources that list EFL fixtures only carry none"
+          (fun (competition: string) ->
+              let overlay = EflListings.decode (DateTimeOffset.Parse "2026-12-13T03:00:00Z") (Fixtures.eflListingsHighlights0209 ())
+              overlay |> List.exists (fun l -> l.Home = "Hibernian" && l.Competition = Some competition)
+              && (EflListings.decode (DateTimeOffset.Parse "2026-12-01T18:00:00Z") (Fixtures.eflListings ()) |> List.filter (fun l -> l.Channel = "Paramount+") |> List.forall (fun l -> l.Competition = None)))
+          "Scottish League Cup Soccer"
+          "Barclays WSL" ]
 
 let private tableStakesRows () =
     let zr (rank: int) (team: string) (points: int) (zone: string option) : Standings.ZoneRow = { Team = team; Rank = rank; Points = points; Zone = zone }
