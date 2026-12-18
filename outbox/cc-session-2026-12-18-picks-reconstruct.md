@@ -25,3 +25,13 @@ It is not what the page showed. Gates B (milestones), C (clash) and F (table sta
 - `scripts/picks-reconstruct.mjs --self-test`: ok, with wrong expectations refused.
 
 Gate on this commit: 15 of 15 (100%), full mode with Chromium. Record 1231 of 1231 CAUGHT, `mutation-record-check` 0 problems.
+
+## First run on a runner
+
+`picks-reconstruct.yml` run 50317961802, 2026-12-01 to 2026-12-17: `coverage: 17 past day(s) asked; reconstructed 17, kept as they were 0, failed 0`, PASS. Records `outbox/picks/reconstructed/2026-12-01.json` to `2026-12-17.json`. The recorded `outbox/picks/2026-12-18.json` is untouched (not opened by the run).
+
+What they say (read from the committed files): Field's Pick as the relay stored it passed on 14 of the 17 days and the relay held no pick section on 3 (12-09, 12-14, 12-17); on no day in this range is there a Field's Pick to exclude. Scout's Pick chose on all 17 days (NHL or NBA on 6, FA Cup on 3, the Champions League or Europa League on 3, the EFL Cup on 3, and two more NBA days); Deep Cuts chose 0 to 6 windows a day; no record names a game twice.
+
+Not claimed: that these are the picks the page made on those mornings (gates B, C, F were not asked), nor that the high pass rate of Field's Pick is correct: it is what the relay stored, and not examined here.
+
+Re-running the same range is a no-op: every day is EXISTS and kept (the F# was exercised on a second run against a real capture; the workflow was not re-run).
