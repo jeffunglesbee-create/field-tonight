@@ -35,3 +35,11 @@ What they say (read from the committed files): Field's Pick as the relay stored 
 Not claimed: that these are the picks the page made on those mornings (gates B, C, F were not asked), nor that the high pass rate of Field's Pick is correct: it is what the relay stored, and not examined here.
 
 Re-running the same range is a no-op: every day is EXISTS and kept (the F# was exercised on a second run against a real capture; the workflow was not re-run).
+
+## Second run: 2026-05-01 to 2026-11-30 (owner: "Picks From 5-1-26 to 11-30-26 please")
+
+`picks-reconstruct.yml` run 50333034989 (dispatched once; the interrupted tool call had already started it, so no second dispatch was made): `coverage: 214 past day(s) asked (2026-05-01 to 2026-11-30); reconstructed 214, kept as they were 0, failed 0`, PASS. Commit `8cbd7cf`; `outbox/picks/reconstructed/` now holds 231 files (2026-05-01 to 2026-12-17). The recorded `outbox/picks/2026-12-18.json` is untouched.
+
+Read from the 214 committed files: 3 days had no games in the archive. Field's Pick as the relay stored it existed on 7 days, passed on 146, and the relay held no pick section on 61 (read as "none", never guessed). Scout's Pick chose on 130 days, none qualified on 27, and on 57 it was held because a qualifying game's broadcast cannot be told from the archive (the 2026-11-17 ruling: unknown is not "not national"), so those days have no Scout's Pick and no Deep Cut for those games. Deep Cuts chose 236 windows in all. No record names a game twice.
+
+Not claimed: that the 57 held days would have had a pick on the morning (the streams the page saw may have been richer than the archive's); the reconstruction does not ask gates B, C and F (every record says so).
