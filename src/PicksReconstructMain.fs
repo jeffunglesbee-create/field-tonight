@@ -6,7 +6,9 @@ open Desk
 
 // The reconstruction's entry point, run under node from the Fable output:
 //
-//     node build/PicksReconstructMain.js --day <YYYY-MM-DD> --context <relay /context/date body> [--pick <relay /analytics/newspaper body>] --out <file>
+//     node build/PicksReconstructMain.js --day <YYYY-MM-DD> --context <relay /context/date body> [--pick <relay /analytics/newspaper body>] [--fill <file>] --out <file>
+//
+// `--fill` is a JSON object of game id -> "national" | "regional" (the derived MLB verdicts; `PicksReconstruct.reconstructFilled`, method pre-slate-v2). Without it the record is v1.
 //
 // `scripts/picks-reconstruct.mjs` fetches the two bodies on a runner (the authoring sandbox cannot reach *.workers.dev) and calls this. The logic is `PicksReconstruct.fs`.
 // FIRST WRITE WINS: if `--out` already exists it is left exactly as it is (exit 0, said aloud), because the owner's order is that a reconstruction overwrites nothing.
@@ -66,11 +68,29 @@ let private run () : int =
                         | Pick.PickUnavailable why -> None, "the pick could not be read: " + why
                 // before the day's first window (7:30 am ET at the earliest): 10:00 UTC is 5:00 or 6:00 ET
                 let asOf = DateTimeOffset.Parse(day + "T10:00:00Z")
-                let json = PicksReconstruct.reconstruct day asOf (nowIso ()) fieldId fieldNote seriesEntries games
-                mkdirSync (dirname outFile, {| recursive = true |})
-                writeFileSync (outFile, Thoth.Json.Encode.toString 1 json + "\n")
-                printfn "RECONSTRUCTED %s: %d games, field %s; written to %s" day (List.length games) (match fieldId with Some id -> id | None -> "none") outFile
-                0
+                let fillResult =
+                    match flag "--fill" with
+                    | None -> Ok None
+                    | Some f ->
+                        match Thoth.Json.Decode.fromString (Thoth.Json.Decode.dict Thoth.Json.Decode.string) (readFileSync (f, "utf8")) with
+                        | Error why -> Error("the fill file did not decode: " + why)
+                        | Ok d ->
+                            let bad = d |> Map.toList |> List.filter (fun (_, v) -> v <> PicksReconstruct.FILL_NATIONAL && v <> PicksReconstruct.FILL_REGIONAL)
+                            if List.isEmpty bad then Ok(Some(d |> Map.toList |> Map.ofList))
+                            else Error(sprintf "the fill names %d verdict(s) that are neither national nor regional" (List.length bad))
+                match fillResult with
+                | Error why ->
+                    printfn "FAIL: %s" why
+                    1
+                | Ok fill ->
+                    let json =
+                        match fill with
+                        | None -> PicksReconstruct.reconstruct day asOf (nowIso ()) fieldId fieldNote seriesEntries games
+                        | Some m -> PicksReconstruct.reconstructFilled m day asOf (nowIso ()) fieldId fieldNote seriesEntries games
+                    mkdirSync (dirname outFile, {| recursive = true |})
+                    writeFileSync (outFile, Thoth.Json.Encode.toString 1 json + "\n")
+                    printfn "RECONSTRUCTED %s: %d games, field %s; written to %s" day (List.length games) (match fieldId with Some id -> id | None -> "none") outFile
+                    0
     | _ ->
         printfn "usage: node build/PicksReconstructMain.js --day <YYYY-MM-DD> --context <file> [--pick <file>] --out <file>"
         2

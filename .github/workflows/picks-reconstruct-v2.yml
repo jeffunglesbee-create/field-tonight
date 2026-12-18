@@ -1,0 +1,56 @@
+# Reconstructs past days' picks a SECOND way (scripts/picks-reconstruct-v2.mjs, src/PicksReconstruct.fs `reconstructFilled`, method pre-slate-v2): the same reconstruction as picks-reconstruct, with each MLB
+# game the relay's archive left without `streams` given a derived verdict ("national" or "regional") from MLB's own schedule feed, and committed to outbox/picks/reconstructed-v2/<day>.json.
+# Owner, 2026-12-18: "Yes, build the MLB fill from derived verdicts". NOTHING IS OVERWRITTEN: a directory of its own beside the recorded picks and the v1 reconstructions (neither is opened for writing here),
+# first write wins, and only days before today in ET are asked for. Only the verdict word is stored, never a broadcaster's name (Rule 45). A day with no MLB game missing its streams writes no file.
+# statsapi.mlb.com and *.workers.dev are unreachable from the authoring sandbox, hence a runner. Dispatch only. outbox/** is in verify's paths-ignore, so the commit costs no verify run.
+name: picks-reconstruct-v2
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'first day to reconstruct, YYYY-MM-DD'
+        required: true
+      to:
+        description: 'last day to reconstruct, YYYY-MM-DD (days not before today in ET are skipped)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci --ignore-scripts
+      - name: The runner script's own logic, before it measures anything
+        run: |
+          node scripts/picks-reconstruct-v2.mjs --self-test
+          node scripts/mutate-picks-reconstruct-v2.mjs
+      - name: Build (the reconstruction runs the compiled page code)
+        run: dotnet fable src/Tonight.fsproj --outDir build
+      - name: Reconstruct, with the MLB fill
+        id: rebuild
+        continue-on-error: true
+        env:
+          IN_FROM: ${{ github.event.inputs.from }}
+          IN_TO: ${{ github.event.inputs.to }}
+        run: node scripts/picks-reconstruct-v2.mjs --from "$IN_FROM" --to "$IN_TO" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "picks: past days' picks reconstructed with MLB's broadcasts filled (v2), beside v1" "" "" "outbox/picks/reconstructed-v2/20*.json"
+      - name: The result decides the job
+        if: steps.rebuild.outcome == 'failure'
+        run: |
+          echo "picks-reconstruct-v2 had failed days: see the step summary"
+          exit 1

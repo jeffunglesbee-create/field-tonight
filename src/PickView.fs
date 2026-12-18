@@ -402,12 +402,16 @@ let private matchupOf (games: Game list) (id: string) : string =
     | None -> id + " (not on this slate)"
 
 /// What a saved day is, in words: whose it is, and what it could not be made with.
-let private savedNote (a: PicksArchive.Archived) : string =
+let savedNote (a: PicksArchive.Archived) : string =
     match a.Kind with
     | PicksArchive.Recorded -> sprintf "Recorded %s from the deployed page: what the page said then." a.At
     | PicksArchive.Reconstructed ->
-        sprintf "Reconstructed (as of %s): the picks the games' broadcast, series, tournament-stakes and coin-flip gates make from the archive. Not asked, because they read standings as they are now: %s."
-            a.At (String.concat "; " a.FeedsUnavailable)
+        let basis =
+            sprintf "Reconstructed (as of %s): the picks the games' broadcast, series, tournament-stakes and coin-flip gates make from the archive. Not asked, because they read standings as they are now: %s."
+                a.At (String.concat "; " a.FeedsUnavailable)
+        if a.Filled > 0 then
+            basis + sprintf " %d MLB game(s) the archive held without a broadcast listing were given a national or regional verdict from MLB's schedule." a.Filled
+        else basis
 
 let private savedFrame (mount: HTMLElement) (title: string) (a: PicksArchive.Archived option) : HTMLElement =
     mount.innerHTML <- ""

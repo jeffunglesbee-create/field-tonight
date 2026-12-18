@@ -1,15 +1,353 @@
 {
-  "generated_at": "2026-12-18T16:53:53.019Z",
-  "shards": 2,
+  "generated_at": "2026-12-18T18:12:57.378Z",
+  "shards": 3,
   "ok": true,
   "tally": {
-    "CAUGHT": 1249
+    "CAUGHT": 1262
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1249 of 1249 mutations in the table",
+  "coverage": "checked 1262 of 1262 mutations in the table",
   "records": [
+    {
+      "id": "tonight-picks-reconstruct-keeps-the-result",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a finished game is put back as it stood before it began",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them",
+        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
+        "with the fill, Scout can choose among MLB games it had to hold; without it the same day is held on broadcast",
+        "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-picks-reconstruct-keeps-finalised",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the finalised stamp is cleared with the score",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-picks-reconstruct-keeps-closing-line",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the closing line (written at kickoff) is not part of a pre-slate pick",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-picks-reconstruct-field-not-excluded",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "Field's Pick is excluded from Scout's Pick",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-picks-reconstruct-scout-not-excluded-from-deep",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "Scout's Pick is excluded from Deep Cuts",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-picks-reconstruct-not-marked-reconstructed",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the record says it is reconstructed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-picks-reconstruct-feeds-unnamed",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the record names the feeds a past date cannot give",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-picks-reconstruct-duplicates-miscounted",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a game named once is not a duplicate",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice",
+        "duplicates names a game ids more than once and nothing else"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-picksarchive-recorded-reads-last-record",
+      "file": "src/PicksArchive.fs",
+      "claim": "the pre-slate record is the first one of a recorded day, which a later run never replaces",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a recorded day's file with two records is read as its FIRST (the pre-slate one a later run never replaces), not the latest"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picksarchive-reconstructed-reads-recorded-kind",
+      "file": "src/PicksArchive.fs",
+      "claim": "a reconstruction is labelled as one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a v2 file reads back with the number of games it filled, and a v1 file with none",
+        "the panel's note says when games were given a derived verdict, and does not when none were",
+        "REAL (the reconstructed day 2026-12-12): Kind Reconstructed, the three unavailable feeds named, Scout's Pick the NBA game e401910091, the 7:30am window an EFL Championship game"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-picksarchive-empty-window-dropped-wrongly",
+      "file": "src/PicksArchive.fs",
+      "claim": "a window that chose nothing has no tier",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-fill-reaches-other-sports",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the fill is for MLB games only",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the fill leaves an NBA game with no streams as it is"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-picks-fill-replaces-archive-streams",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the fill never replaces the archive's own streams",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the fill never touches a game the archive gave streams for, and never a game of another sport",
+        "a blank streams string is a gap too: the fill reaches an MLB game whose streams are only spaces"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 52
+    },
+    {
+      "id": "tonight-picks-fill-blank-not-a-gap",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a blank streams string is a gap",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a blank streams string is a gap too: the fill reaches an MLB game whose streams are only spaces"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "tonight-picks-fill-national-stand-in-local",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a national verdict is a national outlet for Gate 0",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a verdict fills an MLB game with no streams and Gate 0 answers it: regional qualifies, national does not qualify, no fill cannot tell",
+        "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
+      ],
+      "failingCount": 2,
+      "buildRetried": true,
+      "buildAttempts": 2,
+      "buildCrashes": [
+        "./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(259,13): (259,34) error FSHARP: internal error: Object reference not set to an instan"
+      ],
+      "restoredClean": true,
+      "seconds": 82
+    },
+    {
+      "id": "tonight-picks-fill-regional-stand-in-national",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a regional verdict is a local outlet for Gate 0",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a regional verdict is the one that qualifies, and no fill leaves Gate 0 unanswered",
+        "with the fill, Scout can choose among MLB games it had to hold; without it the same day is held on broadcast",
+        "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "restoreAttempts": 2,
+      "restoreCrashes": [
+        "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
+      ],
+      "seconds": 86
+    },
+    {
+      "id": "tonight-picks-fill-not-applied",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the fill is applied before the picks are made",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "with the fill, Scout can choose among MLB games it had to hold; without it the same day is held on broadcast",
+        "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "tonight-picks-fill-method-v1",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a filled record says it is v2",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "v2 says what it is and records only the games it filled, as verdict words: no broadcaster's name, no outlet"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "tonight-picks-fill-count-zero",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the record counts the games it filled",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "v2 says what it is and records only the games it filled, as verdict words: no broadcaster's name, no outlet",
+        "a v2 file reads back with the number of games it filled, and a v1 file with none",
+        "the panel's note says when games were given a derived verdict, and does not when none were"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-picks-fill-records-unfilled-ids",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the record names only the games actually filled",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "v2 says what it is and records only the games it filled, as verdict words: no broadcaster's name, no outlet"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-picksarchive-filled-defaults-to-one",
+      "file": "src/PicksArchive.fs",
+      "claim": "a file without a fill count reads as no fill",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a v1 file reads back as filling no games",
+        "a v1 note does not claim a fill"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "tonight-picksarchive-filled-not-read",
+      "file": "src/PicksArchive.fs",
+      "claim": "a v2 file's fill count is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a v2 file reads back with the number of games it filled, and a v1 file with none",
+        "the panel's note says when games were given a derived verdict, and does not when none were"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-pickview-note-silent-on-fill",
+      "file": "src/PickView.fs",
+      "claim": "the panel says when games were given a derived verdict",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the panel's note says when games were given a derived verdict, and does not when none were"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "tonight-pickview-note-claims-fill-always",
+      "file": "src/PickView.fs",
+      "claim": "a note claims a fill only when there was one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a v1 note does not claim a fill"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 52
+    },
     {
       "id": "venue-table-loses-anfield",
       "file": "src/Venues.fs",
@@ -17370,114 +17708,6 @@
       "seconds": 60
     },
     {
-      "id": "tonight-picks-reconstruct-keeps-the-result",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "a finished game is put back as it stood before it began",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them",
-        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 59
-    },
-    {
-      "id": "tonight-picks-reconstruct-keeps-finalised",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "the finalised stamp is cleared with the score",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 58
-    },
-    {
-      "id": "tonight-picks-reconstruct-keeps-closing-line",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "the closing line (written at kickoff) is not part of a pre-slate pick",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 59
-    },
-    {
-      "id": "tonight-picks-reconstruct-field-not-excluded",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "Field's Pick is excluded from Scout's Pick",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
-        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 59
-    },
-    {
-      "id": "tonight-picks-reconstruct-scout-not-excluded-from-deep",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "Scout's Pick is excluded from Deep Cuts",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
-        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 59
-    },
-    {
-      "id": "tonight-picks-reconstruct-not-marked-reconstructed",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "the record says it is reconstructed",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "tonight-picks-reconstruct-feeds-unnamed",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "the record names the feeds a past date cannot give",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-picks-reconstruct-duplicates-miscounted",
-      "file": "src/PicksReconstruct.fs",
-      "claim": "a game named once is not a duplicate",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice",
-        "duplicates names a game ids more than once and nothing else"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
       "id": "tonight-picktier-field-loses-to-scout",
       "file": "src/PickTier.fs",
       "claim": "a game named by two tiers has the higher one",
@@ -17533,45 +17763,6 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 61
-    },
-    {
-      "id": "tonight-picksarchive-recorded-reads-last-record",
-      "file": "src/PicksArchive.fs",
-      "claim": "the pre-slate record is the first one of a recorded day, which a later run never replaces",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a recorded day's file with two records is read as its FIRST (the pre-slate one a later run never replaces), not the latest"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-picksarchive-reconstructed-reads-recorded-kind",
-      "file": "src/PicksArchive.fs",
-      "claim": "a reconstruction is labelled as one",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "REAL (the reconstructed day 2026-12-12): Kind Reconstructed, the three unavailable feeds named, Scout's Pick the NBA game e401910091, the 7:30am window an EFL Championship game"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-picksarchive-empty-window-dropped-wrongly",
-      "file": "src/PicksArchive.fs",
-      "claim": "a window that chose nothing has no tier",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 63
     },
     {
       "id": "brief-age-no-slack",

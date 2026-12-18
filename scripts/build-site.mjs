@@ -63,7 +63,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The saved picks (outbox/picks: recorded from the page by picks-record, reconstructed by picks-reconstruct), so the page can show a past day's picks from the SAME origin, no third party and no relay
   // route. Only the per-day JSON files (a few KB each); README.md and latest.json are not shipped. This is the one place the site ships anything out of outbox/ (owner, 2026-12-18: the picks are saved
   // for later retrieval, and the page reads them back).
-  for (const [from, to] of [['outbox/picks', 'picks'], ['outbox/picks/reconstructed', 'picks/reconstructed']]) {
+  for (const [from, to] of [['outbox/picks', 'picks'], ['outbox/picks/reconstructed', 'picks/reconstructed'], ['outbox/picks/reconstructed-v2', 'picks/reconstructed-v2']]) {
     await mkdir(`${OUT}/${to}`, { recursive: true })
     for (const f of (await readdir(`${ROOT}${from}`).catch(() => [])).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) await cp(`${ROOT}${from}/${f}`, `${OUT}/${to}/${f}`)
   }

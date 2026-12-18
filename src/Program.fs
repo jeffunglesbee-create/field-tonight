@@ -1652,23 +1652,27 @@ let private start () =
                 | Absent | EmptyOrFailed -> 0
 
             // A day that is OVER cannot have its picks computed by the page: it drops every finished game. For such a day Scout's Pick and Deep Cuts show the picks SAVED for it (outbox/picks, copied
-            // into the site by build-site.mjs): the one recorded from the page that morning, else the reconstruction. None = not read yet, Some None = nothing was saved for the day.
+            // into the site by build-site.mjs): the one recorded from the page that morning, else the v2 reconstruction (MLB's missing broadcasts filled), else the v1 reconstruction. None = not read yet, Some None = nothing was saved for the day.
             let isPastDay = payloadDay |> Option.exists (fun d -> FieldDay.isBefore d (FieldDay.today ()))
             let savedDay, setSavedDay = Solid.createSignal (None: PicksArchive.Archived option option)
             if isPastDay then
                 let dayIso = payloadDay |> Option.map FieldDay.iso |> Option.defaultValue payload.Date
+                // recorded (what the page said that morning), else the v2 reconstruction (MLB's missing broadcasts filled), else the v1 reconstruction
+                let fetchReconstructed (path: string) (onMiss: unit -> unit) =
+                    Epoch.fetchText epoch FETCH_TIMEOUT_MS path
+                    |> Promise.iter (fun reconstructedResult ->
+                        Epoch.commit epoch (fun () ->
+                            match reconstructedResult |> Result.bind (fun r -> PicksArchive.decodeReconstructed r.Body) with
+                            | Ok a -> setSavedDay (Some(Some a))
+                            | Error _ -> onMiss ()))
                 Epoch.fetchText epoch FETCH_TIMEOUT_MS (sprintf "./picks/%s.json" dayIso)
                 |> Promise.iter (fun recordedResult ->
                     Epoch.commit epoch (fun () ->
                         match recordedResult |> Result.bind (fun r -> PicksArchive.decodeRecorded r.Body) with
                         | Ok a -> setSavedDay (Some(Some a))
                         | Error _ ->
-                            Epoch.fetchText epoch FETCH_TIMEOUT_MS (sprintf "./picks/reconstructed/%s.json" dayIso)
-                            |> Promise.iter (fun reconstructedResult ->
-                                Epoch.commit epoch (fun () ->
-                                    match reconstructedResult |> Result.bind (fun r -> PicksArchive.decodeReconstructed r.Body) with
-                                    | Ok a -> setSavedDay (Some(Some a))
-                                    | Error _ -> setSavedDay (Some None)))))
+                            fetchReconstructed (sprintf "./picks/reconstructed-v2/%s.json" dayIso) (fun () ->
+                                fetchReconstructed (sprintf "./picks/reconstructed/%s.json" dayIso) (fun () -> setSavedDay (Some None)))))
 
             // Which tier each game is on, chipped on its card and in its Dossier (owner, 2026-12-18). Today's are the page's own choices, in the owner's order; a past day's are the saved ones.
             Solid.createRoot (fun dispose ->

@@ -8422,6 +8422,12 @@ let private picksReconstructRows () =
     let record (fieldId: string option) =
         PicksReconstruct.reconstruct "2026-11-28" asOf "2026-12-18T00:00:00Z" fieldId "test" 0 games
         |> Thoth.Json.Encode.toString 0
+    // MLB games of the same day whose archive row carries no streams (the archive's gap: v2 fills it); level markets, so the order Scout takes them in is m1, m2, m3
+    let mlbNoStreams (id: string) : Desk.Game = { game id -110 -110 with Sport = Sport.MLB; League = "MLB"; Streams = None }
+    let mlbGames = [ mlbNoStreams "m1"; mlbNoStreams "m2"; mlbNoStreams "m3" ]
+    let recordV2 (fill: Map<string, string>) =
+        PicksReconstruct.reconstructFilled fill "2026-11-28" asOf "2026-12-18T00:00:00Z" None "test" 0 mlbGames
+        |> Thoth.Json.Encode.toString 0
     let readString (path: string list) (json: string) = Thoth.Json.Decode.fromString (Thoth.Json.Decode.at path (Thoth.Json.Decode.option Thoth.Json.Decode.string)) json |> Result.toOption |> Option.flatten
     let deepIds (json: string) =
         Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "deep" (Thoth.Json.Decode.list (Thoth.Json.Decode.at [ "pick"; "gameId" ] (Thoth.Json.Decode.option Thoth.Json.Decode.string)))) json
@@ -8460,7 +8466,87 @@ let private picksReconstructRows () =
       Verify.check "duplicates names a game ids more than once and nothing else"
           (fun (ids: string list) -> PicksReconstruct.duplicates ids = [ "a" ])
           [ "a"; "b"; "a" ]
-          [ "a"; "b"; "c" ] ]
+          [ "a"; "b"; "c" ]
+
+      // OWNER 2026-12-18 ("Yes, build the MLB fill from derived verdicts"): an MLB game the archive left without `streams` is given a derived verdict, in its own record (pre-slate-v2), never over v1.
+      Verify.check "a verdict fills an MLB game with no streams and Gate 0 answers it: regional qualifies, national does not qualify, no fill cannot tell"
+          (fun (verdict: string option, want: string) ->
+              let fill = match verdict with Some v -> Map.ofList [ "m1", v ] | None -> Map.empty
+              let filled, _ = PicksReconstruct.applyFill fill (mlbNoStreams "m1")
+              let got = match (Scout.gateBroadcast Sport.MLB filled.Streams).Answer with Scout.Qualifies _ -> "qualifies" | Scout.DoesNotQualify _ -> "does-not-qualify" | Scout.Unanswerable _ -> "cannot-tell"
+              got = want)
+          (Some "national", "does-not-qualify")
+          (Some "national", "qualifies")
+
+      Verify.check "a regional verdict is the one that qualifies, and no fill leaves Gate 0 unanswered"
+          (fun (verdict: string option, want: string) ->
+              let fill = match verdict with Some v -> Map.ofList [ "m1", v ] | None -> Map.empty
+              let filled, _ = PicksReconstruct.applyFill fill (mlbNoStreams "m1")
+              let got = match (Scout.gateBroadcast Sport.MLB filled.Streams).Answer with Scout.Qualifies _ -> "qualifies" | Scout.DoesNotQualify _ -> "does-not-qualify" | Scout.Unanswerable _ -> "cannot-tell"
+              got = want)
+          (Some "regional", "qualifies")
+          (None, "qualifies")
+
+      Verify.check "the fill never touches a game the archive gave streams for, and never a game of another sport"
+          (fun (g: Desk.Game) -> PicksReconstruct.applyFill (Map.ofList [ g.Id, "national" ]) g = (g, false))
+          { mlbNoStreams "m1" with Streams = Some "YES" }
+          (mlbNoStreams "m1")
+
+      Verify.check "the fill leaves an NBA game with no streams as it is"
+          (fun (g: Desk.Game) -> PicksReconstruct.applyFill (Map.ofList [ g.Id, "regional" ]) g = (g, false))
+          { game "n1" -110 -110 with Streams = None }
+          (mlbNoStreams "m1")
+
+      Verify.check "v2 says what it is and records only the games it filled, as verdict words: no broadcaster's name, no outlet"
+          (fun (json: string) ->
+              let d f = Thoth.Json.Decode.fromString f json
+              d (Thoth.Json.Decode.field "method" Thoth.Json.Decode.string) = Ok "pre-slate-v2"
+              && d (Thoth.Json.Decode.field "filled" Thoth.Json.Decode.int) = Ok 2
+              && d (Thoth.Json.Decode.field "broadcastFill" (Thoth.Json.Decode.dict Thoth.Json.Decode.string)) = Ok(Map.ofList [ "m1", "regional"; "m2", "national" ])
+              && not (json.Contains "ESPN") && not (json.Contains "MLB.TV"))
+          (recordV2 (Map.ofList [ "m1", "regional"; "m2", "national"; "gone", "regional" ]))
+          (record (Some "s1"))
+
+      Verify.check "with the fill, Scout can choose among MLB games it had to hold; without it the same day is held on broadcast"
+          (fun (fill: Map<string, string>) -> readString [ "scout"; "outcome" ] (recordV2 fill) = Some "chosen")
+          (Map.ofList [ "m1", "regional"; "m2", "regional"; "m3", "regional" ])
+          Map.empty
+
+      Verify.check "a blank streams string is a gap too: the fill reaches an MLB game whose streams are only spaces"
+          (fun (streams: string) -> snd (PicksReconstruct.applyFill (Map.ofList [ "m1", "regional" ]) { mlbNoStreams "m1" with Streams = Some streams }))
+          "  "
+          "YES"
+
+      Verify.check "a v2 file reads back with the number of games it filled, and a v1 file with none"
+          (fun (json: string, want: int) -> match PicksArchive.decodeReconstructed json with Ok a -> a.Filled = want && a.Kind = PicksArchive.Reconstructed | Error _ -> false)
+          (recordV2 (Map.ofList [ "m1", "regional"; "m2", "national" ]), 2)
+          (recordV2 (Map.ofList [ "m1", "regional"; "m2", "national" ]), 0)
+
+      Verify.check "a v1 file reads back as filling no games"
+          (fun (json: string, want: int) -> match PicksArchive.decodeReconstructed json with Ok a -> a.Filled = want | Error _ -> false)
+          (record (Some "s1"), 0)
+          (record (Some "s1"), 1)
+
+      Verify.check "the panel's note says when games were given a derived verdict, and does not when none were"
+          (fun (json: string, said: bool) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> (PickView.savedNote a).Contains "were given a national or regional verdict" = said
+              | Error _ -> false)
+          (recordV2 (Map.ofList [ "m1", "regional" ]), true)
+          (recordV2 (Map.ofList [ "m1", "regional" ]), false)
+
+      Verify.check "a v1 note does not claim a fill"
+          (fun (json: string, said: bool) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> (PickView.savedNote a).Contains "were given a national or regional verdict" = said
+              | Error _ -> false)
+          (record (Some "s1"), false)
+          (record (Some "s1"), true)
+
+      Verify.check "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
+          (fun (v: string) -> readString [ "scout"; "gameId" ] (recordV2 (Map.ofList [ "m1", v; "m2", "national"; "m3", "national" ])) = Some "m1")
+          "regional"
+          "national" ]
 
 let private pickTierRows () =
     // OWNER 2026-12-18: a game's chip states which pick tier it is on; OWNER 2026-12-17: the order is Field's Pick, Scout's Pick, Deep Cuts, one tier per game.

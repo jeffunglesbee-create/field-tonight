@@ -804,6 +804,35 @@ const main = async () => {
     await page.close()
   }
 
+  // S2. The v2 reconstruction (MLB's missing broadcasts filled) is preferred to v1 for a day that has both, and its note says games were given a derived verdict. 2026-12-12 has a v1 file in the repository
+  // (Scout's Pick NBA_2026-12-12_e401910091); the v2 file is served by the test for this one day with a DIFFERENT Scout's Pick, so the page showing the v2 one proves the order recorded, v2, v1.
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const day = '2026-12-12', first = 'NBA_2026-12-12_e401910091', second = 'EFL Championship_2026-12-12_e401880091'
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const [a, b] = body.games.regular
+    Object.assign(a, { id: first, sport: 'NBA', league: 'NBA', home: 'Knicks', away: 'Wizards', date: day })
+    Object.assign(b, { id: second, sport: 'NBA', league: 'NBA', home: 'Hawks', away: 'Celtics', date: day })
+    body.date = day
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.route('**/picks/reconstructed-v2/' + day + '.json', route => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ day, method: 'pre-slate-v2', reconstructed: true, asOf: day + 'T10:00:00Z', field: { gameId: null, note: 'test' }, scout: { gameId: second, outcome: 'chosen' }, deep: [{ window: 'w0730', pick: { gameId: null, outcome: 'none-qualify' } }],
+        feedsUnavailable: ['milestones (Gate B)'], filled: 2, broadcastFill: { x: 'regional', y: 'national' } }) }))
+    await page.clock.setFixedTime(new Date('2026-12-20T14:00:00Z'))
+    await page.goto(base + `/?date=${day}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForSelector('#panel-scout-pick [data-pick-game-id]', { timeout: 15000 }).catch(() => {})
+    const r = await page.evaluate(() => ({
+      scoutId: document.querySelector('#panel-scout-pick [data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null,
+      note: document.querySelector('#panel-scout-pick .pick-saved-note')?.textContent ?? '',
+    }))
+    check('2026-12-12 has a v1 and a v2 file: the page shows the v2 one (its Scout\'s Pick, its note about the derived verdicts)',
+      r.scoutId === second && /2 MLB game\(s\) the archive held without a broadcast listing were given a national or regional verdict/.test(r.note) && errors.length === 0, JSON.stringify({ ...r, errors }))
+    await page.close()
+  }
+
   // R. Cleaner homepage consolidation: compact masthead height on desktop + collapsed #status-drawer on healthy load
   {
     const { page, errors } = await open(`/?date=${DAY}`)

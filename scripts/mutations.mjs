@@ -10964,5 +10964,122 @@ export const MUTATIONS = [
   "replace": "\"games\", counts (countBy sportKey (slate |> List.truncate 1))",
   "caughtBy": "the census counts the games of each sport",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-reaches-other-sports",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the fill is for MLB games only",
+  "find": "if g.Sport <> Sport.MLB || not (isBlank g.Streams) then g, false",
+  "replace": "if not (isBlank g.Streams) then g, false",
+  "caughtBy": "the fill leaves an NBA game with no streams as it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-replaces-archive-streams",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the fill never replaces the archive's own streams",
+  "find": "if g.Sport <> Sport.MLB || not (isBlank g.Streams) then g, false",
+  "replace": "if g.Sport <> Sport.MLB then g, false",
+  "caughtBy": "the fill never touches a game the archive gave streams for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-blank-not-a-gap",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a blank streams string is a gap",
+  "find": "Some v -> String.IsNullOrWhiteSpace v",
+  "replace": "Some v -> v = \"\"",
+  "caughtBy": "a blank streams string is a gap too",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-national-stand-in-local",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a national verdict is a national outlet for Gate 0",
+  "find": "let private STAND_IN_NATIONAL = \"ESPN\"",
+  "replace": "let private STAND_IN_NATIONAL = \"MLB.TV\"",
+  "caughtBy": "a verdict fills an MLB game with no streams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-regional-stand-in-national",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a regional verdict is a local outlet for Gate 0",
+  "find": "let private STAND_IN_REGIONAL = \"MLB.TV\"",
+  "replace": "let private STAND_IN_REGIONAL = \"ESPN\"",
+  "caughtBy": "a regional verdict is the one that qualifies",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-not-applied",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the fill is applied before the picks are made",
+  "find": "g |> applyFill fill |> fst |> preSlate",
+  "replace": "g |> preSlate",
+  "caughtBy": "with the fill, Scout can choose among MLB games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-method-v1",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a filled record says it is v2",
+  "find": "    build METHOD_V2\n",
+  "replace": "    build METHOD\n",
+  "caughtBy": "v2 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-count-zero",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record counts the games it filled",
+  "find": "\"filled\", Encode.int (List.length applied)",
+  "replace": "\"filled\", Encode.int 0",
+  "caughtBy": "v2 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-records-unfilled-ids",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record names only the games actually filled",
+  "find": "let ids = filledIds fill games",
+  "replace": "let ids = fill |> Map.toList |> List.map fst",
+  "caughtBy": "v2 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-filled-defaults-to-one",
+  "file": "src/PicksArchive.fs",
+  "claim": "a file without a fill count reads as no fill",
+  "find": "Option.defaultValue 0 }))",
+  "replace": "Option.defaultValue 1 }))",
+  "caughtBy": "a v1 file reads back as filling no games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-filled-not-read",
+  "file": "src/PicksArchive.fs",
+  "claim": "a v2 file's fill count is read",
+  "find": "get.Optional.Field \"filled\" Decode.int |> Option.defaultValue 0",
+  "replace": "0",
+  "caughtBy": "a v2 file reads back with the number of games it filled",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-note-silent-on-fill",
+  "file": "src/PickView.fs",
+  "claim": "the panel says when games were given a derived verdict",
+  "find": "        if a.Filled > 0 then",
+  "replace": "        if false then",
+  "caughtBy": "the panel's note says when games were given a derived verdict",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-note-claims-fill-always",
+  "file": "src/PickView.fs",
+  "claim": "a note claims a fill only when there was one",
+  "find": "        if a.Filled > 0 then",
+  "replace": "        if true then",
+  "caughtBy": "a v1 note does not claim a fill",
+  "origin": "field-tonight"
  }
 ]

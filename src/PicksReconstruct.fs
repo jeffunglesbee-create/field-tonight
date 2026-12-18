@@ -17,6 +17,30 @@ open Desk
 
 let METHOD = "pre-slate-v1"
 
+/// v2 is v1 plus a fill of MLB games whose archive `streams` is null (owner, 2026-12-18: "Yes, build the MLB fill from derived verdicts"). v2 lives in its own directory beside v1 and never over it.
+let METHOD_V2 = "pre-slate-v2"
+
+/// The two derived verdicts a fill carries, as the runner writes them. NEVER a broadcaster name (Rule 45: vendor terms are for a human to read, and a name is the vendor's own text).
+let FILL_NATIONAL = "national"
+let FILL_REGIONAL = "regional"
+
+/// The stand-in `streams` strings, spelled as Scout's own registry spells them, so Gate 0 answers exactly as it would for an archive row that carried the outlets: ESPN is on Scout's national list
+/// (the game is on no local feed: does not qualify), "MLB.TV" is on its local list (a viewer can find the game: qualifies). They are used in memory only; the record stores the verdict word.
+let private STAND_IN_NATIONAL = "ESPN"
+let private STAND_IN_REGIONAL = "MLB.TV"
+
+let private isBlank (s: string option) = match s with None -> true | Some v -> String.IsNullOrWhiteSpace v
+
+/// Puts a derived verdict back on a game whose archive `streams` is null or blank. A game that HAS streams is never touched (the archive's own words outrank a derived one), and only MLB games are asked for.
+/// Returns the game and whether it was filled. Pure.
+let applyFill (fill: Map<string, string>) (g: Game) : Game * bool =
+    if g.Sport <> Sport.MLB || not (isBlank g.Streams) then g, false
+    else
+        match Map.tryFind g.Id fill with
+        | Some v when v = FILL_NATIONAL -> { g with Streams = Some STAND_IN_NATIONAL }, true
+        | Some v when v = FILL_REGIONAL -> { g with Streams = Some STAND_IN_REGIONAL }, true
+        | _ -> g, false
+
 /// The feeds a past date cannot give, named in every record.
 let FEEDS_UNAVAILABLE = [ "milestones (Gate B)"; "clash (Gate C)"; "table stakes (Gate F)" ]
 
@@ -51,9 +75,9 @@ let private choiceJson (o: Scout.ScoutOutcome) : JsonValue =
 let duplicates (ids: string list) : string list =
     ids |> List.countBy id |> List.filter (fun (_, n) -> n > 1) |> List.map fst
 
-/// The reconstruction of `day` as of `asOf`. `fieldId` is Field's Pick as the relay stored it (None: it passed, or there is no pick for the day), `fieldNote` says which. Pure.
-let reconstruct (day: string) (asOf: DateTimeOffset) (builtAt: string) (fieldId: string option) (fieldNote: string) (seriesEntries: int) (games: Game list) : JsonValue =
-    let slate = games |> List.map preSlate
+/// The reconstruction of `day` as of `asOf`, with `fill` applied first (empty for v1). `fieldId` is Field's Pick as the relay stored it (None: it passed, or there is no pick for the day), `fieldNote` says which. Pure.
+let private build (methodName: string) (extra: (string * JsonValue) list) (fill: Map<string, string>) (day: string) (asOf: DateTimeOffset) (builtAt: string) (fieldId: string option) (fieldNote: string) (seriesEntries: int) (games: Game list) : JsonValue =
+    let slate = games |> List.map (fun g -> g |> applyFill fill |> fst |> preSlate)
     let fieldExcluded = fieldId |> Option.toList |> Set.ofList
     let scout = Scout.chooseScoutExcludingAtWith fieldExcluded Scout.noFeeds asOf slate seriesEntries
     let deepExcluded = Set.union fieldExcluded (chosenId scout |> Option.toList |> Set.ofList)
@@ -61,14 +85,36 @@ let reconstruct (day: string) (asOf: DateTimeOffset) (builtAt: string) (fieldId:
     let deep = board.Windows |> List.map (fun r -> r.Window.Id, r.Outcome)
     let named = (fieldId |> Option.toList) @ (chosenId scout |> Option.toList) @ (deep |> List.choose (fun (_, o) -> chosenId o))
     Encode.object
-        [ "day", Encode.string day
-          "method", Encode.string METHOD
-          "reconstructed", Encode.bool true
-          "asOf", Encode.string (asOf.ToString("yyyy-MM-ddTHH:mm:ssZ"))
-          "builtAt", Encode.string builtAt
-          "field", Encode.object [ "gameId", (match fieldId with Some id -> Encode.string id | None -> Encode.nil); "note", Encode.string fieldNote ]
-          "scout", choiceJson scout
-          "deep", Encode.list (deep |> List.map (fun (w, o) -> Encode.object [ "window", Encode.string w; "pick", choiceJson o ]))
-          "feedsUnavailable", Encode.list (FEEDS_UNAVAILABLE |> List.map Encode.string)
-          "inputs", Encode.object [ "games", Encode.int (List.length games); "seriesEntries", Encode.int seriesEntries ]
-          "duplicates", Encode.list (duplicates named |> List.map Encode.string) ]
+        ([ "day", Encode.string day
+           "method", Encode.string methodName
+           "reconstructed", Encode.bool true
+           "asOf", Encode.string (asOf.ToString("yyyy-MM-ddTHH:mm:ssZ"))
+           "builtAt", Encode.string builtAt
+           "field", Encode.object [ "gameId", (match fieldId with Some id -> Encode.string id | None -> Encode.nil); "note", Encode.string fieldNote ]
+           "scout", choiceJson scout
+           "deep", Encode.list (deep |> List.map (fun (w, o) -> Encode.object [ "window", Encode.string w; "pick", choiceJson o ]))
+           "feedsUnavailable", Encode.list (FEEDS_UNAVAILABLE |> List.map Encode.string)
+           "inputs", Encode.object [ "games", Encode.int (List.length games); "seriesEntries", Encode.int seriesEntries ]
+           "duplicates", Encode.list (duplicates named |> List.map Encode.string) ]
+         @ extra)
+
+/// v1: the day as the archive holds it. Pure.
+let reconstruct (day: string) (asOf: DateTimeOffset) (builtAt: string) (fieldId: string option) (fieldNote: string) (seriesEntries: int) (games: Game list) : JsonValue =
+    build METHOD [] Map.empty day asOf builtAt fieldId fieldNote seriesEntries games
+
+/// The ids of the games `fill` would change on this day, in the order they appear. Pure.
+let filledIds (fill: Map<string, string>) (games: Game list) : string list =
+    games |> List.choose (fun g -> match applyFill fill g with | _, true -> Some g.Id | _ -> None)
+
+let FILL_SOURCE = "MLB's schedule feed: a game whose TV broadcasts are all flagged national is national; one with any TV broadcast not flagged national is regional. Only the verdict is kept, never a broadcaster's name."
+
+/// v2: v1 with each MLB game the archive left without `streams` given the derived verdict in `fill` (game id -> "national" | "regional"). The record carries `broadcastFill` (id -> verdict, only for games actually filled) and
+/// says where the verdict came from. Pure.
+let reconstructFilled (fill: Map<string, string>) (day: string) (asOf: DateTimeOffset) (builtAt: string) (fieldId: string option) (fieldNote: string) (seriesEntries: int) (games: Game list) : JsonValue =
+    let ids = filledIds fill games
+    let applied = ids |> List.map (fun id -> id, Map.find id fill)
+    build METHOD_V2
+        [ "broadcastFill", Encode.object (applied |> List.map (fun (id, v) -> id, Encode.string v))
+          "filled", Encode.int (List.length applied)
+          "fillSource", Encode.string FILL_SOURCE ]
+        fill day asOf builtAt fieldId fieldNote seriesEntries games
