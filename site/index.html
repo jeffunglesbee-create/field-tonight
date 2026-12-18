@@ -237,6 +237,7 @@
   .dossier__panel { padding: .8rem .9rem 1.5rem; display: grid; gap: .85rem; }
   .dossier__status { font-size: .85rem; color: var(--dim-text); }
   .dossier__kicker, .dossier__h { margin: 0 0 .25rem; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-text); }
+  .dossier__asof { margin: 0 0 .25rem; font-size: .72rem; letter-spacing: .04em; color: var(--caution); }
   .dossier__brief-text { margin: 0; font-size: .95rem; line-height: 1.5; max-width: 64ch; }
   .dossier__sealed { margin: 0; font-size: .8rem; color: var(--dim-text); border-left: 3px solid var(--edge-strong); padding-left: .6rem; }
   .dossier__line { margin: 0 0 .2rem; font-size: .88rem; }
@@ -1070,6 +1071,9 @@
     font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
     color: var(--dim-text); margin-bottom: .4rem;
   }
+  /* A5: shown only on a live brief older than the next cron tick. Amber, the same
+     cannot-tell-yet colour as the scoreline verdict, because it says the text is not the latest. */
+  .desk-card__brief-asof { font-size: .72rem; letter-spacing: .04em; color: var(--caution); margin-bottom: .4rem; }
   .desk-card__brief-text { margin: 0; font-size: .85rem; line-height: 1.45; }
 
   /* Stage 2: the scoreline verdict. Same colour vocabulary the pick'em chips

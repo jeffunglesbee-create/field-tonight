@@ -26,6 +26,7 @@
     <Compile Include="SeasonForecast.fs" />
     <Compile Include="Typography.fs" />
     <Compile Include="Journalism.fs" />
+    <Compile Include="BriefAge.fs" />
     <Compile Include="Scoreline.fs" />
     <Compile Include="Tennis.fs" />
     <Compile Include="Draw.fs" />

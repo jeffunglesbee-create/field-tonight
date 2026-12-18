@@ -10865,5 +10865,68 @@ export const MUTATIONS = [
   "replace": "match id with Some g -> yield PickTier.windowLabel w, g | None -> yield PickTier.windowLabel w, \"\"",
   "caughtBy": "a saved day's tiers name every game once",
   "origin": "field-tonight"
+ },
+ {
+  "id": "brief-age-no-slack",
+  "file": "src/BriefAge.fs",
+  "claim": "the label waits for the next tick's write to land: a brief is not called late the moment the next mark passes",
+  "find": "let private slackMs = 4.0 * 60.0 * 1000.0",
+  "replace": "let private slackMs = 0.0 * 60.0 * 1000.0",
+  "caughtBy": "a live brief is labelled once now is later than the next tick plus its slack",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-no-next-tick",
+  "file": "src/BriefAge.fs",
+  "claim": "the label opens a whole tick after the mark that opens the write, not at the mark itself",
+  "find": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (tickOpen + tickMs + slackMs))",
+  "replace": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (tickOpen + slackMs))",
+  "caughtBy": "a live brief is labelled once now is later than the next tick plus its slack",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-from-write-time",
+  "file": "src/BriefAge.fs",
+  "claim": "the window opens from the tick mark, not from the write time (an age rule is a different rule)",
+  "find": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (tickOpen + tickMs + slackMs))",
+  "replace": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (ms + tickMs + slackMs))",
+  "caughtBy": "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-inclusive-threshold",
+  "file": "src/BriefAge.fs",
+  "claim": "the label needs now strictly later than the threshold",
+  "find": "        | Some written when now > labelFrom written ->",
+  "replace": "        | Some written when now >= labelFrom written ->",
+  "caughtBy": "at the threshold itself the brief is not yet late",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-labels-every-type",
+  "file": "src/BriefAge.fs",
+  "claim": "only a game_live brief is ever labelled",
+  "find": "    | Some \"game_live\", Some stamp ->",
+  "replace": "    | _, Some stamp ->",
+  "caughtBy": "only a game_live brief is ever labelled",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-label-in-utc",
+  "file": "src/BriefAge.fs",
+  "claim": "the label reads in FIELD's zone, America/New_York, with EST and EDT from the platform's rules",
+  "find": "const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',\n    hour: 'numeric'",
+  "replace": "const p = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC',\n    hour: 'numeric'",
+  "caughtBy": "the label reads in ET: winter is UTC-5",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-impossible-date-accepted",
+  "file": "src/BriefAge.fs",
+  "claim": "an impossible date is no time at all",
+  "find": "d > DateTime.DaysInMonth(y, mo) then",
+  "replace": "d > 31 then",
+  "caughtBy": "an impossible date is no time at all",
+  "origin": "field-laboratory"
  }
 ]

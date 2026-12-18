@@ -2607,6 +2607,83 @@ const main = async () => {
     check('when the table cannot be read the football game does not qualify on Gate C, and no clash is invented', !/#4 offense|PPG/.test(utahDown.scout) && utahDown.collapse !== null && utahDown.errors.length === 0, JSON.stringify(utahDown))
   }
 
+  // AP. A5 of field-laboratory's docs/CC-CMD-2026-08-23-finality-dimension.md, ported (owner 2026-12-18, "All three"): a live brief older than the next cron tick says when it is from, on
+  // the flip card and the Dossier's Overview (the Edition is a separate commit and a separate ruling); a brief that is current, not live, or without a time says nothing. The page's clock is FIXED
+  // and every written time is a literal against it, so both sides of the rule are drawn in one run; the expected text is computed HERE, with Intl in this process, not read back from the page.
+  // Four briefs, four situations (each game's other briefs are removed so its one brief is the one shown): row 0 a live brief written 40 minutes ago (labelled), row 1 a live brief written
+  // 1 minute ago (none: current), row 2 a recap written 40 minutes ago (none: not a live brief), row 3 a live brief with no updated_at (none: no time to say).
+  {
+    const AT = '2026-12-18T20:00:00Z', at = Date.parse(AT), staleAt = at - 40 * 60_000, freshAt = at - 60_000
+    const stampOf = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ')   // "YYYY-MM-DD HH:MM:SS", UTC: the relay's shape
+    const etClock = ms => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(new Date(ms)).replace(/\u202f/g, ' ')
+    const rows = [
+      { espn: '401902645', id: 'NBA_2026-10-10_e401902645', kind: 'game_live', updated_at: stampOf(staleAt), want: `as of ${etClock(staleAt)} ET`, text: 'A5 row zero: a live brief written forty minutes ago, so it says when it is from.' },
+      { espn: '401898396', id: 'NBA_2026-10-10_e401898396', kind: 'game_live', updated_at: stampOf(freshAt), want: null, text: 'A5 row one: a live brief written a minute ago, so it is current and says nothing.' },
+      { espn: '401892469', id: 'NHL_2026-10-10_e401892469', kind: 'game_recap', updated_at: stampOf(staleAt), want: null, text: 'A5 row two: a recap written forty minutes ago, which is not a live brief and says nothing.' },
+      { espn: '401892470', id: 'NHL_2026-10-10_e401892470', kind: 'game_live', updated_at: null, want: null, text: 'A5 row three: a live brief with no time at all, so there is no time to say.' } ]
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    body.briefs = body.briefs.filter(b => !rows.some(r => b.game_id === r.espn || b.game_id === r.id))
+    for (const r of rows) {
+      const b = { id: `a5_${r.espn}`, date: DAY, brief_type: r.kind, sport: r.id.split('_')[0], game_id: r.espn, brief_text: r.text, model: 'm', quality_score: 100, word_count: 16, created_at: '2026-10-10 10:00:00', source: 'cron' }
+      if (r.updated_at !== null) b.updated_at = r.updated_at
+      body.briefs.push(b)
+    }
+    const opts = { contextBody: JSON.stringify(body), clock: AT }
+    const stale = rows[0]
+    // the label is small amber text (.72rem owes 4.5): is it on screen, and does the page's own contrast scan pass it? Light and dark are each measured, because the amber is a token that moves with the scheme.
+    const labelContrast = async (page, sel) => {
+      const shown = await page.evaluate(q => { const n = document.querySelector(q); if (!n) return false; const r = n.getBoundingClientRect(); return r.width > 0 && getComputedStyle(n).visibility !== 'hidden' }, sel)
+      const scan = await page.evaluate(scanTextContrast)
+      return { shown, low: scan.failures.filter(f => /^as of /.test(f.t)) }
+    }
+    // the flip card: the label sits between the kind line and the prose
+    {
+      const C = await open(`/?date=${DAY}`, { ...opts, lens: 'board' }); await C.page.waitForSelector('.desk-card--flippable', { timeout: 15000 }).catch(() => {})
+      const cards = await C.page.$$eval('.desk-card--flippable', cs => cs.map(c => ({ text: c.querySelector('.desk-card__brief-text')?.textContent ?? '', asof: [...c.querySelectorAll('.desk-card__brief-asof')].map(n => n.textContent), order: [...(c.querySelector('.desk-card__brief')?.children ?? [])].map(n => n.className) })))
+      const of = r => cards.find(c => c.text === r.text)
+      const labelled = cards.filter(c => c.asof.length > 0)
+      console.log(`A5 coverage, flip card: ${cards.length} flippable card(s), ${labelled.length} labelled; four situations drawn from the fixture rewritten in flight (live 40 min old, live 1 min old, recap 40 min old, live with no time)`)
+      check('A5, flip card: the stale live brief carries exactly one label, in ET, equal to an independent formatter', of(stale)?.asof.length === 1 && of(stale).asof[0] === stale.want, `want "${stale.want}", got ${JSON.stringify(of(stale)?.asof)}`)
+      check('A5, flip card: a current live brief, a recap and a live brief with no time carry none', rows.slice(1).every(r => of(r) !== undefined && of(r).asof.length === 0), JSON.stringify(rows.slice(1).map(r => [r.kind, of(r)?.asof])))
+      check('A5, flip card: exactly one card on the whole board is labelled', labelled.length === 1, `${labelled.length} labelled of ${cards.length}`)
+      const order = of(stale)?.order ?? []
+      check('A5, flip card: the label sits after the kind line and before the prose', order.indexOf('desk-card__brief-kind') >= 0 && order.indexOf('desk-card__brief-kind') < order.indexOf('desk-card__brief-asof') && order.indexOf('desk-card__brief-asof') < order.indexOf('desk-card__brief-text'), JSON.stringify(order))
+      check('A5, flip card: no page error', C.errors.length === 0, C.errors.join(' | '))
+      const flipContrast = async scheme => {
+        const P = scheme === 'light' ? C : await open(`/?date=${DAY}`, { ...opts, lens: 'board', colorScheme: scheme })
+        await P.page.waitForSelector('.desk-card--flippable', { timeout: 15000 }).catch(() => {})
+        await P.page.evaluate(t => { const c = [...document.querySelectorAll('.desk-card--flippable')].find(x => x.querySelector('.desk-card__brief-text')?.textContent === t); c?.querySelector('.desk-card__flip-btn')?.click() }, stale.text); await P.page.waitForTimeout(500)
+        const r = await labelContrast(P.page, '.desk-card__brief-asof'); if (P !== C) await P.page.close(); return r
+      }
+      const fl = await flipContrast('light'), fd = await flipContrast('dark')
+      console.log(`A5 coverage, flip card contrast: light shown ${fl.shown}, dark shown ${fd.shown}`)
+      check('A5, flip card: the flipped label is on screen and clears the contrast floor in light and in dark', fl.shown && fd.shown && fl.low.length === 0 && fd.low.length === 0, JSON.stringify({ light: fl, dark: fd }))
+      await C.page.close()
+    }
+    // the Dossier's Overview, one game at a time
+    {
+      const got = []
+      for (const r of rows) {
+        const D = await open(`/?date=${DAY}&game=${r.id}`, { ...opts, lens: 'board' }); await D.page.waitForSelector('[data-testid="dossier-brief"]', { timeout: 15000 }).catch(() => {}); await D.page.waitForTimeout(150)
+        got.push({ row: r, d: await D.page.evaluate(() => ({ text: document.querySelector('[data-testid="dossier-brief"] .dossier__brief-text')?.textContent ?? null, asof: [...document.querySelectorAll('[data-testid="dossier-brief"] .dossier__asof')].map(n => n.textContent), order: [...(document.querySelector('[data-testid="dossier-brief"]')?.children ?? [])].map(n => n.className) })), errors: D.errors })
+        await D.page.close()
+      }
+      console.log(`A5 coverage, Dossier overview: ${got.length} games opened, ${got.filter(x => x.d.asof.length > 0).length} labelled`)
+      check('A5, Dossier overview: each game shows its own brief, so the four situations were all drawn', got.every(x => x.d.text === x.row.text), JSON.stringify(got.map(x => [x.row.kind, x.d.text])))
+      check('A5, Dossier overview: the stale live brief carries exactly one label, in ET, equal to an independent formatter', got[0].d.asof.length === 1 && got[0].d.asof[0] === stale.want, `want "${stale.want}", got ${JSON.stringify(got[0].d.asof)}`)
+      check('A5, Dossier overview: a current live brief, a recap and a live brief with no time carry none', got.slice(1).every(x => x.d.asof.length === 0), JSON.stringify(got.slice(1).map(x => [x.row.kind, x.d.asof])))
+      check('A5, Dossier overview: the label sits after the kind line and before the prose', got[0].d.order.indexOf('dossier__kicker') >= 0 && got[0].d.order.indexOf('dossier__kicker') < got[0].d.order.indexOf('dossier__asof') && got[0].d.order.indexOf('dossier__asof') < got[0].d.order.indexOf('dossier__brief-text'), JSON.stringify(got[0].d.order))
+      check('A5, Dossier overview: no page error', got.every(x => x.errors.length === 0), got.flatMap(x => x.errors).join(' | '))
+      const dossierContrast = async scheme => {
+        const D = await open(`/?date=${DAY}&game=${stale.id}`, { ...opts, lens: 'board', colorScheme: scheme }); await D.page.waitForSelector('[data-testid="dossier-brief"]', { timeout: 15000 }).catch(() => {}); await D.page.waitForTimeout(300)
+        const r = await labelContrast(D.page, '[data-testid="dossier-brief"] .dossier__asof'); await D.page.close(); return r
+      }
+      const dl = await dossierContrast('light'), dd = await dossierContrast('dark')
+      console.log(`A5 coverage, Dossier contrast: light shown ${dl.shown}, dark shown ${dd.shown}`)
+      check('A5, Dossier overview: the label is on screen and clears the contrast floor in light and in dark', dl.shown && dd.shown && dl.low.length === 0 && dd.low.length === 0, JSON.stringify({ light: dl, dark: dd }))
+    }
+  }
+
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()

@@ -5050,7 +5050,7 @@ let liveParityAndBriefs () : Verify.Sealed list =
           Liveness = liveness
           LastUpdated = updated }
     let mkBrief gameId btype text : Desk.Brief =
-        { Id = Some "b1"; GameId = gameId; BriefType = btype; Text = text; QualityScore = None; Source = Some "cron"; Model = Some "gemini-3.1-flash-lite"; WordCount = None; Date = None }
+        { Id = Some "b1"; GameId = gameId; BriefType = btype; Text = text; QualityScore = None; Source = Some "cron"; Model = Some "gemini-3.1-flash-lite"; WordCount = None; Date = None; UpdatedAt = None }
     let mkGame id : Desk.Game =
         { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Cavaliers"; Away = "Celtics"; HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
@@ -6230,7 +6230,7 @@ let private boundaryRows () =
           KickoffLateMinutes = lateMins }
     let snap g st r : Attention.LiveSnapshot = { Game = g; State = st; Reading = r }
     let now = at "2026-11-29T20:00:00Z"
-    let briefOf : Desk.Brief = { Id = None; BriefType = None; Text = None; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = None; Date = None }
+    let briefOf : Desk.Brief = { Id = None; BriefType = None; Text = None; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = None; Date = None; UpdatedAt = None }
 
     // ---- Broadcast ---------------------------------------------------------
     let streamsGame (streams: string) = { g0 "bc" Sport.NHL with Streams = Some streams }
@@ -7331,7 +7331,7 @@ let private editionRows () =
     let live = Desk.InProgress(50, 48)
     let fin = Desk.Final(100, 90, false)
     let brief (id: string) : Desk.Brief =
-        { Id = None; BriefType = None; Text = Some "x"; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = Some id; Date = None }
+        { Id = None; BriefType = None; Text = Some "x"; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = Some id; Date = None; UpdatedAt = None }
     let item (g: Desk.Game) : Edition.ReaderItem = { Game = g; State = Desk.Scheduled; Brief = brief g.Id }
 
     [ Verify.check "Edition.filters: five pills in the owner's order, each with its own key (so the pill can be found and the choice read back)"
@@ -12681,6 +12681,93 @@ let private soccerAnalyticsRows () : Verify.Sealed list =
           """{"event_id":642951,"jerseys":{"home":{"player":{"base":"BA3733","sleeve":"ffffff","number":"ffffff","type":"color","real":true},"GK":null},"away":{"player":{"base":"0066b2","real":false},"GK":null}},"funfacts":[{"sentence":"First meeting since 2017."}]}"""
           """{"event_id":642951,"jerseys":{"home":{"player":{"base":"BA3733","real":false},"GK":null},"away":{"player":{"base":"0066b2","real":true},"GK":null}},"funfacts":[]}""" ]
 
+// ---------------------------------------------------------------------------
+// Brief age (A5 of the finality CC-CMD). A live brief is labelled "as of" only when
+// it is older than the next cron tick: the quarter-hour mark that opens its
+// `updated_at`, plus 15 minutes, plus 4 minutes of slack (measured: the 32 live rows
+// last written since 2026-12-17 21:17Z all landed 1 to 3 minutes after a mark).
+// Every instant below is a literal; the rule takes `now` as an argument.
+// ---------------------------------------------------------------------------
+
+let private briefAge () : Verify.Sealed list =
+    // Written 00:17:00 UTC, so its mark is 00:15 and the label opens after 00:34:00.
+    let written = Some "2026-12-18 00:17:00"
+    let labelled (now: string) (kind: string option) (stamp: string option) =
+        (BriefAge.asOfText (at now) kind stamp).IsSome
+    let afterwards = "2027-01-01T00:00:00Z"
+    [ Verify.check "a live brief is labelled once now is later than the next tick plus its slack"
+          (fun now -> labelled now (Some "game_live") written)
+          "2026-12-18T00:34:01Z"
+          "2026-12-18T00:33:59Z"
+
+      // Strictly later: at the threshold itself the next tick's write may still be coming.
+      Verify.check "at the threshold itself the brief is not yet late"
+          (fun now -> not (labelled now (Some "game_live") written))
+          "2026-12-18T00:34:00Z"
+          "2026-12-18T00:34:01Z"
+
+      // The window opens from the tick MARK, not from the write time. An age rule
+      // (older than 19 minutes) would put this write's threshold at 00:33:59 and
+      // pass the first of these two; a write 3:59 after a mark shares its mark's window.
+      Verify.check "a write 3 minutes 59 seconds after a tick mark shares that mark's window"
+          (fun stamp -> not (labelled "2026-12-18T00:33:59Z" (Some "game_live") (Some stamp)))
+          "2026-12-18 00:18:59"
+          "2026-12-18 00:14:59"
+
+      Verify.check "a write exactly on a tick mark opens its own window, not the previous one"
+          (fun stamp -> not (labelled "2026-12-18T00:33:59Z" (Some "game_live") (Some stamp)))
+          "2026-12-18 00:15:00"
+          "2026-12-18 00:14:59"
+
+      Verify.check "the window crosses midnight and the new year"
+          (fun now -> labelled now (Some "game_live") (Some "2026-12-31 23:50:00"))
+          "2027-01-01T00:04:01Z"
+          "2027-01-01T00:03:59Z"
+
+      Verify.check "only a game_live brief is ever labelled"
+          (fun kind -> not (labelled afterwards kind written))
+          (Some "game_recap")
+          (Some "game_live")
+
+      Verify.check "a brief with no type is never labelled"
+          (fun kind -> not (labelled afterwards kind written))
+          None
+          (Some "game_live")
+
+      Verify.check "a live brief with no updated_at gets no label, because there is no time to say"
+          (fun stamp -> not (labelled afterwards (Some "game_live") stamp))
+          None
+          written
+
+      Verify.check "an impossible date is no time at all"
+          (fun stamp -> not (labelled afterwards (Some "game_live") (Some stamp)))
+          "2026-02-30 00:17:00"
+          "2026-12-18 00:17:00"
+
+      Verify.check "an ISO string is not the relay's shape and is refused"
+          (fun stamp -> not (labelled afterwards (Some "game_live") (Some stamp)))
+          "2026-12-18T00:17:00Z"
+          "2026-12-18 00:17:00"
+
+      Verify.check "the relay's stamp is read as UTC"
+          (fun stamp ->
+              BriefAge.parseStamp stamp
+              |> Option.map (fun d -> d.ToUnixTimeMilliseconds()) = Some 1797553020000L)
+          "2026-12-18 00:17:00"
+          "2026-12-18 05:17:00"
+
+      // 01:17 UTC in December is 20:17 ET. A fixed UTC-4 reads it as 9:17 PM.
+      Verify.check "the label reads in ET: winter is UTC-5"
+          (fun stamp -> BriefAge.asOfText (at afterwards) (Some "game_live") (Some stamp) = Some "as of 8:17 PM ET")
+          "2026-12-18 01:17:00"
+          "2026-12-18 00:17:00"
+
+      // 00:17 UTC in July is 20:17 ET. A fixed UTC-5 reads it as 7:17 PM.
+      Verify.check "the label reads in ET: summer is UTC-4"
+          (fun stamp -> BriefAge.asOfText (at afterwards) (Some "game_live") (Some stamp) = Some "as of 8:17 PM ET")
+          "2026-07-18 00:17:00"
+          "2026-12-18 00:17:00" ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -12842,7 +12929,8 @@ let groups () : (string * Verify.Sealed list) list =
                { Minute = 48; Added = 0; IsHome = false; Xg = 0.1; Xgot = None; Outcome = SoccerMatch.Missed; X = 12.0; Y = 45.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
                { Minute = 88; Added = 0; IsHome = true; Xg = 0.15; Xgot = None; Outcome = SoccerMatch.Saved; X = 88.0; Y = 52.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
                { Minute = 90; Added = 3; IsHome = false; Xg = 0.5; Xgot = None; Outcome = SoccerMatch.Goal; X = 10.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None } ]
-             [] ]) ]
+             [] ])
+      "Brief age", briefAge () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

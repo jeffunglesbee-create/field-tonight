@@ -633,6 +633,10 @@ let private overviewTab (g: Game) : HTMLElement =
          (match brief |> Option.bind (fun b -> b.BriefType) with
           | Some k when k.Trim() <> "" -> block.appendChild (el "div" "dossier__kicker" (k.Trim())) |> ignore
           | _ -> ())
+         // A5: when the brief is from, only if it is older than the next cron tick; read once, at the draw (the page is pull only).
+         (match brief |> Option.bind (fun b -> BriefAge.asOfText System.DateTimeOffset.UtcNow b.BriefType b.UpdatedAt) with
+          | Some label -> block.appendChild (el "div" "dossier__asof" label) |> ignore
+          | None -> ())
          block.appendChild (el "p" "dossier__brief-text" text) |> ignore
          panel.appendChild block |> ignore
      | _ -> ())
