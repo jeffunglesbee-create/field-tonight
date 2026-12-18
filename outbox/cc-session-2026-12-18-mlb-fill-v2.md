@@ -31,6 +31,10 @@ Its own coverage lines: 231 past days asked; 200 had no MLB game without streams
 - Against the census: MLB had held games on 26 of the 57 held days; the fill turned 20 days from held to chosen. Intersected with the census (`outbox/picks-census-latest.json`, per-day verdicts): all 20 changed days are among the 26 days on which MLB had held games and Scout's Pick was held, so the fill resolved 20 of those 26. The census line "the only sport with held games on 2" meant no other sport was held on those 2 days; it was not a bound on what a fill can resolve, because a filled MLB game that qualifies can be chosen on a day other sports are still held. 57 stays the v1 number; v2 does not replace it.
 - Days before 2026-05-25 have no MLB rows in the archive, so there was nothing to fill; the archive's missing MLB games (124 in the MLB feed on these days) are not recoverable by a fill.
 
-## Not verified here
+## The deployed page (picks-saved-view-probe, run 50363906846, after the deploy of 6ca53cc)
 
-The deployed page showing a v2 day: `picks-saved-view-probe.yml` once the deploy of 363b7c1 lands.
+PASS on 4 past days, 0 problems: 2026-05-25 and 2026-06-20 (v2 changed Scout's Pick from held to chosen, so a match to the v2 oracle means the page showed v2, not v1), 2026-06-21 (v2 file, Scout's Pick unchanged), 2026-12-12 (v1 only). Coverage as the probe prints it: 4 days read, chips seen on 3, the recorded read-back not exercised (no recorded day was past).
+
+## Not verified
+
+The recorded read-back on the deployed site: 2026-12-18 is still today; it becomes past after midnight ET, then dispatch `picks-saved-view-probe.yml`. Other sports' missing `streams` (task B) is a relay backfill and needs its own CC-CMD in field-relay-nba; not built.
