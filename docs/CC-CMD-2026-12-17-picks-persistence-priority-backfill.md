@@ -4,7 +4,7 @@
 **Branch:** `main` — commit directly, no feature branch, no PR
 **Target repo:** `jeffunglesbee-create/field-tonight` (consumer; mirror in `field-laboratory` if desired)
 **Producer doc:** `field-relay-nba/docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`
-**Status:** PARTS 1 AND 2 BUILT 2026-12-18 (priority exclusion, field > scout > deep, in `Scout.fs`, `DeepCuts.fs`, `PickView.fs`, `Program.fs`; session doc `outbox/cc-session-2026-12-18-picks-order-tonight.md`). Part 3 HELD on the relay's Part 3, which is held on an owner ruling (Rule 47: the relay computing and storing scout_pick and deep_cuts). Section 4 (a `PickTier` chip) not built.
+**Status:** PARTS 1 AND 2 BUILT 2026-12-18 (priority exclusion, field > scout > deep; session doc `outbox/cc-session-2026-12-18-picks-order-tonight.md`). PERSISTENCE BUILT 2026-12-18 by a different route than Part 3 below, on the owner's ruling (see "Decision, 2026-12-18"): `scripts/picks-record.mjs` + `.github/workflows/picks-record.yml` save all three picks to `outbox/picks/<day>.json`; session doc `outbox/cc-session-2026-12-18-picks-record.md`. Part 3's page-side read of a persisted past-day pick and Section 4 (a `PickTier` chip) are not built.
 **Origin:** Owner, 2026-12-17: *"Let's make sure all the picks (field picks, scout picks and deep cuts) are being saved. Also the priority level is field, scout, deep, if a game is in a higher level, it can't be in a lower level."*
 
 ---
@@ -62,3 +62,12 @@
 1. **Cards, Dossier & Briefs:**
    - Derive a single `PickTier` per game (`FieldPick | ScoutPick | DeepCut of windowLabel`) with strict `field` > `scout` > `deep` priority so no game carries multiple pick labels.
    - Surface the game's `PickTier` as a factual chip/label in `Scoreboard` cards, `DossierView`, and `BriefsView` / `EditionView` alongside existing editorial badges, so FIELD's own picks are visible wherever a game is featured.
+
+---
+
+## Decision, 2026-12-18 (owner: "all three must be saved somewhere for later retrieval, computation should follow Claude's best recommendations")
+
+**Recommendation taken: the page computes, a runner records, git keeps.** Scout's gates and Deep Cuts' windows exist once, in F#, and the page runs them. The deployed page is loaded in Chromium on a runner each morning (10:20 UTC) and the game id each tier named is read from `data-pick-tier` / `data-pick-game-id` and saved with the panel's text to `outbox/picks/<day>.json` (one file per day, an appended `records` array; the pre-slate record is never rewritten). Why not the relay: a JavaScript port of Scout is a second implementation that drifts from the page's, and the relay's Rule 47 forbids it computing a "should I watch this game?" value; the relay is only read, on pull, as before. Why git and not a binding: no write route on any worker to protect, versioned, public, and `outbox/**` commits cost no verify run. Why not store from the page itself: nothing on the page may write anywhere durable without a credential, and the page's computation depends on the viewer's clock and services.
+
+Consequence for Part 3 (above): "saved" is satisfied; reading a saved past-day pick back INTO the page is not built (it would mean the page fetching a GitHub raw file, a choice for the owner). The relay's Part 3 (compute and store on the relay) is superseded and not built; see the relay CC-CMD.
+

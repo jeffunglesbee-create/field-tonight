@@ -151,6 +151,9 @@ let renderFieldPickWith (mount: HTMLElement) (games: Game list) (userServices: S
                 child row (el "span" "pick-chaser__reasons" (String.concat " · " entry.Reasons)) |> ignore
     | Picked board ->
         let leader = child panel (el "div" "pick-leader" "")
+        // machine-readable, so a runner can record which game each tier named (scripts/picks-record.mjs); the text is for people
+        leader.setAttribute ("data-pick-tier", "field")
+        leader.setAttribute ("data-pick-game-id", board.Leader.GameId)
         let m = child leader (el "div" "pick-leader__matchup" "")
         child m (Scoreboard.gameJumpLink board.Leader.GameId (entryMatchup board.Leader)) |> ignore
 
@@ -222,6 +225,8 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
                          + "The pick moves on as games end, and none is left to watch.")) |> ignore
     | Chosen choice ->
         let leader = child panel (el "div" "pick-leader" "")
+        leader.setAttribute ("data-pick-tier", "scout")
+        leader.setAttribute ("data-pick-game-id", choice.Choice.Id)
         let m = child leader (el "div" "pick-leader__matchup" "")
         child m (Scoreboard.gameJumpLink choice.Choice.Id (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
         match choice.Level with
@@ -320,6 +325,8 @@ let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service
         match r.Outcome with
         | Chosen choice ->
             let leader = child section (el "div" "pick-leader" "")
+            leader.setAttribute ("data-pick-tier", "deep")
+            leader.setAttribute ("data-pick-game-id", choice.Choice.Id)
             let m = child leader (el "div" "pick-leader__matchup" "")
             child m (Scoreboard.gameJumpLink choice.Choice.Id (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
             match choice.Level with

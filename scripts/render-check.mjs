@@ -754,6 +754,14 @@ const main = async () => {
     check('Field\'s Pick, Scout\'s Pick and Deep Cuts name three different games: the game a higher panel took is not repeated in a lower one',
       has(t.field, 'Reds', 'Phillies') && has(t.scout, 'Canucks', 'Devils') && !any(t.scout, 'Reds', 'Phillies') && has(t.deep, 'Ducks', 'Sharks') && !any(t.deep, 'Reds', 'Phillies', 'Canucks', 'Devils') && errors.length === 0,
       JSON.stringify({ field: t.field.slice(0, 160), scout: t.scout.slice(0, 220), deep: t.deep.slice(0, 260), errors }))
+    // The picks recorder (scripts/picks-record.mjs) reads the game id each tier named from these attributes, not from the text: they must be there and must be the games the text names.
+    const ids = await page.evaluate(() => ({
+      field: document.querySelector('#panel-field-pick [data-pick-tier="field"]')?.getAttribute('data-pick-game-id') ?? null,
+      scout: document.querySelector('#panel-scout-pick [data-pick-tier="scout"]')?.getAttribute('data-pick-game-id') ?? null,
+      deep: [...document.querySelectorAll('#panel-deep-cuts .deep-cut')].map(w => [w.getAttribute('data-window'), w.querySelector('[data-pick-tier="deep"]')?.getAttribute('data-pick-game-id') ?? null]).filter(x => x[1] !== null),
+    }))
+    check('each pick panel carries the id of the game it names, for the picks recorder: Field\'s Pick, Scout\'s Pick and the one Deep Cuts window that chose',
+      ids.field === 'MLB_2026-07-07_reds_phillies' && ids.scout === 'NHL_2026-10-10_e401892470' && ids.deep.length === 1 && ids.deep[0][1] === 'NHL_2026-10-10_third', JSON.stringify(ids))
     await page.close()
   }
 
