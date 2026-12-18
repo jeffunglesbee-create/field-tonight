@@ -1,54 +1,61 @@
 {
- "day": "2026-12-18",
- "file": "2026-12-18.json",
+ "day": "2026-12-12",
+ "file": "2026-12-12.json",
  "record": {
-  "day": "2026-12-18",
-  "capturedAt": "2026-12-18T13:45:08.110Z",
-  "asOf": "2026-12-18T13:45:08.110Z",
-  "clockSimulated": false,
+  "day": "2026-12-12",
+  "capturedAt": "2026-12-18T13:46:04.176Z",
+  "asOf": "2026-12-12T10:00:00Z",
+  "clockSimulated": true,
   "site": "https://field-tonight.jeffunglesbee.workers.dev",
   "version": "967a78497b754cb632e5ba75c82fbc8bb7ab0995",
   "field": {
    "gameId": null,
    "collapse": null,
-   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCharlotte Hornets vs Oklahoma City Thunder\nprime time\nWashington Wizards vs New York Knicks\nprime time\nToronto Raptors vs Golden State Warriors\nprime time\nBoston Celtics vs Utah Jazz\nprime time\nBrooklyn Nets vs Orlando Magic\nprime time"
+   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nWashington Wizards vs Charlotte Hornets\nprime time\nPhiladelphia 76ers vs Orlando Magic\nprime time\nCleveland Cavaliers vs Golden State Warriors\nprime time\nMiami Heat vs New York Knicks\nprime time\nPhoenix Suns vs Minnesota Timberwolves\nprime time"
   },
   "scout": {
-   "gameId": "NBA_2026-12-18_e401910135",
-   "collapse": null,
-   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nKnicks @ Wizards\nlevel with 5 others on the same signals: Jazz @ Celtics; Clippers @ Heat; Lakers @ Timberwolves; Kings @ Pelicans; Bulls @ Spurs\nAnthony Davis is 21 points from 20,000 career points (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nKnicks 70%\nMNMT\nGates — Thunder @ Hornets\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nno — no player of either team is near a season or career milestone (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nno — the market had a favourite (Thunder 61%, Hornets 39%)\n\nBroadcast outlets not in the registry: SECN+, ACCNX"
+   "gameId": null,
+   "collapse": "every qualifying game has finished",
+   "text": ""
   },
   "deep": [
    {
+    "window": "w0730",
+    "gameId": null,
+    "text": "7:30am · 8 gamesEvery game that qualified in this window has finished (2)."
+   },
+   {
+    "window": "w1000",
+    "gameId": null,
+    "text": "10am · 35 gamesEvery game that qualified in this window has finished (8)."
+   },
+   {
     "window": "w1200",
-    "gameId": "Serie A_2026-12-18_e401875016",
-    "text": "12pm · 4 games\nFrosinone v Lazio\nFrosinone's #3 attack (2.33 goals a game) against Lazio's #1 defense (0.87 conceded a game) (ESPN)\nChosen as the only game that qualifies.\nLazio 45% · Draw 24%\nStadio Benito Stirpe · open air\nWatch (Paramount+)"
+    "gameId": null,
+    "text": "12pm · 14 gamesEvery game that qualified in this window has finished (2)."
    },
    {
     "window": "w1400",
-    "gameId": "Serie A_2026-12-18_e401874996",
-    "text": "2pm · 5 games\nLecce v Inter Milan\nInter Milan's #1 attack (2.87 goals a game) against Lecce's #16 defense (1.87 conceded a game) (ESPN)\nChosen as its qualifying gate comes first in the documented order.\nInter Milan 72% · Draw 17%\nVia Del Mare · open air\nWatch (Paramount+)"
+    "gameId": null,
+    "text": "2pm · 19 gamesEvery game that qualified in this window has finished (1)."
    },
    {
     "window": "w1600",
-    "gameId": "EFL Championship_2026-12-18_e401880078",
-    "text": "4pm · 4 games\nWest Brom v Sheffield Utd\nWest Brom (4th, 39 pts) is 2 points from the Promotion / Promotion playoffs line; Sheffield Utd (8th, 32 pts) is 0 points from the Promotion Playoffs / mid-table line (ESPN)\nChosen as the only game that qualifies.\nWest Brom 45% · Draw 28%\nWatch (Paramount+)"
+    "gameId": null,
+    "text": "4pm · 23 gamesEvery game that qualified in this window has finished (1)."
    },
    {
     "window": "w1930",
-    "gameId": "NBA_2026-12-18_e401910136",
-    "text": "7:30pm · 32 games\nJazz @ Celtics\nlevel with 4 others on the same signals: Clippers @ Heat; Lakers @ Timberwolves; Kings @ Pelicans; Bulls @ Spurs\nPaul George is 12 rebounds from 6,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nCeltics 83%\nKJZZ-TV"
+    "gameId": null,
+    "text": "7:30pm · 25 gamesEvery game that qualified in this window has finished (1)."
    },
    {
     "window": "w2200",
     "gameId": null,
-    "text": "10pm · 9 games\n\nNo deep cut in this window: none of its 9 games qualifies."
+    "text": "10pm · 14 gamesEvery game that qualified in this window has finished (2)."
    }
   ],
   "duplicates": [],
-  "tiersNamed": [
-   "scout",
-   "deep"
-  ]
+  "tiersNamed": []
  }
 }
