@@ -1,0 +1,10258 @@
+{
+ "days": [
+  {
+   "day": "2026-05-01",
+   "games": {
+    "AFL": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-02",
+   "games": {
+    "AFL": 4
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 4
+    }
+   }
+  },
+  {
+   "day": "2026-05-03",
+   "games": {
+    "AFL": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-04",
+   "games": {},
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {}
+  },
+  {
+   "day": "2026-05-05",
+   "games": {
+    "MLS": 2,
+    "UEFA Champions League": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "UEFA Champions League": 1
+   },
+   "verdicts": {
+    "MLS": {
+     "indeterminate": 2
+    },
+    "UEFA Champions League": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-06",
+   "games": {
+    "MLS": 4,
+    "UEFA Champions League": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "UEFA Champions League": 1
+   },
+   "verdicts": {
+    "MLS": {
+     "indeterminate": 4
+    },
+    "UEFA Champions League": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-07",
+   "games": {
+    "AFL": 1,
+    "MLS": 2,
+    "UEFA Europa Conference League": 2,
+    "UEFA Europa League": 2
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "UEFA Europa Conference League": 2,
+    "UEFA Europa League": 2
+   },
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "UEFA Europa Conference League": {
+     "held": 2
+    },
+    "UEFA Europa League": {
+     "held": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-08",
+   "games": {
+    "AFL": 2,
+    "MLS": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    },
+    "MLS": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-09",
+   "games": {
+    "AFL": 4,
+    "EPL": 5,
+    "IPL": 1,
+    "MLS": 4
+   },
+   "withStreams": {
+    "EPL": 5,
+    "IPL": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 4
+    },
+    "EPL": {
+     "held": 1,
+     "indeterminate": 4
+    },
+    "IPL": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 4
+    }
+   }
+  },
+  {
+   "day": "2026-05-10",
+   "games": {
+    "AFL": 2,
+    "EPL": 4,
+    "MLS": 4
+   },
+   "withStreams": {
+    "EPL": 4
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    },
+    "EPL": {
+     "held": 1,
+     "indeterminate": 3
+    },
+    "MLS": {
+     "indeterminate": 4
+    }
+   }
+  },
+  {
+   "day": "2026-05-11",
+   "games": {
+    "IPL": 1
+   },
+   "withStreams": {
+    "IPL": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "IPL": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-12",
+   "games": {},
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {}
+  },
+  {
+   "day": "2026-05-13",
+   "games": {
+    "EPL": 1,
+    "Ligue 1": 2
+   },
+   "withStreams": {
+    "EPL": 1,
+    "Ligue 1": 2
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "EPL": {
+     "indeterminate": 1
+    },
+    "Ligue 1": {
+     "held": 1,
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-14",
+   "games": {
+    "AFL": 1
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-15",
+   "games": {
+    "AFL": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-16",
+   "games": {
+    "AFL": 3
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-05-17",
+   "games": {
+    "AFL": 3,
+    "EPL": 6,
+    "NHL": 1
+   },
+   "withStreams": {
+    "EPL": 6,
+    "NHL": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "held": 3
+    },
+    "EPL": {
+     "held": 6
+    },
+    "NHL": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-18",
+   "games": {
+    "NHL": 1
+   },
+   "withStreams": {
+    "NHL": 1
+   },
+   "withStartTime": {
+    "NHL": 1
+   },
+   "verdicts": {
+    "NHL": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-19",
+   "games": {
+    "MLS": 2,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "WNBA": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "MLS": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-20",
+   "games": {
+    "MLS": 4,
+    "NBA": 1,
+    "UEFA Europa League": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "NBA": 1
+   },
+   "verdicts": {
+    "MLS": {
+     "held": 4
+    },
+    "NBA": {
+     "held": 1
+    },
+    "UEFA Europa League": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-21",
+   "games": {
+    "AFL": 1,
+    "MLS": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-22",
+   "games": {
+    "AFL": 2,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "WNBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "held": 1,
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-23",
+   "games": {
+    "AFL": 4,
+    "MLS": 4,
+    "NBA": 1,
+    "NHL": 2,
+    "WNBA": 4
+   },
+   "withStreams": {
+    "MLS": 4,
+    "NBA": 1,
+    "NHL": 2,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "MLS": 2,
+    "NBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 4
+    },
+    "MLS": {
+     "held": 4
+    },
+    "NBA": {
+     "held": 1
+    },
+    "NHL": {
+     "held": 2
+    },
+    "WNBA": {
+     "held": 4
+    }
+   }
+  },
+  {
+   "day": "2026-05-24",
+   "games": {
+    "AFL": 2,
+    "EPL": 10,
+    "La Liga": 10,
+    "MLS": 6,
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "EPL": 10,
+    "La Liga": 10,
+    "MLS": 6,
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "EPL": 2,
+    "NBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 2
+    },
+    "EPL": {
+     "held": 10
+    },
+    "La Liga": {
+     "held": 10
+    },
+    "MLS": {
+     "held": 6
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-25",
+   "games": {
+    "MLB": 11,
+    "NBA": 1,
+    "NHL": 1
+   },
+   "withStreams": {
+    "MLB": 1,
+    "NBA": 1,
+    "NHL": 1
+   },
+   "withStartTime": {
+    "MLB": 10,
+    "NBA": 1,
+    "NHL": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 11
+    },
+    "NBA": {
+     "held": 1
+    },
+    "NHL": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-26",
+   "games": {
+    "MLB": 12,
+    "NBA": 1,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "NBA": 1,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "MLB": 12,
+    "NHL": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 12
+    },
+    "NBA": {
+     "held": 1
+    },
+    "NHL": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-27",
+   "games": {
+    "MLB": 15,
+    "NBA": 1,
+    "NHL": 1,
+    "UEFA Europa Conference League": 1,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "NBA": 1,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "MLB": 9,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 15
+    },
+    "NBA": {
+     "held": 1
+    },
+    "NHL": {
+     "held": 1
+    },
+    "UEFA Europa Conference League": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-28",
+   "games": {
+    "AFL": 1,
+    "MLB": 7,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "MLB": 3
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "MLB": {
+     "held": 7
+    },
+    "NHL": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-29",
+   "games": {
+    "AFL": 1,
+    "MLB": 1,
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "WNBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "MLB": {
+     "held": 1
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 2
+    }
+   }
+  },
+  {
+   "day": "2026-05-30",
+   "games": {
+    "AFL": 3,
+    "NHL": 1,
+    "UEFA Champions League": 1
+   },
+   "withStreams": {
+    "NHL": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "held": 3
+    },
+    "NHL": {
+     "held": 1
+    },
+    "UEFA Champions League": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-05-31",
+   "games": {
+    "AFL": 2,
+    "MLB": 15,
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 2
+    },
+    "MLB": {
+     "held": 15
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 2
+    }
+   }
+  },
+  {
+   "day": "2026-06-01",
+   "games": {},
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {}
+  },
+  {
+   "day": "2026-06-02",
+   "games": {
+    "MLB": 10,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "MLB": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 10
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 3,
+     "indeterminate": 7
+    },
+    "WNBA": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-06-03",
+   "games": {
+    "MLB": 5,
+    "NHL": 1
+   },
+   "withStreams": {
+    "NHL": 1
+   },
+   "withStartTime": {
+    "MLB": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 5
+    },
+    "NHL": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-04",
+   "games": {
+    "AFL": 1,
+    "NBA": 1
+   },
+   "withStreams": {
+    "NBA": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "NBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-05",
+   "games": {
+    "AFL": 1,
+    "CFL": 1,
+    "MLB": 6,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "MLB": 6,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "CFL": {
+     "held": 1
+    },
+    "MLB": {
+     "held": 6
+    },
+    "NHL": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-06",
+   "games": {
+    "AFL": 3,
+    "CFL": 1,
+    "MLB": 8,
+    "NBA": 1,
+    "WNBA": 5
+   },
+   "withStreams": {
+    "MLB": 2,
+    "NBA": 1,
+    "WNBA": 5
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "MLB": 8,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 3
+    },
+    "CFL": {
+     "held": 1
+    },
+    "MLB": {
+     "held": 8
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 5
+    }
+   }
+  },
+  {
+   "day": "2026-06-07",
+   "games": {
+    "AFL": 2,
+    "MLB": 1,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "MLB": 1,
+    "NHL": 1,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "MLB": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 2
+    },
+    "MLB": {
+     "held": 1
+    },
+    "NHL": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-08",
+   "games": {
+    "AFL": 1,
+    "MLB": 3,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "MLB": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 3,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "MLB": {
+     "held": 1,
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-06-09",
+   "games": {
+    "MLB": 14,
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 14,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 14
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 2
+    }
+   }
+  },
+  {
+   "day": "2026-06-10",
+   "games": {
+    "MLB": 1,
+    "NHL": 1,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "NHL": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 1,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 1
+    },
+    "NHL": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-11",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 2,
+    "NBA": 1,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "NBA": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "WNBA": 2
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "FIFA World Cup": {
+     "held": 2
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-12",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 2,
+    "NHL": 1,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "NHL": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "WNBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "FIFA World Cup": {
+     "held": 2
+    },
+    "NHL": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-13",
+   "games": {
+    "AFL": 3,
+    "FIFA World Cup": 3,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "WNBA": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 3
+    },
+    "FIFA World Cup": {
+     "held": 3
+    },
+    "WNBA": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-14",
+   "games": {
+    "AFL": 2,
+    "FIFA World Cup": 5,
+    "NBA": 1
+   },
+   "withStreams": {
+    "NBA": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "held": 2
+    },
+    "FIFA World Cup": {
+     "held": 5
+    },
+    "NBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-15",
+   "games": {
+    "FIFA World Cup": 4,
+    "NHL": 1
+   },
+   "withStreams": {
+    "NHL": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 4
+    },
+    "NHL": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-16",
+   "games": {
+    "FIFA World Cup": 3
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-17",
+   "games": {
+    "FIFA World Cup": 5,
+    "NBA": 1
+   },
+   "withStreams": {
+    "NBA": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 5
+    },
+    "NBA": {
+     "held": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-18",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 4
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "held": 1
+    },
+    "FIFA World Cup": {
+     "held": 4
+    }
+   }
+  },
+  {
+   "day": "2026-06-19",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 4,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    },
+    "FIFA World Cup": {
+     "held": 4
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-20",
+   "games": {
+    "AFL": 3,
+    "FIFA World Cup": 3,
+    "MLB": 7,
+    "NBA": 1,
+    "WNBA": 2,
+    "golf": 3
+   },
+   "withStreams": {
+    "NBA": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "held": 3
+    },
+    "FIFA World Cup": {
+     "held": 3
+    },
+    "MLB": {
+     "held": 7
+    },
+    "NBA": {
+     "held": 1
+    },
+    "WNBA": {
+     "held": 2
+    },
+    "golf": {
+     "held": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-21",
+   "games": {
+    "AFL": 2,
+    "FIFA World Cup": 5,
+    "MLB": 13,
+    "WNBA": 1,
+    "golf": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    },
+    "FIFA World Cup": {
+     "held": 5
+    },
+    "MLB": {
+     "indeterminate": 13
+    },
+    "WNBA": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-06-22",
+   "games": {
+    "FIFA World Cup": 4,
+    "WNBA": 1,
+    "golf": 1
+   },
+   "withStreams": {
+    "WNBA": 1
+   },
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 4
+    },
+    "WNBA": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-23",
+   "games": {
+    "FIFA World Cup": 4,
+    "MLB": 1
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 4
+    },
+    "MLB": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-24",
+   "games": {
+    "FIFA World Cup": 6,
+    "MLB": 4
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 6
+    },
+    "MLB": {
+     "held": 1,
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-25",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 6,
+    "MLB": 3,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    },
+    "FIFA World Cup": {
+     "held": 6
+    },
+    "MLB": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-26",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 6,
+    "golf": 2
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    },
+    "FIFA World Cup": {
+     "held": 6
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-06-27",
+   "games": {
+    "AFL": 3,
+    "FIFA World Cup": 6,
+    "MLB": 5,
+    "WNBA": 1,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 3
+    },
+    "FIFA World Cup": {
+     "held": 6
+    },
+    "MLB": {
+     "held": 1,
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-28",
+   "games": {
+    "AFL": 2,
+    "FIFA World Cup": 1,
+    "MLB": 14,
+    "WNBA": 4
+   },
+   "withStreams": {
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "WNBA": 1
+   },
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    },
+    "FIFA World Cup": {
+     "held": 1
+    },
+    "MLB": {
+     "indeterminate": 14
+    },
+    "WNBA": {
+     "held": 1,
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-06-29",
+   "games": {
+    "FIFA World Cup": 2,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {},
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-06-30",
+   "games": {
+    "FIFA World Cup": 3,
+    "MLB": 15,
+    "WNBA": 1,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 3
+    },
+    "MLB": {
+     "held": 4,
+     "indeterminate": 11
+    },
+    "WNBA": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-01",
+   "games": {
+    "FIFA World Cup": 3,
+    "MLB": 14
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "MLB": 14
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 3
+    },
+    "MLB": {
+     "held": 3,
+     "indeterminate": 11
+    }
+   }
+  },
+  {
+   "day": "2026-07-02",
+   "games": {
+    "AFL": 1,
+    "FIFA World Cup": 3,
+    "MLB": 9,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 9,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 1
+    },
+    "FIFA World Cup": {
+     "held": 3
+    },
+    "MLB": {
+     "held": 2,
+     "indeterminate": 7
+    },
+    "WNBA": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-03",
+   "games": {
+    "AFL": 2,
+    "FIFA World Cup": 3,
+    "MLB": 13,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 13,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "AFL": {
+     "indeterminate": 2
+    },
+    "FIFA World Cup": {
+     "held": 3
+    },
+    "MLB": {
+     "held": 2,
+     "indeterminate": 11
+    },
+    "WNBA": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-04",
+   "games": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2,
+    "golf": 2
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 2
+    },
+    "MLB": {
+     "held": 3,
+     "indeterminate": 12
+    },
+    "WNBA": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-07-05",
+   "games": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "held": 2
+    },
+    "MLB": {
+     "held": 4,
+     "indeterminate": 11
+    },
+    "WNBA": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-06",
+   "games": {
+    "FIFA World Cup": 2,
+    "MLB": 8,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "FIFA World Cup": 1
+   },
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 8,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1,
+     "held": 1
+    },
+    "MLB": {
+     "held": 4,
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-07",
+   "games": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 9,
+     "qualifying": 6
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-08",
+   "games": {
+    "MLB": 15,
+    "MLS": 4,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 10,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-09",
+   "games": {
+    "FIFA World Cup": 1,
+    "MLB": 13,
+    "MLS": 4,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "FIFA World Cup": 1,
+    "MLB": 13,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "MLB": 13,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-10",
+   "games": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 10,
+     "qualifying": 5
+    },
+    "WNBA": {
+     "held": 1,
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-11",
+   "games": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "FIFA World Cup": 2,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 10,
+     "qualifying": 5
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-12",
+   "games": {
+    "MLB": 15,
+    "MLS": 4,
+    "WNBA": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 10,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-13",
+   "games": {
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "WNBA": 2
+   },
+   "verdicts": {
+    "WNBA": {
+     "notQualifying": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-14",
+   "games": {
+    "FIFA World Cup": 1,
+    "MLB": 1,
+    "MLS": 2,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "FIFA World Cup": 1,
+    "MLB": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "held": 1,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-15",
+   "games": {
+    "FIFA World Cup": 1,
+    "WNBA": 5
+   },
+   "withStreams": {
+    "FIFA World Cup": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 3,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-16",
+   "games": {
+    "MLB": 1,
+    "MLS": 4,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 1,
+    "MLS": 4,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 1,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-17",
+   "games": {
+    "MLB": 14,
+    "MLS": 2,
+    "WNBA": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 14,
+    "MLS": 2,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "MLB": 14,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 5,
+     "qualifying": 8
+    },
+    "MLS": {
+     "disqualified": 2
+    },
+    "WNBA": {
+     "held": 1,
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-18",
+   "games": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 6,
+     "qualifying": 9
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-19",
+   "games": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "FIFA World Cup": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "FIFA World Cup": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 10,
+     "qualifying": 3
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-20",
+   "games": {
+    "MLB": 15,
+    "WNBA": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 8,
+     "qualifying": 5
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "notQualifying": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-21",
+   "games": {
+    "MLB": 15
+   },
+   "withStreams": {
+    "MLB": 15
+   },
+   "withStartTime": {
+    "MLB": 15
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 9,
+     "qualifying": 6
+    }
+   }
+  },
+  {
+   "day": "2026-07-22",
+   "games": {
+    "MLB": 15,
+    "MLS": 30,
+    "WNBA": 6
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 15,
+    "WNBA": 6
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "MLS": 16,
+    "WNBA": 6
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 6,
+     "qualifying": 8
+    },
+    "MLS": {
+     "disqualified": 2,
+     "indeterminate": 28
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 2,
+     "notQualifying": 3
+    }
+   }
+  },
+  {
+   "day": "2026-07-23",
+   "games": {
+    "MLB": 5,
+    "MLS": 10,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 5
+   },
+   "withStartTime": {
+    "MLB": 5
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 3,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 10
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-24",
+   "games": {
+    "MLB": 15,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15
+   },
+   "withStartTime": {
+    "MLB": 15
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 10,
+     "qualifying": 4
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-25",
+   "games": {
+    "MLB": 15,
+    "MLS": 30,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 15,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "MLS": 22,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 10,
+     "qualifying": 5
+    },
+    "MLS": {
+     "disqualified": 2,
+     "held": 1,
+     "indeterminate": 26,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-26",
+   "games": {
+    "MLB": 15,
+    "MLS": 8,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15
+   },
+   "withStartTime": {
+    "MLB": 15
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 8,
+     "qualifying": 5
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-27",
+   "games": {
+    "MLB": 12,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 12
+   },
+   "withStartTime": {
+    "MLB": 12
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 5,
+     "qualifying": 6
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-28",
+   "games": {
+    "MLB": 15,
+    "WNBA": 5
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 5
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 5
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 4
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 2,
+     "notQualifying": 2
+    }
+   }
+  },
+  {
+   "day": "2026-07-29",
+   "games": {
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 14,
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-30",
+   "games": {
+    "MLB": 10,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 10,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 10,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 6,
+     "qualifying": 3
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-07-31",
+   "games": {
+    "MLB": 15,
+    "MLS": 16,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 11,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 16
+    },
+    "WNBA": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-01",
+   "games": {
+    "MLB": 15,
+    "MLS": 21,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 14,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "MLS": 17,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "MLS": {
+     "disqualified": 1,
+     "indeterminate": 20
+    },
+    "WNBA": {
+     "disqualified": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-02",
+   "games": {
+    "MLB": 15,
+    "MLS": 8,
+    "WNBA": 6,
+    "golf": 2
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 10,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-03",
+   "games": {
+    "MLB": 8,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 8,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 8,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 6,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-04",
+   "games": {
+    "MLB": 15,
+    "MLS": 2,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 15
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-05",
+   "games": {
+    "MLB": 15,
+    "MLS": 6,
+    "WNBA": 4
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 2,
+     "indeterminate": 13
+    },
+    "MLS": {
+     "indeterminate": 6
+    },
+    "WNBA": {
+     "indeterminate": 4
+    }
+   }
+  },
+  {
+   "day": "2026-08-06",
+   "games": {
+    "MLB": 11,
+    "MLS": 6,
+    "WNBA": 3
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "MLB": 11,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "held": 3,
+     "indeterminate": 8
+    },
+    "MLS": {
+     "indeterminate": 6
+    },
+    "WNBA": {
+     "held": 1,
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-07",
+   "games": {
+    "CFL": 1,
+    "EFL Cup": 3,
+    "MLB": 15,
+    "MLS": 7,
+    "WNBA": 3
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "CFL": 1,
+    "EFL Cup": 3,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Cup": {
+     "held": 3
+    },
+    "MLB": {
+     "held": 3,
+     "indeterminate": 12
+    },
+    "MLS": {
+     "indeterminate": 7
+    },
+    "WNBA": {
+     "held": 1,
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-08",
+   "games": {
+    "CFL": 2,
+    "EFL Cup": 29,
+    "MLB": 15,
+    "MLS": 6,
+    "WNBA": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "CFL": 2,
+    "EFL Cup": 29,
+    "MLB": 15,
+    "MLS": 1,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Cup": {
+     "held": 29
+    },
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 6
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-09",
+   "games": {
+    "EFL Cup": 1,
+    "MLB": 15,
+    "MLS": 7,
+    "WNBA": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "EFL Cup": 1,
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "EFL Cup": 1,
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 10,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 7
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "indeterminate": 1,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-10",
+   "games": {
+    "EFL Cup": 1,
+    "MLB": 10,
+    "MLS": 5,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "EFL Cup": 1,
+    "MLB": 10,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "EFL Cup": 1,
+    "MLB": 10,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "MLB": {
+     "notQualifying": 6,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 5
+    },
+    "WNBA": {
+     "disqualified": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-11",
+   "games": {
+    "MLB": 15,
+    "MLS": 3,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-12",
+   "games": {
+    "MLB": 15,
+    "MLS": 8,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 10,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-13",
+   "games": {
+    "CFL": 1,
+    "MLB": 9,
+    "MLS": 7,
+    "NFL": 6,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "MLB": 9,
+    "NFL": 3,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "MLB": 9,
+    "NFL": 6,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 8
+    },
+    "MLS": {
+     "indeterminate": 7
+    },
+    "NFL": {
+     "disqualified": 2,
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-14",
+   "games": {
+    "CFL": 1,
+    "EFL Championship": 1,
+    "MLB": 14,
+    "MLS": 3,
+    "NFL": 3,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 14,
+    "NFL": 3,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "EFL Championship": 1,
+    "MLB": 14,
+    "NFL": 3,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 8,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "NFL": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-15",
+   "games": {
+    "CFL": 2,
+    "EFL Championship": 8,
+    "EFL League One": 12,
+    "EFL League Two": 12,
+    "La Liga": 2,
+    "MLB": 15,
+    "MLS": 20,
+    "NFL": 7,
+    "WNBA": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "La Liga": 2,
+    "MLB": 15,
+    "MLS": 11,
+    "NFL": 7,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "CFL": 2,
+    "EFL Championship": 8,
+    "EFL League One": 12,
+    "EFL League Two": 12,
+    "La Liga": 2,
+    "MLB": 15,
+    "MLS": 11,
+    "NFL": 7,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 8
+    },
+    "EFL League One": {
+     "indeterminate": 12
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 20
+    },
+    "NFL": {
+     "disqualified": 2,
+     "indeterminate": 5
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 2,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-16",
+   "games": {
+    "EFL Championship": 2,
+    "La Liga": 2,
+    "MLB": 15,
+    "MLS": 12,
+    "WNBA": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "La Liga": 2,
+    "MLB": 15,
+    "MLS": 4,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "EFL Championship": 2,
+    "La Liga": 2,
+    "MLB": 15,
+    "MLS": 4,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 3,
+     "notQualifying": 7,
+     "qualifying": 5
+    },
+    "MLS": {
+     "indeterminate": 12
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-17",
+   "games": {
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "MLB": 10,
+    "MLS": 2,
+    "WNBA": 1,
+    "golf": 1
+   },
+   "withStreams": {
+    "La Liga": 1,
+    "MLB": 10,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "MLB": 10,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 8,
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-18",
+   "games": {
+    "EFL Trophy": 6,
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "withStreams": {
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "EFL Trophy": 6,
+    "MLB": 15,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "EFL Trophy": {
+     "held": 6
+    },
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 3
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 1,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-19",
+   "games": {
+    "EFL Trophy": 1,
+    "La Liga": 1,
+    "MLB": 15,
+    "MLS": 22,
+    "UEFA Champions League Qualifying": 4,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "La Liga": 1,
+    "MLB": 15,
+    "MLS": 15,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "EFL Trophy": 1,
+    "La Liga": 1,
+    "MLB": 15,
+    "MLS": 15,
+    "UEFA Champions League Qualifying": 4,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "EFL Trophy": {
+     "held": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "MLS": {
+     "disqualified": 2,
+     "indeterminate": 20
+    },
+    "UEFA Champions League Qualifying": {
+     "held": 4
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-20",
+   "games": {
+    "CFL": 1,
+    "EFL League One": 1,
+    "La Liga": 1,
+    "MLB": 9,
+    "MLS": 8,
+    "NFL": 2,
+    "UEFA Europa Conference League Qualifying": 24,
+    "UEFA Europa League Qualifying": 12,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "La Liga": 1,
+    "MLB": 9,
+    "NFL": 2,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "EFL League One": 1,
+    "La Liga": 1,
+    "MLB": 9,
+    "NFL": 2,
+    "UEFA Europa Conference League Qualifying": 24,
+    "UEFA Europa League Qualifying": 12,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 7,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "NFL": {
+     "disqualified": 2
+    },
+    "UEFA Europa Conference League Qualifying": {
+     "held": 24
+    },
+    "UEFA Europa League Qualifying": {
+     "held": 12
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-21",
+   "games": {
+    "CFL": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "NFL": 3,
+    "WNBA": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 15,
+    "NFL": 3,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "NFL": 3,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 11,
+     "qualifying": 2
+    },
+    "NFL": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-22",
+   "games": {
+    "CFL": 1,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 5,
+    "La Liga": 3,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 21,
+    "NFL": 10,
+    "Serie A": 4,
+    "WNBA": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 5,
+    "La Liga": 3,
+    "MLB": 15,
+    "MLS": 13,
+    "NFL": 10,
+    "Serie A": 4,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 5,
+    "La Liga": 3,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 13,
+    "NFL": 10,
+    "Serie A": 4,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 4,
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 3
+    },
+    "Ligue 1": {
+     "indeterminate": 5
+    },
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 4
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 20
+    },
+    "NFL": {
+     "disqualified": 4,
+     "indeterminate": 6
+    },
+    "Serie A": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-23",
+   "games": {
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "La Liga": 3,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 11,
+    "NFL": 1,
+    "Serie A": 4,
+    "WNBA": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 3,
+    "La Liga": 3,
+    "MLB": 15,
+    "MLS": 2,
+    "NFL": 1,
+    "Serie A": 4,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "La Liga": 3,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 2,
+    "NFL": 1,
+    "Serie A": 4,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 3
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 3,
+     "notQualifying": 8,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 11
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "Serie A": {
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 2,
+     "notQualifying": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-24",
+   "games": {
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 10,
+    "Serie A": 2,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 10,
+    "Serie A": 2,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 10,
+    "Serie A": 2,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 8,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-25",
+   "games": {
+    "EFL Cup": 17,
+    "EFL Trophy": 2,
+    "La Liga": 1,
+    "MLB": 15,
+    "MLS": 1,
+    "UEFA Champions League Qualifying": 3,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "EFL Cup": 5,
+    "La Liga": 1,
+    "MLB": 15,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "EFL Cup": 17,
+    "EFL Trophy": 2,
+    "La Liga": 1,
+    "MLB": 15,
+    "UEFA Champions League Qualifying": 3,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "held": 12,
+     "qualifying": 5
+    },
+    "EFL Trophy": {
+     "held": 2
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 9,
+     "qualifying": 6
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "UEFA Champions League Qualifying": {
+     "held": 3
+    },
+    "WNBA": {
+     "indeterminate": 1,
+     "notQualifying": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-26",
+   "games": {
+    "EFL Cup": 4,
+    "La Liga": 1,
+    "MLB": 15,
+    "MLS": 3,
+    "UEFA Champions League Qualifying": 4,
+    "UEFA Europa Conference League Qualifying": 1,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "EFL Cup": 4,
+    "La Liga": 1,
+    "MLB": 15,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "EFL Cup": 4,
+    "La Liga": 1,
+    "MLB": 15,
+    "UEFA Champions League Qualifying": 4,
+    "UEFA Europa Conference League Qualifying": 1,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "qualifying": 4
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "UEFA Champions League Qualifying": {
+     "held": 4
+    },
+    "UEFA Europa Conference League Qualifying": {
+     "held": 1
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-27",
+   "games": {
+    "EFL Cup": 2,
+    "La Liga": 2,
+    "MLB": 7,
+    "MLS": 3,
+    "NFL": 4,
+    "UEFA Europa Conference League Qualifying": 23,
+    "UEFA Europa League Qualifying": 12,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "EFL Cup": 2,
+    "La Liga": 2,
+    "MLB": 7,
+    "NFL": 4,
+    "UEFA Europa Conference League Qualifying": 1,
+    "UEFA Europa League Qualifying": 3,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "EFL Cup": 2,
+    "La Liga": 2,
+    "MLB": 7,
+    "NFL": 4,
+    "UEFA Europa Conference League Qualifying": 23,
+    "UEFA Europa League Qualifying": 12,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "qualifying": 2
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 3,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "NFL": {
+     "disqualified": 3,
+     "indeterminate": 1
+    },
+    "UEFA Europa Conference League Qualifying": {
+     "held": 22,
+     "qualifying": 1
+    },
+    "UEFA Europa League Qualifying": {
+     "held": 9,
+     "qualifying": 3
+    },
+    "WNBA": {
+     "disqualified": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-28",
+   "games": {
+    "Bundesliga": 1,
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 2,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "NFL": 10,
+    "Serie A": 1,
+    "WNBA": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 15,
+    "NFL": 10,
+    "Serie A": 1,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 2,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "NFL": 10,
+    "Serie A": 1,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 12,
+     "qualifying": 2
+    },
+    "NFL": {
+     "disqualified": 2,
+     "indeterminate": 8
+    },
+    "Serie A": {
+     "indeterminate": 1
+    },
+    "WNBA": {
+     "indeterminate": 4
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-29",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 8,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 9,
+    "EFL League Two": 12,
+    "EPL": 4,
+    "La Liga": 3,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 21,
+    "NFL": 2,
+    "Serie A": 4,
+    "WNBA": 3
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 8,
+    "EPL": 4,
+    "La Liga": 3,
+    "MLB": 15,
+    "MLS": 13,
+    "NFL": 2,
+    "Serie A": 4,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 8,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 9,
+    "EFL League Two": 12,
+    "EPL": 4,
+    "La Liga": 3,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 13,
+    "NFL": 2,
+    "Serie A": 4,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 6,
+     "indeterminate": 2
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 9
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 3
+    },
+    "Ligue 1": {
+     "held": 1,
+     "indeterminate": 4
+    },
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 20,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 2
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 3
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-08-30",
+   "games": {
+    "Bundesliga": 2,
+    "CFL": 1,
+    "EFL League One": 2,
+    "EPL": 4,
+    "La Liga": 3,
+    "Ligue 1": 3,
+    "MLB": 14,
+    "MLS": 11,
+    "Serie A": 3,
+    "WNBA": 6,
+    "golf": 1
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 4,
+    "La Liga": 3,
+    "MLB": 14,
+    "MLS": 2,
+    "Serie A": 3,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "CFL": 1,
+    "EFL League One": 2,
+    "EPL": 4,
+    "La Liga": 3,
+    "Ligue 1": 3,
+    "MLB": 14,
+    "MLS": 2,
+    "Serie A": 3,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2
+    },
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL League One": {
+     "indeterminate": 2
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 3
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 3,
+     "notQualifying": 8,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 11
+    },
+    "Serie A": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "held": 1,
+     "indeterminate": 2,
+     "notQualifying": 1,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-08-31",
+   "games": {
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 12,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 12,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 2,
+    "MLB": 12,
+    "Serie A": 2
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 10,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-01",
+   "games": {
+    "EFL Championship": 8,
+    "EFL League One": 7,
+    "EFL League Two": 12,
+    "MLB": 15,
+    "MLS": 3
+   },
+   "withStreams": {
+    "MLB": 15
+   },
+   "withStartTime": {
+    "EFL Championship": 8,
+    "EFL League One": 7,
+    "EFL League Two": 12,
+    "MLB": 15
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 8
+    },
+    "EFL League One": {
+     "indeterminate": 7
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-09-02",
+   "games": {
+    "EFL Championship": 4,
+    "EFL League One": 5,
+    "MLB": 15,
+    "MLS": 1
+   },
+   "withStreams": {},
+   "withStartTime": {
+    "EFL Championship": 4,
+    "EFL League One": 5,
+    "MLB": 15
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 4
+    },
+    "EFL League One": {
+     "indeterminate": 5
+    },
+    "MLB": {
+     "held": 3,
+     "indeterminate": 12
+    },
+    "MLS": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-03",
+   "games": {
+    "CFB": 11,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 9,
+    "MLS": 1
+   },
+   "withStreams": {
+    "CFB": 11,
+    "La Liga": 1,
+    "MLB": 9
+   },
+   "withStartTime": {
+    "CFB": 11,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 9
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3,
+     "indeterminate": 8
+    },
+    "La Liga": {
+     "indeterminate": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "notQualifying": 6,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-04",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 8,
+    "CFL": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 2,
+    "MLB": 16,
+    "MLS": 16,
+    "Serie A": 1
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 8,
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 16,
+    "MLS": 1,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 8,
+    "CFL": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 2,
+    "MLB": 16,
+    "MLS": 1,
+    "Serie A": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 4,
+     "indeterminate": 4
+    },
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 2
+    },
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 5
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 15
+    },
+    "Serie A": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-05",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 68,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 7,
+    "La Liga": 3,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 19,
+    "Serie A": 3
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 68,
+    "EPL": 7,
+    "La Liga": 3,
+    "MLB": 15,
+    "MLS": 14,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 68,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 7,
+    "La Liga": 3,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 14,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 27,
+     "indeterminate": 41
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 4,
+     "indeterminate": 3
+    },
+    "La Liga": {
+     "disqualified": 3
+    },
+    "Ligue 1": {
+     "held": 1,
+     "indeterminate": 2
+    },
+    "MLB": {
+     "notQualifying": 10,
+     "qualifying": 5
+    },
+    "MLS": {
+     "indeterminate": 18,
+     "qualifying": 1
+    },
+    "Serie A": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-09-06",
+   "games": {
+    "Bundesliga": 2,
+    "CFB": 3,
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 8,
+    "Serie A": 4
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "CFB": 3,
+    "EPL": 2,
+    "La Liga": 4,
+    "MLB": 15,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "CFB": 3,
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "Serie A": 4
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2
+    },
+    "CFB": {
+     "disqualified": 3
+    },
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 9,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "Serie A": {
+     "indeterminate": 3,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-07",
+   "games": {
+    "CFB": 1,
+    "CFL": 2,
+    "EFL League One": 1,
+    "La Liga": 2,
+    "MLB": 11,
+    "Serie A": 2
+   },
+   "withStreams": {
+    "CFB": 1,
+    "La Liga": 2,
+    "MLB": 11,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "CFL": 2,
+    "EFL League One": 1,
+    "La Liga": 2,
+    "MLB": 11,
+    "Serie A": 2
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "indeterminate": 2
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 7,
+     "qualifying": 3
+    },
+    "Serie A": {
+     "indeterminate": 1,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-08",
+   "games": {
+    "EFL Championship": 6,
+    "EFL Cup": 5,
+    "EFL Trophy": 2,
+    "MLB": 15,
+    "UEFA Champions League": 6
+   },
+   "withStreams": {
+    "EFL Cup": 3,
+    "MLB": 15,
+    "UEFA Champions League": 6
+   },
+   "withStartTime": {
+    "EFL Championship": 6,
+    "EFL Cup": 5,
+    "EFL Trophy": 2,
+    "MLB": 15,
+    "UEFA Champions League": 6
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 6
+    },
+    "EFL Cup": {
+     "held": 2,
+     "qualifying": 3
+    },
+    "EFL Trophy": {
+     "held": 2
+    },
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 3
+    },
+    "UEFA Champions League": {
+     "disqualified": 2,
+     "qualifying": 4
+    }
+   }
+  },
+  {
+   "day": "2026-09-09",
+   "games": {
+    "EFL Championship": 3,
+    "EFL Cup": 1,
+    "MLB": 15,
+    "MLS": 21,
+    "NFL": 1,
+    "UEFA Champions League": 6
+   },
+   "withStreams": {
+    "EFL Cup": 1,
+    "MLB": 15,
+    "MLS": 14,
+    "NFL": 1,
+    "UEFA Champions League": 6
+   },
+   "withStartTime": {
+    "EFL Championship": 3,
+    "EFL Cup": 1,
+    "MLB": 15,
+    "MLS": 14,
+    "NFL": 1,
+    "UEFA Champions League": 6
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 3
+    },
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 3
+    },
+    "MLS": {
+     "disqualified": 1,
+     "held": 1,
+     "indeterminate": 16,
+     "qualifying": 3
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "UEFA Champions League": {
+     "disqualified": 2,
+     "qualifying": 4
+    }
+   }
+  },
+  {
+   "day": "2026-09-10",
+   "games": {
+    "CFB": 1,
+    "EFL League One": 1,
+    "MLB": 5,
+    "MLS": 9,
+    "NFL": 1,
+    "UEFA Champions League": 6
+   },
+   "withStreams": {
+    "CFB": 1,
+    "MLB": 5,
+    "NFL": 1,
+    "UEFA Champions League": 6
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "EFL League One": 1,
+    "MLB": 5,
+    "NFL": 1,
+    "UEFA Champions League": 6
+   },
+   "verdicts": {
+    "CFB": {
+     "indeterminate": 1
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "notQualifying": 3,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 9
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "UEFA Champions League": {
+     "disqualified": 2,
+     "qualifying": 4
+    }
+   }
+  },
+  {
+   "day": "2026-09-11",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "Serie A": 1
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "La Liga": 1,
+    "MLB": 15,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "Serie A": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 3,
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "indeterminate": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-12",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 80,
+    "CFL": 4,
+    "EFL Championship": 10,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 7,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 20,
+    "Serie A": 3
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 80,
+    "EPL": 7,
+    "La Liga": 4,
+    "MLB": 15,
+    "MLS": 12,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 80,
+    "CFL": 4,
+    "EFL Championship": 10,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 7,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 12,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 6
+    },
+    "CFB": {
+     "disqualified": 31,
+     "indeterminate": 49
+    },
+    "CFL": {
+     "held": 1,
+     "indeterminate": 3
+    },
+    "EFL Championship": {
+     "indeterminate": 10
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "La Liga": {
+     "disqualified": 3,
+     "indeterminate": 1
+    },
+    "Ligue 1": {
+     "held": 3,
+     "indeterminate": 2
+    },
+    "MLB": {
+     "notQualifying": 10,
+     "qualifying": 5
+    },
+    "MLS": {
+     "held": 2,
+     "indeterminate": 18
+    },
+    "Serie A": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-09-13",
+   "games": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 12,
+    "NFL": 13,
+    "Serie A": 3
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 2,
+    "La Liga": 4,
+    "MLB": 15,
+    "MLS": 3,
+    "NFL": 13,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 3,
+    "NFL": 13,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 2
+    },
+    "La Liga": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 13,
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 11,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 13
+    },
+    "Serie A": {
+     "indeterminate": 2,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-14",
+   "games": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 10,
+    "MLS": 1,
+    "NFL": 1,
+    "Serie A": 3
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 10,
+    "NFL": 1,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 10,
+    "NFL": 1,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 8,
+     "qualifying": 2
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "Serie A": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-09-15",
+   "games": {
+    "EFL Championship": 2,
+    "EFL Cup": 5,
+    "EFL Trophy": 5,
+    "La Liga": 3,
+    "MLB": 15,
+    "MLS": 3
+   },
+   "withStreams": {
+    "EFL Cup": 3,
+    "La Liga": 3,
+    "MLB": 15
+   },
+   "withStartTime": {
+    "EFL Championship": 2,
+    "EFL Cup": 5,
+    "EFL Trophy": 5,
+    "La Liga": 3,
+    "MLB": 15
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 2
+    },
+    "EFL Cup": {
+     "held": 2,
+     "qualifying": 3
+    },
+    "EFL Trophy": {
+     "held": 5
+    },
+    "La Liga": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "MLB": {
+     "notQualifying": 15
+    },
+    "MLS": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-09-16",
+   "games": {
+    "EFL Cup": 4,
+    "La Liga": 4,
+    "MLB": 15,
+    "MLS": 3,
+    "UEFA Europa League": 9
+   },
+   "withStreams": {
+    "EFL Cup": 3,
+    "La Liga": 4,
+    "MLB": 15,
+    "UEFA Europa League": 9
+   },
+   "withStartTime": {
+    "EFL Cup": 4,
+    "La Liga": 4,
+    "MLB": 15,
+    "UEFA Europa League": 9
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "held": 1,
+     "qualifying": 3
+    },
+    "La Liga": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 13,
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "UEFA Europa League": {
+     "disqualified": 2,
+     "qualifying": 7
+    }
+   }
+  },
+  {
+   "day": "2026-09-17",
+   "games": {
+    "CFB": 1,
+    "EFL Cup": 1,
+    "EFL League One": 1,
+    "La Liga": 2,
+    "MLB": 9,
+    "MLS": 2,
+    "NFL": 1,
+    "UEFA Europa League": 9,
+    "WNBA": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 1,
+    "EFL Cup": 1,
+    "La Liga": 2,
+    "MLB": 9,
+    "NFL": 1,
+    "UEFA Europa League": 9,
+    "WNBA": 5
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "EFL Cup": 1,
+    "EFL League One": 1,
+    "La Liga": 2,
+    "MLB": 9,
+    "NFL": 1,
+    "UEFA Europa League": 9,
+    "WNBA": 5
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "notQualifying": 9
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "UEFA Europa League": {
+     "disqualified": 2,
+     "qualifying": 7
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "notQualifying": 2,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-18",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "MLS": 16,
+    "Serie A": 1,
+    "WNBA": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 15,
+    "MLS": 1,
+    "Serie A": 1,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "CFL": 1,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 15,
+    "MLS": 1,
+    "Serie A": 1,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 10,
+     "qualifying": 3
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 15
+    },
+    "Serie A": {
+     "qualifying": 1
+    },
+    "WNBA": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-09-19",
+   "games": {
+    "Bundesliga": 5,
+    "CFB": 71,
+    "CFL": 2,
+    "EFL Championship": 9,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 17,
+    "NHL": 7,
+    "Serie A": 4,
+    "WNBA": 4,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 5,
+    "CFB": 71,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLB": 15,
+    "MLS": 13,
+    "NHL": 5,
+    "Serie A": 4,
+    "WNBA": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 5,
+    "CFB": 71,
+    "CFL": 2,
+    "EFL Championship": 9,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 15,
+    "MLS": 13,
+    "NHL": 7,
+    "Serie A": 4,
+    "WNBA": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2,
+     "qualifying": 3
+    },
+    "CFB": {
+     "disqualified": 36,
+     "indeterminate": 34,
+     "qualifying": 1
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 9
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "held": 1,
+     "indeterminate": 4
+    },
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 3
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 15,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 6
+    },
+    "Serie A": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-09-20",
+   "games": {
+    "Bundesliga": 3,
+    "EFL Championship": 2,
+    "EPL": 4,
+    "La Liga": 5,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 11,
+    "NFL": 14,
+    "NHL": 7,
+    "Serie A": 5,
+    "WNBA": 6,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 3,
+    "EPL": 4,
+    "La Liga": 5,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 1,
+    "NFL": 14,
+    "NHL": 6,
+    "Serie A": 5,
+    "WNBA": 5
+   },
+   "withStartTime": {
+    "Bundesliga": 3,
+    "EFL Championship": 2,
+    "EPL": 4,
+    "La Liga": 5,
+    "Ligue 1": 3,
+    "MLB": 15,
+    "MLS": 1,
+    "NFL": 14,
+    "NHL": 7,
+    "Serie A": 5,
+    "WNBA": 5
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 3
+    },
+    "EFL Championship": {
+     "indeterminate": 2
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 4,
+     "indeterminate": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 1,
+     "notQualifying": 10,
+     "qualifying": 4
+    },
+    "MLS": {
+     "indeterminate": 11
+    },
+    "NFL": {
+     "disqualified": 14
+    },
+    "NHL": {
+     "indeterminate": 7
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 3,
+     "notQualifying": 1,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-09-21",
+   "games": {
+    "MLB": 3,
+    "NFL": 1,
+    "NHL": 8,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 3,
+    "NFL": 1,
+    "NHL": 6,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 3,
+    "NFL": 1,
+    "NHL": 8,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 1,
+     "qualifying": 2
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 7
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-22",
+   "games": {
+    "EFL Trophy": 23,
+    "MLB": 16,
+    "NHL": 10,
+    "WNBA": 5
+   },
+   "withStreams": {
+    "MLB": 16,
+    "NHL": 8,
+    "WNBA": 5
+   },
+   "withStartTime": {
+    "EFL Trophy": 23,
+    "MLB": 16,
+    "NHL": 10,
+    "WNBA": 5
+   },
+   "verdicts": {
+    "EFL Trophy": {
+     "held": 23
+    },
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 4
+    },
+    "NHL": {
+     "indeterminate": 10
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "indeterminate": 2,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-23",
+   "games": {
+    "MLB": 16,
+    "MLS": 1,
+    "NHL": 4,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "MLB": 16,
+    "MLS": 1,
+    "NHL": 2,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 16,
+    "MLS": 1,
+    "NHL": 4,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2,
+     "notQualifying": 9,
+     "qualifying": 5
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 3
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "notQualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-24",
+   "games": {
+    "CFB": 1,
+    "MLB": 12,
+    "MLS": 1,
+    "NFL": 1,
+    "NHL": 11,
+    "PGA Tour": 1,
+    "WNBA": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 1,
+    "MLB": 12,
+    "NFL": 1,
+    "NHL": 9,
+    "PGA Tour": 1,
+    "WNBA": 5
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "MLB": 12,
+    "NFL": 1,
+    "NHL": 11,
+    "PGA Tour": 1,
+    "WNBA": 5
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 11
+    },
+    "PGA Tour": {
+     "disqualified": 1
+    },
+    "WNBA": {
+     "disqualified": 3,
+     "notQualifying": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-25",
+   "games": {
+    "CFB": 5,
+    "CFL": 2,
+    "MLB": 17,
+    "NHL": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 5,
+    "MLB": 17,
+    "NHL": 3
+   },
+   "withStartTime": {
+    "CFB": 5,
+    "CFL": 2,
+    "MLB": 17,
+    "NHL": 4
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 4,
+     "indeterminate": 1
+    },
+    "CFL": {
+     "held": 1,
+     "indeterminate": 1
+    },
+    "MLB": {
+     "notQualifying": 13,
+     "qualifying": 4
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-26",
+   "games": {
+    "CFB": 65,
+    "CFL": 2,
+    "EFL League One": 4,
+    "EFL League Two": 10,
+    "MLB": 13,
+    "MLS": 29,
+    "NHL": 14
+   },
+   "withStreams": {
+    "CFB": 65,
+    "MLB": 13,
+    "MLS": 14,
+    "NHL": 12
+   },
+   "withStartTime": {
+    "CFB": 65,
+    "CFL": 2,
+    "EFL League One": 4,
+    "EFL League Two": 10,
+    "MLB": 13,
+    "MLS": 14,
+    "NHL": 14
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 32,
+     "indeterminate": 32,
+     "qualifying": 1
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL League One": {
+     "indeterminate": 4
+    },
+    "EFL League Two": {
+     "indeterminate": 10
+    },
+    "MLB": {
+     "notQualifying": 11,
+     "qualifying": 2
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 25,
+     "qualifying": 3
+    },
+    "NHL": {
+     "indeterminate": 14
+    }
+   }
+  },
+  {
+   "day": "2026-09-27",
+   "games": {
+    "MLB": 15,
+    "MLS": 11,
+    "NFL": 14,
+    "WNBA": 6,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 15,
+    "MLS": 1,
+    "NFL": 14,
+    "WNBA": 4
+   },
+   "withStartTime": {
+    "MLB": 15,
+    "MLS": 1,
+    "NFL": 14,
+    "WNBA": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "notQualifying": 12,
+     "qualifying": 3
+    },
+    "MLS": {
+     "indeterminate": 11
+    },
+    "NFL": {
+     "disqualified": 14
+    },
+    "WNBA": {
+     "disqualified": 4,
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-28",
+   "games": {
+    "NFL": 1,
+    "golf": 1
+   },
+   "withStreams": {
+    "NFL": 1
+   },
+   "withStartTime": {
+    "NFL": 1
+   },
+   "verdicts": {
+    "NFL": {
+     "disqualified": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-09-29",
+   "games": {
+    "MLB": 4,
+    "NHL": 5,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "MLB": 4,
+    "NHL": 5,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 4,
+    "NHL": 5,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 4
+    },
+    "NHL": {
+     "disqualified": 3,
+     "indeterminate": 1,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 2
+    }
+   }
+  },
+  {
+   "day": "2026-09-30",
+   "games": {
+    "MLB": 4,
+    "MLS": 2,
+    "NHL": 3,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "MLB": 4,
+    "NHL": 3,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 4,
+    "MLS": 1,
+    "NHL": 3,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 4
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "WNBA": {
+     "disqualified": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-01",
+   "games": {
+    "CFB": 2,
+    "MLB": 1,
+    "MLS": 1,
+    "NFL": 1,
+    "NHL": 8,
+    "WNBA": 1,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 2,
+    "MLB": 1,
+    "MLS": 1,
+    "NFL": 1,
+    "NHL": 8,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "MLB": 1,
+    "MLS": 1,
+    "NFL": 1,
+    "NHL": 8,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 5,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-02",
+   "games": {
+    "CFB": 3,
+    "CFL": 2,
+    "MLS": 1,
+    "NHL": 5,
+    "WNBA": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NHL": 5,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "CFL": 2,
+    "NHL": 5,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "CFL": {
+     "held": 1,
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-03",
+   "games": {
+    "CFB": 54,
+    "CFL": 2,
+    "EFL League One": 3,
+    "EFL League Two": 8,
+    "EFL Trophy": 1,
+    "MLB": 4,
+    "NBA": 1,
+    "NHL": 13,
+    "golf": 2
+   },
+   "withStreams": {
+    "CFB": 54,
+    "MLB": 4,
+    "NBA": 1,
+    "NHL": 13
+   },
+   "withStartTime": {
+    "CFB": 54,
+    "CFL": 2,
+    "EFL League One": 3,
+    "EFL League Two": 8,
+    "EFL Trophy": 1,
+    "MLB": 4,
+    "NBA": 1,
+    "NHL": 13
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 29,
+     "indeterminate": 25
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL League One": {
+     "indeterminate": 3
+    },
+    "EFL League Two": {
+     "indeterminate": 8
+    },
+    "EFL Trophy": {
+     "held": 1
+    },
+    "MLB": {
+     "disqualified": 4
+    },
+    "NBA": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 8,
+     "qualifying": 5
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-04",
+   "games": {
+    "MLB": 2,
+    "NBA": 2,
+    "NFL": 14,
+    "NHL": 5,
+    "WNBA": 4,
+    "golf": 2
+   },
+   "withStreams": {
+    "MLB": 2,
+    "NBA": 1,
+    "NFL": 14,
+    "NHL": 5,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "MLB": 2,
+    "NBA": 2,
+    "NFL": 14,
+    "NHL": 5,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 14
+    },
+    "NHL": {
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 2,
+     "held": 1,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-05",
+   "games": {
+    "MLB": 2,
+    "NBA": 5,
+    "NFL": 1,
+    "NHL": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "MLB": 2,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 4
+   },
+   "withStartTime": {
+    "MLB": 2,
+    "NBA": 5,
+    "NFL": 1,
+    "NHL": 4
+   },
+   "verdicts": {
+    "MLB": {
+     "disqualified": 2
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-06",
+   "games": {
+    "CFB": 1,
+    "EFL Trophy": 19,
+    "MLB": 2,
+    "MLS": 1,
+    "NBA": 4,
+    "NHL": 9
+   },
+   "withStreams": {
+    "CFB": 1,
+    "MLB": 2,
+    "NBA": 2,
+    "NHL": 9
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "EFL Trophy": 19,
+    "MLB": 2,
+    "MLS": 1,
+    "NBA": 4,
+    "NHL": 9
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "EFL Trophy": {
+     "held": 19
+    },
+    "MLB": {
+     "disqualified": 2
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 5,
+     "qualifying": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-07",
+   "games": {
+    "CFB": 2,
+    "MLB": 4,
+    "MLS": 1,
+    "NBA": 5,
+    "NHL": 3,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "CFB": 2,
+    "MLB": 4,
+    "NBA": 2,
+    "NHL": 3,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "MLB": 4,
+    "NBA": 5,
+    "NHL": 3,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "MLB": {
+     "disqualified": 4
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "disqualified": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-08",
+   "games": {
+    "CFB": 4,
+    "MLB": 1,
+    "NBA": 6,
+    "NFL": 1,
+    "NHL": 10,
+    "golf": 2
+   },
+   "withStreams": {
+    "CFB": 4,
+    "MLB": 1,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 10
+   },
+   "withStartTime": {
+    "CFB": 4,
+    "MLB": 1,
+    "NBA": 6,
+    "NFL": 1,
+    "NHL": 10
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 4
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 5
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 9
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-09",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "CFL": 2,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 2,
+    "NHL": 4,
+    "WNBA": 2,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 4,
+    "La Liga": 1,
+    "NBA": 2,
+    "NHL": 4,
+    "WNBA": 2
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "CFL": 2,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 2,
+    "NHL": 4,
+    "WNBA": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 4,
+     "indeterminate": 1
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "held": 1
+    },
+    "NBA": {
+     "disqualified": 2
+    },
+    "NHL": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 2
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-10",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 46,
+    "CFL": 1,
+    "EFL Championship": 10,
+    "EFL League One": 12,
+    "EFL League Two": 12,
+    "EPL": 6,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 1,
+    "MLS": 29,
+    "NBA": 7,
+    "NHL": 14,
+    "Serie A": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 45,
+    "EPL": 6,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLB": 1,
+    "MLS": 14,
+    "NBA": 3,
+    "NHL": 14,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 46,
+    "CFL": 1,
+    "EFL Championship": 10,
+    "EFL League One": 12,
+    "EFL League Two": 12,
+    "EPL": 6,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 1,
+    "MLS": 14,
+    "NBA": 7,
+    "NHL": 14,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 5
+    },
+    "CFB": {
+     "disqualified": 27,
+     "indeterminate": 19
+    },
+    "CFL": {
+     "held": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 10
+    },
+    "EFL League One": {
+     "indeterminate": 12
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 5
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "held": 2,
+     "indeterminate": 25,
+     "qualifying": 2
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 5
+    },
+    "NHL": {
+     "indeterminate": 12,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-11",
+   "games": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 1,
+    "MLS": 7,
+    "NBA": 4,
+    "NFL": 13,
+    "NHL": 3,
+    "Serie A": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 3,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 1,
+    "MLS": 1,
+    "NBA": 3,
+    "NFL": 13,
+    "NHL": 3,
+    "Serie A": 5
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 1,
+    "MLS": 1,
+    "NBA": 4,
+    "NFL": 13,
+    "NHL": 3,
+    "Serie A": 5
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 7
+    },
+    "NBA": {
+     "disqualified": 3,
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 13
+    },
+    "NHL": {
+     "indeterminate": 3
+    },
+    "Serie A": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-12",
+   "games": {
+    "CFL": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 2,
+    "NBA": 5,
+    "NFL": 1,
+    "NHL": 3,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 2,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 3,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "CFL": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 2,
+    "NBA": 5,
+    "NFL": 1,
+    "NHL": 3,
+    "Serie A": 2
+   },
+   "verdicts": {
+    "CFL": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "disqualified": 2
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 1,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-13",
+   "games": {
+    "CFB": 2,
+    "EFL Championship": 8,
+    "EFL Trophy": 6,
+    "MLB": 1,
+    "NBA": 5,
+    "NHL": 16,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "CFB": 2,
+    "MLB": 1,
+    "NBA": 2,
+    "NHL": 16,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Championship": 8,
+    "EFL Trophy": 6,
+    "MLB": 1,
+    "NBA": 5,
+    "NHL": 16,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 8
+    },
+    "EFL Trophy": {
+     "held": 6
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 12,
+     "qualifying": 2
+    },
+    "UEFA Champions League": {
+     "qualifying": 9
+    }
+   }
+  },
+  {
+   "day": "2026-10-14",
+   "games": {
+    "CFB": 2,
+    "EFL Championship": 4,
+    "MLB": 1,
+    "MLS": 30,
+    "NBA": 7,
+    "NHL": 2,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "CFB": 2,
+    "MLB": 1,
+    "MLS": 15,
+    "NBA": 2,
+    "NHL": 2,
+    "UEFA Champions League": 7
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Championship": 4,
+    "MLB": 1,
+    "MLS": 15,
+    "NBA": 7,
+    "NHL": 2,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 4
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 28,
+     "qualifying": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 5
+    },
+    "NHL": {
+     "disqualified": 1,
+     "qualifying": 1
+    },
+    "UEFA Champions League": {
+     "disqualified": 1,
+     "held": 2,
+     "qualifying": 6
+    }
+   }
+  },
+  {
+   "day": "2026-10-15",
+   "games": {
+    "CFB": 3,
+    "EFL League One": 1,
+    "MLB": 2,
+    "MLS": 9,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "withStreams": {
+    "CFB": 3,
+    "MLB": 2,
+    "NBA": 1,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "EFL League One": 1,
+    "MLB": 2,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 2
+    },
+    "MLS": {
+     "indeterminate": 9
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 9,
+     "qualifying": 1
+    },
+    "UEFA Europa Conference League": {
+     "qualifying": 18
+    },
+    "UEFA Europa League": {
+     "disqualified": 2,
+     "qualifying": 16
+    }
+   }
+  },
+  {
+   "day": "2026-10-16",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "CFL": 2,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 12,
+    "NHL": 2,
+    "Serie A": 1
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 3,
+    "NHL": 2,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "CFL": 2,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 12,
+    "NHL": 2,
+    "Serie A": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1
+    },
+    "CFB": {
+     "disqualified": 3
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 10
+    },
+    "NHL": {
+     "indeterminate": 1,
+     "qualifying": 1
+    },
+    "Serie A": {
+     "disqualified": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-17",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 52,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 1,
+    "MLS": 29,
+    "NHL": 14,
+    "Serie A": 3,
+    "WNBA": 2
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 52,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLB": 1,
+    "MLS": 14,
+    "NHL": 14,
+    "Serie A": 3,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 52,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 1,
+    "MLS": 14,
+    "NHL": 14,
+    "Serie A": 3,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 31,
+     "indeterminate": 21
+    },
+    "CFL": {
+     "held": 1,
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 26,
+     "qualifying": 2
+    },
+    "NHL": {
+     "indeterminate": 12,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 3
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-18",
+   "games": {
+    "Bundesliga": 2,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 1,
+    "MLS": 9,
+    "NFL": 12,
+    "NHL": 2,
+    "Serie A": 4
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLB": 1,
+    "MLS": 1,
+    "NFL": 12,
+    "NHL": 2,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLB": 1,
+    "MLS": 1,
+    "NFL": 12,
+    "NHL": 2,
+    "Serie A": 4
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2
+    },
+    "EPL": {
+     "disqualified": 1,
+     "indeterminate": 3
+    },
+    "La Liga": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "Ligue 1": {
+     "indeterminate": 5
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 9
+    },
+    "NFL": {
+     "disqualified": 12
+    },
+    "NHL": {
+     "indeterminate": 2
+    },
+    "Serie A": {
+     "indeterminate": 4
+    }
+   }
+  },
+  {
+   "day": "2026-10-19",
+   "games": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 1,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 1,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLB": 1,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "disqualified": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-20",
+   "games": {
+    "CFB": 3,
+    "EFL Championship": 1,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "NBA": 3,
+    "NHL": 11,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 3,
+    "NHL": 11,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "EFL Championship": 1,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "NBA": 3,
+    "NHL": 11,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "NBA": {
+     "disqualified": 3
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 7,
+     "qualifying": 2
+    },
+    "UEFA Champions League": {
+     "disqualified": 1,
+     "qualifying": 8
+    }
+   }
+  },
+  {
+   "day": "2026-10-21",
+   "games": {
+    "CFB": 1,
+    "EFL League One": 1,
+    "La Liga": 1,
+    "MLS": 4,
+    "NBA": 11,
+    "NHL": 2,
+    "UEFA Champions League": 9,
+    "WNBA": 1
+   },
+   "withStreams": {
+    "CFB": 1,
+    "NBA": 11,
+    "NHL": 2,
+    "UEFA Champions League": 9,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "EFL League One": 1,
+    "La Liga": 1,
+    "MLS": 1,
+    "NBA": 11,
+    "NHL": 2,
+    "UEFA Champions League": 9,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 4
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 8,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "qualifying": 1
+    },
+    "UEFA Champions League": {
+     "disqualified": 1,
+     "qualifying": 8
+    },
+    "WNBA": {
+     "disqualified": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-22",
+   "games": {
+    "CFB": 3,
+    "MLS": 1,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 12,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 12,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 12,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 2
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 8,
+     "qualifying": 2
+    },
+    "UEFA Europa Conference League": {
+     "qualifying": 18
+    },
+    "UEFA Europa League": {
+     "disqualified": 2,
+     "qualifying": 16
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-23",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "CFL": 2,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 12,
+    "NHL": 2,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 12,
+    "NHL": 2,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "CFL": 2,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 12,
+    "NHL": 2,
+    "Serie A": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 5
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 8,
+     "qualifying": 2
+    },
+    "NHL": {
+     "indeterminate": 1,
+     "qualifying": 1
+    },
+    "Serie A": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-24",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 44,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 12,
+    "EFL League Two": 11,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "MLS": 29,
+    "NBA": 8,
+    "NHL": 13,
+    "Serie A": 4,
+    "WNBA": 2,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 44,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "MLS": 14,
+    "NBA": 8,
+    "NHL": 12,
+    "Serie A": 4,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 44,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 12,
+    "EFL League Two": 11,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "MLS": 14,
+    "NBA": 8,
+    "NHL": 12,
+    "Serie A": 4,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 5
+    },
+    "CFB": {
+     "disqualified": 29,
+     "indeterminate": 15
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 12
+    },
+    "EFL League Two": {
+     "indeterminate": 11
+    },
+    "EPL": {
+     "disqualified": 4
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 28,
+     "qualifying": 1
+    },
+    "NBA": {
+     "indeterminate": 7,
+     "qualifying": 1
+    },
+    "NHL": {
+     "indeterminate": 11,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-25",
+   "games": {
+    "Bundesliga": 2,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 6,
+    "MLS": 8,
+    "NBA": 7,
+    "NFL": 12,
+    "NHL": 6,
+    "Serie A": 5,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 1,
+    "NBA": 7,
+    "NFL": 12,
+    "NHL": 5,
+    "Serie A": 5
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 6,
+    "MLS": 1,
+    "NBA": 7,
+    "NFL": 12,
+    "NHL": 5,
+    "Serie A": 5
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "La Liga": {
+     "disqualified": 3,
+     "indeterminate": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 6
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "NBA": {
+     "indeterminate": 7
+    },
+    "NFL": {
+     "disqualified": 12
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 5
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-26",
+   "games": {
+    "EFL League Two": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "MLS": 1,
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 3,
+    "WNBA": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "La Liga": 1,
+    "MLB": 1,
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 3,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "EFL League Two": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLB": 1,
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 3,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "EFL League Two": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 7,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 3
+    },
+    "WNBA": {
+     "disqualified": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-27",
+   "games": {
+    "CFB": 2,
+    "EFL Cup": 2,
+    "EFL League One": 5,
+    "EFL League Two": 1,
+    "EFL Trophy": 4,
+    "MLB": 1,
+    "NBA": 4,
+    "NHL": 11,
+    "Serie A": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 2,
+    "EFL Cup": 2,
+    "MLB": 1,
+    "NBA": 4,
+    "NHL": 11,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Cup": 2,
+    "EFL League One": 5,
+    "EFL League Two": 1,
+    "EFL Trophy": 4,
+    "MLB": 1,
+    "NBA": 4,
+    "NHL": 11,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Cup": {
+     "qualifying": 2
+    },
+    "EFL League One": {
+     "indeterminate": 5
+    },
+    "EFL League Two": {
+     "indeterminate": 1
+    },
+    "EFL Trophy": {
+     "held": 4
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 3,
+     "qualifying": 6
+    },
+    "Serie A": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-28",
+   "games": {
+    "CFB": 2,
+    "EFL Cup": 5,
+    "MLB": 1,
+    "MLS": 28,
+    "NBA": 12,
+    "NHL": 4,
+    "Serie A": 5
+   },
+   "withStreams": {
+    "CFB": 2,
+    "EFL Cup": 5,
+    "MLB": 1,
+    "MLS": 14,
+    "NBA": 12,
+    "NHL": 4,
+    "Serie A": 5
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Cup": 5,
+    "MLB": 1,
+    "MLS": 14,
+    "NBA": 12,
+    "NHL": 4,
+    "Serie A": 5
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Cup": {
+     "qualifying": 5
+    },
+    "MLB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 28
+    },
+    "NBA": {
+     "indeterminate": 11,
+     "qualifying": 1
+    },
+    "NHL": {
+     "indeterminate": 4
+    },
+    "Serie A": {
+     "indeterminate": 4,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-29",
+   "games": {
+    "CFB": 2,
+    "EFL Cup": 1,
+    "MLS": 9,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 11,
+    "Serie A": 2,
+    "WNBA": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 2,
+    "EFL Cup": 1,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 11,
+    "Serie A": 2,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Cup": 1,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 11,
+    "Serie A": 2,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 9
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 6,
+     "qualifying": 3
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-10-30",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "EFL Championship": 1,
+    "EFL League Two": 1,
+    "La Liga": 1,
+    "Ligue 1": 3,
+    "NBA": 10,
+    "NHL": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "La Liga": 1,
+    "Ligue 1": 3,
+    "NBA": 10,
+    "NHL": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 3,
+    "EFL Championship": 1,
+    "EFL League Two": 1,
+    "La Liga": 1,
+    "Ligue 1": 3,
+    "NBA": 10,
+    "NHL": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EFL League Two": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1,
+     "qualifying": 2
+    },
+    "NBA": {
+     "disqualified": 2,
+     "qualifying": 8
+    },
+    "NHL": {
+     "indeterminate": 1,
+     "qualifying": 2
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-10-31",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 47,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 11,
+    "EPL": 8,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLS": 24,
+    "NBA": 7,
+    "NHL": 14,
+    "Serie A": 3,
+    "WNBA": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 47,
+    "EPL": 8,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLS": 9,
+    "NBA": 7,
+    "NHL": 10,
+    "Serie A": 3,
+    "WNBA": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 47,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 11,
+    "EPL": 8,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLS": 9,
+    "NBA": 7,
+    "NHL": 10,
+    "Serie A": 3,
+    "WNBA": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 28,
+     "indeterminate": 18,
+     "qualifying": 1
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 11
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 5
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 22,
+     "qualifying": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 6
+    },
+    "NHL": {
+     "indeterminate": 11,
+     "qualifying": 3
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "WNBA": {
+     "disqualified": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-01",
+   "games": {
+    "Bundesliga": 2,
+    "EFL League One": 1,
+    "EPL": 1,
+    "La Liga": 4,
+    "Ligue 1": 4,
+    "MLS": 11,
+    "NBA": 4,
+    "NFL": 12,
+    "NHL": 6,
+    "Serie A": 5,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 1,
+    "La Liga": 4,
+    "Ligue 1": 4,
+    "MLS": 6,
+    "NBA": 4,
+    "NFL": 12,
+    "NHL": 5,
+    "Serie A": 5
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EFL League One": 1,
+    "EPL": 1,
+    "La Liga": 4,
+    "Ligue 1": 4,
+    "MLS": 6,
+    "NBA": 4,
+    "NFL": 12,
+    "NHL": 5,
+    "Serie A": 5
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "qualifying": 1
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "MLS": {
+     "disqualified": 1,
+     "indeterminate": 10
+    },
+    "NBA": {
+     "indeterminate": 4
+    },
+    "NFL": {
+     "disqualified": 12
+    },
+    "NHL": {
+     "indeterminate": 4,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 5
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-02",
+   "games": {
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLS": 3,
+    "NBA": 15,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 15,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 15,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 14
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-03",
+   "games": {
+    "CFB": 2,
+    "EFL Championship": 9,
+    "EFL League One": 2,
+    "EFL League Two": 1,
+    "EFL Trophy": 4,
+    "NHL": 11,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "CFB": 2,
+    "NHL": 11,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Championship": 9,
+    "EFL League One": 2,
+    "EFL League Two": 1,
+    "EFL Trophy": 4,
+    "NHL": 11,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 9
+    },
+    "EFL League One": {
+     "indeterminate": 2
+    },
+    "EFL League Two": {
+     "indeterminate": 1
+    },
+    "EFL Trophy": {
+     "held": 4
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 7,
+     "qualifying": 3
+    },
+    "UEFA Champions League": {
+     "qualifying": 9
+    }
+   }
+  },
+  {
+   "day": "2026-11-04",
+   "games": {
+    "CFB": 3,
+    "EFL Championship": 3,
+    "EFL League One": 1,
+    "NBA": 14,
+    "NHL": 4,
+    "UEFA Champions League": 9,
+    "UEFA Europa League": 1
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 12,
+    "NHL": 4,
+    "UEFA Champions League": 9,
+    "UEFA Europa League": 1
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "EFL Championship": 3,
+    "EFL League One": 1,
+    "NBA": 14,
+    "NHL": 4,
+    "UEFA Champions League": 9,
+    "UEFA Europa League": 1
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL Championship": {
+     "indeterminate": 3
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 12
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "UEFA Champions League": {
+     "disqualified": 1,
+     "qualifying": 8
+    },
+    "UEFA Europa League": {
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-05",
+   "games": {
+    "CFB": 2,
+    "MLS": 1,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 17
+   },
+   "withStreams": {
+    "CFB": 2,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 17
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 17
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 7,
+     "qualifying": 2
+    },
+    "UEFA Europa Conference League": {
+     "qualifying": 18
+    },
+    "UEFA Europa League": {
+     "qualifying": 17
+    }
+   }
+  },
+  {
+   "day": "2026-11-06",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "FA Cup": 2,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 9,
+    "NHL": 3,
+    "Serie A": 1,
+    "golf": 1
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 8,
+    "NHL": 3,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "FA Cup": 2,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 9,
+    "NHL": 3,
+    "Serie A": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 5
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "FA Cup": {
+     "held": 2
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "held": 1,
+     "qualifying": 7
+    },
+    "NHL": {
+     "indeterminate": 3
+    },
+    "Serie A": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-07",
+   "games": {
+    "Bundesliga": 5,
+    "CFB": 51,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EPL": 4,
+    "FA Cup": 33,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 23,
+    "NBA": 7,
+    "NHL": 14,
+    "Serie A": 4,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 5,
+    "CFB": 51,
+    "EPL": 4,
+    "FA Cup": 2,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 15,
+    "NBA": 6,
+    "NHL": 12,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 5,
+    "CFB": 51,
+    "CFL": 2,
+    "EFL Championship": 11,
+    "EPL": 4,
+    "FA Cup": 33,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 15,
+    "NBA": 7,
+    "NHL": 12,
+    "Serie A": 4
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 32,
+     "indeterminate": 18,
+     "qualifying": 1
+    },
+    "CFL": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EPL": {
+     "disqualified": 4
+    },
+    "FA Cup": {
+     "held": 31,
+     "qualifying": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 2
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 21,
+     "qualifying": 1
+    },
+    "NBA": {
+     "indeterminate": 7
+    },
+    "NHL": {
+     "indeterminate": 9,
+     "qualifying": 5
+    },
+    "Serie A": {
+     "indeterminate": 4
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-08",
+   "games": {
+    "Bundesliga": 3,
+    "EPL": 5,
+    "FA Cup": 4,
+    "La Liga": 5,
+    "Ligue 1": 6,
+    "NBA": 7,
+    "NFL": 13,
+    "NHL": 7,
+    "Serie A": 5,
+    "golf": 3
+   },
+   "withStreams": {
+    "Bundesliga": 3,
+    "EPL": 5,
+    "FA Cup": 4,
+    "La Liga": 5,
+    "Ligue 1": 6,
+    "NBA": 5,
+    "NFL": 13,
+    "NHL": 6,
+    "Serie A": 5
+   },
+   "withStartTime": {
+    "Bundesliga": 3,
+    "EPL": 5,
+    "FA Cup": 4,
+    "La Liga": 5,
+    "Ligue 1": 6,
+    "NBA": 7,
+    "NFL": 13,
+    "NHL": 6,
+    "Serie A": 5
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 3
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "FA Cup": {
+     "qualifying": 4
+    },
+    "La Liga": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 5,
+     "qualifying": 1
+    },
+    "NBA": {
+     "indeterminate": 7
+    },
+    "NFL": {
+     "disqualified": 13
+    },
+    "NHL": {
+     "indeterminate": 4,
+     "qualifying": 3
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "golf": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-11-09",
+   "games": {
+    "FA Cup": 1,
+    "NBA": 8,
+    "NFL": 1,
+    "NHL": 3,
+    "golf": 1
+   },
+   "withStreams": {
+    "FA Cup": 1,
+    "NBA": 8,
+    "NFL": 1,
+    "NHL": 3
+   },
+   "withStartTime": {
+    "FA Cup": 1,
+    "NBA": 8,
+    "NFL": 1,
+    "NHL": 3
+   },
+   "verdicts": {
+    "FA Cup": {
+     "qualifying": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 6,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-10",
+   "games": {
+    "CFB": 3,
+    "EFL Trophy": 17,
+    "NBA": 6,
+    "NHL": 7
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 5,
+    "NHL": 7
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "EFL Trophy": 17,
+    "NBA": 6,
+    "NHL": 7
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL Trophy": {
+     "held": 17
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 3,
+     "indeterminate": 3,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-11",
+   "games": {
+    "CFB": 3,
+    "EFL Trophy": 2,
+    "NBA": 10,
+    "NHL": 6
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 8,
+    "NHL": 6
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "EFL Trophy": 2,
+    "NBA": 10,
+    "NHL": 6
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL Trophy": {
+     "held": 2
+    },
+    "NBA": {
+     "disqualified": 2,
+     "indeterminate": 8
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 4
+    }
+   }
+  },
+  {
+   "day": "2026-11-12",
+   "games": {
+    "CFB": 2,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 12
+   },
+   "withStreams": {
+    "CFB": 2,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 11
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 11
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "NBA": {
+     "indeterminate": 4
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 8,
+     "qualifying": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-13",
+   "games": {
+    "CFB": 3,
+    "NBA": 9,
+    "NHL": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 8,
+    "NHL": 2
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "NBA": 9,
+    "NHL": 2
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "NBA": {
+     "disqualified": 2,
+     "held": 1,
+     "qualifying": 6
+    },
+    "NHL": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-14",
+   "games": {
+    "CFB": 55,
+    "EFL League One": 5,
+    "EFL League Two": 10,
+    "NBA": 5,
+    "NHL": 16,
+    "golf": 2
+   },
+   "withStreams": {
+    "CFB": 52,
+    "NBA": 5,
+    "NHL": 14
+   },
+   "withStartTime": {
+    "CFB": 55,
+    "EFL League One": 5,
+    "EFL League Two": 10,
+    "NBA": 5,
+    "NHL": 14
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 31,
+     "indeterminate": 21,
+     "qualifying": 3
+    },
+    "EFL League One": {
+     "indeterminate": 5
+    },
+    "EFL League Two": {
+     "indeterminate": 10
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 13,
+     "qualifying": 2
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-15",
+   "games": {
+    "CFB": 1,
+    "CFL": 1,
+    "NBA": 10,
+    "NFL": 12,
+    "NHL": 5,
+    "golf": 2
+   },
+   "withStreams": {
+    "NBA": 8,
+    "NFL": 12,
+    "NHL": 5
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "CFL": 1,
+    "NBA": 9,
+    "NFL": 12,
+    "NHL": 5
+   },
+   "verdicts": {
+    "CFB": {
+     "indeterminate": 1
+    },
+    "CFL": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "indeterminate": 9,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 12
+    },
+    "NHL": {
+     "indeterminate": 5
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-16",
+   "games": {
+    "NBA": 8,
+    "NFL": 1,
+    "NHL": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "NBA": 7,
+    "NFL": 1,
+    "NHL": 2
+   },
+   "withStartTime": {
+    "NBA": 8,
+    "NFL": 1,
+    "NHL": 2
+   },
+   "verdicts": {
+    "NBA": {
+     "disqualified": 1,
+     "held": 1,
+     "indeterminate": 6
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-17",
+   "games": {
+    "CFB": 3,
+    "EFL Trophy": 1,
+    "NBA": 5,
+    "NHL": 11,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 3,
+    "NBA": 4,
+    "NHL": 11
+   },
+   "withStartTime": {
+    "CFB": 3,
+    "EFL Trophy": 1,
+    "NBA": 5,
+    "NHL": 11
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 3
+    },
+    "EFL Trophy": {
+     "held": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "NHL": {
+     "disqualified": 3,
+     "indeterminate": 7,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-18",
+   "games": {
+    "CFB": 2,
+    "NBA": 12,
+    "NHL": 3
+   },
+   "withStreams": {
+    "CFB": 2,
+    "NBA": 11,
+    "NHL": 3
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "NBA": 12,
+    "NHL": 3
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 11
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-19",
+   "games": {
+    "CFB": 1,
+    "MLS": 2,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 12,
+    "golf": 1
+   },
+   "withStreams": {
+    "CFB": 1,
+    "MLS": 2,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 12
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "MLS": 2,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 12,
+    "golf": 1
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 1,
+     "qualifying": 1
+    },
+    "NBA": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 8,
+     "qualifying": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-20",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 6,
+    "EFL League One": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLS": 10,
+    "NBA": 9,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 6,
+    "La Liga": 1,
+    "NBA": 8
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 6,
+    "EFL League One": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 9,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1
+    },
+    "CFB": {
+     "disqualified": 6
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "indeterminate": 10
+    },
+    "NBA": {
+     "disqualified": 2,
+     "held": 1,
+     "qualifying": 6
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-21",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 58,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 7,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 6,
+    "NBA": 6,
+    "NHL": 16,
+    "Serie A": 4,
+    "golf": 1
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 58,
+    "EPL": 7,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 3,
+    "NBA": 6,
+    "NHL": 14,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 58,
+    "EFL Championship": 11,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 7,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 3,
+    "NBA": 6,
+    "NHL": 14,
+    "Serie A": 4,
+    "golf": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 5,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 33,
+     "indeterminate": 24,
+     "qualifying": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 11
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 5
+    },
+    "MLS": {
+     "indeterminate": 6
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "NHL": {
+     "indeterminate": 14,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 4
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-22",
+   "games": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 5,
+    "NBA": 7,
+    "NFL": 11,
+    "NHL": 6,
+    "Serie A": 5,
+    "golf": 1
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 3,
+    "NBA": 4,
+    "NFL": 11,
+    "NHL": 5,
+    "Serie A": 5
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 2,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 3,
+    "NBA": 7,
+    "NFL": 11,
+    "NHL": 5,
+    "Serie A": 5,
+    "golf": 1
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLS": {
+     "disqualified": 2,
+     "indeterminate": 3
+    },
+    "NBA": {
+     "indeterminate": 7
+    },
+    "NFL": {
+     "disqualified": 11
+    },
+    "NHL": {
+     "indeterminate": 4,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-23",
+   "games": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLS": 2,
+    "NBA": 10,
+    "NFL": 1,
+    "NHL": 7,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLS": 1,
+    "NBA": 10,
+    "NFL": 1,
+    "NHL": 7,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 1,
+    "MLS": 1,
+    "NBA": 10,
+    "NFL": 1,
+    "NHL": 7,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "NBA": {
+     "indeterminate": 9,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 5,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-24",
+   "games": {
+    "CFB": 2,
+    "EFL Championship": 8,
+    "EFL League One": 4,
+    "EFL League Two": 2,
+    "EFL Trophy": 4,
+    "MLS": 2,
+    "NBA": 3,
+    "NHL": 1,
+    "UEFA Champions League": 9,
+    "golf": 2
+   },
+   "withStreams": {
+    "CFB": 2,
+    "MLS": 1,
+    "NBA": 2,
+    "NHL": 1,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Championship": 8,
+    "EFL League One": 4,
+    "EFL League Two": 2,
+    "EFL Trophy": 4,
+    "MLS": 1,
+    "NBA": 3,
+    "NHL": 1,
+    "UEFA Champions League": 9,
+    "golf": 2
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 8
+    },
+    "EFL League One": {
+     "indeterminate": 4
+    },
+    "EFL League Two": {
+     "indeterminate": 2
+    },
+    "EFL Trophy": {
+     "held": 4
+    },
+    "MLS": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "held": 1,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 1
+    },
+    "UEFA Champions League": {
+     "qualifying": 9
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-25",
+   "games": {
+    "EFL Championship": 4,
+    "EFL Trophy": 1,
+    "MLS": 8,
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 14,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "NBA": 7,
+    "NFL": 1,
+    "NHL": 14,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "EFL Championship": 4,
+    "EFL Trophy": 1,
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 14,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 4
+    },
+    "EFL Trophy": {
+     "held": 1
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "NBA": {
+     "disqualified": 2,
+     "held": 2,
+     "qualifying": 5
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 12,
+     "qualifying": 1
+    },
+    "UEFA Champions League": {
+     "qualifying": 9
+    }
+   }
+  },
+  {
+   "day": "2026-11-26",
+   "games": {
+    "CFB": 1,
+    "EFL League One": 1,
+    "NFL": 3,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "withStreams": {
+    "CFB": 1,
+    "NFL": 3,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "EFL League One": 1,
+    "NFL": 3,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "NFL": {
+     "disqualified": 3
+    },
+    "UEFA Europa Conference League": {
+     "qualifying": 18
+    },
+    "UEFA Europa League": {
+     "qualifying": 18
+    }
+   }
+  },
+  {
+   "day": "2026-11-27",
+   "games": {
+    "AFLW": 1,
+    "Bundesliga": 1,
+    "CFB": 13,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLS": 2,
+    "NBA": 11,
+    "NFL": 1,
+    "NHL": 23,
+    "Serie A": 1
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 13,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLS": 2,
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 15,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "AFLW": 1,
+    "Bundesliga": 1,
+    "CFB": 13,
+    "EFL Championship": 1,
+    "EPL": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "MLS": 2,
+    "NBA": 11,
+    "NFL": 1,
+    "NHL": 15,
+    "Serie A": 1
+   },
+   "verdicts": {
+    "AFLW": {
+     "indeterminate": 1
+    },
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 12,
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "MLS": {
+     "disqualified": 2
+    },
+    "NBA": {
+     "disqualified": 2,
+     "held": 2,
+     "qualifying": 7
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "held": 1,
+     "indeterminate": 15,
+     "qualifying": 5
+    },
+    "Serie A": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-11-28",
+   "games": {
+    "Bundesliga": 5,
+    "CFB": 53,
+    "EFL Championship": 10,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 3,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 12,
+    "NBA": 5,
+    "NHL": 14,
+    "Serie A": 3
+   },
+   "withStreams": {
+    "Bundesliga": 5,
+    "CFB": 53,
+    "EFL Championship": 6,
+    "EPL": 3,
+    "La Liga": 4,
+    "Ligue 1": 1,
+    "MLS": 6,
+    "NBA": 5,
+    "NHL": 13,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 5,
+    "CFB": 53,
+    "EFL Championship": 10,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 3,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 6,
+    "NBA": 5,
+    "NHL": 13,
+    "Serie A": 3
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 29,
+     "indeterminate": 23,
+     "qualifying": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 10
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "indeterminate": 12
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 5
+    },
+    "MLS": {
+     "disqualified": 1,
+     "held": 1,
+     "indeterminate": 10
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4
+    },
+    "NHL": {
+     "indeterminate": 10,
+     "qualifying": 4
+    },
+    "Serie A": {
+     "indeterminate": 3
+    }
+   }
+  },
+  {
+   "day": "2026-11-29",
+   "games": {
+    "Bundesliga": 3,
+    "EFL Championship": 1,
+    "EPL": 6,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 2,
+    "NBA": 13,
+    "NFL": 10,
+    "NHL": 3,
+    "Serie A": 4
+   },
+   "withStreams": {
+    "Bundesliga": 3,
+    "EFL Championship": 1,
+    "EPL": 6,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "NBA": 7,
+    "NFL": 10,
+    "NHL": 2,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 3,
+    "EFL Championship": 1,
+    "EPL": 6,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "NBA": 10,
+    "NFL": 10,
+    "NHL": 2,
+    "Serie A": 4
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 3
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLS": {
+     "indeterminate": 2
+    },
+    "NBA": {
+     "indeterminate": 12,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 10
+    },
+    "NHL": {
+     "indeterminate": 3
+    },
+    "Serie A": {
+     "disqualified": 2,
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-11-30",
+   "games": {
+    "La Liga": 1,
+    "NBA": 7,
+    "NFL": 1,
+    "NHL": 6,
+    "Serie A": 2
+   },
+   "withStreams": {
+    "La Liga": 1,
+    "NBA": 6,
+    "NFL": 1,
+    "NHL": 6,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "La Liga": 1,
+    "NBA": 7,
+    "NFL": 1,
+    "NHL": 6,
+    "Serie A": 2
+   },
+   "verdicts": {
+    "La Liga": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 6
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 4,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-01",
+   "games": {
+    "EFL League One": 12,
+    "EFL League Two": 11,
+    "EPL": 1,
+    "MLS": 8,
+    "NBA": 8,
+    "NHL": 9
+   },
+   "withStreams": {
+    "EPL": 1,
+    "NBA": 6,
+    "NHL": 9
+   },
+   "withStartTime": {
+    "EFL League One": 12,
+    "EFL League Two": 11,
+    "EPL": 1,
+    "NBA": 8,
+    "NHL": 9
+   },
+   "verdicts": {
+    "EFL League One": {
+     "indeterminate": 12
+    },
+    "EFL League Two": {
+     "held": 1,
+     "indeterminate": 10
+    },
+    "EPL": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 7
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 6,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 7,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-12-02",
+   "games": {
+    "EPL": 8,
+    "La Liga": 2,
+    "MLS": 16,
+    "NBA": 11,
+    "NHL": 3
+   },
+   "withStreams": {
+    "EPL": 8,
+    "La Liga": 2,
+    "MLS": 3,
+    "NBA": 8,
+    "NHL": 3
+   },
+   "withStartTime": {
+    "EPL": 8,
+    "La Liga": 2,
+    "MLS": 8,
+    "NBA": 11,
+    "NHL": 3
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1,
+     "indeterminate": 7
+    },
+    "La Liga": {
+     "disqualified": 2
+    },
+    "MLS": {
+     "held": 1,
+     "indeterminate": 13,
+     "qualifying": 2
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 9,
+     "qualifying": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 1,
+     "qualifying": 1
+    }
+   }
+  },
+  {
+   "day": "2026-12-03",
+   "games": {
+    "EPL": 1,
+    "MLS": 8,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 12,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 12
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 12,
+    "golf": 1
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "MLS": {
+     "indeterminate": 8
+    },
+    "NBA": {
+     "indeterminate": 3
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 9,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-12-04",
+   "games": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "FA Cup": 2,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 2,
+    "NHL": 4,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "FA Cup": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 2,
+    "NHL": 4,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "CFB": 5,
+    "EFL Championship": 1,
+    "FA Cup": 2,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 2,
+    "NHL": 4,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 1
+    },
+    "CFB": {
+     "disqualified": 5
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "FA Cup": {
+     "held": 1,
+     "qualifying": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "qualifying": 1
+    },
+    "NHL": {
+     "indeterminate": 4
+    },
+    "Serie A": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-05",
+   "games": {
+    "Bundesliga": 6,
+    "CFB": 5,
+    "EFL Championship": 10,
+    "EFL League One": 1,
+    "EFL League Two": 2,
+    "EPL": 7,
+    "FA Cup": 13,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 3,
+    "NBA": 2,
+    "NHL": 17,
+    "Serie A": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 6,
+    "CFB": 5,
+    "EFL Championship": 7,
+    "EPL": 7,
+    "FA Cup": 2,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 1,
+    "NBA": 2,
+    "NHL": 12,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 6,
+    "CFB": 5,
+    "EFL Championship": 10,
+    "EFL League One": 1,
+    "EFL League Two": 2,
+    "EPL": 7,
+    "FA Cup": 13,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 1,
+    "NBA": 2,
+    "NHL": 12,
+    "Serie A": 3,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 6
+    },
+    "CFB": {
+     "disqualified": 5
+    },
+    "EFL Championship": {
+     "indeterminate": 8,
+     "qualifying": 2
+    },
+    "EFL League One": {
+     "held": 1
+    },
+    "EFL League Two": {
+     "held": 1,
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 5
+    },
+    "FA Cup": {
+     "held": 11,
+     "qualifying": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 5
+    },
+    "MLS": {
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "NBA": {
+     "disqualified": 2
+    },
+    "NHL": {
+     "indeterminate": 15,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-06",
+   "games": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "FA Cup": 4,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 7,
+    "NBA": 8,
+    "NFL": 12,
+    "NHL": 7,
+    "Serie A": 4,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "FA Cup": 4,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 3,
+    "NBA": 6,
+    "NFL": 12,
+    "NHL": 6,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 2,
+    "EFL Championship": 1,
+    "EPL": 3,
+    "FA Cup": 4,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 3,
+    "NBA": 7,
+    "NFL": 12,
+    "NHL": 6,
+    "Serie A": 4,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 1,
+     "indeterminate": 2
+    },
+    "FA Cup": {
+     "qualifying": 4
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLS": {
+     "disqualified": 1,
+     "indeterminate": 6
+    },
+    "NBA": {
+     "indeterminate": 6,
+     "qualifying": 2
+    },
+    "NFL": {
+     "disqualified": 12
+    },
+    "NHL": {
+     "indeterminate": 6,
+     "qualifying": 1
+    },
+    "Serie A": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-07",
+   "games": {
+    "FA Cup": 1,
+    "La Liga": 1,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "FA Cup": 1,
+    "La Liga": 1,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "FA Cup": 1,
+    "La Liga": 1,
+    "NBA": 4,
+    "NFL": 1,
+    "NHL": 4,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "verdicts": {
+    "FA Cup": {
+     "qualifying": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 4
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-12-08",
+   "games": {
+    "EFL Championship": 8,
+    "EFL Trophy": 10,
+    "NBA": 2,
+    "NHL": 10,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "EFL Championship": 3,
+    "NBA": 2,
+    "NHL": 10,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "EFL Championship": 8,
+    "EFL Trophy": 10,
+    "NBA": 2,
+    "NHL": 10,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "indeterminate": 8
+    },
+    "EFL Trophy": {
+     "held": 10
+    },
+    "NBA": {
+     "disqualified": 2
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 7,
+     "qualifying": 1
+    },
+    "UEFA Champions League": {
+     "qualifying": 9
+    }
+   }
+  },
+  {
+   "day": "2026-12-09",
+   "games": {
+    "EFL Championship": 4,
+    "EFL Trophy": 1,
+    "La Liga": 1,
+    "NHL": 3,
+    "UEFA Champions League": 9
+   },
+   "withStreams": {
+    "EFL Championship": 2,
+    "NHL": 3,
+    "UEFA Champions League": 9
+   },
+   "withStartTime": {
+    "EFL Championship": 4,
+    "EFL Trophy": 1,
+    "La Liga": 1,
+    "NHL": 3,
+    "UEFA Champions League": 9
+   },
+   "verdicts": {
+    "EFL Championship": {
+     "held": 2,
+     "indeterminate": 2
+    },
+    "EFL Trophy": {
+     "held": 1
+    },
+    "La Liga": {
+     "indeterminate": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 1
+    },
+    "UEFA Champions League": {
+     "disqualified": 1,
+     "qualifying": 8
+    }
+   }
+  },
+  {
+   "day": "2026-12-10",
+   "games": {
+    "EFL League One": 1,
+    "NBA": 13,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18,
+    "golf": 1
+   },
+   "withStreams": {
+    "NBA": 9,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18
+   },
+   "withStartTime": {
+    "EFL League One": 1,
+    "NBA": 13,
+    "NFL": 1,
+    "NHL": 11,
+    "UEFA Europa Conference League": 18,
+    "UEFA Europa League": 18,
+    "golf": 1
+   },
+   "verdicts": {
+    "EFL League One": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "indeterminate": 12,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 9
+    },
+    "UEFA Europa Conference League": {
+     "qualifying": 18
+    },
+    "UEFA Europa League": {
+     "disqualified": 2,
+     "qualifying": 16
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-12-11",
+   "games": {
+    "Bundesliga": 1,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 1,
+    "NHL": 4,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 1,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 1,
+    "NHL": 4,
+    "Serie A": 1
+   },
+   "withStartTime": {
+    "Bundesliga": 1,
+    "EFL Championship": 1,
+    "La Liga": 1,
+    "Ligue 1": 1,
+    "NBA": 1,
+    "NHL": 4,
+    "Serie A": 1,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "disqualified": 1
+    },
+    "EFL Championship": {
+     "qualifying": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "Ligue 1": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 4
+    },
+    "Serie A": {
+     "indeterminate": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-12",
+   "games": {
+    "Bundesliga": 5,
+    "CFB": 2,
+    "EFL Championship": 10,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 3,
+    "NBA": 8,
+    "NHL": 17,
+    "Serie A": 3,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 5,
+    "CFB": 1,
+    "EFL Championship": 5,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "MLS": 2,
+    "NBA": 6,
+    "NHL": 13,
+    "Serie A": 3
+   },
+   "withStartTime": {
+    "Bundesliga": 5,
+    "CFB": 2,
+    "EFL Championship": 10,
+    "EFL League One": 11,
+    "EFL League Two": 12,
+    "EPL": 4,
+    "La Liga": 4,
+    "Ligue 1": 5,
+    "MLS": 2,
+    "NBA": 8,
+    "NHL": 13,
+    "Serie A": 3,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 4,
+     "qualifying": 1
+    },
+    "CFB": {
+     "disqualified": 1,
+     "indeterminate": 1
+    },
+    "EFL Championship": {
+     "held": 1,
+     "indeterminate": 8,
+     "qualifying": 1
+    },
+    "EFL League One": {
+     "indeterminate": 11
+    },
+    "EFL League Two": {
+     "held": 3,
+     "indeterminate": 9
+    },
+    "EPL": {
+     "disqualified": 2,
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "held": 1,
+     "indeterminate": 3,
+     "qualifying": 1
+    },
+    "MLS": {
+     "indeterminate": 3
+    },
+    "NBA": {
+     "disqualified": 1,
+     "indeterminate": 4,
+     "qualifying": 3
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 16
+    },
+    "Serie A": {
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-13",
+   "games": {
+    "Bundesliga": 3,
+    "EFL Championship": 1,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "MLS": 1,
+    "NBA": 8,
+    "NFL": 13,
+    "NHL": 5,
+    "Serie A": 4,
+    "golf": 2
+   },
+   "withStreams": {
+    "Bundesliga": 3,
+    "EFL Championship": 1,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 2,
+    "NBA": 5,
+    "NFL": 13,
+    "NHL": 4,
+    "Serie A": 4
+   },
+   "withStartTime": {
+    "Bundesliga": 3,
+    "EFL Championship": 1,
+    "EPL": 5,
+    "La Liga": 4,
+    "Ligue 1": 3,
+    "NBA": 6,
+    "NFL": 13,
+    "NHL": 4,
+    "Serie A": 4,
+    "golf": 2
+   },
+   "verdicts": {
+    "Bundesliga": {
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "EFL Championship": {
+     "indeterminate": 1
+    },
+    "EPL": {
+     "disqualified": 3,
+     "indeterminate": 2
+    },
+    "La Liga": {
+     "disqualified": 4
+    },
+    "Ligue 1": {
+     "indeterminate": 3
+    },
+    "MLS": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "indeterminate": 7,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 13
+    },
+    "NHL": {
+     "indeterminate": 5
+    },
+    "Serie A": {
+     "disqualified": 1,
+     "indeterminate": 3
+    },
+    "golf": {
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-14",
+   "games": {
+    "EPL": 1,
+    "La Liga": 1,
+    "NBA": 11,
+    "NFL": 1,
+    "NHL": 6,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "withStreams": {
+    "EPL": 1,
+    "La Liga": 1,
+    "NBA": 8,
+    "NFL": 1,
+    "NHL": 5,
+    "Serie A": 2
+   },
+   "withStartTime": {
+    "EPL": 1,
+    "La Liga": 1,
+    "NBA": 11,
+    "NFL": 1,
+    "NHL": 5,
+    "Serie A": 2,
+    "golf": 1
+   },
+   "verdicts": {
+    "EPL": {
+     "disqualified": 1
+    },
+    "La Liga": {
+     "disqualified": 1
+    },
+    "NBA": {
+     "disqualified": 1,
+     "held": 2,
+     "indeterminate": 6,
+     "qualifying": 2
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "indeterminate": 4,
+     "qualifying": 2
+    },
+    "Serie A": {
+     "indeterminate": 2
+    },
+    "golf": {
+     "indeterminate": 1
+    }
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "games": {
+    "CFB": 2,
+    "EFL Cup": 1,
+    "EFL League One": 3,
+    "EFL League Two": 1,
+    "NBA": 2,
+    "NHL": 11
+   },
+   "withStreams": {
+    "CFB": 2,
+    "EFL Cup": 1,
+    "NBA": 2,
+    "NHL": 11
+   },
+   "withStartTime": {
+    "CFB": 2,
+    "EFL Cup": 1,
+    "EFL League One": 3,
+    "EFL League Two": 1,
+    "NBA": 2,
+    "NHL": 11
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 2
+    },
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "EFL League One": {
+     "indeterminate": 3
+    },
+    "EFL League Two": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "disqualified": 2
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 6,
+     "qualifying": 3
+    }
+   }
+  },
+  {
+   "day": "2026-12-16",
+   "games": {
+    "CFB": 1,
+    "EFL Cup": 2,
+    "NBA": 13,
+    "NHL": 4
+   },
+   "withStreams": {
+    "CFB": 1,
+    "EFL Cup": 2,
+    "NBA": 12,
+    "NHL": 4
+   },
+   "withStartTime": {
+    "CFB": 1,
+    "EFL Cup": 2,
+    "NBA": 13,
+    "NHL": 4
+   },
+   "verdicts": {
+    "CFB": {
+     "disqualified": 1
+    },
+    "EFL Cup": {
+     "qualifying": 2
+    },
+    "NBA": {
+     "indeterminate": 11,
+     "qualifying": 2
+    },
+    "NHL": {
+     "disqualified": 2,
+     "indeterminate": 2
+    }
+   }
+  },
+  {
+   "day": "2026-12-17",
+   "games": {
+    "EFL Cup": 1,
+    "EFL League Two": 1,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 8,
+    "UEFA Europa Conference League": 18
+   },
+   "withStreams": {
+    "EFL Cup": 1,
+    "NBA": 2,
+    "NFL": 1,
+    "NHL": 8,
+    "UEFA Europa Conference League": 18
+   },
+   "withStartTime": {
+    "EFL Cup": 1,
+    "EFL League Two": 1,
+    "NBA": 3,
+    "NFL": 1,
+    "NHL": 8,
+    "UEFA Europa Conference League": 18
+   },
+   "verdicts": {
+    "EFL Cup": {
+     "qualifying": 1
+    },
+    "EFL League Two": {
+     "indeterminate": 1
+    },
+    "NBA": {
+     "indeterminate": 2,
+     "qualifying": 1
+    },
+    "NFL": {
+     "disqualified": 1
+    },
+    "NHL": {
+     "disqualified": 1,
+     "indeterminate": 5,
+     "qualifying": 2
+    },
+    "UEFA Europa Conference League": {
+     "disqualified": 1,
+     "qualifying": 17
+    }
+   }
+  }
+ ],
+ "coverage": "231 of 231 context files decoded",
+ "problems": []
+}
