@@ -1,0 +1,53 @@
+# The A5 "as of" label on the DEPLOYED page, read in a real Chromium (scripts/tonight-brief-asof-probe.mjs): flip card, Edition reader and lead story, Dossier overview, today and yesterday (ET), each row
+# judged against the page's own relay response. The authoring sandbox cannot reach *.workers.dev. Output: outbox/tonight-brief-asof-probe-latest.json (verdict, coverage, tally, every row).
+# Owner approved this runner 2026-12-18 ("Gh runner approved for a5"). Dispatch only, no schedule (a monitor is a recurring Actions cost). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+name: tonight-brief-asof-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, and its on-purpose breaks, before it measures anything
+        run: |
+          node scripts/tonight-brief-asof-probe.mjs --self-test
+          node scripts/mutate-tonight-brief-asof-probe.mjs
+      - name: The deployed build carries the A5 commits
+        id: carries
+        continue-on-error: true
+        run: |
+          SV=$(curl -fsS https://field-tonight.jeffunglesbee.workers.dev/version.txt | tr -d '[:space:]')
+          echo "deployed version: $SV" | tee -a "$GITHUB_STEP_SUMMARY"
+          # `ahead` or `identical`: the deployed commit has 43074a2 (the Edition label, the last of the two A5 commits) behind it
+          S=$(gh api "repos/$GITHUB_REPOSITORY/compare/43074a2...$SV" --jq .status)
+          echo "43074a2...$SV is: $S" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$S" = ahead ] || [ "$S" = identical ]
+      - name: Read the deployed page
+        id: probe
+        continue-on-error: true
+        run: node scripts/tonight-brief-asof-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the A5 as-of label on the deployed page" "" "outbox/tonight-brief-asof-probe-latest.json"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure' || steps.carries.outcome == 'failure'
+        run: |
+          echo "tonight-brief-asof-probe did not PASS (probe: ${{ steps.probe.outcome }}; deployed build carries the A5 commits: ${{ steps.carries.outcome }}): see the step summary and the manifest"
+          exit 1

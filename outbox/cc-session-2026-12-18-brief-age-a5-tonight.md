@@ -74,7 +74,9 @@ leave this commit as it is. **It needs the owner's word before it is pushed**, b
   the moment of the read; the sandbox cannot reach the site's host (`field-tonight.jeffunglesbee.workers.dev` is not on its allow-list), so the read is a runner's.
   Unblocked when: the push has deployed and the next live slate has a `game_live` brief more than 19 minutes past its quarter-hour mark.
   Verify: a runner opens the deployed page with a Playwright browser and counts `.desk-card__brief-asof` after flipping a live card; expected 1 or more, each matching
-  `^as of \d{1,2}:\d\d (AM|PM) ET$`. Not built as a workflow here: it needs a live game to mean anything, and a quiet slate would read zero and say nothing.
+  `^as of \d{1,2}:\d\d (AM|PM) ET$`. ~~Not built as a workflow here: it needs a live game to mean anything, and a quiet slate would read zero and say nothing.~~
+  **Built 2026-12-18 on the owner's word "Gh runner approved for a5": see "Commit 3: the deployed read" below.** The quiet-slate worry is answered by reading yesterday too (a
+  finished game's live brief stops being rewritten, so a stale one is certain: 32 of 32 `game_live` rows on `/context/date/2026-12-17` are past the cutoff, measured 17:44Z).
 - Whether this is wanted in `jubilant-bassoon`: not asked, not built.
 
 ## Commit 2: the Edition (its own commit; the owner's ruling on the no-timestamp rule is at the end of this section)
@@ -101,3 +103,40 @@ leave this commit as it is. **It needs the owner's word before it is pushed**, b
 - After the rebase onto `3b68829` (the other session's picks-reconstruct work touched `Suite.fs`, `mutations.mjs`, `Tonight.fsproj` and the mutation record, all of which this
   change also touches): conflicts in `mutations.mjs` and the record resolved by keeping both sides; the record re-merged onto upstream's, 1238 of 1238 ids, 0 problems. The 9
   fresh mutation records are from the run on the tree at `5055278` plus this change and were not re-run after this rebase; the gate below was.
+
+## Commit 3: the deployed read (owner 2026-12-18: "Gh runner approved for a5, after that read a3")
+
+Source: `scripts/tonight-brief-asof-probe.mjs` (the probe), `scripts/mutate-tonight-brief-asof-probe.mjs` (its on-purpose breaks), `.github/workflows/tonight-brief-asof-probe.yml`
+(dispatch only, no schedule). Built on the pattern of `tonight-college-dossier-probe` (one probe per consumer slice); the existing `tonight-deployed-probe` reads the slate, not the
+flip card's prose, so nothing here duplicates it (BUILD-ON-A). The record is `outbox/tonight-brief-asof-probe-latest.json`, written by the runner.
+
+**What it reads.** For ET today and yesterday: every flip card with a brief, every Edition reader row, the Edition's lead story, and the Dossier overview of ONE labelled game and ONE
+unlabelled control per day. **How a label is judged.** The page's own `/context/date/...` response is captured off the wire by the browser (not fetched a second time). The brief a
+card shows is found by CONTENT: the payload brief that joins to the card's game (`game_id` equal to the card's id, or to its ESPN event id with an `espn:` prefix removed, the join
+`Desk.briefKeyMatches` makes) and whose `brief_text` equals the card's prose. That does not re-derive which brief the page chose, so it cannot agree with the page by construction.
+The expected label comes from a second implementation of the rule, at both ends of the read window; a brief whose threshold falls between them is BORDERLINE and judged neither way.
+Verdicts: PASS, NO-STALE (nothing past the cutoff: printed, never counted as a pass), PARTIAL, NOT-READ, FAIL. The workflow also fails the job if the deployed `version.txt` does not
+have `43074a2` behind it (GitHub's compare API says `ahead` or `identical`).
+
+**Premises, and the command that tried to refute each (Rule 100).**
+
+| premise | command | result |
+|---|---|---|
+| a stale `game_live` brief exists to read | the relay's `/context/date/2026-12-17` and `/2026-12-18`, ages computed by the rule | 12-17: 32 of 32 stale. 12-18 at 17:44Z: 0 of 26 stale; the same 26 (written 17:31Z) pass the cutoff at 17:49Z, so by the time of the dry run they were stale too |
+| the brief a card shows can be found by its text | the dry run below, counting `UNMATCHED` | 0 `UNMATCHED` among the 123 rows judged by text (60 flip, 60 reader, 3 Dossier); the 2 lead rows are judged against their reader row |
+| the 26 live briefs of 12-18 are written for games in play | each brief's game, `start_time` against the clock | **No.** 25 of 26 are on games that have not started (start later than 17:51Z, no score, none finalized). They are typed `game_live` and were created 10:01Z. The label is therefore shown on pre-start cards as "as of 12:31 PM ET" (when the prose was last rewritten), which the rule as owned says (`updated_at` moves only when the text changes). Reported, not changed |
+
+**What was run, in this sandbox, before anything was pushed.**
+- `node scripts/tonight-brief-asof-probe.mjs --self-test`: green, with its deliberately wrong expectation refused. `node scripts/mutate-tonight-brief-asof-probe.mjs`: **44 of 44
+  mutations CAUGHT**, every anchor unique and applied. The first run left 7 of 39 uncaught: the self-test looped over `WRONG` (so it skipped exactly the class a mutation removed), took a
+  default parameter for an `undefined` want, and had no row for trailing text, a `T` separator or a PASS without the flip card. Fixed in the self-test, not in the mutations.
+- The browser half against a **local build of HEAD `57fc3ca`** (`npm run build`, served from `public/`, the page reading the REAL relay): verdict **PASS**, 0 page errors. 60 flip
+  cards (7 labelled right, 53 plain right, 0 borderline), 60 Edition reader rows (7 labelled right), the lead story (one labelled right, one plain right, across the two days),
+  3 Dossier overviews (1 labelled right, 2 plain right). All 7 labelled rows were the 12-17 NHL and NBA briefs, e.g. `NHL_2026-12-17_e401892947` written `2026-12-18 02:46:48`
+  showing `as of 9:46 PM ET`.
+- The browser half **broken on purpose**, against copies of the page that a small server rewrote in flight: labels removed, verdict FAIL (7 `LABEL-MISSING` on the flip card and 7 on
+  the reader); the time shown in UTC, FAIL (32 `BAD-FORMAT` on each); the flip label drawn twice, FAIL (32 `DUPLICATE`). The breaks rewrote responses in flight and touched no repository file; the local record the probe writes was deleted, never committed.
+- A dry run is the local build, not the deployed page: the deployed read is the runner's (below).
+
+**Not verified, and what unblocks it (Rule 74).** The deployed read itself. Blocked by: the dispatch. Verify: `outbox/tonight-brief-asof-probe-latest.json` on `main` with
+`verdict` PASS, `siteVersion` having `43074a2` behind it, and `tally` showing LABEL-OK on `flip`, `edition-reader` and `dossier`. The run's id and verdict are appended below.
