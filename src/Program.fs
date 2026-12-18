@@ -1642,6 +1642,11 @@ let private start () =
             let payloadDay = FieldDay.ofIso payload.Date
             let pickemDay = payloadDay |> Option.defaultWith viewedDay
 
+            // The order of the three pick panels (owner, 2026-12-17): Field's Pick, then Scout's Pick, then Deep Cuts, and a game in a higher one cannot be in a lower one.
+            // Field's Pick arrives from its own route below; until it does (or if it never does: the route failed, or no pick that day) nothing is excluded above Scout's Pick.
+            let fieldPickId, setFieldPickId = Solid.createSignal (None: string option)
+            let fieldExcluded () : Set<string> = fieldPickId () |> Option.toList |> Set.ofList
+
             // Scout's Pick runs on the SAME payload the slate came from — its
             // gates read game fields, not a separate endpoint.
             match document.getElementById "panel-scout-pick" with
@@ -1654,7 +1659,7 @@ let private start () =
                 // The watch links follow `My services` the way the cards and the ambient rail do: an effect over the same signal, its own root disposed with the epoch.
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) (scoutFeeds ()) games seriesEntries))
+                    Solid.createEffect (fun () -> PickView.renderScoutPickWith mount (userServices ()) (scoutFeeds ()) (fieldExcluded ()) games seriesEntries))
 
             // Deep Cuts: the same payload, one Scout's choice per window of the day.
             match document.getElementById "panel-deep-cuts" with
@@ -1666,7 +1671,15 @@ let private start () =
                     | Absent | EmptyOrFailed -> 0
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    Solid.createEffect (fun () -> PickView.renderDeepCutsWith mount (userServices ()) (scoutFeeds ()) payload.Date games seriesEntries))
+                    Solid.createEffect (fun () ->
+                        // Scout's Pick is chosen the same way the Scout panel chooses it (same feeds, same exclusion), so the game it names is the one Deep Cuts leaves out.
+                        let feeds = scoutFeeds ()
+                        let scoutId =
+                            match Scout.chooseScoutExcludingWith (fieldExcluded ()) feeds games seriesEntries with
+                            | Scout.Chosen c -> Some c.Choice.Id
+                            | _ -> None
+                        let excluded = Set.union (fieldExcluded ()) (scoutId |> Option.toList |> Set.ofList)
+                        PickView.renderDeepCutsWith mount (userServices ()) feeds excluded payload.Date games seriesEntries))
 
             // Field's Pick comes from a DIFFERENT route — the analytics
             // newspaper bundle, not /context/date — so it is fetched separately
@@ -1683,6 +1696,7 @@ let private start () =
                     Epoch.commit epoch (fun () ->
                         let textResult = result |> Result.map (fun r -> r.Body)
                         let outcome = Pick.resolveFetchOutcome textResult
+                        setFieldPickId (match outcome with Pick.Picked board -> Some board.Leader.GameId | _ -> None)
                         Solid.createRoot (fun dispose ->
                             Epoch.onDispose epoch (fun () -> dispose.Invoke())
                             Solid.createEffect (fun () -> PickView.renderFieldPickWith mount games (userServices ()) outcome))))

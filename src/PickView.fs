@@ -200,7 +200,8 @@ let private gateAnswerText (answer: GateAnswer) =
     | DoesNotQualify because -> sprintf "no — %s" because
     | Unanswerable missing -> sprintf "cannot tell — needs %s" missing
 
-let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (games: Game list) (seriesEntries: int) =
+/// `excluded`: the ids Field's Pick has taken (a game in a higher tier cannot be here).
+let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (excluded: Set<string>) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     mount.removeAttribute "data-collapse"
     let panel = child mount (el "div" "pick-panel" "")
@@ -212,7 +213,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
     // `chooseScout`, not the first qualifier in slate order: precedence by gate,
     // then nearest to even, and whatever is still level is named, not hidden.
     // No gate names in this text: tab-check reads gate lines by splitting on them.
-    match chooseScoutWith feeds games seriesEntries with
+    match chooseScoutExcludingWith excluded feeds games seriesEntries with
     | AllFinished qualified ->
         mount.setAttribute ("data-collapse", "every qualifying game has finished")
         child panel (el "p" "pick-empty"
@@ -286,7 +287,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
                                      (String.concat ", " unmodelled))) |> ignore
 
 let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int) =
-    renderScoutPickWith mount Set.empty Scout.noFeeds games seriesEntries
+    renderScoutPickWith mount Set.empty Scout.noFeeds Set.empty games seriesEntries
 
 // ---------------------------------------------------------------------------
 // Deep Cuts
@@ -297,15 +298,16 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
 // counted by reason at the foot, so the panel never reads as more complete than it is.
 // No gate names in this text, for the same reason as Scout's leader line.
 
-let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (slateDate: string) (games: Game list) (seriesEntries: int) =
+/// `excluded`: the ids Field's Pick and Scout's Pick have taken (a game in a higher tier cannot be here).
+let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (excluded: Set<string>) (slateDate: string) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "pick-panel" "")
     child panel (el "h2" "" "Deep Cuts") |> ignore
     child panel (el "p" "pick-panel__what"
                     ("One hidden game for each part of the day, chosen by Scout's Pick's rules. "
-                     + "A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, "
-                     + "Scout's Pick and Pick'em are unchanged.")) |> ignore
-    let b = DeepCuts.boardWith feeds slateDate games seriesEntries
+                     + "A game belongs to the window it kicks off in (ET). A game "
+                     + "already chosen as Field's Pick or Scout's Pick is not repeated here.")) |> ignore
+    let b = DeepCuts.boardExcludingWith excluded feeds slateDate games seriesEntries
     mount.removeAttribute "data-collapse"
     if not (b.Windows |> List.exists (fun r -> match r.Outcome with Chosen _ -> true | _ -> false)) then
         mount.setAttribute ("data-collapse", "no deep cut on this slate")
@@ -358,4 +360,4 @@ let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service
         child panel (el "p" "pick-empty deep-cuts__unplaced" (sprintf "Not placed in a window: %s." counts)) |> ignore
 
 let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (seriesEntries: int) =
-    renderDeepCutsWith mount Set.empty Scout.noFeeds slateDate games seriesEntries
+    renderDeepCutsWith mount Set.empty Scout.noFeeds Set.empty slateDate games seriesEntries

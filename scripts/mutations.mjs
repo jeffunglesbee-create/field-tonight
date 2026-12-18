@@ -10685,5 +10685,50 @@ export const MUTATIONS = [
   "replace": "          Competition = None })))",
   "caughtBy": "the decoder carries the competition a Roku or Pluto row names",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-excluded-games-still-candidates",
+  "file": "src/Scout.fs",
+  "claim": "a game a higher tier took is not a candidate for Scout's Pick",
+  "find": "    let games = games |> List.filter (fun g -> not (Set.contains g.Id excluded))\n",
+  "replace": "",
+  "caughtBy": "Scout's Pick leaves out a game a higher tier has taken",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-exclusion-inverted",
+  "file": "src/Scout.fs",
+  "claim": "only the excluded games are candidates when the exclusion is inverted",
+  "find": "fun g -> not (Set.contains g.Id excluded))",
+  "replace": "fun g -> Set.contains g.Id excluded)",
+  "caughtBy": "Scout's Pick leaves out a game a higher tier has taken",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-at-with-excludes-something",
+  "file": "src/Scout.fs",
+  "claim": "chooseScoutAtWith is the choice with nothing excluded",
+  "find": "    chooseScoutExcludingAtWith Set.empty feeds now games seriesEntries",
+  "replace": "    chooseScoutExcludingAtWith (Set.ofList [ \"s1\" ]) feeds now games seriesEntries",
+  "caughtBy": "chooseScoutAtWith keeps its meaning",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-deepcuts-ignores-exclusion",
+  "file": "src/DeepCuts.fs",
+  "claim": "Deep Cuts leaves out the games higher tiers took",
+  "find": "Scout.chooseScoutExcludingAtWith excluded feeds now gs seriesEntries",
+  "replace": "Scout.chooseScoutExcludingAtWith Set.empty feeds now gs seriesEntries",
+  "caughtBy": "Deep Cuts: a game stays placed in its window",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-deepcuts-exclusion-unplaces-game",
+  "file": "src/DeepCuts.fs",
+  "claim": "an excluded game keeps its window: every game is in one window or named not placed",
+  "find": "        games\n        |> List.map (fun g -> g, placeable g)",
+  "replace": "        games\n        |> List.filter (fun g -> not (Set.contains g.Id excluded))\n        |> List.map (fun g -> g, placeable g)",
+  "caughtBy": "Deep Cuts: a game stays placed in its window",
+  "origin": "field-tonight"
  }
 ]

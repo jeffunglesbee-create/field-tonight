@@ -4,7 +4,7 @@
 **Branch:** `main` — commit directly, no feature branch, no PR
 **Target repo:** `jeffunglesbee-create/field-tonight` (consumer; mirror in `field-laboratory` if desired)
 **Producer doc:** `field-relay-nba/docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`
-**Status:** PLANNED (ready for implementation)
+**Status:** PARTS 1 AND 2 BUILT 2026-12-18 (priority exclusion, field > scout > deep, in `Scout.fs`, `DeepCuts.fs`, `PickView.fs`, `Program.fs`; session doc `outbox/cc-session-2026-12-18-picks-order-tonight.md`). Part 3 HELD on the relay's Part 3, which is held on an owner ruling (Rule 47: the relay computing and storing scout_pick and deep_cuts). Section 4 (a `PickTier` chip) not built.
 **Origin:** Owner, 2026-12-17: *"Let's make sure all the picks (field picks, scout picks and deep cuts) are being saved. Also the priority level is field, scout, deep, if a game is in a higher level, it can't be in a lower level."*
 
 ---

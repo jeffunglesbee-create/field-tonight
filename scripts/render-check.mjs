@@ -693,11 +693,14 @@ const main = async () => {
       start_time: '2026-10-10T23:00:00.000Z', opening_odds: JSON.stringify({ source: 'render-check', moneyline: { home: -110, away: -110 }, captured_at: '2026-10-10T10:00:00.000Z' }) })
     // Field's Pick's fixture names MLB_2026-07-07_reds_phillies as its leader; the same crafted row under that id puts the leader on this slate so its footer exists.
     body.games.regular.push({ ...g, id: 'MLB_2026-07-07_reds_phillies', sport: 'MLB', league: null, home: 'Reds', away: 'Phillies', espn_event_id: null, bsd_event_id: null })
+    // A third crafted game for Deep Cuts: since 2026-12-17 a game Field's Pick or Scout's Pick took is not repeated there, so Deep Cuts needs one of its own (same outlet, same level market).
+    body.games.regular.push({ ...g, id: 'NHL_2026-10-10_third', sport: 'NHL', league: 'NHL', home: 'Ducks', away: 'Sharks', espn_event_id: null, bsd_event_id: null })
     await mockRelay(page, { contextBody: JSON.stringify(body) })
     await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
     await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
     await page.waitForSelector('#panel-scout-pick .pick-watch-link', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#panel-deep-cuts .pick-watch-link', { timeout: 15000 }).catch(() => {})
     const read = () => page.evaluate(() => ({
       scout: [...document.querySelectorAll('#panel-scout-pick .pick-watch-link')].map(a => a.textContent),
       deep: [...document.querySelectorAll('#panel-deep-cuts .pick-watch-link')].map(a => a.textContent),
@@ -725,6 +728,32 @@ const main = async () => {
     check('Field\'s Pick follows too: its watch link reads "Watch (USA Network)" before and "USA Network via ..." after Sling is on',
       before.field.length === 1 && before.field[0] === 'Watch (USA Network)' && after.field.length === 1 && /USA Network via /.test(after.field[0]) && back.field[0] === 'Watch (USA Network)', JSON.stringify({ before: before.field, after: after.field, back: back.field }))
     check('switching it off again takes the label back', back.scout[0] === 'Watch (USA Network)' && back.deep[0] === 'Watch (USA Network)', JSON.stringify(back))
+    await page.close()
+  }
+
+  // R. The order of the three pick panels (owner, 2026-12-17): Field's Pick, then Scout's Pick, then Deep Cuts, and a game in a higher one is not in a lower one. THREE crafted games in the same window,
+  // each a level two-way market on a local outlet (all three are Scout candidates, and identical to Scout's gates): the Field's Pick fixture names MLB_2026-07-07_reds_phillies as its leader, so the
+  // crafted row under that id (Reds v Phillies) is Field's Pick; Scout's Pick must then be the first of the others (Canucks @ Devils) and Deep Cuts the last (Sharks @ Ducks).
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const g = body.games.regular.find(x => x.id === 'NHL_2026-10-10_e401892470')
+    Object.assign(g, { streams: 'USA Net, MSGSN', home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null, closing_odds: null,
+      start_time: '2026-10-10T23:00:00.000Z', opening_odds: JSON.stringify({ source: 'render-check', moneyline: { home: -110, away: -110 }, captured_at: '2026-10-10T10:00:00.000Z' }) })
+    body.games.regular.push({ ...g, id: 'MLB_2026-07-07_reds_phillies', sport: 'NHL', league: 'NHL', home: 'Reds', away: 'Phillies', espn_event_id: null, bsd_event_id: null })
+    body.games.regular.push({ ...g, id: 'NHL_2026-10-10_third', sport: 'NHL', league: 'NHL', home: 'Ducks', away: 'Sharks', espn_event_id: null, bsd_event_id: null })
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
+    await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForFunction(() => /Sharks|Ducks/.test(document.getElementById('panel-deep-cuts')?.innerText ?? ''), null, { timeout: 15000 }).catch(() => {})
+    const t = await page.evaluate(() => ({ field: document.getElementById('panel-field-pick')?.innerText ?? '', scout: document.getElementById('panel-scout-pick')?.innerText ?? '', deep: document.getElementById('panel-deep-cuts')?.innerText ?? '' }))
+    const has = (text, ...names) => names.every(n => text.includes(n))
+    const any = (text, ...names) => names.some(n => text.includes(n))
+    check('Field\'s Pick, Scout\'s Pick and Deep Cuts name three different games: the game a higher panel took is not repeated in a lower one',
+      has(t.field, 'Reds', 'Phillies') && has(t.scout, 'Canucks', 'Devils') && !any(t.scout, 'Reds', 'Phillies') && has(t.deep, 'Ducks', 'Sharks') && !any(t.deep, 'Reds', 'Phillies', 'Canucks', 'Devils') && errors.length === 0,
+      JSON.stringify({ field: t.field.slice(0, 160), scout: t.scout.slice(0, 220), deep: t.deep.slice(0, 260), errors }))
     await page.close()
   }
 
@@ -1496,9 +1525,11 @@ const main = async () => {
     })
     check('the three EFL leagues are groups of their own, not flagged unmodelled', ['EFL Championship', 'EFL League One', 'EFL League Two'].every(n => r.headings.some(h => h.startsWith(n) && !/unmodelled/i.test(h))) && !/UNMODELLED/i.test(r.headings.join('|')), JSON.stringify(r.headings))
     check('an EFL card reads "home v away" (a v, home first), not a neutral "vs"', /MK Dons v Notts County/.test(r.text) && /Charlton Athletic v Derby County/.test(r.text) && !/MK Dons vs/.test(r.text), r.text.slice(0, 200))
-    await F.page.waitForFunction(() => /ESPN\)/.test(document.getElementById('panel-deep-cuts')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {})
+    await F.page.waitForFunction(() => /ESPN\)/.test(document.getElementById('panel-scout-pick')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {})
     const dcText = await F.page.evaluate(() => document.getElementById('panel-deep-cuts')?.innerText ?? '')
-    check('Deep Cuts offers a streaming-only EFL game on its table stakes, naming the club, its place and the line (ESPN)', /MK Dons v Notts County/.test(dcText) && /Notts County \(\d+(st|nd|rd|th), 15 pts\) is \d+ points? from the .* line/.test(dcText) && /\(ESPN\)/.test(dcText), dcText.slice(0, 600))
+    const scText = await F.page.evaluate(() => document.getElementById('panel-scout-pick')?.innerText ?? '')
+    // Since 2026-12-17 (owner: a game in a higher tier cannot be in a lower one) this game, the only one that qualifies on the slate, is SCOUT'S PICK and Deep Cuts does not repeat it.
+    check('a streaming-only EFL game on its table stakes is offered once: Scout\'s Pick names the club, its place and the line (ESPN), and Deep Cuts does not repeat it', /MK Dons v Notts County/.test(scText) && /Notts County \(\d+(st|nd|rd|th), 15 pts\) is \d+ points? from the .* line/.test(scText) && /\(ESPN\)/.test(scText) && !/MK Dons v Notts County/.test(dcText), JSON.stringify({ scout: scText.slice(0, 500), deep: dcText.slice(0, 300) }))
     check('Deep Cuts no longer files the EFL leagues under "Not placed in a window: unmodelled sport"', !/unmodelled sport/i.test(r.deepCuts), r.deepCuts.slice(0, 300))
     check('an EFL league card is tinted from the EFL registry (the three leagues had no colour rows)', r.cards.length === 3 && r.cards.every(c => c.tinted > 0), JSON.stringify(r.cards))
     await F.page.close()

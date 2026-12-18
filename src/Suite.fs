@@ -8336,6 +8336,73 @@ let private eflPalaceAliasRows () =
           "C Palace"
           "Palace" ]
 
+let private pickOrderRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let now = at "2026-11-28T12:00:00Z"
+    let odds (home: int) (away: int) : Odds =
+        { Source = "draftkings"; MoneylineHome = Some home; MoneylineAway = Some away; MoneylineDraw = None
+          CapturedAt = Some(at "2026-11-28T11:00:00Z"); RawCapturedAt = Some "2026-11-28T11:00:00Z"
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    // an NBA game on a LOCAL outlet (Gate 0 passes) whose market is the given moneylines (Gate E: the 47% to 53% band), kicking off at 14:30 ET on 2026-11-28 (the 2pm window)
+    let game (id: string) (home: int) (away: int) : Desk.Game =
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = Some(fieldDayAt (at "2026-11-28T19:30:00Z")); Home = id + " home"; Away = id + " away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = Some "MNMT2"; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-11-28T19:30:00Z"); RawStartTime = Some "2026-11-28T19:30:00Z"; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = Decoded(odds home away); ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    // s1 is exactly level (-110 / -110), s2 is inside the band but off level (-120 / +100), s3 further off but inside it (-122 / +102): the order Scout takes them in is s1, s2, s3
+    let s1, s2, s3 = game "s1" -110 -110, game "s2" -120 100, game "s3" -122 102
+    let games = [ s1; s2; s3 ]
+    let chosenId (excluded: Set<string>) =
+        match Scout.chooseScoutExcludingAtWith excluded Scout.noFeeds now games 0 with
+        | Scout.Chosen c -> Some c.Choice.Id
+        | _ -> None
+
+    // OWNER 2026-12-17: the order is Field's Pick, then Scout's Pick, then Deep Cuts; a game in a higher tier cannot be in a lower one.
+    [ Verify.check "Scout's Pick leaves out a game a higher tier has taken: with s1 (the level game) excluded it chooses s2; with nothing excluded it chooses s1"
+          (fun (excluded: Set<string>) -> chosenId excluded = Some "s2")
+          (Set.ofList [ "s1" ])
+          Set.empty
+
+      Verify.check "excluding every qualifier leaves NoneQualify: the excluded games are not candidates, so they are not counted as finished or held either"
+          (fun (excluded: Set<string>) ->
+              Scout.chooseScoutExcludingAtWith excluded Scout.noFeeds now games 0 = Scout.NoneQualify)
+          (Set.ofList [ "s1"; "s2"; "s3" ])
+          (Set.ofList [ "s1" ])
+
+      Verify.check "chooseScoutAtWith keeps its meaning: it is the choice with nothing excluded"
+          (fun (excluded: Set<string>) ->
+              Scout.chooseScoutAtWith Scout.noFeeds now games 0 = Scout.chooseScoutExcludingAtWith excluded Scout.noFeeds now games 0)
+          Set.empty
+          (Set.ofList [ "s1" ])
+
+      Verify.check "Deep Cuts: a game stays placed in its window but is not that window's choice when a higher tier took it (s1 excluded: the 2pm window chooses s2 and still holds all three games)"
+          (fun (excluded: Set<string>) ->
+              let b = DeepCuts.boardExcludingAtWith excluded Scout.noFeeds now "2026-11-28" games 0
+              let placed = b.Windows |> List.filter (fun r -> not r.Games.IsEmpty)
+              (match placed with
+               | [ r ] ->
+                   List.length r.Games = 3
+                   && (match r.Outcome with Scout.Chosen c -> c.Choice.Id = "s2" | _ -> false)
+               | _ -> false))
+          (Set.ofList [ "s1" ])
+          Set.empty
+
+      Verify.check "the three tiers are disjoint: Field's Pick took s1, Scout's Pick (s1 left out) takes s2, Deep Cuts (s1 and s2 left out) takes s3"
+          (fun (fieldId: string option) ->
+              let fieldExcluded = fieldId |> Option.toList |> Set.ofList
+              let scoutId =
+                  match Scout.chooseScoutExcludingAtWith fieldExcluded Scout.noFeeds now games 0 with
+                  | Scout.Chosen c -> Some c.Choice.Id
+                  | _ -> None
+              let deepExcluded = Set.union fieldExcluded (scoutId |> Option.toList |> Set.ofList)
+              let b = DeepCuts.boardExcludingAtWith deepExcluded Scout.noFeeds now "2026-11-28" games 0
+              let deepId = b.Windows |> List.tryPick (fun r -> match r.Outcome with Scout.Chosen c -> Some c.Choice.Id | _ -> None)
+              fieldId = Some "s1" && scoutId = Some "s2" && deepId = Some "s3")
+          (Some "s1")
+          None ]
+
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
     let day (iso: string) = (FieldDay.ofIso iso).Value
@@ -12508,6 +12575,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Sport-aware broadcast classification (owner ruling 2026-12-01, section 5)", sportAwareBroadcastRows ()
       "EFL listings: a highlight show is not a match airing", eflHighlightRows ()
       "EFL listings: the relay's spelling of Crystal Palace", eflPalaceAliasRows ()
+      "Pick order: Field's Pick, Scout's Pick, Deep Cuts (owner 2026-12-17)", pickOrderRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

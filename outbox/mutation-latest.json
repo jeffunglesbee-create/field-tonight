@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-17T22:52:18.633Z",
-  "shards": 4,
+  "generated_at": "2026-12-18T13:01:47.585Z",
+  "shards": 3,
   "ok": true,
   "tally": {
-    "CAUGHT": 1218
+    "CAUGHT": 1223
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1218 of 1218 mutations in the table",
+  "coverage": "checked 1223 of 1223 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -2973,19 +2973,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 46
-    },
-    {
-      "id": "tonight-deepcuts-unmodelled-called-non-contest",
-      "file": "src/DeepCuts.fs",
-      "claim": "DeepCuts reports an unmodelled sport as unmodelled sport, not as a non-contest",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "DeepCuts distinguishes an unmodelled sport from a modelled non-contest"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 48
     },
     {
       "id": "tonight-soccer-notstarted-is-unknown",
@@ -17295,6 +17282,92 @@
       "failingCount": 4,
       "restoredClean": true,
       "seconds": 75
+    },
+    {
+      "id": "tonight-scout-excluded-games-still-candidates",
+      "file": "src/Scout.fs",
+      "claim": "a game a higher tier took is not a candidate for Scout's Pick",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout's Pick leaves out a game a higher tier has taken: with s1 (the level game) excluded it chooses s2; with nothing excluded it chooses s1",
+        "excluding every qualifier leaves NoneQualify: the excluded games are not candidates, so they are not counted as finished or held either",
+        "chooseScoutAtWith keeps its meaning: it is the choice with nothing excluded",
+        "Deep Cuts: a game stays placed in its window but is not that window's choice when a higher tier took it (s1 excluded: the 2pm window chooses s2 and still holds all three games)",
+        "the three tiers are disjoint: Field's Pick took s1, Scout's Pick (s1 left out) takes s2, Deep Cuts (s1 and s2 left out) takes s3"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-scout-exclusion-inverted",
+      "file": "src/Scout.fs",
+      "claim": "only the excluded games are candidates when the exclusion is inverted",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scout's Pick leaves out a game a higher tier has taken: with s1 (the level game) excluded it chooses s2; with nothing excluded it chooses s1",
+        "excluding every qualifier leaves NoneQualify: the excluded games are not candidates, so they are not counted as finished or held either",
+        "Deep Cuts: a game stays placed in its window but is not that window's choice when a higher tier took it (s1 excluded: the 2pm window chooses s2 and still holds all three games)",
+        "the three tiers are disjoint: Field's Pick took s1, Scout's Pick (s1 left out) takes s2, Deep Cuts (s1 and s2 left out) takes s3"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-scout-at-with-excludes-something",
+      "file": "src/Scout.fs",
+      "claim": "chooseScoutAtWith is the choice with nothing excluded",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "chooseScoutAtWith keeps its meaning: it is the choice with nothing excluded"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 63
+    },
+    {
+      "id": "tonight-deepcuts-ignores-exclusion",
+      "file": "src/DeepCuts.fs",
+      "claim": "Deep Cuts leaves out the games higher tiers took",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Deep Cuts: a game stays placed in its window but is not that window's choice when a higher tier took it (s1 excluded: the 2pm window chooses s2 and still holds all three games)",
+        "the three tiers are disjoint: Field's Pick took s1, Scout's Pick (s1 left out) takes s2, Deep Cuts (s1 and s2 left out) takes s3"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 62
+    },
+    {
+      "id": "tonight-deepcuts-exclusion-unplaces-game",
+      "file": "src/DeepCuts.fs",
+      "claim": "an excluded game keeps its window: every game is in one window or named not placed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Deep Cuts: a game stays placed in its window but is not that window's choice when a higher tier took it (s1 excluded: the 2pm window chooses s2 and still holds all three games)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-deepcuts-unmodelled-called-non-contest",
+      "file": "src/DeepCuts.fs",
+      "claim": "DeepCuts reports an unmodelled sport as unmodelled sport, not as a non-contest",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "DeepCuts distinguishes an unmodelled sport from a modelled non-contest"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
     }
   ]
 }
