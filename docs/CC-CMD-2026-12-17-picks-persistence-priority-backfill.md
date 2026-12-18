@@ -73,3 +73,20 @@ Backfill: a past day CANNOT be recorded this way (the page drops finished games 
 
 Consequence for Part 3 (above): "saved" is satisfied for every day a run is made; reading a saved past-day pick back INTO the page is not built (it would mean the page fetching a GitHub raw file, a choice for the owner). The relay's Part 3 (compute and store on the relay) is superseded and not built; see the relay CC-CMD.
 
+---
+
+## Census and what it unblocks, 2026-12-18 (BUILD-ON-A: added here; searched `docs/` for MLB, golf and WNBA CC-CMDs first: none covers pick inputs)
+
+Owner, 2026-12-18: MLB (pulled into the jubilant-bassoon prototype), golf and WNBA "would factor in to picks made 5-1-26 to present". Measured on a runner (`outbox/picks-census-latest.json`, run 50346298905; `outbox/mlb-broadcast-probe-latest.json`, run 50346927422), written up in `outbox/cc-session-2026-12-18-pick-tier-and-saved-days.md`:
+
+1. **MLB is modelled and shown, but feeds no gate.** `Schedule.fs` pulls statsapi's schedule (records, probable pitchers, linescore, officials) for the Stats panel; Scout reads only the relay's `streams`. 159 reconstructed picks were MLB, on 71 days.
+2. **The missing MLB broadcast is part of why Scout's Pick was held, not most of it.** Of the 57 held days MLB had held games on 26 and was the only sport on 2; World Cup (26 days), WNBA (19), AFL (17), NBA (15) and NHL (14) were held on as many or more. My earlier "likely" reading was wrong in its weight.
+3. **The archive lacks MLB rows**: none before 2026-05-25, 41 of the 150 days to 9-27 have none, and on a sampled day (2026-06-20) statsapi lists 14 games and the archive 7.
+4. **statsapi does say what the archive leaves null**, for the sampled past dates: a TV broadcast for 7 of 7 (06-20) and 15 of 15 (07-04) games whose archive `streams` is null, with an `isNational` flag (e.g. "FS1 / FOX ONE", national). Its names are not the relay's (`"NBCSP"` against `"NBC Sports Phil"`, `"Twins.TV Presented by Progressive"` against `"Twins.TV"`, `"SportsNet Pittsburgh"`), so using them needs an exact name table (Rule 50) to Scout's registry. Golf: 125 games on 93 days, none with `streams`, and golf is not a two-sided contest. WNBA: 286 games on 104 days, 235 with `streams`.
+
+**Tasks, and what blocks each:**
+
+- **A. Fill MLB's missing broadcast in a second reconstruction (`pre-slate-v2`), beside v1, never over it.** Recommended shape: for each past MLB day whose archive `streams` is null, read statsapi on a runner and decide Gate 0 from `isNational` (a national TV broadcast disqualifies; regional-only passes), through an exact table of the regional names seen; **store only ids and gate names, never the broadcaster names** (they are a source's values; Rule 45 leaves the terms to a human, and v1 stored none). BLOCKED on one owner answer: is a derived verdict, with no source value stored, acceptable? If yes, buildable now (about 31 days affected: 27 with no streams on any MLB game, 4 on some).
+- **B. The other sports' broadcast gaps** (World Cup, WNBA, AFL, NBA, NHL) are the larger cause and live in the RELAY's archive (`streams` never written). That is a relay backfill, a second CC-CMD in `field-relay-nba` (Rule 87.4), not built here.
+- **C. New gates for MLB, WNBA and golf change what a pick is** and need the owner's ruling (Scout's order is the owner's). Recommendations, for a yes or no: MLB, a standings gate (a division or wild-card race within a stated number of games back, from `/mlb-stats/standings`, facts only); WNBA, a standings clash gate like the NBA's (ESPN's WNBA standings); golf, NOT a tier of the three but its own line (the leaderboard leader or a major's final round), because a leaderboard has no two sides. Any of them means old records are reconstructed again under the new rules, as new files.
+
