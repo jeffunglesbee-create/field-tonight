@@ -20,6 +20,17 @@ The recommendation I put to the owner said a national TV broadcast disqualifies 
 - Browser: render-check 400 of 400, with a new scenario that serves a v2 file for 2026-12-12 beside the repository's v1 file; breaking the order (v1 before v2) turned that row red (399 of 400), restored.
 - Gate 100% (15 of 15) before the commit.
 
+## The run (picks-reconstruct-v2, run 50362273352, commit 363b7c1, 2026-05-01 to 2026-12-17)
+
+Its own coverage lines: 231 past days asked; 200 had no MLB game without streams; **v2 written for 30 days**, kept 0, nothing fillable 1, failed 0. 295 MLB games without streams on the days that had any; **filled 292** (24 national, 268 regional); 3 unmatched to MLB's feed; 0 matched but without a TV broadcast; **124 MLB games MLB's feed lists that the archive lacks (counted, not added)**. `outbox/picks/reconstructed-v2/` holds 30 files; none names a broadcaster (grep for ESPN, FS1, MLB.TV, NBC, Sportsnet, YES, Apple, Peacock in them: none), every one says `pre-slate-v2`, none names a game twice.
+
+## What it changed against v1 (read from the 30 file pairs)
+
+- **Scout's Pick: 20 of the 30 days went from "held on broadcast" to a chosen game.** 10 days did not change. No day went from "none qualify" to chosen, and no day's Scout's Pick moved from one chosen game to another.
+- Deep Cuts: the window choices changed on 14 days.
+- Against the census: MLB had held games on 26 of the 57 held days; filling resolved 20 of those 26. The census line "the only sport with held games on 2" described days where no other sport was held; it did not mean a fill resolves only 2. A filled MLB game that qualifies can be chosen on a day other sports are still held, which is what happened on 18 more days. So the missing MLB broadcast was part of the cause on 26 days, and fixing it resolves 20 of them, 35% of the 57 held days (57 stays the v1 number; v2 does not replace it).
+- Days before 2026-05-25 have no MLB rows in the archive, so there was nothing to fill; the archive's missing MLB games (124 in the MLB feed on these days) are not recoverable by a fill.
+
 ## Not verified here
 
-The runner result (statsapi and the relay are unreachable from this sandbox): see the section below once the run lands. The deployed page showing a v2 day: `picks-saved-view-probe.yml` after the deploy.
+The deployed page showing a v2 day: `picks-saved-view-probe.yml` once the deploy of 363b7c1 lands.
