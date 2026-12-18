@@ -43,6 +43,12 @@ export const tiersFrom = exp => {
   return m
 }
 
+/** Today in ET, YYYY-MM-DD. */
+export const etToday = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+
+/** The page shows SAVED picks only for a day that is over; today and later it computes live, so the saved file is not what it shows. Pure. */
+export const isPastDay = (day, today) => day < today
+
 /** The verdict for one day. `page`: { scoutId, note, deep: { window: id|null }, cardIds: [...], chips: { id: text } }. Pure. Returns { verdict, problems[], chipsExpected, chipsSeen, offSlate[] }. */
 export const judgeDay = (exp, page) => {
   const problems = []
@@ -67,9 +73,10 @@ export const judgeDay = (exp, page) => {
 
 /** The run's verdict over the days: PASS when every day MATCHes and some day showed a chip; NAMED when all match but no chip was ever on a card; FAIL otherwise. Pure. */
 export const verdictOf = days => {
-  if (days.length === 0) return 'FAIL'
-  if (days.some(d => d.verdict !== 'MATCH')) return 'FAIL'
-  return days.some(d => d.chipsSeen > 0) ? 'PASS' : 'NAMED'
+  const judged = days.filter(d => d.verdict !== 'NOT-PAST')
+  if (judged.length === 0) return 'FAIL'
+  if (judged.some(d => d.verdict !== 'MATCH')) return 'FAIL'
+  return judged.some(d => d.chipsSeen > 0) ? 'PASS' : 'NAMED'
 }
 
 const selfTest = () => {
@@ -101,11 +108,17 @@ const selfTest = () => {
   eq('every day matching with no chip anywhere is NAMED', verdictOf([{ verdict: 'MATCH', chipsSeen: 0 }]), 'NAMED')
   eq('one mismatching day is FAIL', verdictOf([{ verdict: 'MATCH', chipsSeen: 2 }, { verdict: 'MISMATCH', chipsSeen: 0 }]), 'FAIL')
   eq('no day is FAIL', verdictOf([]), 'FAIL')
+  eq('a day that is not past is not judged: the rest decide', verdictOf([{ verdict: 'NOT-PAST', chipsSeen: 0 }, { verdict: 'MATCH', chipsSeen: 1 }]), 'PASS')
+  eq('a run with only days that are not past is FAIL (nothing was read)', verdictOf([{ verdict: 'NOT-PAST', chipsSeen: 0 }]), 'FAIL')
+  eq('yesterday is past', isPastDay('2026-12-17', '2026-12-18'), true)
+  eq('today is not past', isPastDay('2026-12-18', '2026-12-18'), false)
+  eq('the ET day of 2026-12-19T03:00Z is the 18th', etToday(new Date('2026-12-19T03:00:00Z')), '2026-12-18')
   // Rule 90: wrong expectations must be refused, or this self-test cannot fail.
   const wrong = []
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name) }
   refuse('a wrong scout matching', judgeDay(exp, { ...good, scoutId: 'Q' }).verdict, 'MATCH')
   refuse('no day passing', verdictOf([]), 'PASS')
+  refuse('today past', isPastDay('2026-12-18', '2026-12-18'), true)
   refuse('a no-chip run passing', verdictOf([{ verdict: 'MATCH', chipsSeen: 0 }]), 'PASS')
   if (wrong.length) bad.push(`expectations that should have been refused were not: ${wrong.join('; ')}`)
   if (bad.length) { console.error('picks-saved-view-probe self-test FAILED:\n  ' + bad.join('\n  ')); process.exit(1) }
@@ -122,7 +135,8 @@ const savedFile = day => {
 /** The default days: the recorded day(s), two reconstructed days far apart (June and December), and the first reconstructed day whose Scout's Pick is empty, so an empty panel is read too. */
 const defaultDays = () => {
   const dir = 'outbox/picks/reconstructed'
-  const recorded = readdirSync('outbox/picks').filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).sort()
+  const today = etToday()
+  const recorded = readdirSync('outbox/picks').filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).filter(d => isPastDay(d, today)).sort()
   const recon = existsSync(dir) ? readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).sort() : []
   const emptyScout = recon.find(d => JSON.parse(readFileSync(`${dir}/${d}.json`, 'utf8')).scout?.gameId === null && JSON.parse(readFileSync(`${dir}/${d}.json`, 'utf8')).inputs?.games > 0)
   return [...new Set([...recorded.slice(0, 1), '2026-06-15', '2026-12-12', emptyScout].filter(Boolean))]
@@ -137,6 +151,7 @@ const run = async () => {
   try {
     const version = await (await fetch(`${SITE}/version.txt`)).text().then(s => s.trim()).catch(() => null)
     for (const day of days) {
+      if (!isPastDay(day, etToday())) { results.push({ day, verdict: 'NOT-PAST', problems: [], chipsExpected: 0, chipsSeen: 0, offSlate: [], note: 'today or later: the page computes it live, so the saved file is not what it shows; not judged' }); continue }
       const saved = savedFile(day)
       const exp = saved ? expectedFrom(saved.kind, saved.json) : null
       if (!exp) { results.push({ day, verdict: 'MISMATCH', problems: [saved ? 'the saved file is not in a shape this probe reads' : 'no saved file for the day in this checkout'], chipsExpected: 0, chipsSeen: 0, offSlate: [] }); continue }
@@ -160,7 +175,7 @@ const run = async () => {
     }
   } finally { await browser.close() }
   const verdict = verdictOf(results)
-  const record = { verdict, site: SITE, coverage: `${results.length} past day(s) read on the deployed page; chips seen on ${results.filter(r => r.chipsSeen > 0).length} of them`, days: results, readOnly: 'nothing under outbox/picks/ is written by this probe' }
+  const record = { verdict, site: SITE, coverage: `${results.filter(r => r.verdict !== 'NOT-PAST').length} past day(s) read on the deployed page (${results.filter(r => r.verdict === 'NOT-PAST').length} not judged: not yet past); chips seen on ${results.filter(r => r.chipsSeen > 0).length} of them; the RECORDED read-back is exercised only when a recorded day is past (${results.some(r => r.saved === 'recorded') ? 'it was' : 'it was not, this run'})`, days: results, readOnly: 'nothing under outbox/picks/ is written by this probe' }
   writeFileSync('outbox/picks-saved-view-probe-latest.json', JSON.stringify(record, null, 1) + '\n')
   for (const r of results) console.log(`${r.verdict}  ${r.day} (${r.saved ?? 'no file'}): ${r.cards ?? 0} cards, chips ${r.chipsSeen}/${r.chipsExpected} expected, ${r.offSlate?.length ?? 0} named game(s) off the slate${r.problems.length ? ' :: ' + r.problems.slice(0, 3).join(' | ') : ''}`)
   console.log(`coverage: ${record.coverage}`)

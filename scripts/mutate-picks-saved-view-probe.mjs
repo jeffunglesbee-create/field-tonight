@@ -22,9 +22,12 @@ const MUTANTS = [
   ['a missing chip tolerated', "if ((page.chips?.[id] ?? null) !== text) problems.push(", "if (false) problems.push("],
   ['an unjustified chip tolerated', "if (text && !tiers.has(id)) problems.push(", "if (false) problems.push("],
   ['an off-slate game made a fail', "if (!onSlate.has(id)) continue\n", ""],
-  ['a mismatch not a FAIL', "if (days.some(d => d.verdict !== 'MATCH')) return 'FAIL'", ""],
-  ['a run with no chip a PASS', "return days.some(d => d.chipsSeen > 0) ? 'PASS' : 'NAMED'", "return 'PASS'"],
-  ['no day a PASS', "if (days.length === 0) return 'FAIL'", ""],
+  ['a mismatch not a FAIL', "if (judged.some(d => d.verdict !== 'MATCH')) return 'FAIL'", ""],
+  ['a run with no chip a PASS', "return judged.some(d => d.chipsSeen > 0) ? 'PASS' : 'NAMED'", "return 'PASS'"],
+  ['no day a PASS', "if (judged.length === 0) return 'FAIL'", ""],
+  ['a day that is not past judged', "const judged = days.filter(d => d.verdict !== 'NOT-PAST')", "const judged = days"],
+  ['today counted as past', "export const isPastDay = (day, today) => day < today", "export const isPastDay = (day, today) => day <= today"],
+  ['the ET day read in UTC', "timeZone: 'America/New_York'", "timeZone: 'UTC'"],
 ]
 let caught = 0
 const problems = []
