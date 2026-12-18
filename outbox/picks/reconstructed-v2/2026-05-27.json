@@ -1,0 +1,118 @@
+{
+ "day": "2026-05-27",
+ "method": "pre-slate-v2",
+ "reconstructed": true,
+ "asOf": "2026-05-27T10:00:00Z",
+ "builtAt": "2026-12-18T18:37:29.444Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": "2026-05-27-mlb-texas-housto",
+  "outcome": "chosen",
+  "gates": [
+   "Gate A — series context"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "2026-05-27-mlb-losan-colora",
+   "2026-05-27-mlb-toront-miami",
+   "2026-05-27-mlb-clevel-washin",
+   "2026-05-27-mlb-milwau-stlo",
+   "2026-05-27-mlb-athlet-seattl",
+   "2026-05-27-mlb-sanfr-arizon",
+   "2026-05-27-mlb-sandi-philad",
+   "2026-05-27-mlb-baltim-tampa",
+   "2026-05-27-mlb-detroi-losan",
+   "2026-05-27-mlb-pittsb-chicag",
+   "2026-05-27-mlb-boston-atlant",
+   "2026-05-27-mlb-newyo-cincin",
+   "2026-05-27-mlb-kansas-newyo",
+   "2026-05-27-mlb-chicag-minnes"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "2026-05-27-mlb-baltim-tampa",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "2026-05-27-mlb-detroi-losan",
+     "2026-05-27-mlb-pittsb-chicag",
+     "2026-05-27-mlb-boston-atlant",
+     "2026-05-27-mlb-newyo-cincin",
+     "2026-05-27-mlb-kansas-newyo",
+     "2026-05-27-mlb-chicag-minnes"
+    ]
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "2026-05-27-mlb-losan-colora",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 19,
+  "seriesEntries": 2
+ },
+ "duplicates": [],
+ "broadcastFill": {
+  "2026-05-27-mlb-texas-housto": "regional",
+  "2026-05-27-mlb-losan-colora": "regional",
+  "2026-05-27-mlb-toront-miami": "regional",
+  "2026-05-27-mlb-clevel-washin": "regional",
+  "2026-05-27-mlb-milwau-stlo": "regional",
+  "2026-05-27-mlb-athlet-seattl": "regional",
+  "2026-05-27-mlb-sanfr-arizon": "regional",
+  "2026-05-27-mlb-sandi-philad": "regional",
+  "2026-05-27-mlb-baltim-tampa": "regional",
+  "2026-05-27-mlb-detroi-losan": "regional",
+  "2026-05-27-mlb-pittsb-chicag": "regional",
+  "2026-05-27-mlb-boston-atlant": "regional",
+  "2026-05-27-mlb-newyo-cincin": "regional",
+  "2026-05-27-mlb-kansas-newyo": "regional",
+  "2026-05-27-mlb-chicag-minnes": "regional"
+ },
+ "filled": 15,
+ "fillSource": "MLB's schedule feed: a game whose TV broadcasts are all flagged national is national; one with any TV broadcast not flagged national is regional. Only the verdict is kept, never a broadcaster's name."
+}

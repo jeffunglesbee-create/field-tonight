@@ -1,0 +1,90 @@
+{
+ "day": "2026-06-02",
+ "method": "pre-slate-v2",
+ "reconstructed": true,
+ "asOf": "2026-06-02T10:00:00Z",
+ "builtAt": "2026-12-18T18:37:31.942Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": "mlb_2026-06-02_washington_miamimarli",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the coin-flip market nearest to even",
+  "levelWith": [
+   "mlb_2026-06-02_atlantabra_torontoblu",
+   "mlb_2026-06-02_minnesotat_chicagowhi"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "mlb_2026-06-02_atlantabra_torontoblu",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": [
+     "mlb_2026-06-02_minnesotat_chicagowhi"
+    ]
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 12,
+  "seriesEntries": 0
+ },
+ "duplicates": [],
+ "broadcastFill": {
+  "mlb_2026-06-02_tampabayra_detroittig": "regional",
+  "mlb_2026-06-02_bostonreds_baltimoreo": "regional",
+  "mlb_2026-06-02_washington_miamimarli": "regional",
+  "mlb_2026-06-02_newyorkyan_clevelandg": "regional",
+  "mlb_2026-06-02_cincinnati_kansascity": "regional",
+  "mlb_2026-06-02_atlantabra_torontoblu": "regional",
+  "mlb_2026-06-02_minnesotat_chicagowhi": "regional",
+  "mlb_2026-06-02_milwaukeeb_sanfrancis": "regional",
+  "mlb_2026-06-02_st.louisca_texasrange": "regional"
+ },
+ "filled": 9,
+ "fillSource": "MLB's schedule feed: a game whose TV broadcasts are all flagged national is national; one with any TV broadcast not flagged national is regional. Only the verdict is kept, never a broadcaster's name."
+}
