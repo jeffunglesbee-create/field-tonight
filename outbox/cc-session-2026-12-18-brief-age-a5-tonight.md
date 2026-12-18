@@ -139,4 +139,26 @@ have `43074a2` behind it (GitHub's compare API says `ahead` or `identical`).
 - A dry run is the local build, not the deployed page: the deployed read is the runner's (below).
 
 **Not verified, and what unblocks it (Rule 74).** The deployed read itself. Blocked by: the dispatch. Verify: `outbox/tonight-brief-asof-probe-latest.json` on `main` with
-`verdict` PASS, `siteVersion` having `43074a2` behind it, and `tally` showing LABEL-OK on `flip`, `edition-reader` and `dossier`. The run's id and verdict are appended below.
+`verdict` PASS, `siteVersion` having `43074a2` behind it, and `tally` showing LABEL-OK on `flip`, `edition-reader` and `dossier`. Result below.
+
+**Result: the deployed read, run 50355662884 (`tonight-brief-asof-probe`, dispatched once, on `3f0075c`, 2026-12-18T18:01Z): verdict PASS.** All steps green, including the probe's
+self-test and its 44 breaks on the runner and the step that checks the deployed build carries `43074a2` (`siteVersion` `5bc5f4b`, GitHub's compare says `ahead`). The record is
+`outbox/tonight-brief-asof-probe-latest.json` (committed by the run as `720c40e`). 0 page errors, 0 wrong rows, 0 malformed labels (every label matches `^as of \d{1,2}:\d\d (AM|PM) ET$`).
+
+| surface | labelled right | plain right | wrong |
+|---|---|---|---|
+| flip card (60 cards with a brief, two days) | 32 | 28 | 0 |
+| Edition reader (60 rows) | 32 | 28 | 0 |
+| Edition lead story (one per day) | 1 | 1 | 0 |
+| Dossier overview (one labelled and one control per day) | 2 | 2 | 0 |
+
+Per day on the flip card: 2026-12-17 has 32 cards with a brief, 7 labelled (all 7 are finished games whose only brief is a stale `game_live`; the other 25 show a recap, which is not
+labelled and was judged plain right). 2026-12-18 has 28 cards with a brief, 25 labelled. Examples read off the deployed page: `NHL_2026-12-17_e401892953` lead story `as of 9:47 PM ET`;
+`NBA_2026-12-18_e401910133` on the flip card, the Edition reader and the Dossier, `as of 12:31 PM ET`, written `2026-12-18 17:31:05`.
+
+**What the 2026-12-18 labels are on, measured on the same manifest and the relay's start times:** of the 25 labelled flip cards, 24 are games that had not started at the probe's clock
+(18:01Z) and 1 started a minute earlier (`NHL_2026-12-18_e401891810`, 18:00Z); none is finalized. The label is correct by the rule (the prose was last written at the time shown and a tick
+has passed) and it reads oddly on a pre-start card, because the relay types those briefs `game_live`. Not changed here; the owner decides whether a pre-start brief should say it.
+
+**Not covered by this read (as the manifest's own coverage line says):** which brief the page chose for a game, any other day, another browser, a phone viewport, the Dossier of every
+game. The A5 "Not verified" item is closed for the deployed `field-tonight` page; `jubilant-bassoon` was not asked and not built.
