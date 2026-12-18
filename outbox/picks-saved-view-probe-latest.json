@@ -1,0 +1,50 @@
+{
+ "verdict": "FAIL",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "coverage": "4 past day(s) read on the deployed page; chips seen on 2 of them",
+ "days": [
+  {
+   "day": "2026-12-18",
+   "saved": "recorded",
+   "cards": 55,
+   "verdict": "MISMATCH",
+   "problems": [
+    "the panel's note does not say \"recorded\": \"\""
+   ],
+   "chipsExpected": 5,
+   "chipsSeen": 5,
+   "offSlate": []
+  },
+  {
+   "day": "2026-06-15",
+   "saved": "reconstructed",
+   "cards": 5,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 0,
+   "chipsSeen": 0,
+   "offSlate": []
+  },
+  {
+   "day": "2026-12-12",
+   "saved": "reconstructed",
+   "cards": 140,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 5,
+   "chipsSeen": 5,
+   "offSlate": []
+  },
+  {
+   "day": "2026-05-01",
+   "saved": "reconstructed",
+   "cards": 2,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 0,
+   "chipsSeen": 0,
+   "offSlate": []
+  }
+ ],
+ "readOnly": "nothing under outbox/picks/ is written by this probe"
+}
