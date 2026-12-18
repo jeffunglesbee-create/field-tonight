@@ -1,0 +1,34 @@
+# Does MLB's own schedule feed (statsapi, `hydrate=broadcasts(all),team`) say what the relay's archive leaves null (`streams` on an MLB game) for a past date? (scripts/mlb-broadcast-probe.mjs) Read on a
+# runner: the authoring sandbox cannot reach statsapi.mlb.com or *.workers.dev. Written 2026-12-18 after the archive census found the missing MLB broadcast part of why Scout's Pick was held on 26 of 57 reconstructed
+# days. SHAPES AND BROADCASTER NAMES ONLY. Dispatch only. Output: outbox/mlb-broadcast-probe-latest.json. outbox/** costs no verify run.
+name: mlb-broadcast-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/mlb-broadcast-probe.mjs --self-test
+      - name: Read both feeds
+        id: probe
+        continue-on-error: true
+        run: node scripts/mlb-broadcast-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: MLB's schedule broadcasts beside the archive's streams" "" "outbox/mlb-broadcast-probe-latest.json"
+      - name: The result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "mlb-broadcast-probe could not read a feed: see the step summary"
+          exit 1
