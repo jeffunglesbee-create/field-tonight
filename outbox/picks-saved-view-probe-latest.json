@@ -1,20 +1,8 @@
 {
- "verdict": "FAIL",
+ "verdict": "PASS",
  "site": "https://field-tonight.jeffunglesbee.workers.dev",
- "coverage": "4 past day(s) read on the deployed page; chips seen on 2 of them",
+ "coverage": "3 past day(s) read on the deployed page (0 not judged: not yet past); chips seen on 1 of them; the RECORDED read-back is exercised only when a recorded day is past (it was not, this run)",
  "days": [
-  {
-   "day": "2026-12-18",
-   "saved": "recorded",
-   "cards": 55,
-   "verdict": "MISMATCH",
-   "problems": [
-    "the panel's note does not say \"recorded\": \"\""
-   ],
-   "chipsExpected": 5,
-   "chipsSeen": 5,
-   "offSlate": []
-  },
   {
    "day": "2026-06-15",
    "saved": "reconstructed",
