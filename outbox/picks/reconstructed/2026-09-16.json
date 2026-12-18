@@ -1,0 +1,100 @@
+{
+ "day": "2026-09-16",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-09-16T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:42.906Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-09-16_e401914282",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-09-16_e401914258",
+   "EFL Cup_2026-09-16_e401914261",
+   "UEFA Europa League_2026-09-16_e401915594",
+   "UEFA Europa League_2026-09-16_e401915590",
+   "UEFA Europa League_2026-09-16_e401915587",
+   "UEFA Europa League_2026-09-16_e401915589",
+   "UEFA Europa League_2026-09-16_e401915588",
+   "UEFA Europa League_2026-09-16_e401915593",
+   "UEFA Europa League_2026-09-16_e401915592"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "UEFA Europa League_2026-09-16_e401915594",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "EFL Cup_2026-09-16_e401914258",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "EFL Cup_2026-09-16_e401914261",
+     "UEFA Europa League_2026-09-16_e401915590",
+     "UEFA Europa League_2026-09-16_e401915587",
+     "UEFA Europa League_2026-09-16_e401915589",
+     "UEFA Europa League_2026-09-16_e401915588",
+     "UEFA Europa League_2026-09-16_e401915593",
+     "UEFA Europa League_2026-09-16_e401915592"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "MLB_2026-09-16_e401816966",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 35,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

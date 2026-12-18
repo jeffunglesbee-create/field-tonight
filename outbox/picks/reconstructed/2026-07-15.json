@@ -1,0 +1,62 @@
+{
+ "day": "2026-07-15",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-07-15T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:16.432Z",
+ "field": {
+  "gameId": "FIFA World Cup 2026_2026-07-15_england_argentina",
+  "note": "Field's Pick as the relay stored it for the day"
+ },
+ "scout": {
+  "gameId": null,
+  "outcome": "none-qualify"
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 6,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

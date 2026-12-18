@@ -1,0 +1,93 @@
+{
+ "day": "2026-08-16",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-08-16T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:29.793Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "MLB_2026-08-16_tigers_whitesox",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the coin-flip market nearest to even",
+  "levelWith": []
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "MLB_2026-08-16_guardians_padres",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": [
+     "MLB_2026-08-16_twins_phillies"
+    ]
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "MLB_2026-08-16_angels_royals",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 36,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

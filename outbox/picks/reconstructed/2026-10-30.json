@@ -1,0 +1,102 @@
+{
+ "day": "2026-10-30",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-10-30T10:00:00Z",
+ "builtAt": "2026-12-18T16:03:00.695Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "NBA_2026-10-30_e401909277",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes",
+   "Gate E — coin-flip market"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "NBA_2026-10-30_e401909278",
+   "NBA_2026-10-30_e401909279",
+   "NBA_2026-10-30_e401909281",
+   "NBA_2026-10-30_e401909282",
+   "NBA_2026-10-30_e401909283",
+   "NBA_2026-10-30_e401909284",
+   "NBA_2026-10-30_e401909286"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "Ligue 1_2026-10-30_e401876416",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "Ligue 1_2026-10-30_e401876420",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "NBA_2026-10-30_e401909278",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "NBA_2026-10-30_e401909279",
+     "NBA_2026-10-30_e401909281",
+     "NBA_2026-10-30_e401909282",
+     "NBA_2026-10-30_e401909283",
+     "NBA_2026-10-30_e401909284"
+    ]
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "NBA_2026-10-30_e401909286",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 25,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

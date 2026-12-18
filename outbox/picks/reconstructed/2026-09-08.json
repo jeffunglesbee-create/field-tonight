@@ -1,0 +1,103 @@
+{
+ "day": "2026-09-08",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-09-08T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:39.292Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-09-08_e401914267",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-09-08_e401914259",
+   "EFL Cup_2026-09-08_e401914255",
+   "UEFA Champions League_2026-09-08_e401915452",
+   "UEFA Champions League_2026-09-08_e401915425",
+   "UEFA Champions League_2026-09-08_e401915450",
+   "UEFA Champions League_2026-09-08_e401915451"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "UEFA Champions League_2026-09-08_e401915452",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "EFL Cup_2026-09-08_e401914259",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "EFL Cup_2026-09-08_e401914255",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Champions League_2026-09-08_e401915425",
+     "UEFA Champions League_2026-09-08_e401915450",
+     "UEFA Champions League_2026-09-08_e401915451"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "MLB_2026-09-08_e401816859",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "MLB_2026-09-08_e401816864",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 34,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}
