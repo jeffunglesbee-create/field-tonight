@@ -656,6 +656,12 @@
     font-size: .74rem; padding: .2rem .5rem; border-radius: 999px;
     background: var(--card2); border: 1px solid var(--edge-strong); color: var(--text);
   }
+  /* Which pick tier a game is on (card and Dossier): the same pill as a reason, so it reads as a fact about the game, not a banner. One tier per game. */
+  .pick-tier-chip {
+    display: inline-block; font-size: .72rem; padding: .15rem .5rem; margin: .2rem 0; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--edge-strong); color: var(--text); text-transform: uppercase; letter-spacing: .06em;
+  }
+  .pick-saved-note { font-size: .8rem; margin-top: .4rem; opacity: .8; }
   .pick-brief { font-size: .88rem; margin-top: .6rem; opacity: .85; }
   /* NO ROW SEPARATORS ANYWHERE BELOW. `.pick-chaser`, `.gate`, `.pk-row` and
      `.briefs-stat` each carried `border-bottom: 1px solid var(--edge)`, which

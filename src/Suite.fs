@@ -8462,6 +8462,80 @@ let private picksReconstructRows () =
           [ "a"; "b"; "a" ]
           [ "a"; "b"; "c" ] ]
 
+let private pickTierRows () =
+    // OWNER 2026-12-18: a game's chip states which pick tier it is on; OWNER 2026-12-17: the order is Field's Pick, Scout's Pick, Deep Cuts, one tier per game.
+    let tierText (m: Map<string, PickTier.PickTier>) (id: string) = Map.tryFind id m |> Option.map PickTier.label
+    let recorded () = PicksArchive.decodeRecorded (Fixtures.picksRecorded ()) |> Result.defaultWith failwith
+    let reconstructed () = PicksArchive.decodeReconstructed (Fixtures.picksReconstructed ()) |> Result.defaultWith failwith
+
+    [ Verify.check "the chip words: Field's Pick, Scout's Pick, and Deep Cut with its window"
+          (fun (t: PickTier.PickTier, want: string) -> PickTier.label t = want)
+          (PickTier.DeepCut "2pm", "Deep Cut · 2pm")
+          (PickTier.ScoutPick, "Field's Pick")
+
+      Verify.check "assign gives each named game its tier: Field's, Scout's and a window's choice; a game no tier names has none"
+          (fun (id: string, want: string option) ->
+              let m = PickTier.assign (Some "a") (Some "b") [ "2pm", "c" ]
+              tierText m id = want)
+          ("c", Some "Deep Cut · 2pm")
+          ("c", Some "Scout's Pick")
+
+      Verify.check "a game no tier names has no tier"
+          (fun (id: string, want: string option) -> tierText (PickTier.assign (Some "a") (Some "b") [ "2pm", "c" ]) id = want)
+          ("z", None)
+          ("a", None)
+
+      Verify.check "a game named by two tiers has the HIGHER one, whatever order they arrive in (one tier per game)"
+          (fun (fieldId: string option, scoutId: string option) ->
+              let m = PickTier.assign fieldId scoutId [ "2pm", "x" ]
+              tierText m "x" = Some "Field's Pick")
+          (Some "x", Some "x")
+          (None, Some "x")
+
+      Verify.check "the same game as Scout's Pick and a Deep Cut is Scout's Pick, never both"
+          (fun (scoutId: string option) -> tierText (PickTier.assign None scoutId [ "2pm", "x" ]) "x" = Some "Scout's Pick")
+          (Some "x")
+          None
+
+      Verify.check "a window id is read as the label the page prints, and an id this build does not know stays as it is"
+          (fun (id: string, want: string) -> PickTier.windowLabel id = want)
+          ("w1400", "2pm")
+          ("w1400", "w1400")
+
+      Verify.check "REAL (the recorded day 2026-12-18, the first record of the file): Field's Pick passed, Scout's Pick is the NBA game e401910135, Deep Cuts chose four windows and left the 10pm one empty"
+          (fun (a: PicksArchive.Archived) ->
+              a.Kind = PicksArchive.Recorded && a.Day = "2026-12-18" && a.Field = None && a.Scout = Some "NBA_2026-12-18_e401910135"
+              && a.Deep |> List.choose snd |> List.length = 4 && (a.Deep |> List.tryFind (fun (w, _) -> w = "w2200") |> Option.bind snd) = None)
+          (recorded ())
+          (reconstructed ())
+
+      Verify.check "REAL (the reconstructed day 2026-12-12): Kind Reconstructed, the three unavailable feeds named, Scout's Pick the NBA game e401910091, the 7:30am window an EFL Championship game"
+          (fun (a: PicksArchive.Archived) ->
+              a.Kind = PicksArchive.Reconstructed && a.FeedsUnavailable.Length = 3 && a.Scout = Some "NBA_2026-12-12_e401910091"
+              && (a.Deep |> List.tryFind (fun (w, _) -> w = "w0730") |> Option.bind snd) = Some "EFL Championship_2026-12-12_e401880091")
+          (reconstructed ())
+          (recorded ())
+
+      Verify.check "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+          (fun (a: PicksArchive.Archived) ->
+              let m = PicksArchive.tiersOf a
+              m.Count = 5 && tierText m "NBA_2026-12-18_e401910135" = Some "Scout's Pick" && tierText m "Serie A_2026-12-18_e401874996" = Some "Deep Cut · 2pm")
+          (recorded ())
+          (reconstructed ())
+
+      Verify.check "a recorded day's file with two records is read as its FIRST (the pre-slate one a later run never replaces), not the latest"
+          (fun (json: string) ->
+              match PicksArchive.decodeRecorded json with
+              | Ok a -> a.Scout = Some "early"
+              | Error _ -> false)
+          (sprintf """{"day":"d","records":[{"day":"d","capturedAt":"t1","field":{"gameId":null},"scout":{"gameId":"early"},"deep":[]},{"day":"d","capturedAt":"t2","field":{"gameId":null},"scout":{"gameId":"late"},"deep":[]}]}""")
+          (sprintf """{"day":"d","records":[{"day":"d","capturedAt":"t2","field":{"gameId":null},"scout":{"gameId":"late"},"deep":[]},{"day":"d","capturedAt":"t1","field":{"gameId":null},"scout":{"gameId":"early"},"deep":[]}]}""")
+
+      Verify.check "a body that is not a saved day is an error, not an empty day"
+          (fun (body: string) -> Result.isError (PicksArchive.decodeRecorded body) && Result.isError (PicksArchive.decodeReconstructed body))
+          "<html>404</html>"
+          (Fixtures.picksRecorded ()) ]
+
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
     let day (iso: string) = (FieldDay.ofIso iso).Value
@@ -12636,6 +12710,7 @@ let groups () : (string * Verify.Sealed list) list =
       "EFL listings: the relay's spelling of Crystal Palace", eflPalaceAliasRows ()
       "Pick order: Field's Pick, Scout's Pick, Deep Cuts (owner 2026-12-17)", pickOrderRows ()
       "Picks reconstructed for a past day (owner 2026-12-18)", picksReconstructRows ()
+      "Pick tiers and saved picks (owner 2026-12-18)", pickTierRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

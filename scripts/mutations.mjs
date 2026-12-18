@@ -10802,5 +10802,68 @@ export const MUTATIONS = [
   "replace": "List.filter (fun (_, n) -> n > 0) |> List.map fst",
   "caughtBy": "duplicates names a game ids more than once",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-field-loses-to-scout",
+  "file": "src/PickTier.fs",
+  "claim": "a game named by two tiers has the higher one",
+  "find": "    match fieldId with\n    | Some id -> Map.add id FieldPick m\n    | None -> m",
+  "replace": "    m",
+  "caughtBy": "a game named by two tiers has the HIGHER one",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-scout-loses-to-deep",
+  "file": "src/PickTier.fs",
+  "claim": "a game that is Scout's Pick and a Deep Cut is Scout's Pick",
+  "find": "    let m = match scoutId with Some id -> Map.add id ScoutPick m | None -> m\n",
+  "replace": "    let m = m\n",
+  "caughtBy": "the same game as Scout's Pick and a Deep Cut is Scout's Pick",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-deep-without-window",
+  "file": "src/PickTier.fs",
+  "claim": "a Deep Cut chip names its window",
+  "find": "    | DeepCut w -> \"Deep Cut · \" + w",
+  "replace": "    | DeepCut _ -> \"Deep Cut\"",
+  "caughtBy": "the chip words",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-window-label-lost",
+  "file": "src/PickTier.fs",
+  "claim": "a window id is read as the label the page prints",
+  "find": "|> Option.map (fun w -> w.Label) |> Option.defaultValue windowId",
+  "replace": "|> Option.map (fun w -> w.Id) |> Option.defaultValue windowId",
+  "caughtBy": "a window id is read as the label the page prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-recorded-reads-last-record",
+  "file": "src/PicksArchive.fs",
+  "claim": "the pre-slate record is the first one of a recorded day, which a later run never replaces",
+  "find": "Decode.index 0 record",
+  "replace": "Decode.index 1 record",
+  "caughtBy": "a recorded day's file with two records is read as its FIRST",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-reconstructed-reads-recorded-kind",
+  "file": "src/PicksArchive.fs",
+  "claim": "a reconstruction is labelled as one",
+  "find": "{ Kind = Reconstructed",
+  "replace": "{ Kind = Recorded",
+  "caughtBy": "REAL (the reconstructed day 2026-12-12): Kind Reconstructed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-empty-window-dropped-wrongly",
+  "file": "src/PicksArchive.fs",
+  "claim": "a window that chose nothing has no tier",
+  "find": "match id with Some g -> yield PickTier.windowLabel w, g | None -> ()",
+  "replace": "match id with Some g -> yield PickTier.windowLabel w, g | None -> yield PickTier.windowLabel w, \"\"",
+  "caughtBy": "a saved day's tiers name every game once",
+  "origin": "field-tonight"
  }
 ]

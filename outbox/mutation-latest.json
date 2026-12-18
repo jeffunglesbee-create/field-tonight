@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-18T14:34:01.706Z",
-  "shards": 2,
+  "generated_at": "2026-12-18T15:40:01.468Z",
+  "shards": 3,
   "ok": true,
   "tally": {
-    "CAUGHT": 1231
+    "CAUGHT": 1238
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1231 of 1231 mutations in the table",
+  "coverage": "checked 1238 of 1238 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -17476,6 +17476,102 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 61
+    },
+    {
+      "id": "tonight-picktier-field-loses-to-scout",
+      "file": "src/PickTier.fs",
+      "claim": "a game named by two tiers has the higher one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a game no tier names has no tier",
+        "a game named by two tiers has the HIGHER one, whatever order they arrive in (one tier per game)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 63
+    },
+    {
+      "id": "tonight-picktier-scout-loses-to-deep",
+      "file": "src/PickTier.fs",
+      "claim": "a game that is Scout's Pick and a Deep Cut is Scout's Pick",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the same game as Scout's Pick and a Deep Cut is Scout's Pick, never both",
+        "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-picktier-deep-without-window",
+      "file": "src/PickTier.fs",
+      "claim": "a Deep Cut chip names its window",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the chip words: Field's Pick, Scout's Pick, and Deep Cut with its window",
+        "assign gives each named game its tier: Field's, Scout's and a window's choice; a game no tier names has none",
+        "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 63
+    },
+    {
+      "id": "tonight-picktier-window-label-lost",
+      "file": "src/PickTier.fs",
+      "claim": "a window id is read as the label the page prints",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a window id is read as the label the page prints, and an id this build does not know stays as it is",
+        "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-picksarchive-reconstructed-reads-recorded-kind",
+      "file": "src/PicksArchive.fs",
+      "claim": "a reconstruction is labelled as one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "REAL (the reconstructed day 2026-12-12): Kind Reconstructed, the three unavailable feeds named, Scout's Pick the NBA game e401910091, the 7:30am window an EFL Championship game"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-picksarchive-empty-window-dropped-wrongly",
+      "file": "src/PicksArchive.fs",
+      "claim": "a window that chose nothing has no tier",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 63
+    },
+    {
+      "id": "tonight-picksarchive-recorded-reads-last-record",
+      "file": "src/PicksArchive.fs",
+      "claim": "the pre-slate record is the first one of a recorded day, which a later run never replaces",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a recorded day's file with two records is read as its FIRST (the pre-slate one a later run never replaces), not the latest"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
     }
   ]
 }

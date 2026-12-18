@@ -762,6 +762,45 @@ const main = async () => {
     }))
     check('each pick panel carries the id of the game it names, for the picks recorder: Field\'s Pick, Scout\'s Pick and the one Deep Cuts window that chose',
       ids.field === 'MLB_2026-07-07_reds_phillies' && ids.scout === 'NHL_2026-10-10_e401892470' && ids.deep.length === 1 && ids.deep[0][1] === 'NHL_2026-10-10_third', JSON.stringify(ids))
+    // The chip (owner, 2026-12-18): a card states which pick tier its game is on, one tier per game, and a game on no tier has no chip.
+    const chips = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#desk .desk-card[data-game-id]')].map(c => [c.getAttribute('data-game-id'), c.querySelector('.pick-tier-chip')?.textContent ?? null])))
+    check('each card states its pick tier: Field\'s Pick, Scout\'s Pick and "Deep Cut" with its window; no other card has a chip',
+      chips['MLB_2026-07-07_reds_phillies'] === "Field's Pick" && chips['NHL_2026-10-10_e401892470'] === "Scout's Pick" && chips['NHL_2026-10-10_third'] === 'Deep Cut · 7:30pm'
+        && Object.values(chips).filter(Boolean).length === 3, JSON.stringify(Object.entries(chips).filter(([, v]) => v)))
+    await page.click('.desk-card[data-game-id="NHL_2026-10-10_e401892470"] .desk-card__inspect')
+    await page.waitForSelector('[data-testid="dossier-pick-tier"]', { timeout: 8000 }).catch(() => {})
+    const dossierChip = await page.evaluate(() => document.querySelector('[data-testid="dossier-pick-tier"]')?.textContent ?? null)
+    check('the Dossier of the Scout\'s Pick game states the same tier', dossierChip === "Scout's Pick", String(dossierChip))
+    await page.close()
+  }
+
+  // S. A day that is OVER (owner, 2026-12-18): the page cannot compute its picks (it drops finished games), so Scout's Pick and Deep Cuts show the picks SAVED for it, and the cards carry their tiers. The saved
+  // files are the repository's own (outbox/picks, copied into the site by build-site.mjs). 2026-12-18 has a RECORDED file (the first record: Field's Pick passed, Scout's Pick NBA_2026-12-18_e401910135, the 2pm
+  // window Serie A_2026-12-18_e401874996); 2026-12-12 has only a RECONSTRUCTED one (Scout's Pick NBA_2026-12-12_e401910091). The clock is held on 2026-12-20, after both.
+  for (const saved of [
+    { day: '2026-12-18', kind: /Recorded/, scout: 'NBA_2026-12-18_e401910135', deepId: 'Serie A_2026-12-18_e401874996', deepWindow: 'w1400', deepChip: 'Deep Cut · 2pm' },
+    { day: '2026-12-12', kind: /Reconstructed/, scout: 'NBA_2026-12-12_e401910091', deepId: 'EFL Championship_2026-12-12_e401880091', deepWindow: 'w0730', deepChip: 'Deep Cut · 7:30am' },
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const [a, b] = body.games.regular
+    Object.assign(a, { id: saved.scout, sport: 'NBA', league: 'NBA', home: 'Knicks', away: 'Wizards', date: saved.day })
+    Object.assign(b, { id: saved.deepId, sport: 'NBA', league: 'NBA', home: 'Hawks', away: 'Celtics', date: saved.day })
+    body.date = saved.day
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.clock.setFixedTime(new Date('2026-12-20T14:00:00Z'))
+    await page.goto(base + `/?date=${saved.day}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForSelector('#panel-scout-pick [data-pick-game-id]', { timeout: 15000 }).catch(() => {})
+    const r = await page.evaluate(w => ({
+      scoutId: document.querySelector('#panel-scout-pick [data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null,
+      scoutNote: document.querySelector('#panel-scout-pick .pick-saved-note')?.textContent ?? '',
+      deepId: document.querySelector(`#panel-deep-cuts .deep-cut[data-window="${w}"] [data-pick-game-id]`)?.getAttribute('data-pick-game-id') ?? null,
+      chips: Object.fromEntries([...document.querySelectorAll('#desk .desk-card[data-game-id]')].map(c => [c.getAttribute('data-game-id'), c.querySelector('.pick-tier-chip')?.textContent ?? null])),
+    }), saved.deepWindow)
+    check(`${saved.day}: Scout's Pick and the ${saved.deepWindow} Deep Cut are the SAVED ones, the panel says which kind of saving it is, and the two cards carry their tiers`,
+      r.scoutId === saved.scout && saved.kind.test(r.scoutNote) && r.deepId === saved.deepId && r.chips[saved.scout] === "Scout's Pick" && r.chips[saved.deepId] === saved.deepChip && errors.length === 0, JSON.stringify({ ...r, errors }))
     await page.close()
   }
 
@@ -1525,7 +1564,8 @@ const main = async () => {
       opening_odds: null, closing_odds: null, start_time: `2026-10-10T${hh}:00:00.000Z`, venue: 'Stadium MK', streams: null, espn_event_id: id })
     body.games.regular.push(efl('efl-ch-1', 'EFL Championship', 'Charlton Athletic', 'Derby County', '14'), efl('efl-l1-1', 'EFL League One', 'MK Dons', 'Notts County', '14'), efl('efl-l2-1', 'EFL League Two', 'Bristol Rovers', 'Tranmere Rovers', '14'))
     body.games.regular.find(g => g.id === 'efl-l1-1').streams = 'Paramount+'   // streaming-only: Gate 0 qualifies it (owner ruling 2026-12-01), so Gate F (table stakes) can choose it
-    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+    // the clock is held on the slate's own day: a day that is over shows its SAVED picks, not a live choice (section S), and 2026-10-10 is over by the real clock
+    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body), clock: '2026-10-10T14:00:00Z' }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
     const r = await F.page.evaluate(() => {
       const cards = [...document.querySelectorAll('.desk-card')].filter(c => /Charlton Athletic|MK Dons|Bristol Rovers/.test(c.textContent))
       return { cards: cards.map(c => ({ title: c.querySelector('.desk-card__title, .desk-card__matchup')?.textContent ?? c.textContent.slice(0, 60), tinted: c.querySelectorAll('[data-tint-light]').length })),

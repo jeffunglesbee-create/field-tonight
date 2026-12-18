@@ -866,6 +866,14 @@ let rec private paint () =
         let title = el "h2" "dossier__title" (Dossier.title g)
         title.id <- "dossier-title"
         head.appendChild title |> ignore
+        // which pick tier the game is on, in words (owner, 2026-12-18); nothing when it is on none
+        match Map.tryFind g.Id PickTier.current with
+        | Some tier ->
+            let chip = el "span" "pick-tier-chip" (PickTier.label tier)
+            chip.setAttribute ("data-pick-tier", PickTier.key tier)
+            chip.setAttribute ("data-testid", "dossier-pick-tier")
+            head.appendChild chip |> ignore
+        | None -> ()
         // in the same order as the title (`presentByMatchup`), the card's own rule: "Clippers @ Raptors" reads away–home
         let scoreText =
             match state with

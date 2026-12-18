@@ -51,6 +51,8 @@ let paths =
       "fixtures/efl-listings-2026-12-05-1734Z.json"
       "fixtures/efl-listings-2026-12-13-0041Z.json"
       "fixtures/efl-listings-2026-12-13-0209Z.json"
+      "fixtures/picks-recorded-2026-12-18.json"
+      "fixtures/picks-reconstructed-2026-12-12.json"
       "fixtures/standings-eng1-2026-12-01.json"
       "fixtures/standings-eng2-2026-12-01.json"
       "fixtures/standings-eng3-2026-12-01.json"
@@ -208,6 +210,11 @@ let eflListingsGolazo () : string = read "fixtures/efl-listings-2026-12-05-1734Z
 /// 0209Z has 13, 3 of them. Pinned by docs/CC-CMD-2026-12-13-efl-listings-highlight-show-filter.md.
 let eflListingsHighlights0041 () : string = read "fixtures/efl-listings-2026-12-13-0041Z.json"
 let eflListingsHighlights0209 () : string = read "fixtures/efl-listings-2026-12-13-0209Z.json"
+
+/// Two saved days of picks, copied whole and byte-identical (cmp) from field-tonight's own `outbox/picks/`: the RECORDED day 2026-12-18 (written by `scripts/picks-record.mjs` from the deployed page, run
+/// 50307841135; its file holds more than one record, the first is the pre-slate one) and the RECONSTRUCTED day 2026-12-12 (`src/PicksReconstruct.fs`, run 50317961802).
+let picksRecorded () : string = read "fixtures/picks-recorded-2026-12-18.json"
+let picksReconstructed () : string = read "fixtures/picks-reconstructed-2026-12-12.json"
 
 /// The four English league tables as the relay served them on 2026-12-01 (`/espn-standings/soccer/eng.1..eng.4/standings`, captured on a runner by `capture-english-standings.yml`), WITH the
 /// zone ESPN names on each entry. "eng.1" is the Premier League, "eng.2" the Championship, "eng.3" League One, "eng.4" League Two.
