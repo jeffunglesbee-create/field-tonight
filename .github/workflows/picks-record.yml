@@ -3,8 +3,8 @@
 # implementation of Scout's gates and Deep Cuts' windows, none on the relay, whose Rule 47 forbids it). The sandbox cannot reach *.workers.dev, hence a runner.
 #
 # When: every day at 10:20 UTC (5:20 ET in winter, 6:20 ET in summer): after the relay's own 09:00 UTC cron has written Field's Pick, before the first Deep Cuts window (7:30 am ET, weekends).
-# That is the PRE-SLATE record. Run it by hand (workflow_dispatch) to add a later one, or to record a past day: `day` is the ET day and `at` an ISO instant the page's clock is held at (the picks
-# as of then: a past day's finished games read as not yet played). The standings-based gates read the feeds as they are at capture time, so a record made with `at` says `clockSimulated: true`.
+# That is the PRE-SLATE record. Run it by hand (workflow_dispatch) to add a later snapshot of today. A PAST day cannot be recorded after the fact: the page drops games that have finished, and an
+# archived past game is finished whatever the clock says (run 50308008960, which tried 2026-12-12 with the clock held at that morning, recorded nothing: every window "has finished").
 #
 # One file per day, a `records` array: a run appends, it never rewrites the earlier record. outbox/** is in verify's paths-ignore, so the commit costs no verify run.
 name: picks-record
@@ -15,10 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       day:
-        description: 'ET day to record, YYYY-MM-DD (default: today in ET)'
-        required: false
-      at:
-        description: 'ISO instant to hold the page clock at, e.g. 2026-12-12T10:00:00Z (default: now)'
+        description: 'ET day to record, YYYY-MM-DD (default: today in ET). Only today and tomorrow are meaningful.'
         required: false
 
 permissions:
@@ -46,11 +43,9 @@ jobs:
         continue-on-error: true
         env:
           IN_DAY: ${{ github.event.inputs.day }}
-          IN_AT: ${{ github.event.inputs.at }}
         run: |
           args=()
           [ -n "$IN_DAY" ] && args+=(--day "$IN_DAY")
-          [ -n "$IN_AT" ] && args+=(--at "$IN_AT")
           node scripts/picks-record.mjs "${args[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit
         if: always()

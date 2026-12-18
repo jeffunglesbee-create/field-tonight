@@ -23,8 +23,10 @@ const MUTANTS = [
   ['the tiers named not recorded for Deep Cuts', "t === 'deep' ? rec.deep.some(w => w.gameId) : rec[t].gameId", "t === 'deep' ? false : rec[t].gameId"],
   // whether a record can stand
   ['a duplicate tolerated', "if (rec.duplicates.length > 0) why.push(", "if (false) why.push("],
-  ['an unread Field\'s Pick tolerated', "if (!rec.field || rec.field.text === '') why.push(", "if (false) why.push("],
-  ['an unread Scout\'s Pick tolerated', "if (!rec.scout || rec.scout.text === '') why.push(", "if (false) why.push("],
+  ['an unread Field\'s Pick tolerated', "if (!read(rec.field)) why.push(", "if (false) why.push("],
+  ['an unread Scout\'s Pick tolerated', "if (!read(rec.scout)) why.push(", "if (false) why.push("],
+  ['a stated collapse reason not counted as read', "(p.text !== '' || !!p.collapse)", "(p.text !== '')"],
+  ['text alone, no collapse reason, counted as unread-proof', "(p.text !== '' || !!p.collapse)", "(true)"],
   ['no Deep Cuts windows tolerated', "if (!rec.deep || rec.deep.length === 0) why.push(", "if (false) why.push("],
   ['the verdict ignoring its reasons', "return { ok: why.length === 0, why }", "return { ok: true, why }"],
   // the day's file

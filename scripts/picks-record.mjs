@@ -9,11 +9,12 @@
 // WHERE IT IS SAVED: `outbox/picks/<day>.json`, committed to main by the workflow (a git file: versioned, public, no write route on any worker, and outbox/** costs no verify run). One file per day,
 // a `records` array: each run appends one record, so the early (pre-slate) pick and any later one sit side by side and the first is never rewritten.
 //
-// What a record is NOT: the standings-based gates (B, C, F) read live feeds, so a record made for a PAST day with `--at` describes the day as the feeds read at capture time. The record says so
-// (`clockSimulated: true`), never claims more.
+// What a record is NOT: a pre-slate pick for a PAST day. The page drops a game that has finished (owner's ruling 2026-11-15: the pick is the best game still to watch), and an archived past game is
+// finished whatever the clock says: a first attempt to record 2026-12-12 with the page clock held at that morning (run 50308008960) showed every Deep Cuts window "has finished" and no Scout's Pick.
+// So this recorder is for TODAY, early; a past day cannot be recorded after the fact, and the file for a day is only as good as the run that day made.
 //
 // Usage: node scripts/picks-record.mjs --self-test
-//        node scripts/picks-record.mjs [--day YYYY-MM-DD] [--at ISO8601] [--site URL] [--out DIR]     (the browser half; runner only)
+//        node scripts/picks-record.mjs [--day YYYY-MM-DD] [--site URL] [--out DIR]     (the browser half; runner only)
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -36,9 +37,9 @@ export const duplicates = rec => {
 }
 
 /** A record from what was read off the page. `panels`: { field: { gameId|null, text, collapse|null }, scout: { ... }, deep: [{ window, gameId|null, text }] }. Pure. */
-export const buildRecord = ({ day, capturedAt, asOf, clockSimulated, site, version, panels }) => {
+export const buildRecord = ({ day, capturedAt, site, version, panels }) => {
   const rec = {
-    day, capturedAt, asOf, clockSimulated: !!clockSimulated, site, version: version ?? null,
+    day, capturedAt, site, version: version ?? null,
     field: { gameId: panels.field?.gameId ?? null, collapse: panels.field?.collapse ?? null, text: panels.field?.text ?? '' },
     scout: { gameId: panels.scout?.gameId ?? null, collapse: panels.scout?.collapse ?? null, text: panels.scout?.text ?? '' },
     deep: (panels.deep ?? []).map(w => ({ window: w.window, gameId: w.gameId ?? null, text: w.text ?? '' })),
@@ -51,8 +52,10 @@ export const buildRecord = ({ day, capturedAt, asOf, clockSimulated, site, versi
 /** Whether the record can stand as the day's pick: the page answered all three panels, and no game is named twice. Returns { ok, why[] }. Pure. */
 export const judge = rec => {
   const why = []
-  if (!rec.field || rec.field.text === '') why.push('Field\'s Pick panel not read')
-  if (!rec.scout || rec.scout.text === '') why.push('Scout\'s Pick panel not read')
+  // a panel the page collapsed to one line (data-collapse) has been read: it says why it has nothing, and that reason is the record
+  const read = p => !!p && (p.text !== '' || !!p.collapse)
+  if (!read(rec.field)) why.push('Field\'s Pick panel not read')
+  if (!read(rec.scout)) why.push('Scout\'s Pick panel not read')
   if (!rec.deep || rec.deep.length === 0) why.push('Deep Cuts windows not read')
   if (rec.duplicates.length > 0) why.push(`a game is named twice: ${rec.duplicates.map(d => `${d.gameId} (${d.where.join(', ')})`).join('; ')}`)
   return { ok: why.length === 0, why }
@@ -72,7 +75,7 @@ const selfTest = () => {
   const bad = []
   const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`) }
   const panels = (f, s, d) => ({ field: { gameId: f, text: 'F', collapse: null }, scout: { gameId: s, text: 'S', collapse: null }, deep: d.map((g, i) => ({ window: 'w' + i, gameId: g, text: 'D' })) })
-  const rec = (f, s, d) => buildRecord({ day: '2026-12-18', capturedAt: '2026-12-18T10:20:00.000Z', asOf: '2026-12-18T10:20:00.000Z', clockSimulated: false, site: SITE, version: 'v', panels: panels(f, s, d) })
+  const rec = (f, s, d) => buildRecord({ day: '2026-12-18', capturedAt: '2026-12-18T10:20:00.000Z', site: SITE, version: 'v', panels: panels(f, s, d) })
 
   eq('disjoint picks have no duplicates', rec('a', 'b', ['c', 'd', null]).duplicates, [])
   eq('a game in Field and Scout is a duplicate naming both', rec('a', 'a', ['c']).duplicates, [{ gameId: 'a', where: ['field', 'scout'] }])
@@ -82,9 +85,11 @@ const selfTest = () => {
   eq('tiersNamed lists the tiers that named a game', rec('a', null, [null, 'c']).tiersNamed, ['field', 'deep'])
   eq('a clean record is judged ok', judge(rec('a', 'b', ['c'])).ok, true)
   eq('a record with a duplicate is judged not ok, saying so', judge(rec('a', 'a', ['c'])).why.length, 1)
-  eq('a record with an unread panel is judged not ok', judge(buildRecord({ day: 'd', capturedAt: 't', asOf: 't', site: SITE, panels: { field: { gameId: null, text: '' }, scout: { gameId: null, text: 'S' }, deep: [{ window: 'w', gameId: null, text: 'x' }] } })).ok, false)
-  eq('a record whose only unread panel is Scout\'s Pick is judged not ok', judge(buildRecord({ day: 'd', capturedAt: 't', asOf: 't', site: SITE, panels: { field: { gameId: null, text: 'F' }, scout: { gameId: null, text: '' }, deep: [{ window: 'w', gameId: null, text: 'x' }] } })).ok, false)
-  eq('a record with no Deep Cuts windows is judged not ok', judge(buildRecord({ day: 'd', capturedAt: 't', asOf: 't', site: SITE, panels: { field: { gameId: null, text: 'F' }, scout: { gameId: null, text: 'S' }, deep: [] } })).ok, false)
+  eq('a record with an unread panel is judged not ok', judge(buildRecord({ day: 'd', capturedAt: 't', site: SITE, panels: { field: { gameId: null, text: '' }, scout: { gameId: null, text: 'S' }, deep: [{ window: 'w', gameId: null, text: 'x' }] } })).ok, false)
+  eq('a record whose only unread panel is Scout\'s Pick is judged not ok', judge(buildRecord({ day: 'd', capturedAt: 't', site: SITE, panels: { field: { gameId: null, text: 'F' }, scout: { gameId: null, text: '' }, deep: [{ window: 'w', gameId: null, text: 'x' }] } })).ok, false)
+  eq('a panel the page collapsed to a stated reason has been read, even with no visible text', judge(buildRecord({ day: 'd', capturedAt: 't', site: SITE, panels: { field: { gameId: null, text: '', collapse: 'no pick section in this payload' }, scout: { gameId: null, text: '', collapse: 'every qualifying game has finished' }, deep: [{ window: 'w', gameId: null, text: 'x' }] } })).ok, true)
+  eq('a panel with neither text nor a stated reason has not been read', judge(buildRecord({ day: 'd', capturedAt: 't', site: SITE, panels: { field: { gameId: null, text: 'F' }, scout: { gameId: null, text: '', collapse: null }, deep: [{ window: 'w', gameId: null, text: 'x' }] } })).ok, false)
+  eq('a record with no Deep Cuts windows is judged not ok', judge(buildRecord({ day: 'd', capturedAt: 't', site: SITE, panels: { field: { gameId: null, text: 'F' }, scout: { gameId: null, text: 'S' }, deep: [] } })).ok, false)
   const a = rec('a', 'b', ['c'])
   const b = { ...rec('a', 'b', ['c']), capturedAt: '2026-12-18T15:00:00.000Z' }
   eq('the first record opens the day', appendRecord(null, a).records.length, 1)
@@ -111,14 +116,12 @@ const argOf = (name, def) => { const i = process.argv.indexOf(name); return i >=
 const run = async () => {
   const { chromium } = await import('playwright')
   const site = argOf('--site', SITE)
-  const at = argOf('--at', null)
   const out = argOf('--out', 'outbox/picks')
-  const day = argOf('--day', etDay(at ? new Date(at) : new Date()))
+  const day = argOf('--day', etDay())
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`--day must be YYYY-MM-DD, got ${day}`)
   const browser = await chromium.launch(process.env.PW_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PW_CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] } : {})
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
-    if (at) await page.clock.setFixedTime(new Date(at))
     await page.goto(`${site}/?date=${day}`, { waitUntil: 'networkidle' })
     // the page shows one lens at a time; the pick panels are in the DOM either way, so show every panel for reading
     await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
@@ -132,7 +135,8 @@ const run = async () => {
       const t = id => (document.getElementById(id)?.innerText ?? '').trim()
       const one = id => {
         const m = document.getElementById(id)
-        return { gameId: m?.querySelector('[data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null, collapse: m?.getAttribute('data-collapse') ?? null, text: t(id) }
+        // innerText of a collapsed (display: none) panel is empty, so its textContent is the fallback
+        return { gameId: m?.querySelector('[data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null, collapse: m?.getAttribute('data-collapse') ?? null, text: t(id) || (m?.textContent ?? '').trim() }
       }
       const deep = [...document.querySelectorAll('#panel-deep-cuts .deep-cut')].map(w => ({
         window: w.getAttribute('data-window'), gameId: w.querySelector('[data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null, text: (w.innerText ?? '').trim() }))
@@ -140,14 +144,14 @@ const run = async () => {
     })
     const version = await (await fetch(`${site}/version.txt`)).text().then(s => s.trim()).catch(() => null)
     const capturedAt = new Date().toISOString()
-    const rec = buildRecord({ day, capturedAt, asOf: at ?? capturedAt, clockSimulated: !!at, site, version, panels })
+    const rec = buildRecord({ day, capturedAt, site, version, panels })
     mkdirSync(out, { recursive: true })
     const file = join(out, `${day}.json`)
     const next = appendRecord(existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null, rec)
     writeFileSync(file, JSON.stringify(next, null, 1) + '\n')
     writeFileSync(join(out, 'latest.json'), JSON.stringify({ day, file: `${day}.json`, record: rec }, null, 1) + '\n')
     const verdict = judge(rec)
-    console.log(`picks-record ${day}${at ? ` as of ${at} (clock simulated)` : ''}: field ${rec.field.gameId ?? 'none'}, scout ${rec.scout.gameId ?? 'none'}, deep ${rec.deep.filter(w => w.gameId).length} of ${rec.deep.length} windows`)
+    console.log(`picks-record ${day} at ${capturedAt}: field ${rec.field.gameId ?? 'none'}, scout ${rec.scout.gameId ?? 'none'}, deep ${rec.deep.filter(w => w.gameId).length} of ${rec.deep.length} windows`)
     console.log(`coverage: 1 page load (${site}/?date=${day}), 3 panels read, ${rec.deep.length} Deep Cuts windows; the record file now holds ${next.records.length} record(s) for the day`)
     console.log(verdict.ok ? 'PASS: all three panels read, no game named twice' : `FAIL: ${verdict.why.join(' | ')}`)
     process.exit(verdict.ok ? 0 : 1)
