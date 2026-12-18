@@ -76,3 +76,28 @@ leave this commit as it is. **It needs the owner's word before it is pushed**, b
   Verify: a runner opens the deployed page with a Playwright browser and counts `.desk-card__brief-asof` after flipping a live card; expected 1 or more, each matching
   `^as of \d{1,2}:\d\d (AM|PM) ET$`. Not built as a workflow here: it needs a live game to mean anything, and a quiet slate would read zero and say nothing.
 - Whether this is wanted in `jubilant-bassoon`: not asked, not built.
+
+## Commit 2: the Edition (its own commit; the owner's ruling on the no-timestamp rule is at the end of this section)
+
+- `src/EditionView.fs`: the lead story draws `ed-hero__asof` before its deck, and the reader draws `ed-brief__asof` before each brief's prose, from the same
+  `BriefAge.asOfText` and the same `Brief.UpdatedAt`. The file header's owner-rule comment now names the label as the one exception to "no timestamp", with the date and the
+  ruling it rests on. `site/index.html`: one rule for both classes, amber like the others.
+- `scripts/render-check.mjs`, section AP: 10 more checks (22 in all). The reader: each of the four games shows its own brief, the stale live one carries one label
+  equal to the independent formatter, the other three carry none and no other row is labelled, and the label is before the prose. The lead story is the first MLS game of
+  the fixture, which is none of the four, so it gets three drawings of its own (one brief that is live and 40 minutes old, live and 1 minute old, or a 40-minute-old
+  recap) and the checks run on all three: the lead is the game the brief was put on, its deck is the brief's first sentence, the stale one carries one label before the
+  deck, the other two none. Coverage printed: the lead led in 3 of 3 drawings. Contrast, light and dark, on the reader's label and the lead story's.
+- A first version of the lead-story check expected a label "exactly when the lead has a stale live brief"; the lead was not one of the four games, so it expected none and
+  passed without drawing anything. It was replaced by the three drawings above before anything was committed.
+- Broken on purpose (full-tree scenarios listed under the first commit): the reader's and the lead story's draws removed (4 Edition checks red), the decoder reading
+  `created_at` (4 Edition checks red), and `display: none` on both labels (the Edition contrast check red).
+- The existing browser check for the retired eyebrows (section AB) still passes with the label present: it looks for the words the owner retired, and the label contains none.
+  That it passes is not an answer to whether the owner wants a timestamp there.
+- Gate (`node scripts/confidence.mjs`) on this commit's tree at HEAD `7abbb1b`: **15 of 15 rows, 100%**, mode full, `no-session-overlap` passing.
+- **Ruling, 2026-12-18, after both commits were built.** Asked whether the Edition should carry the label given its no-timestamp rule, the owner answered: "Previous decision
+  was to only allow 'as of' if the brief had gone beyond the next cron tick", and approved the pending pushes. That is the condition `BriefAge.asOfText` already applies (a live
+  brief, strictly later than its quarter-hour mark plus 15 plus 4 minutes), so the Edition label stays as built and both commits are pushed together. The rule's text is in
+  `outbox/handoff-2026-11-30-spatial-desk-redesign.md:105`; its concrete examples are a briefs-anchored count and `Anchored 23:36Z`, the pipeline's anchor time.
+- After the rebase onto `3b68829` (the other session's picks-reconstruct work touched `Suite.fs`, `mutations.mjs`, `Tonight.fsproj` and the mutation record, all of which this
+  change also touches): conflicts in `mutations.mjs` and the record resolved by keeping both sides; the record re-merged onto upstream's, 1238 of 1238 ids, 0 problems. The 9
+  fresh mutation records are from the run on the tree at `5055278` plus this change and were not re-run after this rebase; the gate below was.

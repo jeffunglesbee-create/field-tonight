@@ -2608,7 +2608,7 @@ const main = async () => {
   }
 
   // AP. A5 of field-laboratory's docs/CC-CMD-2026-08-23-finality-dimension.md, ported (owner 2026-12-18, "All three"): a live brief older than the next cron tick says when it is from, on
-  // the flip card and the Dossier's Overview (the Edition is a separate commit and a separate ruling); a brief that is current, not live, or without a time says nothing. The page's clock is FIXED
+  // the flip card, the Dossier's Overview and the Edition (the lead story and the reader); a brief that is current, not live, or without a time says nothing. The page's clock is FIXED
   // and every written time is a literal against it, so both sides of the rule are drawn in one run; the expected text is computed HERE, with Intl in this process, not read back from the page.
   // Four briefs, four situations (each game's other briefs are removed so its one brief is the one shown): row 0 a live brief written 40 minutes ago (labelled), row 1 a live brief written
   // 1 minute ago (none: current), row 2 a recap written 40 minutes ago (none: not a live brief), row 3 a live brief with no updated_at (none: no time to say).
@@ -2681,6 +2681,49 @@ const main = async () => {
       const dl = await dossierContrast('light'), dd = await dossierContrast('dark')
       console.log(`A5 coverage, Dossier contrast: light shown ${dl.shown}, dark shown ${dd.shown}`)
       check('A5, Dossier overview: the label is on screen and clears the contrast floor in light and in dark', dl.shown && dd.shown && dl.low.length === 0 && dd.low.length === 0, JSON.stringify({ light: dl, dark: dd }))
+    }
+    // the Edition: the reader (every game's brief) and the lead story
+    {
+      const E = await open(`/?date=${DAY}`, { ...opts, lens: 'edition' }); await E.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await E.page.waitForTimeout(300)
+      const ed = await E.page.evaluate(() => ({
+        reader: [...document.querySelectorAll('#panel-briefs .ed-brief')].map(a => ({ game: a.getAttribute('data-brief-game'), text: a.querySelector('.ed-brief__text')?.textContent ?? '', asof: [...a.querySelectorAll('.ed-brief__asof')].map(n => n.textContent), order: [...a.children].map(n => n.className) })),
+        lead: document.getElementById('edition-hero')?.getAttribute('data-lead-game') ?? null,
+        heroAsof: [...document.querySelectorAll('#edition-hero .ed-hero__asof')].map(n => n.textContent),
+        heroDeck: document.querySelector('#edition-hero .ed-hero__deck')?.textContent ?? '' }))
+      const of = r => ed.reader.find(a => a.game === r.id)
+      const labelled = ed.reader.filter(a => a.asof.length > 0)
+      console.log(`A5 coverage, Edition: ${ed.reader.length} reader row(s), ${labelled.length} labelled; the lead story is ${ed.lead}`)
+      check('A5, Edition reader: each of the four games shows its own brief', rows.every(r => of(r)?.text === r.text), JSON.stringify(rows.map(r => [r.kind, of(r)?.text ?? null])))
+      check('A5, Edition reader: the stale live brief carries exactly one label, in ET, equal to an independent formatter', of(stale)?.asof.length === 1 && of(stale).asof[0] === stale.want, `want "${stale.want}", got ${JSON.stringify(of(stale)?.asof)}`)
+      check('A5, Edition reader: a current live brief, a recap and a live brief with no time carry none, and no other row is labelled', rows.slice(1).every(r => of(r)?.asof.length === 0) && labelled.length === 1, JSON.stringify({ others: rows.slice(1).map(r => [r.kind, of(r)?.asof]), labelled: labelled.length }))
+      check('A5, Edition reader: the label sits before the prose', of(stale)?.order.indexOf('ed-brief__asof') >= 0 && of(stale).order.indexOf('ed-brief__asof') < of(stale).order.indexOf('ed-brief__text'), JSON.stringify(of(stale)?.order))
+      // the lead story shows the brief's own words as its deck. The four games above do not lead (the first MLS game does, as in section AB), so the lead story gets its own three drawings:
+      // the same game, with one brief that is live and stale, live and current, or a stale recap
+      const LEAD = '2026-10-10-mls-min-hou'
+      const leadOf = async (kind, updated_at, { scheme = 'light', contrast = false } = {}) => {
+        const lb = JSON.parse(JSON.stringify(body)); lb.briefs = lb.briefs.filter(x => x.game_id !== LEAD)
+        const row = { id: 'a5_lead', date: DAY, brief_type: kind, sport: 'MLS', game_id: LEAD, brief_text: 'Minnesota arrives unbeaten this month. Houston has not won away since July.', model: 'm', quality_score: 100, word_count: 12, created_at: '2026-10-10 10:00:00', source: 'cron' }
+        if (updated_at) row.updated_at = updated_at
+        lb.briefs.push(row)
+        const H = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(lb), clock: AT, lens: 'edition', colorScheme: scheme }); await H.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await H.page.waitForTimeout(300)
+        const r = await H.page.evaluate(() => ({ lead: document.getElementById('edition-hero')?.getAttribute('data-lead-game') ?? null, asof: [...document.querySelectorAll('#edition-hero .ed-hero__asof')].map(n => n.textContent), deck: document.querySelector('#edition-hero .ed-hero__deck')?.textContent ?? '', order: [...(document.getElementById('edition-hero')?.children ?? [])].map(n => n.className), errors: 0 }))
+        r.errors = H.errors.length; r.contrast = contrast ? await labelContrast(H.page, '#edition-hero .ed-hero__asof') : null; await H.page.close(); return r
+      }
+      const lStale = await leadOf('game_live', stampOf(staleAt), { contrast: true }), lFresh = await leadOf('game_live', stampOf(freshAt)), lRecap = await leadOf('game_recap', stampOf(staleAt))
+      console.log(`A5 coverage, Edition lead story: three drawings of ${LEAD} (live 40 min old: ${lStale.asof.length} label, live 1 min old: ${lFresh.asof.length}, recap 40 min old: ${lRecap.asof.length}); it led in ${[lStale, lFresh, lRecap].filter(x => x.lead === LEAD).length} of 3`)
+      check('A5, Edition lead story: the lead is the game the brief was put on, and its deck is that brief\'s first sentence, in all three drawings', [lStale, lFresh, lRecap].every(x => x.lead === LEAD && x.deck === 'Minnesota arrives unbeaten this month.'), JSON.stringify([lStale, lFresh, lRecap].map(x => [x.lead, x.deck])))
+      check('A5, Edition lead story: a stale live brief carries exactly one label, in ET, equal to an independent formatter, before the deck', lStale.asof.length === 1 && lStale.asof[0] === stale.want && lStale.order.indexOf('ed-hero__asof') >= 0 && lStale.order.indexOf('ed-hero__asof') < lStale.order.indexOf('ed-hero__deck'), JSON.stringify({ want: stale.want, asof: lStale.asof, order: lStale.order }))
+      check('A5, Edition lead story: a current live brief and a stale recap carry none', lFresh.asof.length === 0 && lRecap.asof.length === 0, JSON.stringify({ fresh: lFresh.asof, recap: lRecap.asof }))
+      check('A5, Edition lead story: no page error', lStale.errors + lFresh.errors + lRecap.errors === 0, JSON.stringify([lStale.errors, lFresh.errors, lRecap.errors]))
+      check('A5, Edition: no page error', E.errors.length === 0, E.errors.join(' | '))
+      // contrast of both Edition labels, light and dark: the reader's on the page already open (light) and on a dark one, the lead story's from its own drawing
+      const rl = await labelContrast(E.page, '#panel-briefs .ed-brief__asof')
+      const ED = await open(`/?date=${DAY}`, { ...opts, lens: 'edition', colorScheme: 'dark' }); await ED.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await ED.page.waitForTimeout(300)
+      const rd = await labelContrast(ED.page, '#panel-briefs .ed-brief__asof'); await ED.page.close()
+      const hd = await leadOf('game_live', stampOf(staleAt), { scheme: 'dark', contrast: true })
+      console.log(`A5 coverage, Edition contrast: reader light shown ${rl.shown}, reader dark shown ${rd.shown}, lead light shown ${lStale.contrast?.shown}, lead dark shown ${hd.contrast?.shown}`)
+      check('A5, Edition: both labels are on screen and clear the contrast floor in light and in dark', rl.shown && rd.shown && lStale.contrast?.shown && hd.contrast?.shown && rl.low.length + rd.low.length + lStale.contrast.low.length + hd.contrast.low.length === 0, JSON.stringify({ rl, rd, lead: lStale.contrast, leadDark: hd.contrast }))
+      await E.page.close()
     }
   }
 
