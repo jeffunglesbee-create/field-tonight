@@ -28,7 +28,7 @@ Its own coverage lines: 231 past days asked; 200 had no MLB game without streams
 
 - **Scout's Pick: 20 of the 30 days went from "held on broadcast" to a chosen game.** 10 days did not change. No day went from "none qualify" to chosen, and no day's Scout's Pick moved from one chosen game to another.
 - Deep Cuts: the window choices changed on 14 days.
-- Against the census: MLB had held games on 26 of the 57 held days; filling resolved 20 of those 26. The census line "the only sport with held games on 2" described days where no other sport was held; it did not mean a fill resolves only 2. A filled MLB game that qualifies can be chosen on a day other sports are still held, which is what happened on 18 more days. So the missing MLB broadcast was part of the cause on 26 days, and fixing it resolves 20 of them, 35% of the 57 held days (57 stays the v1 number; v2 does not replace it).
+- Against the census: MLB had held games on 26 of the 57 held days; the fill turned 20 days from held to chosen. Intersected with the census (`outbox/picks-census-latest.json`, per-day verdicts): all 20 changed days are among the 26 days on which MLB had held games and Scout's Pick was held, so the fill resolved 20 of those 26. The census line "the only sport with held games on 2" meant no other sport was held on those 2 days; it was not a bound on what a fill can resolve, because a filled MLB game that qualifies can be chosen on a day other sports are still held. 57 stays the v1 number; v2 does not replace it.
 - Days before 2026-05-25 have no MLB rows in the archive, so there was nothing to fill; the archive's missing MLB games (124 in the MLB feed on these days) are not recoverable by a fill.
 
 ## Not verified here
