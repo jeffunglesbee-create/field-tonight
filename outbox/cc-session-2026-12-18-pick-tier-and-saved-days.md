@@ -41,3 +41,15 @@ Yes: `.github/workflows/picks-saved-view-probe.yml` (dispatch only) runs `script
 ### The archive census (owner: "Please confirm this ... Then proceed with proposed next steps")
 
 To confirm, with counts, that the archive's missing MLB broadcast held Scout's Pick on the reconstructed days, `picks-census.yml` (dispatch only; `scripts/picks-census.mjs`, `src/PicksCensus.fs`) counts per day and per sport the games the archive holds, those with `streams`, those with a start time, and Scout's own verdicts on them (the reconstruction's verdict, `noFeeds`, pre-slate). Counts only; output `outbox/picks-census-latest.json`. Result below once it has run.
+
+#### Result of the census (run 50346298905, 2026-05-01 to 2026-12-17: 231 of 231 days decoded, 0 problems; `outbox/picks-census-latest.json`, counts only)
+
+**My earlier claim is only partly confirmed, and its main reading is refuted.** I wrote that the null `streams` on early MLB dates were "likely" what held Scout's Pick on 57 of the 214 days. Counted against the 57 reconstructed days whose Scout outcome is `held-on-broadcast` (every one of them has at least one held game):
+
+- MLB had held games on **26 of the 57** days, and was the **only** sport with held games on **2**. So the missing MLB broadcast is part of the cause on under half the days, and the sole cause on two.
+- The held games on those 57 days come from many sports: FIFA World Cup 26 days, MLB 26, WNBA 19, AFL 17, NBA 15, NHL 14, EPL 4, MLS 3, Champions League 3 (and a few more). The archive does not hold a broadcast for a large share of games in most sports; MLB is one of them.
+
+**Days that lack a sport entirely** (5-1 to 11-30, 214 days):
+- **MLB:** rows exist from **2026-05-25** (first day) to 2026-10-28, on 133 of the 214 days. Of the 150 days from 5-1 to 9-27, **41 have no MLB game at all** (24 before 5-25, and 17 gaps between 5-25 and 7-15; from 7-16 to 9-27 every day has MLB). Of the 133 MLB days, 102 have `streams` on every game, 4 on some, **27 on none**.
+- **WNBA:** 286 games on 104 days (5-19 to 10-31); 235 of them have `streams`.
+- **Golf:** 125 games on 93 days (6-19 to 11-24); **none** has `streams` (and golf is not a two-sided contest, so it cannot be a pick under the current rules).
