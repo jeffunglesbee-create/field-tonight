@@ -3,9 +3,7 @@
  "file": "2026-12-18.json",
  "record": {
   "day": "2026-12-18",
-  "capturedAt": "2026-12-18T13:45:08.110Z",
-  "asOf": "2026-12-18T13:45:08.110Z",
-  "clockSimulated": false,
+  "capturedAt": "2026-12-18T13:55:28.984Z",
   "site": "https://field-tonight.jeffunglesbee.workers.dev",
   "version": "967a78497b754cb632e5ba75c82fbc8bb7ab0995",
   "field": {
