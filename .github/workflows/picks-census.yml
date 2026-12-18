@@ -1,0 +1,50 @@
+# Counts, per day and per sport, what the relay's ARCHIVE holds (`/context/date/<day>`) and how Scout's own gates rule on it (scripts/picks-census.mjs, src/PicksCensus.fs): games, games with `streams`, games with a
+# start time, and Scout's verdicts (qualifying, held for an unknown broadcast, and the rest). COUNTS ONLY. The question behind it (owner, 2026-12-18: MLB, golf and WNBA factor into the picks of 5-1 to present): is
+# the archive's missing broadcast what held Scout's Pick on the reconstructed days, and which days lack a sport entirely. Dispatch only. Output: outbox/picks-census-latest.json. outbox/** costs no verify run.
+name: picks-census
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'first day, YYYY-MM-DD'
+        required: true
+      to:
+        description: 'last day, YYYY-MM-DD (days not before today in ET are skipped)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci --ignore-scripts
+      - name: Build (the census runs the compiled page code)
+        run: dotnet fable src/Tonight.fsproj --outDir build
+      - name: Count
+        id: count
+        continue-on-error: true
+        env:
+          IN_FROM: ${{ github.event.inputs.from }}
+          IN_TO: ${{ github.event.inputs.to }}
+        run: node scripts/picks-census.mjs --from "$IN_FROM" --to "$IN_TO" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "picks: the archive's per-sport counts and Scout's verdicts, per day" "" "outbox/picks-census-latest.json"
+      - name: The result decides the job
+        if: steps.count.outcome == 'failure'
+        run: |
+          echo "picks-census had failed days: see the step summary"
+          exit 1

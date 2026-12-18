@@ -8536,6 +8536,44 @@ let private pickTierRows () =
           "<html>404</html>"
           (Fixtures.picksRecorded ()) ]
 
+let private picksCensusRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let odds : Odds =
+        { Source = "draftkings"; MoneylineHome = Some -110; MoneylineAway = Some -110; MoneylineDraw = None
+          CapturedAt = Some(at "2026-11-28T09:00:00Z"); RawCapturedAt = Some "2026-11-28T09:00:00Z"
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    let game (id: string) (sport: Sport) (streams: string option) : Desk.Game =
+        { Id = id; Sport = sport; League = (sportMeta sport).Label; Day = Some(fieldDayAt (at "2026-11-28T19:30:00Z")); Home = id + " home"; Away = id + " away"
+          HomeScore = Some 3; AwayScore = Some 2; Venue = None; Streams = streams; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-11-28T19:30:00Z"); RawStartTime = Some "2026-11-28T19:30:00Z"; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = Decoded odds; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = Some "2026-11-28T22:00:00Z"; HomeTeamId = None; AwayTeamId = None }
+    // an NBA game on a local outlet (qualifies on a level market), an NBA game with no streams (held), an MLB game with a blank streams string (held, and not counted as having streams), another MLB with none
+    let games = [ game "a" Sport.NBA (Some "MNMT2"); game "b" Sport.NBA None; game "c" Sport.MLB (Some "  "); game "d" Sport.MLB None ]
+    let json = PicksCensus.dayCounts "2026-11-28" 0 games |> Thoth.Json.Encode.toString 0
+    let intAt (path: string list) (json: string) = Thoth.Json.Decode.fromString (Thoth.Json.Decode.at path Thoth.Json.Decode.int) json |> Result.toOption
+
+    [ Verify.check "the census counts the games of each sport"
+          (fun (sport: string, n: int) -> intAt [ "games"; sport ] json = Some n)
+          ("MLB", 2)
+          ("MLB", 4)
+
+      Verify.check "the census counts only the games that HAVE streams: the NBA game on MNMT2 is one, and the MLB games (a blank string, and none) are none"
+          (fun (counts: (string * int) list) -> counts |> List.forall (fun (sport, n) -> (intAt [ "withStreams"; sport ] json |> Option.defaultValue 0) = n))
+          [ "NBA", 1; "MLB", 0 ]
+          [ "NBA", 1; "MLB", 1 ]
+
+      Verify.check "the census puts a game with no readable broadcast under held, which Scout would not rule on, and a level game on a local outlet under qualifying"
+          (fun (sport: string, bucket: string, n: int) -> intAt [ "verdicts"; sport; bucket ] json = Some n)
+          ("MLB", "held", 2)
+          ("NBA", "held", 2)
+
+      Verify.check "an outlet that qualifies and one that cannot be told are told apart: the NBA game on MNMT2 is qualifying"
+          (fun (bucket: string, n: int) -> intAt [ "verdicts"; "NBA"; bucket ] json = Some n)
+          ("qualifying", 1)
+          ("qualifying", 2) ]
+
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
     let day (iso: string) = (FieldDay.ofIso iso).Value
@@ -12798,6 +12836,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Pick order: Field's Pick, Scout's Pick, Deep Cuts (owner 2026-12-17)", pickOrderRows ()
       "Picks reconstructed for a past day (owner 2026-12-18)", picksReconstructRows ()
       "Pick tiers and saved picks (owner 2026-12-18)", pickTierRows ()
+      "Archive census per sport (owner 2026-12-18)", picksCensusRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

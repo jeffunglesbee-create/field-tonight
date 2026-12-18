@@ -10928,5 +10928,41 @@ export const MUTATIONS = [
   "replace": "d > 31 then",
   "caughtBy": "an impossible date is no time at all",
   "origin": "field-laboratory"
+ },
+ {
+  "id": "tonight-picks-census-streams-counted-blank",
+  "file": "src/PicksCensus.fs",
+  "claim": "a blank streams string is not a broadcast",
+  "find": "Some s when s.Trim() <> \"\" -> true",
+  "replace": "Some s -> true",
+  "caughtBy": "the census counts only the games that HAVE streams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-census-streams-all-games",
+  "file": "src/PicksCensus.fs",
+  "claim": "withStreams counts only the games that have streams",
+  "find": "(countBy sportKey (slate |> List.filter hasStreams))",
+  "replace": "(countBy sportKey slate)",
+  "caughtBy": "the census counts only the games that HAVE streams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-census-held-called-qualifying",
+  "file": "src/PicksCensus.fs",
+  "claim": "a game whose broadcast cannot be told is held, not qualifying",
+  "find": "| Scout.BroadcastUnknown _ -> \"held\"",
+  "replace": "| Scout.BroadcastUnknown _ -> \"qualifying\"",
+  "caughtBy": "the census puts a game with no readable broadcast under held",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-census-sport-count-dropped",
+  "file": "src/PicksCensus.fs",
+  "claim": "games are counted per sport",
+  "find": "\"games\", counts (countBy sportKey slate)",
+  "replace": "\"games\", counts (countBy sportKey (slate |> List.truncate 1))",
+  "caughtBy": "the census counts the games of each sport",
+  "origin": "field-tonight"
  }
 ]

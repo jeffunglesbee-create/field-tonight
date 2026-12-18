@@ -1,15 +1,14 @@
 {
-  "generated_at": "2026-12-18T15:55:31.125Z",
-  "shards": 3,
+  "generated_at": "2026-12-18T16:53:53.019Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1245
+    "CAUGHT": 1249
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1245 of 1245 mutations in the table",
-  "note": "2026-12-18: 9 records (the 7 brief-age-* ids and twin-brief-ignored, twin-brief-twin-ignored) are from a local run through scripts/mutation-check.mjs on the tree at 5055278 plus this change; the other 1236 are carried from the record of 2026-12-18T15:40:01.468Z",
+  "coverage": "checked 1249 of 1249 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -17678,6 +17677,59 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 74
+    },
+    {
+      "id": "tonight-picks-census-streams-counted-blank",
+      "file": "src/PicksCensus.fs",
+      "claim": "a blank streams string is not a broadcast",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the census counts only the games that HAVE streams: the NBA game on MNMT2 is one, and the MLB games (a blank string, and none) are none"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-census-streams-all-games",
+      "file": "src/PicksCensus.fs",
+      "claim": "withStreams counts only the games that have streams",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the census counts only the games that HAVE streams: the NBA game on MNMT2 is one, and the MLB games (a blank string, and none) are none"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-census-held-called-qualifying",
+      "file": "src/PicksCensus.fs",
+      "claim": "a game whose broadcast cannot be told is held, not qualifying",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the census puts a game with no readable broadcast under held, which Scout would not rule on, and a level game on a local outlet under qualifying",
+        "an outlet that qualifies and one that cannot be told are told apart: the NBA game on MNMT2 is qualifying"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-picks-census-sport-count-dropped",
+      "file": "src/PicksCensus.fs",
+      "claim": "games are counted per sport",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the census counts the games of each sport"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
     }
   ]
 }
