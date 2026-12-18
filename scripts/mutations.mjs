@@ -10730,5 +10730,77 @@ export const MUTATIONS = [
   "replace": "        games\n        |> List.filter (fun g -> not (Set.contains g.Id excluded))\n        |> List.map (fun g -> g, placeable g)",
   "caughtBy": "Deep Cuts: a game stays placed in its window",
   "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-keeps-the-result",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a finished game is put back as it stood before it began",
+  "find": "    { g with HomeScore = None; AwayScore = None; FinalizedAt = None; Overtime = RegulationOnly; ClosingOdds = NotPresent }",
+  "replace": "    g",
+  "caughtBy": "preSlate puts a finished game back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-keeps-finalised",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the finalised stamp is cleared with the score",
+  "find": "HomeScore = None; AwayScore = None; FinalizedAt = None;",
+  "replace": "HomeScore = None; AwayScore = None;",
+  "caughtBy": "preSlate puts a finished game back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-keeps-closing-line",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the closing line (written at kickoff) is not part of a pre-slate pick",
+  "find": "Overtime = RegulationOnly; ClosingOdds = NotPresent }",
+  "replace": "Overtime = RegulationOnly }",
+  "caughtBy": "preSlate puts a finished game back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-field-not-excluded",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "Field's Pick is excluded from Scout's Pick",
+  "find": "    let fieldExcluded = fieldId |> Option.toList |> Set.ofList",
+  "replace": "    let fieldExcluded = Set.empty",
+  "caughtBy": "a day that is over is reconstructed as its pre-slate picks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-scout-not-excluded-from-deep",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "Scout's Pick is excluded from Deep Cuts",
+  "find": "Set.union fieldExcluded (chosenId scout |> Option.toList |> Set.ofList)",
+  "replace": "fieldExcluded",
+  "caughtBy": "a day that is over is reconstructed as its pre-slate picks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-not-marked-reconstructed",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record says it is reconstructed",
+  "find": "\"reconstructed\", Encode.bool true",
+  "replace": "\"reconstructed\", Encode.bool false",
+  "caughtBy": "the record says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-feeds-unnamed",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record names the feeds a past date cannot give",
+  "find": "[ \"milestones (Gate B)\"; \"clash (Gate C)\"; \"table stakes (Gate F)\" ]",
+  "replace": "[ \"milestones (Gate B)\"; \"clash (Gate C)\" ]",
+  "caughtBy": "the record says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-duplicates-miscounted",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a game named once is not a duplicate",
+  "find": "List.filter (fun (_, n) -> n > 1) |> List.map fst",
+  "replace": "List.filter (fun (_, n) -> n > 0) |> List.map fst",
+  "caughtBy": "duplicates names a game ids more than once",
+  "origin": "field-tonight"
  }
 ]

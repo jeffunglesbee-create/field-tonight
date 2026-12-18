@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-18T13:01:47.585Z",
-  "shards": 3,
+  "generated_at": "2026-12-18T14:34:01.706Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1223
+    "CAUGHT": 1231
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1223 of 1223 mutations in the table",
+  "coverage": "checked 1231 of 1231 mutations in the table",
   "records": [
     {
       "id": "venue-table-loses-anfield",
@@ -17368,6 +17368,114 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 59
+    },
+    {
+      "id": "tonight-picks-reconstruct-keeps-the-result",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a finished game is put back as it stood before it began",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them",
+        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-reconstruct-keeps-finalised",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the finalised stamp is cleared with the score",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "tonight-picks-reconstruct-keeps-closing-line",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the closing line (written at kickoff) is not part of a pre-slate pick",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-reconstruct-field-not-excluded",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "Field's Pick is excluded from Scout's Pick",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-reconstruct-scout-not-excluded-from-deep",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "Scout's Pick is excluded from Deep Cuts",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1",
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "tonight-picks-reconstruct-not-marked-reconstructed",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the record says it is reconstructed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-picks-reconstruct-feeds-unnamed",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "the record names the feeds a past date cannot give",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-picks-reconstruct-duplicates-miscounted",
+      "file": "src/PicksReconstruct.fs",
+      "claim": "a game named once is not a duplicate",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice",
+        "duplicates names a game ids more than once and nothing else"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 61
     }
   ]
 }

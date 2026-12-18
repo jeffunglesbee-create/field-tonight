@@ -8403,6 +8403,65 @@ let private pickOrderRows () =
           (Some "s1")
           None ]
 
+let private picksReconstructRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let asOf = at "2026-11-28T10:00:00Z"
+    let odds (home: int) (away: int) : Odds =
+        { Source = "draftkings"; MoneylineHome = Some home; MoneylineAway = Some away; MoneylineDraw = None
+          CapturedAt = Some(at "2026-11-28T09:00:00Z"); RawCapturedAt = Some "2026-11-28T09:00:00Z"
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    // three NBA games of a day that is OVER (final scores, finalised, a closing line), on a local outlet, level markets as in the pick-order rows: the order Scout takes them in is s1, s2, s3
+    let game (id: string) (home: int) (away: int) : Desk.Game =
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = Some(fieldDayAt (at "2026-11-28T19:30:00Z")); Home = id + " home"; Away = id + " away"
+          HomeScore = Some 101; AwayScore = Some 99; Venue = None; Streams = Some "MNMT2"; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-11-28T19:30:00Z"); RawStartTime = Some "2026-11-28T19:30:00Z"; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = Decoded(odds home away); ClosingOdds = Decoded(odds home away); Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = Some "2026-11-28T22:00:00Z"; HomeTeamId = None; AwayTeamId = None }
+    let games = [ game "s1" -110 -110; game "s2" -120 100; game "s3" -122 102 ]
+    let record (fieldId: string option) =
+        PicksReconstruct.reconstruct "2026-11-28" asOf "2026-12-18T00:00:00Z" fieldId "test" 0 games
+        |> Thoth.Json.Encode.toString 0
+    let readString (path: string list) (json: string) = Thoth.Json.Decode.fromString (Thoth.Json.Decode.at path (Thoth.Json.Decode.option Thoth.Json.Decode.string)) json |> Result.toOption |> Option.flatten
+    let deepIds (json: string) =
+        Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "deep" (Thoth.Json.Decode.list (Thoth.Json.Decode.at [ "pick"; "gameId" ] (Thoth.Json.Decode.option Thoth.Json.Decode.string)))) json
+        |> Result.defaultValue []
+
+    // OWNER 2026-12-18: a past day's picks are reconstructed, beside the recorded ones and never over them. The games are put back as they stood before they began.
+    [ Verify.check "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
+          (fun (blank: bool) ->
+              let g = game "s1" -110 -110
+              let g = if blank then PicksReconstruct.preSlate g else g
+              (match gameStateAt asOf g with Scheduled -> true | _ -> false) && g.ClosingOdds = NotPresent && g.FinalizedAt = None && g.HomeScore = None && g.AwayScore = None)
+          true
+          false
+
+      Verify.check "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1"
+          (fun (fieldId: string option) ->
+              let json = record fieldId
+              readString [ "scout"; "gameId" ] json = Some "s2" && deepIds json |> List.choose id = [ "s3" ])
+          (Some "s1")
+          None
+
+      Verify.check "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+          (fun (json: string) ->
+              Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "reconstructed" Thoth.Json.Decode.bool) json = Ok true
+              && Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "method" Thoth.Json.Decode.string) json = Ok "pre-slate-v1"
+              && Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "feedsUnavailable" (Thoth.Json.Decode.list Thoth.Json.Decode.string)) json = Ok [ "milestones (Gate B)"; "clash (Gate C)"; "table stakes (Gate F)" ]
+              && Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "duplicates" (Thoth.Json.Decode.list Thoth.Json.Decode.string)) json = Ok [])
+          (record (Some "s1"))
+          "{}"
+
+      Verify.check "the record holds ids and gate names, never a panel's text or a market value"
+          (fun (json: string) -> not (json.Contains "%") && not (json.Contains "-110") && not (json.Contains "market had it level"))
+          (record (Some "s1"))
+          "{\"scout\":\"the market had it level before the game (s1 home 50%, s1 away 50%)\"}"
+
+      Verify.check "duplicates names a game ids more than once and nothing else"
+          (fun (ids: string list) -> PicksReconstruct.duplicates ids = [ "a" ])
+          [ "a"; "b"; "a" ]
+          [ "a"; "b"; "c" ] ]
+
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
     let day (iso: string) = (FieldDay.ofIso iso).Value
@@ -12576,6 +12635,7 @@ let groups () : (string * Verify.Sealed list) list =
       "EFL listings: a highlight show is not a match airing", eflHighlightRows ()
       "EFL listings: the relay's spelling of Crystal Palace", eflPalaceAliasRows ()
       "Pick order: Field's Pick, Scout's Pick, Deep Cuts (owner 2026-12-17)", pickOrderRows ()
+      "Picks reconstructed for a past day (owner 2026-12-18)", picksReconstructRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()

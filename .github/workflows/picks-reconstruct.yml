@@ -1,0 +1,54 @@
+# Reconstructs the three picks of PAST days from the relay's archive (scripts/picks-reconstruct.mjs, src/PicksReconstruct.fs) and commits them to outbox/picks/reconstructed/<day>.json.
+# Owner, 2026-12-18: past days' picks are wanted, "in a way that doesn't overwrite anything". So: a SEPARATE directory from the recorded picks (outbox/picks/<day>.json is never written here), first write wins
+# (a day already reconstructed is kept exactly as it is), and only days before today in ET are asked for. The sandbox cannot reach *.workers.dev, hence a runner; the F# is built here so the record
+# is made by the same Scout and Deep Cuts code the page runs. A reconstruction is NOT what the page showed: gates B, C and F read standings as they are now, so they are not asked (the record names them).
+# Dispatch only: backfilling is a decision, not a schedule (the daily record of TODAY is picks-record). outbox/** is in verify's paths-ignore, so the commit costs no verify run.
+name: picks-reconstruct
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'first day to reconstruct, YYYY-MM-DD'
+        required: true
+      to:
+        description: 'last day to reconstruct, YYYY-MM-DD (days not before today in ET are skipped)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci --ignore-scripts
+      - name: The runner script's own logic
+        run: node scripts/picks-reconstruct.mjs --self-test
+      - name: Build (the reconstruction runs the compiled page code)
+        run: dotnet fable src/Tonight.fsproj --outDir build
+      - name: Reconstruct
+        id: rebuild
+        continue-on-error: true
+        env:
+          IN_FROM: ${{ github.event.inputs.from }}
+          IN_TO: ${{ github.event.inputs.to }}
+        run: node scripts/picks-reconstruct.mjs --from "$IN_FROM" --to "$IN_TO" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "picks: past days' picks, reconstructed beside the recorded ones" "" "" "outbox/picks/reconstructed/20*.json"
+      - name: The result decides the job
+        if: steps.rebuild.outcome == 'failure'
+        run: |
+          echo "picks-reconstruct had failed days: see the step summary"
+          exit 1
