@@ -33,3 +33,7 @@ Owner, 2026-12-18: "2. Go with Claude's best recommendations and state what they
 - The first deployed run of the past-day path on the live site: the sandbox cannot reach *.workers.dev; the browser check reads the same files through a local server. The next step is a look at the deployed page for 2026-12-12 after the deploy.
 
 Gate on this commit: 15 of 15 (100%), full mode with Chromium. Record 1238 of 1238 CAUGHT.
+
+## The live-site check (owner: "Can it be seen using a gh runner?")
+
+Yes: `.github/workflows/picks-saved-view-probe.yml` (dispatch only) runs `scripts/picks-saved-view-probe.mjs` in Chromium on a runner against the DEPLOYED page for several past days (default: the recorded day, 2026-06-15, 2026-12-12, and the first reconstructed day with no Scout's Pick). The oracle is this checkout's saved files, read by code written in the probe; it is read-only toward `outbox/picks/`. Per day it needs Scout's Pick and every Deep Cuts window to equal the file's, the panel's note to name the right kind of saving, and the chips to be exactly the file's named games that are on the slate, with the tier's words; a run with no chip anywhere is NAMED, not a pass. Its own logic has a self-test (25 cases, 3 deliberately wrong expectations refused) and a Rule 90 harness (15 mutants, 15 caught). Output: `outbox/picks-saved-view-probe-latest.json` and two screenshots per day. The result is appended below once it has run.

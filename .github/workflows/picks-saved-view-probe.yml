@@ -1,0 +1,50 @@
+# The DEPLOYED page's view of a PAST day's saved picks, in a real Chromium on a runner (scripts/picks-saved-view-probe.mjs): does Scout's Pick and each Deep Cuts window show what the day's saved file says, does
+# the panel name the kind of saving (recorded or reconstructed), and does each card of the slate carry the right tier chip? The authoring sandbox cannot reach *.workers.dev, hence a runner. The oracle is this
+# checkout's own saved files (outbox/picks/**), read by code written in the probe, not by the page's decoder.
+# READ-ONLY toward the picks: nothing under outbox/picks/ is written. Output: outbox/picks-saved-view-probe-latest.json (verdict, coverage, per-day problems) and screenshots of the two panels per day.
+# Run it AFTER the field-tonight deploy of the commit that carries the read-back (deploy.yml PASS first). Dispatch only: no schedule (a monitor is a recurring Actions cost). PROBE_DAYS (comma list of days) overrides
+# the default days. outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+name: picks-saved-view-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'comma list of past days, YYYY-MM-DD (default: a recorded day, 2026-06-15, 2026-12-12 and the first reconstructed day with no Scout pick)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: |
+          node scripts/picks-saved-view-probe.mjs --self-test
+          node scripts/mutate-picks-saved-view-probe.mjs
+      - name: Read the deployed page
+        id: probe
+        continue-on-error: true
+        env:
+          PROBE_DAYS: ${{ github.event.inputs.days }}
+        run: node scripts/picks-saved-view-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed page's view of a past day's saved picks" "" "outbox/picks-saved-view-probe-latest.json" "outbox/picks-saved-view-*.png"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "picks-saved-view-probe did not PASS: see the step summary and the manifest"
+          exit 1
