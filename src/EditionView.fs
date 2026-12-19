@@ -8,7 +8,8 @@ open Desk
 // debriefs. The three picks, the desk briefs and the Night Owl keep their own panels (`PickView`, `Scoreboard.renderDeskBriefs`); the pills here only decide which of them show.
 //
 // Owner rules kept by construction, and asserted in the browser: NO diagnostic eyebrow on this surface (no briefs-anchored count, no model name, no timestamp: those live in the Dossier's
-// Provenance tab); no "Tonight's Sports Front Page"; no "Post-game debrief (Amnesty): " prefix in the prose (the section header already says it); a debrief and its drama trace appear only
+// Provenance tab; the ONE exception is `as of H:MM AM/PM ET` on a live brief older than the next cron tick, owner 2026-12-18 "All three" (`BriefAge`): it is not furniture, it says the prose beside it
+// is not the latest); no "Tonight's Sports Front Page"; no "Post-game debrief (Amnesty): " prefix in the prose (the section header already says it); a debrief and its drama trace appear only
 // for a FINAL game (the `AmnestyZone` witness `DebriefView` demands), and the Spoiler Shield hides them.
 
 let private el (tag: string) (className: string) (text: string) : HTMLElement =
@@ -84,6 +85,10 @@ let private hero (c: Edition.Candidate) (reason: Edition.Reason) (brief: Brief o
     top.appendChild (el "span" ("ed-badge ed-badge--" + phase.ToLowerInvariant()) phase) |> ignore
     sec.appendChild top |> ignore
     sec.appendChild (el "h2" "ed-hero__headline" (Dossier.title g)) |> ignore
+    // A5: when the brief is from, only if it is older than the next cron tick (owner 2026-12-18, "All three": the one timestamp on this surface, and it says the words below are not the latest)
+    (match brief |> Option.bind (fun b -> BriefAge.asOfText System.DateTimeOffset.UtcNow b.BriefType b.UpdatedAt) with
+     | Some label -> sec.appendChild (el "div" "ed-hero__asof" label) |> ignore
+     | None -> ())
     // the brief's own words: its first sentence is the deck, the rest is the dispatch; with no brief the status line stands in (nothing is written for it)
     let lede, rest =
         match brief |> Option.bind (fun b -> b.Text) with
@@ -187,6 +192,10 @@ let rec private renderReader (mount: HTMLElement) (items: Edition.ReaderItem lis
             act.appendChild (inspectButton g "Inspect ⤢") |> ignore
             head.appendChild act |> ignore
             art.appendChild head |> ignore
+            // A5: as on the flip card; read once, at the draw (the page is pull only)
+            (match BriefAge.asOfText System.DateTimeOffset.UtcNow item.Brief.BriefType item.Brief.UpdatedAt with
+             | Some label -> art.appendChild (el "div" "ed-brief__asof" label) |> ignore
+             | None -> ())
             art.appendChild (el "p" "ed-brief__text" text) |> ignore
             // venue, network and the market line, as the card carries them (each only when it exists)
             let services = servicesNow

@@ -161,6 +161,33 @@ let careerMilestones (season: ResultSet) (career: ResultSet) : Result<Milestone 
                             | _ -> ()
                         | None -> () ]
 
+type SeasonPlayer =
+    { Player: string
+      Team: string
+      Gp: int
+      Pts: int
+      Reb: int
+      Ast: int }
+
+type SeasonFeed =
+    | SeasonNotRead
+    | SeasonLoaded of SeasonPlayer list
+    | SeasonFailed of string
+
+let seasonPlayers (season: ResultSet) : Result<SeasonPlayer list, string> =
+    requireCols season [ "PLAYER"; "TEAM"; "GP"; "PTS"; "AST"; "REB" ]
+    |> Result.map (fun c ->
+        [ for row in season.Rows do
+            match strAt row c.["PLAYER"], strAt row c.["TEAM"], numAt row c.["GP"], numAt row c.["PTS"], numAt row c.["REB"], numAt row c.["AST"] with
+            | Some player, Some team, Some gp, Some pts, Some reb, Some ast when gp > 0 ->
+                yield { Player = player; Team = team; Gp = gp; Pts = pts; Reb = reb; Ast = ast }
+            | _ -> () ])
+
+let seasonPlayersOf (seasonBody: Result<string, string>) : SeasonFeed =
+    match seasonBody |> Result.bind decodeResultSet |> Result.bind seasonPlayers with
+    | Ok ps -> SeasonLoaded ps
+    | Error e -> SeasonFailed e
+
 /// Both parts from the two raw bodies (`Error` carries why a body could not be fetched at all).
 let ofBodies (seasonBody: Result<string, string>) (careerBody: Result<string, string>) : Feed =
     let seasonRs = seasonBody |> Result.bind decodeResultSet
@@ -213,6 +240,21 @@ let teamMatches (abbr: string) (gameTeam: string) : bool =
 /// The milestones of a game's two teams.
 let forGame (ms: Milestone list) (home: string) (away: string) : Milestone list =
     ms |> List.filter (fun m -> teamMatches m.Team home || teamMatches m.Team away)
+
+/// The team's per-game leader in a category from the season leagueLeaders list.
+let teamLeader (stat: Stat) (players: SeasonPlayer list) (teamName: string) : (string * float) option =
+    let perGame (p: SeasonPlayer) =
+        let total =
+            match stat with
+            | Points -> p.Pts
+            | Assists -> p.Ast
+            | Rebounds -> p.Reb
+        float total / float p.Gp
+    players
+    |> List.filter (fun p -> p.Gp > 0 && teamMatches p.Team teamName)
+    |> List.sortBy (fun p -> -(perGame p), p.Player)
+    |> List.tryHead
+    |> Option.map (fun p -> p.Player, perGame p)
 
 // ---- words ----------------------------------------------------------------------------------------------------------------------------
 

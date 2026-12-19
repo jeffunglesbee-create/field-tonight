@@ -344,7 +344,7 @@ let oddsText (g: Game) =
                 o.Source (priceText g.Sport c) (linesText g.Sport c)
         | Unmoved c -> sprintf "%s ML %s%s (line unmoved)" c.Source (priceText g.Sport c) (linesText g.Sport c)
         | Moved(o, c, shift) ->
-            sprintf "%s ML %s -> %s (home %+.1f pts implied)"
+            sprintf "%s ML %s -> %s (home %+.1f%% implied)"
                 c.Source (priceText g.Sport o) (priceText g.Sport c) (float shift * 100.0)
 
 /// A node whose text is a function of the game's live state. Creating it also
@@ -813,7 +813,10 @@ type CardHandle =
       /// The current live feed reading signal (for named-condition attention evaluation).
       CurrentReading: unit -> LiveScore.LiveReading
       /// The card's window has ended: a live answer it holds becomes `LiveStopped` (`LiveScore.stoppedFrom`). Any other reading, and no reading, is left alone, so calling it again changes nothing.
-      MarkStopped: unit -> unit }
+      MarkStopped: unit -> unit
+      /// Live win probability from `/v2/games` (`None` until a live reading arrives).
+      SetWinProb: LiveFeed.LiveWinProb option -> unit
+      LiveWinProb: unit -> LiveFeed.LiveWinProb option }
 
 let private watchNode (game: Game) (userServices: unit -> Set<Broadcast.Service>) : HTMLElement =
     let wrap = el "div" "desk-card__watch" ""
@@ -863,6 +866,7 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
     // always wins and a reading never makes a game Final (LiveScore.foldReading), so the amnesty zone stays closed until the
     // archive says the game is over.
     let reading, setReading = Solid.createSignal LiveScore.NoReading
+    let liveWp, setLiveWp = Solid.createSignal (None : LiveFeed.LiveWinProb option)
     let shown = Solid.createMemo (fun () -> LiveScore.foldReading (state ()) (reading ()))
     // A count of how many times the page has been told anything about this game. The card's text depends on the WALL CLOCK (a started
     // row with no score reads `Start time passed`; the forecast is drawn only before kickoff), and a reading that leaves the state as
@@ -933,7 +937,10 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
           // Market.fs — two-way for most sports, three-way for soccer, and an
           // explicit "no draw price served" rather than a two-way complement
           // when a soccer market lacks the draw.
-          staticNode "desk-card__winprob" "winprob" (winProbabilityText game)
+          stateNode "desk-card__winprob" "winprob" (fun () ->
+              match liveWp () with
+              | Some wp -> formatLiveWinProb game wp.HomeWin wp.Draw wp.AwayWin
+              | None -> winProbabilityText game)
           // The model's line, under the market's and in its layout. Only modelled
           // cards (EPL and the three UEFA league-phase competitions) carry the
           // node, so every other card keeps its old structure byte for byte.
@@ -1040,6 +1047,12 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
          | Some t when t.Trim() <> "" ->
              back.appendChild (el "div" "desk-card__brief-kind" (t.Trim())) |> ignore
          | _ -> ())
+        // A5: when the brief is from, only if it is older than the next cron tick
+        // (the owner's ruling, 2026-12-18). The clock is read here, once, at the draw:
+        // the page is pull only, so the label is the age at the pull and does not tick.
+        (match BriefAge.asOfText System.DateTimeOffset.UtcNow brief.BriefType brief.UpdatedAt with
+         | Some label -> back.appendChild (el "div" "desk-card__brief-asof" label) |> ignore
+         | None -> ())
         back.appendChild (el "p" "desk-card__brief-text" text) |> ignore
 
         // Stage 2: the scoreline verdict, on the brief that made the claim.
@@ -1249,7 +1262,9 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
             | LiveScore.HalfTime _ ->
                 setReading (LiveScore.stoppedFrom (reading ()))
                 setHeard (heard () + 1)
-            | _ -> () }
+            | _ -> ()
+      SetWinProb = setLiveWp
+      LiveWinProb = liveWp }
 
 /// Renders the whole slate, grouped by sport, and returns the card handles in
 /// DOM order so index 0 always addresses the first card on screen.

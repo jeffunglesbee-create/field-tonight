@@ -5554,7 +5554,7 @@ export const MUTATIONS = [
   "claim": "Pluto's Golazo guide adds nothing (only Roku's is read)",
   "find": "for e in roku @ pluto do",
   "replace": "for e in roku do",
-  "caughtBy": "17 fixtures with both teams",
+  "caughtBy": "17 rows with both teams",
   "origin": "field-tonight"
  },
  {
@@ -5615,8 +5615,8 @@ export const MUTATIONS = [
   "id": "tonight-census-no-slate-needs-action",
   "file": "src/EflCensus.fs",
   "claim": "a day past the slate counts as needing action",
-  "find": "| Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown -> false",
-  "replace": "| NoSlateForDay -> true\n    | Joined _ | OtherSport _ | BothKnownNotPaired | NeitherKnown -> false",
+  "find": "| Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false",
+  "replace": "| NoSlateForDay -> true\n    | Joined _ | OtherSport _ | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false",
   "caughtBy": "a day, an orientation or a name that disagrees needs action",
   "origin": "field-tonight"
  },
@@ -5993,8 +5993,8 @@ export const MUTATIONS = [
   "id": "tonight-cbb-fractional-rank-truncated",
   "file": "src/Cbb.fs",
   "claim": "a fractional net rank is truncated to a whole one instead of refused",
-  "find": "          NetRank = get.Required.Field \"netRank\" (Decode.option LiveFeed.wholeScore) })",
-  "replace": "          NetRank = get.Required.Field \"netRank\" (Decode.option (Decode.float |> Decode.map int)) })",
+  "find": "          NetRank = get.Required.Field \"netRank\" (Decode.option LiveFeed.wholeScore)\n",
+  "replace": "          NetRank = get.Required.Field \"netRank\" (Decode.option (Decode.float |> Decode.map int))\n",
   "caughtBy": "Cbb.decode refuses",
   "origin": "field-tonight"
  },
@@ -7226,8 +7226,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-rows-before-payload",
   "file": "src/StatsView.fs",
   "claim": "the matchup rows come before the payload's own",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
-  "replace": "{ report with Rows = nflRows @ soccerRows @ collegeRows @ report.Rows }, nflNotes @ soccerNotes @ collegeNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
+  "replace": "{ report with Rows = nflRows @ soccerRows @ collegeRows @ nbaRows @ report.Rows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
   "caughtBy": "the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -7235,8 +7235,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-payload-rows-dropped",
   "file": "src/StatsView.fs",
   "claim": "the payload's own rows are replaced by the matchup rows",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
-  "replace": "{ report with Rows = nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
+  "replace": "{ report with Rows = nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
   "caughtBy": "the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -7253,8 +7253,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-is-pinned",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says it was pinned to a capture",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.pinned; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7262,8 +7262,8 @@ export const MUTATIONS = [
   "id": "tonight-nfl-stats-no-matchup-standings-failed",
   "file": "src/StatsView.fs",
   "claim": "a card with no matchup read says its standings failed",
-  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
+  "find": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsFailed \"x\" }",
   "caughtBy": "with nothing read yet the card has no matchup row",
   "origin": "field-tonight"
  },
@@ -7478,8 +7478,8 @@ export const MUTATIONS = [
   "id": "tonight-espn-summary-sides-swapped",
   "file": "src/EspnSummary.fs",
   "claim": "the header's home club is named as the away club",
-  "find": "| [ (_, h) ], [ (_, a) ] when List.length cs = 2 -> Decode.succeed (h, a)",
-  "replace": "| [ (_, h) ], [ (_, a) ] when List.length cs = 2 -> Decode.succeed (a, h)",
+  "find": "Decode.succeed (h, a, ls)",
+  "replace": "Decode.succeed (a, h, ls)",
   "caughtBy": "the home and away clubs are the header's own",
   "origin": "field-tonight"
  },
@@ -7487,8 +7487,8 @@ export const MUTATIONS = [
   "id": "tonight-espn-summary-third-competitor-allowed",
   "file": "src/EspnSummary.fs",
   "claim": "a header may hold a third competitor",
-  "find": "when List.length cs = 2 -> Decode.succeed (h, a)",
-  "replace": "-> Decode.succeed (h, a)",
+  "find": "when List.length cs = 2 ->\n            let ls : Linescores option =",
+  "replace": "->\n            let ls : Linescores option =",
   "caughtBy": "a header with a third competitor",
   "origin": "field-tonight"
  },
@@ -7559,8 +7559,8 @@ export const MUTATIONS = [
   "id": "tonight-espn-summary-series-depends-on-form",
   "file": "src/EspnSummary.fs",
   "claim": "a malformed lastFiveGames takes the head-to-head down with it",
-  "find": "| Some v -> seriesOf v) })",
-  "replace": "| Some v -> (match p.LastFive with Some l when (formOf home away l |> Result.isError) -> Error \"form failed\" | _ -> seriesOf v)) })",
+  "find": "| Some v -> seriesOf v)",
+  "replace": "| Some v -> (match p.LastFive with Some l when (formOf home away l |> Result.isError) -> Error \"form failed\" | _ -> seriesOf v))",
   "caughtBy": "a malformed lastFiveGames does not take the head-to-head down",
   "origin": "field-tonight"
  },
@@ -8792,8 +8792,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-notes-dropped",
   "file": "src/StatsView.fs",
   "claim": "a soccer game's notes do not come back with its report",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
-  "replace": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ collegeNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
+  "replace": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ collegeNotes @ nbaNotes",
   "caughtBy": "StatsView.reportWith: the notes for a soccer game's unread feeds come back",
   "origin": "field-tonight"
  },
@@ -8801,8 +8801,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-rows-dropped",
   "file": "src/StatsView.fs",
   "claim": "a soccer game's rows do not follow the payload's in its report",
-  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
-  "replace": "{ report with Rows = report.Rows @ nflRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes",
+  "find": "{ report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
+  "replace": "{ report with Rows = report.Rows @ nflRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes",
   "caughtBy": "StatsView.reportWith: for a Premier League game the payload's own rows come first",
   "origin": "field-tonight"
  },
@@ -8810,8 +8810,8 @@ export const MUTATIONS = [
   "id": "tonight-statssoccer-nomatchup-soccer-answered",
   "file": "src/StatsView.fs",
   "claim": "nothing read is an empty answer from the tables",
-  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
-  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "find": "Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
+  "replace": "Soccer = Soccer.Answered Map.empty; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }",
   "caughtBy": "Stats tab, Premier League: with nothing read yet the card has no matchup row and five notes",
   "origin": "field-tonight"
  },
@@ -9440,8 +9440,8 @@ export const MUTATIONS = [
   "id": "tonight-college-stats-report-drops-college-rows",
   "file": "src/StatsView.fs",
   "claim": "a game's report carries the college rows after the others",
-  "find": "Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }",
-  "replace": "Rows = report.Rows @ nflRows @ soccerRows }",
+  "find": "Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }",
+  "replace": "Rows = report.Rows @ nflRows @ soccerRows @ nbaRows }",
   "caughtBy": "Stats card: a college game's whole report",
   "origin": "field-tonight"
  },
@@ -10325,5 +10325,860 @@ export const MUTATIONS = [
   "replace": "(game.Home, None) (game.Away, None)",
   "caughtBy": "a decoded row's `home_team_id` goes with `home` and `away_team_id` with `away`",
   "origin": "field-tonight"
- }
+ },
+ {
+  "id": "tonight-vendor-tree-null-leaf-refused",
+  "file": "src/VendorTree.fs",
+  "claim": "a null the vendor sent is a leaf (not sent), not a refusal of the whole row",
+  "find": "              Decode.nil (Value NotSent)\n",
+  "replace": "",
+  "caughtBy": "VendorTree.decode walks a vendor row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-boolean-refused",
+  "file": "src/VendorTree.fs",
+  "claim": "a boolean the relay forwards is a leaf, not a refusal of the whole row",
+  "find": "              Decode.bool |> Decode.map (Flag >> Value)\n",
+  "replace": "",
+  "caughtBy": "VendorTree.decode walks a vendor row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-path-loses-parents",
+  "file": "src/VendorTree.fs",
+  "claim": "a leaf's path keeps every object above it",
+  "find": "flatten (prefix @ [ key ]) inner",
+  "replace": "flatten [ key ] inner",
+  "caughtBy": "VendorTree.decode walks a vendor row",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-number-four-decimals",
+  "file": "src/VendorTree.fs",
+  "claim": "a vendor number is printed with at most three decimals",
+  "find": "n.ToString(\"F3\")",
+  "replace": "n.ToString(\"F4\")",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-number-negative-zero",
+  "file": "src/VendorTree.fs",
+  "claim": "a number that rounds to zero is printed 0, never -0",
+  "find": "if trimmed = \"-0\" then \"0\" else trimmed",
+  "replace": "trimmed",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-number-keeps-zeros",
+  "file": "src/VendorTree.fs",
+  "claim": "trailing zeros of a printed number are dropped",
+  "find": "fixedThree.TrimEnd('0').TrimEnd('.')",
+  "replace": "fixedThree",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-words-not-split",
+  "file": "src/VendorTree.fs",
+  "claim": "a camelCase key is read as separate words",
+  "find": "if i > 0 && System.Char.IsUpper c && not (System.Char.IsUpper key.[i - 1])",
+  "replace": "if false && System.Char.IsUpper c && not (System.Char.IsUpper key.[i - 1])",
+  "caughtBy": "VendorTree.number prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-vendor-tree-null-printed-blank",
+  "file": "src/VendorTree.fs",
+  "claim": "the vendor's null is printed as not sent, never blank",
+  "find": "    | NotSent -> \"not sent\"",
+  "replace": "    | NotSent -> \"\"",
+  "caughtBy": "Splits.cfbRatingsFor",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-adjusted-key-optional",
+  "file": "src/Cbb.fs",
+  "claim": "a cbbd object with no adjusted key is refused, not read as no row",
+  "find": "Adjusted = get.Required.Field \"adjusted\" (Decode.option VendorTree.decode) })",
+  "replace": "Adjusted = (get.Optional.Field \"adjusted\" (Decode.option VendorTree.decode) |> Option.flatten) })",
+  "caughtBy": "Cbb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cbb-adjusted-row-dropped",
+  "file": "src/Cbb.fs",
+  "claim": "the vendor's adjusted row is kept on the side, not discarded",
+  "find": "Adjusted = get.Required.Field \"adjusted\" (Decode.option VendorTree.decode) })",
+  "replace": "Adjusted = None })",
+  "caughtBy": "Cbb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-ratings-key-optional",
+  "file": "src/Cfb.fs",
+  "claim": "a cfbd object with no ratings key is refused, not read as six empty files",
+  "find": "Ratings = get.Required.Field \"ratings\" ratings })",
+  "replace": "Ratings = (get.Optional.Field \"ratings\" ratings |> Option.defaultValue { Elo = None; Srs = None; Sp = None; Fpi = None; Core = None; Wepa = None }) })",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-wepa-file-key-optional",
+  "file": "src/Cfb.fs",
+  "claim": "a ratings object missing the wepa file is refused",
+  "find": "Wepa = get.Required.Field \"wepa\" (Decode.option VendorTree.decode) })",
+  "replace": "Wepa = get.Optional.Field \"wepa\" VendorTree.decode })",
+  "caughtBy": "Cfb.decode refuses",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-wepa-read-from-sp",
+  "file": "src/Cfb.fs",
+  "claim": "the wepa file is read from its own key",
+  "find": "Wepa = get.Required.Field \"wepa\" (Decode.option VendorTree.decode) })",
+  "replace": "Wepa = get.Required.Field \"sp\" (Decode.option VendorTree.decode) })",
+  "caughtBy": "Cfb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-cfb-conference-dropped",
+  "file": "src/Cfb.fs",
+  "claim": "the team table's conference is kept on the side",
+  "find": "Conference = get.Required.Field \"conference\" (Decode.option words)",
+  "replace": "Conference = None",
+  "caughtBy": "Cfb.decode reads an attached board",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-away-only-paths-dropped",
+  "file": "src/Splits.fs",
+  "claim": "a path only the visitor's row has still gets a row",
+  "find": "let paths = pathsOf home @ (pathsOf away |> List.filter (fun p -> not (List.contains p (pathsOf home)))) |> List.distinct",
+  "replace": "let paths = pathsOf home |> List.distinct",
+  "caughtBy": "Splits.ratingFile groups",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-label-is-the-path",
+  "file": "src/Splits.fs",
+  "claim": "a row is labelled by its key read as words",
+  "find": "Label = VendorTree.words (List.last path)",
+  "replace": "Label = VendorTree.pathText path",
+  "caughtBy": "Splits.cbbRatingsFor shows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-home-away-swapped",
+  "file": "src/Splits.fs",
+  "claim": "each side's value sits in its own column",
+  "find": "          Home = cell home homeAbsent path\n          Away = cell away awayAbsent path }",
+  "replace": "          Home = cell away awayAbsent path\n          Away = cell home homeAbsent path }",
+  "caughtBy": "Splits.cbbRatingsFor shows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-missing-path-blank",
+  "file": "src/Splits.fs",
+  "claim": "a path one side lacks says so",
+  "find": " | None -> \"not in this row\"",
+  "replace": " | None -> \"\"",
+  "caughtBy": "Splits.ratingFile groups",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cbb-absences-merged",
+  "file": "src/Splits.fs",
+  "claim": "no row in a file and no vendor team are said differently",
+  "find": "let absent (s: Cbb.Side) = if Option.isNone s.Values then \"not in the vendor's ratings\" else \"no row in this file\"",
+  "replace": "let absent (s: Cbb.Side) = \"not in the vendor's ratings\"",
+  "caughtBy": "Splits.cbbRatingsFor reads a side whose",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cfb-srs-reads-sp",
+  "file": "src/Splits.fs",
+  "claim": "the SRS file shows the SRS row",
+  "find": "file \"srs\" \"SRS\" (fun r -> r.Srs)",
+  "replace": "file \"srs\" \"SRS\" (fun r -> r.Sp)",
+  "caughtBy": "Splits.cfbRatingsFor shows every leaf",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cfb-shown-with-no-team",
+  "file": "src/Splits.fs",
+  "claim": "a game whose two sides the vendor has no team for gets no all-fields block",
+  "find": "        | Cfb.Attached(credit, _), Some v when Option.isSome v.Home || Option.isSome v.Away ->",
+  "replace": "        | Cfb.Attached(credit, _), Some v ->",
+  "caughtBy": "Splits.cfbRatingsFor says nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-cbb-shown-with-no-team",
+  "file": "src/Splits.fs",
+  "claim": "a basketball game whose two sides the vendor has no team for gets no all-fields block",
+  "find": "            if Option.isNone v.Home.Values && Option.isNone v.Away.Values then\n                NoRatings\n            else\n",
+  "replace": "            if false then\n                NoRatings\n            else\n",
+  "caughtBy": "Splits.cbbRatingsFor says nothing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-ratings-sections-not-grouped",
+  "file": "src/Splits.fs",
+  "claim": "a file groups its rows by the object they sit in",
+  "find": "    let parents = paths |> List.map (fun p -> List.take (List.length p - 1) p) |> List.distinct",
+  "replace": "    let parents = [ [] ]",
+  "caughtBy": "Splits.ratingFile groups",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-filter-removed",
+  "file": "src/EflListings.fs",
+  "claim": "a Roku or Pluto highlight show with both teams is not a match airing",
+  "find": "                  if isMatchSlot e.Minutes then\n                      match listing e.Fx e.Day GOLAZO e.Competition with Some l -> yield l | None -> () ]",
+  "replace": "                  match listing e.Fx e.Day GOLAZO e.Competition with Some l -> yield l | None -> () ]",
+  "caughtBy": "appear in the 2026-12-13 02:09Z capture only as highlight shows",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-bound-exclusive",
+  "file": "src/EflListings.fs",
+  "claim": "a slot of exactly the minimum length is a match airing",
+  "find": "    | Some m -> m >= MIN_MATCH_MINUTES",
+  "replace": "    | Some m -> m > MIN_MATCH_MINUTES",
+  "caughtBy": "a slot of 90 minutes is a match airing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-bound-low",
+  "file": "src/EflListings.fs",
+  "claim": "the bound sits above the longest highlight show and below the shortest match",
+  "find": "let MIN_MATCH_MINUTES = 90.0",
+  "replace": "let MIN_MATCH_MINUTES = 61.0",
+  "caughtBy": "a slot of 90 minutes is a match airing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-bound-high",
+  "file": "src/EflListings.fs",
+  "claim": "the bound sits below the shortest match slot",
+  "find": "let MIN_MATCH_MINUTES = 90.0",
+  "replace": "let MIN_MATCH_MINUTES = 121.0",
+  "caughtBy": "a 120-minute match is a listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-no-stop-is-a-match",
+  "file": "src/EflListings.fs",
+  "claim": "a row whose slot length cannot be read is not a match airing",
+  "find": "    | None -> false\n\ntype private Prog",
+  "replace": "    | None -> true\n\ntype private Prog",
+  "caughtBy": "a row with no readable stop is not a listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-slot-reversed",
+  "file": "src/EflListings.fs",
+  "claim": "the slot is stop minus start",
+  "find": "Some (b - a).TotalMinutes",
+  "replace": "Some (a - b).TotalMinutes",
+  "caughtBy": "a 120-minute match is a listing",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-highlight-census-count-zero",
+  "file": "src/EflListings.fs",
+  "claim": "the census counts the rows the decoder leaves out",
+  "find": "teamed |> List.filter (fun e -> not (isMatchSlot e.Minutes)) |> List.length)",
+  "replace": "0)",
+  "caughtBy": "the census counts what the decoder leaves out",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-c-palace-removed",
+  "file": "src/EflListings.fs",
+  "claim": "the relay spelling \"C Palace\" is the club Roku calls Crystal Palace",
+  "find": "          \"C Palace\", \"Crystal Palace\"\n",
+  "replace": "",
+  "caughtBy": "are one club: the EFL Cup quarterfinal C Palace v Sunderland",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-alias-c-palace-misspelt",
+  "file": "src/EflListings.fs",
+  "claim": "the alias target is the club exactly as the listings spell it",
+  "find": "          \"C Palace\", \"Crystal Palace\"\n",
+  "replace": "          \"C Palace\", \"Crystal Palac\"\n",
+  "caughtBy": "are one club: the EFL Cup quarterfinal C Palace v Sunderland",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-is-a-date-clash",
+  "file": "src/EflCensus.fs",
+  "claim": "a played game on an earlier day is a repeat airing, not a date that disagrees",
+  "find": "                | first :: _ -> RepeatAiring first",
+  "replace": "                | first :: _ -> DayOutside [ first ]",
+  "caughtBy": "on an earlier day is a RepeatAiring",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-direction",
+  "file": "src/EflCensus.fs",
+  "claim": "a repeat airs after the game was played, never before",
+  "find": "|> List.filter (fun d -> d < listed)",
+  "replace": "|> List.filter (fun d -> d > listed)",
+  "caughtBy": "on an earlier day is a RepeatAiring",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-unplayed",
+  "file": "src/EflCensus.fs",
+  "claim": "only a game with a final score can be repeated",
+  "find": "samePair |> List.filter (fun g -> g.HomeScore.IsSome && g.AwayScore.IsSome)",
+  "replace": "samePair |> List.filter (fun g -> true)",
+  "caughtBy": "with no score it is a date that disagrees",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-other-competition-dropped",
+  "file": "src/EflCensus.fs",
+  "claim": "a listing the guide gives another competition is labelled by it",
+  "find": "          | Some c when not (List.contains c EflListings.EFL_COMPETITIONS) -> OtherCompetition c",
+  "replace": "          | Some c when false -> OtherCompetition c",
+  "caughtBy": "is OtherCompetition, naming it",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-competition-carabao-dropped",
+  "file": "src/EflListings.fs",
+  "claim": "the EFL Cup is an EFL competition as Roku spells it",
+  "find": "[ \"Sky Bet Championship\"; \"Carabao Cup\"; \"EFL Cup\" ]",
+  "replace": "[ \"Sky Bet Championship\"; \"EFL Cup\" ]",
+  "caughtBy": "is not another competition: the same listing is judged as before",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-repeat-airing-needs-action",
+  "file": "src/EflCensus.fs",
+  "claim": "a repeat airing and another competition are not for action",
+  "find": "    | DayOutside _ | Swapped | OneNameUnknown _ -> true\n    | Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false",
+  "replace": "    | DayOutside _ | Swapped | OneNameUnknown _ | RepeatAiring _ -> true\n    | Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | OtherCompetition _ -> false",
+  "caughtBy": "RepeatAiring and OtherCompetition are not for action",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-census-tally-omits-new-verdicts",
+  "file": "src/EflCensus.fs",
+  "claim": "the tally names every verdict for every outlet, zeros included",
+  "find": "; \"neither-known\"; \"repeat-airing\"; \"other-competition\" ]",
+  "replace": "; \"neither-known\" ]",
+  "caughtBy": "the tally names the two new verdicts",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-efl-listing-competition-not-read",
+  "file": "src/EflListings.fs",
+  "claim": "the decoder carries the competition the guide names",
+  "find": "          Competition = optString get \"competition\" })))",
+  "replace": "          Competition = None })))",
+  "caughtBy": "the decoder carries the competition a Roku or Pluto row names",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-excluded-games-still-candidates",
+  "file": "src/Scout.fs",
+  "claim": "a game a higher tier took is not a candidate for Scout's Pick",
+  "find": "    let games = games |> List.filter (fun g -> not (Set.contains g.Id excluded))\n",
+  "replace": "",
+  "caughtBy": "Scout's Pick leaves out a game a higher tier has taken",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-exclusion-inverted",
+  "file": "src/Scout.fs",
+  "claim": "only the excluded games are candidates when the exclusion is inverted",
+  "find": "fun g -> not (Set.contains g.Id excluded))",
+  "replace": "fun g -> Set.contains g.Id excluded)",
+  "caughtBy": "Scout's Pick leaves out a game a higher tier has taken",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-scout-at-with-excludes-something",
+  "file": "src/Scout.fs",
+  "claim": "chooseScoutAtWith is the choice with nothing excluded",
+  "find": "    chooseScoutExcludingAtWith Set.empty feeds now games seriesEntries",
+  "replace": "    chooseScoutExcludingAtWith (Set.ofList [ \"s1\" ]) feeds now games seriesEntries",
+  "caughtBy": "chooseScoutAtWith keeps its meaning",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-deepcuts-ignores-exclusion",
+  "file": "src/DeepCuts.fs",
+  "claim": "Deep Cuts leaves out the games higher tiers took",
+  "find": "Scout.chooseScoutExcludingAtWith excluded feeds now gs seriesEntries",
+  "replace": "Scout.chooseScoutExcludingAtWith Set.empty feeds now gs seriesEntries",
+  "caughtBy": "Deep Cuts: a game stays placed in its window",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-deepcuts-exclusion-unplaces-game",
+  "file": "src/DeepCuts.fs",
+  "claim": "an excluded game keeps its window: every game is in one window or named not placed",
+  "find": "        games\n        |> List.map (fun g -> g, placeable g)",
+  "replace": "        games\n        |> List.filter (fun g -> not (Set.contains g.Id excluded))\n        |> List.map (fun g -> g, placeable g)",
+  "caughtBy": "Deep Cuts: a game stays placed in its window",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-keeps-the-result",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a finished game is put back as it stood before it began",
+  "find": "    { g with HomeScore = None; AwayScore = None; FinalizedAt = None; Overtime = RegulationOnly; ClosingOdds = NotPresent }",
+  "replace": "    g",
+  "caughtBy": "preSlate puts a finished game back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-keeps-finalised",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the finalised stamp is cleared with the score",
+  "find": "HomeScore = None; AwayScore = None; FinalizedAt = None;",
+  "replace": "HomeScore = None; AwayScore = None;",
+  "caughtBy": "preSlate puts a finished game back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-keeps-closing-line",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the closing line (written at kickoff) is not part of a pre-slate pick",
+  "find": "Overtime = RegulationOnly; ClosingOdds = NotPresent }",
+  "replace": "Overtime = RegulationOnly }",
+  "caughtBy": "preSlate puts a finished game back",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-field-not-excluded",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "Field's Pick is excluded from Scout's Pick",
+  "find": "    let fieldExcluded = fieldId |> Option.toList |> Set.ofList",
+  "replace": "    let fieldExcluded = Set.empty",
+  "caughtBy": "a day that is over is reconstructed as its pre-slate picks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-scout-not-excluded-from-deep",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "Scout's Pick is excluded from Deep Cuts",
+  "find": "Set.union fieldExcluded (chosenId scout |> Option.toList |> Set.ofList)",
+  "replace": "fieldExcluded",
+  "caughtBy": "a day that is over is reconstructed as its pre-slate picks",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-not-marked-reconstructed",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record says it is reconstructed",
+  "find": "\"reconstructed\", Encode.bool true",
+  "replace": "\"reconstructed\", Encode.bool false",
+  "caughtBy": "the record says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-feeds-unnamed",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record names the feeds a past date cannot give",
+  "find": "[ \"milestones (Gate B)\"; \"clash (Gate C)\"; \"table stakes (Gate F)\" ]",
+  "replace": "[ \"milestones (Gate B)\"; \"clash (Gate C)\" ]",
+  "caughtBy": "the record says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-reconstruct-duplicates-miscounted",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a game named once is not a duplicate",
+  "find": "List.filter (fun (_, n) -> n > 1) |> List.map fst",
+  "replace": "List.filter (fun (_, n) -> n > 0) |> List.map fst",
+  "caughtBy": "duplicates names a game ids more than once",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-field-loses-to-scout",
+  "file": "src/PickTier.fs",
+  "claim": "a game named by two tiers has the higher one",
+  "find": "    match fieldId with\n    | Some id -> Map.add id FieldPick m\n    | None -> m",
+  "replace": "    m",
+  "caughtBy": "a game named by two tiers has the HIGHER one",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-scout-loses-to-deep",
+  "file": "src/PickTier.fs",
+  "claim": "a game that is Scout's Pick and a Deep Cut is Scout's Pick",
+  "find": "    let m = match scoutId with Some id -> Map.add id ScoutPick m | None -> m\n",
+  "replace": "    let m = m\n",
+  "caughtBy": "the same game as Scout's Pick and a Deep Cut is Scout's Pick",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-deep-without-window",
+  "file": "src/PickTier.fs",
+  "claim": "a Deep Cut chip names its window",
+  "find": "    | DeepCut w -> \"Deep Cut · \" + w",
+  "replace": "    | DeepCut _ -> \"Deep Cut\"",
+  "caughtBy": "the chip words",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picktier-window-label-lost",
+  "file": "src/PickTier.fs",
+  "claim": "a window id is read as the label the page prints",
+  "find": "|> Option.map (fun w -> w.Label) |> Option.defaultValue windowId",
+  "replace": "|> Option.map (fun w -> w.Id) |> Option.defaultValue windowId",
+  "caughtBy": "a window id is read as the label the page prints",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-recorded-reads-last-record",
+  "file": "src/PicksArchive.fs",
+  "claim": "the pre-slate record is the first one of a recorded day, which a later run never replaces",
+  "find": "Decode.index 0 record",
+  "replace": "Decode.index 1 record",
+  "caughtBy": "a recorded day's file with two records is read as its FIRST",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-reconstructed-reads-recorded-kind",
+  "file": "src/PicksArchive.fs",
+  "claim": "a reconstruction is labelled as one",
+  "find": "{ Kind = Reconstructed",
+  "replace": "{ Kind = Recorded",
+  "caughtBy": "REAL (the reconstructed day 2026-12-12): Kind Reconstructed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-empty-window-dropped-wrongly",
+  "file": "src/PicksArchive.fs",
+  "claim": "a window that chose nothing has no tier",
+  "find": "match id with Some g -> yield PickTier.windowLabel w, g | None -> ()",
+  "replace": "match id with Some g -> yield PickTier.windowLabel w, g | None -> yield PickTier.windowLabel w, \"\"",
+  "caughtBy": "a saved day's tiers name every game once",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "brief-age-no-slack",
+  "file": "src/BriefAge.fs",
+  "claim": "the label waits for the next tick's write to land: a brief is not called late the moment the next mark passes",
+  "find": "let private slackMs = 4.0 * 60.0 * 1000.0",
+  "replace": "let private slackMs = 0.0 * 60.0 * 1000.0",
+  "caughtBy": "a live brief is labelled once now is later than the next tick plus its slack",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-no-next-tick",
+  "file": "src/BriefAge.fs",
+  "claim": "the label opens a whole tick after the mark that opens the write, not at the mark itself",
+  "find": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (tickOpen + tickMs + slackMs))",
+  "replace": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (tickOpen + slackMs))",
+  "caughtBy": "a live brief is labelled once now is later than the next tick plus its slack",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-from-write-time",
+  "file": "src/BriefAge.fs",
+  "claim": "the window opens from the tick mark, not from the write time (an age rule is a different rule)",
+  "find": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (tickOpen + tickMs + slackMs))",
+  "replace": "DateTimeOffset.FromUnixTimeMilliseconds(int64 (ms + tickMs + slackMs))",
+  "caughtBy": "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-inclusive-threshold",
+  "file": "src/BriefAge.fs",
+  "claim": "the label needs now strictly later than the threshold",
+  "find": "        | Some written when now > labelFrom written ->",
+  "replace": "        | Some written when now >= labelFrom written ->",
+  "caughtBy": "at the threshold itself the brief is not yet late",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-labels-every-type",
+  "file": "src/BriefAge.fs",
+  "claim": "only a game_live brief is ever labelled",
+  "find": "    | Some \"game_live\", Some stamp ->",
+  "replace": "    | _, Some stamp ->",
+  "caughtBy": "only a game_live brief is ever labelled",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-label-in-utc",
+  "file": "src/BriefAge.fs",
+  "claim": "the label reads in FIELD's zone, America/New_York, with EST and EDT from the platform's rules",
+  "find": "const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',\n    hour: 'numeric'",
+  "replace": "const p = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC',\n    hour: 'numeric'",
+  "caughtBy": "the label reads in ET: winter is UTC-5",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "brief-age-impossible-date-accepted",
+  "file": "src/BriefAge.fs",
+  "claim": "an impossible date is no time at all",
+  "find": "d > DateTime.DaysInMonth(y, mo) then",
+  "replace": "d > 31 then",
+  "caughtBy": "an impossible date is no time at all",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "tonight-picks-census-streams-counted-blank",
+  "file": "src/PicksCensus.fs",
+  "claim": "a blank streams string is not a broadcast",
+  "find": "Some s when s.Trim() <> \"\" -> true",
+  "replace": "Some s -> true",
+  "caughtBy": "the census counts only the games that HAVE streams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-census-streams-all-games",
+  "file": "src/PicksCensus.fs",
+  "claim": "withStreams counts only the games that have streams",
+  "find": "(countBy sportKey (slate |> List.filter hasStreams))",
+  "replace": "(countBy sportKey slate)",
+  "caughtBy": "the census counts only the games that HAVE streams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-census-held-called-qualifying",
+  "file": "src/PicksCensus.fs",
+  "claim": "a game whose broadcast cannot be told is held, not qualifying",
+  "find": "| Scout.BroadcastUnknown _ -> \"held\"",
+  "replace": "| Scout.BroadcastUnknown _ -> \"qualifying\"",
+  "caughtBy": "the census puts a game with no readable broadcast under held",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-census-sport-count-dropped",
+  "file": "src/PicksCensus.fs",
+  "claim": "games are counted per sport",
+  "find": "\"games\", counts (countBy sportKey slate)",
+  "replace": "\"games\", counts (countBy sportKey (slate |> List.truncate 1))",
+  "caughtBy": "the census counts the games of each sport",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-reaches-other-sports",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the fill is for MLB games only",
+  "find": "if g.Sport <> Sport.MLB || not (isBlank g.Streams) then g, false",
+  "replace": "if not (isBlank g.Streams) then g, false",
+  "caughtBy": "the fill leaves an NBA game with no streams as it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-replaces-archive-streams",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the fill never replaces the archive's own streams",
+  "find": "if g.Sport <> Sport.MLB || not (isBlank g.Streams) then g, false",
+  "replace": "if g.Sport <> Sport.MLB then g, false",
+  "caughtBy": "the fill never touches a game the archive gave streams for",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-blank-not-a-gap",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a blank streams string is a gap",
+  "find": "Some v -> String.IsNullOrWhiteSpace v",
+  "replace": "Some v -> v = \"\"",
+  "caughtBy": "a blank streams string is a gap too",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-national-stand-in-local",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a national verdict is a national outlet for Gate 0",
+  "find": "let private STAND_IN_NATIONAL = \"ESPN\"",
+  "replace": "let private STAND_IN_NATIONAL = \"MLB.TV\"",
+  "caughtBy": "a verdict fills an MLB game with no streams",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-regional-stand-in-national",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a regional verdict is a local outlet for Gate 0",
+  "find": "let private STAND_IN_REGIONAL = \"MLB.TV\"",
+  "replace": "let private STAND_IN_REGIONAL = \"ESPN\"",
+  "caughtBy": "a regional verdict is the one that qualifies",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-not-applied",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the fill is applied before the picks are made",
+  "find": "g |> applyFill fill |> fst |> preSlate",
+  "replace": "g |> preSlate",
+  "caughtBy": "with the fill, Scout can choose among MLB games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-method-v1",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a filled record says it is v2",
+  "find": "    build METHOD_V2\n",
+  "replace": "    build METHOD\n",
+  "caughtBy": "v2 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-count-zero",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record counts the games it filled",
+  "find": "\"filled\", Encode.int (List.length applied)",
+  "replace": "\"filled\", Encode.int 0",
+  "caughtBy": "v2 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-fill-records-unfilled-ids",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "the record names only the games actually filled",
+  "find": "let ids = filledIds fill games",
+  "replace": "let ids = fill |> Map.toList |> List.map fst",
+  "caughtBy": "v2 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-filled-defaults-to-one",
+  "file": "src/PicksArchive.fs",
+  "claim": "a file without a fill count reads as no fill",
+  "find": "Filled = get.Optional.Field \"filled\" Decode.int |> Option.defaultValue 0",
+  "replace": "Filled = get.Optional.Field \"filled\" Decode.int |> Option.defaultValue 1",
+  "caughtBy": "a v1 file reads back as filling no games",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-filled-not-read",
+  "file": "src/PicksArchive.fs",
+  "claim": "a v2 file's fill count is read",
+  "find": "get.Optional.Field \"filled\" Decode.int |> Option.defaultValue 0",
+  "replace": "0",
+  "caughtBy": "a v2 file reads back with the number of games it filled",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-note-silent-on-fill",
+  "file": "src/PickView.fs",
+  "claim": "the panel says when games were given a derived verdict",
+  "find": "        if a.Filled > 0 then",
+  "replace": "        if false then",
+  "caughtBy": "the panel's note says when games were given a derived verdict",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-note-claims-fill-always",
+  "file": "src/PickView.fs",
+  "claim": "a note claims a fill only when there was one",
+  "find": "        if a.Filled > 0 then",
+  "replace": "        if true then",
+  "caughtBy": "a v1 note does not claim a fill",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-v3-method-named-v1",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a v3 record says it is v3",
+  "find": "let METHOD_V3 = \"pre-slate-v3\"",
+  "replace": "let METHOD_V3 = \"pre-slate-v1\"",
+  "caughtBy": "v3 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-v3-built-as-v1",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "reconstructV3 writes the v3 method",
+  "find": "    build METHOD_V3 [] Map.empty day asOf",
+  "replace": "    build METHOD [] Map.empty day asOf",
+  "caughtBy": "v3 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-v3-built-as-v2",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "reconstructV3 carries no fill of its own",
+  "find": "    build METHOD_V3 [] Map.empty day asOf builtAt fieldId fieldNote seriesEntries games",
+  "replace": "    build METHOD_V3 [ \"filled\", Encode.int 0 ] Map.empty day asOf builtAt fieldId fieldNote seriesEntries games",
+  "caughtBy": "v3 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-method-not-read",
+  "file": "src/PicksArchive.fs",
+  "claim": "a reconstruction file's method is read",
+  "find": "Method = get.Optional.Field \"method\" Decode.string |> Option.defaultValue \"\" }))",
+  "replace": "Method = \"\" }))",
+  "caughtBy": "a v3 file reads back with its method",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-v3-note-missing",
+  "file": "src/PickView.fs",
+  "claim": "the panel says when a day was built after the backfill",
+  "find": "if a.Method = \"pre-slate-v3\" then basis +",
+  "replace": "if false then basis +",
+  "caughtBy": "a v3 file reads back with its method",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-v3-note-always",
+  "file": "src/PickView.fs",
+  "claim": "a note about the backfill only for v3",
+  "find": "if a.Method = \"pre-slate-v3\" then basis +",
+  "replace": "if true then basis +",
+  "caughtBy": "a v1 note does not say the archive was backfilled",
+  "origin": "field-tonight"
+ },
+ {
+ "id": "tonight-mls-playoffs-label-unmapped",
+ "file": "src/TeamColours.fs",
+ "claim": "the MLS Cup Playoffs label reads its own rows, which hold no club, so every playoff card is plain again",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"Major League Soccer - Cup Playoffs\"",
+ "caughtBy": "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-playoffs-wrong-registry",
+ "file": "src/TeamColours.fs",
+ "claim": "the MLS Cup Playoffs label reads another competition's club rows",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"EFL Cup\"",
+ "caughtBy": "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-us-open-cup-borrows-mls",
+ "file": "src/TeamColours.fs",
+ "claim": "the U.S. Open Cup, which draws clubs from outside MLS, reads the MLS registry by spelling",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"\n    | \"U.S. Open Cup\" -> \"MLS\"",
+ "caughtBy": "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-canadian-championship-borrows-mls",
+ "file": "src/TeamColours.fs",
+ "claim": "the TELUS Canadian Championship, which draws clubs from outside MLS, reads the MLS registry by spelling",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"\n    | \"TELUS Canadian Championship\" -> \"MLS\"",
+ "caughtBy": "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-registry-misses-one-playoff-club",
+ "file": "src/TeamColours.fs",
+ "claim": "one playoff participant is spelled differently in the MLS table, so only that club's cards stay plain",
+ "find": "    \"MLS\", \"Orlando City\", \"#60269e\", \"#f0d283\"",
+ "replace": "    \"MLS\", \"Orlando City SC\", \"#60269e\", \"#f0d283\"",
+ "caughtBy": "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first",
+ "origin": "field-tonight"
+}
 ]

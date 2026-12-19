@@ -237,6 +237,7 @@
   .dossier__panel { padding: .8rem .9rem 1.5rem; display: grid; gap: .85rem; }
   .dossier__status { font-size: .85rem; color: var(--dim-text); }
   .dossier__kicker, .dossier__h { margin: 0 0 .25rem; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim-text); }
+  .dossier__asof { margin: 0 0 .25rem; font-size: .72rem; letter-spacing: .04em; color: var(--caution); }
   .dossier__brief-text { margin: 0; font-size: .95rem; line-height: 1.5; max-width: 64ch; }
   .dossier__sealed { margin: 0; font-size: .8rem; color: var(--dim-text); border-left: 3px solid var(--edge-strong); padding-left: .6rem; }
   .dossier__line { margin: 0 0 .2rem; font-size: .88rem; }
@@ -285,6 +286,19 @@
   .dossier__splits-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
   .dossier__splits-table th, .dossier__splits-table td { padding: .2rem .4rem; text-align: right; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
   .dossier__splits-table th:first-child { text-align: left; font-weight: 500; color: var(--dim-text); }
+  /* Every rating field (Splits.cbbRatingsFor / cfbRatingsFor): one table per vendor file, fixed columns so the label, home and away line up from one file to the next. */
+  .dossier__ratings-table { table-layout: fixed; }
+  .dossier__ratings-table th:first-child { width: 46%; }
+  .dossier__ratings-table th, .dossier__ratings-table td { overflow-wrap: anywhere; }
+  .dossier__ratings-table tr:first-child th { font-size: .7rem; font-weight: 600; color: var(--dim-text); }
+  .dossier__sub th { padding-top: .55rem; font-size: .68rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--dim-text); border-bottom: 0; text-align: left; }
+  .dossier__file { margin: .2rem 0 .5rem; }
+  .dossier__file > summary { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; cursor: pointer; list-style: none; padding: .3rem 0; border-bottom: 1px solid var(--edge-strong); }
+  .dossier__file > summary::-webkit-details-marker { display: none; }
+  .dossier__file > summary::before { content: '\25B8'; flex: none; width: 1rem; color: var(--dim-text); }
+  .dossier__file[open] > summary::before { content: '\25BE'; }
+  .dossier__file-title { flex: 1; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .dossier__count { font-size: .72rem; color: var(--dim-text); font-variant-numeric: tabular-nums; }
   .dossier__meetings-list { margin: .25rem 0 .3rem; padding-left: 1.1rem; font-size: .85rem; }
   .dossier__meetings-list li { margin: 0 0 .15rem; font-variant-numeric: tabular-nums; }
   /* The Shield: a debrief and any text written after the final whistle are gone; a live status line (it carries the score) blurs like a card's score does. */
@@ -349,6 +363,7 @@
   .ed-brief__head { font-weight: 700; font-size: .95rem; margin: 0; }
   .ed-brief__score { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
   .ed-brief__act { display: flex; align-items: center; gap: .6rem; font-size: .78rem; }
+  .ed-hero__asof, .ed-brief__asof { font-size: .72rem; letter-spacing: .04em; color: var(--caution); margin: 0 0 .3rem; }
   .ed-brief__text { font-family: var(--serif); font-size: .95rem; line-height: 1.6; color: var(--dim-text); max-width: 68ch; margin: .4rem 0 .3rem; }
   .ed-brief__meta { font-family: var(--mono); font-size: .72rem; color: var(--dim-text); }
   .edition-debriefs .ed-debriefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
@@ -643,6 +658,12 @@
     font-size: .74rem; padding: .2rem .5rem; border-radius: 999px;
     background: var(--card2); border: 1px solid var(--edge-strong); color: var(--text);
   }
+  /* Which pick tier a game is on (card and Dossier): the same pill as a reason, so it reads as a fact about the game, not a banner. One tier per game. */
+  .pick-tier-chip {
+    display: inline-block; font-size: .72rem; padding: .15rem .5rem; margin: .2rem 0; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--edge-strong); color: var(--text); text-transform: uppercase; letter-spacing: .06em;
+  }
+  .pick-saved-note { font-size: .8rem; margin-top: .4rem; opacity: .8; }
   .pick-brief { font-size: .88rem; margin-top: .6rem; opacity: .85; }
   /* NO ROW SEPARATORS ANYWHERE BELOW. `.pick-chaser`, `.gate`, `.pk-row` and
      `.briefs-stat` each carried `border-bottom: 1px solid var(--edge)`, which
@@ -1051,6 +1072,9 @@
     font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
     color: var(--dim-text); margin-bottom: .4rem;
   }
+  /* A5: shown only on a live brief older than the next cron tick. Amber, the same
+     cannot-tell-yet colour as the scoreline verdict, because it says the text is not the latest. */
+  .desk-card__brief-asof { font-size: .72rem; letter-spacing: .04em; color: var(--caution); margin-bottom: .4rem; }
   .desk-card__brief-text { margin: 0; font-size: .85rem; line-height: 1.45; }
 
   /* Stage 2: the scoreline verdict. Same colour vocabulary the pick'em chips
@@ -1426,6 +1450,22 @@
   
   
   
+  /* Soccer match shot & creation analytics (Dossier) */
+  .sm-block { display: flex; flex-direction: column; gap: 10px; }
+  .sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .sm-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .sm-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.4; }
+  .sm-facts li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--hair, #e6e3da); padding-bottom: 2px; }
+  .sm-facts b { font-weight: 600; color: var(--muted, #66635a); }
+  .sm-sub-h { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #66635a); margin-top: 4px; }
+  .sm-bar { display: flex; height: 7px; border-radius: 3px; overflow: hidden; background: var(--hair, #e6e3da); }
+  .sm-bar > span { display: block; height: 100%; }
+  .sm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.35; }
+  .sm-list li { display: flex; justify-content: space-between; gap: 8px; }
+  .sm-list b { font-weight: 600; }
+  .sm-pitch-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .sm-pitch { width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--hair, #e6e3da); display: block; }
+  .sm-tip { font-size: 11px; color: var(--muted, #66635a); min-height: 14px; }
 </style>
 </head>
 <body>

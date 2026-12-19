@@ -1,0 +1,91 @@
+{
+ "day": "2026-08-02",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-08-02T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:14.280Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "MLB_2026-08-02_bluejays_cardinals",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the coin-flip market nearest to even",
+  "levelWith": [
+   "MLB_2026-08-02_rockies_royals",
+   "MLB_2026-08-02_athletics_tigers"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "MLB_2026-08-02_rockies_royals",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": [
+     "MLB_2026-08-02_athletics_tigers"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 31,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

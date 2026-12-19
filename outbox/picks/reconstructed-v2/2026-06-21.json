@@ -1,0 +1,93 @@
+{
+ "day": "2026-06-21",
+ "method": "pre-slate-v2",
+ "reconstructed": true,
+ "asOf": "2026-06-21T10:00:00Z",
+ "builtAt": "2026-12-18T18:37:38.503Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": null,
+  "outcome": "held-on-broadcast"
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 23,
+  "seriesEntries": 0
+ },
+ "duplicates": [],
+ "broadcastFill": {
+  "MLB_2026-06-21_marlins_giants": "regional",
+  "MLB_2026-06-21_rays_nationals": "regional",
+  "MLB_2026-06-21_braves_brewers": "regional",
+  "MLB_2026-06-21_astros_guardians": "regional",
+  "MLB_2026-06-21_tigers_whitesox": "regional",
+  "MLB_2026-06-21_yankees_reds": "regional",
+  "MLB_2026-06-21_rangers_padres": "regional",
+  "MLB_2026-06-21_royals_cardinals": "regional",
+  "MLB_2026-06-21_diamondbacks_twins": "national",
+  "MLB_2026-06-21_rockies_pirates": "regional",
+  "MLB_2026-06-21_mariners_redsox": "regional",
+  "MLB_2026-06-21_athletics_angels": "regional",
+  "MLB_2026-06-21_dodgers_orioles": "regional"
+ },
+ "filled": 13,
+ "fillSource": "MLB's schedule feed: a game whose TV broadcasts are all flagged national is national; one with any TV broadcast not flagged national is regional. Only the verdict is kept, never a broadcaster's name."
+}

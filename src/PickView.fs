@@ -151,6 +151,9 @@ let renderFieldPickWith (mount: HTMLElement) (games: Game list) (userServices: S
                 child row (el "span" "pick-chaser__reasons" (String.concat " · " entry.Reasons)) |> ignore
     | Picked board ->
         let leader = child panel (el "div" "pick-leader" "")
+        // machine-readable, so a runner can record which game each tier named (scripts/picks-record.mjs); the text is for people
+        leader.setAttribute ("data-pick-tier", "field")
+        leader.setAttribute ("data-pick-game-id", board.Leader.GameId)
         let m = child leader (el "div" "pick-leader__matchup" "")
         child m (Scoreboard.gameJumpLink board.Leader.GameId (entryMatchup board.Leader)) |> ignore
 
@@ -200,7 +203,8 @@ let private gateAnswerText (answer: GateAnswer) =
     | DoesNotQualify because -> sprintf "no — %s" because
     | Unanswerable missing -> sprintf "cannot tell — needs %s" missing
 
-let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (games: Game list) (seriesEntries: int) =
+/// `excluded`: the ids Field's Pick has taken (a game in a higher tier cannot be here).
+let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (excluded: Set<string>) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     mount.removeAttribute "data-collapse"
     let panel = child mount (el "div" "pick-panel" "")
@@ -212,7 +216,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
     // `chooseScout`, not the first qualifier in slate order: precedence by gate,
     // then nearest to even, and whatever is still level is named, not hidden.
     // No gate names in this text: tab-check reads gate lines by splitting on them.
-    match chooseScoutWith feeds games seriesEntries with
+    match chooseScoutExcludingWith excluded feeds games seriesEntries with
     | AllFinished qualified ->
         mount.setAttribute ("data-collapse", "every qualifying game has finished")
         child panel (el "p" "pick-empty"
@@ -221,6 +225,8 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
                          + "The pick moves on as games end, and none is left to watch.")) |> ignore
     | Chosen choice ->
         let leader = child panel (el "div" "pick-leader" "")
+        leader.setAttribute ("data-pick-tier", "scout")
+        leader.setAttribute ("data-pick-game-id", choice.Choice.Id)
         let m = child leader (el "div" "pick-leader__matchup" "")
         child m (Scoreboard.gameJumpLink choice.Choice.Id (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
         match choice.Level with
@@ -286,7 +292,7 @@ let renderScoutPickWith (mount: HTMLElement) (userServices: Set<Broadcast.Servic
                                      (String.concat ", " unmodelled))) |> ignore
 
 let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int) =
-    renderScoutPickWith mount Set.empty Scout.noFeeds games seriesEntries
+    renderScoutPickWith mount Set.empty Scout.noFeeds Set.empty games seriesEntries
 
 // ---------------------------------------------------------------------------
 // Deep Cuts
@@ -297,15 +303,16 @@ let renderScoutPick (mount: HTMLElement) (games: Game list) (seriesEntries: int)
 // counted by reason at the foot, so the panel never reads as more complete than it is.
 // No gate names in this text, for the same reason as Scout's leader line.
 
-let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (slateDate: string) (games: Game list) (seriesEntries: int) =
+/// `excluded`: the ids Field's Pick and Scout's Pick have taken (a game in a higher tier cannot be here).
+let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service>) (feeds: Scout.Feeds) (excluded: Set<string>) (slateDate: string) (games: Game list) (seriesEntries: int) =
     mount.innerHTML <- ""
     let panel = child mount (el "div" "pick-panel" "")
     child panel (el "h2" "" "Deep Cuts") |> ignore
     child panel (el "p" "pick-panel__what"
                     ("One hidden game for each part of the day, chosen by Scout's Pick's rules. "
-                     + "A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, "
-                     + "Scout's Pick and Pick'em are unchanged.")) |> ignore
-    let b = DeepCuts.boardWith feeds slateDate games seriesEntries
+                     + "A game belongs to the window it kicks off in (ET). A game "
+                     + "already chosen as Field's Pick or Scout's Pick is not repeated here.")) |> ignore
+    let b = DeepCuts.boardExcludingWith excluded feeds slateDate games seriesEntries
     mount.removeAttribute "data-collapse"
     if not (b.Windows |> List.exists (fun r -> match r.Outcome with Chosen _ -> true | _ -> false)) then
         mount.setAttribute ("data-collapse", "no deep cut on this slate")
@@ -318,6 +325,8 @@ let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service
         match r.Outcome with
         | Chosen choice ->
             let leader = child section (el "div" "pick-leader" "")
+            leader.setAttribute ("data-pick-tier", "deep")
+            leader.setAttribute ("data-pick-game-id", choice.Choice.Id)
             let m = child leader (el "div" "pick-leader__matchup" "")
             child m (Scoreboard.gameJumpLink choice.Choice.Id (matchupText choice.Choice.Sport choice.Choice.Home choice.Choice.Away)) |> ignore
             match choice.Level with
@@ -358,4 +367,96 @@ let renderDeepCutsWith (mount: HTMLElement) (userServices: Set<Broadcast.Service
         child panel (el "p" "pick-empty deep-cuts__unplaced" (sprintf "Not placed in a window: %s." counts)) |> ignore
 
 let renderDeepCuts (mount: HTMLElement) (slateDate: string) (games: Game list) (seriesEntries: int) =
-    renderDeepCutsWith mount Set.empty Scout.noFeeds slateDate games seriesEntries
+    renderDeepCutsWith mount Set.empty Scout.noFeeds Set.empty slateDate games seriesEntries
+
+// ---------------------------------------------------------------------------
+// Which tier a game is on, on its card (owner, 2026-12-18)
+// ---------------------------------------------------------------------------
+
+/// Puts a chip with the tier's name on every card whose game is on a pick tier, and takes the chip off every card whose game is not. Idempotent: the page calls it whenever the tiers change.
+let applyTierChips (tiers: Map<string, PickTier.PickTier>) =
+    PickTier.current <- tiers
+    let cards = document.querySelectorAll "#desk .desk-card[data-game-id]"
+    for i in 0 .. int cards.length - 1 do
+        let card = cards.[i] :?> HTMLElement
+        match card.querySelector ".pick-tier-chip" with
+        | null -> ()
+        | old -> old.remove ()
+        match Map.tryFind (card.getAttribute "data-game-id") tiers with
+        | Some tier ->
+            let chip = el "span" "pick-tier-chip" (PickTier.label tier)
+            chip.setAttribute ("data-pick-tier", PickTier.key tier)
+            // after the venue line, before the teams
+            match card.querySelector ".desk-card__header" with
+            | null -> card.insertBefore (chip, card.firstChild) |> ignore
+            | header -> header.parentNode.insertBefore (chip, header.nextSibling) |> ignore
+        | None -> ()
+
+// ---------------------------------------------------------------------------
+// A saved day's picks (a day that is over: the page drops finished games, so it cannot compute them)
+// ---------------------------------------------------------------------------
+
+let private matchupOf (games: Game list) (id: string) : string =
+    match games |> List.tryFind (fun g -> g.Id = id) with
+    | Some g -> matchupText g.Sport g.Home g.Away
+    | None -> id + " (not on this slate)"
+
+/// What a saved day is, in words: whose it is, and what it could not be made with.
+let savedNote (a: PicksArchive.Archived) : string =
+    match a.Kind with
+    | PicksArchive.Recorded -> sprintf "Recorded %s from the deployed page: what the page said then." a.At
+    | PicksArchive.Reconstructed ->
+        let basis =
+            sprintf "Reconstructed (as of %s): the picks the games' broadcast, series, tournament-stakes and coin-flip gates make from the archive. Not asked, because they read standings as they are now: %s."
+                a.At (String.concat "; " a.FeedsUnavailable)
+        let basis =
+            if a.Filled > 0 then
+                basis + sprintf " %d MLB game(s) the archive held without a broadcast listing were given a national or regional verdict from MLB's schedule." a.Filled
+            else basis
+        if a.Method = "pre-slate-v3" then basis + " Built from the archive after its blank broadcast listings were backfilled." else basis
+
+let private savedFrame (mount: HTMLElement) (title: string) (a: PicksArchive.Archived option) : HTMLElement =
+    mount.innerHTML <- ""
+    mount.removeAttribute "data-collapse"
+    let panel = child mount (el "div" "pick-panel" "")
+    child panel (el "h2" "" title) |> ignore
+    match a with
+    | Some saved -> child panel (el "p" "pick-saved-note" (savedNote saved)) |> ignore
+    | None ->
+        mount.setAttribute ("data-collapse", "no picks were saved for this day")
+        child panel (el "p" "pick-empty" "No picks were saved for this day, and the page cannot compute them after the games are over.") |> ignore
+    panel
+
+let renderSavedScoutPick (mount: HTMLElement) (games: Game list) (a: PicksArchive.Archived option) =
+    let panel = savedFrame mount "Scout's Pick" a
+    match a with
+    | Some saved ->
+        match saved.Scout with
+        | Some id ->
+            let leader = child panel (el "div" "pick-leader" "")
+            leader.setAttribute ("data-pick-tier", "scout")
+            leader.setAttribute ("data-pick-game-id", id)
+            child (child leader (el "div" "pick-leader__matchup" "")) (Scoreboard.gameJumpLink id (matchupOf games id)) |> ignore
+        | None ->
+            mount.setAttribute ("data-collapse", "no Scout's Pick was made for this day")
+            child panel (el "p" "pick-empty" "No game was Scout's Pick that day.") |> ignore
+    | None -> ()
+
+let renderSavedDeepCuts (mount: HTMLElement) (games: Game list) (a: PicksArchive.Archived option) =
+    let panel = savedFrame mount "Deep Cuts" a
+    match a with
+    | Some saved ->
+        if saved.Deep |> List.forall (fun (_, id) -> id.IsNone) then mount.setAttribute ("data-collapse", "no deep cut was made for this day")
+        for (window, id) in saved.Deep do
+            let section = child panel (el "div" "deep-cut" "")
+            section.setAttribute ("data-window", window)
+            child section (el "h3" "pick-panel__what" (PickTier.windowLabel window)) |> ignore
+            match id with
+            | Some g ->
+                let leader = child section (el "div" "pick-leader" "")
+                leader.setAttribute ("data-pick-tier", "deep")
+                leader.setAttribute ("data-pick-game-id", g)
+                child (child leader (el "div" "pick-leader__matchup" "")) (Scoreboard.gameJumpLink g (matchupOf games g)) |> ignore
+            | None -> child section (el "p" "pick-empty" "No deep cut in this window.") |> ignore
+    | None -> ()
+

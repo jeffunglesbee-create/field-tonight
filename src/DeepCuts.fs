@@ -139,7 +139,10 @@ let private placeable (g: Game) : Result<DateTimeOffset, NotPlacedReason> =
 
 /// The whole board for a slate, at `now`. Every window of the day is listed, empty or
 /// not; every game is either in exactly one window or named in `NotPlaced`.
-let boardAtWith (feeds: Scout.Feeds) (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
+///
+/// `excluded` is the ids of games a higher tier has taken (Field's Pick, Scout's Pick: owner, 2026-12-17). A game keeps its place in its window (so every game is still in exactly one window or named in `NotPlaced`);
+/// it is only not a candidate for that window's choice.
+let boardExcludingAtWith (excluded: Set<string>) (feeds: Scout.Feeds) (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
     let weekend = isWeekendDate slateDate
     let placed, notPlaced =
         games
@@ -159,10 +162,17 @@ let boardAtWith (feeds: Scout.Feeds) (now: DateTimeOffset) (slateDate: string) (
         windowsFor weekend
         |> List.map (fun w ->
             let gs = byWindow |> List.filter (fun (id, _) -> id = w.Id) |> List.map snd
-            { Window = w; Games = gs; Outcome = chooseScoutAtWith feeds now gs seriesEntries })
+            { Window = w; Games = gs; Outcome = Scout.chooseScoutExcludingAtWith excluded feeds now gs seriesEntries })
       NotPlaced =
         notPlaced
         |> List.choose (fun (g, r) -> match r with Error why -> Some(g, why) | Ok _ -> None) }
+
+/// No tier above: the board the page had before the order was ruled.
+let boardAtWith (feeds: Scout.Feeds) (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
+    boardExcludingAtWith Set.empty feeds now slateDate games seriesEntries
+
+let boardExcludingWith (excluded: Set<string>) (feeds: Scout.Feeds) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
+    boardExcludingAtWith excluded feeds DateTimeOffset.UtcNow slateDate games seriesEntries
 
 let boardAt (now: DateTimeOffset) (slateDate: string) (games: Game list) (seriesEntries: int) : Board =
     boardAtWith Scout.noFeeds now slateDate games seriesEntries

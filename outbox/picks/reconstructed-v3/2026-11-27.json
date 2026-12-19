@@ -1,0 +1,104 @@
+{
+ "day": "2026-11-27",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-11-27T10:00:00Z",
+ "builtAt": "2026-12-19T02:34:00.753Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "NBA_2026-11-27_e401909327",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "NBA_2026-11-27_e401909328",
+   "NBA_2026-11-27_e401909329",
+   "NBA_2026-11-27_e401909331",
+   "NBA_2026-11-27_e401909332",
+   "NBA_2026-11-27_e401909334",
+   "NBA_2026-11-27_e401909335",
+   "NBA_2026-11-27_e401909336"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "NHL_2026-11-27_e401892797",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "NHL_2026-11-27_e401892801",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": [
+     "NHL_2026-11-27_e401892804"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "NBA_2026-11-27_e401909328",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "NBA_2026-11-27_e401909329",
+     "NBA_2026-11-27_e401909331"
+    ]
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "NBA_2026-11-27_e401909332",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "NBA_2026-11-27_e401909334",
+     "NBA_2026-11-27_e401909335",
+     "NBA_2026-11-27_e401909336"
+    ]
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 57,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

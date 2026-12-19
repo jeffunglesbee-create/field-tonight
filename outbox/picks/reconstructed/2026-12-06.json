@@ -1,0 +1,97 @@
+{
+ "day": "2026-12-06",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-12-06T10:00:00Z",
+ "builtAt": "2026-12-18T14:42:10.209Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "FA Cup_2026-12-06_e401933795",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "FA Cup_2026-12-06_e401933792",
+   "FA Cup_2026-12-06_e401933794",
+   "FA Cup_2026-12-06_e401933815"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": "FA Cup_2026-12-06_e401933792",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "FA Cup_2026-12-06_e401933794"
+    ]
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "FA Cup_2026-12-06_e401933815",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 57,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

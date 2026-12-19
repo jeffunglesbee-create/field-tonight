@@ -1,0 +1,77 @@
+{
+ "day": "2026-08-06",
+ "method": "pre-slate-v2",
+ "reconstructed": true,
+ "asOf": "2026-08-06T10:00:00Z",
+ "builtAt": "2026-12-18T18:37:51.894Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": null,
+  "outcome": "none-qualify"
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 20,
+  "seriesEntries": 0
+ },
+ "duplicates": [],
+ "broadcastFill": {
+  "MLB_2026-08-06_orioles_angels": "regional",
+  "MLB_2026-08-06_reds_athletics": "regional",
+  "MLB_2026-08-06_guardians_mets": "regional",
+  "MLB_2026-08-06_brewers_pirates": "regional",
+  "MLB_2026-08-06_cubs_bluejays": "regional",
+  "MLB_2026-08-06_mariners_tigers": "regional",
+  "MLB_2026-08-06_phillies_nationals": "regional",
+  "MLB_2026-08-06_redsox_whitesox": "regional",
+  "MLB_2026-08-06_braves_marlins": "regional",
+  "MLB_2026-08-06_royals_twins": "national",
+  "MLB_2026-08-06_diamondbacks_padres": "regional"
+ },
+ "filled": 11,
+ "fillSource": "MLB's schedule feed: a game whose TV broadcasts are all flagged national is national; one with any TV broadcast not flagged national is regional. Only the verdict is kept, never a broadcaster's name."
+}

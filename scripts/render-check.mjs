@@ -82,6 +82,8 @@ const serve = () => new Promise(resolve => {
 
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const fx = name => readFileSync(join(FIX, name), 'utf8')
+// the vendor's rating rows in the relay's shape with INVENTED values on the measured key paths (scripts/make-synthetic-ratings-rows.mjs; test/fixtures/synthetic-ratings-rows.json says why they are not a capture)
+const SYN = JSON.parse(fx('synthetic-ratings-rows.json'))
 
 const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
   const seen = []
@@ -691,11 +693,14 @@ const main = async () => {
       start_time: '2026-10-10T23:00:00.000Z', opening_odds: JSON.stringify({ source: 'render-check', moneyline: { home: -110, away: -110 }, captured_at: '2026-10-10T10:00:00.000Z' }) })
     // Field's Pick's fixture names MLB_2026-07-07_reds_phillies as its leader; the same crafted row under that id puts the leader on this slate so its footer exists.
     body.games.regular.push({ ...g, id: 'MLB_2026-07-07_reds_phillies', sport: 'MLB', league: null, home: 'Reds', away: 'Phillies', espn_event_id: null, bsd_event_id: null })
+    // A third crafted game for Deep Cuts: since 2026-12-17 a game Field's Pick or Scout's Pick took is not repeated there, so Deep Cuts needs one of its own (same outlet, same level market).
+    body.games.regular.push({ ...g, id: 'NHL_2026-10-10_third', sport: 'NHL', league: 'NHL', home: 'Ducks', away: 'Sharks', espn_event_id: null, bsd_event_id: null })
     await mockRelay(page, { contextBody: JSON.stringify(body) })
     await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
     await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
     await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
     await page.waitForSelector('#panel-scout-pick .pick-watch-link', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#panel-deep-cuts .pick-watch-link', { timeout: 15000 }).catch(() => {})
     const read = () => page.evaluate(() => ({
       scout: [...document.querySelectorAll('#panel-scout-pick .pick-watch-link')].map(a => a.textContent),
       deep: [...document.querySelectorAll('#panel-deep-cuts .pick-watch-link')].map(a => a.textContent),
@@ -723,6 +728,137 @@ const main = async () => {
     check('Field\'s Pick follows too: its watch link reads "Watch (USA Network)" before and "USA Network via ..." after Sling is on',
       before.field.length === 1 && before.field[0] === 'Watch (USA Network)' && after.field.length === 1 && /USA Network via /.test(after.field[0]) && back.field[0] === 'Watch (USA Network)', JSON.stringify({ before: before.field, after: after.field, back: back.field }))
     check('switching it off again takes the label back', back.scout[0] === 'Watch (USA Network)' && back.deep[0] === 'Watch (USA Network)', JSON.stringify(back))
+    await page.close()
+  }
+
+  // R. The order of the three pick panels (owner, 2026-12-17): Field's Pick, then Scout's Pick, then Deep Cuts, and a game in a higher one is not in a lower one. THREE crafted games in the same window,
+  // each a level two-way market on a local outlet (all three are Scout candidates, and identical to Scout's gates): the Field's Pick fixture names MLB_2026-07-07_reds_phillies as its leader, so the
+  // crafted row under that id (Reds v Phillies) is Field's Pick; Scout's Pick must then be the first of the others (Canucks @ Devils) and Deep Cuts the last (Sharks @ Ducks).
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const g = body.games.regular.find(x => x.id === 'NHL_2026-10-10_e401892470')
+    Object.assign(g, { streams: 'USA Net, MSGSN', home_score: null, away_score: null, finalized_at: null, went_to_ot: null, drama_peak: null, drama_arc: null, closing_odds: null,
+      start_time: '2026-10-10T23:00:00.000Z', opening_odds: JSON.stringify({ source: 'render-check', moneyline: { home: -110, away: -110 }, captured_at: '2026-10-10T10:00:00.000Z' }) })
+    body.games.regular.push({ ...g, id: 'MLB_2026-07-07_reds_phillies', sport: 'NHL', league: 'NHL', home: 'Reds', away: 'Phillies', espn_event_id: null, bsd_event_id: null })
+    body.games.regular.push({ ...g, id: 'NHL_2026-10-10_third', sport: 'NHL', league: 'NHL', home: 'Ducks', away: 'Sharks', espn_event_id: null, bsd_event_id: null })
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.clock.setFixedTime(new Date('2026-10-10T14:00:00Z'))
+    await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForFunction(() => /Sharks|Ducks/.test(document.getElementById('panel-deep-cuts')?.innerText ?? ''), null, { timeout: 15000 }).catch(() => {})
+    const t = await page.evaluate(() => ({ field: document.getElementById('panel-field-pick')?.innerText ?? '', scout: document.getElementById('panel-scout-pick')?.innerText ?? '', deep: document.getElementById('panel-deep-cuts')?.innerText ?? '' }))
+    const has = (text, ...names) => names.every(n => text.includes(n))
+    const any = (text, ...names) => names.some(n => text.includes(n))
+    check('Field\'s Pick, Scout\'s Pick and Deep Cuts name three different games: the game a higher panel took is not repeated in a lower one',
+      has(t.field, 'Reds', 'Phillies') && has(t.scout, 'Canucks', 'Devils') && !any(t.scout, 'Reds', 'Phillies') && has(t.deep, 'Ducks', 'Sharks') && !any(t.deep, 'Reds', 'Phillies', 'Canucks', 'Devils') && errors.length === 0,
+      JSON.stringify({ field: t.field.slice(0, 160), scout: t.scout.slice(0, 220), deep: t.deep.slice(0, 260), errors }))
+    // The picks recorder (scripts/picks-record.mjs) reads the game id each tier named from these attributes, not from the text: they must be there and must be the games the text names.
+    const ids = await page.evaluate(() => ({
+      field: document.querySelector('#panel-field-pick [data-pick-tier="field"]')?.getAttribute('data-pick-game-id') ?? null,
+      scout: document.querySelector('#panel-scout-pick [data-pick-tier="scout"]')?.getAttribute('data-pick-game-id') ?? null,
+      deep: [...document.querySelectorAll('#panel-deep-cuts .deep-cut')].map(w => [w.getAttribute('data-window'), w.querySelector('[data-pick-tier="deep"]')?.getAttribute('data-pick-game-id') ?? null]).filter(x => x[1] !== null),
+    }))
+    check('each pick panel carries the id of the game it names, for the picks recorder: Field\'s Pick, Scout\'s Pick and the one Deep Cuts window that chose',
+      ids.field === 'MLB_2026-07-07_reds_phillies' && ids.scout === 'NHL_2026-10-10_e401892470' && ids.deep.length === 1 && ids.deep[0][1] === 'NHL_2026-10-10_third', JSON.stringify(ids))
+    // The chip (owner, 2026-12-18): a card states which pick tier its game is on, one tier per game, and a game on no tier has no chip.
+    const chips = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#desk .desk-card[data-game-id]')].map(c => [c.getAttribute('data-game-id'), c.querySelector('.pick-tier-chip')?.textContent ?? null])))
+    check('each card states its pick tier: Field\'s Pick, Scout\'s Pick and "Deep Cut" with its window; no other card has a chip',
+      chips['MLB_2026-07-07_reds_phillies'] === "Field's Pick" && chips['NHL_2026-10-10_e401892470'] === "Scout's Pick" && chips['NHL_2026-10-10_third'] === 'Deep Cut · 7:30pm'
+        && Object.values(chips).filter(Boolean).length === 3, JSON.stringify(Object.entries(chips).filter(([, v]) => v)))
+    await page.click('.desk-card[data-game-id="NHL_2026-10-10_e401892470"] .desk-card__inspect')
+    await page.waitForSelector('[data-testid="dossier-pick-tier"]', { timeout: 8000 }).catch(() => {})
+    const dossierChip = await page.evaluate(() => document.querySelector('[data-testid="dossier-pick-tier"]')?.textContent ?? null)
+    check('the Dossier of the Scout\'s Pick game states the same tier', dossierChip === "Scout's Pick", String(dossierChip))
+    await page.close()
+  }
+
+  // S. A day that is OVER (owner, 2026-12-18): the page cannot compute its picks (it drops finished games), so Scout's Pick and Deep Cuts show the picks SAVED for it, and the cards carry their tiers. The saved
+  // files are the repository's own (outbox/picks, copied into the site by build-site.mjs). 2026-12-18 has a RECORDED file (the first record: Field's Pick passed, Scout's Pick NBA_2026-12-18_e401910135, the 2pm
+  // window Serie A_2026-12-18_e401874996); 2026-12-12 has only a RECONSTRUCTED one (Scout's Pick NBA_2026-12-12_e401910091). The clock is held on 2026-12-20, after both.
+  for (const saved of [
+    { day: '2026-12-18', kind: /Recorded/, scout: 'NBA_2026-12-18_e401910135', deepId: 'Serie A_2026-12-18_e401874996', deepWindow: 'w1400', deepChip: 'Deep Cut · 2pm' },
+    { day: '2026-12-12', kind: /Reconstructed/, scout: 'NBA_2026-12-12_e401910091', deepId: 'EFL Championship_2026-12-12_e401880091', deepWindow: 'w0730', deepChip: 'Deep Cut · 7:30am' },
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const [a, b] = body.games.regular
+    Object.assign(a, { id: saved.scout, sport: 'NBA', league: 'NBA', home: 'Knicks', away: 'Wizards', date: saved.day })
+    Object.assign(b, { id: saved.deepId, sport: 'NBA', league: 'NBA', home: 'Hawks', away: 'Celtics', date: saved.day })
+    body.date = saved.day
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.clock.setFixedTime(new Date('2026-12-20T14:00:00Z'))
+    await page.goto(base + `/?date=${saved.day}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForSelector('#panel-scout-pick [data-pick-game-id]', { timeout: 15000 }).catch(() => {})
+    const r = await page.evaluate(w => ({
+      scoutId: document.querySelector('#panel-scout-pick [data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null,
+      scoutNote: document.querySelector('#panel-scout-pick .pick-saved-note')?.textContent ?? '',
+      deepId: document.querySelector(`#panel-deep-cuts .deep-cut[data-window="${w}"] [data-pick-game-id]`)?.getAttribute('data-pick-game-id') ?? null,
+      chips: Object.fromEntries([...document.querySelectorAll('#desk .desk-card[data-game-id]')].map(c => [c.getAttribute('data-game-id'), c.querySelector('.pick-tier-chip')?.textContent ?? null])),
+    }), saved.deepWindow)
+    check(`${saved.day}: Scout's Pick and the ${saved.deepWindow} Deep Cut are the SAVED ones, the panel says which kind of saving it is, and the two cards carry their tiers`,
+      r.scoutId === saved.scout && saved.kind.test(r.scoutNote) && r.deepId === saved.deepId && r.chips[saved.scout] === "Scout's Pick" && r.chips[saved.deepId] === saved.deepChip && errors.length === 0, JSON.stringify({ ...r, errors }))
+    await page.close()
+  }
+
+  // S2. The v2 reconstruction (MLB's missing broadcasts filled) is preferred to v1 for a day that has both, and its note says games were given a derived verdict. 2026-12-12 has a v1 file in the repository
+  // (Scout's Pick NBA_2026-12-12_e401910091); the v2 file is served by the test for this one day with a DIFFERENT Scout's Pick, so the page showing the v2 one proves the order recorded, v2, v1.
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const day = '2026-12-12', first = 'NBA_2026-12-12_e401910091', second = 'EFL Championship_2026-12-12_e401880091'
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const [a, b] = body.games.regular
+    Object.assign(a, { id: first, sport: 'NBA', league: 'NBA', home: 'Knicks', away: 'Wizards', date: day })
+    Object.assign(b, { id: second, sport: 'NBA', league: 'NBA', home: 'Hawks', away: 'Celtics', date: day })
+    body.date = day
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.route('**/picks/reconstructed-v3/' + day + '.json', route => route.fulfill({ status: 404, body: '' }))
+    await page.route('**/picks/reconstructed-v2/' + day + '.json', route => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ day, method: 'pre-slate-v2', reconstructed: true, asOf: day + 'T10:00:00Z', field: { gameId: null, note: 'test' }, scout: { gameId: second, outcome: 'chosen' }, deep: [{ window: 'w0730', pick: { gameId: null, outcome: 'none-qualify' } }],
+        feedsUnavailable: ['milestones (Gate B)'], filled: 2, broadcastFill: { x: 'regional', y: 'national' } }) }))
+    await page.clock.setFixedTime(new Date('2026-12-20T14:00:00Z'))
+    await page.goto(base + `/?date=${day}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForSelector('#panel-scout-pick [data-pick-game-id]', { timeout: 15000 }).catch(() => {})
+    const r = await page.evaluate(() => ({
+      scoutId: document.querySelector('#panel-scout-pick [data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null,
+      note: document.querySelector('#panel-scout-pick .pick-saved-note')?.textContent ?? '',
+    }))
+    check('2026-12-12 has a v1 and a v2 file: the page shows the v2 one (its Scout\'s Pick, its note about the derived verdicts)',
+      r.scoutId === second && /2 MLB game\(s\) the archive held without a broadcast listing were given a national or regional verdict/.test(r.note) && errors.length === 0, JSON.stringify({ ...r, errors }))
+    await page.close()
+  }
+
+  // S3. The v3 reconstruction (the archive after the relay's streams backfill) is preferred to v2 and v1 for a day that has all three, and its note says so. 2026-12-12 has a v1 file in the repository; the test
+  // serves a v2 file (Scout's Pick the first game) AND a v3 file (Scout's Pick the second) for that one day, so the page showing the second proves the order recorded, v3, v2, v1.
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const day = '2026-12-12', first = 'NBA_2026-12-12_e401910091', second = 'EFL Championship_2026-12-12_e401880091'
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const [a, b] = body.games.regular
+    Object.assign(a, { id: first, sport: 'NBA', league: 'NBA', home: 'Knicks', away: 'Wizards', date: day })
+    Object.assign(b, { id: second, sport: 'NBA', league: 'NBA', home: 'Hawks', away: 'Celtics', date: day })
+    body.date = day
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    const file = (method, scoutId, extra = {}) => JSON.stringify({ day, method, reconstructed: true, asOf: day + 'T10:00:00Z', field: { gameId: null, note: 'test' }, scout: { gameId: scoutId, outcome: 'chosen' }, deep: [{ window: 'w0730', pick: { gameId: null, outcome: 'none-qualify' } }], feedsUnavailable: ['milestones (Gate B)'], ...extra })
+    await page.route('**/picks/reconstructed-v2/' + day + '.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: file('pre-slate-v2', first, { filled: 2, broadcastFill: { x: 'regional' } }) }))
+    await page.route('**/picks/reconstructed-v3/' + day + '.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: file('pre-slate-v3', second) }))
+    await page.clock.setFixedTime(new Date('2026-12-20T14:00:00Z'))
+    await page.goto(base + `/?date=${day}`, { waitUntil: 'networkidle' })
+    await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+    await page.waitForSelector('#panel-scout-pick [data-pick-game-id]', { timeout: 15000 }).catch(() => {})
+    const r = await page.evaluate(() => ({
+      scoutId: document.querySelector('#panel-scout-pick [data-pick-game-id]')?.getAttribute('data-pick-game-id') ?? null,
+      note: document.querySelector('#panel-scout-pick .pick-saved-note')?.textContent ?? '',
+    }))
+    check('2026-12-12 has v1, v2 and v3: the page shows the v3 one (its Scout\'s Pick, its note about the backfilled archive, and not the v2 fill sentence)',
+      r.scoutId === second && /after its blank broadcast listings were backfilled/.test(r.note) && !/given a national or regional verdict/.test(r.note) && errors.length === 0, JSON.stringify({ ...r, errors }))
     await page.close()
   }
 
@@ -1486,7 +1622,8 @@ const main = async () => {
       opening_odds: null, closing_odds: null, start_time: `2026-10-10T${hh}:00:00.000Z`, venue: 'Stadium MK', streams: null, espn_event_id: id })
     body.games.regular.push(efl('efl-ch-1', 'EFL Championship', 'Charlton Athletic', 'Derby County', '14'), efl('efl-l1-1', 'EFL League One', 'MK Dons', 'Notts County', '14'), efl('efl-l2-1', 'EFL League Two', 'Bristol Rovers', 'Tranmere Rovers', '14'))
     body.games.regular.find(g => g.id === 'efl-l1-1').streams = 'Paramount+'   // streaming-only: Gate 0 qualifies it (owner ruling 2026-12-01), so Gate F (table stakes) can choose it
-    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body) }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
+    // the clock is held on the slate's own day: a day that is over shows its SAVED picks, not a live choice (section S), and 2026-10-10 is over by the real clock
+    const F = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(body), clock: '2026-10-10T14:00:00Z' }); await F.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await F.page.waitForTimeout(300)
     const r = await F.page.evaluate(() => {
       const cards = [...document.querySelectorAll('.desk-card')].filter(c => /Charlton Athletic|MK Dons|Bristol Rovers/.test(c.textContent))
       return { cards: cards.map(c => ({ title: c.querySelector('.desk-card__title, .desk-card__matchup')?.textContent ?? c.textContent.slice(0, 60), tinted: c.querySelectorAll('[data-tint-light]').length })),
@@ -1494,9 +1631,11 @@ const main = async () => {
     })
     check('the three EFL leagues are groups of their own, not flagged unmodelled', ['EFL Championship', 'EFL League One', 'EFL League Two'].every(n => r.headings.some(h => h.startsWith(n) && !/unmodelled/i.test(h))) && !/UNMODELLED/i.test(r.headings.join('|')), JSON.stringify(r.headings))
     check('an EFL card reads "home v away" (a v, home first), not a neutral "vs"', /MK Dons v Notts County/.test(r.text) && /Charlton Athletic v Derby County/.test(r.text) && !/MK Dons vs/.test(r.text), r.text.slice(0, 200))
-    await F.page.waitForFunction(() => /ESPN\)/.test(document.getElementById('panel-deep-cuts')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {})
+    await F.page.waitForFunction(() => /ESPN\)/.test(document.getElementById('panel-scout-pick')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {})
     const dcText = await F.page.evaluate(() => document.getElementById('panel-deep-cuts')?.innerText ?? '')
-    check('Deep Cuts offers a streaming-only EFL game on its table stakes, naming the club, its place and the line (ESPN)', /MK Dons v Notts County/.test(dcText) && /Notts County \(\d+(st|nd|rd|th), 15 pts\) is \d+ points? from the .* line/.test(dcText) && /\(ESPN\)/.test(dcText), dcText.slice(0, 600))
+    const scText = await F.page.evaluate(() => document.getElementById('panel-scout-pick')?.innerText ?? '')
+    // Since 2026-12-17 (owner: a game in a higher tier cannot be in a lower one) this game, the only one that qualifies on the slate, is SCOUT'S PICK and Deep Cuts does not repeat it.
+    check('a streaming-only EFL game on its table stakes is offered once: Scout\'s Pick names the club, its place and the line (ESPN), and Deep Cuts does not repeat it', /MK Dons v Notts County/.test(scText) && /Notts County \(\d+(st|nd|rd|th), 15 pts\) is \d+ points? from the .* line/.test(scText) && /\(ESPN\)/.test(scText) && !/MK Dons v Notts County/.test(dcText), JSON.stringify({ scout: scText.slice(0, 500), deep: dcText.slice(0, 300) }))
     check('Deep Cuts no longer files the EFL leagues under "Not placed in a window: unmodelled sport"', !/unmodelled sport/i.test(r.deepCuts), r.deepCuts.slice(0, 300))
     check('an EFL league card is tinted from the EFL registry (the three leagues had no colour rows)', r.cards.length === 3 && r.cards.every(c => c.tinted > 0), JSON.stringify(r.cards))
     await F.page.close()
@@ -1555,7 +1694,7 @@ const main = async () => {
     const snap = (capturedAt = stamp) => JSON.stringify({ capturedAt, sources: {
       wst_l1: { ok: true, events: [{ month: 'October', day: 10, year: 2026, timeEt: '10:00 AM', home: 'MK Dons', away: 'Notts County', services: ['Paramount+', 'Fubo'] }] },
       wst: { ok: true, events: [{ month: 'October', day: 10, year: 2026, timeEt: '10:00 AM', home: 'Bristol City', away: 'Swansea City', services: ['CBS Sports Network', 'Paramount+', 'Fubo'] }] },
-      roku: { ok: true, programmes: [{ start: '2026-10-10T14:00:00Z', title: 'EFL League Two: Bristol Rovers vs Tranmere Rovers', home: 'Bristol Rovers', away: 'Tranmere Rovers' }] } } })
+      roku: { ok: true, programmes: [{ start: '2026-10-10T14:00:00Z', stop: '2026-10-10T16:00:00Z', title: 'EFL League Two: Bristol Rovers vs Tranmere Rovers', home: 'Bristol Rovers', away: 'Tranmere Rovers' }] } } })
     const run = async (eflListings, expectOutlets) => {
       const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
       const errors = []; page.on('pageerror', e => errors.push(String(e)))
@@ -1594,7 +1733,8 @@ const main = async () => {
   {
     const board = (cbbd, games) => ({ sport: 'cbb', date: DAY, games, count: games.length, source: 'espn-wc', ...(cbbd ? { cbbd } : {}), ts: 1 })
     const side = (poll, vals, attached = true, colours = null) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, ...(attached ? { cbbd: vals } : {}), ...(colours ?? {}) })
-    const v = (conference, netRating, netRank) => ({ conference, netRating, netRank })
+    // `adjusted: null` here: this section is about which cards are drawn and their values line; the vendor's whole row is shown by section AO
+    const v = (conference, netRating, netRank) => ({ conference, netRating, netRank, adjusted: null })
     const ev = (id, home, away) => ({ id: `espn:${id}`, espnEventId: id, sport: 'cbb', league: 'NCAAM', state: 'pre', periodLabel: 'NS', home, away })
     const attached = { ok: true, season: 2027, at: '2026-12-02T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 8, joined: 6 }
     const games = [
@@ -1976,7 +2116,7 @@ const main = async () => {
       rams.open && rams.recent?.title === 'Last five games' && JSON.stringify(rams.recent?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Results (oldest first)', 'W W W W W', 'L W W W L'], ['Record', '5-0', '3-2'], ['Scored-conceded', '139-62', '138-73'],
         ['Latest game', 'W 26-13 vs Green Bay Packers (2026-11-26, NFL)', 'L 10-13 @ Buffalo Bills (2026-11-27, NFL)']]) && rams.recent?.source === 'Source: ESPN match summary', JSON.stringify(rams.recent))
     check('NFL Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words and draws no meetings',
-      rams.h2h === null && rams.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && rams.recentNote === '', JSON.stringify({ h2h: rams.h2h, note: rams.h2hNote }))
+      rams.h2h === null && rams.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && rams.recentNote === '', JSON.stringify({ h2h: rams.h2h, note: rams.h2hNote }))
     check('the summary is asked for once, for this game\'s league and event, and the page has no error', JSON.stringify(rams.asked) === JSON.stringify(['/espn-summary/sports/football/nfl/summary?event=401873096']) && rams.errors.length === 0, JSON.stringify({ asked: rams.asked, errors: rams.errors }))
     // a second look at the same game asks nothing: close the Dossier and open it again from its card
     await rams.P.page.click('[data-testid="dossier-close"]'); await rams.P.page.waitForTimeout(300)
@@ -2009,7 +2149,7 @@ const main = async () => {
     const finished = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) { g.espn_event_id = '401873094'; g.home = 'Buccaneers'; g.away = 'Panthers'; g.home_team_id = '27'; g.away_team_id = '29' } return JSON.stringify(b) })()
     const fin = await dossier(NFLID, finished, { summary: true })
     check('a finished NFL game, whose summary carries neither key, says so in ESPN\'s words in both blocks and draws neither',
-      fin.recent === null && fin.h2h === null && fin.recentNote === 'Last five games unavailable: ESPN match summary (ESPN\'s summary carries no lastFiveGames)' && fin.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && fin.errors.length === 0, JSON.stringify({ note: fin.recentNote, h2h: fin.h2hNote }))
+      fin.recent === null && fin.h2h === null && fin.recentNote === 'Last five games: not included in ESPN\'s summary once play is under way.' && fin.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && fin.errors.length === 0, JSON.stringify({ note: fin.recentNote, h2h: fin.h2hNote }))
     // a summary of the clubs the other way round is refused, not drawn under the wrong names
     const swapped = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) [g.home_team_id, g.away_team_id] = [g.away_team_id, g.home_team_id]; return JSON.stringify(b) })()
     const sw = await dossier(NFLID, swapped, { summary: true })
@@ -2022,8 +2162,8 @@ const main = async () => {
       noIds.asked.length === 0 && noIds.recent === null && noIds.h2h === null && noIds.recentNote === 'Last five games unavailable: ESPN match summary (the slate row carries no team ids to match ESPN\'s clubs against)'
         && noIds.h2hNote === 'Head to head unavailable: ESPN match summary (the slate row carries no team ids to match ESPN\'s clubs against)' && noIds.errors.length === 0, JSON.stringify({ asked: noIds.asked, note: noIds.recentNote }))
     // a sport with no probed summary route asks nothing and draws neither block nor note
-    const nba = await dossier('NBA_2026-10-10_e401902645', fx('context-2026-10-10-subset.json'), { summary: true }, '2026-10-10')
-    check('an NBA game (no probed summary route) makes no request and draws neither block nor note', nba.open && nba.asked.length === 0 && nba.recent === null && nba.h2h === null && nba.recentNote === '' && nba.h2hNote === '' && nba.errors.length === 0, JSON.stringify({ asked: nba.asked }))
+    const nhl = await dossier('NHL_2026-10-10_e401892469', fx('context-2026-10-10-subset.json'), { summary: true }, '2026-10-10')
+    check('an NHL game (no probed summary route) makes no request and draws neither block nor note', nhl.open && nhl.asked.length === 0 && nhl.recent === null && nhl.h2h === null && nhl.recentNote === '' && nhl.h2hNote === '' && nhl.errors.length === 0, JSON.stringify({ asked: nhl.asked }))
     // the pull is on Dossier open only: a slate with a Dossier never opened asks for no summary
     {
       const none = await open('/?date=2026-12-03', { lens: 'board', contextBody: nflBody, summary: true }); await none.page.waitForSelector('.desk-card', { timeout: 15000 }).catch(() => {}); await none.page.waitForTimeout(600)
@@ -2251,18 +2391,24 @@ const main = async () => {
     const cfbBody = fx('context-2026-12-04-cfb-subset.json'), cbbBody = fx('context-2026-12-04-cbb-subset.json')
     const board = (() => {
       const side = (poll, vals) => ({ name: 'x', abbr: 'X', score: 0, teamId: '1', curatedRank: poll, cbbd: vals })
-      const v = (conference, netRating, netRank) => ({ conference, netRating, netRank })
+      const v = (conference, netRating, netRank, adjusted = null) => ({ conference, netRating, netRank, adjusted })
       const ev = (id, home, away) => ({ id: `espn:${id}`, espnEventId: id, sport: 'cbb', league: 'NCAAM', state: 'pre', periodLabel: 'NS', home, away })
       const attached = { ok: true, season: 2027, at: '2026-12-04T10:01:00.000Z', source: 'api.collegebasketballdata.com', credit: 'Data provided by CollegeBasketballData.com.', sides: 4, joined: 4 }
-      const games = [ev('401909569', side(3, v('ACC', 26.1, 4)), side(99, v('Ivy', -3.4, 210))), ev('401926079', side(99, v('Big East', 0, 200)), side(99, v('Big East', 0, 201)))]
+      // Duke at home to Harvard carries the vendor's whole adjusted row (the synthetic one: home and away rows differ in every value); Prairie View's game carries none, so its Dossier shows `no row in this file`
+      const games = [ev('401909569', side(3, v('ACC', 26.1, 4, SYN.home.adjusted)), side(99, v('Ivy', -3.4, 210, SYN.away.adjusted))), ev('401926079', side(99, v('Big East', 0, 200)), side(99, v('Big East', 0, 201)))]
       return JSON.stringify({ sport: 'cbb', date: DAY4, games, count: games.length, source: 'espn-wc', cbbd: attached, ts: 1 })
     })()
     // The college football board the relay served on 2026-12-04, byte for byte (scripts/capture-cfb-board.mjs, capture-cfb-board.yml run 47433044523): five games, ten sides, all ten with the vendor's values. It replaces an
     // invented one-game board, so this block now renders numbers the relay actually served, including an SP+ that is a whole number (15) and an FPI with three decimals (4.445). One day of one board, kept by the owner's ruling
     // (outbox/cc-session-2026-12-04-cfb-board-capture.md). The EXPECTED rows are computed here from the board's own numbers and the context capture's names by a formatter written for this block (Elo whole, SP+ and FPI signed to
     // one decimal, rank with a hash), not copied from what the page drew; the home and away order is checked against the context capture's own team ids.
-    const cfbBoard = readFileSync(join(ROOT, 'outbox', 'captures', 'cfb-board-2026-12-04.json'), 'utf8')
-    const realBoard = JSON.parse(cfbBoard)
+    const capturedCfbBoard = readFileSync(join(ROOT, 'outbox', 'captures', 'cfb-board-2026-12-04.json'), 'utf8')
+    const realBoard = JSON.parse(capturedCfbBoard)
+    // The capture predates the relay's change of 2026-12-12 (each side's `conference` and six `ratings` files, whole), so it holds the four numbers per side and nothing else, and the page now REQUIRES the two new keys.
+    // The board the page is given is therefore the capture, byte for byte in every value it has, PLUS those two keys on each side with the SYNTHETIC rows (home side gets the synthetic home rows, away the away rows).
+    // The expected rows of the four-number blocks are still read from `realBoard`; the all-fields blocks are checked against `SYN`. No real capture of the new keys is committed: scripts/make-synthetic-ratings-rows.mjs says why.
+    const withRatings = (cfbd, which) => cfbd === null ? null : { ...cfbd, conference: SYN[which].ratings.sp.conference, ratings: SYN[which].ratings }
+    const cfbBoard = JSON.stringify({ ...realBoard, games: realBoard.games.map(g => ({ ...g, home: { ...g.home, cfbd: withRatings(g.home.cfbd, 'home') }, away: { ...g.away, cfbd: withRatings(g.away.cfbd, 'away') } })) })
     const cfbCtxGames = (() => { const c = JSON.parse(cfbBody); return [...c.games.regular, ...c.games.postseason] })()
     const whole = n => n.toFixed(0), signed = n => (n >= 0 ? '+' : '') + n.toFixed(1), hashed = n => '#' + n
     const cfbWant = g => {
@@ -2288,6 +2434,27 @@ const main = async () => {
     const asks = (P, path) => P.seen.filter(u => new URL(u).pathname === path).length
     const STAND_SRC = 'Source: ESPN standings, season to date', POINTS_SRC = 'Source: ESPN standings, season to date; points per game played, 1 is the most scored and the fewest allowed'
 
+    // ── every rating field (2026-12-12): the oracle for the all-fields blocks. It is written HERE, in JavaScript, from the synthetic rows: it does not call the page, the F# or `Fixtures.leafOracle`. The rule it states is the
+    // page's own: every leaf of each vendor file, grouped by the object it sits in in the order each object is first met (home side's paths first, then any only the visitor has), a number with at most three decimals, null as `not sent`.
+    const printed = v => v === null ? 'not sent' : typeof v === 'number' ? (t => t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t)(v.toFixed(3)).replace(/^-0$/, '0') : String(v)
+    const leavesOf = (o, p = []) => Object.entries(o).flatMap(([k, v]) => v !== null && typeof v === 'object' ? leavesOf(v, [...p, k]) : [[[...p, k], v]])
+    const sameSet = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort())
+    const asWords = k => k.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+    const fileRows = (home, away) => {
+      const h = home ? leavesOf(home) : [], a = away ? leavesOf(away) : []
+      const paths = [...h.map(([p]) => p.join('.')), ...a.map(([p]) => p.join('.')).filter(p => !h.some(([q]) => q.join('.') === p))]
+      const cell = (leaves, p) => leaves.find(([q]) => q.join('.') === p)?.[1]
+      const parentOf = p => p.split('.').slice(0, -1).join('.')
+      const parents = [...new Set(paths.map(parentOf))]
+      return parents.flatMap(par => [...(par === '' ? [] : [[par.split('.').map(asWords).join(' · ')]]), ...paths.filter(p => parentOf(p) === par).map(p => [asWords(p.split('.').pop()), home ? (cell(h, p) === undefined ? 'not in this row' : printed(cell(h, p))) : 'X', away ? (cell(a, p) === undefined ? 'not in this row' : printed(cell(a, p))) : 'X'])])
+    }
+    const readAll = (P, id) => P.page.evaluate(testId => {
+      const b = document.querySelector(`#inspector-drawer [data-testid="${testId}"]`)
+      if (!b) return null
+      return { title: b.querySelector('h3')?.textContent ?? '', source: b.querySelector('.dossier__source')?.textContent ?? '',
+        files: [...b.querySelectorAll('details')].map(d => ({ id: d.getAttribute('data-testid'), open: d.hasAttribute('open'), title: d.querySelector('summary .dossier__file-title')?.textContent ?? '', count: d.querySelector('summary .dossier__count')?.textContent ?? '',
+          rows: [...d.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), paths: [...d.querySelectorAll('tr[data-path]')].map(tr => tr.getAttribute('data-path')),
+          tips: [...d.querySelectorAll('tr[data-path] > th')].map(th => th.getAttribute('title')), overflow: d.querySelector('table') ? d.querySelector('table').scrollWidth > d.clientWidth + 1 : false })) } }, id)
     const jax = await opened(CFBID, cfbBody, { cfb: cfbBoard }); const jb = await readBlocks(jax)
     check('CFB Dossier: In the standings gives Liberty 11-1 and Jax State 9-3 with the home, away, conference and AP Top 25 records and the streak, credited to ESPN',
       jb.open && jb.standings?.title === 'In the standings' && JSON.stringify(jb.standings?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Record', '11-1', '9-3'], ['Home', '6-0', '6-0'], ['Away', '5-1', '3-3'], ['vs Conference', '8-0', '7-1'], ['vs AP Top 25', '0-0', '0-0'], ['Streak', 'W11', 'W2']])
@@ -2305,6 +2472,42 @@ const main = async () => {
       JSON.stringify({ drawn: cfbAll, want: realBoard.games.map(g => cfbWant(g).dossier) }))
     check('a football Dossier draws no basketball ratings block and no note about one, asks for the football board once for the viewed day, the football table once and the basketball table (6.1 MB) not at all, and the page has no error',
       jb.ratings === null && jb.ratingsNote === '' && jax.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cfb') && u.includes(`date=${DAY4}`)).length === 1 && asks(jax, CFB_ROUTE) === 1 && asks(jax, CBB_ROUTE) === 0 && jax.errors.length === 0, JSON.stringify({ ratings: jb.ratings, note: jb.ratingsNote, cfb: asks(jax, CFB_ROUTE), cbb: asks(jax, CBB_ROUTE), errors: jax.errors }))
+    // The all-fields block of the football Dossier (Liberty at home, so the synthetic HOME rows are Liberty's and the AWAY rows Jax State's)
+    const FILES = [['elo', 'Elo'], ['srs', 'SRS'], ['sp', 'SP+'], ['fpi', 'FPI'], ['core', 'CORE'], ['wepa', 'WEPA']]
+    const allCfb = await readAll(jax, 'dossier-cfb-ratings-all')
+    const wantCfb = FILES.map(([k]) => [['', 'Liberty', 'Jax State'], ...fileRows(SYN.home.ratings[k], SYN.away.ratings[k])])
+    check('CFB Dossier, every field: under the four headline rows a "Ratings, every field" block holds the six vendor files in order (Elo, SRS, SP+, FPI, CORE, WEPA), each open, with its count (2, 4, 27, 12, 9, 23 values) and the credit line',
+      allCfb !== null && allCfb.title === 'Ratings, every field' && allCfb.source === 'Source: Data provided by CollegeFootballData.com.'
+        && JSON.stringify(allCfb.files.map(f => [f.id, f.title, f.count, f.open])) === JSON.stringify(FILES.map(([k, t], i) => [`dossier-cfb-ratings-all-${k}`, t, `${[2, 4, 27, 12, 9, 23][i]} values`, true])), JSON.stringify(allCfb?.files?.map(f => [f.id, f.title, f.count, f.open])))
+    check('CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), each number with at most three decimals, null as "not sent", in the order the oracle derives from the rows (77 rows in all)',
+      allCfb !== null && JSON.stringify(allCfb.files.map(f => f.rows)) === JSON.stringify(wantCfb) && allCfb.files.reduce((n, f) => n + f.paths.length, 0) === 77,
+      JSON.stringify(allCfb?.files?.map((f, i) => JSON.stringify(f.rows) === JSON.stringify(wantCfb[i]) ? 'same' : { got: f.rows.slice(0, 6), want: wantCfb[i].slice(0, 6) })))
+    check('CFB Dossier, every field: each row carries its exact vendor path (file.path) and shows it as a tooltip, so a label read as words is never the only trace of the key',
+      allCfb !== null && allCfb.files.every((f, i) => { const k = FILES[i][0], want = leavesOf(SYN.home.ratings[k]).map(([p]) => p.join('.')); return sameSet(f.paths, want.map(p => `${k}.${p}`)) && sameSet(f.tips, want) }),
+      JSON.stringify(allCfb?.files?.map(f => [f.paths.length, f.tips.length])))
+    check('CFB Dossier, every field: no cell is blank, "-0", NaN, undefined or null, and no table overflows its block',
+      allCfb !== null && allCfb.files.every(f => !f.overflow && f.rows.every(r => r.every(c => c !== '' || r === f.rows[0]) && r.every(c => !/^-0$|NaN|undefined|null/.test(c)))), JSON.stringify(allCfb?.files?.map(f => f.overflow)))
+    // the same block on a phone: at 390 px a long label or a vendor string wraps inside its cell (`overflow-wrap: anywhere`, `table-layout: fixed`) and no file's table, nor the drawer, grows wider than its block.
+    // Added because the overflow check above ran only at the desktop width, where a mutation making every cell `nowrap` still fit (rc-all-cells-nowrap SURVIVED, 2026-12-12).
+    await jax.page.setViewportSize({ width: 390, height: 844 })
+    await jax.page.waitForTimeout(300)
+    const narrow = await readAll(jax, 'dossier-cfb-ratings-all')
+    const drawerWide = await jax.page.evaluate(() => { const d = document.getElementById('inspector-drawer'); return d.scrollWidth > d.clientWidth + 1 })
+    await jax.page.setViewportSize({ width: 1280, height: 1600 })
+    await jax.page.waitForTimeout(300)
+    check('CFB Dossier, every field, at 390 px: no file\'s table is wider than its block and the drawer does not scroll sideways (a long label or a vendor string wraps inside its cell)',
+      narrow !== null && narrow.files.length === 6 && narrow.files.every(f => !f.overflow) && drawerWide === false, JSON.stringify({ tables: narrow?.files?.map(f => f.overflow), drawerWide }))
+    const spSel = '#inspector-drawer [data-testid="dossier-cfb-ratings-all-sp"]'
+    const visibleRows = sel => jax.page.locator(`${sel} tr[data-path]`).first().isVisible()
+    const before = [await visibleRows(spSel), await visibleRows('#inspector-drawer [data-testid="dossier-cfb-ratings-all-wepa"]')]
+    await jax.page.click(`${spSel} summary`)
+    const collapsed = [await visibleRows(spSel), await visibleRows('#inspector-drawer [data-testid="dossier-cfb-ratings-all-wepa"]'), await jax.page.locator(spSel).evaluate(d => d.hasAttribute('open'))]
+    await jax.page.click(`${spSel} summary`)
+    const reopened = [await visibleRows(spSel), await jax.page.locator(spSel).evaluate(d => d.hasAttribute('open'))]
+    check('CFB Dossier, every field: clicking a file\'s heading collapses that file alone (its rows go, the others stay) and clicking again opens it',
+      before[0] === true && before[1] === true && collapsed[0] === false && collapsed[1] === true && collapsed[2] === false && reopened[0] === true && reopened[1] === true, JSON.stringify({ before, collapsed, reopened }))
+    check('a football Dossier draws no basketball all-fields block',
+      (await readAll(jax, 'dossier-cbb-ratings-all')) === null, 'a basketball block on a football game')
     await jax.page.close()
 
     const duke = await opened(CBBID, cbbBody, { cbb: board }); const db = await readBlocks(duke)
@@ -2318,6 +2521,15 @@ const main = async () => {
       JSON.stringify(db.points?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Points for / game', '83.38 (#2 of 12)', '65.30 (#11 of 12)'], ['Points against / game', '65.88 (#2 of 12)', '65.90 (#3 of 12)']]) && db.points?.source === POINTS_SRC && db.pointsNote === '', JSON.stringify({ block: db.points, note: db.pointsNote }))
     check('a basketball slate asks for the board once and the basketball table once, never the football table, and the page has no error',
       duke.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cbb')).length === 1 && asks(duke, CBB_ROUTE) === 1 && asks(duke, CFB_ROUTE) === 0 && duke.errors.length === 0, JSON.stringify({ boards: duke.seen.filter(u => u.includes('/v2/games')), cbb: asks(duke, CBB_ROUTE), cfb: asks(duke, CFB_ROUTE), errors: duke.errors }))
+    const allCbb = await readAll(duke, 'dossier-cbb-ratings-all')
+    const wantCbb = [['', 'Duke', 'Harvard'], ...fileRows(SYN.home.adjusted, SYN.away.adjusted)]
+    check('CBB Dossier, every field: a "Ratings, every field" block holds the vendor\'s /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (the top-level values, then the rankings under their own heading), the exact path on each row and the credit line',
+      allCbb !== null && allCbb.title === 'Ratings, every field' && allCbb.source === 'Source: Data provided by CollegeBasketballData.com.' && allCbb.files.length === 1
+        && allCbb.files[0].id === 'dossier-cbb-ratings-all-adjusted' && allCbb.files[0].title === 'Adjusted' && allCbb.files[0].count === '7 values' && allCbb.files[0].open === true
+        && JSON.stringify(allCbb.files[0].rows) === JSON.stringify(wantCbb) && sameSet(allCbb.files[0].paths, leavesOf(SYN.home.adjusted).map(([p]) => `adjusted.${p.join('.')}`)) && sameSet(allCbb.files[0].tips, leavesOf(SYN.home.adjusted).map(([p]) => p.join('.'))),
+      JSON.stringify({ got: allCbb?.files?.[0]?.rows, want: wantCbb }))
+    check('CBB Dossier, every field: the basketball block draws no football all-fields block',
+      (await readAll(duke, 'dossier-cfb-ratings-all')) === null, 'a football block on a basketball game')
     await duke.page.close()
 
     // Jarvis Chrstn (ESPN team id 2299), the visitor at Prairie View, is not in the 12-team basketball table: the gap is named in words, per block, and the ratings (which the board does list) still draw
@@ -2325,6 +2537,9 @@ const main = async () => {
     check('a team the table does not hold is named in both ESPN blocks and nothing is guessed in its place, while the ratings block (the board lists this game) still draws',
       pb.standings === null && pb.points === null && pb.standingsNote === 'College standings unavailable: College standings (Jarvis Chrstn (team id 2299) is not in the table)'
         && pb.pointsNote === 'Points per game unavailable: Points per game (Jarvis Chrstn (team id 2299) is not in the table)' && pb.ratings?.title === 'Ratings and poll' && pv.errors.length === 0, JSON.stringify({ standings: pb.standingsNote, points: pb.pointsNote, ratings: pb.ratings?.title, errors: pv.errors }))
+    const allPv = await readAll(pv, 'dossier-cbb-ratings-all')
+    check('CBB Dossier, every field: a game whose two sides the vendor lists but whose /ratings/adjusted file holds no row for either keeps the block and says so in its heading ("no row for either side"), draws no table, and still carries the credit line',
+      allPv !== null && allPv.files.length === 1 && allPv.files[0].count === 'no row for either side' && allPv.files[0].rows.length === 0 && allPv.source === 'Source: Data provided by CollegeBasketballData.com.', JSON.stringify(allPv))
     await pv.page.close()
 
     // ESPN's match summary for the college games (the same Last five games and Head to head blocks, the two captures `probe-college` read on 2026-12-04, answered by the mock's /espn-summary route under the
@@ -2340,7 +2555,7 @@ const main = async () => {
       js.recent?.title === 'Last five games' && JSON.stringify(js.recent?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Results (oldest first)', 'W W W W W', 'W W L W W'], ['Record', '5-0', '4-1'], ['Scored-conceded', '204-90', '148-82'],
         ['Latest game', 'W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)', 'W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)']]) && js.recent?.source === 'Source: ESPN match summary' && js.recentNote === '', JSON.stringify(js.recent))
     check('CFB Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words, the summary is asked for once through the hyphenated league, and the page has no error',
-      !js.h2h && js.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && JSON.stringify(summaryAsks(jaxS)) === JSON.stringify(['/espn-summary/sports/football/college-football/summary?event=401869535']) && jaxS.errors.length === 0,
+      !js.h2h && js.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && JSON.stringify(summaryAsks(jaxS)) === JSON.stringify(['/espn-summary/sports/football/college-football/summary?event=401869535']) && jaxS.errors.length === 0,
       JSON.stringify({ h2h: js.h2h, note: js.h2hNote, asked: summaryAsks(jaxS), errors: jaxS.errors }))
     await jaxS.page.close()
     const pvS = await opened(PVID, cbbBody, { cbb: board, summary: true }); const ps = await readSummary(pvS)
@@ -2348,7 +2563,7 @@ const main = async () => {
       JSON.stringify(ps.recent?.rows) === JSON.stringify([['', 'Prairie View', 'Jarvis Chrstn'], ['Results (oldest first)', 'L L L L L', 'none listed'], ['Record', '0-5', 'none listed'], ['Scored-conceded', '289-425', 'none listed'],
         ['Latest game', 'L 47-88 @ Iowa Hawkeyes (2026-11-28, NCAAM)', 'none listed']]) && ps.recent?.source === 'Source: ESPN match summary' && ps.recentNote === '', JSON.stringify(ps.recent))
     check('CBB Dossier: the summary is asked for once through the men\'s college basketball league, the head-to-head names the missing seasonseries, and the page has no error',
-      JSON.stringify(summaryAsks(pvS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079']) && ps.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && pvS.errors.length === 0,
+      JSON.stringify(summaryAsks(pvS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079']) && ps.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && pvS.errors.length === 0,
       JSON.stringify({ asked: summaryAsks(pvS), note: ps.h2hNote, errors: pvS.errors }))
     await pvS.page.close()
     // Duke v Harvard, the third real capture (read through the relay on a runner, 2026-12-04, `capture-summary`): Duke's fourth game, a 77-63 win over UConn, is listed with Duke as the AWAY side and `atVs` "vs" (a neutral-site
@@ -2448,6 +2663,126 @@ const main = async () => {
     check('Scout\'s Pick names the college football clash and credits ESPN when the table answers', /Texas Tech's #4 offense \(38\.2 PPG\) against Utah's #5 defense \(19\.3 PPG allowed\) \(ESPN\)/.test(utah.scout) && utah.errors.length === 0, JSON.stringify(utah))
     const utahDown = await scoutOf({ tableStatus: 500 })
     check('when the table cannot be read the football game does not qualify on Gate C, and no clash is invented', !/#4 offense|PPG/.test(utahDown.scout) && utahDown.collapse !== null && utahDown.errors.length === 0, JSON.stringify(utahDown))
+  }
+
+  // AP. A5 of field-laboratory's docs/CC-CMD-2026-08-23-finality-dimension.md, ported (owner 2026-12-18, "All three"): a live brief older than the next cron tick says when it is from, on
+  // the flip card, the Dossier's Overview and the Edition (the lead story and the reader); a brief that is current, not live, or without a time says nothing. The page's clock is FIXED
+  // and every written time is a literal against it, so both sides of the rule are drawn in one run; the expected text is computed HERE, with Intl in this process, not read back from the page.
+  // Four briefs, four situations (each game's other briefs are removed so its one brief is the one shown): row 0 a live brief written 40 minutes ago (labelled), row 1 a live brief written
+  // 1 minute ago (none: current), row 2 a recap written 40 minutes ago (none: not a live brief), row 3 a live brief with no updated_at (none: no time to say).
+  {
+    const AT = '2026-12-18T20:00:00Z', at = Date.parse(AT), staleAt = at - 40 * 60_000, freshAt = at - 60_000
+    const stampOf = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ')   // "YYYY-MM-DD HH:MM:SS", UTC: the relay's shape
+    const etClock = ms => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(new Date(ms)).replace(/\u202f/g, ' ')
+    const rows = [
+      { espn: '401902645', id: 'NBA_2026-10-10_e401902645', kind: 'game_live', updated_at: stampOf(staleAt), want: `as of ${etClock(staleAt)} ET`, text: 'A5 row zero: a live brief written forty minutes ago, so it says when it is from.' },
+      { espn: '401898396', id: 'NBA_2026-10-10_e401898396', kind: 'game_live', updated_at: stampOf(freshAt), want: null, text: 'A5 row one: a live brief written a minute ago, so it is current and says nothing.' },
+      { espn: '401892469', id: 'NHL_2026-10-10_e401892469', kind: 'game_recap', updated_at: stampOf(staleAt), want: null, text: 'A5 row two: a recap written forty minutes ago, which is not a live brief and says nothing.' },
+      { espn: '401892470', id: 'NHL_2026-10-10_e401892470', kind: 'game_live', updated_at: null, want: null, text: 'A5 row three: a live brief with no time at all, so there is no time to say.' } ]
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    body.briefs = body.briefs.filter(b => !rows.some(r => b.game_id === r.espn || b.game_id === r.id))
+    for (const r of rows) {
+      const b = { id: `a5_${r.espn}`, date: DAY, brief_type: r.kind, sport: r.id.split('_')[0], game_id: r.espn, brief_text: r.text, model: 'm', quality_score: 100, word_count: 16, created_at: '2026-10-10 10:00:00', source: 'cron' }
+      if (r.updated_at !== null) b.updated_at = r.updated_at
+      body.briefs.push(b)
+    }
+    const opts = { contextBody: JSON.stringify(body), clock: AT }
+    const stale = rows[0]
+    // the label is small amber text (.72rem owes 4.5): is it on screen, and does the page's own contrast scan pass it? Light and dark are each measured, because the amber is a token that moves with the scheme.
+    const labelContrast = async (page, sel) => {
+      const shown = await page.evaluate(q => { const n = document.querySelector(q); if (!n) return false; const r = n.getBoundingClientRect(); return r.width > 0 && getComputedStyle(n).visibility !== 'hidden' }, sel)
+      const scan = await page.evaluate(scanTextContrast)
+      return { shown, low: scan.failures.filter(f => /^as of /.test(f.t)) }
+    }
+    // the flip card: the label sits between the kind line and the prose
+    {
+      const C = await open(`/?date=${DAY}`, { ...opts, lens: 'board' }); await C.page.waitForSelector('.desk-card--flippable', { timeout: 15000 }).catch(() => {})
+      const cards = await C.page.$$eval('.desk-card--flippable', cs => cs.map(c => ({ text: c.querySelector('.desk-card__brief-text')?.textContent ?? '', asof: [...c.querySelectorAll('.desk-card__brief-asof')].map(n => n.textContent), order: [...(c.querySelector('.desk-card__brief')?.children ?? [])].map(n => n.className) })))
+      const of = r => cards.find(c => c.text === r.text)
+      const labelled = cards.filter(c => c.asof.length > 0)
+      console.log(`A5 coverage, flip card: ${cards.length} flippable card(s), ${labelled.length} labelled; four situations drawn from the fixture rewritten in flight (live 40 min old, live 1 min old, recap 40 min old, live with no time)`)
+      check('A5, flip card: the stale live brief carries exactly one label, in ET, equal to an independent formatter', of(stale)?.asof.length === 1 && of(stale).asof[0] === stale.want, `want "${stale.want}", got ${JSON.stringify(of(stale)?.asof)}`)
+      check('A5, flip card: a current live brief, a recap and a live brief with no time carry none', rows.slice(1).every(r => of(r) !== undefined && of(r).asof.length === 0), JSON.stringify(rows.slice(1).map(r => [r.kind, of(r)?.asof])))
+      check('A5, flip card: exactly one card on the whole board is labelled', labelled.length === 1, `${labelled.length} labelled of ${cards.length}`)
+      const order = of(stale)?.order ?? []
+      check('A5, flip card: the label sits after the kind line and before the prose', order.indexOf('desk-card__brief-kind') >= 0 && order.indexOf('desk-card__brief-kind') < order.indexOf('desk-card__brief-asof') && order.indexOf('desk-card__brief-asof') < order.indexOf('desk-card__brief-text'), JSON.stringify(order))
+      check('A5, flip card: no page error', C.errors.length === 0, C.errors.join(' | '))
+      const flipContrast = async scheme => {
+        const P = scheme === 'light' ? C : await open(`/?date=${DAY}`, { ...opts, lens: 'board', colorScheme: scheme })
+        await P.page.waitForSelector('.desk-card--flippable', { timeout: 15000 }).catch(() => {})
+        await P.page.evaluate(t => { const c = [...document.querySelectorAll('.desk-card--flippable')].find(x => x.querySelector('.desk-card__brief-text')?.textContent === t); c?.querySelector('.desk-card__flip-btn')?.click() }, stale.text); await P.page.waitForTimeout(500)
+        const r = await labelContrast(P.page, '.desk-card__brief-asof'); if (P !== C) await P.page.close(); return r
+      }
+      const fl = await flipContrast('light'), fd = await flipContrast('dark')
+      console.log(`A5 coverage, flip card contrast: light shown ${fl.shown}, dark shown ${fd.shown}`)
+      check('A5, flip card: the flipped label is on screen and clears the contrast floor in light and in dark', fl.shown && fd.shown && fl.low.length === 0 && fd.low.length === 0, JSON.stringify({ light: fl, dark: fd }))
+      await C.page.close()
+    }
+    // the Dossier's Overview, one game at a time
+    {
+      const got = []
+      for (const r of rows) {
+        const D = await open(`/?date=${DAY}&game=${r.id}`, { ...opts, lens: 'board' }); await D.page.waitForSelector('[data-testid="dossier-brief"]', { timeout: 15000 }).catch(() => {}); await D.page.waitForTimeout(150)
+        got.push({ row: r, d: await D.page.evaluate(() => ({ text: document.querySelector('[data-testid="dossier-brief"] .dossier__brief-text')?.textContent ?? null, asof: [...document.querySelectorAll('[data-testid="dossier-brief"] .dossier__asof')].map(n => n.textContent), order: [...(document.querySelector('[data-testid="dossier-brief"]')?.children ?? [])].map(n => n.className) })), errors: D.errors })
+        await D.page.close()
+      }
+      console.log(`A5 coverage, Dossier overview: ${got.length} games opened, ${got.filter(x => x.d.asof.length > 0).length} labelled`)
+      check('A5, Dossier overview: each game shows its own brief, so the four situations were all drawn', got.every(x => x.d.text === x.row.text), JSON.stringify(got.map(x => [x.row.kind, x.d.text])))
+      check('A5, Dossier overview: the stale live brief carries exactly one label, in ET, equal to an independent formatter', got[0].d.asof.length === 1 && got[0].d.asof[0] === stale.want, `want "${stale.want}", got ${JSON.stringify(got[0].d.asof)}`)
+      check('A5, Dossier overview: a current live brief, a recap and a live brief with no time carry none', got.slice(1).every(x => x.d.asof.length === 0), JSON.stringify(got.slice(1).map(x => [x.row.kind, x.d.asof])))
+      check('A5, Dossier overview: the label sits after the kind line and before the prose', got[0].d.order.indexOf('dossier__kicker') >= 0 && got[0].d.order.indexOf('dossier__kicker') < got[0].d.order.indexOf('dossier__asof') && got[0].d.order.indexOf('dossier__asof') < got[0].d.order.indexOf('dossier__brief-text'), JSON.stringify(got[0].d.order))
+      check('A5, Dossier overview: no page error', got.every(x => x.errors.length === 0), got.flatMap(x => x.errors).join(' | '))
+      const dossierContrast = async scheme => {
+        const D = await open(`/?date=${DAY}&game=${stale.id}`, { ...opts, lens: 'board', colorScheme: scheme }); await D.page.waitForSelector('[data-testid="dossier-brief"]', { timeout: 15000 }).catch(() => {}); await D.page.waitForTimeout(300)
+        const r = await labelContrast(D.page, '[data-testid="dossier-brief"] .dossier__asof'); await D.page.close(); return r
+      }
+      const dl = await dossierContrast('light'), dd = await dossierContrast('dark')
+      console.log(`A5 coverage, Dossier contrast: light shown ${dl.shown}, dark shown ${dd.shown}`)
+      check('A5, Dossier overview: the label is on screen and clears the contrast floor in light and in dark', dl.shown && dd.shown && dl.low.length === 0 && dd.low.length === 0, JSON.stringify({ light: dl, dark: dd }))
+    }
+    // the Edition: the reader (every game's brief) and the lead story
+    {
+      const E = await open(`/?date=${DAY}`, { ...opts, lens: 'edition' }); await E.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await E.page.waitForTimeout(300)
+      const ed = await E.page.evaluate(() => ({
+        reader: [...document.querySelectorAll('#panel-briefs .ed-brief')].map(a => ({ game: a.getAttribute('data-brief-game'), text: a.querySelector('.ed-brief__text')?.textContent ?? '', asof: [...a.querySelectorAll('.ed-brief__asof')].map(n => n.textContent), order: [...a.children].map(n => n.className) })),
+        lead: document.getElementById('edition-hero')?.getAttribute('data-lead-game') ?? null,
+        heroAsof: [...document.querySelectorAll('#edition-hero .ed-hero__asof')].map(n => n.textContent),
+        heroDeck: document.querySelector('#edition-hero .ed-hero__deck')?.textContent ?? '' }))
+      const of = r => ed.reader.find(a => a.game === r.id)
+      const labelled = ed.reader.filter(a => a.asof.length > 0)
+      console.log(`A5 coverage, Edition: ${ed.reader.length} reader row(s), ${labelled.length} labelled; the lead story is ${ed.lead}`)
+      check('A5, Edition reader: each of the four games shows its own brief', rows.every(r => of(r)?.text === r.text), JSON.stringify(rows.map(r => [r.kind, of(r)?.text ?? null])))
+      check('A5, Edition reader: the stale live brief carries exactly one label, in ET, equal to an independent formatter', of(stale)?.asof.length === 1 && of(stale).asof[0] === stale.want, `want "${stale.want}", got ${JSON.stringify(of(stale)?.asof)}`)
+      check('A5, Edition reader: a current live brief, a recap and a live brief with no time carry none, and no other row is labelled', rows.slice(1).every(r => of(r)?.asof.length === 0) && labelled.length === 1, JSON.stringify({ others: rows.slice(1).map(r => [r.kind, of(r)?.asof]), labelled: labelled.length }))
+      check('A5, Edition reader: the label sits before the prose', of(stale)?.order.indexOf('ed-brief__asof') >= 0 && of(stale).order.indexOf('ed-brief__asof') < of(stale).order.indexOf('ed-brief__text'), JSON.stringify(of(stale)?.order))
+      // the lead story shows the brief's own words as its deck. The four games above do not lead (the first MLS game does, as in section AB), so the lead story gets its own three drawings:
+      // the same game, with one brief that is live and stale, live and current, or a stale recap
+      const LEAD = '2026-10-10-mls-min-hou'
+      const leadOf = async (kind, updated_at, { scheme = 'light', contrast = false } = {}) => {
+        const lb = JSON.parse(JSON.stringify(body)); lb.briefs = lb.briefs.filter(x => x.game_id !== LEAD)
+        const row = { id: 'a5_lead', date: DAY, brief_type: kind, sport: 'MLS', game_id: LEAD, brief_text: 'Minnesota arrives unbeaten this month. Houston has not won away since July.', model: 'm', quality_score: 100, word_count: 12, created_at: '2026-10-10 10:00:00', source: 'cron' }
+        if (updated_at) row.updated_at = updated_at
+        lb.briefs.push(row)
+        const H = await open(`/?date=${DAY}`, { contextBody: JSON.stringify(lb), clock: AT, lens: 'edition', colorScheme: scheme }); await H.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await H.page.waitForTimeout(300)
+        const r = await H.page.evaluate(() => ({ lead: document.getElementById('edition-hero')?.getAttribute('data-lead-game') ?? null, asof: [...document.querySelectorAll('#edition-hero .ed-hero__asof')].map(n => n.textContent), deck: document.querySelector('#edition-hero .ed-hero__deck')?.textContent ?? '', order: [...(document.getElementById('edition-hero')?.children ?? [])].map(n => n.className), errors: 0 }))
+        r.errors = H.errors.length; r.contrast = contrast ? await labelContrast(H.page, '#edition-hero .ed-hero__asof') : null; await H.page.close(); return r
+      }
+      const lStale = await leadOf('game_live', stampOf(staleAt), { contrast: true }), lFresh = await leadOf('game_live', stampOf(freshAt)), lRecap = await leadOf('game_recap', stampOf(staleAt))
+      console.log(`A5 coverage, Edition lead story: three drawings of ${LEAD} (live 40 min old: ${lStale.asof.length} label, live 1 min old: ${lFresh.asof.length}, recap 40 min old: ${lRecap.asof.length}); it led in ${[lStale, lFresh, lRecap].filter(x => x.lead === LEAD).length} of 3`)
+      check('A5, Edition lead story: the lead is the game the brief was put on, and its deck is that brief\'s first sentence, in all three drawings', [lStale, lFresh, lRecap].every(x => x.lead === LEAD && x.deck === 'Minnesota arrives unbeaten this month.'), JSON.stringify([lStale, lFresh, lRecap].map(x => [x.lead, x.deck])))
+      check('A5, Edition lead story: a stale live brief carries exactly one label, in ET, equal to an independent formatter, before the deck', lStale.asof.length === 1 && lStale.asof[0] === stale.want && lStale.order.indexOf('ed-hero__asof') >= 0 && lStale.order.indexOf('ed-hero__asof') < lStale.order.indexOf('ed-hero__deck'), JSON.stringify({ want: stale.want, asof: lStale.asof, order: lStale.order }))
+      check('A5, Edition lead story: a current live brief and a stale recap carry none', lFresh.asof.length === 0 && lRecap.asof.length === 0, JSON.stringify({ fresh: lFresh.asof, recap: lRecap.asof }))
+      check('A5, Edition lead story: no page error', lStale.errors + lFresh.errors + lRecap.errors === 0, JSON.stringify([lStale.errors, lFresh.errors, lRecap.errors]))
+      check('A5, Edition: no page error', E.errors.length === 0, E.errors.join(' | '))
+      // contrast of both Edition labels, light and dark: the reader's on the page already open (light) and on a dark one, the lead story's from its own drawing
+      const rl = await labelContrast(E.page, '#panel-briefs .ed-brief__asof')
+      const ED = await open(`/?date=${DAY}`, { ...opts, lens: 'edition', colorScheme: 'dark' }); await ED.page.waitForSelector('#edition-hero', { timeout: 15000 }).catch(() => {}); await ED.page.waitForTimeout(300)
+      const rd = await labelContrast(ED.page, '#panel-briefs .ed-brief__asof'); await ED.page.close()
+      const hd = await leadOf('game_live', stampOf(staleAt), { scheme: 'dark', contrast: true })
+      console.log(`A5 coverage, Edition contrast: reader light shown ${rl.shown}, reader dark shown ${rd.shown}, lead light shown ${lStale.contrast?.shown}, lead dark shown ${hd.contrast?.shown}`)
+      check('A5, Edition: both labels are on screen and clear the contrast floor in light and in dark', rl.shown && rd.shown && lStale.contrast?.shown && hd.contrast?.shown && rl.low.length + rd.low.length + lStale.contrast.low.length + hd.contrast.low.length === 0, JSON.stringify({ rl, rd, lead: lStale.contrast, leadDark: hd.contrast }))
+      await E.page.close()
+    }
   }
 
   console.log(`\n${pass}/${total} checks passed`)

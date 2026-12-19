@@ -1,0 +1,94 @@
+{
+ "day": "2026-05-31",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-05-31T10:00:00Z",
+ "builtAt": "2026-12-19T02:32:50.886Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": "2026-05-31-mlb-washin-sandi",
+  "outcome": "chosen",
+  "gates": [
+   "Gate A — series context"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "2026-05-31-mlb-pittsb-minnes",
+   "2026-05-31-mlb-clevel-boston",
+   "2026-05-31-mlb-tampa-losan",
+   "2026-05-31-mlb-cincin-atlant",
+   "2026-05-31-mlb-newyo-miami",
+   "2026-05-31-mlb-chicag-detroi",
+   "2026-05-31-mlb-housto-milwau",
+   "2026-05-31-mlb-texas-kansas",
+   "2026-05-31-mlb-colora-sanfr",
+   "2026-05-31-mlb-athlet-newyo",
+   "2026-05-31-mlb-seattl-arizon",
+   "2026-05-31-mlb-losan-philad"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 20,
+  "seriesEntries": 1
+ },
+ "duplicates": []
+}

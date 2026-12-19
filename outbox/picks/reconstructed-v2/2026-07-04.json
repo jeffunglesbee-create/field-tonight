@@ -1,0 +1,110 @@
+{
+ "day": "2026-07-04",
+ "method": "pre-slate-v2",
+ "reconstructed": true,
+ "asOf": "2026-07-04T10:00:00Z",
+ "builtAt": "2026-12-18T18:37:45.141Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "MLB_2026-07-04_astros_rays",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the coin-flip market nearest to even",
+  "levelWith": []
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "MLB_2026-07-04_rangers_tigers",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "MLB_2026-07-04_athletics_marlins",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 21,
+  "seriesEntries": 0
+ },
+ "duplicates": [],
+ "broadcastFill": {
+  "MLB_2026-07-04_nationals_pirates": "regional",
+  "MLB_2026-07-04_yankees_twins": "regional",
+  "MLB_2026-07-04_rangers_tigers": "regional",
+  "MLB_2026-07-04_mariners_bluejays": "regional",
+  "MLB_2026-07-04_reds_orioles": "regional",
+  "MLB_2026-07-04_guardians_whitesox": "regional",
+  "MLB_2026-07-04_astros_rays": "regional",
+  "MLB_2026-07-04_braves_mets": "national",
+  "MLB_2026-07-04_cubs_cardinals": "national",
+  "MLB_2026-07-04_royals_phillies": "regional",
+  "MLB_2026-07-04_rockies_giants": "regional",
+  "MLB_2026-07-04_angels_redsox": "regional",
+  "MLB_2026-07-04_athletics_marlins": "regional",
+  "MLB_2026-07-04_diamondbacks_brewers": "regional",
+  "MLB_2026-07-04_dodgers_padres": "regional"
+ },
+ "filled": 15,
+ "fillSource": "MLB's schedule feed: a game whose TV broadcasts are all flagged national is national; one with any TV broadcast not flagged national is regional. Only the verdict is kept, never a broadcaster's name."
+}

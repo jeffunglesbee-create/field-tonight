@@ -1,0 +1,58 @@
+# Records the three picks of a day (Field's Pick, Scout's Pick, Deep Cuts) from the DEPLOYED page, in a real Chromium on a runner (scripts/picks-record.mjs), and commits them to
+# outbox/picks/<day>.json. Owner, 2026-12-18: all three picks must be saved somewhere for later retrieval; computation follows the best recommendation, which is: in the page (one
+# implementation of Scout's gates and Deep Cuts' windows, none on the relay, whose Rule 47 forbids it). The sandbox cannot reach *.workers.dev, hence a runner.
+#
+# When: every day at 10:20 UTC (5:20 ET in winter, 6:20 ET in summer): after the relay's own 09:00 UTC cron has written Field's Pick, before the first Deep Cuts window (7:30 am ET, weekends).
+# That is the PRE-SLATE record. Run it by hand (workflow_dispatch) to add a later snapshot of today. A PAST day cannot be recorded after the fact: the page drops games that have finished, and an
+# archived past game is finished whatever the clock says (run 50308008960, which tried 2026-12-12 with the clock held at that morning, recorded nothing: every window "has finished").
+#
+# One file per day, a `records` array: a run appends, it never rewrites the earlier record. outbox/** is in verify's paths-ignore, so the commit costs no verify run.
+name: picks-record
+
+on:
+  schedule:
+    - cron: '20 10 * * *'
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'ET day to record, YYYY-MM-DD (default: today in ET). Only today and tomorrow are meaningful.'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The recorder's own logic, before it records anything
+        run: |
+          node scripts/picks-record.mjs --self-test
+          node scripts/mutate-picks-record.mjs
+      - name: Record the picks
+        id: record
+        continue-on-error: true
+        env:
+          IN_DAY: ${{ github.event.inputs.day }}
+        run: |
+          args=()
+          [ -n "$IN_DAY" ] && args+=(--day "$IN_DAY")
+          node scripts/picks-record.mjs "${args[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "picks: the day's three picks, recorded from the deployed page" "" "outbox/picks/latest.json" "outbox/picks/20*.json"
+      - name: The recorder's result decides the job
+        if: steps.record.outcome == 'failure'
+        run: |
+          echo "picks-record did not PASS: see the step summary and outbox/picks/latest.json"
+          exit 1

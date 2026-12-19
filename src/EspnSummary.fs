@@ -85,12 +85,28 @@ type HeadToHead =
 
 type Side = { Id: string; Name: string }
 
+type Linescores = { Home: string list; Away: string list }
+
+type PlayerLine =
+    { Name: string
+      Pts: int
+      Reb: int
+      Ast: int
+      Fg: string
+      ThreePt: string
+      PlusMinus: string option }
+
+type BoxLeaders = { Home: PlayerLine list; Away: PlayerLine list }
+
 /// What a summary says. Each section is its OWN result: a summary with a good head-to-head and a malformed `lastFiveGames` still draws the head-to-head.
 type Summary =
     { Home: Side
       Away: Side
       Form: Result<Form, string>
-      Series: Result<HeadToHead, string> }
+      Series: Result<HeadToHead, string>
+      Linescores: Linescores option
+      Leaders: BoxLeaders option
+      Officials: string list }
 
 /// What the page has read of one game's summary.
 type Feed =
@@ -107,6 +123,8 @@ let pinned : Feed = Failed "not fetched on a pinned capture"
 /// in the league slug, field-relay-nba `a83179e`, which answers 200 for both). A sport not here makes no request and draws no block: the EFL's lower divisions and the continental cups were not captured.
 let leagueOf (sport: Sport) : string option =
     match sport with
+    | Sport.NBA -> Some "basketball/nba"
+    | Sport.WNBA -> Some "basketball/wnba"
     | Sport.NFL -> Some "football/nfl"
     | Sport.CFB -> Some "football/college-football"
     | Sport.CBB -> Some "basketball/mens-college-basketball"
@@ -232,14 +250,24 @@ let private sideDecoder : Decoder<Side> =
         { Id = get.Required.Field "id" Decode.string
           Name = get.Required.Field "displayName" Decode.string })
 
-/// The two clubs of the game, home and away, from the header.
-let private sidesDecoder : Decoder<Side * Side> =
-    let competitor = Decode.map2 (fun homeAway side -> homeAway, side) (Decode.field "homeAway" Decode.string) (Decode.field "team" sideDecoder)
+/// The two clubs of the game, home and away, from the header, plus optional quarter/half linescores.
+let private sidesDecoder : Decoder<Side * Side * Linescores option> =
+    let competitor =
+        Decode.object (fun get ->
+            get.Required.Field "homeAway" Decode.string,
+            get.Required.Field "team" sideDecoder,
+            get.Optional.Field "linescores" (Decode.list (Decode.field "displayValue" Decode.string)))
     Decode.at [ "header"; "competitions" ] (Decode.index 0 (Decode.field "competitors" (Decode.list competitor)))
     |> Decode.andThen (fun cs ->
-        match cs |> List.filter (fun (ha, _) -> ha = "home"), cs |> List.filter (fun (ha, _) -> ha = "away") with
-        | [ (_, h) ], [ (_, a) ] when List.length cs = 2 -> Decode.succeed (h, a)
-        | _ -> Decode.fail (sprintf "header.competitions[0].competitors is not one home and one away (it has %d: %s)" (List.length cs) (cs |> List.map fst |> String.concat ", ")))
+        match cs |> List.filter (fun (ha, _, _) -> ha = "home"), cs |> List.filter (fun (ha, _, _) -> ha = "away") with
+        | [ (_, h, hl) ], [ (_, a, al) ] when List.length cs = 2 ->
+            let ls : Linescores option =
+                match hl, al with
+                | Some hs, Some aws when not (List.isEmpty hs) && List.length hs = List.length aws ->
+                    Some { Home = hs; Away = aws }
+                | _ -> None
+            Decode.succeed (h, a, ls)
+        | _ -> Decode.fail (sprintf "header.competitions[0].competitors is not one home and one away (it has %d: %s)" (List.length cs) (cs |> List.map (fun (ha, _, _) -> ha) |> String.concat ", ")))
 
 let private formOf (home: Side) (away: Side) (v: JsonValue) : Result<Form, string> =
     Decode.fromValue "$.lastFiveGames" (Decode.list recentDecoder) v
@@ -290,7 +318,96 @@ let private seriesOf (v: JsonValue) : Result<HeadToHead, string> =
         | [] -> Error(sprintf "seasonseries has no head-to-head entry (its types: %s)" (if List.isEmpty entries then "none" else entries |> List.map fst |> String.concat ", "))
         | _ -> Error "seasonseries has more than one head-to-head entry")
 
-type private Parts = { Sides: Side * Side; LastFive: JsonValue option; SeasonSeries: JsonValue option }
+type private RawAthlete =
+    { AName: string
+      ADidNotPlay: bool option
+      AStats: string list }
+
+type private RawStatGroup =
+    { GNames: string list
+      GAthletes: RawAthlete list }
+
+type private RawTeamBox =
+    { BTeamId: string
+      BStats: RawStatGroup list }
+
+let private rawTeamBoxDecoder : Decoder<RawTeamBox> =
+    let athlete =
+        Decode.object (fun get ->
+            { AName = get.Required.At [ "athlete"; "displayName" ] Decode.string
+              ADidNotPlay = get.Optional.Field "didNotPlay" Decode.bool
+              AStats = get.Optional.Field "stats" (Decode.list Decode.string) |> Option.defaultValue [] })
+    let statGroup =
+        Decode.object (fun get ->
+            { GNames = get.Required.Field "names" (Decode.list Decode.string)
+              GAthletes = get.Required.Field "athletes" (Decode.list athlete) })
+    Decode.object (fun get ->
+        { BTeamId = get.Required.At [ "team"; "id" ] Decode.string
+          BStats = get.Required.Field "statistics" (Decode.list statGroup) })
+
+let private leadersForTeam (teamId: string) (teams: RawTeamBox list) : PlayerLine list option =
+    teams
+    |> List.tryFind (fun t -> t.BTeamId = teamId)
+    |> Option.bind (fun t -> List.tryHead t.BStats)
+    |> Option.bind (fun sg ->
+        let idx name = sg.GNames |> List.tryFindIndex ((=) name)
+        match idx "PTS", idx "REB", idx "AST", idx "FG", idx "3PT" with
+        | Some iPts, Some iReb, Some iAst, Some iFg, Some i3 ->
+            let iPm = idx "+/-"
+            let parseInt (s: string) =
+                match System.Int32.TryParse(s.Trim()) with
+                | true, n -> Some n
+                | false, _ -> None
+            let at (xs: string list) (i: int) = xs |> List.tryItem i
+            let lines =
+                sg.GAthletes
+                |> List.choose (fun a ->
+                    if a.ADidNotPlay = Some true || List.isEmpty a.AStats then None
+                    else
+                        match at a.AStats iPts |> Option.bind parseInt,
+                              at a.AStats iReb |> Option.bind parseInt,
+                              at a.AStats iAst |> Option.bind parseInt,
+                              at a.AStats iFg,
+                              at a.AStats i3 with
+                        | Some pts, Some reb, Some ast, Some fg, Some tp ->
+                            Some
+                                { Name = a.AName
+                                  Pts = pts
+                                  Reb = reb
+                                  Ast = ast
+                                  Fg = fg
+                                  ThreePt = tp
+                                  PlusMinus = iPm |> Option.bind (at a.AStats) }
+                        | _ -> None)
+                |> List.sortBy (fun p -> -p.Pts, p.Name)
+                |> List.truncate 4
+            if List.isEmpty lines then None else Some lines
+        | _ -> None)
+
+let private leadersOf (home: Side) (away: Side) (v: JsonValue) : BoxLeaders option =
+    match Decode.fromValue "$.boxscore.players" (Decode.field "players" (Decode.list rawTeamBoxDecoder)) v with
+    | Error _ -> None
+    | Ok teams ->
+        match leadersForTeam home.Id teams, leadersForTeam away.Id teams with
+        | Some hs, Some aws -> Some { Home = hs; Away = aws }
+        | _ -> None
+
+let private officialsOf (v: JsonValue) : string list =
+    let official =
+        Decode.object (fun get ->
+            let f = get.Optional.Field "fullName" Decode.string
+            let d = get.Optional.Field "displayName" Decode.string
+            f |> Option.orElse d)
+    match Decode.fromValue "$.gameInfo.officials" (Decode.field "officials" (Decode.list official)) v with
+    | Error _ -> []
+    | Ok xs -> xs |> List.choose id |> List.map (fun s -> s.Trim()) |> List.filter (fun s -> s <> "")
+
+type private Parts =
+    { Sides: Side * Side * Linescores option
+      LastFive: JsonValue option
+      SeasonSeries: JsonValue option
+      Boxscore: JsonValue option
+      GameInfo: JsonValue option }
 
 /// One game's summary. A body that is not JSON, or has no header with a home and an away club, is an Error; each of the two sections then stands or fails on its own.
 let ofBody (body: string) : Result<Summary, string> =
@@ -298,10 +415,12 @@ let ofBody (body: string) : Result<Summary, string> =
         Decode.object (fun get ->
             { Sides = get.Required.Raw sidesDecoder
               LastFive = get.Optional.Field "lastFiveGames" Decode.value
-              SeasonSeries = get.Optional.Field "seasonseries" Decode.value })
+              SeasonSeries = get.Optional.Field "seasonseries" Decode.value
+              Boxscore = get.Optional.Field "boxscore" Decode.value
+              GameInfo = get.Optional.Field "gameInfo" Decode.value })
     Decode.fromString top body
     |> Result.map (fun p ->
-        let home, away = p.Sides
+        let home, away, linescores = p.Sides
         { Home = home
           Away = away
           Form =
@@ -311,7 +430,10 @@ let ofBody (body: string) : Result<Summary, string> =
           Series =
             (match p.SeasonSeries with
              | None -> Error "ESPN's summary carries no seasonseries"
-             | Some v -> seriesOf v) })
+             | Some v -> seriesOf v)
+          Linescores = linescores
+          Leaders = p.Boxscore |> Option.bind (leadersOf home away)
+          Officials = p.GameInfo |> Option.map officialsOf |> Option.defaultValue [] })
 
 /// Why a game with no team ids is not read: the slate row cannot be matched to ESPN's clubs.
 let noTeamIds = "the slate row carries no team ids to match ESPN's clubs against"

@@ -572,3 +572,116 @@ let cfbValuesFor (overlay: Cfb.Overlay) (g: Game) : Outcome =
                       row "SP+ rank" (vendor (fun x -> x.SpRank |> Option.map (sprintf "#%d")))
                       row "FPI" (vendor (fun x -> x.Fpi |> Option.map Cfb.signed)) ]
                 )
+
+// ── Every rating field the relay forwards (docs/CC-CMD-2026-12-12-vendor-ratings-all-fields-display.md, 2026-12-12) ──────────────────────────────────────────────────────────────────�
+//
+// The owner's order was "show as much as possible as cleanly as possible" over "every field in /ratings/adjusted and the CFBD ratings files". The headline rows above (`cbbValuesFor`, `cfbValuesFor`) stay: they
+// are the four or three numbers the card and the Stats tab carry. This is the REST: every leaf of the vendor's row, grouped by the vendor's file (college basketball one, college football six) and, inside a file,
+// by the object a leaf sits in (`defense · havoc`), with each side's value beside it. The label is the vendor's own key read as words (`frontSeven` as `front seven`); the exact path is kept on the row and
+// in its tooltip, so no key is only a paraphrase. A number is printed with at most three decimals and nothing is added to it: no sign, no unit, no direction, because what a rating means and which way is
+// better is the vendor's definition and not this page's (ADR-002: nothing here computes, ranks, compares or orders a vendor number, and no value is marked as the better one).
+//
+// The order is the order the relay sent (the vendor's), home side's paths first and then any path only the visitor has. A row is never dropped for being absent on one side: it says which absence it is. A side the
+// vendor has no team for says "not in the vendor's ratings" (as the headline rows do); a side the vendor has a team for but whose file holds no row says "no row in this file" (SRS has none for Charlotte and Troy,
+// because the vendor repeats both names); a value the vendor sent as null says "not sent"; a path the other side's row has and this side's lacks says "not in this row".
+
+/// One vendor value on the page: its exact path (`defense.havoc.db`), its label (`db`), and what each side shows.
+type RatingRow = { Path: string; Label: string; Home: string; Away: string }
+
+/// A run of rows that sit in the same object of the vendor's row. `Heading` is that object as words (`defense · havoc`), or empty for the row's own top-level values.
+type RatingSection = { Heading: string; Rows: RatingRow list }
+
+/// One vendor file's rows for both sides. `Key` is the relay's key for it (`sp`), `Title` the file as it is named on the page (`SP+`).
+type RatingFile = { Key: string; Title: string; Sections: RatingSection list }
+
+type Ratings =
+    /// `source` is the vendor's credit line, printed once under the block.
+    | Ratings of source: string * files: RatingFile list
+    /// Nothing to add here: not a game of this sport, or the headline block above already says why there is nothing (the relay attached none, the board does not list the game, neither side is in the vendor's
+    /// ratings). The page never says the same thing twice.
+    | NoRatings
+
+/// One vendor file for the two sides. `home` and `away` are what each side's row holds, or `None`; `absent` says, per side, why `None` (a side the vendor has no team for, or a file with no row for the team).
+let ratingFile (key: string) (title: string) (home: VendorTree.Leaves option) (away: VendorTree.Leaves option) (homeAbsent: string) (awayAbsent: string) : RatingFile =
+    let pathsOf (leaves: VendorTree.Leaves option) = leaves |> Option.defaultValue [] |> List.map fst
+    let paths = pathsOf home @ (pathsOf away |> List.filter (fun p -> not (List.contains p (pathsOf home)))) |> List.distinct
+    let cell (leaves: VendorTree.Leaves option) (absent: string) (path: string list) =
+        match leaves with
+        | None -> absent
+        | Some l ->
+            match l |> List.tryFind (fun (p, _) -> p = path) with
+            | Some(_, leaf) -> VendorTree.text leaf
+            | None -> "not in this row"
+    let rowOf (path: string list) =
+        { Path = VendorTree.pathText path
+          Label = VendorTree.words (List.last path)
+          Home = cell home homeAbsent path
+          Away = cell away awayAbsent path }
+    // by the object the leaf sits in, in the order each object is first met
+    let parents = paths |> List.map (fun p -> List.take (List.length p - 1) p) |> List.distinct
+    { Key = key
+      Title = title
+      Sections =
+        [ for parent in parents ->
+              { Heading = parent |> List.map VendorTree.words |> String.concat " · "
+                Rows = paths |> List.filter (fun p -> List.take (List.length p - 1) p = parent) |> List.map rowOf } ] }
+
+/// The vendor's `/ratings/adjusted` row for a college basketball game, the one file the relay forwards for basketball.
+let cbbRatingsFor (overlay: Cbb.Overlay) (g: Game) : Ratings =
+    if g.Sport <> Sport.CBB then
+        NoRatings
+    else
+        match Cbb.creditOf overlay, Cbb.valuesFor overlay g with
+        | None, _
+        | _, None -> NoRatings
+        | Some credit, Some v ->
+            let adjusted (s: Cbb.Side) = s.Values |> Option.bind (fun x -> x.Adjusted)
+            let absent (s: Cbb.Side) = if Option.isNone s.Values then "not in the vendor's ratings" else "no row in this file"
+            if Option.isNone v.Home.Values && Option.isNone v.Away.Values then
+                NoRatings
+            else
+                Ratings(credit, [ ratingFile "adjusted" "Adjusted" (adjusted v.Home) (adjusted v.Away) (absent v.Home) (absent v.Away) ])
+
+/// The vendor's six rating files for a college football game: Elo, SRS, SP+, FPI, CORE and WEPA, in that order.
+let cfbRatingsFor (overlay: Cfb.Overlay) (g: Game) : Ratings =
+    if g.Sport <> Sport.CFB then
+        NoRatings
+    else
+        match overlay.Block, Cfb.valuesFor overlay g with
+        | Cfb.Attached(credit, _), Some v when Option.isSome v.Home || Option.isSome v.Away ->
+            let file (key: string) (title: string) (pick: Cfb.Ratings -> VendorTree.Leaves option) =
+                let leaves (s: Cfb.SideValues option) = s |> Option.bind (fun x -> pick x.Ratings)
+                let absent (s: Cfb.SideValues option) = if Option.isNone s then "not in the vendor's ratings" else "no row in this file"
+                ratingFile key title (leaves v.Home) (leaves v.Away) (absent v.Home) (absent v.Away)
+            Ratings(
+                credit,
+                [ file "elo" "Elo" (fun r -> r.Elo)
+                  file "srs" "SRS" (fun r -> r.Srs)
+                  file "sp" "SP+" (fun r -> r.Sp)
+                  file "fpi" "FPI" (fun r -> r.Fpi)
+                  file "core" "CORE" (fun r -> r.Core)
+                  file "wepa" "WEPA" (fun r -> r.Wepa) ]
+            )
+        | _ -> NoRatings
+
+/// NBA per-game season leaders (scoring, rebounding, assists) from stats.nba.com leagueLeaders, attributed to NBA.com (ADR-003).
+let nbaLeadersFor (feed: Milestones.SeasonFeed) (sport: Sport) (home: string) (away: string) : Outcome =
+    if sport <> Sport.NBA then
+        NotApplicable
+    else
+        match feed with
+        | Milestones.SeasonNotRead -> Cannot "NBA season leaders (not read yet)"
+        | Milestones.SeasonFailed why -> Cannot(sprintf "NBA season leaders (%s)" why)
+        | Milestones.SeasonLoaded players ->
+            let cell stat team =
+                match Milestones.teamLeader stat players team with
+                | Some(name, avg) -> sprintf "%s (%.1f)" name avg
+                | None -> "none listed"
+            let row label stat = { Label = label; Home = cell stat home; Away = cell stat away }
+            Splits(
+                "NBA.com",
+                [ row "Scoring leader" Milestones.Points
+                  row "Rebounding leader" Milestones.Rebounds
+                  row "Assists leader" Milestones.Assists ]
+            )
+

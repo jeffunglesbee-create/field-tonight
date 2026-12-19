@@ -28,12 +28,18 @@ type Outcome =
     | BothKnownNotPaired
     /// Neither club is on the EFL slate: not an EFL fixture (a women's international on Roku), or two unmatched names. The census cannot tell which, and does not pretend to.
     | NeitherKnown
+    /// The same two clubs, the same way round, played on a day the slate holds (a final score) BEFORE the listing's day: the listing is a repeat airing of a game already played, not a date that disagrees
+    /// (owner, 2026-12-17: Walsall v Crawley Town was played on 2026-12-05 only; the Paramount+ listing of 2026-12-15 is a repeat). The day it was played, ISO.
+    | RepeatAiring of string
+    /// The guide names a competition that is not an EFL competition (`EflListings.EFL_COMPETITIONS`) and the listing joins no EFL game: labelled by that competition, not skipped (owner, 2026-12-17: Everton v Arsenal on
+    /// Roku is "Barclays WSL"). The competition as the guide spells it.
+    | OtherCompetition of string
 
 /// The verdicts a person can act on: a day, an orientation or a name that disagrees. The rest are listings that are not EFL fixtures, or fixtures the relay does not hold.
 let needsAction (o: Outcome) : bool =
     match o with
     | DayOutside _ | Swapped | OneNameUnknown _ -> true
-    | Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown -> false
+    | Joined _ | OtherSport _ | NoSlateForDay | BothKnownNotPaired | NeitherKnown | RepeatAiring _ | OtherCompetition _ -> false
 
 /// A short stable word per verdict, for the tally and the JSON.
 let label (o: Outcome) : string =
@@ -46,6 +52,8 @@ let label (o: Outcome) : string =
     | OneNameUnknown _ -> "one-name-unknown"
     | BothKnownNotPaired -> "both-known-not-paired"
     | NeitherKnown -> "neither-known"
+    | RepeatAiring _ -> "repeat-airing"
+    | OtherCompetition _ -> "other-competition"
 
 /// The miss, named.
 let describe (o: Outcome) : string =
@@ -58,6 +66,8 @@ let describe (o: Outcome) : string =
     | OneNameUnknown name -> sprintf "name not in the alias table, or not on the slate: %s" name
     | BothKnownNotPaired -> "both clubs are on the EFL slate, in no game together"
     | NeitherKnown -> "neither club is on the EFL slate"
+    | RepeatAiring played -> sprintf "the same fixture was played on %s (a final score on the slate): a repeat airing, not a date that disagrees" played
+    | OtherCompetition c -> sprintf "the guide names the competition \"%s\", which is not an EFL competition: labelled, not skipped" c
 
 let private dayOf (g: Game) : string option =
     g.StartTime |> Option.map FieldDay.at |> Option.orElse g.Day |> Option.map FieldDay.iso
@@ -74,6 +84,9 @@ let classify (games: Game list) (l: EflListings.Listing) : Outcome =
         match games |> List.tryFind (fun g -> joins l (asEfl g)) with
         | Some g -> OtherSport g.Sport
         | None ->
+          match l.Competition with
+          | Some c when not (List.contains c EflListings.EFL_COMPETITIONS) -> OtherCompetition c
+          | _ ->
             let samePair = efl |> List.filter (fun g -> EflListings.canonicalClub g.Home = l.Home && EflListings.canonicalClub g.Away = l.Away)
             // The slate must REACH the listing's day before a different date means anything. The same two clubs on the slate on another day is a reschedule only if the slate holds games
             // that day and not this one; past the slate's reach it is a rematch (Walsall v Crawley Town: the league game on Dec 5, and Paramount+ listing another on Dec 15).
@@ -81,7 +94,11 @@ let classify (games: Game list) (l: EflListings.Listing) : Outcome =
             if not reaches then
                 NoSlateForDay
             elif not (List.isEmpty samePair) then
-                DayOutside(samePair |> List.choose dayOf |> List.distinct |> List.sort)
+                let listed = FieldDay.iso l.Day
+                let played = samePair |> List.filter (fun g -> g.HomeScore.IsSome && g.AwayScore.IsSome) |> List.choose dayOf |> List.filter (fun d -> d < listed) |> List.sort
+                match played with
+                | first :: _ -> RepeatAiring first
+                | [] -> DayOutside(samePair |> List.choose dayOf |> List.distinct |> List.sort)
             elif efl |> List.exists (joins { l with Home = l.Away; Away = l.Home }) then
                 Swapped
             else
@@ -103,7 +120,7 @@ let census (games: Game list) (listings: EflListings.Listing list) : Entry list 
 
 /// The tally per outlet: (outlet, [verdict label, count]) with every verdict present, zeros included, so a missing row cannot read as zero.
 let tally (entries: Entry list) : (string * (string * int) list) list =
-    let labels = [ "joined"; "other-sport"; "day-outside"; "swapped"; "no-slate-for-day"; "one-name-unknown"; "both-known-not-paired"; "neither-known" ]
+    let labels = [ "joined"; "other-sport"; "day-outside"; "swapped"; "no-slate-for-day"; "one-name-unknown"; "both-known-not-paired"; "neither-known"; "repeat-airing"; "other-competition" ]
     entries
     |> List.map (fun e -> e.Listing.Channel)
     |> List.distinct

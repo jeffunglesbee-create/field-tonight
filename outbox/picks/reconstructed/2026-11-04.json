@@ -1,0 +1,94 @@
+{
+ "day": "2026-11-04",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-11-04T10:00:00Z",
+ "builtAt": "2026-12-18T16:03:02.750Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "UEFA Champions League_2026-11-04_e401915383",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "UEFA Champions League_2026-11-04_e401915382",
+   "UEFA Champions League_2026-11-04_e401915304",
+   "UEFA Champions League_2026-11-04_e401915305",
+   "UEFA Champions League_2026-11-04_e401915303",
+   "UEFA Champions League_2026-11-04_e401915306",
+   "UEFA Champions League_2026-11-04_e401915381",
+   "UEFA Champions League_2026-11-04_e401915302",
+   "UEFA Europa League_2026-11-04_e401915551"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "UEFA Champions League_2026-11-04_e401915382",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Europa League_2026-11-04_e401915551"
+    ]
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "UEFA Champions League_2026-11-04_e401915304",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Champions League_2026-11-04_e401915305",
+     "UEFA Champions League_2026-11-04_e401915303",
+     "UEFA Champions League_2026-11-04_e401915306",
+     "UEFA Champions League_2026-11-04_e401915381",
+     "UEFA Champions League_2026-11-04_e401915302"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 35,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

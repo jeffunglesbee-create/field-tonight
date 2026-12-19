@@ -1,0 +1,98 @@
+{
+ "day": "2026-08-25",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-08-25T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:33.588Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-08-25_cardiff_norwichcity",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-08-25_ipswich_leicester",
+   "EFL Cup_2026-08-25_southampton_westham",
+   "EFL Cup_2026-08-25_birmingham_brentford",
+   "EFL Cup_2026-08-25_nottmforest_leeds"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "EFL Cup_2026-08-25_ipswich_leicester",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "EFL Cup_2026-08-25_southampton_westham"
+    ]
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "EFL Cup_2026-08-25_birmingham_brentford",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "EFL Cup_2026-08-25_nottmforest_leeds"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "MLB_2026-08-25_whitesox_rangers",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "MLB_2026-08-25_diamondbacks_cubs",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": [
+     "MLB_2026-08-25_giants_reds"
+    ]
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 42,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

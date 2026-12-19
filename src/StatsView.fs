@@ -224,10 +224,13 @@ type Matchup =
       Cbb: Cbb.Overlay
       Cfb: Cfb.Overlay
       Fpl: Fpl.Feed
+      TeamStats: Clash.Feed
+      NbaLeaders: Milestones.SeasonFeed
+      MlsMetrics: SoccerIntel.MlsFeed
       Standings: Tables.League -> Splits.StandingsState }
 
 /// Nothing read: an NFL or soccer game's card then says so in a note.
-let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+let noMatchup : Matchup = { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }
 
 /// The standings columns the plan's Stats-tab row names (Seed/Home/Road/PF/PA, Streak) and the record, by the block's own labels.
 let private standingsKept = [ "Table"; "Record"; "Home"; "Road"; "Points for"; "Points against"; "Streak" ]
@@ -263,8 +266,8 @@ let nflMatchup (m: Matchup) (game: Game) : Row list * string list =
               matchupRows game (fun _ -> true) (Splits.nflInjuryCountsFor m.Nfl game.Sport game.Home game.Away) ]
         (parts |> List.collect fst), (parts |> List.collect snd)
 
-/// A soccer game's rows and notes, in the card's order: where the clubs stand, goals per game, then (Premier League only) squad numbers, key players and the FPL flag counts. A sport the page
-/// reads no table for gets no row and no note; a Premier League block on any other league is `NotApplicable` in `Splits`, so it draws nothing.
+/// A soccer game's rows and notes, in the card's order: where the clubs stand, goals per game, then (Premier League only) squad numbers, key players and the FPL flag counts, plus MLS attack profile when loaded. A sport the page
+/// reads no table for gets no row and no note; a Premier League / MLS block on any other league is `NotApplicable`, so it draws nothing.
 let soccerMatchup (m: Matchup) (game: Game) : Row list * string list =
     match Soccer.leagueOf game.Sport with
     | None -> [], []
@@ -275,7 +278,12 @@ let soccerMatchup (m: Matchup) (game: Game) : Row list * string list =
               matchupRows game (fun _ -> true) (Splits.eplSquadFor m.Fpl m.Soccer game)
               matchupRows game (fun _ -> true) (Splits.eplPlayersFor m.Fpl m.Soccer game)
               matchupRows game (fun _ -> true) (Splits.eplAvailabilityCountsFor m.Fpl m.Soccer game) ]
-        (parts |> List.collect fst), (parts |> List.collect snd)
+        let mlsPart =
+            match m.MlsMetrics with
+            | SoccerIntel.MlsAnswered(Ok _) -> [ matchupRows game (fun _ -> true) (SoccerIntel.mlsProfileFor m.MlsMetrics game) ]
+            | _ -> []
+        let allParts = parts @ mlsPart
+        (allParts |> List.collect fst), (allParts |> List.collect snd)
 
 /// A college game's rows and notes, in the card's order. College basketball: the vendor's net rating and rank and ESPN's poll (the board the card already reads), then where the teams stand and points per game
 /// (ESPN's standings). College football: where the teams stand and points per game. Each from the SAME `Splits` functions the Dossier uses. The standings keep the plan's columns (record, home, away, versus
@@ -291,13 +299,23 @@ let collegeMatchup (m: Matchup) (game: Game) : Row list * string list =
               matchupRows game (fun _ -> true) (Splits.collegePointsFor m.College game) ]
         (parts |> List.collect fst), (parts |> List.collect snd)
 
+/// An NBA game's matchup rows and notes (Record, Last 10, PPG, PPG allowed, Point diff, and season leaders), from the same `Splits` functions the Dossier reads.
+let nbaMatchup (m: Matchup) (game: Game) : Row list * string list =
+    if game.Sport <> Sport.NBA then [], []
+    else
+        let parts =
+            [ matchupRows game (fun _ -> true) (Splits.splitsFor m.TeamStats game.Sport game.Home game.Away)
+              matchupRows game (fun _ -> true) (Splits.nbaLeadersFor m.NbaLeaders game.Sport game.Home game.Away) ]
+        (parts |> List.collect fst), (parts |> List.collect snd)
+
 /// A game's report with its matchup rows, and the notes for the feeds that did not load.
 let reportWith (m: Matchup) (schedule: Schedule.ScheduledGame list) (state: GameState) (game: Game) : ScoutingReport * string list =
     let report = reportForState schedule state game
     let nflRows, nflNotes = nflMatchup m game
     let soccerRows, soccerNotes = soccerMatchup m game
     let collegeRows, collegeNotes = collegeMatchup m game
-    { report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows }, nflNotes @ soccerNotes @ collegeNotes
+    let nbaRows, nbaNotes = nbaMatchup m game
+    { report with Rows = report.Rows @ nflRows @ soccerRows @ collegeRows @ nbaRows }, nflNotes @ soccerNotes @ collegeNotes @ nbaNotes
 
 let renderWithStates (mount: HTMLElement) (schedule: Schedule.ScheduledGame list) (games: Game list) (states: Map<string, GameState>) (m: Matchup) =
     mount.innerHTML <- ""

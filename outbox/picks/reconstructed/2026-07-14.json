@@ -1,0 +1,67 @@
+{
+ "day": "2026-07-14",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-07-14T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:16.039Z",
+ "field": {
+  "gameId": "FIFA World Cup 2026_2026-07-14_france_spain",
+  "note": "Field's Pick as the relay stored it for the day"
+ },
+ "scout": {
+  "gameId": "WNBA_2026-07-14_tempo_mystics",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the only game that qualifies",
+  "levelWith": []
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 6,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

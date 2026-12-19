@@ -26,6 +26,7 @@
     <Compile Include="SeasonForecast.fs" />
     <Compile Include="Typography.fs" />
     <Compile Include="Journalism.fs" />
+    <Compile Include="BriefAge.fs" />
     <Compile Include="Scoreline.fs" />
     <Compile Include="Tennis.fs" />
     <Compile Include="Draw.fs" />
@@ -43,6 +44,7 @@
     <Compile Include="Attention.fs" />
     <Compile Include="CanonicalFeed.fs" />
     <Compile Include="LiveFeed.fs" />
+    <Compile Include="VendorTree.fs" />
     <Compile Include="Cbb.fs" />
     <Compile Include="Cfb.fs" />
     <Compile Include="LiveSources.fs" />
@@ -54,7 +56,9 @@
     <Compile Include="Milestones.fs" />
     <Compile Include="Nfl.fs" />
     <Compile Include="EspnSummary.fs" />
+    <Compile Include="Gio.fs" />
     <Compile Include="Soccer.fs" />
+    <Compile Include="SoccerMatch.fs" />
     <Compile Include="College.fs" />
     <Compile Include="Fpl.fs" />
     <Compile Include="Clash.fs" />
@@ -62,6 +66,8 @@
     <Compile Include="Scout.fs" />
     <Compile Include="Editorial.fs" />
     <Compile Include="DeepCuts.fs" />
+    <Compile Include="PickTier.fs" />
+    <Compile Include="PicksArchive.fs" />
     <Compile Include="Pickem.fs" />
     <Compile Include="Stats.fs" />
     <Compile Include="DebriefView.fs" />
@@ -72,6 +78,7 @@
     <Compile Include="Scoreboard.fs" />
     <Compile Include="Tables.fs" />
     <Compile Include="Splits.fs" />
+    <Compile Include="SoccerIntel.fs" />
     <Compile Include="EflListings.fs" />
     <Compile Include="Edition.fs" />
     <Compile Include="BroadcastView.fs" />
@@ -86,11 +93,15 @@
     <Compile Include="StatsView.fs" />
     <Compile Include="DrawView.fs" />
     <Compile Include="EflCensus.fs" />
+    <Compile Include="PicksReconstruct.fs" />
+    <Compile Include="PicksCensus.fs" />
     <Compile Include="Suite.fs" />
     <Compile Include="Program.fs" />
     <Compile Include="FixturesNode.fs" />
     <Compile Include="VerifyMain.fs" />
     <Compile Include="EflCensusMain.fs" />
+    <Compile Include="PicksReconstructMain.fs" />
+    <Compile Include="PicksCensusMain.fs" />
   </ItemGroup>
 
   <ItemGroup>

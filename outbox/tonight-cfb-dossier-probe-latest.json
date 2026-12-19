@@ -1,29 +1,103 @@
 {
- "probedAt": "2026-12-04T23:27:10.733Z",
- "today": "2026-12-04",
+ "probedAt": "2026-12-12T22:03:15.968Z",
+ "today": "2026-12-12",
  "days": [
+  "2026-12-13",
+  "2026-12-12",
+  "2026-12-11",
+  "2026-12-10",
+  "2026-12-09",
+  "2026-12-08",
+  "2026-12-07",
+  "2026-12-06",
   "2026-12-05",
   "2026-12-04",
   "2026-12-03",
-  "2026-12-02",
-  "2026-12-01",
-  "2026-11-30",
-  "2026-11-29",
-  "2026-11-28",
-  "2026-11-27",
-  "2026-11-26",
-  "2026-11-25",
-  "2026-11-24"
+  "2026-12-02"
  ],
  "lookback": 10,
  "perDay": {
-  "2026-12-05": {
+  "2026-12-13": {
    "contextStatus": 200,
-   "rows": 123,
+   "rows": 37,
    "cfbRows": 0,
    "boardStatus": null,
    "boardEnvelope": null,
    "drawnCards": null
+  },
+  "2026-12-12": {
+   "contextStatus": 200,
+   "rows": 185,
+   "cfbRows": 1,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 2,
+    "joined": 2
+   },
+   "drawnCards": 139
+  },
+  "2026-12-11": {
+   "contextStatus": 200,
+   "rows": 29,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-10": {
+   "contextStatus": 200,
+   "rows": 82,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-09": {
+   "contextStatus": 200,
+   "rows": 72,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-08": {
+   "contextStatus": 200,
+   "rows": 95,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-07": {
+   "contextStatus": 200,
+   "rows": 34,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-06": {
+   "contextStatus": 200,
+   "rows": 98,
+   "cfbRows": 0,
+   "boardStatus": null,
+   "boardEnvelope": null,
+   "drawnCards": null
+  },
+  "2026-12-05": {
+   "contextStatus": 200,
+   "rows": 201,
+   "cfbRows": 5,
+   "boardStatus": 200,
+   "boardEnvelope": {
+    "ok": true,
+    "why": null,
+    "sides": 10,
+    "joined": 10
+   },
+   "drawnCards": 129
   },
   "2026-12-04": {
    "contextStatus": 200,
@@ -53,107 +127,23 @@
    "boardStatus": null,
    "boardEnvelope": null,
    "drawnCards": null
-  },
-  "2026-12-01": {
-   "contextStatus": 200,
-   "rows": 114,
-   "cfbRows": 0,
-   "boardStatus": null,
-   "boardEnvelope": null,
-   "drawnCards": null
-  },
-  "2026-11-30": {
-   "contextStatus": 200,
-   "rows": 17,
-   "cfbRows": 0,
-   "boardStatus": null,
-   "boardEnvelope": null,
-   "drawnCards": null
-  },
-  "2026-11-29": {
-   "contextStatus": 200,
-   "rows": 49,
-   "cfbRows": 0,
-   "boardStatus": null,
-   "boardEnvelope": null,
-   "drawnCards": null
-  },
-  "2026-11-28": {
-   "contextStatus": 200,
-   "rows": 137,
-   "cfbRows": 53,
-   "boardStatus": 200,
-   "boardEnvelope": {
-    "ok": true,
-    "why": null,
-    "sides": 106,
-    "joined": 106
-   },
-   "drawnCards": 132
-  },
-  "2026-11-27": {
-   "contextStatus": 200,
-   "rows": 57,
-   "cfbRows": 13,
-   "boardStatus": 200,
-   "boardEnvelope": {
-    "ok": true,
-    "why": null,
-    "sides": 26,
-    "joined": 26
-   },
-   "drawnCards": 49
-  },
-  "2026-11-26": {
-   "contextStatus": 200,
-   "rows": 41,
-   "cfbRows": 1,
-   "boardStatus": 200,
-   "boardEnvelope": {
-    "ok": true,
-    "why": null,
-    "sides": 2,
-    "joined": 2
-   },
-   "drawnCards": 41
-  },
-  "2026-11-25": {
-   "contextStatus": 200,
-   "rows": 46,
-   "cfbRows": 0,
-   "boardStatus": null,
-   "boardEnvelope": null,
-   "drawnCards": null
-  },
-  "2026-11-24": {
-   "contextStatus": 200,
-   "rows": 37,
-   "cfbRows": 2,
-   "boardStatus": 200,
-   "boardEnvelope": {
-    "ok": true,
-    "why": null,
-    "sides": 4,
-    "joined": 4
-   },
-   "drawnCards": 37
   }
  },
  "seen": {
-  "rows": 74,
-  "drawn": 74,
+  "rows": 11,
+  "drawn": 11,
   "drawnWithoutVendorTeam": 0
  },
- "siteVersion": "88372916877b9b6e2d3ac4845e081f06c2cd280b",
- "coverage": "opened 2 of 74 CFB rows on the relay's slate over 12 days (2026-11-24 to 2026-12-05); 74 of them had a card on the page (pickable only then), 0 of those with a side the vendor has no team for; opened: both-sides Liberty v Jax State 2026-12-04; other GA Southern v Louisiana Tech 2026-12-04. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) AND the Stats card's four ratings rows (the visitor first, the publisher tag, the credit as its title), each against the relay's own board before and after (the Stats tab is loaded once per day, so games opened on the same day share one load). NOT checked: every other CFB game, the Stats card's standings and points rows, other sports, other browsers, phone widths, the page on any day this window did not reach.",
+ "siteVersion": "3d2860beee0955132236c5cc6e88c295709fd00a",
+ "coverage": "opened 2 of 11 CFB rows on the relay's slate over 12 days (2026-12-02 to 2026-12-13); 11 of them had a card on the page (pickable only then), 0 of those with a side the vendor has no team for; opened: both-sides Army v Navy 2026-12-12; other Miami v Wake Forest 2026-12-05. Read per game: the Dossier's ratings block (four rows, both sides, the credit line) AND the Stats card's four ratings rows (the visitor first, the publisher tag, the credit as its title), each against the relay's own board before and after (the Stats tab is loaded once per day, so games opened on the same day share one load). NOT checked: every other CFB game, the Stats card's standings and points rows, other sports, other browsers, phone widths, the page on any day this window did not reach.",
  "games": [
   {
-   "day": "2026-12-04",
-   "id": "CFB_2026-12-04_e401869535",
-   "home": "Liberty",
-   "away": "Jax State",
+   "day": "2026-12-12",
+   "id": "CFB_2026-12-12_e401862844",
+   "home": "Army",
+   "away": "Navy",
    "why": "both-sides",
-   "eventId": "401869535",
+   "eventId": "401862844",
    "drawerOpen": true,
    "deepLinkOpened": true,
    "ratings": "ROWS-MATCH",
@@ -161,33 +151,33 @@
     "rows": [
      [
       "",
-      "Liberty",
-      "Jax State"
+      "Army",
+      "Navy"
      ],
      [
       "Elo",
-      "1819",
-      "1497"
+      "1497",
+      "1485"
      ],
      [
       "SP+ rating",
-      "+19.7",
-      "+5.1"
+      "-1.8",
+      "-2.4"
      ],
      [
       "SP+ rank",
-      "#14",
-      "#49"
+      "#77",
+      "#80"
      ],
      [
       "FPI",
-      "+4.4",
-      "-5.1"
+      "-3.1",
+      "-4.3"
      ]
     ],
     "source": "Source: Data provided by CollegeFootballData.com.",
     "note": "",
-    "title": "Jax State @ Liberty"
+    "title": "Navy @ Army"
    },
    "expects": [
     {
@@ -195,23 +185,23 @@
      "cells": [
       [
        "Elo",
-       "1819",
-       "1497"
+       "1497",
+       "1485"
       ],
       [
        "SP+ rating",
-       "+19.7",
-       "+5.1"
+       "-1.8",
+       "-2.4"
       ],
       [
        "SP+ rank",
-       "#14",
-       "#49"
+       "#77",
+       "#80"
       ],
       [
        "FPI",
-       "+4.4",
-       "-5.1"
+       "-3.1",
+       "-4.3"
       ]
      ],
      "credit": "Data provided by CollegeFootballData.com."
@@ -221,23 +211,23 @@
      "cells": [
       [
        "Elo",
-       "1819",
-       "1497"
+       "1497",
+       "1485"
       ],
       [
        "SP+ rating",
-       "+19.7",
-       "+5.1"
+       "-1.8",
+       "-2.4"
       ],
       [
        "SP+ rank",
-       "#14",
-       "#49"
+       "#77",
+       "#80"
       ],
       [
        "FPI",
-       "+4.4",
-       "-5.1"
+       "-3.1",
+       "-4.3"
       ]
      ],
      "credit": "Data provided by CollegeFootballData.com."
@@ -250,31 +240,31 @@
    "errors": [],
    "stats": "STATS-MATCH",
    "statsRead": {
-    "cardsOnPage": 28,
+    "cardsOnPage": 139,
     "matches": 1,
-    "matchup": "Jax State @ Liberty",
+    "matchup": "Navy @ Army",
     "rows": [
      {
       "label": "ELO",
-      "value": "Jax State: 1497 | Liberty: 1819",
+      "value": "Navy: 1485 | Army: 1497",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      },
      {
       "label": "SP+ RATING",
-      "value": "Jax State: +5.1 | Liberty: +19.7",
+      "value": "Navy: -2.4 | Army: -1.8",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      },
      {
       "label": "SP+ RANK",
-      "value": "Jax State: #49 | Liberty: #14",
+      "value": "Navy: #80 | Army: #77",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      },
      {
       "label": "FPI",
-      "value": "Jax State: -5.1 | Liberty: +4.4",
+      "value": "Navy: -4.3 | Army: -3.1",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      }
@@ -288,12 +278,12 @@
    }
   },
   {
-   "day": "2026-12-04",
-   "id": "CFB_2026-12-04_e401869546",
-   "home": "GA Southern",
-   "away": "Louisiana Tech",
+   "day": "2026-12-05",
+   "id": "CFB_2026-12-05_e401858318",
+   "home": "Miami",
+   "away": "Wake Forest",
    "why": "other",
-   "eventId": "401869546",
+   "eventId": "401858318",
    "drawerOpen": true,
    "deepLinkOpened": true,
    "ratings": "ROWS-MATCH",
@@ -301,33 +291,33 @@
     "rows": [
      [
       "",
-      "GA Southern",
-      "Louisiana Tech"
+      "Miami",
+      "Wake Forest"
      ],
      [
       "Elo",
-      "1723",
-      "1549"
+      "1999",
+      "2016"
      ],
      [
       "SP+ rating",
-      "+7.8",
-      "+3.8"
+      "+24.7",
+      "+25.4"
      ],
      [
       "SP+ rank",
-      "#41",
-      "#53"
+      "#5",
+      "#2"
      ],
      [
       "FPI",
-      "+2.5",
-      "-0.1"
+      "+24.0",
+      "+21.4"
      ]
     ],
     "source": "Source: Data provided by CollegeFootballData.com.",
     "note": "",
-    "title": "Louisiana Tech @ GA Southern"
+    "title": "Wake Forest @ Miami"
    },
    "expects": [
     {
@@ -335,23 +325,23 @@
      "cells": [
       [
        "Elo",
-       "1723",
-       "1549"
+       "1999",
+       "2016"
       ],
       [
        "SP+ rating",
-       "+7.8",
-       "+3.8"
+       "+24.7",
+       "+25.4"
       ],
       [
        "SP+ rank",
-       "#41",
-       "#53"
+       "#5",
+       "#2"
       ],
       [
        "FPI",
-       "+2.5",
-       "-0.1"
+       "+24.0",
+       "+21.4"
       ]
      ],
      "credit": "Data provided by CollegeFootballData.com."
@@ -361,23 +351,23 @@
      "cells": [
       [
        "Elo",
-       "1723",
-       "1549"
+       "1999",
+       "2016"
       ],
       [
        "SP+ rating",
-       "+7.8",
-       "+3.8"
+       "+24.7",
+       "+25.4"
       ],
       [
        "SP+ rank",
-       "#41",
-       "#53"
+       "#5",
+       "#2"
       ],
       [
        "FPI",
-       "+2.5",
-       "-0.1"
+       "+24.0",
+       "+21.4"
       ]
      ],
      "credit": "Data provided by CollegeFootballData.com."
@@ -390,31 +380,31 @@
    "errors": [],
    "stats": "STATS-MATCH",
    "statsRead": {
-    "cardsOnPage": 28,
+    "cardsOnPage": 129,
     "matches": 1,
-    "matchup": "Louisiana Tech @ GA Southern",
+    "matchup": "Wake Forest @ Miami",
     "rows": [
      {
       "label": "ELO",
-      "value": "Louisiana Tech: 1549 | GA Southern: 1723",
+      "value": "Wake Forest: 2016 | Miami: 1999",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      },
      {
       "label": "SP+ RATING",
-      "value": "Louisiana Tech: +3.8 | GA Southern: +7.8",
+      "value": "Wake Forest: +25.4 | Miami: +24.7",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      },
      {
       "label": "SP+ RANK",
-      "value": "Louisiana Tech: #53 | GA Southern: #41",
+      "value": "Wake Forest: #2 | Miami: #5",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      },
      {
       "label": "FPI",
-      "value": "Louisiana Tech: -0.1 | GA Southern: +2.5",
+      "value": "Wake Forest: +21.4 | Miami: +24.0",
       "tag": "CollegeFootballData.com",
       "title": "Data provided by CollegeFootballData.com."
      }

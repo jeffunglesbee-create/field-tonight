@@ -2120,6 +2120,8 @@ let private lineups () =
     // A name on the sheet AND on the injury list, and the same shape without it.
     let clash =
         """{"lineup_status":"confirmed","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"A","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
+    let clashPredicted =
+        """{"lineup_status":"predicted","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"A","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
     let noClash =
         """{"lineup_status":"confirmed","lineups":{"home":{"team_name":"H","players":[{"name":"A"}],"substitutes":[]},"away":{"team_name":"A","players":[{"name":"B"}],"substitutes":[]}},"unavailable_players":{"home":[{"name":"Z","status":"injured","reason":"Knee Injury"}],"away":[]}}"""
     let clashUnstated =
@@ -2474,26 +2476,20 @@ let private lineups () =
           confirmed
           predicted
 
-      // --- a name on both lists --------------------------------------------
+      // --- Game-Time Decision (GTD) policy & name on both lists -------------
       //
-      // NOT HYPOTHETICAL. data/lineups-confirmed.json names Idan Toklomati in
-      // Charlotte FC's starting eleven and lists him under unavailable_players
-      // as "injured · Knee Injury" — on a CONFIRMED sheet, the kind this page
-      // tells the reader is the names as submitted. Both halves rendered, side
-      // by side, and nothing said so.
-      //
-      // The MustFail is the SAME SHAPE with a different name on the injury
-      // list, so the check cannot pass by firing on any sheet that has an
-      // unavailable list at all.
-      Verify.check "A NAME ON THE SHEET AND ON THE INJURY LIST IS REPORTED"
+      // On a PREDICTED or UNSTATED sheet, a player named on the sheet AND in
+      // `unavailable_players` is reported as a conflict for the reader.
+      // On a CONFIRMED sheet, the official matchday squad supersedes pre-match
+      // availability (GTD cleared via `clearedGtdForSide`) rather than firing
+      // "THE PAYLOAD DISAGREES WITH ITSELF".
+      Verify.check "A NAME ON A PREDICTED SHEET AND ON THE INJURY LIST IS REPORTED"
           (fun (json: string) ->
               Lineups.disagreements (Lineups.fromString json)
               |> List.exists (fun n -> n.Contains "AND listed unavailable"))
-          clash
+          clashPredicted
           noClash
 
-      // It is a fact about two lists, not about the standing, so it must fire
-      // on a sheet whose kind the vendor never stated.
       Verify.check "...on a sheet of unstated kind too, where there is no standing to contradict"
           (fun (json: string) ->
               Lineups.disagreements (Lineups.fromString json)
@@ -2501,9 +2497,22 @@ let private lineups () =
           clashUnstated
           noClash
 
-      // Reported, never resolved. Which half is wrong is the vendor's question
-      // and dropping either would be this page answering it.
-      Verify.check "...and NEITHER half is dropped — the player stays on the sheet"
+      Verify.check "A CONFIRMED matchday squad clears pre-match GTD without firing a disagreement"
+          (fun (json: string) ->
+              let r = Lineups.fromString json
+              let noBanner =
+                  Lineups.disagreements r
+                  |> List.exists (fun n -> n.Contains "AND listed unavailable")
+                  |> not
+              let cleared =
+                  match Lineups.sidesOf r.Answer with
+                  | Some(h, _) -> Map.containsKey "A" (Lineups.clearedGtdForSide h r.UnavailableHome)
+                  | None -> false
+              noBanner && cleared)
+          clash
+          noClash
+
+      Verify.check "...and the cleared player stays on the confirmed sheet"
           (fun (json: string) ->
               match Lineups.sidesOf (Lineups.fromString json).Answer with
               | Some(h, _) -> h.Players |> List.exists (fun p -> Lineups.playerName p.Name = "A")
@@ -2511,7 +2520,7 @@ let private lineups () =
           clash
           emptySheet
 
-      Verify.check "...and stays on the injury list"
+      Verify.check "...and stays in raw UnavailableHome for the view to filter/annotate"
           (fun (json: string) ->
               (Lineups.fromString json).UnavailableHome
               |> List.exists (fun u -> Lineups.playerName u.Who = "A"))
@@ -5041,7 +5050,7 @@ let liveParityAndBriefs () : Verify.Sealed list =
           Liveness = liveness
           LastUpdated = updated }
     let mkBrief gameId btype text : Desk.Brief =
-        { Id = Some "b1"; GameId = gameId; BriefType = btype; Text = text; QualityScore = None; Source = Some "cron"; Model = Some "gemini-3.1-flash-lite"; WordCount = None; Date = None }
+        { Id = Some "b1"; GameId = gameId; BriefType = btype; Text = text; QualityScore = None; Source = Some "cron"; Model = Some "gemini-3.1-flash-lite"; WordCount = None; Date = None; UpdatedAt = None }
     let mkGame id : Desk.Game =
         { Id = id; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Cavaliers"; Away = "Celtics"; HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly; EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
 
@@ -6221,7 +6230,7 @@ let private boundaryRows () =
           KickoffLateMinutes = lateMins }
     let snap g st r : Attention.LiveSnapshot = { Game = g; State = st; Reading = r }
     let now = at "2026-11-29T20:00:00Z"
-    let briefOf : Desk.Brief = { Id = None; BriefType = None; Text = None; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = None; Date = None }
+    let briefOf : Desk.Brief = { Id = None; BriefType = None; Text = None; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = None; Date = None; UpdatedAt = None }
 
     // ---- Broadcast ---------------------------------------------------------
     let streamsGame (streams: string) = { g0 "bc" Sport.NHL with Streams = Some streams }
@@ -7322,7 +7331,7 @@ let private editionRows () =
     let live = Desk.InProgress(50, 48)
     let fin = Desk.Final(100, 90, false)
     let brief (id: string) : Desk.Brief =
-        { Id = None; BriefType = None; Text = Some "x"; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = Some id; Date = None }
+        { Id = None; BriefType = None; Text = Some "x"; QualityScore = None; Source = None; Model = None; WordCount = None; GameId = Some id; Date = None; UpdatedAt = None }
     let item (g: Desk.Game) : Edition.ReaderItem = { Game = g; State = Desk.Scheduled; Brief = brief g.Id }
 
     [ Verify.check "Edition.filters: five pills in the owner's order, each with its own key (so the pill can be found and the choice read back)"
@@ -7584,10 +7593,23 @@ let private cbbRows () =
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
           EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    // the flat values and, beside them, the vendor's whole /ratings/adjusted row (the relay's shape since 2026-12-12): the same conference, net rating and net rank inside it, with invented offensive and defensive ratings
     let vals (conference: string) (rating: string) (rank: string) =
-        sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
+        sprintf """{ "conference": %s, "netRating": %s, "netRank": %s, "adjusted": { "conference": %s, "offensiveRating": 118.2, "defensiveRating": 94.7, "netRating": %s, "rankings": { "offense": 9, "defense": 41, "net": %s } } }""" conference rating rank conference rating rank
     let side (poll: string) (cbbd: string) =
         sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "curatedRank": %s, "cbbd": %s }""" poll cbbd
+    let adjustedOf (conference: string) (net: float) (rank: float) : VendorTree.Leaves =
+        [ [ "conference" ], VendorTree.Text conference
+          [ "offensiveRating" ], VendorTree.Number 118.2
+          [ "defensiveRating" ], VendorTree.Number 94.7
+          [ "netRating" ], VendorTree.Number net
+          [ "rankings"; "offense" ], VendorTree.Number 9.0
+          [ "rankings"; "defense" ], VendorTree.Number 41.0
+          [ "rankings"; "net" ], VendorTree.Number rank ]
+    let ratingCells (r: Splits.Ratings) =
+        match r with
+        | Splits.Ratings(src, files) -> Some(src, files |> List.map (fun f -> f.Key, f.Title, f.Sections |> List.map (fun sec -> sec.Heading, sec.Rows |> List.map (fun x -> x.Path, x.Label, x.Home, x.Away))))
+        | Splits.NoRatings -> None
     let ev (id: string) (home: string) (away: string) =
         sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cbb", "state": "pre", "home": %s, "away": %s }""" id id home away
     let attached =
@@ -7627,8 +7649,8 @@ let private cbbRows () =
                   o.Block = Cbb.Attached("Data provided by CollegeBasketballData.com.", Some "2026-12-02T10:01:00.000Z")
                   && (match Map.tryFind "1" o.ByEventId with
                       | Some v ->
-                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4 }; Color = None; AlternateColor = None }: Cbb.Side)
-                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210 }; Color = None; AlternateColor = None }: Cbb.Side)
+                          v.Home = ({ PollRank = Some 3; Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4; Adjusted = Some(adjustedOf "ACC" 26.1 4.0) }; Color = None; AlternateColor = None }: Cbb.Side)
+                          && v.Away = ({ PollRank = None; Values = Some { Conference = Some "Summit"; NetRating = Some -3.4; NetRank = Some 210; Adjusted = Some(adjustedOf "Summit" -3.4 210.0) }; Color = None; AlternateColor = None }: Cbb.Side)
                       | None -> false)
                   && (match Map.tryFind "3" o.ByEventId with
                       | Some v -> v.Home = ({ PollRank = None; Values = None; Color = None; AlternateColor = None }: Cbb.Side)
@@ -7644,6 +7666,10 @@ let private cbbRows () =
           [ board attached [ ev "1" """{ "name": "x", "curatedRank": 3 }""" (side "99" "null") ]
             board attached [ ev "1" (side "3" (vals "\"ACC\"" "\"26.1\"" "4")) (side "99" "null") ]
             board attached [ ev "1" (side "3" (vals "\"ACC\"" "26.1" "4.5")) (side "99" "null") ]
+            // the vendor's whole row (2026-12-12): a side whose cbbd has no `adjusted` key, an `adjusted` that is not an object, and a row holding an array are each named, never a card quietly without its fields
+            board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4 }""") (side "99" "null") ]
+            board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": "x" }""") (side "99" "null") ]
+            board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": { "rankings": [ 1, 2 ] } }""") (side "99" "null") ]
             board attached [ """{ "id": "espn:1", "sport": "cbb", "state": "pre", "home": {}, "away": {} }""" ]
             board attached [ g1; g1 ]
             board """"cbbd": { "ok": true, "credit": "" }""" [ g1 ]
@@ -7696,7 +7722,7 @@ let private cbbRows () =
 
       Verify.check "the owner's conference set is the vendor's own spellings, matched exactly: no case fold, no alias, no suffix"
           (fun (name: string) ->
-              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None }; Color = None; AlternateColor = None }
+              let side (c: string) : Cbb.Side = { PollRank = None; Values = Some { Conference = Some c; NetRating = None; NetRank = None; Adjusted = None }; Color = None; AlternateColor = None }
               Cbb.isShown { Home = side name; Away = side "Summit" })
           "Big Ten"
           "big ten"
@@ -7764,7 +7790,99 @@ let private cbbRows () =
       Verify.check "the credit line is the relay's own words and exists only when the values were attached"
           (fun (o: Cbb.Overlay) -> Cbb.creditOf o = Some "Data provided by CollegeBasketballData.com.")
           overlay
-          Cbb.notServed ]
+          Cbb.notServed
+
+      // ── the vendor's whole rows (2026-12-12): the walk, the print, the grouping, the page rows ───────────────────────────────────────────────────────────────────────────────�
+      Verify.check "VendorTree.decode walks a vendor row to its leaves by path, in the order sent (nested objects flattened; a string, a number, a boolean and a null each kept as its own kind; an empty object contributes nothing) and refuses a number, a string, an array or a null in place of the row, and an array inside it"
+          (fun (cases: (string * VendorTree.Leaves option) list) ->
+              cases
+              |> List.forall (fun (json, want) ->
+                  match Thoth.Json.Decode.fromString VendorTree.decode json with
+                  | Ok leaves -> Some leaves = want
+                  | Error _ -> want = None))
+          [ ("""{ "a": 1, "b": { "c": "x", "d": null, "e": { "f": true } }, "g": {} }""",
+             Some [ [ "a" ], VendorTree.Number 1.0; [ "b"; "c" ], VendorTree.Text "x"; [ "b"; "d" ], VendorTree.NotSent; [ "b"; "e"; "f" ], VendorTree.Flag true ])
+            ("5", None); ("\"x\"", None); ("[ 1 ]", None); ("null", None); ("""{ "a": [ 1 ] }""", None) ]
+          [ ("""{ "a": 1 }""", Some [ [ "a" ], VendorTree.Number 2.0 ]) ]
+
+      Verify.check "VendorTree.number prints at most three decimals with trailing zeros dropped and never `-0` (14 stays 14, 0.421 stays 0.421, 0.123456 is 0.123, -0.016544 is -0.017, -0.0004 is 0, 1789 stays 1789), and VendorTree.words reads a key as lower-case words"
+          (fun (nums: (float * string) list, keys: (string * string) list) ->
+              nums |> List.forall (fun (n, want) -> VendorTree.number n = want)
+              && keys |> List.forall (fun (k, want) -> VendorTree.words k = want))
+          ([ (14.0, "14"); (0.421, "0.421"); (0.42100000001, "0.421"); (0.123456, "0.123"); (-0.016544, "-0.017"); (-0.0004, "0"); (1789.0, "1789"); (-3.2, "-3.2"); (100.5, "100.5") ],
+           [ ("frontSeven", "front seven"); ("successRateAllowed", "success rate allowed"); ("db", "db"); ("throughSeasonType", "through season type"); ("epaAllowed", "epa allowed"); ("netRating", "net rating") ])
+          ([ (14.0, "14.000") ], [ ("frontSeven", "frontSeven") ])
+
+      Verify.check "Splits.ratingFile groups a file's rows by the object each leaf sits in, in the order each object is first met (home side's paths first, then any only the visitor has), labels each by its last key as words and keeps the exact path; a path one side's row lacks says `not in this row`"
+          (fun (files: Splits.RatingFile list) ->
+              let home: VendorTree.Leaves = [ [ "conference" ], VendorTree.Text "A"; [ "defense"; "havoc"; "db" ], VendorTree.Number 1.5; [ "defense"; "rating" ], VendorTree.Number 2.0; [ "ranking" ], VendorTree.Number 7.0 ]
+              let away: VendorTree.Leaves = [ [ "conference" ], VendorTree.Text "B"; [ "offense"; "passingDowns" ], VendorTree.Number 3.0; [ "defense"; "rating" ], VendorTree.Number 2.5 ]
+              let f = Splits.ratingFile "sp" "SP+" (Some home) (Some away) "x" "y"
+              files = [ f ]
+              && f.Sections |> List.map (fun sec -> sec.Heading, sec.Rows |> List.map (fun r -> r.Path, r.Label, r.Home, r.Away))
+                 = [ "", [ ("conference", "conference", "A", "B"); ("ranking", "ranking", "7", "not in this row") ]
+                     "defense · havoc", [ ("defense.havoc.db", "db", "1.5", "not in this row") ]
+                     "defense", [ ("defense.rating", "rating", "2", "2.5") ]
+                     "offense", [ ("offense.passingDowns", "passing downs", "not in this row", "3") ] ])
+          [ Splits.ratingFile "sp" "SP+" (Some [ [ "conference" ], VendorTree.Text "A"; [ "defense"; "havoc"; "db" ], VendorTree.Number 1.5; [ "defense"; "rating" ], VendorTree.Number 2.0; [ "ranking" ], VendorTree.Number 7.0 ])
+                                   (Some [ [ "conference" ], VendorTree.Text "B"; [ "offense"; "passingDowns" ], VendorTree.Number 3.0; [ "defense"; "rating" ], VendorTree.Number 2.5 ]) "x" "y" ]
+          [ Splits.ratingFile "elo" "Elo" None None "x" "y" ]
+
+      Verify.check "Cbb.decode reads a side whose `adjusted` is null as no row (the vendor lists the team but its ratings file holds none) and keeps the three flat numbers beside it"
+          (fun (text: string) ->
+              match Cbb.decode text with
+              | Ok o ->
+                  match Map.tryFind "1" o.ByEventId with
+                  | Some v -> v.Home.Values = Some { Conference = Some "ACC"; NetRating = Some 26.1; NetRank = Some 4; Adjusted = None }
+                  | None -> false
+              | Error _ -> false)
+          (board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": null }""") (side "99" "null") ])
+          good
+
+      Verify.check "Splits.cbbRatingsFor shows the vendor's whole /ratings/adjusted row for both sides, every leaf, the top-level values first and the rankings under their own heading, credited in the relay's words; a side the vendor has no team for says so on each row"
+          (fun (gameId: string, want: (string * (string * string * string * string) list) list) ->
+              let g = slate |> List.find (fun x -> x.Id = "cbb-" + gameId)
+              match ratingCells (Splits.cbbRatingsFor overlay g) with
+              | Some(src, [ ("adjusted", "Adjusted", sections) ]) -> src = "Data provided by CollegeBasketballData.com." && sections = want
+              | _ -> false)
+          ("1",
+           [ "", [ ("conference", "conference", "ACC", "Summit"); ("offensiveRating", "offensive rating", "118.2", "118.2"); ("defensiveRating", "defensive rating", "94.7", "94.7"); ("netRating", "net rating", "26.1", "-3.4") ]
+             "rankings", [ ("rankings.offense", "offense", "9", "9"); ("rankings.defense", "defense", "41", "41"); ("rankings.net", "net", "4", "210") ] ])
+          ("3",
+           [ "", [ ("conference", "conference", "ACC", "Summit") ] ])
+
+      Verify.check "Splits.cbbRatingsFor says so on each row for a side the vendor has no team for (here the home side of game 3: the visitor's row, Mountain West, 9.2 and rank 60, stands alone)"
+          (fun (gameId: string) ->
+              let g = slate |> List.find (fun x -> x.Id = "cbb-" + gameId)
+              match ratingCells (Splits.cbbRatingsFor overlay g) with
+              | Some(_, [ (_, _, sections) ]) ->
+                  let rows = sections |> List.collect snd
+                  List.length rows = 7
+                  && rows |> List.forall (fun (_, _, home, _) -> home = "not in the vendor's ratings")
+                  && rows |> List.map (fun (path, _, _, away) -> path, away)
+                     = [ ("conference", "Mountain West"); ("offensiveRating", "118.2"); ("defensiveRating", "94.7"); ("netRating", "9.2"); ("rankings.offense", "9"); ("rankings.defense", "41"); ("rankings.net", "60") ]
+              | _ -> false)
+          "3"
+          "1"
+
+      Verify.check "Splits.cbbRatingsFor says nothing where the headline block already says why or has nothing to add: a game the board does not list, a game of another sport, a board the relay attached nothing to, a board never served, and a game whose two sides the vendor has no team for"
+          (fun (cases: (Cbb.Overlay * Desk.Game) list) -> cases |> List.forall (fun (o, g) -> Splits.cbbRatingsFor o g = Splits.NoRatings))
+          [ (overlay, game "7" "Ghost" "Missing" Sport.CBB)
+            (overlay, game "9" "Lakers" "Celtics" Sport.NBA)
+            (({ Block = Cbb.NotAttached "ratings-429"; ByEventId = overlay.ByEventId }: Cbb.Overlay), game "1" "Duke" "Hartford" Sport.CBB)
+            (Cbb.notServed, game "1" "Duke" "Hartford" Sport.CBB)
+            ((match Cbb.decode (board attached [ ev "5" (side "null" "null") (side "null" "null") ]) with Ok o -> o | Error why -> failwith why), game "5" "Home" "Away" Sport.CBB) ]
+          [ (overlay, game "1" "Duke" "Hartford" Sport.CBB) ]
+
+      Verify.check "Splits.cbbRatingsFor reads a side whose `adjusted` is null as `no row in this file` on every row of that side, beside the other side's row"
+          (fun (o: Cbb.Overlay) ->
+              match ratingCells (Splits.cbbRatingsFor o (game "1" "Duke" "Hartford" Sport.CBB)) with
+              | Some(_, [ (_, _, sections) ]) ->
+                  let rows = sections |> List.collect snd
+                  List.length rows = 7 && rows |> List.forall (fun (_, _, home, away) -> home = "no row in this file" && away <> "no row in this file")
+              | _ -> false)
+          (match Cbb.decode (board attached [ ev "1" (side "3" """{ "conference": "ACC", "netRating": 26.1, "netRank": 4, "adjusted": null }""") (side "99" (vals "\"Summit\"" "-3.4" "210")) ]) with Ok o -> o | Error why -> failwith why)
+          overlay ]
 
 let private eflRows () =
     let game (sport: Sport) (home: string) (away: string) : Desk.Game =
@@ -7807,6 +7925,44 @@ let private eflRows () =
           (fun (league: string) -> TeamColours.tryColours league "MK Dons" = [])
           "Premier League"
           "EFL League One"
+
+      // MLS Cup Playoffs matches carry the league label "Major League Soccer - Cup Playoffs" (archive `postseason_games`, 67 rows read 2026-12-19) and the table holds no rows under it. The
+      // card keys its colours by the row's own league before its sport, so every playoff card was plain; the clubs are MLS clubs, and the label reads the rows filed under "MLS".
+      Verify.check "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)"
+          (fun (league: string, team: string) -> TeamColours.tryColours league team <> [] && TeamColours.tryColours league team = TeamColours.tryColours "MLS" team)
+          ("Major League Soccer - Cup Playoffs", "Vancouver Whitecaps FC")
+          ("Major League Soccer - Cup Playoffs", "Nowhere FC")
+
+      // The 18 spellings the playoff rows carry (read from the archive 2026-12-19), every participant, so one club reading the registry cannot stand for the rest.
+      Verify.check "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first"
+          (fun (teams: string list) ->
+              teams |> List.forall (fun t ->
+                  TeamColours.tryColours "Major League Soccer - Cup Playoffs" t <> []
+                  && TeamColours.tryColours "Major League Soccer - Cup Playoffs" t = TeamColours.tryColours "MLS" t))
+          [ "Charlotte FC"; "Chicago Fire FC"; "Columbus Crew"; "FC Cincinnati"; "FC Dallas"; "Houston Dynamo FC"; "Inter Miami CF"; "Los Angeles Football Club"; "Nashville SC"
+            "New England Revolution"; "Orlando City"; "Philadelphia Union"; "Portland Timbers"; "Real Salt Lake"; "San Jose Earthquakes"; "Seattle Sounders FC"; "St. Louis CITY SC"
+            "Vancouver Whitecaps FC" ]
+          [ "Vancouver Whitecaps FC"; "TBC Away" ]
+
+      Verify.check "the placeholders the writer uses before a fixture is set (TBC Home, TBC Away) are not clubs and get no colours under the playoffs label"
+          (fun (team: string) -> TeamColours.tryColours "Major League Soccer - Cup Playoffs" team = [])
+          "TBC Away"
+          "Seattle Sounders FC"
+
+      Verify.check "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry"
+          (fun (leagues: string list) -> leagues |> List.forall (fun l -> TeamColours.tryColours l "Vancouver Whitecaps FC" = []))
+          [ "U.S. Open Cup"; "TELUS Canadian Championship" ]
+          [ "U.S. Open Cup"; "Major League Soccer - Cup Playoffs" ]
+
+      // End to end through the card's own path: `Desk.contestColours` (names in the order the card shows them) and then `Palette.choosePair`, the two decisions `Scoreboard.teamsNode` makes.
+      // The 2026-12-19 MLS Cup final was a plain card (census run 50491398542); both clubs' colours exist, so the keying was the only thing missing.
+      Verify.check "the MLS Cup final's card (Vancouver Whitecaps FC v New England Revolution, league \"Major League Soccer - Cup Playoffs\") is tinted on both sides by the card's own rules"
+          (fun (league: string, home: string, away: string) ->
+              match Desk.contestColours league Sport.MLS (home, None) (away, None) with
+              | Some(a, b) -> (Palette.choosePair a b).IsSome
+              | None -> false)
+          ("Major League Soccer - Cup Playoffs", "Vancouver Whitecaps FC", "New England Revolution")
+          ("Major League Soccer - Cup Playoffs", "Vancouver Whitecaps FC", "Nowhere FC")
 
       // PART 2: CBS Sports Golazo. Exact outlets (Rule 50), the free-service convention of Tubi and Fandango, and CBS Sports Network as CBSSN.
       Verify.check "Broadcast.parseOutlet: the exact spellings \"CBS Sports Golazo\" and \"Golazo\" are Golazo, \"CBS Sports Network\" is CBSSN, and a near miss is unmapped (no substring heuristics)"
@@ -8034,7 +8190,7 @@ let private eflListingsRows () =
 
       Verify.check "a Roku or Pluto programme for the fixture adds Golazo (a programme with no home and away adds nothing)"
           (fun (home: string) ->
-              let prog = sprintf "{\"start\":\"2026-12-05T12:30:00.000Z\",\"title\":\"EFL League One: MK Dons vs Notts County\",\"home\":%s,\"away\":\"Notts County\"}" home
+              let prog = sprintf "{\"start\":\"2026-12-05T12:30:00.000Z\",\"stop\":\"2026-12-05T14:30:00.000Z\",\"title\":\"EFL League One: MK Dons vs Notts County\",\"home\":%s,\"away\":\"Notts County\"}" home
               let src = sprintf "\"roku\":{\"ok\":true,\"programmes\":[%s]}" prog
               let overlay = EflListings.decode now (snapshot "2026-12-01T17:00:00Z" src)
               channels overlay Sport.EFLLeagueOne "MK Dons" "Notts County" "2026-12-05T12:30:00Z" = [ "Golazo" ])
@@ -8058,10 +8214,10 @@ let private eflListingsRows () =
           [ "Paramount+"; "Golazo" ]
           [ "Paramount+"; "Paramount+"; "Golazo" ]
 
-      Verify.check "the real capture's Golazo guides name 17 fixtures with both teams (12 on Roku, 5 on Pluto); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
+      Verify.check "the real capture's Golazo guides name 17 rows with both teams (12 on Roku, 5 on Pluto): 15 are match airings and 2 are \"90 in 60\" highlight shows (60 minutes), which are left out (before the highlight filter the overlay held 17); a programme with no teams (\"CBS Sports Golazo Matchday\", \"EFL Extended Highlights\") adds none"
           (fun (n: int) -> (golazoOverlay () |> List.filter (fun l -> l.Channel = "Golazo") |> List.length) = n)
+          15
           17
-          12
 
       Verify.check "the real 2026-12-05 capture (taken 17:34:18Z) is believed 47 hours 59 minutes later and is an empty overlay 48 hours 1 minute later"
           (fun (inside: string, outside: string) ->
@@ -8133,6 +8289,457 @@ let private sportAwareBroadcastRows () =
           "Max, Peacock, Apple TV, Apple TV+, Fandango, beIn Sports, ESPN+"
           "Max2" ]
 
+let private eflHighlightRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let snapshot (capturedAt: string) (sources: string) = sprintf "{\"capturedAt\":\"%s\",\"sources\":{%s}}" capturedAt sources
+    // the capture of 2026-12-13 02:09Z, read an hour after it was taken
+    let real () = EflListings.decode (at "2026-12-13T03:00:00Z") (Fixtures.eflListingsHighlights0209 ())
+    let listed (overlay: EflListings.Overlay) (home: string) (away: string) =
+        overlay |> List.exists (fun l -> l.Home = EflListings.canonicalClub home && l.Away = EflListings.canonicalClub away && l.Channel = "Golazo")
+    // a one-row Roku snapshot of Middlesbrough v Derby County on 2026-12-05 12:30Z, the slot and the `stop` field as given
+    let rokuRow (stopField: string) =
+        snapshot "2026-12-05T10:00:00Z"
+            (sprintf "\"roku\":{\"ok\":true,\"programmes\":[{\"start\":\"2026-12-05T12:30:00Z\"%s,\"title\":\"Sky Bet Championship: Middlesbrough vs Derby County\",\"desc\":\"\",\"competition\":\"Sky Bet Championship\",\"home\":\"Middlesbrough\",\"away\":\"Derby County\"}]}" stopField)
+    let stopAfter (minutes: int) = sprintf ",\"stop\":\"%s\"" ((at "2026-12-05T12:30:00Z").AddMinutes(float minutes).ToString("yyyy-MM-ddTHH:mm:ssZ"))
+    let golazoOn (json: string) =
+        let game : Desk.Game =
+            { Id = "efl-h"; Sport = Sport.EFLChampionship; League = (sportMeta Sport.EFLChampionship).Label; Day = None; Home = "Middlesbrough"; Away = "Derby County"
+              HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+              Crew = None; Tags = NotPresent; StartTime = Some(at "2026-12-05T12:30:00Z"); RawStartTime = None; DramaPeak = None
+              DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+              EspnEventId = Some "efl-h"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+        EflListings.channelsFor (EflListings.decode (at "2026-12-05T11:00:00Z") json) game = [ "Golazo" ]
+    // the same one-row snapshot as a Pluto highlight programme: the show's title is its "competition", the match is in the episode name
+    let plutoHighlight (minutes: int) =
+        snapshot "2026-12-05T10:00:00Z"
+            (sprintf "\"pluto\":{\"ok\":true,\"programmes\":[{\"start\":\"2026-12-05T12:30:00.000Z\"%s,\"title\":\"UCL Extended Highlights\",\"episode\":\"Middlesbrough vs. Derby County\",\"desc\":\"\",\"competition\":\"UCL Extended Highlights\",\"home\":\"Middlesbrough\",\"away\":\"Derby County\"}]}" (stopAfter minutes))
+
+    // docs/CC-CMD-2026-12-13-efl-listings-highlight-show-filter.md. REAL rows: the capture of 2026-12-13 02:09Z, whose Pluto guide holds "90 in 60" (60 min) and "UCL Extended Highlights" (15 min) with both teams.
+    [ Verify.check "REAL: Arsenal v Real Madrid and Barcelona v Man. City appear in the 2026-12-13 02:09Z capture only as highlight shows (60 and 15 minutes), so neither is a Golazo listing; a live row of the same capture (Hibernian v Rangers, 120 minutes) is"
+          (fun (home: string, away: string) -> not (listed (real ()) home away))
+          ("Arsenal", "Real Madrid")
+          ("Hibernian", "Rangers")
+
+      Verify.check "REAL: the live Golazo rows of the same capture are still listings (Wolverhampton Wanderers v Millwall, 120 minutes, Roku: Golazo)"
+          (fun (home: string, away: string) -> listed (real ()) home away)
+          ("Wolverhampton Wanderers", "Millwall")
+          ("Barcelona", "Man. City")
+
+      Verify.check "a slot of 90 minutes is a match airing; one of 89 is not (the bound, MIN_MATCH_MINUTES, is 90 and inclusive)"
+          (fun (minutes: int) -> golazoOn (rokuRow (stopAfter minutes)))
+          90
+          89
+
+      Verify.check "the slots the captures hold sit on the right sides of the bound: a 120-minute match is a listing, a 60-minute show is not"
+          (fun (minutes: int) -> golazoOn (rokuRow (stopAfter minutes)))
+          120
+          60
+
+      Verify.check "a row with no readable stop is not a listing: the slot has no length, so it is not a match airing"
+          (fun (stopField: string) -> golazoOn (rokuRow stopField))
+          (stopAfter 120)
+          ""
+
+      Verify.check "an EFL pairing carried as a 15-minute highlight show does not put the game on Golazo; the same row as a 120-minute slot does"
+          (fun (minutes: int) -> golazoOn (plutoHighlight minutes))
+          120
+          15
+
+      Verify.check "the census counts what the decoder leaves out with the decoder's own function: the 02:09Z capture has 13 Roku and Pluto rows with both teams, 3 of them highlight shows; the 00:41Z capture has 12 and 3"
+          (fun (json: string) -> EflListings.slotCounts json = (13, 3))
+          (Fixtures.eflListingsHighlights0209 ())
+          (Fixtures.eflListingsHighlights0041 ())
+
+      Verify.check "slotCounts reads a snapshot that cannot be read as nothing, not as an error"
+          (fun (json: string) -> EflListings.slotCounts json = (0, 0))
+          "<html>502</html>"
+          (Fixtures.eflListingsHighlights0209 ()) ]
+
+let private eflPalaceAliasRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    // the real Roku row of the capture of 2026-12-16 19:11Z (field-laboratory `data/efl-listings/2026-12-16-1911Z.json`), as the guide titled it: "Carabao Cup: Crystal Palace vs Sunderland", 120 minutes
+    let snapshot =
+        "{\"capturedAt\":\"2026-12-16T19:11:00Z\",\"sources\":{\"roku\":{\"ok\":true,\"programmes\":[{\"start\":\"2026-12-16T19:30:00Z\",\"stop\":\"2026-12-16T21:30:00Z\",\"title\":\"Carabao Cup: Crystal Palace vs Sunderland\",\"desc\":\"From Selhurst Park in London.\",\"competition\":\"Carabao Cup\",\"home\":\"Crystal Palace\",\"away\":\"Sunderland\"}]}}}"
+    let game (home: string) : Desk.Game =
+        { Id = "efl-p"; Sport = Sport.EFLCup; League = (sportMeta Sport.EFLCup).Label; Day = None; Home = home; Away = "Sunderland"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-12-16T19:30:00Z"); RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some "efl-p"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+
+    // REAL (the census of 2026-12-17, run 50161050974, flagged it): the relay spells Crystal Palace "C Palace" on the EFL Cup quarterfinal of 2026-12-16 (Selhurst Park), Roku's Golazo guide spells it "Crystal Palace".
+    // Rule 50: an exact entry in the alias table, never a substring.
+    [ Verify.check "the relay's \"C Palace\" and Roku's \"Crystal Palace\" are one club: the EFL Cup quarterfinal C Palace v Sunderland (2026-12-16) is on Golazo; the unlisted spelling \"Palace\" is not matched"
+          (fun (relayHome: string) -> EflListings.channelsFor (EflListings.decode (at "2026-12-16T20:00:00Z") snapshot) (game relayHome) = [ "Golazo" ])
+          "C Palace"
+          "Palace" ]
+
+let private pickOrderRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let now = at "2026-11-28T12:00:00Z"
+    let odds (home: int) (away: int) : Odds =
+        { Source = "draftkings"; MoneylineHome = Some home; MoneylineAway = Some away; MoneylineDraw = None
+          CapturedAt = Some(at "2026-11-28T11:00:00Z"); RawCapturedAt = Some "2026-11-28T11:00:00Z"
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    // an NBA game on a LOCAL outlet (Gate 0 passes) whose market is the given moneylines (Gate E: the 47% to 53% band), kicking off at 14:30 ET on 2026-11-28 (the 2pm window)
+    let game (id: string) (home: int) (away: int) : Desk.Game =
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = Some(fieldDayAt (at "2026-11-28T19:30:00Z")); Home = id + " home"; Away = id + " away"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = Some "MNMT2"; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-11-28T19:30:00Z"); RawStartTime = Some "2026-11-28T19:30:00Z"; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = Decoded(odds home away); ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    // s1 is exactly level (-110 / -110), s2 is inside the band but off level (-120 / +100), s3 further off but inside it (-122 / +102): the order Scout takes them in is s1, s2, s3
+    let s1, s2, s3 = game "s1" -110 -110, game "s2" -120 100, game "s3" -122 102
+    let games = [ s1; s2; s3 ]
+    let chosenId (excluded: Set<string>) =
+        match Scout.chooseScoutExcludingAtWith excluded Scout.noFeeds now games 0 with
+        | Scout.Chosen c -> Some c.Choice.Id
+        | _ -> None
+
+    // OWNER 2026-12-17: the order is Field's Pick, then Scout's Pick, then Deep Cuts; a game in a higher tier cannot be in a lower one.
+    [ Verify.check "Scout's Pick leaves out a game a higher tier has taken: with s1 (the level game) excluded it chooses s2; with nothing excluded it chooses s1"
+          (fun (excluded: Set<string>) -> chosenId excluded = Some "s2")
+          (Set.ofList [ "s1" ])
+          Set.empty
+
+      Verify.check "excluding every qualifier leaves NoneQualify: the excluded games are not candidates, so they are not counted as finished or held either"
+          (fun (excluded: Set<string>) ->
+              Scout.chooseScoutExcludingAtWith excluded Scout.noFeeds now games 0 = Scout.NoneQualify)
+          (Set.ofList [ "s1"; "s2"; "s3" ])
+          (Set.ofList [ "s1" ])
+
+      Verify.check "chooseScoutAtWith keeps its meaning: it is the choice with nothing excluded"
+          (fun (excluded: Set<string>) ->
+              Scout.chooseScoutAtWith Scout.noFeeds now games 0 = Scout.chooseScoutExcludingAtWith excluded Scout.noFeeds now games 0)
+          Set.empty
+          (Set.ofList [ "s1" ])
+
+      Verify.check "Deep Cuts: a game stays placed in its window but is not that window's choice when a higher tier took it (s1 excluded: the 2pm window chooses s2 and still holds all three games)"
+          (fun (excluded: Set<string>) ->
+              let b = DeepCuts.boardExcludingAtWith excluded Scout.noFeeds now "2026-11-28" games 0
+              let placed = b.Windows |> List.filter (fun r -> not r.Games.IsEmpty)
+              (match placed with
+               | [ r ] ->
+                   List.length r.Games = 3
+                   && (match r.Outcome with Scout.Chosen c -> c.Choice.Id = "s2" | _ -> false)
+               | _ -> false))
+          (Set.ofList [ "s1" ])
+          Set.empty
+
+      Verify.check "the three tiers are disjoint: Field's Pick took s1, Scout's Pick (s1 left out) takes s2, Deep Cuts (s1 and s2 left out) takes s3"
+          (fun (fieldId: string option) ->
+              let fieldExcluded = fieldId |> Option.toList |> Set.ofList
+              let scoutId =
+                  match Scout.chooseScoutExcludingAtWith fieldExcluded Scout.noFeeds now games 0 with
+                  | Scout.Chosen c -> Some c.Choice.Id
+                  | _ -> None
+              let deepExcluded = Set.union fieldExcluded (scoutId |> Option.toList |> Set.ofList)
+              let b = DeepCuts.boardExcludingAtWith deepExcluded Scout.noFeeds now "2026-11-28" games 0
+              let deepId = b.Windows |> List.tryPick (fun r -> match r.Outcome with Scout.Chosen c -> Some c.Choice.Id | _ -> None)
+              fieldId = Some "s1" && scoutId = Some "s2" && deepId = Some "s3")
+          (Some "s1")
+          None ]
+
+let private picksReconstructRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let asOf = at "2026-11-28T10:00:00Z"
+    let odds (home: int) (away: int) : Odds =
+        { Source = "draftkings"; MoneylineHome = Some home; MoneylineAway = Some away; MoneylineDraw = None
+          CapturedAt = Some(at "2026-11-28T09:00:00Z"); RawCapturedAt = Some "2026-11-28T09:00:00Z"
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    // three NBA games of a day that is OVER (final scores, finalised, a closing line), on a local outlet, level markets as in the pick-order rows: the order Scout takes them in is s1, s2, s3
+    let game (id: string) (home: int) (away: int) : Desk.Game =
+        { Id = id; Sport = Sport.NBA; League = "NBA"; Day = Some(fieldDayAt (at "2026-11-28T19:30:00Z")); Home = id + " home"; Away = id + " away"
+          HomeScore = Some 101; AwayScore = Some 99; Venue = None; Streams = Some "MNMT2"; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-11-28T19:30:00Z"); RawStartTime = Some "2026-11-28T19:30:00Z"; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = Decoded(odds home away); ClosingOdds = Decoded(odds home away); Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = Some "2026-11-28T22:00:00Z"; HomeTeamId = None; AwayTeamId = None }
+    let games = [ game "s1" -110 -110; game "s2" -120 100; game "s3" -122 102 ]
+    let record (fieldId: string option) =
+        PicksReconstruct.reconstruct "2026-11-28" asOf "2026-12-18T00:00:00Z" fieldId "test" 0 games
+        |> Thoth.Json.Encode.toString 0
+    // MLB games of the same day whose archive row carries no streams (the archive's gap: v2 fills it); level markets, so the order Scout takes them in is m1, m2, m3
+    let mlbNoStreams (id: string) : Desk.Game = { game id -110 -110 with Sport = Sport.MLB; League = "MLB"; Streams = None }
+    let mlbGames = [ mlbNoStreams "m1"; mlbNoStreams "m2"; mlbNoStreams "m3" ]
+    let recordV2 (fill: Map<string, string>) =
+        PicksReconstruct.reconstructFilled fill "2026-11-28" asOf "2026-12-18T00:00:00Z" None "test" 0 mlbGames
+        |> Thoth.Json.Encode.toString 0
+    let readString (path: string list) (json: string) = Thoth.Json.Decode.fromString (Thoth.Json.Decode.at path (Thoth.Json.Decode.option Thoth.Json.Decode.string)) json |> Result.toOption |> Option.flatten
+    let deepIds (json: string) =
+        Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "deep" (Thoth.Json.Decode.list (Thoth.Json.Decode.at [ "pick"; "gameId" ] (Thoth.Json.Decode.option Thoth.Json.Decode.string)))) json
+        |> Result.defaultValue []
+
+    // OWNER 2026-12-18: a past day's picks are reconstructed, beside the recorded ones and never over them. The games are put back as they stood before they began.
+    [ Verify.check "preSlate puts a finished game back as it stood before it began: Final with its score and closing line, Scheduled without them"
+          (fun (blank: bool) ->
+              let g = game "s1" -110 -110
+              let g = if blank then PicksReconstruct.preSlate g else g
+              (match gameStateAt asOf g with Scheduled -> true | _ -> false) && g.ClosingOdds = NotPresent && g.FinalizedAt = None && g.HomeScore = None && g.AwayScore = None)
+          true
+          false
+
+      Verify.check "a day that is over is reconstructed as its pre-slate picks: with Field's Pick on s1, Scout's Pick is s2 and Deep Cuts' window is s3; with no Field's Pick, Scout's is s1"
+          (fun (fieldId: string option) ->
+              let json = record fieldId
+              readString [ "scout"; "gameId" ] json = Some "s2" && deepIds json |> List.choose id = [ "s3" ])
+          (Some "s1")
+          None
+
+      Verify.check "the record says what it is: reconstructed, the method, and the three feeds a past date cannot give; and no game named twice"
+          (fun (json: string) ->
+              Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "reconstructed" Thoth.Json.Decode.bool) json = Ok true
+              && Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "method" Thoth.Json.Decode.string) json = Ok "pre-slate-v1"
+              && Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "feedsUnavailable" (Thoth.Json.Decode.list Thoth.Json.Decode.string)) json = Ok [ "milestones (Gate B)"; "clash (Gate C)"; "table stakes (Gate F)" ]
+              && Thoth.Json.Decode.fromString (Thoth.Json.Decode.field "duplicates" (Thoth.Json.Decode.list Thoth.Json.Decode.string)) json = Ok [])
+          (record (Some "s1"))
+          "{}"
+
+      Verify.check "the record holds ids and gate names, never a panel's text or a market value"
+          (fun (json: string) -> not (json.Contains "%") && not (json.Contains "-110") && not (json.Contains "market had it level"))
+          (record (Some "s1"))
+          "{\"scout\":\"the market had it level before the game (s1 home 50%, s1 away 50%)\"}"
+
+      Verify.check "duplicates names a game ids more than once and nothing else"
+          (fun (ids: string list) -> PicksReconstruct.duplicates ids = [ "a" ])
+          [ "a"; "b"; "a" ]
+          [ "a"; "b"; "c" ]
+
+      // OWNER 2026-12-18 ("Yes, build the MLB fill from derived verdicts"): an MLB game the archive left without `streams` is given a derived verdict, in its own record (pre-slate-v2), never over v1.
+      Verify.check "a verdict fills an MLB game with no streams and Gate 0 answers it: regional qualifies, national does not qualify, no fill cannot tell"
+          (fun (verdict: string option, want: string) ->
+              let fill = match verdict with Some v -> Map.ofList [ "m1", v ] | None -> Map.empty
+              let filled, _ = PicksReconstruct.applyFill fill (mlbNoStreams "m1")
+              let got = match (Scout.gateBroadcast Sport.MLB filled.Streams).Answer with Scout.Qualifies _ -> "qualifies" | Scout.DoesNotQualify _ -> "does-not-qualify" | Scout.Unanswerable _ -> "cannot-tell"
+              got = want)
+          (Some "national", "does-not-qualify")
+          (Some "national", "qualifies")
+
+      Verify.check "a regional verdict is the one that qualifies, and no fill leaves Gate 0 unanswered"
+          (fun (verdict: string option, want: string) ->
+              let fill = match verdict with Some v -> Map.ofList [ "m1", v ] | None -> Map.empty
+              let filled, _ = PicksReconstruct.applyFill fill (mlbNoStreams "m1")
+              let got = match (Scout.gateBroadcast Sport.MLB filled.Streams).Answer with Scout.Qualifies _ -> "qualifies" | Scout.DoesNotQualify _ -> "does-not-qualify" | Scout.Unanswerable _ -> "cannot-tell"
+              got = want)
+          (Some "regional", "qualifies")
+          (None, "qualifies")
+
+      Verify.check "the fill never touches a game the archive gave streams for, and never a game of another sport"
+          (fun (g: Desk.Game) -> PicksReconstruct.applyFill (Map.ofList [ g.Id, "national" ]) g = (g, false))
+          { mlbNoStreams "m1" with Streams = Some "YES" }
+          (mlbNoStreams "m1")
+
+      Verify.check "the fill leaves an NBA game with no streams as it is"
+          (fun (g: Desk.Game) -> PicksReconstruct.applyFill (Map.ofList [ g.Id, "regional" ]) g = (g, false))
+          { game "n1" -110 -110 with Streams = None }
+          (mlbNoStreams "m1")
+
+      Verify.check "v2 says what it is and records only the games it filled, as verdict words: no broadcaster's name, no outlet"
+          (fun (json: string) ->
+              let d f = Thoth.Json.Decode.fromString f json
+              d (Thoth.Json.Decode.field "method" Thoth.Json.Decode.string) = Ok "pre-slate-v2"
+              && d (Thoth.Json.Decode.field "filled" Thoth.Json.Decode.int) = Ok 2
+              && d (Thoth.Json.Decode.field "broadcastFill" (Thoth.Json.Decode.dict Thoth.Json.Decode.string)) = Ok(Map.ofList [ "m1", "regional"; "m2", "national" ])
+              && not (json.Contains "ESPN") && not (json.Contains "MLB.TV"))
+          (recordV2 (Map.ofList [ "m1", "regional"; "m2", "national"; "gone", "regional" ]))
+          (record (Some "s1"))
+
+      Verify.check "with the fill, Scout can choose among MLB games it had to hold; without it the same day is held on broadcast"
+          (fun (fill: Map<string, string>) -> readString [ "scout"; "outcome" ] (recordV2 fill) = Some "chosen")
+          (Map.ofList [ "m1", "regional"; "m2", "regional"; "m3", "regional" ])
+          Map.empty
+
+      Verify.check "a blank streams string is a gap too: the fill reaches an MLB game whose streams are only spaces"
+          (fun (streams: string) -> snd (PicksReconstruct.applyFill (Map.ofList [ "m1", "regional" ]) { mlbNoStreams "m1" with Streams = Some streams }))
+          "  "
+          "YES"
+
+      Verify.check "a v2 file reads back with the number of games it filled, and a v1 file with none"
+          (fun (json: string, want: int) -> match PicksArchive.decodeReconstructed json with Ok a -> a.Filled = want && a.Kind = PicksArchive.Reconstructed | Error _ -> false)
+          (recordV2 (Map.ofList [ "m1", "regional"; "m2", "national" ]), 2)
+          (recordV2 (Map.ofList [ "m1", "regional"; "m2", "national" ]), 0)
+
+      Verify.check "a v1 file reads back as filling no games"
+          (fun (json: string, want: int) -> match PicksArchive.decodeReconstructed json with Ok a -> a.Filled = want | Error _ -> false)
+          (record (Some "s1"), 0)
+          (record (Some "s1"), 1)
+
+      Verify.check "the panel's note says when games were given a derived verdict, and does not when none were"
+          (fun (json: string, said: bool) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> (PickView.savedNote a).Contains "were given a national or regional verdict" = said
+              | Error _ -> false)
+          (recordV2 (Map.ofList [ "m1", "regional" ]), true)
+          (recordV2 (Map.ofList [ "m1", "regional" ]), false)
+
+      Verify.check "a v1 note does not claim a fill"
+          (fun (json: string, said: bool) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> (PickView.savedNote a).Contains "were given a national or regional verdict" = said
+              | Error _ -> false)
+          (record (Some "s1"), false)
+          (record (Some "s1"), true)
+
+      // field-relay-nba's streams backfill (2026-12-18/19) put real broadcasts on archive rows that were null; v3 is v1's computation over that fuller archive.
+      Verify.check "v3 says what it is: the method pre-slate-v3, reconstructed, and no fill of its own"
+          (fun (json: string) ->
+              let d f = Thoth.Json.Decode.fromString f json
+              d (Thoth.Json.Decode.field "method" Thoth.Json.Decode.string) = Ok "pre-slate-v3"
+              && d (Thoth.Json.Decode.field "reconstructed" Thoth.Json.Decode.bool) = Ok true
+              && not (json.Contains "broadcastFill") && not (json.Contains "\"filled\""))
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0)
+          (recordV2 (Map.ofList [ "m1", "regional" ]))
+
+      Verify.check "v3 is v1 over the same games: the two records differ in their method and nothing else"
+          (fun (method: string) ->
+              let v1 = PicksReconstruct.reconstruct "2026-11-28" asOf "2026-12-19T00:00:00Z" (Some "s1") "test" 0 games |> Thoth.Json.Encode.toString 0
+              let v3 = PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" (Some "s1") "test" 0 games |> Thoth.Json.Encode.toString 0
+              v1.Replace("pre-slate-v1", method) = v3)
+          "pre-slate-v3"
+          "pre-slate-v2"
+
+      Verify.check "v3 picks an MLB game the archive now carries streams for, where v1 had to hold it for want of them"
+          (fun (streams: string option) ->
+              let g (id: string) = { mlbNoStreams id with Streams = streams }
+              let json = PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 [ g "m1"; g "m2"; g "m3" ] |> Thoth.Json.Encode.toString 0
+              readString [ "scout"; "outcome" ] json = Some "chosen")
+          (Some "MLB.TV")
+          None
+
+      Verify.check "a v3 file reads back with its method, and only a v3 note says the archive was backfilled"
+          (fun (json: string, want: bool) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> a.Method = (if want then "pre-slate-v3" else "pre-slate-v1") && (PickView.savedNote a).Contains "after its blank broadcast listings were backfilled" = want
+              | Error _ -> false)
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0, true)
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0, false)
+
+      Verify.check "a v1 note does not say the archive was backfilled, and a recorded day has no method"
+          (fun (json: string) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> a.Method = "pre-slate-v1" && not ((PickView.savedNote a).Contains "backfilled")
+              | Error _ -> false)
+          (record (Some "s1"))
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0)
+
+      Verify.check "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
+          (fun (v: string) -> readString [ "scout"; "gameId" ] (recordV2 (Map.ofList [ "m1", v; "m2", "national"; "m3", "national" ])) = Some "m1")
+          "regional"
+          "national" ]
+
+let private pickTierRows () =
+    // OWNER 2026-12-18: a game's chip states which pick tier it is on; OWNER 2026-12-17: the order is Field's Pick, Scout's Pick, Deep Cuts, one tier per game.
+    let tierText (m: Map<string, PickTier.PickTier>) (id: string) = Map.tryFind id m |> Option.map PickTier.label
+    let recorded () = PicksArchive.decodeRecorded (Fixtures.picksRecorded ()) |> Result.defaultWith failwith
+    let reconstructed () = PicksArchive.decodeReconstructed (Fixtures.picksReconstructed ()) |> Result.defaultWith failwith
+
+    [ Verify.check "the chip words: Field's Pick, Scout's Pick, and Deep Cut with its window"
+          (fun (t: PickTier.PickTier, want: string) -> PickTier.label t = want)
+          (PickTier.DeepCut "2pm", "Deep Cut · 2pm")
+          (PickTier.ScoutPick, "Field's Pick")
+
+      Verify.check "assign gives each named game its tier: Field's, Scout's and a window's choice; a game no tier names has none"
+          (fun (id: string, want: string option) ->
+              let m = PickTier.assign (Some "a") (Some "b") [ "2pm", "c" ]
+              tierText m id = want)
+          ("c", Some "Deep Cut · 2pm")
+          ("c", Some "Scout's Pick")
+
+      Verify.check "a game no tier names has no tier"
+          (fun (id: string, want: string option) -> tierText (PickTier.assign (Some "a") (Some "b") [ "2pm", "c" ]) id = want)
+          ("z", None)
+          ("a", None)
+
+      Verify.check "a game named by two tiers has the HIGHER one, whatever order they arrive in (one tier per game)"
+          (fun (fieldId: string option, scoutId: string option) ->
+              let m = PickTier.assign fieldId scoutId [ "2pm", "x" ]
+              tierText m "x" = Some "Field's Pick")
+          (Some "x", Some "x")
+          (None, Some "x")
+
+      Verify.check "the same game as Scout's Pick and a Deep Cut is Scout's Pick, never both"
+          (fun (scoutId: string option) -> tierText (PickTier.assign None scoutId [ "2pm", "x" ]) "x" = Some "Scout's Pick")
+          (Some "x")
+          None
+
+      Verify.check "a window id is read as the label the page prints, and an id this build does not know stays as it is"
+          (fun (id: string, want: string) -> PickTier.windowLabel id = want)
+          ("w1400", "2pm")
+          ("w1400", "w1400")
+
+      Verify.check "REAL (the recorded day 2026-12-18, the first record of the file): Field's Pick passed, Scout's Pick is the NBA game e401910135, Deep Cuts chose four windows and left the 10pm one empty"
+          (fun (a: PicksArchive.Archived) ->
+              a.Kind = PicksArchive.Recorded && a.Day = "2026-12-18" && a.Field = None && a.Scout = Some "NBA_2026-12-18_e401910135"
+              && a.Deep |> List.choose snd |> List.length = 4 && (a.Deep |> List.tryFind (fun (w, _) -> w = "w2200") |> Option.bind snd) = None)
+          (recorded ())
+          (reconstructed ())
+
+      Verify.check "REAL (the reconstructed day 2026-12-12): Kind Reconstructed, the three unavailable feeds named, Scout's Pick the NBA game e401910091, the 7:30am window an EFL Championship game"
+          (fun (a: PicksArchive.Archived) ->
+              a.Kind = PicksArchive.Reconstructed && a.FeedsUnavailable.Length = 3 && a.Scout = Some "NBA_2026-12-12_e401910091"
+              && (a.Deep |> List.tryFind (fun (w, _) -> w = "w0730") |> Option.bind snd) = Some "EFL Championship_2026-12-12_e401880091")
+          (reconstructed ())
+          (recorded ())
+
+      Verify.check "a saved day's tiers name every game once: the recorded 2026-12-18 holds five games, each on one tier, Scout's Pick first among the lower tiers"
+          (fun (a: PicksArchive.Archived) ->
+              let m = PicksArchive.tiersOf a
+              m.Count = 5 && tierText m "NBA_2026-12-18_e401910135" = Some "Scout's Pick" && tierText m "Serie A_2026-12-18_e401874996" = Some "Deep Cut · 2pm")
+          (recorded ())
+          (reconstructed ())
+
+      Verify.check "a recorded day's file with two records is read as its FIRST (the pre-slate one a later run never replaces), not the latest"
+          (fun (json: string) ->
+              match PicksArchive.decodeRecorded json with
+              | Ok a -> a.Scout = Some "early"
+              | Error _ -> false)
+          (sprintf """{"day":"d","records":[{"day":"d","capturedAt":"t1","field":{"gameId":null},"scout":{"gameId":"early"},"deep":[]},{"day":"d","capturedAt":"t2","field":{"gameId":null},"scout":{"gameId":"late"},"deep":[]}]}""")
+          (sprintf """{"day":"d","records":[{"day":"d","capturedAt":"t2","field":{"gameId":null},"scout":{"gameId":"late"},"deep":[]},{"day":"d","capturedAt":"t1","field":{"gameId":null},"scout":{"gameId":"early"},"deep":[]}]}""")
+
+      Verify.check "a body that is not a saved day is an error, not an empty day"
+          (fun (body: string) -> Result.isError (PicksArchive.decodeRecorded body) && Result.isError (PicksArchive.decodeReconstructed body))
+          "<html>404</html>"
+          (Fixtures.picksRecorded ()) ]
+
+let private picksCensusRows () =
+    let at (iso: string) = DateTimeOffset.Parse iso
+    let odds : Odds =
+        { Source = "draftkings"; MoneylineHome = Some -110; MoneylineAway = Some -110; MoneylineDraw = None
+          CapturedAt = Some(at "2026-11-28T09:00:00Z"); RawCapturedAt = Some "2026-11-28T09:00:00Z"
+          SpreadHome = None; SpreadAway = None; SpreadHomePrice = None; SpreadAwayPrice = None
+          TotalOver = None; TotalUnder = None; SpreadKeyPresent = false; TotalKeyPresent = false; KickoffLateMinutes = None }
+    let game (id: string) (sport: Sport) (streams: string option) : Desk.Game =
+        { Id = id; Sport = sport; League = (sportMeta sport).Label; Day = Some(fieldDayAt (at "2026-11-28T19:30:00Z")); Home = id + " home"; Away = id + " away"
+          HomeScore = Some 3; AwayScore = Some 2; Venue = None; Streams = streams; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = Some(at "2026-11-28T19:30:00Z"); RawStartTime = Some "2026-11-28T19:30:00Z"; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = Decoded odds; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = Some id; BsdEventId = None; FinalizedAt = Some "2026-11-28T22:00:00Z"; HomeTeamId = None; AwayTeamId = None }
+    // an NBA game on a local outlet (qualifies on a level market), an NBA game with no streams (held), an MLB game with a blank streams string (held, and not counted as having streams), another MLB with none
+    let games = [ game "a" Sport.NBA (Some "MNMT2"); game "b" Sport.NBA None; game "c" Sport.MLB (Some "  "); game "d" Sport.MLB None ]
+    let json = PicksCensus.dayCounts "2026-11-28" 0 games |> Thoth.Json.Encode.toString 0
+    let intAt (path: string list) (json: string) = Thoth.Json.Decode.fromString (Thoth.Json.Decode.at path Thoth.Json.Decode.int) json |> Result.toOption
+
+    [ Verify.check "the census counts the games of each sport"
+          (fun (sport: string, n: int) -> intAt [ "games"; sport ] json = Some n)
+          ("MLB", 2)
+          ("MLB", 4)
+
+      Verify.check "the census counts only the games that HAVE streams: the NBA game on MNMT2 is one, and the MLB games (a blank string, and none) are none"
+          (fun (counts: (string * int) list) -> counts |> List.forall (fun (sport, n) -> (intAt [ "withStreams"; sport ] json |> Option.defaultValue 0) = n))
+          [ "NBA", 1; "MLB", 0 ]
+          [ "NBA", 1; "MLB", 1 ]
+
+      Verify.check "the census puts a game with no readable broadcast under held, which Scout would not rule on, and a level game on a local outlet under qualifying"
+          (fun (sport: string, bucket: string, n: int) -> intAt [ "verdicts"; sport; bucket ] json = Some n)
+          ("MLB", "held", 2)
+          ("NBA", "held", 2)
+
+      Verify.check "an outlet that qualifies and one that cannot be told are told apart: the NBA game on MNMT2 is qualifying"
+          (fun (bucket: string, n: int) -> intAt [ "verdicts"; "NBA"; bucket ] json = Some n)
+          ("qualifying", 1)
+          ("qualifying", 2) ]
+
 let private eflCensusRows () =
     let at (iso: string) = DateTimeOffset.Parse iso
     let day (iso: string) = (FieldDay.ofIso iso).Value
@@ -8142,7 +8749,7 @@ let private eflCensusRows () =
           Crew = None; Tags = NotPresent; StartTime = Some(at start); RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
           EspnEventId = Some "efl-c"; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
-    let listing (home: string) (away: string) (d: string) (channel: string) : EflListings.Listing = { Home = home; Away = away; Day = day d; Channel = channel }
+    let listing (home: string) (away: string) (d: string) (channel: string) : EflListings.Listing = { Home = home; Away = away; Day = day d; Channel = channel; Competition = None }
     // the fixture every row asks about: Middlesbrough v Derby County on Saturday 2026-12-05, on Roku's Golazo guide
     let boro () = listing "Middlesbrough" "Derby County" "2026-12-05" "Golazo"
     let slateGame home away start = game Sport.EFLChampionship home away start
@@ -8237,7 +8844,67 @@ let private eflCensusRows () =
               EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro () ])
               |> List.exists (fun (ch, counts) -> ch = "Golazo" && List.contains (verdictLabel, 0) counts))
           "swapped"
-          "joined" ]
+          "joined"
+
+      // OWNER RULINGS 2026-12-17 (census run 50161050974): Walsall v Crawley Town was played 2026-12-05 only, so the Paramount+ listing of 2026-12-15 is a repeat airing; Everton v Arsenal on Roku is the WSL, and a
+      // listing the guide gives another competition is LABELLED, not skipped.
+      Verify.check "REAL (Walsall v Crawley Town, played 2026-12-05 at Bescot, 0-2; Paramount+ lists 2026-12-15): the same game, with a final score, on an earlier day is a RepeatAiring naming that day; with no score it is a date that disagrees"
+          (fun (played: bool) ->
+              let walsall = listing "Walsall" "Crawley Town" "2026-12-15" "Paramount+"
+              let league = slateGame "Walsall" "Crawley" "2026-12-05T15:00:00Z"
+              let league = if played then { league with HomeScore = Some 0; AwayScore = Some 2 } else league
+              verdict [ league; slateGame "Watford" "Millwall" "2026-12-15T19:45:00Z" ] walsall = EflCensus.RepeatAiring "2026-12-05")
+          true
+          false
+
+      Verify.check "a played game on a LATER day than the listing is still a date that disagrees (a repeat airs after the game, never before)"
+          (fun (listedIso: string) ->
+              let l = listing "Walsall" "Crawley Town" listedIso "Paramount+"
+              let league = { slateGame "Walsall" "Crawley" "2026-12-05T15:00:00Z" with HomeScore = Some 0; AwayScore = Some 2 }
+              verdict [ league; slateGame "Watford" "Millwall" "2026-12-01T15:00:00Z" ] l = EflCensus.DayOutside [ "2026-12-05" ])
+          "2026-12-01"
+          "2026-12-15"
+
+      Verify.check "REAL (Everton v Arsenal on Roku, \"Barclays WSL\", 2026-12-11; Everton is on the slate through the EFL Cup): a listing the guide gives another competition is OtherCompetition, naming it; with no competition it is the one-name-unknown it read as"
+          (fun (competition: string option) ->
+              let games = [ game Sport.EFLCup "Fleetwood Town" "Everton" "2026-12-11T19:45:00Z" ]
+              verdict games { listing "Everton" "Arsenal" "2026-12-11" "Golazo" with Competition = competition } = EflCensus.OtherCompetition "Barclays WSL")
+          (Some "Barclays WSL")
+          None
+
+      Verify.check "an EFL competition name (Carabao Cup, as the guide spells it) is not another competition: the same listing is judged as before, one name unknown"
+          (fun (competition: string) ->
+              let games = [ game Sport.EFLCup "Fleetwood Town" "Everton" "2026-12-11T19:45:00Z" ]
+              verdict games { listing "Everton" "Arsenal" "2026-12-11" "Golazo" with Competition = Some competition } = EflCensus.OneNameUnknown "Arsenal")
+          "Carabao Cup"
+          "Barclays WSL"
+
+      Verify.check "a listing that joins an EFL game stays Joined whatever competition the guide names: the page's join is by club and day, the label only describes what joins nothing"
+          (fun (gameOnSlate: bool) ->
+              let games = if gameOnSlate then [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] else [ nearby ]
+              verdict games { boro () with Competition = Some "Barclays WSL" } = EflCensus.Joined Sport.EFLChampionship)
+          true
+          false
+
+      Verify.check "RepeatAiring and OtherCompetition are not for action: a date, an orientation or a name that disagrees is"
+          (fun (o: EflCensus.Outcome) -> not (EflCensus.needsAction o))
+          (EflCensus.RepeatAiring "2026-12-05")
+          EflCensus.Swapped
+
+      Verify.check "the tally names the two new verdicts for every outlet, zeros included"
+          (fun (verdictLabel: string) ->
+              EflCensus.tally (EflCensus.census [ slateGame "Middlesbrough" "Derby County" "2026-12-05T12:30:00Z" ] [ boro () ])
+              |> List.exists (fun (ch, counts) -> ch = "Golazo" && List.contains (verdictLabel, 0) counts))
+          "repeat-airing"
+          "joined"
+
+      Verify.check "REAL: the decoder carries the competition a Roku or Pluto row names (Hibernian v Rangers on Pluto: \"Scottish League Cup Soccer\"), and the sources that list EFL fixtures only carry none"
+          (fun (competition: string) ->
+              let overlay = EflListings.decode (DateTimeOffset.Parse "2026-12-13T03:00:00Z") (Fixtures.eflListingsHighlights0209 ())
+              overlay |> List.exists (fun l -> l.Home = "Hibernian" && l.Competition = Some competition)
+              && (EflListings.decode (DateTimeOffset.Parse "2026-12-01T18:00:00Z") (Fixtures.eflListings ()) |> List.filter (fun l -> l.Channel = "Paramount+") |> List.forall (fun l -> l.Competition = None)))
+          "Scottish League Cup Soccer"
+          "Barclays WSL" ]
 
 let private tableStakesRows () =
     let zr (rank: int) (team: string) (points: int) (zone: string option) : Standings.ZoneRow = { Team = team; Rank = rank; Points = points; Zone = zone }
@@ -9921,7 +10588,7 @@ let private nflStatsRows () =
     let body = Fixtures.standingsNfl ()
     let loaded (json: string) : Tables.League -> Splits.StandingsState =
         fun l -> if l = Tables.Nfl then (match Tables.build l [] json with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why) else Splits.StandingsNotRead
-    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = st }
+    let m (nfl: Nfl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = nfl; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = st }
     let real () = m (feed ()) (loaded body)
     let game (home: string) (away: string) (sport: Sport) : Desk.Game =
         { Id = "g1"; Sport = sport; League = ""; Day = None; Home = home; Away = away
@@ -10096,7 +10763,7 @@ let private soccerStatsRows () =
         let built = pairs |> List.map (fun (l, body) -> l, (match Tables.build l [] body with Ok secs -> Splits.StandingsLoaded secs | Error why -> Splits.StandingsFailed why)) |> Map.ofList
         fun l -> Map.tryFind l built |> Option.defaultValue Splits.StandingsNotRead
     let stReal = standingsOf [ (Tables.Epl, Fixtures.soccerTable "eng.1"); (Tables.LaLiga, Fixtures.soccerTable "esp.1"); (Tables.Mls, Fixtures.soccerTable "usa.1") ]
-    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; Standings = st }
+    let mt (soccer: Soccer.Feed) (fpl: Fpl.Feed) (st: Tables.League -> Splits.StandingsState) : StatsView.Matchup = { Nfl = Nfl.NotRead; Soccer = soccer; College = College.NotRead; Cbb = Cbb.notServed; Cfb = Cfb.notServed; Fpl = fpl; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = st }
     let real () = mt socReal fplReal stReal
     let rowsOf (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.soccerMatchup m g)
     let notesOf (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.soccerMatchup m g)
@@ -10544,7 +11211,7 @@ let private espnSummaryRows () =
             Sport.MLS, Some "soccer/usa.1"
             Sport.CFB, Some "football/college-football"
             Sport.CBB, Some "basketball/mens-college-basketball"
-            Sport.NBA, None
+            Sport.NBA, Some "basketball/nba"
             Sport.NHL, None
             Sport.EFLLeagueOne, None
             Sport.UEFAChampionsLeague, None ]
@@ -10563,7 +11230,7 @@ let private espnSummaryRows () =
 
       Verify.check "ESPN summary: a sport with no probed league has no route at all"
           (fun (sport: Sport) -> EspnSummary.routeFor sport "1" = None)
-          Sport.NBA
+          Sport.NHL
           Sport.CFB
 
       // ---- the rows the Dossier draws
@@ -10727,11 +11394,11 @@ let private espnSummaryRows () =
                   let b = body [ goodHeader; seasonSeries [ seriesEntry "head-to-head" "HOME leads series 1-0" [ meeting1 ] ] ]
                   Splits.headToHeadFor (readFeed b) sport = Splits.Meetings("ESPN match summary", "HOME leads series 1-0", [ "2026-03-01 · Fulham 2-1 Tottenham Hotspur · 2025-26 English Premier League" ])))
           [ Sport.CFB; Sport.CBB ]
-          [ Sport.NBA ]
+          [ Sport.NHL ]
 
-      Verify.check "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NBA game never asks, and draws no block)"
+      Verify.check "Dossier, last five games: a sport with no probed summary is NotApplicable whatever the feed holds (an NHL game never asks, and draws no block)"
           (fun (sport: Sport) -> Splits.recentGamesFor (EspnSummary.Failed "x") sport = Splits.NotApplicable && Splits.recentGamesFor EspnSummary.NotRead sport = Splits.NotApplicable)
-          Sport.NBA
+          Sport.NHL
           Sport.EPL
 
       Verify.check "Dossier, head-to-head: the five meetings are listed newest first, home side and score first, with the competition, under ESPN's own sentence"
@@ -10779,7 +11446,7 @@ let private espnSummaryRows () =
 
       Verify.check "Dossier, head-to-head: a sport with no probed summary is MeetingsNotApplicable whatever the feed holds"
           (fun (sport: Sport) -> Splits.headToHeadFor (EspnSummary.Failed "x") sport = Splits.MeetingsNotApplicable)
-          Sport.NBA
+          Sport.NHL
           Sport.NFL ]
 
 // ── Soccer league tables, typed (consumers slice 3a) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -11440,7 +12107,17 @@ let private cfbRows () =
           Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
           DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
           EspnEventId = Some id; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
-    let vals (elo: string) (sp: string) (rank: string) (fpi: string) = sprintf """{ "elo": %s, "spRating": %s, "spRank": %s, "fpi": %s }""" elo sp rank fpi
+    // the four flat numbers and, beside them, the team table's conference and the six rating files (the relay's shape since 2026-12-12): Elo, SP+ and FPI rows that repeat the flat numbers, SRS, CORE and WEPA with none
+    let vals (elo: string) (sp: string) (rank: string) (fpi: string) =
+        sprintf """{ "elo": %s, "spRating": %s, "spRank": %s, "fpi": %s, "conference": "Sun Belt", "ratings": { "elo": { "conference": "Sun Belt", "elo": %s }, "srs": null, "sp": { "conference": "Sun Belt", "rating": %s, "ranking": %s }, "fpi": { "conference": "Sun Belt", "fpi": %s }, "core": null, "wepa": null } }""" elo sp rank fpi elo sp rank fpi
+    let leaf (v: float option) = match v with Some x -> VendorTree.Number x | None -> VendorTree.NotSent
+    let ratingsOf (elo: float option) (sp: float option) (rank: float option) (fpi: float option) : Cfb.Ratings =
+        { Elo = Some [ [ "conference" ], VendorTree.Text "Sun Belt"; [ "elo" ], leaf elo ]
+          Srs = None
+          Sp = Some [ [ "conference" ], VendorTree.Text "Sun Belt"; [ "rating" ], leaf sp; [ "ranking" ], leaf rank ]
+          Fpi = Some [ [ "conference" ], VendorTree.Text "Sun Belt"; [ "fpi" ], leaf fpi ]
+          Core = None
+          Wepa = None }
     let side (cfbd: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": %s }""" cfbd
     let ev (id: string) (home: string) (away: string) = sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cfb", "state": "pre", "home": %s, "away": %s }""" id id home away
     let attached = """"cfbd": { "ok": true, "season": 2026, "at": "2026-12-04T10:01:00.000Z", "source": "api.collegefootballdata.com", "credit": "Data provided by CollegeFootballData.com.", "sides": 6, "joined": 5 }"""
@@ -11454,7 +12131,8 @@ let private cfbRows () =
           ev "1002" (side "null") (side (vals "1500" "-10.0" "110" "-8.5"))
           ev "1003" (side (vals "null" "null" "null" "3.2")) (side (vals "null" "null" "null" "null")) ]
     let good = board attached events
-    let overlayOf (block: string) (games: string list) = match Cfb.decode (board block games) with Ok o -> o | Error why -> failwith why
+    // A board that does not decode is an overlay that says so (a named red row wherever it is used), never an exception at construction: a decoder made stricter on purpose (a mutation) once ended the whole run before any row printed (`tonight-vendor-tree-null-leaf-refused`, CRASHED, 2026-12-12)
+    let overlayOf (block: string) (games: string list) = match Cfb.decode (board block games) with Ok o -> o | Error why -> { Cfb.notServed with Block = Cfb.NotLoaded ("the test board did not decode: " + why) }
     let ratings = overlayOf attached events
     let ratingsBuilding = overlayOf notAttached [ ev "1001" """{ "name": "x" }""" """{ "name": "y" }""" ]
     let credit = "Data provided by CollegeFootballData.com."
@@ -11466,7 +12144,7 @@ let private cfbRows () =
     let cells (o: Splits.Outcome) = match o with Splits.Splits(src, rows) -> Some(src, rows |> List.map (fun r -> (r.Label, r.Home, r.Away))) | _ -> None
     let cannotText (o: Splits.Outcome) = match o with Splits.Cannot why -> Some why | _ -> None
     let matchup (cfb: Cfb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = College.NotRead; Cbb = Cbb.notServed; Cfb = cfb; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -11479,14 +12157,14 @@ let private cfbRows () =
                   o.Block = Cfb.Attached(credit, Some "2026-12-04T10:01:00.000Z")
                   && (match Map.tryFind "1001" o.ByEventId with
                       | Some v ->
-                          v.Home = Some({ Elo = Some 1830.0; SpRating = Some 18.4; SpRank = Some 22; Fpi = Some 12.6 }: Cfb.SideValues)
-                          && v.Away = Some({ Elo = Some 1650.0; SpRating = Some(-2.1); SpRank = Some 71; Fpi = Some(-0.9) }: Cfb.SideValues)
+                          v.Home = Some({ Elo = Some 1830.0; SpRating = Some 18.4; SpRank = Some 22; Fpi = Some 12.6; Conference = Some "Sun Belt"; Ratings = ratingsOf (Some 1830.0) (Some 18.4) (Some 22.0) (Some 12.6) }: Cfb.SideValues)
+                          && v.Away = Some({ Elo = Some 1650.0; SpRating = Some(-2.1); SpRank = Some 71; Fpi = Some(-0.9); Conference = Some "Sun Belt"; Ratings = ratingsOf (Some 1650.0) (Some(-2.1)) (Some 71.0) (Some(-0.9)) }: Cfb.SideValues)
                       | None -> false)
                   && (match Map.tryFind "1002" o.ByEventId with
                       | Some v -> v.Home = None && v.Away.IsSome
                       | None -> false)
                   && (match Map.tryFind "1003" o.ByEventId with
-                      | Some v -> v.Home = Some({ Elo = None; SpRating = None; SpRank = None; Fpi = Some 3.2 }: Cfb.SideValues)
+                      | Some v -> v.Home = Some({ Elo = None; SpRating = None; SpRank = None; Fpi = Some 3.2; Conference = Some "Sun Belt"; Ratings = ratingsOf None None None (Some 3.2) }: Cfb.SideValues)
                       | None -> false)
                   && Map.count o.ByEventId = 3
               | Error _ -> false)
@@ -11500,6 +12178,13 @@ let private cfbRows () =
             board attached [ ev "1" (side (vals "\"1830\"" "18.4" "22" "12.6")) (side "null") ]
             board attached [ ev "1" (side (vals "1830" "18.4" "22.5" "12.6")) (side "null") ]
             board attached [ ev "1" (side (vals "1830" "18.4" "-3" "12.6")) (side "null") ]
+            // the vendor's whole rows (2026-12-12): a side with no `conference` or no `ratings` key, a ratings object missing one of the six files, a file that is not an object, a conference that is not a string, and a file holding an array
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X" }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X", "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X", "ratings": { "elo": "x", "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": 7, "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
+            board attached [ ev "1" (side """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "X", "ratings": { "elo": null, "srs": null, "sp": { "a": [ 1 ] }, "fpi": null, "core": null, "wepa": null } }""") (side "null") ]
             board attached [ """{ "id": "espn:1", "sport": "cfb", "state": "pre", "home": {}, "away": {} }""" ]
             board attached [ ev "1" (side "null") (side "null"); ev "1" (side "null") (side "null") ]
             board """"cfbd": { "ok": true, "credit": "" }""" [ ev "1" (side "null") (side "null") ]
@@ -11551,7 +12236,83 @@ let private cfbRows () =
                   statRows (matchup o) g1 = [] && List.contains note (statNotes (matchup o) g1)))
           [ (ratingsBuilding, "Unavailable: College football ratings (the relay attached none to this board: building)")
             (Cfb.notServed, "Unavailable: College football ratings (the relay attached none to this board)") ]
-          [ (ratings, "Unavailable: College football ratings (the relay attached none to this board)") ] ]
+          [ (ratings, "Unavailable: College football ratings (the relay attached none to this board)") ]
+
+      // ── every rating field the relay forwards (2026-12-12): the six files, both sides, every leaf ───────────────────────────────────────────────────────────────────────────────�
+      // The rows are the SYNTHETIC ones (`test/fixtures/synthetic-ratings-rows.json`: the relay's measured key paths, invented values), so the oracle below is a JavaScript walk of the same file (`Fixtures.leafOracle`), not `VendorTree`.
+      Verify.check "Splits.cfbRatingsFor shows every leaf of the six files for both sides (77 rows: Elo 2, SRS 4, SP+ 27, FPI 12, CORE 9, WEPA 23, in that order), and each side's printed value equals the independent walk's for the same path, so a column can be neither swapped nor short"
+          (fun (homeJson: string, awayJson: string) ->
+              let g = game "2001" "Home U" "Away U" Sport.CFB
+              let sideOf (json: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": { "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": %s } }""" json
+              let o = overlayOf attached [ ev "2001" (sideOf (Fixtures.syntheticRatings "home")) (sideOf (Fixtures.syntheticRatings "away")) ]
+              match Splits.cfbRatingsFor o g with
+              | Splits.Ratings(src, files) ->
+                  let rows = [ for f in files do for sec in f.Sections do for r in sec.Rows -> f.Key + "." + r.Path, r ]
+                  let mine (pick: Splits.RatingRow -> string) = rows |> List.map (fun (path, r) -> path + "\t" + pick r) |> List.sort
+                  src = credit
+                  && (files |> List.map (fun f -> f.Key, f.Title, f.Sections |> List.sumBy (fun sec -> List.length sec.Rows)))
+                     = [ ("elo", "Elo", 2); ("srs", "SRS", 4); ("sp", "SP+", 27); ("fpi", "FPI", 12); ("core", "CORE", 9); ("wepa", "WEPA", 23) ]
+                  && mine (fun r -> r.Home) = (Fixtures.leafOracle homeJson |> Array.toList |> List.sort)
+                  && mine (fun r -> r.Away) = (Fixtures.leafOracle awayJson |> Array.toList |> List.sort)
+              | Splits.NoRatings -> false)
+          (Fixtures.syntheticRatings "home", Fixtures.syntheticRatings "away")
+          (Fixtures.syntheticRatings "away", Fixtures.syntheticRatings "home")
+
+      Verify.check "Splits.cfbRatingsFor pins the SP+ file's layout and three values by hand: the top-level values first (conference, ranking, rating, second order wins, sos), then the defense, defense havoc, offense and special teams objects, with a six-decimal number cut to three (-0.016544 is -0.017) and the vendor's null as `not sent`"
+          (fun (g: Desk.Game) ->
+              let sideOf (json: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "cfbd": { "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": %s } }""" json
+              let o = overlayOf attached [ ev "2001" (sideOf (Fixtures.syntheticRatings "home")) (sideOf (Fixtures.syntheticRatings "away")) ]
+              match Splits.cfbRatingsFor o g with
+              | Splits.Ratings(_, files) ->
+                  match files |> List.tryFind (fun f -> f.Key = "sp") with
+                  | Some sp ->
+                      let rowsOf (heading: string) = sp.Sections |> List.find (fun sec -> sec.Heading = heading) |> fun sec -> sec.Rows
+                      (sp.Sections |> List.map (fun sec -> sec.Heading)) = [ ""; "defense"; "defense · havoc"; "offense"; "special teams" ]
+                      && (rowsOf "" |> List.map (fun r -> r.Label)) = [ "conference"; "ranking"; "rating"; "second order wins"; "sos" ]
+                      && (rowsOf "defense · havoc" |> List.map (fun r -> r.Label, r.Home)) = [ ("db", "-0.88"); ("front seven", "-0.51"); ("total", "-0.017") ]
+                      && (rowsOf "" |> List.find (fun r -> r.Label = "sos")).Home = "not sent"
+                  | None -> false
+              | Splits.NoRatings -> false)
+          (game "2001" "Home U" "Away U" Sport.CFB)
+          (game "2001" "Home U" "Away U" Sport.CBB)
+
+      Verify.check "Splits.cfbRatingsFor names each absence in its own words: a side the vendor has no team for says `not in the vendor's ratings` on every row, a side with a team but no row in a file says `no row in this file`, and a file that neither side has a row in is kept, with no rows (SRS here)"
+          (fun (o: Cfb.Overlay) ->
+              match Splits.cfbRatingsFor o g2 with
+              | Splits.Ratings(_, files) ->
+                  let rowsOf (key: string) = files |> List.find (fun f -> f.Key = key) |> fun f -> f.Sections |> List.collect (fun sec -> sec.Rows)
+                  let all = files |> List.collect (fun f -> f.Sections |> List.collect (fun sec -> sec.Rows))
+                  List.length files = 6
+                  && all |> List.forall (fun r -> r.Home = "not in the vendor's ratings")
+                  && (rowsOf "srs" = [])
+                  && (rowsOf "elo" |> List.map (fun r -> r.Path, r.Away)) = [ ("conference", "Sun Belt"); ("elo", "1500") ]
+                  && (files |> List.find (fun f -> f.Key = "core") |> fun f -> f.Sections = [])
+              | Splits.NoRatings -> false)
+          ratings
+          (overlayOf attached [ ev "1002" (side (vals "1830" "18.4" "22" "12.6")) (side (vals "1500" "-10.0" "110" "-8.5")) ])
+
+      Verify.check "Splits.cfbRatingsFor says `no row in this file` for a side with a team and no row where the other side has one (g1's SRS is null for both, so the rows come from a board whose away side holds an SRS row)"
+          (fun (srsAway: string) ->
+              let withSrs = sprintf """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": { "elo": null, "srs": %s, "sp": null, "fpi": null, "core": null, "wepa": null } }""" srsAway
+              let noSrs = """{ "elo": 1, "spRating": 2, "spRank": 3, "fpi": 4, "conference": "Sun Belt", "ratings": { "elo": null, "srs": null, "sp": null, "fpi": null, "core": null, "wepa": null } }"""
+              let o = overlayOf attached [ ev "3001" (side noSrs) (side withSrs) ]
+              match Splits.cfbRatingsFor o (game "3001" "Charlotte" "Marshall" Sport.CFB) with
+              | Splits.Ratings(_, files) ->
+                  let srs = files |> List.find (fun f -> f.Key = "srs") |> fun f -> f.Sections |> List.collect (fun sec -> sec.Rows)
+                  (srs |> List.map (fun r -> r.Path, r.Home, r.Away))
+                  = [ ("conference", "no row in this file", "Sun Belt"); ("division", "no row in this file", "East"); ("ranking", "no row in this file", "12"); ("rating", "no row in this file", "-0.4") ]
+              | Splits.NoRatings -> false)
+          """{ "conference": "Sun Belt", "division": "East", "ranking": 12, "rating": -0.4 }"""
+          """{ "conference": "Sun Belt", "division": "East", "ranking": 12, "rating": -0.5 }"""
+
+      Verify.check "Splits.cfbRatingsFor says nothing where the headline block already says why or has nothing to add: no block, a block that attached nothing, a game the board does not list, a game of another sport, and a game whose two sides the vendor has no team for"
+          (fun (cases: (Cfb.Overlay * Desk.Game) list) -> cases |> List.forall (fun (o, g) -> Splits.cfbRatingsFor o g = Splits.NoRatings))
+          [ (Cfb.notServed, g1)
+            (ratingsBuilding, g1)
+            (ratings, gNotListed)
+            (ratings, gCbb)
+            (overlayOf attached [ ev "4001" (side "null") (side "null") ], game "4001" "A" "B" Sport.CFB) ]
+          [ (ratings, g1) ] ]
 
 let private collegeRows () =
     let cfbBody = Fixtures.collegeTable "cfb"
@@ -11595,14 +12356,15 @@ let private collegeRows () =
     let clashText (o: Clash.Outcome) = match o with Clash.Clash t -> Some t | _ -> None
     let noClash = Clash.NoClash "no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)"
     // a synthetic board in the relay's shape (field-relay-nba CONTRACTS.md, "The vendor's values"), as `cbbRows` builds one; the numbers are invented and say nothing about any team
-    let vals (conference: string) (rating: string) (rank: string) = sprintf """{ "conference": %s, "netRating": %s, "netRank": %s }""" conference rating rank
+    let vals (conference: string) (rating: string) (rank: string) = sprintf """{ "conference": %s, "netRating": %s, "netRank": %s, "adjusted": null }""" conference rating rank
     let side (poll: string) (cbbd: string) = sprintf """{ "name": "x", "abbr": "X", "score": 0, "teamId": "1", "curatedRank": %s, "cbbd": %s }""" poll cbbd
     let ev (id: string) (home: string) (away: string) = sprintf """{ "id": "espn:%s", "espnEventId": "%s", "sport": "cbb", "state": "pre", "home": %s, "away": %s }""" id id home away
     let attached = """"cbbd": { "ok": true, "season": 2027, "at": "2026-12-04T10:01:00.000Z", "source": "api.collegebasketballdata.com", "credit": "Data provided by CollegeBasketballData.com.", "sides": 6, "joined": 4 }"""
     let notAttached = """"cbbd": { "ok": false, "why": "ratings-429", "season": 2027 }"""
     let board (block: string) (games: string list) =
         sprintf """{ "sport": "cbb", "date": "2026-12-04", "games": [ %s ], "count": %d, "source": "espn-wc", %s, "ts": 1 }""" (String.concat ", " games) (List.length games) block
-    let overlayOf (block: string) (games: string list) = match Cbb.decode (board block games) with Ok o -> o | Error why -> failwith why
+    // As in the college football group: a board that does not decode is an overlay that says so, not an exception at construction
+    let overlayOf (block: string) (games: string list) = match Cbb.decode (board block games) with Ok o -> o | Error why -> { Cbb.notServed with Block = Cbb.NotAttached ("the test board did not decode: " + why) }
     // event 1: Duke ranked 3rd by the poll, the visitor unranked; event 2: the vendor has no team for the home side; event 3: the vendor has the teams but sent no rank and, for one, no conference
     let ratings =
         overlayOf attached
@@ -11611,7 +12373,7 @@ let private collegeRows () =
               ev "401911708" (side "99" (vals "\"ACC\"" "null" "null")) (side "12" (vals "null" "5.0" "null")) ]
     let ratingsNotAttached = overlayOf notAttached [ ev "401909569" (side "3" "null") (side "99" "null") ]
     let feedMatchup (college: College.Feed) (cbb: Cbb.Overlay) : StatsView.Matchup =
-        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; Standings = fun _ -> Splits.StandingsNotRead }
+        { Nfl = Nfl.NotRead; Soccer = Soccer.NotRead; College = college; Cbb = cbb; Cfb = Cfb.notServed; Fpl = Fpl.NotRead; TeamStats = Clash.NotRead; NbaLeaders = Milestones.SeasonNotRead; MlsMetrics = SoccerIntel.MlsNotRead; Standings = fun _ -> Splits.StandingsNotRead }
     let statRows (m: StatsView.Matchup) (g: Desk.Game) = fst (StatsView.collegeMatchup m g)
     let statNotes (m: StatsView.Matchup) (g: Desk.Game) = snd (StatsView.collegeMatchup m g)
     let labels (rows: Stats.Row list) = rows |> List.map Stats.rowLabel
@@ -11646,9 +12408,22 @@ let private collegeRows () =
           (false, "all.forEach(function(e){e.stats.reverse()})")
           (false, "all[0].stats.forEach(function(s){if(s.type==='streak')s.displayValue='W9'})")
 
-      Verify.check "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      Verify.check "College tables: a team ESPN says anything inconsistent about is a named refusal when alone, never a row of guesses, and one bad entry does not discard sibling teams (while CBB averages agreeing on an extra game still decode)"
           (fun (cases: (bool * string * string) list) ->
-              cases |> List.forall (fun (cbb, js, needle) -> match decode cbb (edit cbb js) with Error why -> why.Contains needle | Ok _ -> false))
+              let singleRefusal =
+                  cases |> List.forall (fun (cbb, js, needle) ->
+                      let solo = js + ";if(!o.children||!o.children.length)o.children=[{}];o.children=[{standings:{entries:[all[0]]}}]"
+                      let target = if js.Contains "o.children" || js.Contains "all[1]" then edit cbb js else edit cbb solo
+                      match decode cbb target with Error why -> why.Contains needle | Ok _ -> false)
+              let siblingSurvives =
+                  match decode true (edit true "all[0].stats.forEach(function(s){if(s.type==='avgpointsfor')s.value=s.value+5})") with
+                  | Ok rows -> List.length rows = 11
+                  | Error _ -> false
+              let commonCountOk =
+                  match decode true (edit true "var pf=1096,pa=838;all[0].stats.forEach(function(s){if(s.type==='total')s.displayValue='11-0';if(s.type==='wins')s.value=11;if(s.type==='losses')s.value=0;if(s.type==='pointsfor')s.value=pf;if(s.type==='pointsagainst')s.value=pa;if(s.type==='pointdifferential')s.value=pf-pa;if(s.type==='avgpointsfor')s.value=pf/12;if(s.type==='avgpointsagainst')s.value=pa/12})") with
+                  | Ok rows -> List.length rows = 12
+                  | Error _ -> false
+              singleRefusal && siblingSurvives && commonCountOk)
           [ (false, "all[0].stats=all[0].stats.filter(function(s){return s.type!=='total'})", "UTSA: missing stat of type \"total\"")
             (false, "var s=all[0].stats.filter(function(s){return s.type==='pointsfor'})[0];all[0].stats.push(JSON.parse(JSON.stringify(s)))", "UTSA: more than one stat of type \"pointsfor\"")
             (false, "all[0].stats.forEach(function(s){if(s.type==='total')s.displayValue='10-2-1'})", "UTSA: stat of type \"total\" is \"10-2-1\", not a W-L record")
@@ -12005,6 +12780,211 @@ let private seasonForecast () : Verify.Sealed list =
           true
           false ]
 
+let private soccerAnalyticsRows () : Verify.Sealed list =
+    let mlsJson =
+        """{"teams":[{"team_id":"1","team_name":"Inter Miami CF","matches_played":10,"secondAssistShare":0.32,"insideBoxShotShare":0.68,"counterAttacksPerGame":1.8,"shotBodyPartSplit":{"rightLeg":0.50,"leftLeg":0.30,"head":0.18,"other":0.02}},{"team_id":"2","team_name":"LAFC","matches_played":10,"secondAssistShare":0.25,"insideBoxShotShare":0.61,"counterAttacksPerGame":2.1,"shotBodyPartSplit":{"rightLeg":0.45,"leftLeg":0.35,"head":0.15,"other":0.05}}]}"""
+    let mlsGame : Desk.Game =
+        { Id = "mls-1"; Sport = Sport.MLS; League = "usa.1"; Day = None; Home = "Inter Miami CF"; Away = "LAFC"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = None; BsdEventId = Some "999"; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    let wcJson =
+        """{"groups":{"A":[{"team":"USA","played":3,"won":2,"drawn":1,"lost":0,"gd":3,"points":7},{"team":"Mexico","played":3,"won":1,"drawn":1,"lost":1,"gd":0,"points":4}]}}"""
+    let spJson =
+        """{"teams":[{"id":1,"notes":[{"info_message":"Saka on corners and pens"}]}]}"""
+    let fifaOk = """{"ok":true,"team":"USA","rank":14,"points":1680.5}"""
+    let fifaBad = """{"ok":false}"""
+    [ Verify.check "BSD shotmap fixture decodes all 41 shots with side stats and momentum"
+          (fun (json: string) ->
+              match SoccerMatch.decodeBsdShotmap json with
+              | Ok sm -> List.length sm.Shots = 41 && sm.Home.TotalShots.IsSome && not (List.isEmpty sm.Momentum)
+              | Error _ -> false)
+          (Fixtures.bsdShotmap ())
+          "{}"
+
+      Verify.check "BSD incidents fixture decodes chronological goals and substitutions"
+          (fun (json: string) ->
+              match SoccerMatch.decodeBsdIncidents json with
+              | Ok xs ->
+                  let mins = xs |> List.map SoccerMatch.incidentMinute
+                  not (List.isEmpty xs)
+                  && mins = List.sort mins
+                  && xs |> List.exists (function SoccerMatch.GoalEvent _ -> true | _ -> false)
+                  && xs |> List.exists (function SoccerMatch.SubEvent _ -> true | _ -> false)
+              | Error _ -> false)
+          (Fixtures.bsdIncidents ())
+          """{"incidents":[{"type":"goal"}]}"""
+
+      Verify.check "computeTeamAnalytics partitions Starters + Subs, Outcomes, and Situations to total shots"
+          (fun (shotJson: string, incJson: string) ->
+              match SoccerMatch.decodeBsdShotmap shotJson, SoccerMatch.decodeBsdIncidents incJson with
+              | Ok sm, Ok inc ->
+                  let h = SoccerMatch.computeTeamAnalytics true sm inc Map.empty
+                  let a = SoccerMatch.computeTeamAnalytics false sm inc Map.empty
+                  h.Shots > 0
+                  && a.Shots > 0
+                  && h.Starters.Shots + h.Subs.Shots = h.Shots
+                  && a.Starters.Shots + a.Subs.Shots = a.Shots
+                  && (h.Outcomes |> List.sumBy (fun o -> o.Count)) = h.Shots
+                  && (h.Situations |> List.sumBy (fun s -> s.Shots)) = h.Shots
+              | _ -> false)
+          (Fixtures.bsdShotmap (), Fixtures.bsdIncidents ())
+          ("{}", """{"incidents":[]}""")
+
+      Verify.check "flowRunsSummary detects unopposed 3+ shot runs in the BSD fixture"
+          (fun (shotJson: string) ->
+              match SoccerMatch.decodeBsdShotmap shotJson with
+              | Ok sm -> not (List.isEmpty (SoccerMatch.flowRunsSummary "Augsburg" "Bayern" sm.Shots))
+              | Error _ -> false)
+          (Fixtures.bsdShotmap ())
+          "{}"
+
+      Verify.check "MLS metrics decoder and mlsProfileFor produce Splits for MLS and NotApplicable for EPL"
+          (fun (json: string, sport: Sport) ->
+              match SoccerIntel.decodeMlsMetrics json with
+              | Ok xs ->
+                  let g = { mlsGame with Sport = sport }
+                  match SoccerIntel.mlsProfileFor (SoccerIntel.MlsAnswered(Ok xs)) g with
+                  | Splits.Splits(_, rows) -> List.length rows = 4
+                  | _ -> false
+              | Error _ -> false)
+          (mlsJson, Sport.MLS)
+          (mlsJson, Sport.EPL)
+
+      Verify.check "SoccerIntel set-piece, group standings, and FIFA ranking decoders accept valid payloads and reject ok:false"
+          (fun (sp: string, wc: string, fifa: string) ->
+              match SoccerIntel.decodeSetPieceNotes sp, SoccerIntel.decodeGroupStandings wc, SoccerIntel.decodeFifaRanking fifa with
+              | Ok sps, Ok grp, Ok r -> List.length sps = 1 && List.length grp = 2 && r.Rank = 14
+              | _ -> false)
+          (spJson, wcJson, fifaOk)
+          (spJson, wcJson, fifaBad)
+
+      Verify.check "LiveFeed.decodeWinProbs and Desk.formatLiveWinProb decode three-way soccer WP and ignore missing winProb"
+          (fun (json: string) ->
+              let entries = LiveFeed.decodeWinProbs json
+              let g = { mlsGame with Sport = Sport.SerieA; Home = "Atalanta"; Away = "Genoa"; EspnEventId = Some "401875032" }
+              match LiveFeed.winProbFor entries g with
+              | Some wp ->
+                  let txt = Desk.formatLiveWinProb g wp.HomeWin wp.Draw wp.AwayWin
+                  txt.Contains "Atalanta 97%" && txt.Contains "draw 3%"
+              | None -> false)
+          """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":{"homeWin":0.97,"draw":0.03,"awayWin":0.0}}]}"""
+          """{"games":[{"espnEventId":"401875032","home":{"name":"Atalanta"},"away":{"name":"Genoa"},"winProb":null}]}"""
+
+      Verify.check "Own goals (gtype: own) are excluded from TopShooters/ByUnit and decodeBsdLineupRoster resolves live names & positions"
+          (fun (shotJson: string, lineupJson: string) ->
+              match SoccerMatch.decodeBsdShotmap shotJson, SoccerMatch.decodeBsdLineupRoster lineupJson with
+              | Ok sm, Ok roster ->
+                  let h = SoccerMatch.computeTeamAnalytics true sm [] roster
+                  let a = SoccerMatch.computeTeamAnalytics false sm [] roster
+                  (h.TopShooters |> List.exists (fun r -> r.Name = "A. Kinský") |> not)
+                  && (a.TopShooters |> List.exists (fun r -> r.Name = "B. Johnson"))
+                  && (a.ByUnit |> List.exists (fun u -> u.Unit = "F"))
+              | _ -> false)
+          ("""{"shotmap":[{"min":10,"home":true,"type":"goal","gtype":"own","xg":0.8,"player_id":734},{"min":20,"home":false,"type":"miss","xg":0.15,"player_id":30733}]}""",
+           """{"lineups":{"home":{"players":[{"id":6191,"short_name":"O. McBurnie","position":"F"}],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"},{"id":30733,"short_name":"B. Johnson","position":"F"}],"substitutes":[]}}}""")
+          ("""{"shotmap":[{"min":10,"home":true,"type":"goal","xg":0.8,"player_id":734}]}""",
+           """{"lineups":{"home":{"players":[],"substitutes":[]},"away":{"players":[{"id":734,"short_name":"A. Kinský","position":"G"}],"substitutes":[]}}}""")
+
+      Verify.check "decodeBsdMetadata and hexKitColor extract confirmed match-day kit colors (real:true) and ignore unconfirmed defaults"
+          (fun (metaJson: string) ->
+              match SoccerMatch.decodeBsdMetadata metaJson with
+              | Ok m ->
+                  SoccerMatch.hexKitColor m.HomePlayer = Some "#ba3733"
+                  && SoccerMatch.hexKitColor m.AwayPlayer = None
+                  && List.length m.FunFacts = 1
+              | Error _ -> false)
+          """{"event_id":642951,"jerseys":{"home":{"player":{"base":"BA3733","sleeve":"ffffff","number":"ffffff","type":"color","real":true},"GK":null},"away":{"player":{"base":"0066b2","real":false},"GK":null}},"funfacts":[{"sentence":"First meeting since 2017."}]}"""
+          """{"event_id":642951,"jerseys":{"home":{"player":{"base":"BA3733","real":false},"GK":null},"away":{"player":{"base":"0066b2","real":true},"GK":null}},"funfacts":[]}""" ]
+
+// ---------------------------------------------------------------------------
+// Brief age (A5 of the finality CC-CMD). A live brief is labelled "as of" only when
+// it is older than the next cron tick: the quarter-hour mark that opens its
+// `updated_at`, plus 15 minutes, plus 4 minutes of slack (measured: the 32 live rows
+// last written since 2026-12-17 21:17Z all landed 1 to 3 minutes after a mark).
+// Every instant below is a literal; the rule takes `now` as an argument.
+// ---------------------------------------------------------------------------
+
+let private briefAge () : Verify.Sealed list =
+    // Written 00:17:00 UTC, so its mark is 00:15 and the label opens after 00:34:00.
+    let written = Some "2026-12-18 00:17:00"
+    let labelled (now: string) (kind: string option) (stamp: string option) =
+        (BriefAge.asOfText (at now) kind stamp).IsSome
+    let afterwards = "2027-01-01T00:00:00Z"
+    [ Verify.check "a live brief is labelled once now is later than the next tick plus its slack"
+          (fun now -> labelled now (Some "game_live") written)
+          "2026-12-18T00:34:01Z"
+          "2026-12-18T00:33:59Z"
+
+      // Strictly later: at the threshold itself the next tick's write may still be coming.
+      Verify.check "at the threshold itself the brief is not yet late"
+          (fun now -> not (labelled now (Some "game_live") written))
+          "2026-12-18T00:34:00Z"
+          "2026-12-18T00:34:01Z"
+
+      // The window opens from the tick MARK, not from the write time. An age rule
+      // (older than 19 minutes) would put this write's threshold at 00:33:59 and
+      // pass the first of these two; a write 3:59 after a mark shares its mark's window.
+      Verify.check "a write 3 minutes 59 seconds after a tick mark shares that mark's window"
+          (fun stamp -> not (labelled "2026-12-18T00:33:59Z" (Some "game_live") (Some stamp)))
+          "2026-12-18 00:18:59"
+          "2026-12-18 00:14:59"
+
+      Verify.check "a write exactly on a tick mark opens its own window, not the previous one"
+          (fun stamp -> not (labelled "2026-12-18T00:33:59Z" (Some "game_live") (Some stamp)))
+          "2026-12-18 00:15:00"
+          "2026-12-18 00:14:59"
+
+      Verify.check "the window crosses midnight and the new year"
+          (fun now -> labelled now (Some "game_live") (Some "2026-12-31 23:50:00"))
+          "2027-01-01T00:04:01Z"
+          "2027-01-01T00:03:59Z"
+
+      Verify.check "only a game_live brief is ever labelled"
+          (fun kind -> not (labelled afterwards kind written))
+          (Some "game_recap")
+          (Some "game_live")
+
+      Verify.check "a brief with no type is never labelled"
+          (fun kind -> not (labelled afterwards kind written))
+          None
+          (Some "game_live")
+
+      Verify.check "a live brief with no updated_at gets no label, because there is no time to say"
+          (fun stamp -> not (labelled afterwards (Some "game_live") stamp))
+          None
+          written
+
+      Verify.check "an impossible date is no time at all"
+          (fun stamp -> not (labelled afterwards (Some "game_live") (Some stamp)))
+          "2026-02-30 00:17:00"
+          "2026-12-18 00:17:00"
+
+      Verify.check "an ISO string is not the relay's shape and is refused"
+          (fun stamp -> not (labelled afterwards (Some "game_live") (Some stamp)))
+          "2026-12-18T00:17:00Z"
+          "2026-12-18 00:17:00"
+
+      Verify.check "the relay's stamp is read as UTC"
+          (fun stamp ->
+              BriefAge.parseStamp stamp
+              |> Option.map (fun d -> d.ToUnixTimeMilliseconds()) = Some 1797553020000L)
+          "2026-12-18 00:17:00"
+          "2026-12-18 05:17:00"
+
+      // 01:17 UTC in December is 20:17 ET. A fixed UTC-4 reads it as 9:17 PM.
+      Verify.check "the label reads in ET: winter is UTC-5"
+          (fun stamp -> BriefAge.asOfText (at afterwards) (Some "game_live") (Some stamp) = Some "as of 8:17 PM ET")
+          "2026-12-18 01:17:00"
+          "2026-12-18 00:17:00"
+
+      // 00:17 UTC in July is 20:17 ET. A fixed UTC-5 reads it as 7:17 PM.
+      Verify.check "the label reads in ET: summer is UTC-4"
+          (fun stamp -> BriefAge.asOfText (at afterwards) (Some "game_live") (Some stamp) = Some "as of 8:17 PM ET")
+          "2026-07-18 00:17:00"
+          "2026-12-18 00:17:00" ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -12030,6 +13010,12 @@ let groups () : (string * Verify.Sealed list) list =
       "College football vendor values", cfbRows ()
       "EFL listings overlay", eflListingsRows ()
       "Sport-aware broadcast classification (owner ruling 2026-12-01, section 5)", sportAwareBroadcastRows ()
+      "EFL listings: a highlight show is not a match airing", eflHighlightRows ()
+      "EFL listings: the relay's spelling of Crystal Palace", eflPalaceAliasRows ()
+      "Pick order: Field's Pick, Scout's Pick, Deep Cuts (owner 2026-12-17)", pickOrderRows ()
+      "Picks reconstructed for a past day (owner 2026-12-18)", picksReconstructRows ()
+      "Pick tiers and saved picks (owner 2026-12-18)", pickTierRows ()
+      "Archive census per sport (owner 2026-12-18)", picksCensusRows ()
       "EFL join census", eflCensusRows ()
       "Table stakes", tableStakesRows ()
       "Matchup splits", splitsRows ()
@@ -12044,6 +13030,7 @@ let groups () : (string * Verify.Sealed list) list =
       "Soccer goals per game and the domestic league tabs", soccerGoalsRows ()
       "Scout Gate C for the soccer leagues", soccerClashRows ()
       "Soccer rows on the Stats tab's scouting card", soccerStatsRows ()
+      "Soccer match & league analytics (ESPN-free)", soccerAnalyticsRows ()
       "College football and basketball (tables, Dossier blocks, Gate C, Stats card)", collegeRows ()
       "The Edition", editionRows ()
       "Team colours", teamTints ()
@@ -12072,7 +13059,96 @@ let groups () : (string * Verify.Sealed list) list =
       "Broadcast routing and arbitrage", broadcastRouting ()
       "Post-game debriefs", postGameDebriefs ()
       "Named-condition live attention", namedAttention ()
-      "Cross-sport depth and editorial signals", crossSportAndEditorial () ]
+      "Cross-sport depth and editorial signals", crossSportAndEditorial ()
+      "Basketball additions (NBA Stats, ESPN summary boxscore/linescores/officials, NBA season leaders)",
+      (let nbaGame : Desk.Game =
+          { Id = "nba-1"; Sport = Sport.NBA; League = "NBA"; Day = None; Home = "Boston Celtics"; Away = "Los Angeles Lakers"
+            HomeScore = None; AwayScore = None; Venue = Some "TD Garden"; Streams = None; Note = None; LocalNote = None
+            Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+            DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+            EspnEventId = Some "401937103"; BsdEventId = None; FinalizedAt = None; HomeTeamId = Some "2"; AwayTeamId = Some "13" }
+       let summaryJson =
+          """{"header":{"competitions":[{"competitors":[{"homeAway":"home","team":{"id":"2","displayName":"Boston Celtics"},"linescores":[{"displayValue":"30"},{"displayValue":"28"},{"displayValue":"25"},{"displayValue":"31"}]},{"homeAway":"away","team":{"id":"13","displayName":"Los Angeles Lakers"},"linescores":[{"displayValue":"24"},{"displayValue":"32"},{"displayValue":"22"},{"displayValue":"29"}]}]}]},"boxscore":{"players":[{"team":{"id":"2","abbreviation":"BOS"},"statistics":[{"names":["MIN","PTS","FG","3PT","FT","REB","AST","+/-"],"athletes":[{"athlete":{"displayName":"Jayson Tatum"},"didNotPlay":false,"stats":["38","34","12-22","5-10","5-5","9","6","+11"]},{"athlete":{"displayName":"Bench DNP"},"didNotPlay":true,"stats":["0","99","0-0","0-0","0-0","0","0","0"]}]}]},{"team":{"id":"13","abbreviation":"LAL"},"statistics":[{"names":["MIN","PTS","FG","3PT","FT","REB","AST","+/-"],"athletes":[{"athlete":{"displayName":"Luka Doncic"},"didNotPlay":false,"stats":["39","36","13-24","4-11","6-6","8","10","-7"]}]}]}]},"gameInfo":{"officials":[{"fullName":"Jacyn Goble"},{"fullName":"Karl Lane"}]}}"""
+       let seasonFeed = Milestones.seasonPlayersOf (Ok (Fixtures.nbaLeadersSeason ()))
+       let standingsFeed = Clash.ofBodies (Ok (Fixtures.standingsNba ())) (Error "not needed")
+       let clashVal =
+          match standingsFeed with
+          | Clash.Answered(nbaPart, _) -> Clash.Answered(nbaPart, Clash.Failed "not needed")
+          | Clash.NotRead -> Clash.NotRead
+       let matchupVal : StatsView.Matchup =
+          { StatsView.noMatchup with TeamStats = clashVal; NbaLeaders = seasonFeed }
+       [ Verify.check "EspnSummary.leagueOf maps Sport.NBA and Sport.WNBA to their ESPN basketball slugs"
+             (fun (s: Sport, want: string option) -> EspnSummary.leagueOf s = want)
+             (Sport.NBA, Some "basketball/nba")
+             (Sport.NBA, None)
+         Verify.check "EspnSummary.leagueOf maps Sport.WNBA"
+             (fun (s: Sport, want: string option) -> EspnSummary.leagueOf s = want)
+             (Sport.WNBA, Some "basketball/wnba")
+             (Sport.WNBA, None)
+         Verify.check "EspnSummary.ofBody decodes linescores, boxscore leaders (excluding didNotPlay), and officials when present"
+             (fun (body: string) ->
+                 match EspnSummary.ofBody body with
+                 | Ok s ->
+                     s.Linescores = Some { Home = [ "30"; "28"; "25"; "31" ]; Away = [ "24"; "32"; "22"; "29" ] }
+                     && s.Officials = [ "Jacyn Goble"; "Karl Lane" ]
+                     && (match s.Leaders with
+                         | Some bl ->
+                             (bl.Home |> List.map (fun p -> p.Name)) = [ "Jayson Tatum" ]
+                             && (bl.Away |> List.map (fun p -> p.Name)) = [ "Luka Doncic" ]
+                         | None -> false)
+                 | Error _ -> false)
+             summaryJson
+             """{"header":{"competitions":[{"competitors":[{"homeAway":"home","team":{"id":"2","displayName":"Boston Celtics"}},{"homeAway":"away","team":{"id":"13","displayName":"Los Angeles Lakers"}}]}]}}"""
+         Verify.check "StatsView.nbaMatchup emits Record, PPG, and NBA.com Scoring/Rebounding/Assists leaders for NBA games and nothing for other sports"
+             (fun (g: Desk.Game) ->
+                 let rows, notes = StatsView.nbaMatchup matchupVal g
+                 let labels = rows |> List.map Stats.rowLabel
+                 notes = []
+                 && List.contains "RECORD" labels
+                 && List.contains "SCORING LEADER" labels
+                 && rows |> List.exists (fun r -> Stats.rowLabel r = "SCORING LEADER" && Stats.rowSource r = Some "NBA.com"))
+             nbaGame
+             { nbaGame with Sport = Sport.NHL }
+         Verify.check "Splits.nbaLeadersFor formats per-game leaders from the real leagueLeaders season capture with NBA.com attribution"
+             (fun (feed: Milestones.SeasonFeed) ->
+                 match Splits.nbaLeadersFor feed Sport.NBA "Boston Celtics" "Los Angeles Lakers" with
+                 | Splits.Splits("NBA.com", rows) ->
+                     rows |> List.exists (fun r -> r.Label = "Scoring leader" && r.Away.Contains "Luka Don")
+                 | _ -> false)
+             seasonFeed
+             Milestones.SeasonNotRead
+         Verify.check "Gio.fromString decodes field.gio.v1 strictly and refuses unknown provenance or schema"
+             (fun (raw: string) ->
+                 match Gio.fromString raw with
+                 | Ok g -> g.Schema = "field.gio.v1" && g.ArchiveId = Some "NBA_2026-12-13_e401910098" && g.Provenance.Context = Gio.SourceOk
+                 | Error _ -> false)
+             """{"schema":"field.gio.v1","id":"espn:401910098","archiveId":"NBA_2026-12-13_e401910098","espnEventId":"401910098","sport":"nba","league":"NBA","state":"final","venue":{"name":"Barclays Center","city":"Brooklyn","state":"NY","indoor":true},"broadcast":{"streams":[],"hasOta":false},"competitors":{"away":{"name":"Boston Celtics","abbr":"BOS","score":115},"home":{"name":"Brooklyn Nets","abbr":"BKN","score":105}},"market":{"provider":"DraftKings","details":"BOS -7.5","overUnder":213.5,"impliedWinProb":{"away":0.729,"home":0.271,"draw":null}},"context":{"brief":null,"seasonSeriesSummary":null},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"ok","summary":"ok"}}}"""
+             """{"schema":"field.gio.v2","id":"espn:401910098","sport":"nba","league":"NBA","state":"final","venue":{},"broadcast":{"hasOta":false},"competitors":{"away":{},"home":{}},"context":{},"provenance":{"assembledAt":"2026-12-14T18:36:00Z","sources":{"slate":"ok","context":"bogus","summary":"ok"}}}"""
+         Verify.check "SoccerMatch.intervalBreakdown separates 45+' and 90+' stoppage from regulation and buckets first 5' and last 5' per half"
+             (fun (shots: SoccerMatch.Shot list) ->
+                 let res = SoccerMatch.intervalBreakdown shots []
+                 let findRow lbl rows = rows |> List.tryFind (fun (r: SoccerMatch.IntervalRow) -> r.Label = lbl)
+                 match findRow "45+'" res.FifteenMin,
+                       findRow "1H Last 5' (41–45')" res.Specialized,
+                       findRow "1H First 5' (1–5')" res.Specialized,
+                       findRow "2H First 5' (46–50')" res.Specialized,
+                       findRow "2H Last 5' (86–90')" res.Specialized,
+                       findRow "2H Stoppage (90+')" res.Specialized with
+                 | Some s45, Some l1, Some f1, Some f2, Some l2, Some s90 ->
+                     s45.HomeGoals = 1
+                     && l1.HomeShots = 0
+                     && f1.HomeShots = 1
+                     && f2.AwayShots = 1
+                     && l2.HomeShots = 1
+                     && s90.AwayGoals = 1
+                 | _ -> false)
+             [ { Minute = 3; Added = 0; IsHome = true; Xg = 0.2; Xgot = None; Outcome = SoccerMatch.Saved; X = 90.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 45; Added = 2; IsHome = true; Xg = 0.4; Xgot = None; Outcome = SoccerMatch.Goal; X = 92.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 48; Added = 0; IsHome = false; Xg = 0.1; Xgot = None; Outcome = SoccerMatch.Missed; X = 12.0; Y = 45.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 88; Added = 0; IsHome = true; Xg = 0.15; Xgot = None; Outcome = SoccerMatch.Saved; X = 88.0; Y = 52.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
+               { Minute = 90; Added = 3; IsHome = false; Xg = 0.5; Xgot = None; Outcome = SoccerMatch.Goal; X = 10.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None } ]
+             [] ])
+      "Brief age", briefAge () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

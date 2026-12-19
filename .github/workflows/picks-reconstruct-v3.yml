@@ -1,0 +1,59 @@
+# Reconstructs past days' picks a THIRD way: the same computation as v1 over the relay's archive AFTER the relay's streams backfill (field-relay-nba docs/CC-CMD-2026-12-18-archive-streams-gap.md; this is task D of
+# docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md), written to outbox/picks/reconstructed-v3/<day>.json beside v1, v2 and the recorded picks, over none of them (first write wins, so run this
+# AFTER the relay's backfill is finished: a day written early keeps the archive as it was then). Then picks-v3-compare reports what the backfill changed. Dispatch only; outbox/** is in verify's paths-ignore.
+name: picks-reconstruct-v3
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'first day, YYYY-MM-DD'
+        required: true
+      to:
+        description: 'last day, YYYY-MM-DD (days not before today in ET are skipped)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool restore
+      - run: npm ci --ignore-scripts
+      - name: The scripts' own logic, before they measure anything
+        run: |
+          node scripts/picks-reconstruct.mjs --self-test
+          node scripts/archive-streams-ledger.mjs --self-test
+          node scripts/picks-v3-compare.mjs --self-test
+          node scripts/mutate-picks-v3.mjs
+      - name: Build (the reconstruction runs the compiled page code)
+        run: dotnet fable src/Tonight.fsproj --outDir build
+      - name: Reconstruct (v3)
+        id: rebuild
+        continue-on-error: true
+        env:
+          IN_FROM: ${{ github.event.inputs.from }}
+          IN_TO: ${{ github.event.inputs.to }}
+        run: node scripts/picks-reconstruct.mjs --from "$IN_FROM" --to "$IN_TO" --out outbox/picks/reconstructed-v3 --method v3 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Compare with what the page used before
+        if: always()
+        run: node scripts/picks-v3-compare.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "picks: past days' picks over the archive after the relay's streams backfill (v3), beside v1 and v2" "" "outbox/picks-v3-compare-latest.json" "outbox/picks/reconstructed-v3/20*.json"
+      - name: The result decides the job
+        if: steps.rebuild.outcome == 'failure'
+        run: |
+          echo "picks-reconstruct-v3 had failed days: see the step summary"
+          exit 1

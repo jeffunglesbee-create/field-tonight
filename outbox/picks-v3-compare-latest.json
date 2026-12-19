@@ -1,0 +1,116 @@
+{
+ "generated_at": "2026-12-19T02:34:08.945Z",
+ "coverage": "231 of 231 v3 day(s) compared with the record the page used before (v2 where one exists, else v1); 0 had no earlier record; ledger 4 apply artifact(s), 800 filled row(s)",
+ "summary": {
+  "days": 231,
+  "daysWithGamesGained": 130,
+  "gamesGained": 800,
+  "scoutPickChanged": 8,
+  "scoutHeldToChosen": 3,
+  "scoutChosenToHeld": 0,
+  "daysWithADeepWindowChanged": 9,
+  "fieldPickChanged": 0,
+  "changedWithNoGameGained": 0
+ },
+ "changedDays": [
+  {
+   "day": "2026-05-07",
+   "gained": 4,
+   "scoutBefore": "held-on-broadcast",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-05-29",
+   "gained": 1,
+   "scoutBefore": "held-on-broadcast",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 0,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-05-31",
+   "gained": 15,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 0,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-06-06",
+   "gained": 7,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": false,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-07-03",
+   "gained": 18,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-08-07",
+   "gained": 22,
+   "scoutBefore": "held-on-broadcast",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 2,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-08-08",
+   "gained": 9,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 3,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-09-15",
+   "gained": 2,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-10-14",
+   "gained": 10,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": true,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-11-06",
+   "gained": 2,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": false,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  },
+  {
+   "day": "2026-11-27",
+   "gained": 9,
+   "scoutBefore": "chosen",
+   "scoutAfter": "chosen",
+   "scoutIdChanged": false,
+   "deepWindowsChanged": 1,
+   "fieldChanged": false
+  }
+ ]
+}

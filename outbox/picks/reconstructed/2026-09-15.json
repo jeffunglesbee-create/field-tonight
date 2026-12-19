@@ -1,0 +1,78 @@
+{
+ "day": "2026-09-15",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-09-15T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:42.486Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-09-15_e401914283",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes",
+   "Gate E — coin-flip market"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-09-15_e401914268",
+   "EFL Cup_2026-09-15_e401914257"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "EFL Cup_2026-09-15_e401914268",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "EFL Cup_2026-09-15_e401914257"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 33,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

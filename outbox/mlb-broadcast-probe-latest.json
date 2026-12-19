@@ -1,0 +1,826 @@
+{
+ "coverage": "3 date(s): 2026-07-04, 2026-06-20, 2026-08-10; one statsapi call and one relay call per date",
+ "days": [
+  {
+   "day": "2026-07-04",
+   "statsapiStatus": 200,
+   "archiveStatus": 200,
+   "statsapiGames": 15,
+   "archiveMlbGames": 15,
+   "matched": 15,
+   "statsapiOnly": 0,
+   "archiveOnly": 0,
+   "matchedWhereArchiveStreamsNull": 15,
+   "ofThose_statsapiHasATvBroadcast": 15,
+   "sample": [
+    {
+     "statsapi": "Pittsburgh Pirates @ Washington Nationals",
+     "statsapiBroadcasts": [
+      {
+       "name": "SportsNet Pittsburgh",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Nationals.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WJFK 106.7 The Fan",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Sports Radio 93.7 KDKA The Fan",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      }
+     ],
+     "archive": "Pirates @ Nationals",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Minnesota Twins @ New York Yankees",
+     "statsapiBroadcasts": [
+      {
+       "name": "Twins.TV Presented by Progressive",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "YES",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "TIBN",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WCCO 830",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WFAN 660/101.9 FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "The Wolf 102.9 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Audacy App",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WADO 1280",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Twins @ Yankees",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Detroit Tigers @ Texas Rangers",
+     "statsapiBroadcasts": [
+      {
+       "name": "Rangers Sports Network, presented by Progressive",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Detroit SportsNet",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WXYT 97.1 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "105.3 The Fan",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "KFLC 1270",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Tigers @ Rangers",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Toronto Blue Jays @ Seattle Mariners",
+     "statsapiBroadcasts": [
+      {
+       "name": "Sportsnet",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Mariners.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Seattle Sports (710 AM)",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "SN590 THE FAN",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "TVA Sports",
+       "type": "TV",
+       "isNational": false,
+       "language": "fr"
+      },
+      {
+       "name": "Mariners ES Radio",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Blue Jays @ Mariners",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Baltimore Orioles @ Cincinnati Reds",
+     "statsapiBroadcasts": [
+      {
+       "name": "MASN",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Reds.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WLW 700",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "98 Rock 97.9 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WBAL 1090 AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      }
+     ],
+     "archive": "Orioles @ Reds",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Tampa Bay Rays @ Houston Astros",
+     "statsapiBroadcasts": [
+      {
+       "name": "Space City Home Network",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Rays.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "KBME 790 AM/94.5 FM HD-2",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WDAE 95.7 FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WQBN/1300AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "KLTN-TUDN 102.9 FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Rays @ Astros",
+     "archiveStreams": null
+    }
+   ],
+   "unmatchedStatsapi": [],
+   "unmatchedArchive": []
+  },
+  {
+   "day": "2026-06-20",
+   "statsapiStatus": 200,
+   "archiveStatus": 200,
+   "statsapiGames": 14,
+   "archiveMlbGames": 7,
+   "matched": 7,
+   "statsapiOnly": 7,
+   "archiveOnly": 0,
+   "matchedWhereArchiveStreamsNull": 7,
+   "ofThose_statsapiHasATvBroadcast": 7,
+   "sample": [
+    {
+     "statsapi": "Chicago White Sox @ Detroit Tigers",
+     "statsapiBroadcasts": [
+      {
+       "name": "Chicago Sports Network",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Detroit SportsNet",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "ESPN Chicago WMVP 1000 AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WXYT 97.1 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "LaZ WDTW 1310AM/107.9FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "White Sox @ Tigers",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Cincinnati Reds @ New York Yankees",
+     "statsapiBroadcasts": [
+      {
+       "name": "YES",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Reds.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WFAN 660/101.9 FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WLW 700",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WADO 1280",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Reds @ Yankees",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Toronto Blue Jays @ Chicago Cubs",
+     "statsapiBroadcasts": [
+      {
+       "name": "104.3 The Score",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Marquee Sports Network",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Sportsnet",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "TVA Sports",
+       "type": "TV",
+       "isNational": false,
+       "language": "fr"
+      },
+      {
+       "name": "SN590 THE FAN",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "TUDN",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "WPPN 106.7 / TUDN",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Blue Jays @ Cubs",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "San Diego Padres @ Texas Rangers",
+     "statsapiBroadcasts": [
+      {
+       "name": "Padres.TV Presented by UC San Diego Health",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Rangers Sports Network, presented by Progressive",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "105.3 The Fan",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "KWFN 97.3",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "XEMO 860",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "KFLC 1270",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Padres @ Rangers",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "Washington Nationals @ Tampa Bay Rays",
+     "statsapiBroadcasts": [
+      {
+       "name": "Nationals.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Rays.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WDAE 95.7 FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WJFK 106.7 The Fan",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WQBN/1300AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Nationals @ Rays",
+     "archiveStreams": null
+    },
+    {
+     "statsapi": "San Francisco Giants @ Miami Marlins",
+     "statsapiBroadcasts": [
+      {
+       "name": "KNBR 680",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "NBCS BA",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Marlins.TV presented by Werner, Hoffman, Greig & Garcia",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WQAM 104.3",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "1510 AM - KSFN",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "WAQI 710",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Giants @ Marlins",
+     "archiveStreams": null
+    }
+   ],
+   "unmatchedStatsapi": [
+    "Cleveland Guardians @ Houston Astros",
+    "New York Mets @ Philadelphia Phillies",
+    "Pittsburgh Pirates @ Colorado Rockies",
+    "Los Angeles Angels @ Athletics"
+   ],
+   "unmatchedArchive": []
+  },
+  {
+   "day": "2026-08-10",
+   "statsapiStatus": 200,
+   "archiveStatus": 200,
+   "statsapiGames": 10,
+   "archiveMlbGames": 10,
+   "matched": 10,
+   "statsapiOnly": 0,
+   "archiveOnly": 0,
+   "matchedWhereArchiveStreamsNull": 0,
+   "ofThose_statsapiHasATvBroadcast": 0,
+   "sample": [
+    {
+     "statsapi": "Boston Red Sox @ Toronto Blue Jays",
+     "statsapiBroadcasts": [
+      {
+       "name": "NESN",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Sportsnet",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "SN590 THE FAN",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WEEI 93.7",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WCCM 1490 AM (SP)",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "WESX 1230 AM (SP)",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Red Sox @ Blue Jays",
+     "archiveStreams": "MLB.TV, Sportsnet, NESN"
+    },
+    {
+     "statsapi": "New York Mets @ Atlanta Braves",
+     "statsapiBroadcasts": [
+      {
+       "name": "SNY",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "680 AM/93.7 FM The Fan",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "BravesVision",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Audacy Mets Radio WHSQ 880AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "La Mejor 1600/1460/1130 AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "Audacy App 92.3 HD2",
+       "type": "FM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Mets @ Braves",
+     "archiveStreams": "MLB.TV, BravesVision, SNY"
+    },
+    {
+     "statsapi": "Baltimore Orioles @ Minnesota Twins",
+     "statsapiBroadcasts": [
+      {
+       "name": "Twins.TV Presented by Progressive",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "MASN",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "TIBN",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WCCO 830",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "98 Rock 97.9 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "The Wolf 102.9 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Audacy App",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "WBAL 1090 AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      }
+     ],
+     "archive": "Orioles @ Twins",
+     "archiveStreams": "MLB.TV, Twins.TV, MASN"
+    },
+    {
+     "statsapi": "Philadelphia Phillies @ St. Louis Cardinals",
+     "statsapiBroadcasts": [
+      {
+       "name": "FS1 / FOX ONE",
+       "type": "TV",
+       "isNational": true,
+       "language": "en"
+      },
+      {
+       "name": "Cardinals.TV Presented by bet365",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "NBCSP",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "FS1 / FOX ONE",
+       "type": "TV",
+       "isNational": true,
+       "language": "en"
+      },
+      {
+       "name": "KMOX 1120 AM/104.1 FM",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "94 WIP",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "iHeart App",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "WIJR AM 880 (En Espanol)",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Phillies @ Cardinals",
+     "archiveStreams": "MLB.TV, FS1, Cardinals.TV, NBC Sports Phil"
+    },
+    {
+     "statsapi": "Texas Rangers @ Los Angeles Angels",
+     "statsapiBroadcasts": [
+      {
+       "name": "KLAA 830",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Rangers Sports Network, presented by Progressive",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "ABTV, presented by Pechanga Resort Casino",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "KWKW 1330",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      },
+      {
+       "name": "105.3 The Fan",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "KFLC 1270",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Rangers @ Angels",
+     "archiveStreams": "MLB.TV, Rangers Sports Network, Angels.TV"
+    },
+    {
+     "statsapi": "Colorado Rockies @ Arizona Diamondbacks",
+     "statsapiBroadcasts": [
+      {
+       "name": "Arizona Sports 98.7 FM",
+       "type": "FM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "DBACKS.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "Rockies.TV",
+       "type": "TV",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "KOA 850 AM/94.1 FM ",
+       "type": "AM",
+       "isNational": false,
+       "language": "en"
+      },
+      {
+       "name": "La Campesina 101.9 FM & 860 AM",
+       "type": "AM",
+       "isNational": false,
+       "language": "es"
+      }
+     ],
+     "archive": "Rockies @ Diamondbacks",
+     "archiveStreams": "MLB.TV, DBACKS.TV, Rockies.TV"
+    }
+   ],
+   "unmatchedStatsapi": [],
+   "unmatchedArchive": []
+  }
+ ]
+}

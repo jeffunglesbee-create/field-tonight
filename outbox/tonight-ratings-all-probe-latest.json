@@ -1,0 +1,197 @@
+{
+ "probedAt": "2026-12-13T00:05:38.075Z",
+ "today": "2026-12-12",
+ "days": [
+  "2026-12-13",
+  "2026-12-12",
+  "2026-12-11",
+  "2026-12-10",
+  "2026-12-09",
+  "2026-12-08",
+  "2026-12-07",
+  "2026-12-06",
+  "2026-12-05",
+  "2026-12-04",
+  "2026-12-03",
+  "2026-12-02"
+ ],
+ "lookback": 10,
+ "perDay": {
+  "2026-12-13": {
+   "contextStatus": 200,
+   "rows": 37,
+   "CFB": 0,
+   "CBB": 36
+  },
+  "2026-12-12": {
+   "contextStatus": 200,
+   "rows": 187,
+   "CFB": 1,
+   "CBB": 102
+  },
+  "2026-12-11": {
+   "contextStatus": 200,
+   "rows": 29,
+   "CFB": 0,
+   "CBB": 17
+  },
+  "2026-12-10": {
+   "contextStatus": 200,
+   "rows": 82,
+   "CFB": 0,
+   "CBB": 19
+  },
+  "2026-12-09": {
+   "contextStatus": 200,
+   "rows": 72,
+   "CFB": 0,
+   "CBB": 54
+  },
+  "2026-12-08": {
+   "contextStatus": 200,
+   "rows": 95,
+   "CFB": 0,
+   "CBB": 56
+  },
+  "2026-12-07": {
+   "contextStatus": 200,
+   "rows": 34,
+   "CFB": 0,
+   "CBB": 20
+  },
+  "2026-12-06": {
+   "contextStatus": 200,
+   "rows": 98,
+   "CFB": 0,
+   "CBB": 41
+  },
+  "2026-12-05": {
+   "contextStatus": 200,
+   "rows": 201,
+   "CFB": 5,
+   "CBB": 121
+  }
+ },
+ "siteVersion": "a0b7aecf9a9a000d0cb5a5b28977c78de80eaadd",
+ "coverage": "CFB: opened 3 of 6 rows on the relay's slate over 12 days (6 had a card; pickable only then); CBB: opened 3 of 466 rows on the relay's slate over 12 days (252 had a card; pickable only then). Read per game: every path of the vendor's rows (CFB: elo, srs, sp, fpi, core, wepa; CBB: adjusted) against the page's block, cell by cell, with the count headings and the credit line. NOT checked: every other game, other days, other browsers, phone widths, the Stats card (compact rows only), values of any other field.",
+ "adjustedShown": true,
+ "ratingsShown": true,
+ "creditShown": true,
+ "games": [
+  {
+   "sport": "CFB",
+   "why": "both-sides",
+   "day": "2026-12-12",
+   "game": "Army v Navy",
+   "drawerOpen": true,
+   "verdict": "ROWS-MATCH",
+   "files": 6,
+   "pathsChecked": 77,
+   "pathsMatched": 77,
+   "diffPaths": [],
+   "blockShown": true,
+   "creditShown": true,
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  },
+  {
+   "sport": "CFB",
+   "why": "other",
+   "day": "2026-12-05",
+   "game": "Miami v Wake Forest",
+   "drawerOpen": true,
+   "verdict": "ROWS-MATCH",
+   "files": 6,
+   "pathsChecked": 77,
+   "pathsMatched": 77,
+   "diffPaths": [],
+   "blockShown": true,
+   "creditShown": true,
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  },
+  {
+   "sport": "CFB",
+   "why": "other",
+   "day": "2026-12-05",
+   "game": "Buffalo v Toledo",
+   "drawerOpen": true,
+   "verdict": "ROWS-MATCH",
+   "files": 6,
+   "pathsChecked": 77,
+   "pathsMatched": 77,
+   "diffPaths": [],
+   "blockShown": true,
+   "creditShown": true,
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  },
+  {
+   "sport": "CBB",
+   "why": "both-sides",
+   "day": "2026-12-13",
+   "game": "Virginia v W Carolina",
+   "drawerOpen": true,
+   "verdict": "ROWS-MATCH",
+   "files": 1,
+   "pathsChecked": 7,
+   "pathsMatched": 7,
+   "diffPaths": [],
+   "blockShown": true,
+   "creditShown": true,
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  },
+  {
+   "sport": "CBB",
+   "why": "one-side-no-team",
+   "day": "2026-12-13",
+   "game": "Charlotte v Johnson C Smth",
+   "drawerOpen": true,
+   "verdict": "ROWS-MATCH",
+   "files": 1,
+   "pathsChecked": 7,
+   "pathsMatched": 7,
+   "diffPaths": [],
+   "blockShown": true,
+   "creditShown": true,
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  },
+  {
+   "sport": "CBB",
+   "why": "other",
+   "day": "2026-12-13",
+   "game": "App State v East Carolina",
+   "drawerOpen": true,
+   "verdict": "ROWS-MATCH",
+   "files": 1,
+   "pathsChecked": 7,
+   "pathsMatched": 7,
+   "diffPaths": [],
+   "blockShown": true,
+   "creditShown": true,
+   "oracleStatus": {
+    "before": 200,
+    "after": 200
+   },
+   "errors": []
+  }
+ ],
+ "verdict": "PASS"
+}

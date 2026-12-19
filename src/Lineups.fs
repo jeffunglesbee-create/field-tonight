@@ -402,38 +402,45 @@ let sidesOf =
 /// It never overrides the standing. `lineup_status` is the vendor's own
 /// statement and this page is not in the business of second-guessing it — the
 /// output is a note for the reader, not a different sheet.
+/// Players listed in `unavailable_players` pre-match who made the matchday
+/// squad (XI or substitutes) for `side`. On a `Confirmed` sheet, the official
+/// team sheet supersedes pre-match GTD/injury status.
+let clearedGtdForSide (side: SideSheet) (out: Unavailable list) : Map<string, Unavailable> =
+    let named =
+        (side.Players @ side.Substitutes)
+        |> List.map (fun p -> playerName p.Name)
+        |> Set.ofList
+    out
+    |> List.choose (fun u ->
+        let who = playerName u.Who
+        if named.Contains who then Some(who, u) else None)
+    |> Map.ofList
+
 let disagreements (r: Reply) =
-    // A NAME ON BOTH LISTS, which is not about the standing at all and so is
-    // checked for every answer that carries sides.
-    //
-    // MEASURED, in the committed capture rather than imagined:
-    // `data/lineups-confirmed.json` names Idan Toklomati in Charlotte FC's
-    // STARTING ELEVEN and lists him under `unavailable_players.home` as
-    // "injured · Knee Injury". On a CONFIRMED sheet — the kind this page tells
-    // the reader is the names as submitted.
-    //
-    // Both halves were drawn, side by side, and the page said nothing. A reader
-    // scanning the eleven and then the injury list below it has to notice the
-    // repetition themselves, and the one who does not comes away believing a
-    // thing the payload contradicts two inches lower.
-    //
-    // Reported, never resolved. Which half is wrong is the vendor's question,
-    // and dropping either one would be this page inventing an answer to it.
+    // A NAME ON BOTH LISTS:
+    // On a Predicted or Unstated sheet, a player named on the sheet AND listed
+    // in `unavailable_players` is reported as a conflict for the reader.
+    // On a Confirmed sheet, the official matchday squad supersedes pre-match
+    // availability (Game-Time Decision cleared); those players are surfaced via
+    // `clearedGtdForSide` rather than flagged as a payload contradiction.
     let bothLists =
-        match sidesOf r.Answer with
-        | None -> []
-        | Some(home, away) ->
-            let clash (side: SideSheet) (out: Unavailable list) =
-                let named =
-                    (side.Players @ side.Substitutes)
-                    |> List.map (fun p -> playerName p.Name)
-                    |> Set.ofList
-                out
-                |> List.map (fun u -> playerName u.Who)
-                |> List.filter named.Contains
-                |> List.map (fun who ->
-                    sprintf "%s is named on %s's sheet AND listed unavailable" who side.Team)
-            clash home r.UnavailableHome @ clash away r.UnavailableAway
+        match r.Answer with
+        | Sheet(Standing.Confirmed, _, _) -> []
+        | _ ->
+            match sidesOf r.Answer with
+            | None -> []
+            | Some(home, away) ->
+                let clash (side: SideSheet) (out: Unavailable list) =
+                    let named =
+                        (side.Players @ side.Substitutes)
+                        |> List.map (fun p -> playerName p.Name)
+                        |> Set.ofList
+                    out
+                    |> List.map (fun u -> playerName u.Who)
+                    |> List.filter named.Contains
+                    |> List.map (fun who ->
+                        sprintf "%s is named on %s's sheet AND listed unavailable" who side.Team)
+                clash home r.UnavailableHome @ clash away r.UnavailableAway
 
     let standingNotes =
         match r.Answer with

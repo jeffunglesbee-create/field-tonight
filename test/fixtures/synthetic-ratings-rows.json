@@ -1,0 +1,259 @@
+{
+  "synthetic": "INVENTED values on the relay's measured key paths (scripts/make-synthetic-ratings-rows.mjs); they describe no team",
+  "home": {
+    "adjusted": {
+      "conference": "Synthetic East",
+      "defensiveRating": -1.25,
+      "netRating": -0.88,
+      "offensiveRating": -0.51,
+      "rankings": {
+        "defense": 64,
+        "net": 75,
+        "offense": 86
+      }
+    },
+    "ratings": {
+      "elo": {
+        "conference": "Synthetic East",
+        "elo": -1.25
+      },
+      "srs": {
+        "conference": "Synthetic East",
+        "division": "North",
+        "ranking": 42,
+        "rating": -0.51
+      },
+      "sp": {
+        "conference": "Synthetic East",
+        "defense": {
+          "explosiveness": -1.25,
+          "havoc": {
+            "db": -0.88,
+            "frontSeven": -0.51,
+            "total": -0.016544
+          },
+          "passing": 0.23,
+          "passingDowns": -0.6,
+          "ranking": 97,
+          "rating": 1.34,
+          "rushing": 1.833456,
+          "standardDowns": 2.08,
+          "success": 2.45
+        },
+        "offense": {
+          "explosiveness": 2.82,
+          "pace": -3.19,
+          "passing": 3.683456,
+          "passingDowns": 3.93,
+          "ranking": 76,
+          "rating": 4.67,
+          "runRate": 5.04,
+          "rushing": 5.533456,
+          "standardDowns": -5.78,
+          "success": 6.15
+        },
+        "ranking": 22,
+        "rating": 6.89,
+        "secondOrderWins": -2.616544,
+        "sos": null,
+        "specialTeams": {
+          "rating": -2
+        }
+      },
+      "fpi": {
+        "conference": "Synthetic East",
+        "efficiencies": {
+          "defense": -1.25,
+          "offense": -0.88,
+          "overall": -0.51,
+          "specialTeams": -0.016544
+        },
+        "fpi": 0.23,
+        "resumeRanks": {
+          "averageWinProbability": 86,
+          "fpi": 97,
+          "gameControl": 108,
+          "remainingStrengthOfSchedule": 119,
+          "strengthOfRecord": 10,
+          "strengthOfSchedule": 21
+        }
+      },
+      "core": {
+        "conference": "Synthetic East",
+        "defense": -1.25,
+        "defensePlays": 42,
+        "modelVersion": "v-synthetic-1",
+        "offense": -0.016544,
+        "offensePlays": 75,
+        "overall": -0.6,
+        "throughSeasonType": "regular",
+        "throughWeek": 108
+      },
+      "wepa": {
+        "conference": "Synthetic East",
+        "epa": {
+          "passing": -1.25,
+          "rushing": -0.88,
+          "total": -0.51
+        },
+        "epaAllowed": {
+          "passing": -0.016544,
+          "rushing": 0.23,
+          "total": -0.6
+        },
+        "explosiveness": 0.97,
+        "explosivenessAllowed": 1.34,
+        "rushing": {
+          "highlightYards": 1.833456,
+          "lineYards": 2.08,
+          "openFieldYards": 2.45,
+          "secondLevelYards": 2.82
+        },
+        "rushingAllowed": {
+          "highlightYards": -3.19,
+          "lineYards": 3.683456,
+          "openFieldYards": 3.93,
+          "secondLevelYards": 4.3
+        },
+        "successRate": {
+          "passingDowns": 4.67,
+          "standardDowns": 5.04,
+          "total": 5.533456
+        },
+        "successRateAllowed": {
+          "passingDowns": -5.78,
+          "standardDowns": 6.15,
+          "total": 6.52
+        }
+      }
+    }
+  },
+  "away": {
+    "adjusted": {
+      "conference": "Synthetic West",
+      "defensiveRating": -0.24,
+      "netRating": 0.13,
+      "offensiveRating": 0.5,
+      "rankings": {
+        "defense": 81,
+        "net": 92,
+        "offense": 103
+      }
+    },
+    "ratings": {
+      "elo": {
+        "conference": "Synthetic West",
+        "elo": -0.24
+      },
+      "srs": {
+        "conference": "Synthetic West",
+        "division": "South",
+        "ranking": 59,
+        "rating": 0.5
+      },
+      "sp": {
+        "conference": "Synthetic West",
+        "defense": {
+          "explosiveness": -0.24,
+          "havoc": {
+            "db": 0.13,
+            "frontSeven": 0.5,
+            "total": 0.993456
+          },
+          "passing": 1.24,
+          "passingDowns": -1.61,
+          "ranking": 114,
+          "rating": 2.35,
+          "rushing": 2.843456,
+          "standardDowns": 3.09,
+          "success": 3.46
+        },
+        "offense": {
+          "explosiveness": 3.83,
+          "pace": -4.2,
+          "passing": 4.693456,
+          "passingDowns": 4.94,
+          "ranking": 93,
+          "rating": 5.68,
+          "runRate": 6.05,
+          "rushing": 6.543456,
+          "standardDowns": -6.79,
+          "success": -2.84
+        },
+        "ranking": 39,
+        "rating": -2.1,
+        "secondOrderWins": -1.606544,
+        "sos": -1.36,
+        "specialTeams": {
+          "rating": -0.99
+        }
+      },
+      "fpi": {
+        "conference": "Synthetic West",
+        "efficiencies": {
+          "defense": -0.24,
+          "offense": 0.13,
+          "overall": 0.5,
+          "specialTeams": 0.993456
+        },
+        "fpi": 1.24,
+        "resumeRanks": {
+          "averageWinProbability": 103,
+          "fpi": 114,
+          "gameControl": 5,
+          "remainingStrengthOfSchedule": 16,
+          "strengthOfRecord": 27,
+          "strengthOfSchedule": 38
+        }
+      },
+      "core": {
+        "conference": "Synthetic West",
+        "defense": -0.24,
+        "defensePlays": 59,
+        "modelVersion": "v-synthetic-2",
+        "offense": 0.993456,
+        "offensePlays": 92,
+        "overall": -1.61,
+        "throughSeasonType": "postseason",
+        "throughWeek": 5
+      },
+      "wepa": {
+        "conference": "Synthetic West",
+        "epa": {
+          "passing": -0.24,
+          "rushing": 0.13,
+          "total": 0.5
+        },
+        "epaAllowed": {
+          "passing": 0.993456,
+          "rushing": 1.24,
+          "total": -1.61
+        },
+        "explosiveness": null,
+        "explosivenessAllowed": 2.35,
+        "rushing": {
+          "highlightYards": 2.843456,
+          "lineYards": 3.09,
+          "openFieldYards": 3.46,
+          "secondLevelYards": 3.83
+        },
+        "rushingAllowed": {
+          "highlightYards": -4.2,
+          "lineYards": 4.693456,
+          "openFieldYards": 4.94,
+          "secondLevelYards": 5.31
+        },
+        "successRate": {
+          "passingDowns": 5.68,
+          "standardDowns": 6.05,
+          "total": 6.543456
+        },
+        "successRateAllowed": {
+          "passingDowns": -6.79,
+          "standardDowns": -2.84,
+          "total": -2.47
+        }
+      }
+    }
+  }
+}

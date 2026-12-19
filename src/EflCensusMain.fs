@@ -76,6 +76,13 @@ let private run () : int =
                     problems.Add(sprintf "capture %s: %s" f why)
                     f, [])
 
+        // the Roku and Pluto rows with both teams, and how many of them the decoder leaves out for not being a match slot (a highlight show): the same functions `decode` uses, so the exclusion is counted where it is applied
+        let slotRows =
+            jsonFiles capDir (fun f -> f <> "latest.json")
+            |> List.map (fun f -> f, EflListings.slotCounts (readFileSync (capDir + "/" + f, "utf8")))
+        let teamedRows = slotRows |> List.sumBy (fun (_, (t, _)) -> t)
+        let leftOutRows = slotRows |> List.sumBy (fun (_, (_, l)) -> l)
+
         // the slates: one file per day the relay was asked for. A file that does not decode is a missing denominator, not an empty day.
         let slates =
             jsonFiles slateDir (fun f -> f.StartsWith "context-")
@@ -98,6 +105,7 @@ let private run () : int =
         printfn "  captures read: %d (%s)" captures.Length (captures |> List.map fst |> String.concat ", ")
         for f, ls in captures do
             printfn "    %-24s %3d listings%s" f ls.Length (if List.isEmpty ls then "   <- decoded to NOTHING" else "")
+        printfn "  Roku and Pluto rows with both teams: %d across the captures (a row repeated in several captures counts in each); %d left out as not a match slot (under %.0f minutes: a highlight show)" teamedRows leftOutRows EflListings.MIN_MATCH_MINUTES
         printfn "  slate days: %d (%s), %d games, %d EFL" slates.Length (slates |> List.map fst |> String.concat ", ") games.Length eflGames.Length
         for day, gs in slates do
             printfn "    %s %4d games %4d EFL" day gs.Length (gs |> List.filter (fun g -> EflListings.appliesTo g.Sport) |> List.length)
@@ -115,6 +123,16 @@ let private run () : int =
         for e in actionable do
             printfn "  %s v %s, %s, %s: %s" e.Listing.Home e.Listing.Away (FieldDay.iso e.Listing.Day) e.Listing.Channel (EflCensus.describe e.Outcome)
         printfn "NOT JOINED, NO ACTION: %d (not EFL fixtures, fixtures the relay does not hold, and days the slate does not reach)" (notJoined.Length - actionable.Length)
+        // the competitions the guides name that are not EFL competitions: labelled, not skipped, and listed with their counts so a spelling of an EFL competition that is not in the registry is visible here
+        let otherCompetitions =
+            entries
+            |> List.choose (fun e -> match e.Outcome with EflCensus.OtherCompetition c -> Some c | _ -> None)
+            |> List.countBy id
+            |> List.sortBy (fun (c, n) -> -n, c)
+        printfn ""
+        printfn "OTHER COMPETITIONS (labelled, not skipped; %d listings, %d names; the EFL spellings known are %s)" (otherCompetitions |> List.sumBy snd) otherCompetitions.Length (String.concat ", " EflListings.EFL_COMPETITIONS)
+        for c, n in otherCompetitions do
+            printfn "  %3d  %s" n c
         // the clubs by name, apart from the days (informational: the exit status is the per-listing census above)
         let clubs = EflCensus.clubs games allListings
         printfn ""
@@ -132,6 +150,9 @@ let private run () : int =
                   Encode.object
                       [ "captures", Encode.list (captures |> List.map (fun (f, ls) -> Encode.object [ "file", Encode.string f; "listings", Encode.int ls.Length ]))
                         "slateDays", Encode.list (slates |> List.map (fun (d, gs) -> Encode.object [ "day", Encode.string d; "games", Encode.int gs.Length; "efl", Encode.int (gs |> List.filter (fun g -> EflListings.appliesTo g.Sport) |> List.length) ]))
+                        "teamedRows", Encode.int teamedRows
+                        "leftOutNotAMatchSlot", Encode.int leftOutRows
+                        "minMatchMinutes", Encode.float EflListings.MIN_MATCH_MINUTES
                         "distinctListings", Encode.int entries.Length
                         "listingsAcrossCaptures", Encode.int allListings.Length ]
                   "tally", Encode.object [ for ch, counts in EflCensus.tally entries -> ch, Encode.object [ for l, n in counts -> l, Encode.int n ] ]
@@ -141,6 +162,7 @@ let private run () : int =
                         "listed", Encode.list [ for c in clubs.Listed -> Encode.string c ]
                         "notOnRelay", Encode.list [ for c in clubs.NotOnRelay -> Encode.string c ]
                         "neverListed", Encode.list [ for c in clubs.NeverListed -> Encode.string c ] ]
+                  "otherCompetitions", Encode.list [ for c, n in otherCompetitions -> Encode.object [ "competition", Encode.string c; "listings", Encode.int n ] ]
                   "needsAction", Encode.int actionable.Length
                   "notJoined", Encode.list (notJoined |> List.map encodeEntry)
                   "problems", Encode.list [ for p in problems -> Encode.string p ] ]

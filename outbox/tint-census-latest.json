@@ -1,18 +1,19 @@
 {
-  "generated_at": "2026-12-08T15:41:30.688Z",
+  "generated_at": "2026-12-19T13:10:49.322Z",
   "page": "https://field-tonight.jeffunglesbee.workers.dev",
-  "slateDate": "2026-12-08",
-  "slateText": "decoded 75 game(s) for 2026-12-08 · CBB: 36 of 56 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+  "requestedDay": null,
+  "slateDate": "2026-12-19",
+  "slateText": "decoded 113 game(s) for 2026-12-19 · CBB: 43 of 89 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
   "slateState": "ok",
   "verdict": "READ",
-  "coverage": "read 75 card(s) in 6 sport section(s) on the page's slate for 2026-12-08; 75 are two-sided (the share's denominator)",
+  "coverage": "read 113 card(s) in 13 sport section(s) on the page's slate for 2026-12-19; 113 are two-sided (the share's denominator)",
   "pageErrors": [],
-  "cards": 75,
-  "sections": 6,
-  "twoSided": 75,
+  "cards": 113,
+  "sections": 13,
+  "twoSided": 113,
   "total": {
-    "TINTED": 64,
-    "PLAIN": 11,
+    "TINTED": 94,
+    "PLAIN": 19,
     "LONE-TINT": 0,
     "MALFORMED": 0,
     "SINGLE-LINE": 0,
@@ -20,16 +21,36 @@
   },
   "bySport": {
     "CBB": {
-      "cards": 36,
-      "TINTED": 31,
-      "PLAIN": 5,
+      "cards": 43,
+      "TINTED": 36,
+      "PLAIN": 7,
       "LONE-TINT": 0,
       "MALFORMED": 0,
       "SINGLE-LINE": 0,
       "NO-TEAMS": 0,
-      "twoSided": 36
+      "twoSided": 43
     },
-    "EFL Trophy": {
+    "EFL Championship": {
+      "cards": 11,
+      "TINTED": 10,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 11
+    },
+    "EFL League One": {
+      "cards": 11,
+      "TINTED": 8,
+      "PLAIN": 3,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 11
+    },
+    "EFL League Two": {
       "cards": 10,
       "TINTED": 9,
       "PLAIN": 1,
@@ -40,16 +61,6 @@
       "twoSided": 10
     },
     "NHL": {
-      "cards": 10,
-      "TINTED": 9,
-      "PLAIN": 1,
-      "LONE-TINT": 0,
-      "MALFORMED": 0,
-      "SINGLE-LINE": 0,
-      "NO-TEAMS": 0,
-      "twoSided": 10
-    },
-    "UEFA Champions League": {
       "cards": 9,
       "TINTED": 8,
       "PLAIN": 1,
@@ -59,82 +70,182 @@
       "NO-TEAMS": 0,
       "twoSided": 9
     },
-    "EFL Championship": {
-      "cards": 8,
-      "TINTED": 6,
+    "Bundesliga": {
+      "cards": 5,
+      "TINTED": 3,
       "PLAIN": 2,
       "LONE-TINT": 0,
       "MALFORMED": 0,
       "SINGLE-LINE": 0,
       "NO-TEAMS": 0,
-      "twoSided": 8
+      "twoSided": 5
     },
-    "NBA": {
-      "cards": 2,
-      "TINTED": 1,
+    "CFB": {
+      "cards": 5,
+      "TINTED": 4,
       "PLAIN": 1,
       "LONE-TINT": 0,
       "MALFORMED": 0,
       "SINGLE-LINE": 0,
       "NO-TEAMS": 0,
+      "twoSided": 5
+    },
+    "EPL": {
+      "cards": 5,
+      "TINTED": 4,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 5
+    },
+    "La Liga": {
+      "cards": 4,
+      "TINTED": 4,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 4
+    },
+    "NBA": {
+      "cards": 4,
+      "TINTED": 4,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 4
+    },
+    "Serie A": {
+      "cards": 3,
+      "TINTED": 2,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 3
+    },
+    "NFL": {
+      "cards": 2,
+      "TINTED": 2,
+      "PLAIN": 0,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
       "twoSided": 2
+    },
+    "MLS": {
+      "cards": 1,
+      "TINTED": 0,
+      "PLAIN": 1,
+      "LONE-TINT": 0,
+      "MALFORMED": 0,
+      "SINGLE-LINE": 0,
+      "NO-TEAMS": 0,
+      "twoSided": 1
     }
   },
   "plain": [
     {
       "sport": "CBB",
-      "gameId": "CBB_2026-12-08_e401906764",
-      "teams": "Alabama @ Houston"
+      "gameId": "CBB_2026-12-19_e401911268",
+      "teams": "Mercyhurst @ St Bonaventure"
     },
     {
       "sport": "CBB",
-      "gameId": "CBB_2026-12-08_e401909539",
-      "teams": "Fairfield @ Providence"
+      "gameId": "CBB_2026-12-19_e401916301",
+      "teams": "South Carolina @ Maryland"
     },
     {
       "sport": "CBB",
-      "gameId": "CBB_2026-12-08_e401929000",
-      "teams": "Saint Xavier @ Valparaiso"
+      "gameId": "CBB_2026-12-19_e401922516",
+      "teams": "Murray St @ Indiana St"
     },
     {
       "sport": "CBB",
-      "gameId": "CBB_2026-12-08_e401911475",
-      "teams": "Long Beach St @ San José St"
+      "gameId": "CBB_2026-12-19_e401919053",
+      "teams": "Holy Cross @ TCU"
     },
     {
       "sport": "CBB",
-      "gameId": "CBB_2026-12-08_e401929457",
-      "teams": "Grace (CA) @ San Francisco"
+      "gameId": "CBB_2026-12-19_e401909768",
+      "teams": "Colorado @ Purdue"
     },
     {
-      "sport": "EFL Trophy",
-      "gameId": "EFL Trophy_2026-12-08_e401936558",
-      "teams": "Bradford v Nottm Forest U21"
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-19_e401921761",
+      "teams": "Sam Houston @ Utah"
+    },
+    {
+      "sport": "CBB",
+      "gameId": "CBB_2026-12-19_e401925870",
+      "teams": "Utah State @ Tulsa"
+    },
+    {
+      "sport": "EFL Championship",
+      "gameId": "EFL Championship_2026-12-19_e401880079",
+      "teams": "Watford v Bolton"
+    },
+    {
+      "sport": "EFL League One",
+      "gameId": "EFL League One_2026-12-19_e401880058",
+      "teams": "Bromley v Bradford"
+    },
+    {
+      "sport": "EFL League One",
+      "gameId": "EFL League One_2026-12-19_e401880054",
+      "teams": "Reading v Leicester"
+    },
+    {
+      "sport": "EFL League One",
+      "gameId": "EFL League One_2026-12-19_e401880051",
+      "teams": "Wigan v Peterborough"
+    },
+    {
+      "sport": "EFL League Two",
+      "gameId": "EFL League Two_2026-12-19_e401880701",
+      "teams": "York City v Crawley"
     },
     {
       "sport": "NHL",
-      "gameId": "NHL_2026-12-08_e401892890",
-      "teams": "Kraken @ Sharks"
+      "gameId": "NHL_2026-12-19_e401892964",
+      "teams": "Lightning @ Maple Leafs"
     },
     {
-      "sport": "UEFA Champions League",
-      "gameId": "UEFA Champions League_2026-12-08_e401915287",
-      "teams": "Napoli v Club Brugge"
+      "sport": "Bundesliga",
+      "gameId": "Bundesliga_2026-12-19_e401884698",
+      "teams": "Leverkusen v Frankfurt"
     },
     {
-      "sport": "EFL Championship",
-      "gameId": "EFL Championship_2026-12-08_e401880108",
-      "teams": "Swansea v Bolton"
+      "sport": "Bundesliga",
+      "gameId": "Bundesliga_2026-12-19_e401884692",
+      "teams": "Elversberg v Hamburg"
     },
     {
-      "sport": "EFL Championship",
-      "gameId": "EFL Championship_2026-12-08_e401880105",
-      "teams": "Wrexham v Charlton"
+      "sport": "CFB",
+      "gameId": "CFB_2026-12-19_e401874296",
+      "teams": "Iowa @ Tennessee"
     },
     {
-      "sport": "NBA",
-      "gameId": "NBA_2026-12-08_e401937080",
-      "teams": "Spurs @ Grizzlies"
+      "sport": "EPL",
+      "gameId": "EPL_2026-12-19_e401879200",
+      "teams": "Liverpool v Spurs"
+    },
+    {
+      "sport": "Serie A",
+      "gameId": "Serie A_2026-12-19_e401874813",
+      "teams": "AS Roma v Juventus"
+    },
+    {
+      "sport": "MLS",
+      "gameId": "MLS_MLS-COM-000002_F-01_mlscuppresentedbyaudi_2026-12-19",
+      "teams": "Vancouver Whitecaps FC v New England Revolution"
     }
   ]
 }

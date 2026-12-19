@@ -1,0 +1,1439 @@
+{
+ "probedAt": "2026-12-18T18:01:12.621Z",
+ "days": [
+  "2026-12-18",
+  "2026-12-17"
+ ],
+ "siteVersion": "5bc5f4b2af88d5e13ee719c6af4ba03e9513ed45",
+ "payloads": {
+  "2026-12-18": {
+   "responses": 1,
+   "games": 71,
+   "briefs": 267,
+   "gameLive": 26
+  },
+  "2026-12-17": {
+   "responses": 1,
+   "games": 50,
+   "briefs": 272,
+   "gameLive": 32
+  }
+ },
+ "tally": {
+  "flip": {
+   "LABEL-OK": 32,
+   "PLAIN-OK": 28
+  },
+  "edition-reader": {
+   "LABEL-OK": 32,
+   "PLAIN-OK": 28
+  },
+  "edition-lead": {
+   "PLAIN-OK": 1,
+   "LABEL-OK": 1
+  },
+  "dossier": {
+   "LABEL-OK": 2,
+   "PLAIN-OK": 2
+  }
+ },
+ "pageErrors": [],
+ "rows": [
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910133",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:05"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910135",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:14"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910139",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:23"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910136",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:34"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910137",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:42"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910138",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:50"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910134",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:00"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910140",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:08"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910141",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:18"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910142",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:27"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910143",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:06"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910144",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:18"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401891810",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:24"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892955",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:29"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892956",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:37"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892957",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:35"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892954",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:42"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892958",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:53"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892959",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:00"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892960",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:06"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "CFB_2026-12-18_e401874405",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "pre_game",
+   "updatedAt": "2026-12-13 22:20:43"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "CFB_2026-12-18_e401874406",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "pre_game",
+   "updatedAt": "2026-12-13 22:20:44"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "MLS_2026-12-18_e401938809",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:42"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "Serie A_2026-12-18_e401875016",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:47:04"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "Serie A_2026-12-18_e401874996",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:01"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "Bundesliga_2026-12-18_e401884700",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:12"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "EFL Championship_2026-12-18_e401880078",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:23"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-18",
+   "game": "EFL League One_2026-12-18_e401880057",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:50"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910133",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:05"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910135",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:14"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910139",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:23"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910136",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:34"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910137",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:42"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910138",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:50"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910134",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:00"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910140",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:08"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910141",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:18"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910142",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:27"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910143",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:06"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910144",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:18"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401891810",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:24"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892955",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:29"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892956",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:37"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892957",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:35"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892954",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:42"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892958",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:53"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892959",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:00"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "NHL_2026-12-18_e401892960",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:06"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "CFB_2026-12-18_e401874405",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "pre_game",
+   "updatedAt": "2026-12-13 22:20:43"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "CFB_2026-12-18_e401874406",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "pre_game",
+   "updatedAt": "2026-12-13 22:20:44"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "Serie A_2026-12-18_e401875016",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:47:04"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "Serie A_2026-12-18_e401874996",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:01"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "Bundesliga_2026-12-18_e401884700",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:12"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "EFL Championship_2026-12-18_e401880078",
+   "cls": "LABEL-OK",
+   "want": "as of 12:33 PM ET",
+   "got": [
+    "as of 12:33 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:33:23"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "EFL League One_2026-12-18_e401880057",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:50"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-18",
+   "game": "MLS_2026-12-18_e401938809",
+   "cls": "LABEL-OK",
+   "want": "as of 12:32 PM ET",
+   "got": [
+    "as of 12:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:32:42"
+  },
+  {
+   "surface": "edition-lead",
+   "day": "2026-12-18",
+   "game": "CFB_2026-12-18_e401874405",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": []
+  },
+  {
+   "surface": "dossier",
+   "day": "2026-12-18",
+   "game": "NBA_2026-12-18_e401910133",
+   "cls": "LABEL-OK",
+   "want": "as of 12:31 PM ET",
+   "got": [
+    "as of 12:31 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 17:31:05",
+   "role": "labelled"
+  },
+  {
+   "surface": "dossier",
+   "day": "2026-12-18",
+   "game": "CFB_2026-12-18_e401874405",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "pre_game",
+   "updatedAt": "2026-12-13 22:20:43",
+   "role": "control"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915731",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:46"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915627",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:43"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915626",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:45"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915623",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:54"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915614",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:15"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915615",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:51"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915625",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:28"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915730",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:01"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915729",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:03"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915624",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:04"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915619",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:17"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915621",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:33"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915618",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:08"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915620",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:46"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915617",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:12"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915616",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:25"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915622",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:14"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915613",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:17"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892946",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:46:40"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892947",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:48"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892949",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:57"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892950",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:47:07"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892951",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:47:18"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892948",
+   "cls": "LABEL-OK",
+   "want": "as of 9:32 PM ET",
+   "got": [
+    "as of 9:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:32:07"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892952",
+   "cls": "LABEL-OK",
+   "want": "as of 9:17 PM ET",
+   "got": [
+    "as of 9:17 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:17:44"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892953",
+   "cls": "LABEL-OK",
+   "want": "as of 9:47 PM ET",
+   "got": [
+    "as of 9:47 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:47:25"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NBA_2026-12-17_e401910130",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:46:17"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NBA_2026-12-17_e401910131",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:31:11"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NBA_2026-12-17_e401910132",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:26"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "EFL Cup_2026-12-17_e401932186",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:30"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "EFL League Two_2026-12-17_e401881214",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:59"
+  },
+  {
+   "surface": "flip",
+   "day": "2026-12-17",
+   "game": "NFL_2026-12-17_e401873124",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:33"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915613",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:17"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915614",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:15"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915615",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:51"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915616",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:25"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915617",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:12"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915618",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:08"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915619",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:17"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915620",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:46"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915621",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:33"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915622",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:14"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915623",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:54"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915624",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:04"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915625",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:28"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915626",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:45"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915627",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:43"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915729",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:03"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915730",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:47:01"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915731",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:46"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892946",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:46:40"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892947",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:48"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892949",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:57"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892950",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:47:07"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892951",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:47:18"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892948",
+   "cls": "LABEL-OK",
+   "want": "as of 9:32 PM ET",
+   "got": [
+    "as of 9:32 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:32:07"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892952",
+   "cls": "LABEL-OK",
+   "want": "as of 9:17 PM ET",
+   "got": [
+    "as of 9:17 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:17:44"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892953",
+   "cls": "LABEL-OK",
+   "want": "as of 9:47 PM ET",
+   "got": [
+    "as of 9:47 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:47:25"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NBA_2026-12-17_e401910130",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:46:17"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NBA_2026-12-17_e401910131",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 02:31:11"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NBA_2026-12-17_e401910132",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:26"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "EFL Cup_2026-12-17_e401932186",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:30"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "EFL League Two_2026-12-17_e401881214",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:59"
+  },
+  {
+   "surface": "edition-reader",
+   "day": "2026-12-17",
+   "game": "NFL_2026-12-17_e401873124",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:33"
+  },
+  {
+   "surface": "edition-lead",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892953",
+   "cls": "LABEL-OK",
+   "want": "as of 9:47 PM ET",
+   "got": [
+    "as of 9:47 PM ET"
+   ]
+  },
+  {
+   "surface": "dossier",
+   "day": "2026-12-17",
+   "game": "NHL_2026-12-17_e401892947",
+   "cls": "LABEL-OK",
+   "want": "as of 9:46 PM ET",
+   "got": [
+    "as of 9:46 PM ET"
+   ],
+   "briefType": "game_live",
+   "updatedAt": "2026-12-18 02:46:48",
+   "role": "labelled"
+  },
+  {
+   "surface": "dossier",
+   "day": "2026-12-17",
+   "game": "UEFA Europa Conference League_2026-12-17_e401915731",
+   "cls": "PLAIN-OK",
+   "want": null,
+   "got": [],
+   "briefType": "game_recap",
+   "updatedAt": "2026-12-18 01:46:46",
+   "role": "control"
+  }
+ ],
+ "verdict": "PASS",
+ "coverage": "read 2026-12-18 and 2026-12-17 (ET): 60 flip card(s) with a brief (32 labelled right, 28 plain right, 0 borderline), 60 Edition reader row(s) (32 labelled right), 2 lead story, 4 Dossier overview(s) (at most one labelled game and one control per day; 2 labelled right). Each row judged against the page's OWN relay response, the brief found by its text. NOT checked: which brief the page chose for a game, any other day, another browser, a phone viewport, the Dossier of every game."
+}

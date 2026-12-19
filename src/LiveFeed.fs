@@ -159,3 +159,50 @@ let readingFor (feed: FeedGame list) (game: Game) : LiveReading =
             match game.EspnEventId with
             | None -> LiveUnavailable "the card carries no ESPN event id to join the feed on"
             | Some _ -> LiveUnavailable "the feed has no game for this card"
+
+type LiveWinProb =
+    { HomeWin: float
+      Draw: float option
+      AwayWin: float }
+
+let private optFloatProp (name: string) : Decoder<float option> =
+    Decode.oneOf
+        [ Decode.field name (Decode.oneOf [ Decode.float |> Decode.map Some; Decode.nil None ])
+          Decode.succeed None ]
+
+let private liveWinProbDecoder : Decoder<LiveWinProb> =
+    Decode.object (fun get ->
+        { HomeWin = get.Required.Field "homeWin" Decode.float
+          Draw = get.Required.Raw(optFloatProp "draw")
+          AwayWin = get.Required.Field "awayWin" Decode.float })
+
+let private feedWinProbEntryDecoder : Decoder<(string option * string option * string option * LiveWinProb) option> =
+    Decode.object (fun get ->
+        let eid = get.Optional.Field "espnEventId" Decode.string
+        let h = get.Optional.At [ "home"; "name" ] Decode.string
+        let a = get.Optional.At [ "away"; "name" ] Decode.string
+        let wp =
+            get.Optional.Field "winProb" (Decode.oneOf [ liveWinProbDecoder |> Decode.map Some; Decode.nil None ])
+            |> Option.flatten
+        match wp with
+        | Some w when w.HomeWin >= 0.0 && w.HomeWin <= 1.0 && w.AwayWin >= 0.0 && w.AwayWin <= 1.0 ->
+            Some(eid, h, a, w)
+        | _ -> None)
+
+/// Decode live `winProb` entries from a `/v2/games` body (safe: ignores games without `winProb`).
+let decodeWinProbs (text: string) : (string option * string option * string option * LiveWinProb) list =
+    match Decode.fromString (Decode.field "games" (Decode.list feedWinProbEntryDecoder)) text with
+    | Ok xs -> xs |> List.choose id
+    | Error _ -> []
+
+/// Match a live `winProb` entry to a card's `Game` using the same id-first, name-fallback rule as `readingFor`.
+let winProbFor (entries: (string option * string option * string option * LiveWinProb) list) (game: Game) : LiveWinProb option =
+    match game.EspnEventId with
+    | Some id ->
+        entries
+        |> List.tryPick (fun (eid, _, _, wp) -> if eid = Some id then Some wp else None)
+    | None ->
+        match entries |> List.filter (fun (eid, h, a, _) ->
+            eid.IsNone && match h, a with Some hn, Some an -> sameTeam game.Home hn && sameTeam game.Away an | _ -> false) with
+        | [ (_, _, _, wp) ] -> Some wp
+        | _ -> None

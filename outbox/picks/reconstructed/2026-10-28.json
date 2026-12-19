@@ -1,0 +1,91 @@
+{
+ "day": "2026-10-28",
+ "method": "pre-slate-v1",
+ "reconstructed": true,
+ "asOf": "2026-10-28T10:00:00Z",
+ "builtAt": "2026-12-18T16:02:59.945Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-10-28_e401921834",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-10-28_e401921840",
+   "EFL Cup_2026-10-28_e401921841",
+   "EFL Cup_2026-10-28_e401921843",
+   "EFL Cup_2026-10-28_e401921842"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "Serie A_2026-10-28_e401874965",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "EFL Cup_2026-10-28_e401921840",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "EFL Cup_2026-10-28_e401921841",
+     "EFL Cup_2026-10-28_e401921843",
+     "EFL Cup_2026-10-28_e401921842"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "NHL_2026-10-28_e401892599",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 57,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

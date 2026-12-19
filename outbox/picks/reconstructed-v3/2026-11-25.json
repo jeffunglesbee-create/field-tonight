@@ -1,0 +1,113 @@
+{
+ "day": "2026-11-25",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-11-25T10:00:00Z",
+ "builtAt": "2026-12-19T02:34:00.002Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "NBA_2026-11-25_e401909319",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "NBA_2026-11-25_e401909321",
+   "NBA_2026-11-25_e401909322",
+   "NBA_2026-11-25_e401909323",
+   "NBA_2026-11-25_e401909325",
+   "UEFA Champions League_2026-11-25_e401915378",
+   "UEFA Champions League_2026-11-25_e401915293",
+   "UEFA Champions League_2026-11-25_e401915291",
+   "UEFA Champions League_2026-11-25_e401915292",
+   "UEFA Champions League_2026-11-25_e401915376",
+   "UEFA Champions League_2026-11-25_e401915377",
+   "UEFA Champions League_2026-11-25_e401915374",
+   "UEFA Champions League_2026-11-25_e401915375",
+   "UEFA Champions League_2026-11-25_e401915373"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "UEFA Champions League_2026-11-25_e401915378",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Champions League_2026-11-25_e401915293"
+    ]
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "UEFA Champions League_2026-11-25_e401915291",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Champions League_2026-11-25_e401915292",
+     "UEFA Champions League_2026-11-25_e401915376",
+     "UEFA Champions League_2026-11-25_e401915377",
+     "UEFA Champions League_2026-11-25_e401915374",
+     "UEFA Champions League_2026-11-25_e401915375",
+     "UEFA Champions League_2026-11-25_e401915373"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "NBA_2026-11-25_e401909321",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "NBA_2026-11-25_e401909322",
+     "NBA_2026-11-25_e401909323"
+    ]
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "NBA_2026-11-25_e401909325",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 46,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

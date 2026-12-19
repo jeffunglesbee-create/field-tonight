@@ -1,162 +1,304 @@
 {
- "probedAt": "2026-12-07T00:42:53.837Z",
- "date": "2026-12-06",
+ "probedAt": "2026-12-12T22:03:02.453Z",
+ "date": "2026-12-12",
  "relay": {
-  "rows": 98,
-  "withOdds": 48,
+  "rows": 185,
+  "withOdds": 78,
   "bySport": {
    "NBA": {
     "n": 8,
-    "odds": 7
+    "odds": 8
    },
    "NHL": {
-    "n": 7,
-    "odds": 6
+    "n": 15,
+    "odds": 13
    },
    "EPL": {
-    "n": 3,
-    "odds": 3
+    "n": 4,
+    "odds": 4
    },
    "MLS": {
-    "n": 7,
-    "odds": 6
+    "n": 3,
+    "odds": 3
    },
    "La Liga": {
     "n": 4,
     "odds": 4
    },
    "Serie A": {
-    "n": 4,
-    "odds": 4
-   },
-   "Bundesliga": {
-    "n": 2,
-    "odds": 2
-   },
-   "Ligue 1": {
     "n": 3,
     "odds": 3
    },
+   "Bundesliga": {
+    "n": 5,
+    "odds": 5
+   },
+   "Ligue 1": {
+    "n": 5,
+    "odds": 5
+   },
    "EFL Championship": {
-    "n": 1,
-    "odds": 1
+    "n": 10,
+    "odds": 10
    },
-   "FA Cup": {
-    "n": 4,
-    "odds": 0
+   "EFL League One": {
+    "n": 11,
+    "odds": 11
    },
-   "NFL": {
+   "EFL League Two": {
     "n": 12,
     "odds": 12
+   },
+   "CFB": {
+    "n": 1,
+    "odds": 0
    },
    "golf": {
     "n": 2,
     "odds": 0
    },
    "CBB": {
-    "n": 41,
+    "n": 102,
     "odds": 0
    }
   },
   "efl": [
-   "EFL Championship: Burnley v Preston 2026-12-06T12:00Z"
+   "EFL Championship: Preston v Boro 2026-12-12T12:30Z",
+   "EFL Championship: QPR v Watford 2026-12-12T12:30Z",
+   "EFL Championship: Stoke v West Brom 2026-12-12T12:30Z",
+   "EFL Championship: Blackburn v Derby 2026-12-12T15:00Z",
+   "EFL Championship: Cardiff v Southampton 2026-12-12T15:00Z",
+   "EFL Championship: Charlton v Swansea 2026-12-12T15:00Z",
+   "EFL Championship: Portsmouth v Birmingham 2026-12-12T15:00Z",
+   "EFL Championship: Sheffield Utd v Burnley 2026-12-12T15:00Z",
+   "EFL Championship: West Ham v Bristol City 2026-12-12T15:00Z",
+   "EFL Championship: Wolves v Millwall 2026-12-12T15:00Z",
+   "EFL League One: Burton Albion v Reading 2026-12-12T12:30Z",
+   "EFL League One: Stevenage v Stockport 2026-12-12T12:30Z",
+   "EFL League One: Bradford v Wimbledon 2026-12-12T15:00Z",
+   "EFL League One: Doncaster v Bromley 2026-12-12T15:00Z",
+   "EFL League One: Huddersfield v Leyton Orient 2026-12-12T15:00Z",
+   "EFL League One: Luton v Wigan 2026-12-12T15:00Z",
+   "EFL League One: Mansfield v Wycombe 2026-12-12T15:00Z",
+   "EFL League One: MK Dons v Cambridge 2026-12-12T15:00Z",
+   "EFL League One: Notts County v Plymouth 2026-12-12T15:00Z",
+   "EFL League One: Oxford Utd v Blackpool 2026-12-12T15:00Z",
+   "EFL League One: Peterborough v Barnsley 2026-12-12T15:00Z",
+   "EFL League Two: Chesterfield v Grimsby 2026-12-12T12:30Z",
+   "EFL League Two: Tranmere v York City 2026-12-12T12:30Z",
+   "EFL League Two: Barnet v Northampton 2026-12-12T15:00Z",
+   "EFL League Two: Bristol Rovers v Accrington 2026-12-12T15:00Z",
+   "EFL League Two: Cheltenham v Crewe 2026-12-12T15:00Z",
+   "EFL League Two: Crawley v Newport 2026-12-12T15:00Z",
+   "EFL League Two: Exeter v Rochdale 2026-12-12T15:00Z",
+   "EFL League Two: Fleetwood Town v Swindon 2026-12-12T15:00Z",
+   "EFL League Two: Oldham v Gillingham 2026-12-12T15:00Z",
+   "EFL League Two: Rotherham v Walsall 2026-12-12T15:00Z",
+   "EFL League Two: Salford City v Colchester 2026-12-12T15:00Z",
+   "EFL League Two: Shrewsbury v Port Vale 2026-12-12T15:00Z"
   ],
   "cbb": {
-   "rows": 41,
-   "withEspnId": 41
+   "rows": 102,
+   "withEspnId": 102
   }
  },
  "page": {
-  "status": "decoded 76 game(s) for 2026-12-06 · 5 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 24 of 41 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
+  "status": "decoded 139 game(s) for 2026-12-12 · 3 row(s) not drawn — the same match is drawn from its ESPN id · CBB: 59 of 102 drawn (a side in the ACC, Big 12, Big East, Big Ten, Pac-12, SEC, A-10, American, Mountain West, WCC, MVC)",
   "state": "ok",
   "banner": false,
-  "cards": 76,
-  "cardsWithOdds": 45,
-  "noOdds": 31,
+  "cards": 139,
+  "cardsWithOdds": 77,
+  "noOdds": 62,
   "groups": [
-   "CBB · 24",
-   "NFL · 12",
-   "NBA · 7",
-   "NHL · 6",
-   "FA Cup · 4",
+   "CBB · 59",
+   "NHL · 13",
+   "EFL League Two · 12",
+   "EFL League One · 11",
+   "EFL Championship · 10",
+   "NBA · 8",
+   "Bundesliga · 5",
+   "Ligue 1 · 5",
+   "EPL · 4",
    "La Liga · 4",
-   "MLS · 4",
-   "Serie A · 4",
-   "EPL · 3",
-   "Ligue 1 · 3",
-   "Bundesliga · 2",
+   "Serie A · 3",
+   "MLS · 2",
    "golf · 2",
-   "EFL Championship · 1"
+   "CFB · 1"
   ],
   "deepCuts": {
-   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n7:30am · 4 games\n\nEvery game that qualified in this window has finished (2).\n\n10am · 8 games\n\nEvery game that qualified in this window has finished (3).\n\n12pm · 21 games\n\nEvery game that qualified in this window has finished (2).\n\n2pm · 7 games\n\nNo deep cut in this window: none of its 7 games qualifies.\n\n4pm · 19 games\n\nEvery game that qualified in this window has finished (2).\n\n7:30pm · 13 games\nMagic @ Cavaliers\nlevel with 2 others on the same signals: Clippers @ Timberwolves; Lakers @ Thunder\nJalen Suggs is 15 rebounds from 1,000 career rebounds (NBA.com); the market had it level before the game (Magic 47%, Cavaliers 53%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (53/47)\nDAZN CLE\n10pm · 1 game\n\nNo deep cut in this window: 1 game would qualify, but its broadcast cannot be told.\n\nNot placed in a window: 2 not a two-sided contest, 1 no kickoff time.",
+   "text": "DEEP CUTS\n\nOne hidden game for each part of the day, chosen by Scout's Pick's rules. A game belongs to the window it kicks off in (ET). Its own list: Field's Pick, Scout's Pick and Pick'em are unchanged.\n\n7:30am · 8 games\n\nEvery game that qualified in this window has finished (3).\n\n10am · 35 games\n\nEvery game that qualified in this window has finished (10).\n\n12pm · 13 games\n\nEvery game that qualified in this window has finished (2).\n\n2pm · 19 games\n\nEvery game that qualified in this window has finished (1).\n\n4pm · 24 games\n\nNo deep cut in this window: none of its 24 games qualifies.\n\n7:30pm · 24 games\nHornets @ Wizards\nthe market had it level before the game (Hornets 49%, Wizards 51%)\nChosen as the only game that qualifies.\nCoin-flip (51/49)\nMNMT\n10pm · 14 games\nTimberwolves @ Suns\nlevel with 1 other on the same signals: Hawks @ Trail Blazers\nJaden McDaniels is 8 rebounds from 2,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nTimberwolves 54%\nSuns Live\n\nNot placed in a window: 2 not a two-sided contest.",
    "collapse": null,
    "hidden": false
   },
-  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nCleveland Cavaliers vs Orlando Magic\nprime time\nNew York Knicks vs Washington Wizards\nprime time\nMinnesota Timberwolves vs LA Clippers\nprime t",
-  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nMagic @ Cavaliers\nlevel with 2 others on the same signals: Clippers @ Timberwolves; Lakers @ Thunder\nJalen Suggs is 15 rebounds from 1,000 career rebounds (NBA.com); the market had it level before the game (Magic 47%, Cavalie",
+  "fieldsPick": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nWashington Wizards vs Charlotte Hornets\nprime time\nPhiladelphia 76ers vs Orlando Magic\nprime time\nCleveland Cavaliers vs Golden State Warriors",
+  "scoutPick": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nTimberwolves @ Suns\nlevel with 1 other on the same signals: Hawks @ Trail Blazers\nJaden McDaniels is 8 rebounds from 2,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nTimberwol",
   "soccerCards": [
-   "EL SADAR | Osasuna v Elche | 2–0 | Final | arc 19 pts, peak 52 | 39°F | draftkings ML -105 / +320 -> -120 / +350 (home +3.3 pts implied) | Move: ML -105 → -120 | win prob — Osasuna 52% · draw 27% · Elche 21% | Watch on ESPN+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "SAN MAMÉS | Athletic v Real Madrid | 1–1 | Final | arc 19 pts, peak 62 | 44°F | draftkings ML +400 / -165 -> +475 / -190 (home -2.6 pts implied) | Move: ML +400 → +475 | win prob — Athletic 17% · draw 21% · Real Madrid 63% | Watch on ESPN+ | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "ESTADIO COLISEUM | Getafe v Valencia | 0–3 | Final | 42°F | draftkings ML +175 / +200 (line unmoved) | win prob — Getafe 35% · draw 33% · Valencia 32% | Watch on ESPN+ | UPSET | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "RIYADH AIR METROPOLITANO | Atlético v Betis | 5–6 | Final | 42°F | draftkings ML -205 / +550 -> -165 / +450 (home -4.9 pts implied) | Move: ML -205 → -165 | win prob — Atlético 60% · draw 23% · Betis 17% | Watch on ESPN+ | UPSET | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "HILL DICKINSON STADIUM | Everton v Fulham | 2–2 | Final | arc 20 pts, peak 62 | 48°F | draftkings ML +135 / +210 -> +125 / +235 (home +1.9 pts implied) | Move: ML +135 → +125 | win prob — Everton 42% · draw 29% · Fulham 28% | Watch on Peacock | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "ST. JAMES' PARK | Newcastle v Sunderland | 0–1 | Final | arc 19 pts, peak 70 | 46°F | draftkings ML -125 / +370 -> -135 / +400 (home +1.9 pts implied) | Move: ML -125 → -135 | win prob — Newcastle 55% · draw 26% · Sunderland 19% | Watch on Peacock | UPSET | drama over time (peak 70) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "TOTTENHAM HOTSPUR STADIUM | Spurs v Arsenal | 1–1 | Final | 48°F | draftkings ML +295 / +100 -> +300 / -110 (home -0.3 pts implied) | Move: ML +295 → +300 | win prob — Spurs 24% · draw 26% · Arsenal 50% | FREE OTA | Watch on NBC | DRAW | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
-   "TURF MOOR | Burnley v Preston | 1–1 | Final | 47°F | draftkings ML -125 / +320 -> -135 / +350 (home +1.9 pts implied) | Move: ML -125 → -135 | win prob — Burnley 55% · draw 24% · Preston 21% | Watch on Paramount+ | DRAW | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics"
+   "SMH GROUP STADIUM | Chesterfield v Grimsby | 1–0 | Final | arc 19 pts, peak 62 | 50°F · rain | draftkings ML -110 / +275 (line unmoved) | win prob — Chesterfield 49% · draw 25% · Grimsby 25% | Watch on Paramount+ | SWEAT | drama over time (peak 62) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "PRENTON PARK | Tranmere v York City | 3–1 | Final | arc 20 pts, peak 52 | 50°F | draftkings ML +160 / +150 (line unmoved) | win prob — Tranmere 36% · draw 26% · York City 38% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE HIVE STADIUM | Barnet v Northampton | 1–0 | Final | arc 19 pts, peak 57 | 51°F | draftkings ML -155 / +400 (line unmoved) | win prob — Barnet 57% · draw 24% · Northampton 19% | SWEAT | drama over time (peak 57) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "MEMORIAL STADIUM | Bristol Rovers v Accrington | 0–2 | Final | arc 19 pts, peak 52 | draftkings ML -110 / +270 -> -105 / +270 (home -1.2 pts implied) | Move: ML -110 → -105 | win prob — Bristol Rovers 49% · draw 26% · Accrington 26% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE COMPLETELY-SUZUKI STADIUM | Cheltenham v Crewe | 4–2 | Final | arc 21 pts, peak 52 | 52°F · rain | draftkings ML +165 / +155 (line unmoved) | win prob — Cheltenham 36% · draw 27% · Crewe 37% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "BROADFIELD STADIUM | Crawley v Newport | 2–2 | Final | arc 20 pts, peak 62 | 51°F · rain | draftkings ML +240 / +105 (line unmoved) | win prob — Crawley 28% · draw 26% · Newport 46% | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ST JAMES PARK | Exeter v Rochdale | 3–2 | Final | arc 22 pts, peak 63 | 54°F · rain | draftkings ML -105 / +285 (line unmoved) | win prob — Exeter 49% · draw 27% · Rochdale 25% | SWEAT | drama over time (peak 63) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "HIGHBURY STADIUM | Fleetwood Town v Swindon | 2–0 | Final | arc 19 pts, peak 52 | 49°F | draftkings ML -150 / +370 -> -145 / +370 (home -0.8 pts implied) | Move: ML -150 → -145 | win prob — Fleetwood Town 56% · draw 24% · Swindon 20% | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "BOUNDARY PARK | Oldham v Gillingham | 3–1 | Final | arc 20 pts, peak 52 | 47°F | draftkings ML +100 / +260 (line unmoved) | win prob — Oldham 48% · draw 26% · Gillingham 26% | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "AESSEAL NEW YORK STADIUM | Rotherham v Walsall | 0–2 | Final | arc 19 pts, peak 52 | 50°F · rain | draftkings ML +155 / +165 (line unmoved) | win prob — Rotherham 37% · draw 27% · Walsall 36% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "PENINSULA STADIUM | Salford City v Colchester | 1–0 | Final | arc 19 pts, peak 57 | 48°F | draftkings ML -155 / +380 (line unmoved) | win prob — Salford City 57% · draw 23% · Colchester 20% | SWEAT | drama over time (peak 57) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE CROUD MEADOW | Shrewsbury v Port Vale | 2–3 | Final | arc 21 pts, peak 78 | 51°F · rain | draftkings ML +205 / +130 -> +215 / +130 (home -1.0 pts implied) | Move: ML +205 → +215 | win prob — Shrewsbury 30% · draw 29% · Port Vale 41% | SWEAT | drama over time (peak 78) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "PIRELLI STADIUM | Burton Albion v Reading | 2–5 | Final | arc 21 pts, peak 52 | 51°F · rain | draftkings ML +380 / -160 (line unmoved) | win prob — Burton Albion 20% · draw 22% · Reading 58% | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "LAMEX STADIUM | Stevenage v Stockport | 1–1 | Final | arc 20 pts, peak 70 | 51°F | draftkings ML +340 / -135 (line unmoved) | win prob — Stevenage 21% · draw 24% · Stockport 54% | DRAW | drama over time (peak 70) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "VALLEY PARADE | Bradford v Wimbledon | 2–1 | Final | arc 20 pts, peak 52 | 48°F | draftkings ML -235 / +600 -> -250 / +650 (home +1.3 pts implied) | Move: ML -235 → -250 | win prob — Bradford 68% · draw 20% · Wimbledon 13% | SWEAT | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ECO-POWER STADIUM | Doncaster v Bromley | 1–1 | Final | arc 20 pts, peak 70 | 50°F · rain | draftkings ML -185 / +425 (line unmoved) | win prob — Doncaster 61% · draw 21% · Bromley 18% | DRAW | drama over time (peak 70) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "JOHN SMITH'S STADIUM | Huddersfield v Leyton Orient | 1–0 | Final | arc 19 pts, peak 52 | 49°F | draftkings ML -205 / +500 -> -200 / +500 (home -0.5 pts implied) | Move: ML -205 → -200 | win prob — Huddersfield 63% · draw 21% · Leyton Orient 16% | SWEAT | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "KENILWORTH ROAD | Luton v Wigan | 1–3 | Final | arc 20 pts, peak 52 | 51°F | draftkings ML -210 / +500 (line unmoved) | win prob — Luton 64% · draw 20% · Wigan 16% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ONE CALL STADIUM | Mansfield v Wycombe | 0–1 | Final | arc 19 pts, peak 52 | 50°F · rain | draftkings ML +140 / +175 (line unmoved) | win prob — Mansfield 39% · draw 26% · Wycombe 34% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "STADIUM MK | MK Dons v Cambridge | 4–1 | Final | arc 20 pts, peak 52 | 52°F | draftkings ML -105 / +265 (line unmoved) | win prob — MK Dons 48% · draw 26% · Cambridge 26% | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "MEADOW LANE | Notts County v Plymouth | 1–0 | Final | arc 19 pts, peak 63 | 50°F · rain | draftkings ML +140 / +175 (line unmoved) | win prob — Notts County 39% · draw 27% · Plymouth 34% | SWEAT | drama over time (peak 63) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE KASSAM STADIUM | Oxford Utd v Blackpool | 3–1 | Final | arc 19 pts, peak 52 | 52°F | draftkings ML -180 / +425 (line unmoved) | win prob — Oxford Utd 60% · draw 22% · Blackpool 18% | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "LONDON ROAD STADIUM | Peterborough v Barnsley | 0–0 | Final | arc 19 pts, peak 70 | 51°F · rain | draftkings ML +100 / +225 (line unmoved) | win prob — Peterborough 47% · draw 24% · Barnsley 29% | DRAW | drama over time (peak 70) | Post-game debrief | BRIEF › | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "DEEPDALE | Preston v Boro | 1–3 | Final | arc 21 pts, peak 52 | 48°F | draftkings ML +550 / -210 (line unmoved) | win prob — Preston 15% · draw 20% · Boro 65% | Watch on Paramount+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "MATRADE LOFTUS ROAD | QPR v Watford | 3–2 | Final | arc 21 pts, peak 63 | 51°F | draftkings ML -190 / +500 -> -205 / +550 (home +1.7 pts implied) | Move: ML -190 → -205 | win prob — QPR 64% · draw 21% · Watford 15% | SWEAT | drama over time (peak 63) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "BET365 STADIUM | Stoke v West Brom | 1–0 | Final | arc 19 pts, peak 55 | 49°F · rain | draftkings ML +190 / +165 -> +185 / +170 (home +0.6 pts implied) | Move: ML +190 → +185 | win prob — Stoke 33% · draw 31% · West Brom 35% | Watch on Paramount+ | UPSET | drama over time (peak 55) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "EWOOD PARK | Blackburn v Derby | 0–1 | Final | arc 19 pts, peak 52 | 46°F | draftkings ML +130 / +210 -> +120 / +225 (home +2.0 pts implied) | Move: ML +130 → +120 | win prob — Blackburn 43% · draw 28% · Derby 29% | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "CARDIFF CITY STADIUM | Cardiff v Southampton | 4–1 | Final | arc 21 pts, peak 52 | 54°F · rain | draftkings ML +195 / +120 (line unmoved) | win prob — Cardiff 32% · draw 24% · Southampton 43% | Watch on Paramount+ | UPSET | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "THE VALLEY | Charlton v Swansea | 1–1 | Final | arc 19 pts, peak 62 | draftkings ML +205 / +135 (line unmoved) | win prob — Charlton 32% · draw 27% · Swansea 41% | Watch on Paramount+ | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "FRATTON PARK | Portsmouth v Birmingham | 0–1 | Final | arc 19 pts, peak 62 | draftkings ML +185 / +155 (line unmoved) | win prob — Portsmouth 33% · draw 29% · Birmingham 37% | SWEAT | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "BRAMALL LANE | Sheffield Utd v Burnley | 3–0 | Final | arc 20 pts, peak 52 | draftkings ML -125 / +320 (line unmoved) | win prob — Sheffield Utd 53% · draw 24% · Burnley 23% | Watch on Paramount+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "LONDON STADIUM | West Ham v Bristol City | 2–0 | Final | arc 19 pts, peak 52 | 51°F | draftkings ML -210 / +550 (line unmoved) | win prob — West Ham 65% · draw 20% · Bristol City 15% | Watch on Paramount+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "MOLINEUX STADIUM | Wolves v Millwall | 1–1 | Final | arc 20 pts, peak 62 | 50°F · rain | draftkings ML -210 / +550 (line unmoved) | win prob — Wolves 65% · draw 20% · Millwall 15% | FREE OTA | Watch on CBS Sports Golazo | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "CRAVEN COTTAGE | Fulham v Brentford | 0–2 | Final | arc 19 pts, peak 52 | 51°F | draftkings ML +215 / +125 -> +205 / +135 (home +1.0 pts implied) | Move: ML +215 → +205 | win prob — Fulham 31% · draw 28% · Brentford 41% | Watch on Peacock | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "PORTMAN ROAD | Ipswich v Newcastle | 0–3 | Final | arc 21 pts, peak 52 | 49°F · rain | draftkings ML +255 / +105 -> +270 / +100 (home -1.1 pts implied) | Move: ML +255 → +270 | win prob — Ipswich 26% · draw 27% · Newcastle 48% | Watch on Peacock | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ANFIELD | Liverpool v Leeds | 0–0 | Final | arc 19 pts, peak 70 | 49°F | draftkings ML +100 / +265 (line unmoved) | win prob — Liverpool 48% · draw 26% · Leeds 26% | Watch on USA Network | DRAW | drama over time (peak 70) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ETIHAD STADIUM | Man City v Chelsea | 3–3 | Final | arc 21 pts, peak 62 | 49°F | draftkings ML -165 / +390 -> -155 / +370 (home -1.5 pts implied) | Move: ML -165 → -155 | win prob — Man City 58% · draw 22% · Chelsea 20% | FREE OTA | Watch on NBC | DRAW | drama over time (peak 62) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ESTADI CIUTAT DE VALÈNCIA | Levante v Alavés | 3–3 | Final | arc 21 pts, peak 78 | 47°F | draftkings ML +175 / +150 -> +160 / +170 (home +2.1 pts implied) | Move: ML +175 → +160 | win prob — Levante 37% · draw 28% · Alavés 35% | Watch on ESPN+ | DRAW | drama over time (peak 78) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ESTADIO DE LA CERÁMICA | Villarreal v Rayo | 2–0 | Final | arc 20 pts, peak 52 | 47°F | draftkings ML -150 / +370 (line unmoved) | win prob — Villarreal 57% · draw 22% · Rayo 20% | Watch on ESPN+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "LA ROSALEDA | Málaga v Barcelona | 0–6 | Final | arc 21 pts, peak 52 | 53°F | draftkings ML +1200 / -600 -> +1600 / -750 (home -1.8 pts implied) | Move: ML +1200 → +1600 | win prob — Málaga 6% · draw 10% · Barcelona 85% | Watch on ESPN+ | CHALK | drama over time (peak 52) | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics",
+   "ESTADIO LA CARTUJA | Betis v Racing | 1–1 | Final | 44°F | draftkings ML -215 / +475 (line unmoved) | win prob — Betis 65% · draw 18% · Racing 17% | Watch on ESPN+ | DRAW | Post-game debrief | BRIEF › | Show lineup | Inspect ⤢ | ☆ Pin | Link | .ics"
   ],
   "cbb": {
-   "group": "CBB · 24",
-   "cards": 24,
+   "group": "CBB · 59",
+   "cards": 59,
    "valuesLines": [
-    "Vermont: Am. East · net rating -9.9 (rank 285)  |  Florida: SEC · net rating +22.7 (rank 14) · No. 3",
-    "UT Martin: OVC · net rating +7.2 (rank 99)  |  South Carolina: SEC · net rating +13.3 (rank 53)",
-    "Maryland: Big Ten · net rating +7.8 (rank 92)  |  Ohio State: Big Ten · net rating +12.9 (rank 58)",
-    "Wake Forest: ACC · net rating +13.9 (rank 47)  |  UMass: MAC · net rating -1.5 (rank 183)",
-    "American: Patriot · net rating -2.3 (rank 192)  |  UCF: Big 12 · net rating +8.0 (rank 91)",
-    "Le Moyne: NEC · net rating -12.9 (rank 315)  |  Clemson: ACC · net rating +0.8 (rank 160)",
-    "S Indiana: OVC · net rating -11.1 (rank 298)  |  Indiana St: MVC · net rating -9.2 (rank 278)",
-    "SE Missouri: OVC · net rating -11.9 (rank 306)  |  Saint Louis: A-10 · net rating +13.0 (rank 56)",
-    "Navy: Patriot · net rating -18.4 (rank 351)  |  Air Force: Mountain West · net rating -9.5 (rank 283)",
-    "Louisiana: Sun Belt · net rating -13.5 (rank 325)  |  Tulane: American · net rating -4.8 (rank 229)",
-    "Davidson: A-10 · net rating +11.1 (rank 72)  |  Charleston: CAA · net rating +1.7 (rank 142)",
-    "North Alabama: UAC · net rating -5.2 (rank 234)  |  Charlotte: American · net rating +6.3 (rank 106)"
+    "North Carolina: ACC · net rating +12.0 (rank 77)  |  Georgetown: Big East · net rating +8.2 (rank 96)",
+    "G Washington: A-10 · net rating +14.1 (rank 52)  |  Boston College: ACC · net rating +10.9 (rank 81)",
+    "UCF: Big 12 · net rating +9.0 (rank 92)  |  Indiana: Big Ten · net rating +25.2 (rank 10) · No. 15",
+    "Georgia Tech: ACC · net rating -3.7 (rank 211)  |  Florida: SEC · net rating +23.9 (rank 14) · No. 9",
+    "Wisconsin: Big Ten · net rating +7.5 (rank 100)  |  Villanova: Big East · net rating +8.8 (rank 94)",
+    "Old Dominion: Sun Belt · net rating +6.2 (rank 111)  |  George Mason: A-10 · net rating +9.0 (rank 92)",
+    "Minnesota: Big Ten · net rating +18.3 (rank 30)  |  SMU: ACC · net rating +14.9 (rank 49)",
+    "West Georgia: UAC · net rating -12.2 (rank 305)  |  Vanderbilt: SEC · net rating +31.5 (rank 3) · No. 10",
+    "UL Monroe: Sun Belt · net rating -14.8 (rank 333)  |  Ole Miss: SEC · net rating +23.5 (rank 17) · No. 21",
+    "Rhode Island: A-10 · net rating +7.1 (rank 103)  |  Tulane: American · net rating -6.5 (rank 239)",
+    "Butler: Big East · net rating +12.4 (rank 72)  |  Providence: Big East · net rating +9.8 (rank 87)",
+    "Penn State: Big Ten · net rating +5.9 (rank 113)  |  Illinois: Big Ten · net rating +41.3 (rank 1) · No. 2"
    ],
-   "valuesLineCount": 24,
+   "valuesLineCount": 59,
    "credit": "Data provided by CollegeBasketballData.com.",
    "liveCards": [
     {
-     "score": "26–30",
+     "score": "75–79",
      "status": "In progress",
-     "live": "H1 7:09"
+     "live": "Game over"
     },
     {
-     "score": "22–14",
+     "score": "80–82",
      "status": "In progress",
-     "live": "H1 2:17"
+     "live": "H2 4:38"
+    },
+    {
+     "score": "72–90",
+     "status": "In progress",
+     "live": "Game over"
+    },
+    {
+     "score": "53–79",
+     "status": "In progress",
+     "live": "H2 4:08"
+    },
+    {
+     "score": "55–59",
+     "status": "In progress",
+     "live": "H2 12:28"
+    },
+    {
+     "score": "34–26",
+     "status": "In progress",
+     "live": "H2 18:34"
+    },
+    {
+     "score": "38–40",
+     "status": "In progress",
+     "live": "Half time"
+    },
+    {
+     "score": "24–34",
+     "status": "In progress",
+     "live": "H2 19:33"
+    },
+    {
+     "score": "24–30",
+     "status": "In progress",
+     "live": "Half time"
+    },
+    {
+     "score": "32–43",
+     "status": "In progress",
+     "live": "Half time"
+    },
+    {
+     "score": "16–18",
+     "status": "In progress",
+     "live": "H1 8:20"
+    },
+    {
+     "score": "5–28",
+     "status": "In progress",
+     "live": "H1 9:27"
     }
    ],
-   "liveLabelCards": 2
+   "liveLabelCards": 11
   },
-  "eflCards": []
+  "eflCards": [
+   "PRENTON PARK | Tranmere v York City | 3–1 | Final | arc 20 pts, peak 52 | 50°F | draftkings ML +160 / +150 (line unmoved) | win prob — Tranmere 36% · draw 26% · York City 38% | UPSET | drama over time (peak 52) | Post-ga",
+   "MEMORIAL STADIUM | Bristol Rovers v Accrington | 0–2 | Final | arc 19 pts, peak 52 | draftkings ML -110 / +270 -> -105 / +270 (home -1.2 pts implied) | Move: ML -110 → -105 | win prob — Bristol Rovers 49% · draw 26% · Ac",
+   "STADIUM MK | MK Dons v Cambridge | 4–1 | Final | arc 20 pts, peak 52 | 52°F | draftkings ML -105 / +265 (line unmoved) | win prob — MK Dons 48% · draw 26% · Cambridge 26% | CHALK | drama over time (peak 52) | Post-game d",
+   "MEADOW LANE | Notts County v Plymouth | 1–0 | Final | arc 19 pts, peak 63 | 50°F · rain | draftkings ML +140 / +175 (line unmoved) | win prob — Notts County 39% · draw 27% · Plymouth 34% | SWEAT | drama over time (peak 6",
+   "LONDON ROAD STADIUM | Peterborough v Barnsley | 0–0 | Final | arc 19 pts, peak 70 | 51°F · rain | draftkings ML +100 / +225 (line unmoved) | win prob — Peterborough 47% · draw 24% · Barnsley 29% | DRAW | drama over time ",
+   "MATRADE LOFTUS ROAD | QPR v Watford | 3–2 | Final | arc 21 pts, peak 63 | 51°F | draftkings ML -190 / +500 -> -205 / +550 (home +1.7 pts implied) | Move: ML -190 → -205 | win prob — QPR 64% · draw 21% · Watford 15% | SWE",
+   "BET365 STADIUM | Stoke v West Brom | 1–0 | Final | arc 19 pts, peak 55 | 49°F · rain | draftkings ML +190 / +165 -> +185 / +170 (home +0.6 pts implied) | Move: ML +190 → +185 | win prob — Stoke 33% · draw 31% · West Brom",
+   "EWOOD PARK | Blackburn v Derby | 0–1 | Final | arc 19 pts, peak 52 | 46°F | draftkings ML +130 / +210 -> +120 / +225 (home +2.0 pts implied) | Move: ML +130 → +120 | win prob — Blackburn 43% · draw 28% · Derby 29% | UPSE",
+   "THE VALLEY | Charlton v Swansea | 1–1 | Final | arc 19 pts, peak 62 | draftkings ML +205 / +135 (line unmoved) | win prob — Charlton 32% · draw 27% · Swansea 41% | Watch on Paramount+ | DRAW | drama over time (peak 62) |",
+   "LONDON STADIUM | West Ham v Bristol City | 2–0 | Final | arc 19 pts, peak 52 | 51°F | draftkings ML -210 / +550 (line unmoved) | win prob — West Ham 65% · draw 20% · Bristol City 15% | Watch on Paramount+ | CHALK | drama",
+   "MOLINEUX STADIUM | Wolves v Millwall | 1–1 | Final | arc 20 pts, peak 62 | 50°F · rain | draftkings ML -210 / +550 (line unmoved) | win prob — Wolves 65% · draw 20% · Millwall 15% | FREE OTA | Watch on CBS Sports Golazo "
+  ]
  },
  "errors": [],
  "englishTables": [
   {
-   "url": "espn-standings/soccer/eng.1/standings",
-   "status": 200,
-   "bytes": 68933
-  },
-  {
-   "url": "espn-standings/soccer/eng.1/standings",
-   "status": 200,
-   "bytes": 68933
-  },
-  {
    "url": "espn-standings/soccer/eng.2/standings",
    "status": 200,
-   "bytes": 88544
+   "bytes": 88553
+  },
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68932
+  },
+  {
+   "url": "espn-standings/soccer/eng.1/standings",
+   "status": 200,
+   "bytes": 68932
+  },
+  {
+   "url": "espn-standings/soccer/eng.4/standings",
+   "status": 200,
+   "bytes": 87781
+  },
+  {
+   "url": "espn-standings/soccer/eng.3/standings",
+   "status": 200,
+   "bytes": 87935
   }
  ],
- "siteVersion": "49bca357bee6967a25384a284a9743a2f8e67afb"
+ "siteVersion": "3d2860beee0955132236c5cc6e88c295709fd00a"
 }

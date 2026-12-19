@@ -2,14 +2,14 @@
 //
 // Adapted from field-laboratory's scripts/build-site.mjs, with these differences, each deliberate:
 //   - the page's source is site/index.html (the laboratory's is index.html at the root);
-//   - NO data/ directory is shipped (the laboratory's is 133 MB of test captures; a public page reads the relay);
+//   - NO data/ directory is shipped (the laboratory's is 133 MB of test captures; a public page reads the relay). The one exception is the saved picks, outbox/picks/*.json (a few KB each), copied to public/picks/;
 //   - the test modules (Verify, Suite, VerifyMain) are not copied: tests do not belong on the site;
 //   - the commit stamp REFUSES anything that is not a 40-hex SHA. The laboratory writes "unknown" when git is unavailable, which would make every
 //     later "is the live site on this commit" comparison quietly meaningless.
 //
 // public/version.txt holds the full commit SHA. The deploy compares it with the live site's copy, and the post-deploy step asserts the live copy equals
 // the commit it just published: a 200 alone is not proof (an assets Worker with an empty directory also answers 200).
-import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, rm, readFile, writeFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -59,6 +59,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await rm(OUT, { recursive: true, force: true })
   await mkdir(OUT, { recursive: true })
   await cp(`${ROOT}fonts`, `${OUT}/fonts`, { recursive: true })
+
+  // The saved picks (outbox/picks: recorded from the page by picks-record, reconstructed by picks-reconstruct), so the page can show a past day's picks from the SAME origin, no third party and no relay
+  // route. Only the per-day JSON files (a few KB each); README.md and latest.json are not shipped. This is the one place the site ships anything out of outbox/ (owner, 2026-12-18: the picks are saved
+  // for later retrieval, and the page reads them back).
+  for (const [from, to] of [['outbox/picks', 'picks'], ['outbox/picks/reconstructed', 'picks/reconstructed'], ['outbox/picks/reconstructed-v2', 'picks/reconstructed-v2'], ['outbox/picks/reconstructed-v3', 'picks/reconstructed-v3']]) {
+    await mkdir(`${OUT}/${to}`, { recursive: true })
+    for (const f of (await readdir(`${ROOT}${from}`).catch(() => [])).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))) await cp(`${ROOT}${from}/${f}`, `${OUT}/${to}/${f}`)
+  }
 
   // The design tokens are GENERATED from the typed modules, not hand-written in
   // the page: the CSS variables the desk uses ARE `Palette.tokenOf(...)` and

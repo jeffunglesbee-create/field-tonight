@@ -603,7 +603,11 @@ type ScoutOutcome =
 /// the best game still to watch, so it rolls forward through the day as games
 /// end. A game under way stays in: it can still be watched. One pick at a time;
 /// a pick per daypart is filed separately (docs/CC-CMD-2026-11-15-scout-daypart-picks.md).
-let chooseScoutAtWith (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+///
+/// `excluded` is the ids of games a HIGHER tier has already taken (owner, 2026-12-17: the order is Field's Pick, then Scout's Pick, then Deep Cuts, and a game in a higher tier cannot be in a lower one).
+/// An excluded game is not a candidate at all: it is not counted as finished or as held either, so the outcome describes the slate that is left.
+let chooseScoutExcludingAtWith (excluded: Set<string>) (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+    let games = games |> List.filter (fun g -> not (Set.contains g.Id excluded))
     let isFinished (g: Game) =
         match gameStateAt now g with
         | Final _ -> true
@@ -662,6 +666,14 @@ let chooseScoutAtWith (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (s
               Level = finalists |> List.tail |> List.map (fun (g, _, _, _) -> g)
               Basis = basis
               Finished = finished }
+
+/// No tier above: the outcome the page had before the order was ruled. Existing callers and tests keep this meaning.
+let chooseScoutAtWith (feeds: Feeds) (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+    chooseScoutExcludingAtWith Set.empty feeds now games seriesEntries
+
+/// At the wall clock, with the ids a higher tier has taken left out.
+let chooseScoutExcludingWith (excluded: Set<string>) (feeds: Feeds) (games: Game list) (seriesEntries: int) : ScoutOutcome =
+    chooseScoutExcludingAtWith excluded feeds DateTimeOffset.UtcNow games seriesEntries
 
 let chooseScoutAt (now: DateTimeOffset) (games: Game list) (seriesEntries: int) : ScoutOutcome =
     chooseScoutAtWith noFeeds now games seriesEntries

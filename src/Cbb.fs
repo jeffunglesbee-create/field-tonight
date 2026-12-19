@@ -7,22 +7,25 @@ open Desk
 //
 // WHAT THIS READS. The relay's `GET /v2/games?sport=cbb&date=<ET day>` (field-relay-nba CONTRACTS.md, "GET /v2/games?sport=cbb" and "The vendor's values"): per side ESPN's poll rank and the
 // vendor's (CollegeBasketballData.com) conference, net rating and national net rank, forwarded AS SENT by the relay, which does the join; and an envelope block `cbbd` saying whether the values
-// were attached and the credit line the vendor's terms ask to be shown beside them. This page never reads the vendor, never holds a key, and shows no other vendor field.
+// were attached and the credit line the vendor's terms ask to be shown beside them. Since 2026-12-12 (the owner: "every field in /ratings/adjusted and the CFBD ratings files. we want it all.") the side also carries the vendor's whole
+// `/ratings/adjusted` row (`adjusted`), which `VendorTree` walks to leaves and the Dossier shows. This page never reads the vendor and never holds a key.
 //
 // WHAT IT DECIDES, all in pure code the Suite exercises:
 //   - `decode`: the board into an `Overlay`. A shape the relay's contract does not allow is an ERROR that says so, never a game quietly without values. A side's `cbbd` is `null` (the vendor has no team
-//     for it: shown as nothing, never guessed) or an object of exactly three nullable fields; a poll rank of 99 is ESPN's word for unranked and reads as no rank.
+//     for it: shown as nothing, never guessed) or an object of the three nullable numbers and the whole row (null or an object); a poll rank of 99 is ESPN's word for unranked and reads as no rank.
 //   - `applyToSlate`: which CBB cards are DRAWN. Set 2 (the owner's): a game is drawn when EITHER side's conference is one of `shownConferences`. When the values cannot be read (the board did not load,
 //     the relay says it attached nothing, a block it never served) NO CBB card is drawn and the status line says why: there is no fallback slate here either, and showing every game would be showing the
 //     set the owner did not choose.
 //   - `valuesLine`: the one line a card carries, e.g. `Duke: ACC · net rating +26.1 (rank 4) · No. 3  |  Florida: SEC · net rating +22.4 (rank 12)`. Rounded to one decimal for display only; a side
 //     the vendor has no team for contributes nothing.
 
-/// One side's three vendor numbers, as the relay sent them. Any may be `None`: the relay sends null for a value the vendor did not send or sent as a non-number.
+/// One side's three vendor numbers, as the relay sent them, and the vendor's whole `/ratings/adjusted` row for the team (`Adjusted`, every leaf by path, 2026-12-12). Any number may be `None`: the relay sends null
+/// for a value the vendor did not send or sent as a non-number. `Adjusted` is `None` when the vendor's file holds no row for a team its table does hold (the relay sends null).
 type SideValues =
     { Conference: string option
       NetRating: float option
-      NetRank: int option }
+      NetRank: int option
+      Adjusted: VendorTree.Leaves option }
 
 /// One side of a board game: ESPN's poll rank when the side is ranked (1 to 25), and the vendor's values (`None`: the vendor has no team for it).
 type Side =
@@ -70,7 +73,8 @@ let private sideValues: Decoder<SideValues> =
     Decode.object (fun get ->
         { Conference = get.Required.Field "conference" (Decode.option words)
           NetRating = get.Required.Field "netRating" (Decode.option Decode.float)
-          NetRank = get.Required.Field "netRank" (Decode.option LiveFeed.wholeScore) })
+          NetRank = get.Required.Field "netRank" (Decode.option LiveFeed.wholeScore)
+          Adjusted = get.Required.Field "adjusted" (Decode.option VendorTree.decode) })
 
 /// `attached`: the envelope said the values were attached, so EVERY side must carry the `cbbd` key (null or an object): a missing key then means the relay's shape changed, and it is named.
 let private side (attached: bool) : Decoder<Side> =

@@ -5572,9 +5572,16 @@ let private entries : (string * string * string * string) list =
 /// The table a league's clubs are looked up in. The EFL's three leagues and the EFL Cup are ONE club registry (the same 72 clubs; a club's brand colours do not change with the
 /// competition it plays tonight), so "EFL Championship", "EFL League One" and "EFL League Two" read the rows filed under "EFL Cup" (2026-12-01: the three leagues had no rows and every
 /// one of their cards was untinted). One explicit mapping, not a search: any other league reads its own rows, and a spelling absent from them is still no colour.
+///
+/// "Major League Soccer - Cup Playoffs" reads the rows filed under "MLS". The archive's `postseason_games` carries MLS Cup Playoffs matches under that league label (67 rows from
+/// 2026-11-20 to 2026-12-19, read 2026-12-19), the card keys its colours by the row's own `league` before its sport, and the table holds no rows under that label, so every
+/// playoff card was plain. The clubs are the same clubs: all 18 club spellings those rows carry (every playoff participant) exist under "MLS" as exact matches, and the two
+/// placeholders the writer uses before a fixture is set ("TBC Home", "TBC Away") are not clubs and stay no colour. NOT mapped, on purpose: "TELUS Canadian Championship" (1 row) and
+/// "U.S. Open Cup" (2 rows) are drawn from clubs outside MLS, where one spelling can name two clubs, which is the misattribution this table refuses everywhere else.
 let private registryOf (league: string) : string =
     match league with
     | "EFL Championship" | "EFL League One" | "EFL League Two" -> "EFL Cup"
+    | "Major League Soccer - Cup Playoffs" -> "MLS"
     | other -> other
 
 /// SPELLINGS THE RELAY SERVES FOR A CLUB THE TABLE HOLDS UNDER ANOTHER SPELLING. Each row is (the league label the card carries, the spelling served, the spelling the table

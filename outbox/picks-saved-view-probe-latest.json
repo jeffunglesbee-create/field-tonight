@@ -1,0 +1,38 @@
+{
+ "verdict": "PASS",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "coverage": "3 past day(s) read on the deployed page (0 not judged: not yet past); chips seen on 3 of them; the RECORDED read-back is exercised only when a recorded day is past (it was)",
+ "days": [
+  {
+   "day": "2026-12-18",
+   "saved": "recorded",
+   "cards": 55,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 5,
+   "chipsSeen": 5,
+   "offSlate": []
+  },
+  {
+   "day": "2026-12-12",
+   "saved": "reconstructed",
+   "cards": 140,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 5,
+   "chipsSeen": 5,
+   "offSlate": []
+  },
+  {
+   "day": "2026-05-07",
+   "saved": "reconstructed",
+   "cards": 7,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 2,
+   "chipsSeen": 2,
+   "offSlate": []
+  }
+ ],
+ "readOnly": "nothing under outbox/picks/ is written by this probe"
+}
