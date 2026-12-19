@@ -1,0 +1,4807 @@
+{
+ "generated_at": "2026-12-19T02:31:33.411Z",
+ "source": "field-relay-nba outbox/archive-streams-backfill-apply-latest.json at eaf9165f, 6a383f6f, b7a7f329, 9a3a427f",
+ "coverage": "4 apply artifact(s), 800 filled row(s)",
+ "rows": [
+  {
+   "id": "UEFA Champions League_2026-05-05_e401862896",
+   "date": "2026-05-05",
+   "label": "UEFA Champions League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Champions League_2026-05-06_e401862895",
+   "date": "2026-05-06",
+   "label": "UEFA Champions League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Europa Conference League_2026-05-07_e401862927",
+   "date": "2026-05-07",
+   "label": "UEFA Europa Conference League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Europa Conference League_2026-05-07_e401862928",
+   "date": "2026-05-07",
+   "label": "UEFA Europa Conference League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Europa League_2026-05-07_e401862909",
+   "date": "2026-05-07",
+   "label": "UEFA Europa League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Europa League_2026-05-07_e401862910",
+   "date": "2026-05-07",
+   "label": "UEFA Europa League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-20-europa-scfreiburg-astonvilla",
+   "date": "2026-05-20",
+   "label": "UEFA Europa League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-baltim-tampa",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-chicag-minnes",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-clevel-washin",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-milwau-stlo",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-newyo-cincin",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-pittsb-chicag",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-sandi-philad",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-sanfr-arizon",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-texas-housto",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-25-mlb-toront-miami",
+   "date": "2026-05-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-athlet-seattl",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-baltim-tampa",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-boston-atlant",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-chicag-minnes",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-clevel-washin",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-detroi-losan",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-kansas-newyo",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-losan-colora",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-milwau-stlo",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-newyo-cincin",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-pittsb-chicag",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-26-mlb-toront-miami",
+   "date": "2026-05-26",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-conference-crystalpalace-rayovallecano",
+   "date": "2026-05-27",
+   "label": "UEFA Europa Conference League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-athlet-seattl",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-baltim-tampa",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-boston-atlant",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-chicag-minnes",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-clevel-washin",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-detroi-losan",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-kansas-newyo",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-losan-colora",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-milwau-stlo",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-newyo-cincin",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-pittsb-chicag",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-sandi-philad",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-sanfr-arizon",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-texas-housto",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-27-mlb-toront-miami",
+   "date": "2026-05-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-28-mlb-baltim-toront",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-28-mlb-boston-atlant",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-28-mlb-chicag-minnes",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-28-mlb-detroi-losan",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-28-mlb-losan-colora",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-summary"
+  },
+  {
+   "id": "2026-05-28-mlb-pittsb-chicag",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-28-mlb-texas-housto",
+   "date": "2026-05-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-29-mlb-texas-housto",
+   "date": "2026-05-29",
+   "label": "MLB",
+   "tier": "espn-summary"
+  },
+  {
+   "id": "2026-05-30-ucl-psg-arsenal",
+   "date": "2026-05-30",
+   "label": "UEFA Champions League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-athlet-newyo",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-baltim-toront",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-chicag-detroi",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-cincin-atlant",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-clevel-boston",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-colora-sanfr",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-housto-milwau",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-losan-philad",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-newyo-miami",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-pittsb-minnes",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-seattl-arizon",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-stlo-chicag",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-tampa-losan",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-texas-kansas",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "2026-05-31-mlb-washin-sandi",
+   "date": "2026-05-31",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_atlantabra_torontoblu",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_bostonreds_baltimoreo",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_cincinnati_kansascity",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_milwaukeeb_sanfrancis",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_minnesotat_chicagowhi",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_newyorkyan_clevelandg",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_st.louisca_texasrange",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_tampabayra_detroittig",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-02_washington_miamimarli",
+   "date": "2026-06-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-03_arizonadia_losangeles",
+   "date": "2026-06-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-03_chicagocub_athletics",
+   "date": "2026-06-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-03_houstonast_pittsburgh",
+   "date": "2026-06-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-03_losangeles_coloradoro",
+   "date": "2026-06-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-03_seattlemar_newyorkmet",
+   "date": "2026-06-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-06-05_calgarystampeders_winnipegbluebombers",
+   "date": "2026-06-05",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "mlb_2026-06-05_atlantabra_pittsburgh",
+   "date": "2026-06-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-05_detroittig_seattlemar",
+   "date": "2026-06-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-05_miamimarli_tampabayra",
+   "date": "2026-06-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-05_newyorkyan_bostonreds",
+   "date": "2026-06-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-05_philadelph_chicagowhi",
+   "date": "2026-06-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-05_torontoblu_baltimoreo",
+   "date": "2026-06-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-06-06_ottawaredblacks_edmontonelks",
+   "date": "2026-06-06",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "mlb_2026-06-06_arizonadia_washington",
+   "date": "2026-06-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-06_chicagocub_sanfrancis",
+   "date": "2026-06-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-06_houstonast_athletics",
+   "date": "2026-06-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-06_milwaukeeb_coloradoro",
+   "date": "2026-06-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-06_sandiegopa_newyorkmet",
+   "date": "2026-06-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-06_st.louisca_cincinnati",
+   "date": "2026-06-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-08_baltimoreo_seattlemar",
+   "date": "2026-06-08",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-08_tampabayra_bostonreds",
+   "date": "2026-06-08",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_athletics_milwaukeeb",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_baltimoreo_seattlemar",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_chicagowhi_atlantabra",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_clevelandg_newyorkyan",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_detroittig_minnesotat",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_kansascity_texasrange",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_losangeles_houstonast",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_miamimarli_arizonadia",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_newyorkmet_st.louisca",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_pittsburgh_losangeles",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_sandiegopa_cincinnati",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_sanfrancis_washington",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_tampabayra_bostonreds",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-09_torontoblu_philadelph",
+   "date": "2026-06-09",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "mlb_2026-06-10_coloradoro_chicagocub",
+   "date": "2026-06-10",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-11_mexico_southafrica",
+   "date": "2026-06-11",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-11_southkorea_czechia",
+   "date": "2026-06-11",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-12_canada_bosniaherzegovina",
+   "date": "2026-06-12",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-12_unitedstates_paraguay",
+   "date": "2026-06-12",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-13_brazil_morocco",
+   "date": "2026-06-13",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-13_haiti_scotland",
+   "date": "2026-06-13",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-13_qatar_switzerland",
+   "date": "2026-06-13",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-14_australia_trkiye",
+   "date": "2026-06-14",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-14_germany_curao",
+   "date": "2026-06-14",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-14_ivorycoast_ecuador",
+   "date": "2026-06-14",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-14_netherlands_japan",
+   "date": "2026-06-14",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-14_sweden_tunisia",
+   "date": "2026-06-14",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-15_belgium_egypt",
+   "date": "2026-06-15",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-15_iran_newzealand",
+   "date": "2026-06-15",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-15_saudiarabia_uruguay",
+   "date": "2026-06-15",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-15_spain_capeverde",
+   "date": "2026-06-15",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-16_argentina_algeria",
+   "date": "2026-06-16",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-16_france_senegal",
+   "date": "2026-06-16",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-16_iraq_norway",
+   "date": "2026-06-16",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-17_austria_jordan",
+   "date": "2026-06-17",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-17_england_croatia",
+   "date": "2026-06-17",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-17_ghana_panama",
+   "date": "2026-06-17",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-17_portugal_congodr",
+   "date": "2026-06-17",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-17_uzbekistan_colombia",
+   "date": "2026-06-17",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-18_canada_qatar",
+   "date": "2026-06-18",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-18_czechia_southafrica",
+   "date": "2026-06-18",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-18_mexico_southkorea",
+   "date": "2026-06-18",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-18_switzerland_bosniaherzegovina",
+   "date": "2026-06-18",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-19_brazil_haiti",
+   "date": "2026-06-19",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-19_scotland_morocco",
+   "date": "2026-06-19",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-19_trkiye_paraguay",
+   "date": "2026-06-19",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-19_unitedstates_australia",
+   "date": "2026-06-19",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-20_ecuador_curao",
+   "date": "2026-06-20",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-20_germany_ivorycoast",
+   "date": "2026-06-20",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-20_netherlands_sweden",
+   "date": "2026-06-20",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_braves_brewers",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_cubs_bluejays",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_marlins_giants",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_rangers_padres",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_rays_nationals",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_tigers_whitesox",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-20_yankees_reds",
+   "date": "2026-06-20",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-21_belgium_iran",
+   "date": "2026-06-21",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-21_newzealand_egypt",
+   "date": "2026-06-21",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-21_spain_saudiarabia",
+   "date": "2026-06-21",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-21_tunisia_japan",
+   "date": "2026-06-21",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-21_uruguay_capeverde",
+   "date": "2026-06-21",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_astros_guardians",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_athletics_angels",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_braves_brewers",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_diamondbacks_twins",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_dodgers_orioles",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_mariners_redsox",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_marlins_giants",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_rangers_padres",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_rays_nationals",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_rockies_pirates",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_royals_cardinals",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_tigers_whitesox",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-21_yankees_reds",
+   "date": "2026-06-21",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-06-21_aces_valkyries",
+   "date": "2026-06-21",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-22_argentina_austria",
+   "date": "2026-06-22",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-22_france_iraq",
+   "date": "2026-06-22",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-22_jordan_algeria",
+   "date": "2026-06-22",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-22_norway_senegal",
+   "date": "2026-06-22",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-23_colombia_congodr",
+   "date": "2026-06-23",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-23_england_ghana",
+   "date": "2026-06-23",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-23_panama_croatia",
+   "date": "2026-06-23",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-23_portugal_uzbekistan",
+   "date": "2026-06-23",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-23_bluejays_astros",
+   "date": "2026-06-23",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-24_bosniaherz_qatar",
+   "date": "2026-06-24",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-24_czechia_mexico",
+   "date": "2026-06-24",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-24_morocco_haiti",
+   "date": "2026-06-24",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-24_scotland_brazil",
+   "date": "2026-06-24",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-24_southafrica_southkorea",
+   "date": "2026-06-24",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-24_switzerland_canada",
+   "date": "2026-06-24",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-24_angels_orioles",
+   "date": "2026-06-24",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-24_marlins_rangers",
+   "date": "2026-06-24",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-24_mets_cubs",
+   "date": "2026-06-24",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-24_rockies_redsox",
+   "date": "2026-06-24",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-25_curaao_ivorycoast",
+   "date": "2026-06-25",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-25_ecuador_germany",
+   "date": "2026-06-25",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-25_japan_sweden",
+   "date": "2026-06-25",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-25_paraguay_australia",
+   "date": "2026-06-25",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-25_trkiye_unitedstates",
+   "date": "2026-06-25",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-25_tunisia_netherlands",
+   "date": "2026-06-25",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-25_giants_athletics",
+   "date": "2026-06-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-25_pirates_mariners",
+   "date": "2026-06-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-25_rays_royals",
+   "date": "2026-06-25",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-26_capeverde_saudiarabia",
+   "date": "2026-06-26",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-26_egypt_iran",
+   "date": "2026-06-26",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-26_newzealand_belgium",
+   "date": "2026-06-26",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-26_norway_france",
+   "date": "2026-06-26",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-26_senegal_iraq",
+   "date": "2026-06-26",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-26_uruguay_spain",
+   "date": "2026-06-26",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-27_algeria_austria",
+   "date": "2026-06-27",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-27_colombia_portugal",
+   "date": "2026-06-27",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-27_congodr_uzbekistan",
+   "date": "2026-06-27",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-27_croatia_ghana",
+   "date": "2026-06-27",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-27_jordan_argentina",
+   "date": "2026-06-27",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-27_panama_england",
+   "date": "2026-06-27",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-27_bluejays_rangers",
+   "date": "2026-06-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-27_pirates_reds",
+   "date": "2026-06-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-27_redsox_yankees",
+   "date": "2026-06-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-27_tigers_astros",
+   "date": "2026-06-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-27_whitesox_royals",
+   "date": "2026-06-27",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-06-27_tempo_mercury",
+   "date": "2026-06-27",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-28_southafrica_canada",
+   "date": "2026-06-28",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_angels_athletics",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_bluejays_rangers",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_brewers_cubs",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_cardinals_marlins",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_giants_braves",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_guardians_mariners",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_mets_phillies",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_orioles_nationals",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_padres_dodgers",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_pirates_reds",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_rays_diamondbacks",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_tigers_astros",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_twins_rockies",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-28_whitesox_royals",
+   "date": "2026-06-28",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-06-28_mystics_fire",
+   "date": "2026-06-28",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-06-28_sky_aces",
+   "date": "2026-06-28",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-06-28_wings_lynx",
+   "date": "2026-06-28",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-29_brazil_japan",
+   "date": "2026-06-29",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-29_germany_paraguay",
+   "date": "2026-06-29",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-30_france_sweden",
+   "date": "2026-06-30",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-30_ivorycoast_norway",
+   "date": "2026-06-30",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-06-30_mexico_ecuador",
+   "date": "2026-06-30",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_astros_twins",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_athletics_dodgers",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_bluejays_mets",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_braves_cardinals",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_brewers_reds",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_cubs_padres",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_diamondbacks_giants",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_guardians_rangers",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_mariners_angels",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_orioles_whitesox",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_phillies_pirates",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_redsox_nationals",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_rockies_marlins",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_royals_rays",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-06-30_yankees_tigers",
+   "date": "2026-06-30",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-06-30_liberty_aces",
+   "date": "2026-06-30",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-01_belgium_senegal",
+   "date": "2026-07-01",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-01_england_congodr",
+   "date": "2026-07-01",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-01_usa_bosniaherz",
+   "date": "2026-07-01",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_astros_twins",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_athletics_dodgers",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_bluejays_mets",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_braves_cardinals",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_brewers_reds",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_cubs_padres",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_diamondbacks_giants",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_guardians_rangers",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_orioles_whitesox",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_phillies_pirates",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_redsox_nationals",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_rockies_marlins",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_royals_rays",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-01_yankees_tigers",
+   "date": "2026-07-01",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-02_portugal_croatia",
+   "date": "2026-07-02",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-02_spain_austria",
+   "date": "2026-07-02",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-02_switzerland_algeria",
+   "date": "2026-07-02",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_braves_cardinals",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_brewers_reds",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_dodgers_padres",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_guardians_whitesox",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_mariners_angels",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_phillies_pirates",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_rangers_tigers",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_rockies_marlins",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-02_royals_rays",
+   "date": "2026-07-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-02_mercury_storm",
+   "date": "2026-07-02",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-02_mystics_dream",
+   "date": "2026-07-02",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-02_sun_wings",
+   "date": "2026-07-02",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-03_argentina_capeverde",
+   "date": "2026-07-03",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-03_australia_egypt",
+   "date": "2026-07-03",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-03_colombia_ghana",
+   "date": "2026-07-03",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_angels_redsox",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_astros_rays",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_athletics_marlins",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_braves_mets",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_cubs_cardinals",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_diamondbacks_brewers",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_dodgers_padres",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_guardians_whitesox",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_mariners_bluejays",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_nationals_pirates",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_reds_orioles",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_rockies_giants",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-03_yankees_twins",
+   "date": "2026-07-03",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-03_aces_sky",
+   "date": "2026-07-03",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-03_liberty_lynx",
+   "date": "2026-07-03",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-04_canada_morocco",
+   "date": "2026-07-04",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-04_paraguay_france",
+   "date": "2026-07-04",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_angels_redsox",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_astros_rays",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_athletics_marlins",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_braves_mets",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_cubs_cardinals",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_diamondbacks_brewers",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_dodgers_padres",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_guardians_whitesox",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_mariners_bluejays",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_nationals_pirates",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_rangers_tigers",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_reds_orioles",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_rockies_giants",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_royals_phillies",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-04_yankees_twins",
+   "date": "2026-07-04",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-04_dream_valkyries",
+   "date": "2026-07-04",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-04_storm_fire",
+   "date": "2026-07-04",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-05_brazil_norway",
+   "date": "2026-07-05",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-05_mexico_england",
+   "date": "2026-07-05",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_angels_redsox",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_astros_rays",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_athletics_marlins",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_braves_mets",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_cubs_cardinals",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_diamondbacks_brewers",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_dodgers_padres",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_guardians_whitesox",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_mariners_bluejays",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_nationals_pirates",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_rangers_tigers",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_reds_orioles",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_rockies_giants",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_royals_phillies",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-05_yankees_twins",
+   "date": "2026-07-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-05_aces_fever",
+   "date": "2026-07-05",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-05_tempo_wings",
+   "date": "2026-07-05",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FIFA World Cup 2026_2026-07-06_portugal_spain",
+   "date": "2026-07-06",
+   "label": "FIFA World Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_braves_mets",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_cardinals_brewers",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_dodgers_rockies",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_giants_bluejays",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_nationals_astros",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_padres_diamondbacks",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_rays_yankees",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-07-06_royals_phillies",
+   "date": "2026-07-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-06_lynx_sun",
+   "date": "2026-07-06",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-06_mystics_valkyries",
+   "date": "2026-07-06",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-07-06_sparks_storm",
+   "date": "2026-07-06",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_astros_bluejays",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_braves_marlins",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_brewers_pirates",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_cubs_dodgers",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_diamondbacks_padres",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_guardians_mets",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_mariners_tigers",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_orioles_angels",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_phillies_nationals",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_rangers_giants",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_reds_athletics",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_redsox_whitesox",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_rockies_rays",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_royals_twins",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-05_yankees_cardinals",
+   "date": "2026-08-05",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-05_dream_mercury",
+   "date": "2026-08-05",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-05_liberty_storm",
+   "date": "2026-08-05",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-05_mystics_wings",
+   "date": "2026-08-05",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-05_sky_sparks",
+   "date": "2026-08-05",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_braves_marlins",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_brewers_pirates",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_cubs_bluejays",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_diamondbacks_padres",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_guardians_mets",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_mariners_tigers",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_orioles_angels",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_phillies_nationals",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_reds_athletics",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_redsox_whitesox",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-06_royals_twins",
+   "date": "2026-08-06",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-06_fever_aces",
+   "date": "2026-08-06",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-06_fire_tempo",
+   "date": "2026-08-06",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-06_lynx_sparks",
+   "date": "2026-08-06",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-08-07_saskatchewanroughriders_ottawaredblacks",
+   "date": "2026-08-07",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Cup_2026-08-07_boro_wrexham",
+   "date": "2026-08-07",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-07_wolves_portvale",
+   "date": "2026-08-07",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-07_wycombe_stevenage",
+   "date": "2026-08-07",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_brewers_twins",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_cardinals_rockies",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_diamondbacks_dodgers",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_giants_tigers",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_mariners_rays",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_marlins_angels",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_nationals_reds",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_padres_astros",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_phillies_bluejays",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_pirates_mets",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_rangers_orioles",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_redsox_athletics",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_royals_cubs",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_whitesox_guardians",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-08-07_yankees_braves",
+   "date": "2026-08-07",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-07_mystics_dream",
+   "date": "2026-08-07",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-07_sun_mercury",
+   "date": "2026-08-07",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "WNBA_2026-08-07_wings_valkyries",
+   "date": "2026-08-07",
+   "label": "WNBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-08-08_bclions_hamiltontigercats",
+   "date": "2026-08-08",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-08-08_montrealalouettes_edmontonelks",
+   "date": "2026-08-08",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_burnley_nottscounty",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_colchester_southampton",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_derby_lincolncity",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_leicester_northampton",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_qpr_millwall",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_swansea_birmingham",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-08-08_westham_portsmouth",
+   "date": "2026-08-08",
+   "label": "EFL Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-08-13_calgarystampeders_bclions",
+   "date": "2026-08-13",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "NFL_2026-08-13_bengals_lions",
+   "date": "2026-08-13",
+   "label": "NFL",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NFL_2026-08-13_patriots_colts",
+   "date": "2026-08-13",
+   "label": "NFL",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NFL_2026-08-13_texans_chargers",
+   "date": "2026-08-13",
+   "label": "NFL",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-08-14_winnipegbluebombers_ottawaredblacks",
+   "date": "2026-08-14",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-08-14_e401880340",
+   "date": "2026-08-14",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-08-15_edmontonelks_torontoargonauts",
+   "date": "2026-08-15",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-08-15_hamiltontigercats_saskatchewanroughriders",
+   "date": "2026-08-15",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880332",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880333",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880334",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880335",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880336",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880337",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880338",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-15_e401880339",
+   "date": "2026-08-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-16_e401880330",
+   "date": "2026-08-16",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-16_e401880331",
+   "date": "2026-08-16",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-17_e401880329",
+   "date": "2026-08-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-08-20_montrealalouettes_ottawaredblacks",
+   "date": "2026-08-20",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "UEFA Europa League Qualifying_2026-08-20_kairatalmaty_anderlecht",
+   "date": "2026-08-20",
+   "label": "UEFA Europa League Qualifying",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-08-21_edmontonelks_winnipegbluebombers",
+   "date": "2026-08-21",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "Ligue 1_2026-08-21_marseille_strasbourg",
+   "date": "2026-08-21",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-08-22_torontoargonauts_hamiltontigercats",
+   "date": "2026-08-22",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-08-22_e401880317",
+   "date": "2026-08-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-22_e401880318",
+   "date": "2026-08-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-22_e401880323",
+   "date": "2026-08-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-22_e401880325",
+   "date": "2026-08-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-22_e401880327",
+   "date": "2026-08-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-22_e401880328",
+   "date": "2026-08-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-08-22_lens_auxerre",
+   "date": "2026-08-22",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-08-22_troyes_parisfc",
+   "date": "2026-08-22",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-08-23_bclions_saskatchewanroughriders",
+   "date": "2026-08-23",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-08-23_e401880319",
+   "date": "2026-08-23",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-08-23_angers_lille",
+   "date": "2026-08-23",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-08-23_lehavreac_monaco",
+   "date": "2026-08-23",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-08-23_rennes_psg",
+   "date": "2026-08-23",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "UEFA Champions League Qualifying_2026-08-25_lasklinz_celtic",
+   "date": "2026-08-25",
+   "label": "UEFA Champions League Qualifying",
+   "tier": "bsd"
+  },
+  {
+   "id": "UEFA Champions League Qualifying_2026-08-26_aekathens_levskisofia",
+   "date": "2026-08-26",
+   "label": "UEFA Champions League Qualifying",
+   "tier": "bsd"
+  },
+  {
+   "id": "UEFA Champions League Qualifying_2026-08-26_lyon_fenerbahce",
+   "date": "2026-08-26",
+   "label": "UEFA Champions League Qualifying",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-08-28_winnipegbluebombers_montrealalouettes",
+   "date": "2026-08-28",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-08-28_e401880305",
+   "date": "2026-08-28",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-08-28_lille_psg",
+   "date": "2026-08-28",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-08-29_calgarystampeders_hamiltontigercats",
+   "date": "2026-08-29",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-08-29_saskatchewanroughriders_torontoargonauts",
+   "date": "2026-08-29",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-08-29_e401880306",
+   "date": "2026-08-29",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-29_e401880307",
+   "date": "2026-08-29",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-29_e401880308",
+   "date": "2026-08-29",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-29_e401880309",
+   "date": "2026-08-29",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-29_e401880310",
+   "date": "2026-08-29",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-08-29_e401880313",
+   "date": "2026-08-29",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-08-29_brest_toulouse",
+   "date": "2026-08-29",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-08-29_lyon_lehavreac",
+   "date": "2026-08-29",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-08-30_ottawaredblacks_bclions",
+   "date": "2026-08-30",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-09-01_e401880297",
+   "date": "2026-09-01",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-01_e401880299",
+   "date": "2026-09-01",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-01_e401880304",
+   "date": "2026-09-01",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-02_e401880294",
+   "date": "2026-09-02",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-02_e401880295",
+   "date": "2026-09-02",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-02_e401880296",
+   "date": "2026-09-02",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816773",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816774",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816775",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816776",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816777",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816778",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816779",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816780",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816781",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816782",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816783",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816784",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816785",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816786",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLB_2026-09-02_e401816787",
+   "date": "2026-09-02",
+   "label": "MLB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-03_e401876468",
+   "date": "2026-09-03",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-09-04_e13419724",
+   "date": "2026-09-04",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "Ligue 1_2026-09-04_e401876469",
+   "date": "2026-09-04",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-09-04_e401876472",
+   "date": "2026-09-04",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-09-05_e401880281",
+   "date": "2026-09-05",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-05_e401880282",
+   "date": "2026-09-05",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-05_e401880283",
+   "date": "2026-09-05",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-05_e401880286",
+   "date": "2026-09-05",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-05_e401880287",
+   "date": "2026-09-05",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-05_e401880291",
+   "date": "2026-09-05",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-05_e401876473",
+   "date": "2026-09-05",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-09-05_e401876474",
+   "date": "2026-09-05",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-09-06_e13419725",
+   "date": "2026-09-06",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-09-06_e401880292",
+   "date": "2026-09-06",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-06_e401876471",
+   "date": "2026-09-06",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-09-07_e13419726",
+   "date": "2026-09-07",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-07_e13419727",
+   "date": "2026-09-07",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-09-08_e401880269",
+   "date": "2026-09-08",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-08_e401880275",
+   "date": "2026-09-08",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-09_e401880270",
+   "date": "2026-09-09",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-09_e401880272",
+   "date": "2026-09-09",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-11_e401880257",
+   "date": "2026-09-11",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-11_e401876459",
+   "date": "2026-09-11",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-09-12_e13419728",
+   "date": "2026-09-12",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-12_e13419729",
+   "date": "2026-09-12",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-12_e13419730",
+   "date": "2026-09-12",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-12_e13419731",
+   "date": "2026-09-12",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-09-12_e401880258",
+   "date": "2026-09-12",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-12_e401880259",
+   "date": "2026-09-12",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-12_e401880260",
+   "date": "2026-09-12",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-12_e401880264",
+   "date": "2026-09-12",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-12_e401880265",
+   "date": "2026-09-12",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-12_e401876458",
+   "date": "2026-09-12",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-09-12_e401876460",
+   "date": "2026-09-12",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-09-12_e401876466",
+   "date": "2026-09-12",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-09-13_e401880262",
+   "date": "2026-09-13",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-13_e401876465",
+   "date": "2026-09-13",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-09-15_e401880280",
+   "date": "2026-09-15",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Cup_2026-09-15_e401914284",
+   "date": "2026-09-15",
+   "label": "EFL Cup",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-09-18_e13419732",
+   "date": "2026-09-18",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-09-18_e401880255",
+   "date": "2026-09-18",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-18_e401876453",
+   "date": "2026-09-18",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFL_2026-09-19_e13419733",
+   "date": "2026-09-19",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-19_e13419734",
+   "date": "2026-09-19",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-09-19_e401880245",
+   "date": "2026-09-19",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-19_e401880251",
+   "date": "2026-09-19",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-19_e401880254",
+   "date": "2026-09-19",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-09-19_e401880256",
+   "date": "2026-09-19",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876450",
+   "date": "2026-09-19",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876455",
+   "date": "2026-09-19",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-09-19_e401876457",
+   "date": "2026-09-19",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-09-20_e401880246",
+   "date": "2026-09-20",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NHL_2026-09-23_e401879369",
+   "date": "2026-09-23",
+   "label": "NHL",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-09-25_e13419735",
+   "date": "2026-09-25",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-25_e13419736",
+   "date": "2026-09-25",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-26_e13419737",
+   "date": "2026-09-26",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-09-26_e13419738",
+   "date": "2026-09-26",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "MLS_2026-09-30_e761833",
+   "date": "2026-09-30",
+   "label": "MLS",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-02_e13419739",
+   "date": "2026-10-02",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-02_e13419740",
+   "date": "2026-10-02",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-03_e13419741",
+   "date": "2026-10-03",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-03_e13419742",
+   "date": "2026-10-03",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "NBA_2026-10-05_e401898388",
+   "date": "2026-10-05",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-05_e401908947",
+   "date": "2026-10-05",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-05_e401914102",
+   "date": "2026-10-05",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLS_2026-10-06_e761660",
+   "date": "2026-10-06",
+   "label": "MLS",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-06_e401898389",
+   "date": "2026-10-06",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-06_e401914128",
+   "date": "2026-10-06",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-07_e401898391",
+   "date": "2026-10-07",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-07_e401908620",
+   "date": "2026-10-07",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-07_e401908939",
+   "date": "2026-10-07",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-08_e401898392",
+   "date": "2026-10-08",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-08_e401898393",
+   "date": "2026-10-08",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-08_e401898394",
+   "date": "2026-10-08",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-08_e401901823",
+   "date": "2026-10-08",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFB_2026-10-09_e401858487",
+   "date": "2026-10-09",
+   "label": "CFB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-09_e13419743",
+   "date": "2026-10-09",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-09_e13419744",
+   "date": "2026-10-09",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-09_e401880233",
+   "date": "2026-10-09",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-10-09_e401876447",
+   "date": "2026-10-09",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "CFB_2026-10-10_e401856827",
+   "date": "2026-10-10",
+   "label": "CFB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-10_e13419745",
+   "date": "2026-10-10",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880234",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880235",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880236",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880238",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880239",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880240",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880241",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880242",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880243",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-10_e401880244",
+   "date": "2026-10-10",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876444",
+   "date": "2026-10-10",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876445",
+   "date": "2026-10-10",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-10-10_e401876448",
+   "date": "2026-10-10",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "NBA_2026-10-10_e401898396",
+   "date": "2026-10-10",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-10_e401898397",
+   "date": "2026-10-10",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-10_e401898399",
+   "date": "2026-10-10",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-11_e401880237",
+   "date": "2026-10-11",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-11_e401901821",
+   "date": "2026-10-11",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-12_e13419746",
+   "date": "2026-10-12",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "NBA_2026-10-12_e401898402",
+   "date": "2026-10-12",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-12_e401898721",
+   "date": "2026-10-12",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-12_e401914130",
+   "date": "2026-10-12",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880225",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880226",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880227",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880228",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880229",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880230",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880231",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-13_e401880232",
+   "date": "2026-10-13",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "NBA_2026-10-13_e401901826",
+   "date": "2026-10-13",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-13_e401908621",
+   "date": "2026-10-13",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-14_e401880221",
+   "date": "2026-10-14",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-14_e401880222",
+   "date": "2026-10-14",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-14_e401880223",
+   "date": "2026-10-14",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-14_e401880224",
+   "date": "2026-10-14",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-14_e401898404",
+   "date": "2026-10-14",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-14_e401898722",
+   "date": "2026-10-14",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-14_e401908942",
+   "date": "2026-10-14",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-14_e401914125",
+   "date": "2026-10-14",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Champions League_2026-10-14_e401915415",
+   "date": "2026-10-14",
+   "label": "UEFA Champions League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "UEFA Champions League_2026-10-14_e401915416",
+   "date": "2026-10-14",
+   "label": "UEFA Champions League",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-16_e13419747",
+   "date": "2026-10-16",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-16_e13419748",
+   "date": "2026-10-16",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-16_e401880218",
+   "date": "2026-10-16",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401898408",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401898409",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401898843",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401901822",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401908943",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401908948",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "NBA_2026-10-16_e401914126",
+   "date": "2026-10-16",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-17_e13419749",
+   "date": "2026-10-17",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-17_e13419750",
+   "date": "2026-10-17",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-17_e401880209",
+   "date": "2026-10-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-17_e401880211",
+   "date": "2026-10-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-17_e401880212",
+   "date": "2026-10-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-17_e401880213",
+   "date": "2026-10-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-17_e401880214",
+   "date": "2026-10-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-17_e401880216",
+   "date": "2026-10-17",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-10-18_e401876433",
+   "date": "2026-10-18",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-20_e401880277",
+   "date": "2026-10-20",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "La Liga_2026-10-21_e401882870",
+   "date": "2026-10-21",
+   "label": "La Liga",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLS_2026-10-21_e761773",
+   "date": "2026-10-21",
+   "label": "MLS",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-23_e13419751",
+   "date": "2026-10-23",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-23_e13419752",
+   "date": "2026-10-23",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-23_e401880207",
+   "date": "2026-10-23",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-24_e13419753",
+   "date": "2026-10-24",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-24_e13419754",
+   "date": "2026-10-24",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880197",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880198",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880202",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880203",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880204",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880205",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880206",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-24_e401880208",
+   "date": "2026-10-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-10-24_e2026020168",
+   "date": "2026-10-24",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876424",
+   "date": "2026-10-25",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876429",
+   "date": "2026-10-25",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-10-25_e401876430",
+   "date": "2026-10-25",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "nhl_2026-10-25_e2026020180",
+   "date": "2026-10-25",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "Ligue 1_2026-10-26_e401876422",
+   "date": "2026-10-26",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-10-30_e401880190",
+   "date": "2026-10-30",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-10-31_e14617290",
+   "date": "2026-10-31",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-10-31_e14617316",
+   "date": "2026-10-31",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880185",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880186",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880188",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880189",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880192",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880193",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-10-31_e401880194",
+   "date": "2026-10-31",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-10-31_e2026020217",
+   "date": "2026-10-31",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-10-31_e2026020218",
+   "date": "2026-10-31",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-10-31_e2026020219",
+   "date": "2026-10-31",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-10-31_e2026020220",
+   "date": "2026-10-31",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-01_e2026020227",
+   "date": "2026-11-01",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "EFL Championship_2026-11-03_e401880177",
+   "date": "2026-11-03",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-03_e401880179",
+   "date": "2026-11-03",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-03_e401880184",
+   "date": "2026-11-03",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-04_e401880173",
+   "date": "2026-11-04",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-04_e401880175",
+   "date": "2026-11-04",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-04_e401880176",
+   "date": "2026-11-04",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-06_e401880167",
+   "date": "2026-11-06",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "FA Cup_2026-11-06_e401931109",
+   "date": "2026-11-06",
+   "label": "FA Cup",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-11-07_e13463064",
+   "date": "2026-11-07",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "CFL_2026-11-07_e13463065",
+   "date": "2026-11-07",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880161",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880162",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880163",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880166",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880168",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880170",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880171",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-07_e401880172",
+   "date": "2026-11-07",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-11-07_e2026020265",
+   "date": "2026-11-07",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-07_e2026020266",
+   "date": "2026-11-07",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-08_e2026020277",
+   "date": "2026-11-08",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-12_e2026020309",
+   "date": "2026-11-12",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "CFB_2026-11-14_e401856857",
+   "date": "2026-11-14",
+   "label": "CFB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFB_2026-11-14_e401856861",
+   "date": "2026-11-14",
+   "label": "CFB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFB_2026-11-14_e401856886",
+   "date": "2026-11-14",
+   "label": "CFB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-11-14_e2026020312",
+   "date": "2026-11-14",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-14_e2026020321",
+   "date": "2026-11-14",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "CFB_2026-11-15_e401856887",
+   "date": "2026-11-15",
+   "label": "CFB",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFL_2026-11-15_e13463068",
+   "date": "2026-11-15",
+   "label": "CFL",
+   "tier": "cfl-fixtures"
+  },
+  {
+   "id": "nba_2026-11-15_e401909985",
+   "date": "2026-11-15",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL League One_2026-11-20_e401880742",
+   "date": "2026-11-20",
+   "label": "EFL League One",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-11-20_e401876395",
+   "date": "2026-11-20",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_WC-01_wildcardmatches_2026-11-20",
+   "date": "2026-11-20",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_WC-09_wildcardmatches_2026-11-20",
+   "date": "2026-11-20",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-11-21_e401880149",
+   "date": "2026-11-21",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-21_e401880150",
+   "date": "2026-11-21",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-21_e401880155",
+   "date": "2026-11-21",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-21_e401880156",
+   "date": "2026-11-21",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-21_e401880157",
+   "date": "2026-11-21",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-21_e401880158",
+   "date": "2026-11-21",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876402",
+   "date": "2026-11-21",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-11-21_e401876403",
+   "date": "2026-11-21",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-11-21",
+   "date": "2026-11-21",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-21",
+   "date": "2026-11-21",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-21",
+   "date": "2026-11-21",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nhl_2026-11-21_e2026020359",
+   "date": "2026-11-21",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-21_e2026020360",
+   "date": "2026-11-21",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "EFL Championship_2026-11-22_e401880159",
+   "date": "2026-11-22",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-22",
+   "date": "2026-11-22",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-22",
+   "date": "2026-11-22",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nhl_2026-11-22_e2026020373",
+   "date": "2026-11-22",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-23",
+   "date": "2026-11-23",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-11-24_e401880141",
+   "date": "2026-11-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-24_e401880143",
+   "date": "2026-11-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-24_e401880148",
+   "date": "2026-11-24",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-24",
+   "date": "2026-11-24",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-11-25_e401880138",
+   "date": "2026-11-25",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "EFL Championship_2026-11-25_e401880139",
+   "date": "2026-11-25",
+   "label": "EFL Championship",
+   "tier": "espn-board"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-11-25",
+   "date": "2026-11-25",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "NBA_2026-11-27_e401909328",
+   "date": "2026-11-27",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020400",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020403",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020404",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020405",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020406",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020407",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020408",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-11-27_e2026020410",
+   "date": "2026-11-27",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876387",
+   "date": "2026-11-28",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876388",
+   "date": "2026-11-28",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876390",
+   "date": "2026-11-28",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-11-28_e401876391",
+   "date": "2026-11-28",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-01_roundonebestof3series_2026-11-28",
+   "date": "2026-11-28",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-11-28",
+   "date": "2026-11-28",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-05_roundonebestof3series_2026-11-28",
+   "date": "2026-11-28",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-06_roundonebestof3series_2026-11-28",
+   "date": "2026-11-28",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-11-28",
+   "date": "2026-11-28",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-08_roundonebestof3series_2026-11-28",
+   "date": "2026-11-28",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nhl_2026-11-28_e2026020415",
+   "date": "2026-11-28",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-11-29",
+   "date": "2026-11-29",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-04_roundonebestof3series_2026-11-29",
+   "date": "2026-11-29",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nba_2026-11-29_e401910051",
+   "date": "2026-11-29",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nba_2026-11-29_e401910052",
+   "date": "2026-11-29",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nba_2026-11-29_e401910054",
+   "date": "2026-11-29",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-11-29_e2026020428",
+   "date": "2026-11-29",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-02_roundonebestof3series_2026-12-03",
+   "date": "2026-12-03",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-03_roundonebestof3series_2026-12-03",
+   "date": "2026-12-03",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_R16-07_roundonebestof3series_2026-12-03",
+   "date": "2026-12-03",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876379",
+   "date": "2026-12-05",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876381",
+   "date": "2026-12-05",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-12-05_e401876385",
+   "date": "2026-12-05",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "nhl_2026-12-05_e2026020464",
+   "date": "2026-12-05",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-05_e2026020465",
+   "date": "2026-12-05",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-05_e2026020466",
+   "date": "2026-12-05",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-05_e2026020467",
+   "date": "2026-12-05",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-05_e2026020468",
+   "date": "2026-12-05",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "Ligue 1_2026-12-06_e401876380",
+   "date": "2026-12-06",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_QF-01_conferencesemifinals_2026-12-06",
+   "date": "2026-12-06",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_QF-02_conferencesemifinals_2026-12-06",
+   "date": "2026-12-06",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_QF-03_conferencesemifinals_2026-12-06",
+   "date": "2026-12-06",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_QF-04_conferencesemifinals_2026-12-06",
+   "date": "2026-12-06",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nba_2026-12-06_e401937096",
+   "date": "2026-12-06",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-12-06_e2026020476",
+   "date": "2026-12-06",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "La Liga_2026-12-09_e401882849",
+   "date": "2026-12-09",
+   "label": "La Liga",
+   "tier": "espn-board"
+  },
+  {
+   "id": "CFB_2026-12-12_e401874421",
+   "date": "2026-12-12",
+   "label": "CFB",
+   "tier": "espn-summary"
+  },
+  {
+   "id": "EFL Championship_2026-12-12_e401880097",
+   "date": "2026-12-12",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "EFL Championship_2026-12-12_e401880098",
+   "date": "2026-12-12",
+   "label": "EFL Championship",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876373",
+   "date": "2026-12-12",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876374",
+   "date": "2026-12-12",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "Ligue 1_2026-12-12_e401876376",
+   "date": "2026-12-12",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_SF-02_conferencefinals_2026-12-12",
+   "date": "2026-12-12",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nhl_2026-12-12_e2026020514",
+   "date": "2026-12-12",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-12_e2026020515",
+   "date": "2026-12-12",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-12_e2026020516",
+   "date": "2026-12-12",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-12_e2026020517",
+   "date": "2026-12-12",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "Ligue 1_2026-12-13_e401876369",
+   "date": "2026-12-13",
+   "label": "Ligue 1",
+   "tier": "bsd"
+  },
+  {
+   "id": "MLS_MLS-COM-000002_SF-01_conferencefinals_2026-12-13",
+   "date": "2026-12-13",
+   "label": "MLS",
+   "tier": "bsd"
+  },
+  {
+   "id": "nba_2026-12-13_e401910098",
+   "date": "2026-12-13",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nba_2026-12-13_e401910099",
+   "date": "2026-12-13",
+   "label": "NBA",
+   "tier": "espn-board"
+  },
+  {
+   "id": "nhl_2026-12-13_e2026020527",
+   "date": "2026-12-13",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  },
+  {
+   "id": "nhl_2026-12-14_e2026020531",
+   "date": "2026-12-14",
+   "label": "NHL",
+   "tier": "nhl-landing"
+  }
+ ]
+}
