@@ -96,7 +96,7 @@ const run = async () => {
       await page.click(`.desk-card[data-game-id="${found.id}"] .desk-card__inspect`)
       await page.waitForTimeout(2500)
       const dossier = await page.evaluate(() => ({
-        texts: [...document.querySelectorAll('.debrief-watching__text')].filter(e => !e.closest('.desk-card')).map(e => e.textContent ?? ''),
+        texts: [...document.querySelectorAll('#inspector-drawer .debrief-watching__text')].map(e => e.textContent ?? ''),
         preview: [...document.querySelectorAll('.amb-preview__excerpt')].map(e => e.textContent ?? ''),
       }))
       out.dossier = dossier.texts.map(t => ({ ...judgeText(t, texts), closing: t.trim().slice(-50) }))
