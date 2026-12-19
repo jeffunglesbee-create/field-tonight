@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T16:25:18.519Z",
+ "generated_at": "2026-12-19T16:26:34.693Z",
  "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-19",
  "day": "2026-12-19",
  "home": "Birmingham",
@@ -39,94 +39,6 @@
    "isPrefixOfALongerBrief": false,
    "whole": true,
    "closing": " Birmingham remains at 36 points through 22 games."
-  },
-  {
-   "length": 317,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "s 5th with 25 points through 16 games this season."
-  },
-  {
-   "length": 272,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "ded goals in the second half of this season match."
-  },
-  {
-   "length": 318,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "red in the 90th+6th minute to finalize the result."
-  },
-  {
-   "length": 303,
-   "equalsABrief": true,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": true,
-   "closing": " Birmingham remains at 36 points through 22 games."
-  },
-  {
-   "length": 313,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "ames this season against Bristol City’s 19 points."
-  },
-  {
-   "length": 283,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": " season. Tyrese Bindon received a red card at 68'."
-  },
-  {
-   "length": 359,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "on tallies 15 points through 22 games this season."
-  },
-  {
-   "length": 303,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "received a red card in the 67th minute this match."
-  },
-  {
-   "length": 321,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "despite 4 goals this season from Cameron McGeehan."
-  },
-  {
-   "length": 291,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "le R. Santos equalized 43 minutes into this match."
-  },
-  {
-   "length": 313,
-   "equalsABrief": false,
-   "endsInCutEllipsis": false,
-   "isPrefixOfALongerBrief": false,
-   "whole": false,
-   "closing": "e Exeter sits 7th with 28 points through 20 games."
   }
  ],
  "railPreview": [
@@ -139,6 +51,6 @@
    "closing": " defeating Birmingham 2-0 at St. Andrew's Stadium."
   }
  ],
- "coverage": "card debrief texts 1, Dossier debrief texts 12, rail previews 1; relay briefs for the game 3",
- "verdict": "FAIL"
+ "coverage": "card debrief texts 1, Dossier debrief texts 1, rail previews 1; relay briefs for the game 3",
+ "verdict": "PASS"
 }
