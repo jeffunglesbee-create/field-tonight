@@ -18,7 +18,7 @@
 
 ## Not verified yet (stated so it is not read as verified)
 
-- **Deployed effect.** Prediction, falsifiable: after the deploy, a dated census of 2026-12-19 reads MLS 1 of 1 tinted and the page 95 of 113 (84.1%), against 94 of 113 before. If the day's rows changed in between the two reads are not comparable, and the record says so. The result is appended to the CC-CMD addendum, not asserted here.
+- **Deployed effect: READ, prediction held.** After the deploy of `1fd5645` (verify run 50493503284, deploy run 50494107797, both `success`), `tint-census` run 50494279439 on 2026-12-19 read MLS 1 of 1 TINTED and the page 95 of 113 TINTED (84.1%), against 94 of 113 before; the same 113 cards in 13 sections, the same 18 PLAIN cards, record `outbox/tint-census-2026-12-19.json`. Still not shown: byte-for-byte identity of the served build with the commit beyond the deploy job's own `version.txt` step (this sandbox cannot reach the site), and any day other than 2026-12-19.
 - **A noticed, untested premise (not a finding):** the archive holds two MLS Cup rows for the same two clubs on adjacent dates: `MLS_2026-12-18_e401938809` (`regular_season_games`, `league` MLS, ids 9727 and 189, `phase` mls-cup, `start_time` 2026-12-19T02:00Z, dated 12-18) and the `postseason_games` row above (dated 12-19, no `start_time`, no ids). Whether they are one match is not established here; nothing was changed.
 
 ## Still plain and what it needs (none built)
