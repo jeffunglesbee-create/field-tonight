@@ -102,16 +102,15 @@ let buildDramaUnsealed (zone: AmnestyZone) (g: Game) : DramaSummary option =
         Some { PeakPct = pct; TierLabel = tier; HighTensionMins = highMins }
     | Some NotScored | None -> None
 
-/// Layer 2: FIELD Was Watching — compact excerpt of the game's brief prose.
+/// Layer 2: FIELD Was Watching: the game's brief prose, WHOLE. It was cut to 300 characters with an ellipsis ("compact excerpt"), which left a half sentence on the card and in the Dossier (owner,
+/// 2026-12-19: "Post game brief cuts off in all places"). The debrief sits in a collapsible block, so the length costs the page nothing, and a brief the relay wrote in full is shown in full.
 let buildFieldWasWatching (_zone: AmnestyZone) (briefOpt: Brief option) : string option =
     match briefOpt with
     | Some b ->
         match b.Text with
         | Some raw ->
             let trimmed = raw.Trim()
-            if trimmed = "" then None
-            elif trimmed.Length <= 300 then Some trimmed
-            else Some(trimmed.Substring(0, 297).TrimEnd() + "…")
+            if trimmed = "" then None else Some trimmed
         | None -> None
     | None -> None
 

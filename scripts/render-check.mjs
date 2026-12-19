@@ -521,6 +521,24 @@ const main = async () => {
     await page.close()
   }
 
+  // J2. The post-game brief is shown WHOLE (owner, 2026-12-19: "Post game brief cuts off in all places"). Every brief of the day is lengthened past 300 characters; the debrief's "FIELD was watching" text on the cards must then be
+  // longer than 300, must not end in an ellipsis, and must equal the brief it came from. (It was cut to 297 characters plus "…".)
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+    const errors = []; page.on('pageerror', e => errors.push(String(e)))
+    const body = JSON.parse(fx('context-2026-10-10-subset.json'))
+    const tail = ' ' + 'The closing sentence of this long post-game brief runs on well past the old three hundred character limit. '.repeat(4).trim()
+    for (const b of body.briefs ?? []) b.brief_text = String(b.brief_text ?? '').trim() + tail
+    const texts = new Set((body.briefs ?? []).map(b => b.brief_text))
+    await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.goto(base + `/?date=${DAY}`, { waitUntil: 'networkidle' })
+    await page.waitForSelector('.desk-card .debrief-watching__text', { timeout: 15000, state: 'attached' }).catch(() => {})
+    const r = await page.evaluate(() => [...document.querySelectorAll('.desk-card .debrief-watching__text')].map(e => e.textContent ?? ''))
+    check('every debrief "FIELD was watching" text is the whole brief: longer than 300 characters, no ellipsis, equal to the brief it came from',
+      r.length > 0 && r.every(t => t.length > 300 && !t.endsWith('…') && texts.has(t)) && errors.length === 0, JSON.stringify({ count: r.length, lengths: r.map(t => t.length), errors }))
+    await page.close()
+  }
+
   // J. Phase 2: Post-game Debriefs (AmnestyZone-gated) — zero on Scheduled cards, SWEAT/DRAW + disclosure on Final cards
   {
     const { page, errors } = await open(`/?date=${DAY}`)

@@ -2019,22 +2019,6 @@ export const MUTATIONS = [
   "origin": "field-tonight"
  },
  {
-  "id": "db-brief-limit",
-  "file": "src/Debrief.fs",
-  "claim": "a brief longer than 300 characters is cut",
-  "find": "elif trimmed.Length <= 300 then Some trimmed",
-  "replace": "elif trimmed.Length <= 400 then Some trimmed",
-  "origin": "field-tonight"
- },
- {
-  "id": "db-brief-ellipsis",
-  "file": "src/Debrief.fs",
-  "claim": "a cut brief ends with an ellipsis",
-  "find": "Some(trimmed.Substring(0, 297).TrimEnd() + \"…\")",
-  "replace": "Some(trimmed.Substring(0, 297).TrimEnd())",
-  "origin": "field-tonight"
- },
- {
   "id": "db-movement-direction",
   "file": "src/Debrief.fs",
   "claim": "a line that shortened for the home side moved toward home",
@@ -11180,5 +11164,68 @@ export const MUTATIONS = [
  "replace": "    \"MLS\", \"Orlando City SC\", \"#60269e\", \"#f0d283\"",
  "caughtBy": "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first",
  "origin": "field-tonight"
-}
+},
+ {
+  "id": "db-brief-cut-again",
+  "file": "src/Debrief.fs",
+  "claim": "the debrief shows the brief whole",
+  "find": "if trimmed = \"\" then None else Some trimmed",
+  "replace": "if trimmed = \"\" then None elif trimmed.Length > 300 then Some(trimmed.Substring(0, 297).TrimEnd() + \"\u2026\") else Some trimmed",
+  "caughtBy": "Debrief: a brief of any length is kept whole",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-brief-cut-at-301",
+  "file": "src/Debrief.fs",
+  "claim": "a brief of 301 characters is not cut",
+  "find": "if trimmed = \"\" then None else Some trimmed",
+  "replace": "if trimmed = \"\" then None elif trimmed.Length > 300 then Some(trimmed.Substring(0, 300)) else Some trimmed",
+  "caughtBy": "Debrief: a brief of 301 characters is not cut to 297",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-brief-not-trimmed",
+  "file": "src/Debrief.fs",
+  "claim": "the brief is trimmed",
+  "find": "let trimmed = raw.Trim()",
+  "replace": "let trimmed = raw",
+  "caughtBy": "Debrief: a brief's surrounding whitespace is trimmed",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "db-brief-blank-kept",
+  "file": "src/Debrief.fs",
+  "claim": "a blank brief is none",
+  "find": "if trimmed = \"\" then None else Some trimmed",
+  "replace": "Some trimmed",
+  "caughtBy": "Debrief: a blank brief is none",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "dossier-excerpt-capped",
+  "file": "src/DossierView.fs",
+  "claim": "the rail preview is not cut at 160 characters",
+  "find": "let excerpt (text: string) : string = fst (Edition.splitLede text)",
+  "replace": "let excerpt (text: string) : string = (let f = fst (Edition.splitLede text) in if f.Length <= 160 then f else f.Substring(0, 157).TrimEnd() + \"\u2026\")",
+  "caughtBy": "the rail preview keeps a first sentence longer than 160 characters whole",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "dossier-excerpt-naive-split",
+  "file": "src/DossierView.fs",
+  "claim": "an abbreviation does not end the preview",
+  "find": "let excerpt (text: string) : string = fst (Edition.splitLede text)",
+  "replace": "let excerpt (text: string) : string = (let t = text.Trim() in let cut = t.IndexOf \". \" in if cut > 0 then t.Substring(0, cut + 1) else t)",
+  "caughtBy": "the rail preview is the brief's first sentence WHOLE",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "dossier-excerpt-whole-text",
+  "file": "src/DossierView.fs",
+  "claim": "the preview is the first sentence, not the whole brief",
+  "find": "let excerpt (text: string) : string = fst (Edition.splitLede text)",
+  "replace": "let excerpt (text: string) : string = text.Trim()",
+  "caughtBy": "the rail preview is the brief's first sentence WHOLE",
+  "origin": "field-tonight"
+ }
 ]

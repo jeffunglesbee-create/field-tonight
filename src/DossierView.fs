@@ -194,12 +194,9 @@ let accessList (g: Game) (services: Set<Broadcast.Service>) : HTMLElement option
             ul.appendChild li |> ignore
         Some ul
 
-/// A short brief excerpt for the rail's preview: the first sentence or 160 characters, never more.
-let excerpt (text: string) : string =
-    let t = text.Trim()
-    let cut = t.IndexOf ". "
-    let first = if cut > 0 && cut < 160 then t.Substring(0, cut + 1) else t
-    if first.Length <= 160 then first else first.Substring(0, 157).TrimEnd() + "…"
+/// The brief's own first sentence for the rail's preview, whole. It was cut at the first ". " and then at 160 characters with an ellipsis, so "at St. Andrew's Stadium" ended the preview at "St." and a long
+/// first sentence ended in "…" (owner, 2026-12-19: "Post game brief cuts off in all places"). Edition.splitLede already knows an abbreviation and an initial from the end of a sentence, so it decides.
+let excerpt (text: string) : string = fst (Edition.splitLede text)
 
 // ── the tabs ───────────────────────────────────────────────────────────
 

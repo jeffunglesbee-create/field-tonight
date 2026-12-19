@@ -1,15 +1,278 @@
 {
-  "generated_at": "2026-12-19T13:22:41.237Z",
-  "shards": 2,
+  "generated_at": "2026-12-19T15:24:30.786Z",
+  "shards": 3,
   "ok": true,
   "tally": {
-    "CAUGHT": 1273
+    "CAUGHT": 1278
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1273 of 1273 mutations in the table",
+  "coverage": "checked 1278 of 1278 mutations in the table",
   "records": [
+    {
+      "id": "db-brief-cut-again",
+      "file": "src/Debrief.fs",
+      "claim": "the debrief shows the brief whole",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a brief of any length is kept whole (120, 300, 301 and 2000 characters), never cut and never given an ellipsis",
+        "Debrief: a brief of 301 characters is not cut to 297"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "db-brief-cut-at-301",
+      "file": "src/Debrief.fs",
+      "claim": "a brief of 301 characters is not cut",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a brief of any length is kept whole (120, 300, 301 and 2000 characters), never cut and never given an ellipsis",
+        "Debrief: a brief of 301 characters is not cut to 297"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "db-brief-not-trimmed",
+      "file": "src/Debrief.fs",
+      "claim": "the brief is trimmed",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a brief's surrounding whitespace is trimmed",
+        "Debrief: a blank brief is none, a non-blank one is not"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "db-brief-blank-kept",
+      "file": "src/Debrief.fs",
+      "claim": "a blank brief is none",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a brief of any length is kept whole (120, 300, 301 and 2000 characters), never cut and never given an ellipsis",
+        "Debrief: a blank brief is none, a non-blank one is not"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "dossier-excerpt-capped",
+      "file": "src/DossierView.fs",
+      "claim": "the rail preview is not cut at 160 characters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview keeps a first sentence longer than 160 characters whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "dossier-excerpt-naive-split",
+      "file": "src/DossierView.fs",
+      "claim": "an abbreviation does not end the preview",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "dossier-excerpt-whole-text",
+      "file": "src/DossierView.fs",
+      "claim": "the preview is the first sentence, not the whole brief",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
+        "the rail preview keeps a first sentence longer than 160 characters whole",
+        "the rail preview of a text with no sentence end is the whole text"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "db-late-capture-no-story",
+      "file": "src/Debrief.fs",
+      "claim": "an opening captured late tells no odds story",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: an opening captured late tells no odds story",
+        "Debrief.buildOddsStory refuses late-captured openings (_kickoff.late_minutes finite)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "db-favourite-is-lower-moneyline",
+      "file": "src/Debrief.fs",
+      "claim": "the favourite is the side with the lower moneyline",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
+        "Debrief: a favourite who wins by one is a SWEAT",
+        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
+        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
+        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "db-upset-is-the-underdog-winning",
+      "file": "src/Debrief.fs",
+      "claim": "an upset is the underdog winning",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
+        "Debrief: a favourite who wins by one is a SWEAT",
+        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
+        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
+        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "db-sweat-margin",
+      "file": "src/Debrief.fs",
+      "claim": "a favourite win by one point or less is a sweat",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "db-sweat-overtime",
+      "file": "src/Debrief.fs",
+      "claim": "a favourite win in overtime is a sweat",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
+        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "db-draw-is-draw",
+      "file": "src/Debrief.fs",
+      "claim": "level scores are a draw",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief.buildOddsStory classifies a 2-2 tie as DRAW (never UPSET or SWEAT)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "db-movement-direction",
+      "file": "src/Debrief.fs",
+      "claim": "a line that shortened for the home side moved toward home",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 83
+    },
+    {
+      "id": "db-movement-points",
+      "file": "src/Debrief.fs",
+      "claim": "the shift is reported in percentage points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 83
+    },
+    {
+      "id": "db-american-plus",
+      "file": "src/Debrief.fs",
+      "claim": "a positive moneyline prints with a plus sign",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a positive moneyline prints with a plus sign"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "db-late-capture-finite",
+      "file": "src/Debrief.fs",
+      "claim": "a non-finite lateness is not a late capture",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a non-finite lateness is not a late capture"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 81
+    },
+    {
+      "id": "db-high-tension-needs-a-minute",
+      "file": "src/Debrief.fs",
+      "claim": "high-tension minutes are shown only from one minute",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: high-tension minutes are shown only from one whole minute of 65-or-higher drama"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 82
+    },
+    {
+      "id": "db-hidden-movement-layer",
+      "file": "src/Debrief.fs",
+      "claim": "a movement with no text is not a layer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Debrief: a movement with no text is not a layer, and an opening-only line is"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
     {
       "id": "tonight-mls-playoffs-label-unmapped",
       "file": "src/TeamColours.fs",
@@ -3494,198 +3757,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 59
-    },
-    {
-      "id": "db-late-capture-no-story",
-      "file": "src/Debrief.fs",
-      "claim": "an opening captured late tells no odds story",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: an opening captured late tells no odds story",
-        "Debrief.buildOddsStory refuses late-captured openings (_kickoff.late_minutes finite)"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "db-favourite-is-lower-moneyline",
-      "file": "src/Debrief.fs",
-      "claim": "the favourite is the side with the lower moneyline",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
-        "Debrief: a favourite who wins by one is a SWEAT",
-        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
-        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "db-upset-is-the-underdog-winning",
-      "file": "src/Debrief.fs",
-      "claim": "an upset is the underdog winning",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT",
-        "Debrief: a favourite who wins by one is a SWEAT",
-        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
-        "Debrief.buildOddsStory classifies a favourite loss as UPSET and a 1-goal favourite win as SWEAT",
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 51
-    },
-    {
-      "id": "db-sweat-margin",
-      "file": "src/Debrief.fs",
-      "claim": "a favourite win by one point or less is a sweat",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a favourite who wins by two is CHALK and by one is a SWEAT"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 50
-    },
-    {
-      "id": "db-sweat-overtime",
-      "file": "src/Debrief.fs",
-      "claim": "a favourite win in overtime is a sweat",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: an overtime win by the favourite is a SWEAT even by several points",
-        "Debrief.buildOddsStory classifies a 1-goal win or OT win by the favourite as SWEAT, and a 3-goal win as CHALK"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "db-draw-is-draw",
-      "file": "src/Debrief.fs",
-      "claim": "level scores are a draw",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief.buildOddsStory classifies a 2-2 tie as DRAW (never UPSET or SWEAT)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 56
-    },
-    {
-      "id": "db-brief-limit",
-      "file": "src/Debrief.fs",
-      "claim": "a brief longer than 300 characters is cut",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a brief longer than 300 characters is cut to 297 plus an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "db-brief-ellipsis",
-      "file": "src/Debrief.fs",
-      "claim": "a cut brief ends with an ellipsis",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a brief longer than 300 characters is cut to 297 plus an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 38
-    },
-    {
-      "id": "db-movement-direction",
-      "file": "src/Debrief.fs",
-      "claim": "a line that shortened for the home side moved toward home",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "db-movement-points",
-      "file": "src/Debrief.fs",
-      "claim": "the shift is reported in percentage points",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief.buildOddsMovement reports Shifted on a genuine sequence and refuses OpeningCapturedLate"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 63
-    },
-    {
-      "id": "db-american-plus",
-      "file": "src/Debrief.fs",
-      "claim": "a positive moneyline prints with a plus sign",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a positive moneyline prints with a plus sign"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 47
-    },
-    {
-      "id": "db-late-capture-finite",
-      "file": "src/Debrief.fs",
-      "claim": "a non-finite lateness is not a late capture",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a non-finite lateness is not a late capture"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 47
-    },
-    {
-      "id": "db-high-tension-needs-a-minute",
-      "file": "src/Debrief.fs",
-      "claim": "high-tension minutes are shown only from one minute",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: high-tension minutes are shown only from one whole minute of 65-or-higher drama"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "db-hidden-movement-layer",
-      "file": "src/Debrief.fs",
-      "claim": "a movement with no text is not a layer",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Debrief: a movement with no text is not a layer, and an opening-only line is"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 60
     },
     {
       "id": "at-soon-window",

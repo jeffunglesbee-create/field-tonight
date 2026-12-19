@@ -6425,21 +6425,49 @@ let private boundaryRows () =
           (150, "+150")
           (150, "150")
 
-      Verify.check "Debrief: a brief longer than 300 characters is cut to 297 plus an ellipsis"
-          (fun (len: int, expectedLen: int) ->
+      // OWNER 2026-12-19, "Post game brief cuts off in all places": the debrief's brief is shown whole, however long, and never ends in an ellipsis the text did not have.
+      Verify.check "Debrief: a brief of any length is kept whole (120, 300, 301 and 2000 characters), never cut and never given an ellipsis"
+          (fun (len: int) ->
               match Debrief.buildFieldWasWatching zone (Some { briefOf with Text = Some(String('b', len)) }) with
-              | Some t -> t.Length = expectedLen
+              | Some t -> t = String('b', len)
               | None -> false)
-          (350, 298)
-          (350, 350)
+          2000
+          0
 
-      Verify.check "Debrief: a brief of exactly 300 characters is kept whole"
+      Verify.check "Debrief: a brief of 301 characters is not cut to 297"
           (fun (len: int, expectedLen: int) ->
               match Debrief.buildFieldWasWatching zone (Some { briefOf with Text = Some(String('b', len)) }) with
               | Some t -> t.Length = expectedLen
               | None -> false)
-          (300, 300)
-          (300, 298)
+          (301, 301)
+          (301, 298)
+
+      Verify.check "Debrief: a brief's surrounding whitespace is trimmed"
+          (fun (raw: string, want: string) -> Debrief.buildFieldWasWatching zone (Some { briefOf with Text = Some raw }) = Some want)
+          ("  West Ham won.  ", "West Ham won.")
+          ("  West Ham won.  ", "  West Ham won.  ")
+
+      Verify.check "Debrief: a blank brief is none, a non-blank one is not"
+          (fun (raw: string) -> Debrief.buildFieldWasWatching zone (Some { briefOf with Text = Some raw }) = None)
+          "   "
+          "  x  "
+
+      Verify.check "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+          (fun (text: string, want: string) -> DossierView.excerpt text = want)
+          ("West Ham defeated Birmingham 2-0 at St. Andrew's Stadium in a Paramount+ broadcast. Konstantinos Mavropanos scored in the 42nd minute and J. Ajala added a goal.",
+           "West Ham defeated Birmingham 2-0 at St. Andrew's Stadium in a Paramount+ broadcast.")
+          ("West Ham defeated Birmingham 2-0 at St. Andrew's Stadium in a Paramount+ broadcast. Konstantinos Mavropanos scored.",
+           "West Ham defeated Birmingham 2-0 at St.")
+
+      Verify.check "the rail preview keeps a first sentence longer than 160 characters whole"
+          (fun (sentence: string) -> DossierView.excerpt (sentence + " A second sentence follows.") = sentence)
+          ("West Ham " + String('x', 300) + " Birmingham.")
+          "One sentence. Two sentence."
+
+      Verify.check "the rail preview of a text with no sentence end is the whole text"
+          (fun (text: string) -> DossierView.excerpt text = text.Trim())
+          "  a brief with no full stop at all  "
+          "  a brief. With a full stop  "
 
       Verify.check "Debrief: high-tension minutes are shown only from one whole minute of 65-or-higher drama"
           (fun (arc: string) ->
