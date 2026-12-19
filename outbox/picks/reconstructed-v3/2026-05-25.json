@@ -1,0 +1,100 @@
+{
+ "day": "2026-05-25",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-05-25T10:00:00Z",
+ "builtAt": "2026-12-19T02:32:48.771Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": "2026-05-25-mlb-pittsb-chicag",
+  "outcome": "chosen",
+  "gates": [
+   "Gate A — series context"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "2026-05-25-mlb-baltim-tampa",
+   "2026-05-25-mlb-milwau-stlo",
+   "2026-05-25-mlb-chicag-minnes",
+   "2026-05-25-mlb-newyo-cincin",
+   "2026-05-25-mlb-sanfr-arizon",
+   "2026-05-25-mlb-clevel-washin",
+   "2026-05-25-mlb-sandi-philad",
+   "2026-05-25-mlb-texas-housto",
+   "2026-05-25-mlb-toront-miami"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "2026-05-25-mlb-baltim-tampa",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context",
+     "Gate E — coin-flip market"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "2026-05-25-mlb-milwau-stlo",
+     "2026-05-25-mlb-chicag-minnes"
+    ]
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "2026-05-25-mlb-sanfr-arizon",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "2026-05-25-mlb-clevel-washin",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "2026-05-25-mlb-sandi-philad",
+     "2026-05-25-mlb-texas-housto",
+     "2026-05-25-mlb-toront-miami"
+    ]
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 13,
+  "seriesEntries": 2
+ },
+ "duplicates": []
+}

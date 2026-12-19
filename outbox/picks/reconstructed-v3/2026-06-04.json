@@ -1,0 +1,62 @@
+{
+ "day": "2026-06-04",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-06-04T10:00:00Z",
+ "builtAt": "2026-12-19T02:32:52.261Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": null,
+  "outcome": "held-on-broadcast"
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 2,
+  "seriesEntries": 1
+ },
+ "duplicates": []
+}

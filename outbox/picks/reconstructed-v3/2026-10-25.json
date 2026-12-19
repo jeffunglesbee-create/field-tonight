@@ -1,0 +1,86 @@
+{
+ "day": "2026-10-25",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-10-25T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:47.919Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "NBA_2026-10-25_e401909864",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the coin-flip market nearest to even",
+  "levelWith": []
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "NBA_2026-10-25_e401909866",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 57,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

@@ -1,0 +1,99 @@
+{
+ "day": "2026-10-24",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-10-24T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:47.464Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "NBA_2026-10-24_e401909856",
+  "outcome": "chosen",
+  "gates": [
+   "Gate E — coin-flip market"
+  ],
+  "basis": "the coin-flip market nearest to even",
+  "levelWith": [
+   "Serie A_2026-10-24_e401874948",
+   "Ligue 1_2026-10-24_e401876427"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "Serie A_2026-10-24_e401874948",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "Ligue 1_2026-10-24_e401876427",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "NHL_2026-10-24_e401892572",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 154,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

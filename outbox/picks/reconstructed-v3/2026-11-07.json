@@ -1,0 +1,98 @@
+{
+ "day": "2026-11-07",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-11-07T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:52.923Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "FA Cup_2026-11-07_e401931097",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "FA Cup_2026-11-07_e401931104"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "NHL_2026-11-07_e401892663",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "FA Cup_2026-11-07_e401931104",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "MLS_2026-11-07_e761944",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 162,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

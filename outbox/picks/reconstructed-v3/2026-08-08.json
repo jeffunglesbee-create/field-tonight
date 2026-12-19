@@ -1,0 +1,114 @@
+{
+ "day": "2026-08-08",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-08-08T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:16.560Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-08-08_qpr_millwall",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes",
+   "Gate E — coin-flip market"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-08-08_burnley_nottscounty",
+   "EFL Cup_2026-08-08_derby_lincolncity",
+   "EFL Cup_2026-08-08_leicester_northampton",
+   "EFL Cup_2026-08-08_swansea_birmingham",
+   "EFL Cup_2026-08-08_westham_portsmouth",
+   "EFL Cup_2026-08-08_colchester_southampton"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "held-on-broadcast"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": "EFL Cup_2026-08-08_burnley_nottscounty",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "EFL Cup_2026-08-08_derby_lincolncity",
+     "EFL Cup_2026-08-08_leicester_northampton",
+     "EFL Cup_2026-08-08_swansea_birmingham",
+     "EFL Cup_2026-08-08_westham_portsmouth"
+    ]
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "EFL Cup_2026-08-08_colchester_southampton",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "MLB_2026-08-08_giants_tigers",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "MLB_2026-08-08_mariners_rays",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 58,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

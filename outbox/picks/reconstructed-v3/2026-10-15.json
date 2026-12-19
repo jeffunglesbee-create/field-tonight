@@ -1,0 +1,149 @@
+{
+ "day": "2026-10-15",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-10-15T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:43.850Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "UEFA Europa League_2026-10-15_e401915573",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "UEFA Europa League_2026-10-15_e401915576",
+   "UEFA Europa League_2026-10-15_e401915577",
+   "UEFA Europa League_2026-10-15_e401915568",
+   "UEFA Europa League_2026-10-15_e401915567",
+   "UEFA Europa League_2026-10-15_e401915575",
+   "UEFA Europa League_2026-10-15_e401915574",
+   "UEFA Europa League_2026-10-15_e401915571",
+   "UEFA Europa League_2026-10-15_e401915560",
+   "UEFA Europa League_2026-10-15_e401915549",
+   "UEFA Europa League_2026-10-15_e401915564",
+   "UEFA Europa League_2026-10-15_e401915561",
+   "UEFA Europa League_2026-10-15_e401915550",
+   "UEFA Europa League_2026-10-15_e401915565",
+   "UEFA Europa League_2026-10-15_e401915572",
+   "UEFA Europa League_2026-10-15_e401915563",
+   "UEFA Europa Conference League_2026-10-15_e401915855",
+   "UEFA Europa Conference League_2026-10-15_e401915854",
+   "UEFA Europa Conference League_2026-10-15_e401915859",
+   "UEFA Europa Conference League_2026-10-15_e401915748",
+   "UEFA Europa Conference League_2026-10-15_e401915861",
+   "UEFA Europa Conference League_2026-10-15_e401915860",
+   "UEFA Europa Conference League_2026-10-15_e401915858",
+   "UEFA Europa Conference League_2026-10-15_e401915857",
+   "UEFA Europa Conference League_2026-10-15_e401915856",
+   "UEFA Europa Conference League_2026-10-15_e401915747",
+   "UEFA Europa Conference League_2026-10-15_e401915746",
+   "UEFA Europa Conference League_2026-10-15_e401915853",
+   "UEFA Europa Conference League_2026-10-15_e401915852",
+   "UEFA Europa Conference League_2026-10-15_e401915851",
+   "UEFA Europa Conference League_2026-10-15_e401915850",
+   "UEFA Europa Conference League_2026-10-15_e401915848",
+   "UEFA Europa Conference League_2026-10-15_e401915849",
+   "UEFA Europa Conference League_2026-10-15_e401915847"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "UEFA Europa League_2026-10-15_e401915576",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Europa League_2026-10-15_e401915577",
+     "UEFA Europa League_2026-10-15_e401915568",
+     "UEFA Europa League_2026-10-15_e401915567",
+     "UEFA Europa League_2026-10-15_e401915575",
+     "UEFA Europa League_2026-10-15_e401915574",
+     "UEFA Europa Conference League_2026-10-15_e401915855",
+     "UEFA Europa Conference League_2026-10-15_e401915854",
+     "UEFA Europa Conference League_2026-10-15_e401915859",
+     "UEFA Europa Conference League_2026-10-15_e401915748",
+     "UEFA Europa Conference League_2026-10-15_e401915861",
+     "UEFA Europa Conference League_2026-10-15_e401915860",
+     "UEFA Europa Conference League_2026-10-15_e401915858",
+     "UEFA Europa Conference League_2026-10-15_e401915857",
+     "UEFA Europa Conference League_2026-10-15_e401915856",
+     "UEFA Europa Conference League_2026-10-15_e401915747"
+    ]
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "UEFA Europa League_2026-10-15_e401915571",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Europa League_2026-10-15_e401915560",
+     "UEFA Europa League_2026-10-15_e401915549",
+     "UEFA Europa League_2026-10-15_e401915564",
+     "UEFA Europa League_2026-10-15_e401915561",
+     "UEFA Europa League_2026-10-15_e401915550",
+     "UEFA Europa League_2026-10-15_e401915565",
+     "UEFA Europa League_2026-10-15_e401915572",
+     "UEFA Europa League_2026-10-15_e401915563",
+     "UEFA Europa Conference League_2026-10-15_e401915746",
+     "UEFA Europa Conference League_2026-10-15_e401915853",
+     "UEFA Europa Conference League_2026-10-15_e401915852",
+     "UEFA Europa Conference League_2026-10-15_e401915851",
+     "UEFA Europa Conference League_2026-10-15_e401915850",
+     "UEFA Europa Conference League_2026-10-15_e401915848",
+     "UEFA Europa Conference League_2026-10-15_e401915849",
+     "UEFA Europa Conference League_2026-10-15_e401915847"
+    ]
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "NHL_2026-10-15_e401892515",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 65,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

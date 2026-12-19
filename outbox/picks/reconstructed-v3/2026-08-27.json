@@ -1,0 +1,102 @@
+{
+ "day": "2026-08-27",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-08-27T10:00:00Z",
+ "builtAt": "2026-12-19T02:33:24.206Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "EFL Cup_2026-08-27_chelsea_luton",
+  "outcome": "chosen",
+  "gates": [
+   "Gate D — tournament stakes"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "EFL Cup_2026-08-27_fulham_wimbledon",
+   "UEFA Europa League Qualifying_2026-08-27_omonia_sinttruidense",
+   "UEFA Europa League Qualifying_2026-08-27_viktoriaplzen_redstar",
+   "UEFA Europa League Qualifying_2026-08-27_anderlecht_kairatalmaty",
+   "UEFA Europa Conference League Qualifying_2026-08-27_rijeka_midtjylland"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": "UEFA Europa League Qualifying_2026-08-27_omonia_sinttruidense",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Europa League Qualifying_2026-08-27_viktoriaplzen_redstar"
+    ]
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": "UEFA Europa League Qualifying_2026-08-27_anderlecht_kairatalmaty",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "UEFA Europa Conference League Qualifying_2026-08-27_rijeka_midtjylland"
+    ]
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": "EFL Cup_2026-08-27_fulham_wimbledon",
+    "outcome": "chosen",
+    "gates": [
+     "Gate D — tournament stakes"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "MLB_2026-08-27_bluejays_royals",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the coin-flip market nearest to even",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "MLB_2026-08-27_giants_diamondbacks",
+    "outcome": "chosen",
+    "gates": [
+     "Gate E — coin-flip market"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 56,
+  "seriesEntries": 0
+ },
+ "duplicates": []
+}

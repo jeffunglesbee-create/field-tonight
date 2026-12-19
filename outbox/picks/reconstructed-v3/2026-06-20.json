@@ -1,0 +1,88 @@
+{
+ "day": "2026-06-20",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-06-20T10:00:00Z",
+ "builtAt": "2026-12-19T02:32:57.871Z",
+ "field": {
+  "gameId": null,
+  "note": "Field's Pick passed that day"
+ },
+ "scout": {
+  "gameId": "MLB_2026-06-20_tigers_whitesox",
+  "outcome": "chosen",
+  "gates": [
+   "Gate A — series context"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "MLB_2026-06-20_yankees_reds",
+   "MLB_2026-06-20_cubs_bluejays",
+   "MLB_2026-06-20_braves_brewers",
+   "MLB_2026-06-20_rays_nationals",
+   "MLB_2026-06-20_rangers_padres",
+   "MLB_2026-06-20_marlins_giants"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w0730",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1000",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 19,
+  "seriesEntries": 1
+ },
+ "duplicates": []
+}

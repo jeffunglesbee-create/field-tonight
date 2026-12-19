@@ -1,0 +1,84 @@
+{
+ "day": "2026-06-03",
+ "method": "pre-slate-v3",
+ "reconstructed": true,
+ "asOf": "2026-06-03T10:00:00Z",
+ "builtAt": "2026-12-19T02:32:51.908Z",
+ "field": {
+  "gameId": null,
+  "note": "the relay holds no pick section for the day"
+ },
+ "scout": {
+  "gameId": "mlb_2026-06-03_chicagocub_athletics",
+  "outcome": "chosen",
+  "gates": [
+   "Gate A — series context"
+  ],
+  "basis": "its qualifying gate comes first in the documented order",
+  "levelWith": [
+   "mlb_2026-06-03_houstonast_pittsburgh",
+   "mlb_2026-06-03_losangeles_coloradoro",
+   "mlb_2026-06-03_arizonadia_losangeles",
+   "mlb_2026-06-03_seattlemar_newyorkmet"
+  ]
+ },
+ "deep": [
+  {
+   "window": "w1200",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1400",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1600",
+   "pick": {
+    "gameId": null,
+    "outcome": "none-qualify"
+   }
+  },
+  {
+   "window": "w1930",
+   "pick": {
+    "gameId": "mlb_2026-06-03_houstonast_pittsburgh",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context"
+    ],
+    "basis": "the only game that qualifies",
+    "levelWith": []
+   }
+  },
+  {
+   "window": "w2200",
+   "pick": {
+    "gameId": "mlb_2026-06-03_losangeles_coloradoro",
+    "outcome": "chosen",
+    "gates": [
+     "Gate A — series context"
+    ],
+    "basis": "its qualifying gate comes first in the documented order",
+    "levelWith": [
+     "mlb_2026-06-03_arizonadia_losangeles"
+    ]
+   }
+  }
+ ],
+ "feedsUnavailable": [
+  "milestones (Gate B)",
+  "clash (Gate C)",
+  "table stakes (Gate F)"
+ ],
+ "inputs": {
+  "games": 6,
+  "seriesEntries": 1
+ },
+ "duplicates": []
+}
