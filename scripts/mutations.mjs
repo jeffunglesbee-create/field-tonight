@@ -11135,5 +11135,50 @@ export const MUTATIONS = [
   "replace": "if true then basis +",
   "caughtBy": "a v1 note does not say the archive was backfilled",
   "origin": "field-tonight"
- }
+ },
+ {
+ "id": "tonight-mls-playoffs-label-unmapped",
+ "file": "src/TeamColours.fs",
+ "claim": "the MLS Cup Playoffs label reads its own rows, which hold no club, so every playoff card is plain again",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"Major League Soccer - Cup Playoffs\"",
+ "caughtBy": "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-playoffs-wrong-registry",
+ "file": "src/TeamColours.fs",
+ "claim": "the MLS Cup Playoffs label reads another competition's club rows",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"EFL Cup\"",
+ "caughtBy": "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-us-open-cup-borrows-mls",
+ "file": "src/TeamColours.fs",
+ "claim": "the U.S. Open Cup, which draws clubs from outside MLS, reads the MLS registry by spelling",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"\n    | \"U.S. Open Cup\" -> \"MLS\"",
+ "caughtBy": "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-canadian-championship-borrows-mls",
+ "file": "src/TeamColours.fs",
+ "claim": "the TELUS Canadian Championship, which draws clubs from outside MLS, reads the MLS registry by spelling",
+ "find": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"",
+ "replace": "    | \"Major League Soccer - Cup Playoffs\" -> \"MLS\"\n    | \"TELUS Canadian Championship\" -> \"MLS\"",
+ "caughtBy": "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry",
+ "origin": "field-tonight"
+},
+ {
+ "id": "tonight-mls-registry-misses-one-playoff-club",
+ "file": "src/TeamColours.fs",
+ "claim": "one playoff participant is spelled differently in the MLS table, so only that club's cards stay plain",
+ "find": "    \"MLS\", \"Orlando City\", \"#60269e\", \"#f0d283\"",
+ "replace": "    \"MLS\", \"Orlando City SC\", \"#60269e\", \"#f0d283\"",
+ "caughtBy": "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first",
+ "origin": "field-tonight"
+}
 ]

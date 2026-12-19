@@ -7926,6 +7926,44 @@ let private eflRows () =
           "Premier League"
           "EFL League One"
 
+      // MLS Cup Playoffs matches carry the league label "Major League Soccer - Cup Playoffs" (archive `postseason_games`, 67 rows read 2026-12-19) and the table holds no rows under it. The
+      // card keys its colours by the row's own league before its sport, so every playoff card was plain; the clubs are MLS clubs, and the label reads the rows filed under "MLS".
+      Verify.check "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)"
+          (fun (league: string, team: string) -> TeamColours.tryColours league team <> [] && TeamColours.tryColours league team = TeamColours.tryColours "MLS" team)
+          ("Major League Soccer - Cup Playoffs", "Vancouver Whitecaps FC")
+          ("Major League Soccer - Cup Playoffs", "Nowhere FC")
+
+      // The 18 spellings the playoff rows carry (read from the archive 2026-12-19), every participant, so one club reading the registry cannot stand for the rest.
+      Verify.check "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first"
+          (fun (teams: string list) ->
+              teams |> List.forall (fun t ->
+                  TeamColours.tryColours "Major League Soccer - Cup Playoffs" t <> []
+                  && TeamColours.tryColours "Major League Soccer - Cup Playoffs" t = TeamColours.tryColours "MLS" t))
+          [ "Charlotte FC"; "Chicago Fire FC"; "Columbus Crew"; "FC Cincinnati"; "FC Dallas"; "Houston Dynamo FC"; "Inter Miami CF"; "Los Angeles Football Club"; "Nashville SC"
+            "New England Revolution"; "Orlando City"; "Philadelphia Union"; "Portland Timbers"; "Real Salt Lake"; "San Jose Earthquakes"; "Seattle Sounders FC"; "St. Louis CITY SC"
+            "Vancouver Whitecaps FC" ]
+          [ "Vancouver Whitecaps FC"; "TBC Away" ]
+
+      Verify.check "the placeholders the writer uses before a fixture is set (TBC Home, TBC Away) are not clubs and get no colours under the playoffs label"
+          (fun (team: string) -> TeamColours.tryColours "Major League Soccer - Cup Playoffs" team = [])
+          "TBC Away"
+          "Seattle Sounders FC"
+
+      Verify.check "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry"
+          (fun (leagues: string list) -> leagues |> List.forall (fun l -> TeamColours.tryColours l "Vancouver Whitecaps FC" = []))
+          [ "U.S. Open Cup"; "TELUS Canadian Championship" ]
+          [ "U.S. Open Cup"; "Major League Soccer - Cup Playoffs" ]
+
+      // End to end through the card's own path: `Desk.contestColours` (names in the order the card shows them) and then `Palette.choosePair`, the two decisions `Scoreboard.teamsNode` makes.
+      // The 2026-12-19 MLS Cup final was a plain card (census run 50491398542); both clubs' colours exist, so the keying was the only thing missing.
+      Verify.check "the MLS Cup final's card (Vancouver Whitecaps FC v New England Revolution, league \"Major League Soccer - Cup Playoffs\") is tinted on both sides by the card's own rules"
+          (fun (league: string, home: string, away: string) ->
+              match Desk.contestColours league Sport.MLS (home, None) (away, None) with
+              | Some(a, b) -> (Palette.choosePair a b).IsSome
+              | None -> false)
+          ("Major League Soccer - Cup Playoffs", "Vancouver Whitecaps FC", "New England Revolution")
+          ("Major League Soccer - Cup Playoffs", "Vancouver Whitecaps FC", "Nowhere FC")
+
       // PART 2: CBS Sports Golazo. Exact outlets (Rule 50), the free-service convention of Tubi and Fandango, and CBS Sports Network as CBSSN.
       Verify.check "Broadcast.parseOutlet: the exact spellings \"CBS Sports Golazo\" and \"Golazo\" are Golazo, \"CBS Sports Network\" is CBSSN, and a near miss is unmapped (no substring heuristics)"
           (fun (raw: string, want: Broadcast.Service option) ->

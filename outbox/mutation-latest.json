@@ -1,15 +1,88 @@
 {
-  "generated_at": "2026-12-19T01:15:04.010Z",
+  "generated_at": "2026-12-19T13:22:41.237Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1268
+    "CAUGHT": 1273
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1268 of 1268 mutations in the table",
+  "coverage": "checked 1273 of 1273 mutations in the table",
   "records": [
+    {
+      "id": "tonight-mls-playoffs-label-unmapped",
+      "file": "src/TeamColours.fs",
+      "claim": "the MLS Cup Playoffs label reads its own rows, which hold no club, so every playoff card is plain again",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)",
+        "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first",
+        "the placeholders the writer uses before a fixture is set (TBC Home, TBC Away) are not clubs and get no colours under the playoffs label",
+        "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry",
+        "the MLS Cup final's card (Vancouver Whitecaps FC v New England Revolution, league \"Major League Soccer - Cup Playoffs\") is tinted on both sides by the card's own rules"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "tonight-mls-playoffs-wrong-registry",
+      "file": "src/TeamColours.fs",
+      "claim": "the MLS Cup Playoffs label reads another competition's club rows",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an MLS Cup Playoffs club has exactly the colours the MLS table holds for it (the playoff cards were untinted)",
+        "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first",
+        "the placeholders the writer uses before a fixture is set (TBC Home, TBC Away) are not clubs and get no colours under the playoffs label",
+        "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry",
+        "the MLS Cup final's card (Vancouver Whitecaps FC v New England Revolution, league \"Major League Soccer - Cup Playoffs\") is tinted on both sides by the card's own rules"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-mls-us-open-cup-borrows-mls",
+      "file": "src/TeamColours.fs",
+      "claim": "the U.S. Open Cup, which draws clubs from outside MLS, reads the MLS registry by spelling",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-mls-canadian-championship-borrows-mls",
+      "file": "src/TeamColours.fs",
+      "claim": "the TELUS Canadian Championship, which draws clubs from outside MLS, reads the MLS registry by spelling",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the other cups an MLS row can carry (U.S. Open Cup, TELUS Canadian Championship) do not borrow the MLS registry"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "tonight-mls-registry-misses-one-playoff-club",
+      "file": "src/TeamColours.fs",
+      "claim": "one playoff participant is spelled differently in the MLS table, so only that club's cards stay plain",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "every club spelling the MLS Cup Playoffs rows carry reads the MLS registry, not only the first"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 80
+    },
     {
       "id": "venue-table-loses-anfield",
       "file": "src/Venues.fs",
