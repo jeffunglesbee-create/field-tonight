@@ -816,6 +816,7 @@ const main = async () => {
     Object.assign(b, { id: second, sport: 'NBA', league: 'NBA', home: 'Hawks', away: 'Celtics', date: day })
     body.date = day
     await mockRelay(page, { contextBody: JSON.stringify(body) })
+    await page.route('**/picks/reconstructed-v3/' + day + '.json', route => route.fulfill({ status: 404, body: '' }))
     await page.route('**/picks/reconstructed-v2/' + day + '.json', route => route.fulfill({
       status: 200, contentType: 'application/json',
       body: JSON.stringify({ day, method: 'pre-slate-v2', reconstructed: true, asOf: day + 'T10:00:00Z', field: { gameId: null, note: 'test' }, scout: { gameId: second, outcome: 'chosen' }, deep: [{ window: 'w0730', pick: { gameId: null, outcome: 'none-qualify' } }],
@@ -2115,7 +2116,7 @@ const main = async () => {
       rams.open && rams.recent?.title === 'Last five games' && JSON.stringify(rams.recent?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Results (oldest first)', 'W W W W W', 'L W W W L'], ['Record', '5-0', '3-2'], ['Scored-conceded', '139-62', '138-73'],
         ['Latest game', 'W 26-13 vs Green Bay Packers (2026-11-26, NFL)', 'L 10-13 @ Buffalo Bills (2026-11-27, NFL)']]) && rams.recent?.source === 'Source: ESPN match summary', JSON.stringify(rams.recent))
     check('NFL Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words and draws no meetings',
-      rams.h2h === null && rams.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && rams.recentNote === '', JSON.stringify({ h2h: rams.h2h, note: rams.h2hNote }))
+      rams.h2h === null && rams.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && rams.recentNote === '', JSON.stringify({ h2h: rams.h2h, note: rams.h2hNote }))
     check('the summary is asked for once, for this game\'s league and event, and the page has no error', JSON.stringify(rams.asked) === JSON.stringify(['/espn-summary/sports/football/nfl/summary?event=401873096']) && rams.errors.length === 0, JSON.stringify({ asked: rams.asked, errors: rams.errors }))
     // a second look at the same game asks nothing: close the Dossier and open it again from its card
     await rams.P.page.click('[data-testid="dossier-close"]'); await rams.P.page.waitForTimeout(300)
@@ -2148,7 +2149,7 @@ const main = async () => {
     const finished = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) { g.espn_event_id = '401873094'; g.home = 'Buccaneers'; g.away = 'Panthers'; g.home_team_id = '27'; g.away_team_id = '29' } return JSON.stringify(b) })()
     const fin = await dossier(NFLID, finished, { summary: true })
     check('a finished NFL game, whose summary carries neither key, says so in ESPN\'s words in both blocks and draws neither',
-      fin.recent === null && fin.h2h === null && fin.recentNote === 'Last five games unavailable: ESPN match summary (ESPN\'s summary carries no lastFiveGames)' && fin.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && fin.errors.length === 0, JSON.stringify({ note: fin.recentNote, h2h: fin.h2hNote }))
+      fin.recent === null && fin.h2h === null && fin.recentNote === 'Last five games: not included in ESPN\'s summary once play is under way.' && fin.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && fin.errors.length === 0, JSON.stringify({ note: fin.recentNote, h2h: fin.h2hNote }))
     // a summary of the clubs the other way round is refused, not drawn under the wrong names
     const swapped = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) [g.home_team_id, g.away_team_id] = [g.away_team_id, g.home_team_id]; return JSON.stringify(b) })()
     const sw = await dossier(NFLID, swapped, { summary: true })
@@ -2554,7 +2555,7 @@ const main = async () => {
       js.recent?.title === 'Last five games' && JSON.stringify(js.recent?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Results (oldest first)', 'W W W W W', 'W W L W W'], ['Record', '5-0', '4-1'], ['Scored-conceded', '204-90', '148-82'],
         ['Latest game', 'W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)', 'W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)']]) && js.recent?.source === 'Source: ESPN match summary' && js.recentNote === '', JSON.stringify(js.recent))
     check('CFB Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words, the summary is asked for once through the hyphenated league, and the page has no error',
-      !js.h2h && js.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && JSON.stringify(summaryAsks(jaxS)) === JSON.stringify(['/espn-summary/sports/football/college-football/summary?event=401869535']) && jaxS.errors.length === 0,
+      !js.h2h && js.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && JSON.stringify(summaryAsks(jaxS)) === JSON.stringify(['/espn-summary/sports/football/college-football/summary?event=401869535']) && jaxS.errors.length === 0,
       JSON.stringify({ h2h: js.h2h, note: js.h2hNote, asked: summaryAsks(jaxS), errors: jaxS.errors }))
     await jaxS.page.close()
     const pvS = await opened(PVID, cbbBody, { cbb: board, summary: true }); const ps = await readSummary(pvS)
@@ -2562,7 +2563,7 @@ const main = async () => {
       JSON.stringify(ps.recent?.rows) === JSON.stringify([['', 'Prairie View', 'Jarvis Chrstn'], ['Results (oldest first)', 'L L L L L', 'none listed'], ['Record', '0-5', 'none listed'], ['Scored-conceded', '289-425', 'none listed'],
         ['Latest game', 'L 47-88 @ Iowa Hawkeyes (2026-11-28, NCAAM)', 'none listed']]) && ps.recent?.source === 'Source: ESPN match summary' && ps.recentNote === '', JSON.stringify(ps.recent))
     check('CBB Dossier: the summary is asked for once through the men\'s college basketball league, the head-to-head names the missing seasonseries, and the page has no error',
-      JSON.stringify(summaryAsks(pvS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079']) && ps.h2hNote === 'Head to head unavailable: ESPN match summary (ESPN\'s summary carries no seasonseries)' && pvS.errors.length === 0,
+      JSON.stringify(summaryAsks(pvS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079']) && ps.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && pvS.errors.length === 0,
       JSON.stringify({ asked: summaryAsks(pvS), note: ps.h2hNote, errors: pvS.errors }))
     await pvS.page.close()
     // Duke v Harvard, the third real capture (read through the relay on a runner, 2026-12-04, `capture-summary`): Duke's fourth game, a 77-63 win over UConn, is listed with Duke as the AWAY side and `atVs` "vs" (a neutral-site
