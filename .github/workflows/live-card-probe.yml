@@ -1,0 +1,54 @@
+# One game's card on the DEPLOYED page against the relay's own brief for it (scripts/live-card-probe.mjs): is the post-game brief shown whole on the card and in the Dossier?
+# CI-as-proxy: the authoring sandbox cannot reach *.workers.dev. Dispatch only. Output: outbox/live-card-probe-latest.json (lengths, endings, booleans) and two screenshots. outbox/** is in verify's paths-ignore.
+name: live-card-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      home:
+        description: 'home team words as the card prints them'
+        required: true
+      away:
+        description: 'away team words as the card prints them'
+        required: true
+      day:
+        description: 'YYYY-MM-DD (default: today in ET)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - run: node scripts/live-card-probe.mjs --self-test
+      - name: Read the deployed card
+        id: probe
+        continue-on-error: true
+        env:
+          IN_HOME: ${{ github.event.inputs.home }}
+          IN_AWAY: ${{ github.event.inputs.away }}
+          IN_DAY: ${{ github.event.inputs.day }}
+        run: |
+          ARGS=(--home "$IN_HOME" --away "$IN_AWAY")
+          if [ -n "$IN_DAY" ]; then ARGS+=(--day "$IN_DAY"); fi
+          node scripts/live-card-probe.mjs "${ARGS[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: a game's card on the deployed page against the relay's brief" "" "outbox/live-card-probe-latest.json" "outbox/live-card-probe-*.png"
+      - name: The result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "live-card-probe did not PASS: see the step summary and the manifest"
+          exit 1
