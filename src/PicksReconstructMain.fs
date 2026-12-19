@@ -6,8 +6,9 @@ open Desk
 
 // The reconstruction's entry point, run under node from the Fable output:
 //
-//     node build/PicksReconstructMain.js --day <YYYY-MM-DD> --context <relay /context/date body> [--pick <relay /analytics/newspaper body>] [--fill <file>] --out <file>
+//     node build/PicksReconstructMain.js --day <YYYY-MM-DD> --context <relay /context/date body> [--pick <relay /analytics/newspaper body>] [--fill <file>] [--method v3] --out <file>
 //
+// `--method v3` writes the pre-slate-v3 record (v1's computation over the archive after the relay's streams backfill; it takes no --fill).
 // `--fill` is a JSON object of game id -> "national" | "regional" (the derived MLB verdicts; `PicksReconstruct.reconstructFilled`, method pre-slate-v2). Without it the record is v1.
 //
 // `scripts/picks-reconstruct.mjs` fetches the two bodies on a runner (the authoring sandbox cannot reach *.workers.dev) and calls this. The logic is `PicksReconstruct.fs`.
@@ -78,15 +79,22 @@ let private run () : int =
                             let bad = d |> Map.toList |> List.filter (fun (_, v) -> v <> PicksReconstruct.FILL_NATIONAL && v <> PicksReconstruct.FILL_REGIONAL)
                             if List.isEmpty bad then Ok(Some(d |> Map.toList |> Map.ofList))
                             else Error(sprintf "the fill names %d verdict(s) that are neither national nor regional" (List.length bad))
-                match fillResult with
-                | Error why ->
+                match fillResult, flag "--method" with
+                | Error why, _ ->
                     printfn "FAIL: %s" why
                     1
-                | Ok fill ->
+                | Ok(Some _), Some "v3" ->
+                    printfn "FAIL: --method v3 takes no --fill (the archive carries the broadcasts itself)"
+                    1
+                | Ok _, Some m when m <> "v3" ->
+                    printfn "FAIL: --method %s is not a method this entry point writes (v3, or none for v1 and v2)" m
+                    1
+                | Ok fill, method ->
                     let json =
-                        match fill with
-                        | None -> PicksReconstruct.reconstruct day asOf (nowIso ()) fieldId fieldNote seriesEntries games
-                        | Some m -> PicksReconstruct.reconstructFilled m day asOf (nowIso ()) fieldId fieldNote seriesEntries games
+                        match fill, method with
+                        | None, Some _ -> PicksReconstruct.reconstructV3 day asOf (nowIso ()) fieldId fieldNote seriesEntries games
+                        | None, None -> PicksReconstruct.reconstruct day asOf (nowIso ()) fieldId fieldNote seriesEntries games
+                        | Some m, _ -> PicksReconstruct.reconstructFilled m day asOf (nowIso ()) fieldId fieldNote seriesEntries games
                     mkdirSync (dirname outFile, {| recursive = true |})
                     writeFileSync (outFile, Thoth.Json.Encode.toString 1 json + "\n")
                     printfn "RECONSTRUCTED %s: %d games, field %s; written to %s" day (List.length games) (match fieldId with Some id -> id | None -> "none") outFile

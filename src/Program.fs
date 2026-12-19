@@ -1657,7 +1657,7 @@ let private start () =
             let savedDay, setSavedDay = Solid.createSignal (None: PicksArchive.Archived option option)
             if isPastDay then
                 let dayIso = payloadDay |> Option.map FieldDay.iso |> Option.defaultValue payload.Date
-                // recorded (what the page said that morning), else the v2 reconstruction (MLB's missing broadcasts filled), else the v1 reconstruction
+                // recorded (what the page said that morning), else the v3 reconstruction (the archive after the relay's streams backfill), else v2 (MLB's missing broadcasts filled), else v1
                 let fetchReconstructed (path: string) (onMiss: unit -> unit) =
                     Epoch.fetchText epoch FETCH_TIMEOUT_MS path
                     |> Promise.iter (fun reconstructedResult ->
@@ -1671,8 +1671,9 @@ let private start () =
                         match recordedResult |> Result.bind (fun r -> PicksArchive.decodeRecorded r.Body) with
                         | Ok a -> setSavedDay (Some(Some a))
                         | Error _ ->
-                            fetchReconstructed (sprintf "./picks/reconstructed-v2/%s.json" dayIso) (fun () ->
-                                fetchReconstructed (sprintf "./picks/reconstructed/%s.json" dayIso) (fun () -> setSavedDay (Some None)))))
+                            fetchReconstructed (sprintf "./picks/reconstructed-v3/%s.json" dayIso) (fun () ->
+                                fetchReconstructed (sprintf "./picks/reconstructed-v2/%s.json" dayIso) (fun () ->
+                                    fetchReconstructed (sprintf "./picks/reconstructed/%s.json" dayIso) (fun () -> setSavedDay (Some None))))))
 
             // Which tier each game is on, chipped on its card and in its Dossier (owner, 2026-12-18). Today's are the page's own choices, in the owner's order; a past day's are the saved ones.
             Solid.createRoot (fun dispose ->

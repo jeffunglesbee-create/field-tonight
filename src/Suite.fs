@@ -8543,6 +8543,48 @@ let private picksReconstructRows () =
           (record (Some "s1"), false)
           (record (Some "s1"), true)
 
+      // field-relay-nba's streams backfill (2026-12-18/19) put real broadcasts on archive rows that were null; v3 is v1's computation over that fuller archive.
+      Verify.check "v3 says what it is: the method pre-slate-v3, reconstructed, and no fill of its own"
+          (fun (json: string) ->
+              let d f = Thoth.Json.Decode.fromString f json
+              d (Thoth.Json.Decode.field "method" Thoth.Json.Decode.string) = Ok "pre-slate-v3"
+              && d (Thoth.Json.Decode.field "reconstructed" Thoth.Json.Decode.bool) = Ok true
+              && not (json.Contains "broadcastFill") && not (json.Contains "\"filled\""))
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0)
+          (recordV2 (Map.ofList [ "m1", "regional" ]))
+
+      Verify.check "v3 is v1 over the same games: the two records differ in their method and nothing else"
+          (fun (method: string) ->
+              let v1 = PicksReconstruct.reconstruct "2026-11-28" asOf "2026-12-19T00:00:00Z" (Some "s1") "test" 0 games |> Thoth.Json.Encode.toString 0
+              let v3 = PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" (Some "s1") "test" 0 games |> Thoth.Json.Encode.toString 0
+              v1.Replace("pre-slate-v1", method) = v3)
+          "pre-slate-v3"
+          "pre-slate-v2"
+
+      Verify.check "v3 picks an MLB game the archive now carries streams for, where v1 had to hold it for want of them"
+          (fun (streams: string option) ->
+              let g (id: string) = { mlbNoStreams id with Streams = streams }
+              let json = PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 [ g "m1"; g "m2"; g "m3" ] |> Thoth.Json.Encode.toString 0
+              readString [ "scout"; "outcome" ] json = Some "chosen")
+          (Some "MLB.TV")
+          None
+
+      Verify.check "a v3 file reads back with its method, and only a v3 note says the archive was backfilled"
+          (fun (json: string, want: bool) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> a.Method = (if want then "pre-slate-v3" else "pre-slate-v1") && (PickView.savedNote a).Contains "after its blank broadcast listings were backfilled" = want
+              | Error _ -> false)
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0, true)
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0, false)
+
+      Verify.check "a v1 note does not say the archive was backfilled, and a recorded day has no method"
+          (fun (json: string) ->
+              match PicksArchive.decodeReconstructed json with
+              | Ok a -> a.Method = "pre-slate-v1" && not ((PickView.savedNote a).Contains "backfilled")
+              | Error _ -> false)
+          (record (Some "s1"))
+          (PicksReconstruct.reconstructV3 "2026-11-28" asOf "2026-12-19T00:00:00Z" None "test" 0 games |> Thoth.Json.Encode.toString 0)
+
       Verify.check "a national verdict takes the game out of Scout's choice and a regional one keeps it in"
           (fun (v: string) -> readString [ "scout"; "gameId" ] (recordV2 (Map.ofList [ "m1", v; "m2", "national"; "m3", "national" ])) = Some "m1")
           "regional"

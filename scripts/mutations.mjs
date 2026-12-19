@@ -11050,8 +11050,8 @@ export const MUTATIONS = [
   "id": "tonight-picksarchive-filled-defaults-to-one",
   "file": "src/PicksArchive.fs",
   "claim": "a file without a fill count reads as no fill",
-  "find": "Option.defaultValue 0 }))",
-  "replace": "Option.defaultValue 1 }))",
+  "find": "Filled = get.Optional.Field \"filled\" Decode.int |> Option.defaultValue 0",
+  "replace": "Filled = get.Optional.Field \"filled\" Decode.int |> Option.defaultValue 1",
   "caughtBy": "a v1 file reads back as filling no games",
   "origin": "field-tonight"
  },
@@ -11080,6 +11080,60 @@ export const MUTATIONS = [
   "find": "        if a.Filled > 0 then",
   "replace": "        if true then",
   "caughtBy": "a v1 note does not claim a fill",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-v3-method-named-v1",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "a v3 record says it is v3",
+  "find": "let METHOD_V3 = \"pre-slate-v3\"",
+  "replace": "let METHOD_V3 = \"pre-slate-v1\"",
+  "caughtBy": "v3 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-v3-built-as-v1",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "reconstructV3 writes the v3 method",
+  "find": "    build METHOD_V3 [] Map.empty day asOf",
+  "replace": "    build METHOD [] Map.empty day asOf",
+  "caughtBy": "v3 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picks-v3-built-as-v2",
+  "file": "src/PicksReconstruct.fs",
+  "claim": "reconstructV3 carries no fill of its own",
+  "find": "    build METHOD_V3 [] Map.empty day asOf builtAt fieldId fieldNote seriesEntries games",
+  "replace": "    build METHOD_V3 [ \"filled\", Encode.int 0 ] Map.empty day asOf builtAt fieldId fieldNote seriesEntries games",
+  "caughtBy": "v3 says what it is",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-picksarchive-method-not-read",
+  "file": "src/PicksArchive.fs",
+  "claim": "a reconstruction file's method is read",
+  "find": "Method = get.Optional.Field \"method\" Decode.string |> Option.defaultValue \"\" }))",
+  "replace": "Method = \"\" }))",
+  "caughtBy": "a v3 file reads back with its method",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-v3-note-missing",
+  "file": "src/PickView.fs",
+  "claim": "the panel says when a day was built after the backfill",
+  "find": "if a.Method = \"pre-slate-v3\" then basis +",
+  "replace": "if false then basis +",
+  "caughtBy": "a v3 file reads back with its method",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "tonight-pickview-v3-note-always",
+  "file": "src/PickView.fs",
+  "claim": "a note about the backfill only for v3",
+  "find": "if a.Method = \"pre-slate-v3\" then basis +",
+  "replace": "if true then basis +",
+  "caughtBy": "a v1 note does not say the archive was backfilled",
   "origin": "field-tonight"
  }
 ]

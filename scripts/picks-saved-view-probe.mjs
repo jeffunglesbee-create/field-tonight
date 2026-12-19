@@ -128,7 +128,8 @@ const selfTest = () => {
 // ── the browser half (not run by --self-test) ────────────────────────────────────────────────────────────
 const savedFile = day => {
   if (existsSync(`outbox/picks/${day}.json`)) return { kind: 'recorded', json: JSON.parse(readFileSync(`outbox/picks/${day}.json`, 'utf8')) }
-  // the page's own order (src/Program.fs): recorded, then the v2 reconstruction (MLB's missing broadcasts filled), then v1
+  // the page's own order (src/Program.fs): recorded, then the v3 reconstruction (the archive after the relay's streams backfill), then v2 (MLB's missing broadcasts filled), then v1
+  if (existsSync(`outbox/picks/reconstructed-v3/${day}.json`)) return { kind: 'reconstructed', json: JSON.parse(readFileSync(`outbox/picks/reconstructed-v3/${day}.json`, 'utf8')) }
   if (existsSync(`outbox/picks/reconstructed-v2/${day}.json`)) return { kind: 'reconstructed', json: JSON.parse(readFileSync(`outbox/picks/reconstructed-v2/${day}.json`, 'utf8')) }
   if (existsSync(`outbox/picks/reconstructed/${day}.json`)) return { kind: 'reconstructed', json: JSON.parse(readFileSync(`outbox/picks/reconstructed/${day}.json`, 'utf8')) }
   return null
@@ -141,9 +142,8 @@ const defaultDays = () => {
   const recorded = readdirSync('outbox/picks').filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).filter(d => isPastDay(d, today)).sort()
   const recon = existsSync(dir) ? readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).sort() : []
   const emptyScout = recon.find(d => JSON.parse(readFileSync(`${dir}/${d}.json`, 'utf8')).scout?.gameId === null && JSON.parse(readFileSync(`${dir}/${d}.json`, 'utf8')).inputs?.games > 0)
-  const v2dir = 'outbox/picks/reconstructed-v2'
-  const v2Day = existsSync(v2dir) ? readdirSync(v2dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).sort()[0] : null
-  return [...new Set([...recorded.slice(0, 1), '2026-06-15', '2026-12-12', emptyScout, v2Day].filter(Boolean))]
+  const firstOf = (d) => existsSync(d) ? readdirSync(d).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map(f => f.slice(0, 10)).sort()[0] : null
+  return [...new Set([...recorded.slice(0, 1), '2026-06-15', '2026-12-12', emptyScout, firstOf('outbox/picks/reconstructed-v2'), firstOf('outbox/picks/reconstructed-v3')].filter(Boolean))]
 }
 
 const run = async () => {

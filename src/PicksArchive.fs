@@ -2,7 +2,7 @@ module PicksArchive
 
 open Thoth.Json
 
-// A SAVED day of picks, read back (field-tonight `outbox/picks/<day>.json` written by scripts/picks-record.mjs, and `outbox/picks/reconstructed/<day>.json` and `reconstructed-v2/<day>.json` written by src/PicksReconstruct.fs). For a day
+// A SAVED day of picks, read back (field-tonight `outbox/picks/<day>.json` written by scripts/picks-record.mjs, and `outbox/picks/reconstructed/<day>.json`, `reconstructed-v2/` and `reconstructed-v3/` written by src/PicksReconstruct.fs). For a day
 // that is over the page cannot compute the picks (it drops finished games), so it shows these. Two shapes, one reading. Where a day has both, the RECORDED one is what the page said that morning and is
 // preferred; the reconstruction is the fallback and says so (`Kind`).
 
@@ -24,7 +24,9 @@ type Archived =
       /// the feeds the pick could not be made with (a reconstruction names them; a recording has none)
       FeedsUnavailable: string list
       /// how many games were given a DERIVED broadcast verdict (a pre-slate-v2 reconstruction fills MLB games the archive left without `streams`); 0 for a recording and for v1
-      Filled: int }
+      Filled: int
+      /// the reconstruction's `method` ("pre-slate-v1", "-v2", "-v3"); "" for a recording
+      Method: string }
 
 let private optString (name: string) (d: Decode.IGetters) = d.Optional.Field name Decode.string
 
@@ -47,7 +49,8 @@ let decodeRecorded (json: string) : Result<Archived, string> =
               Scout = scoutId
               Deep = get.Required.Field "deep" (Decode.list (Decode.object (fun w -> w.Required.Field "window" Decode.string, w.Optional.Field "gameId" Decode.string)))
               FeedsUnavailable = []
-              Filled = 0 })
+              Filled = 0
+              Method = "" })
     Decode.fromString (Decode.field "records" (Decode.index 0 record)) json
 
 /// A reconstructed day's file, v1 or v2 (v2 adds `filled`; the rest is the same shape).
@@ -63,7 +66,8 @@ let decodeReconstructed (json: string) : Result<Archived, string> =
               Scout = get.Required.At [ "scout"; "gameId" ] (Decode.option Decode.string)
               Deep = get.Required.Field "deep" (Decode.list (Decode.object (fun w -> w.Required.Field "window" Decode.string, w.Required.Field "pick" pickId)))
               FeedsUnavailable = get.Required.Field "feedsUnavailable" (Decode.list Decode.string)
-              Filled = get.Optional.Field "filled" Decode.int |> Option.defaultValue 0 }))
+              Filled = get.Optional.Field "filled" Decode.int |> Option.defaultValue 0
+              Method = get.Optional.Field "method" Decode.string |> Option.defaultValue "" }))
         json
 
 /// The tier of every game a saved day names.

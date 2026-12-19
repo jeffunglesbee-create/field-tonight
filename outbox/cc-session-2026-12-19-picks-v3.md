@@ -1,0 +1,16 @@
+# 2026-12-19: pre-slate-v3, the picks over the archive after the relay's streams backfill (task D)
+
+Owner, 2026-12-19: after the relay's follow-ups, "start task D". `docs/CC-CMD-2026-12-17-picks-persistence-priority-backfill.md`, task D (BUILD-ON-A: added there, no new CC-CMD).
+
+## Built
+- `src/PicksReconstruct.fs`: `METHOD_V3 = "pre-slate-v3"`, `reconstructV3` = v1's computation, no fill of its own. The archive now holds the broadcasts (field-relay-nba backfilled 768 blank `streams` by 2026-12-19, MLB's null rows included), so no derived verdict is added; v3 differs from v1 only in its method and in the games the archive now has streams for. A suite row proves the two records differ in the method and nothing else.
+- `src/PicksReconstructMain.fs`: `--method v3` (refuses `--fill`, and any other method name). `scripts/picks-reconstruct.mjs` passes it through. `.github/workflows/picks-reconstruct-v3.yml` writes `outbox/picks/reconstructed-v3/<day>.json`, first write wins, beside v1, v2 and the recorded picks.
+- Page: reads recorded, then v3, then v2, then v1 (`src/Program.fs`); `PicksArchive.Method`; a v3 note says the archive was backfilled (`PickView.savedNote`); `build-site.mjs` ships `picks/reconstructed-v3/`. `scripts/picks-saved-view-probe.mjs` oracle follows the same order.
+- `scripts/archive-streams-ledger.mjs` (ids, dates and tiers of the rows the relay's backfill filled, rebuilt from that repository's apply artifacts) and `scripts/picks-v3-compare.mjs` (per day: games gained, whether Scout's Pick and the Deep Cuts windows changed against v2 else v1, held to chosen, a change with no game gained set apart). Both with self-tests; `scripts/mutate-picks-v3.mjs` 12 of 12.
+
+## Verified here
+- Suite 1422 of 1422 (5 new rows). Mutation table 1268 of 1268 CAUGHT: 6 new entries and the 24 existing entries on the changed files re-run (30 of 30), merged locally, `mutation-record-check` 0 problems. One earlier entry's anchor moved with my edit (`tonight-picksarchive-filled-defaults-to-one`) and was re-anchored.
+- render-check 401 of 401 with a new scenario that serves v2 and v3 for one day beside the repository's v1; breaking the order (v2 before v3) turned that row red (400 of 401), restored.
+
+## Not yet
+The v3 run itself waits for the relay's last fills (first write wins: a day written early keeps the archive as it was then). The result and the comparison are appended below when it runs.

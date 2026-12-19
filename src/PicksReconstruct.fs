@@ -20,6 +20,10 @@ let METHOD = "pre-slate-v1"
 /// v2 is v1 plus a fill of MLB games whose archive `streams` is null (owner, 2026-12-18: "Yes, build the MLB fill from derived verdicts"). v2 lives in its own directory beside v1 and never over it.
 let METHOD_V2 = "pre-slate-v2"
 
+/// v3 is v1's computation over the archive AFTER the relay backfilled blank `streams` (field-relay-nba docs/CC-CMD-2026-12-18-archive-streams-gap.md; 768 rows filled by 2026-12-19). It carries no fill of its own:
+/// the archive now holds the broadcasts, so there is no derived verdict to add. It lives in its own directory beside v1 and v2 and never over them.
+let METHOD_V3 = "pre-slate-v3"
+
 /// The two derived verdicts a fill carries, as the runner writes them. NEVER a broadcaster name (Rule 45: vendor terms are for a human to read, and a name is the vendor's own text).
 let FILL_NATIONAL = "national"
 let FILL_REGIONAL = "regional"
@@ -118,3 +122,7 @@ let reconstructFilled (fill: Map<string, string>) (day: string) (asOf: DateTimeO
           "filled", Encode.int (List.length applied)
           "fillSource", Encode.string FILL_SOURCE ]
         fill day asOf builtAt fieldId fieldNote seriesEntries games
+
+/// v3: v1's picks from the archive as it stands now. The record differs from v1 only in its method (and in the games the archive now has streams for). Pure.
+let reconstructV3 (day: string) (asOf: DateTimeOffset) (builtAt: string) (fieldId: string option) (fieldNote: string) (seriesEntries: int) (games: Game list) : JsonValue =
+    build METHOD_V3 [] Map.empty day asOf builtAt fieldId fieldNote seriesEntries games

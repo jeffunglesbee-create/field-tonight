@@ -7,7 +7,7 @@
 //
 // A day whose archive cannot be read (not HTTP 200, or not JSON) is a FAILED day: named, nothing written for it, and the run exits 1 after doing the others. Coverage is printed: days asked, reconstructed,
 // kept, failed. Usage: node scripts/picks-reconstruct.mjs --self-test
-//        node scripts/picks-reconstruct.mjs --from YYYY-MM-DD --to YYYY-MM-DD [--relay URL] [--out DIR]     (build/ must be compiled; runner only)
+//        node scripts/picks-reconstruct.mjs --from YYYY-MM-DD --to YYYY-MM-DD [--relay URL] [--out DIR] [--method v3]     (build/ must be compiled; runner only; --method v3 writes pre-slate-v3, see src/PicksReconstruct.fs)
 import { mkdirSync, writeFileSync, existsSync, rmSync, mkdtempSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -53,7 +53,7 @@ const argOf = (name, def) => { const i = process.argv.indexOf(name); return i >=
 
 const run = async () => {
   const from = argOf('--from', null), to = argOf('--to', null)
-  const relay = argOf('--relay', RELAY), out = argOf('--out', 'outbox/picks/reconstructed')
+  const relay = argOf('--relay', RELAY), out = argOf('--out', 'outbox/picks/reconstructed'), method = argOf('--method', null)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(to ?? '')) { console.error('--from and --to are required, YYYY-MM-DD'); process.exit(2) }
   const today = etToday()
   const days = daysBetween(from, to)
@@ -71,6 +71,7 @@ const run = async () => {
     const ctxFile = join(work, `context-${day}.json`)
     writeFileSync(ctxFile, ctx.body)
     const args = ['build/PicksReconstructMain.js', '--day', day, '--context', ctxFile, '--out', join(out, `${day}.json`)]
+    if (method) args.push('--method', method)
     const pick = await get(`/analytics/newspaper/${day}`).catch(e => ({ status: 0, body: String(e) }))
     if (pick.status === 200) { const f = join(work, `pick-${day}.json`); writeFileSync(f, pick.body); args.push('--pick', f) }
     else console.log(`${day}: /analytics/newspaper answered ${pick.status}: reconstructed without Field's Pick (the record says so)`)
