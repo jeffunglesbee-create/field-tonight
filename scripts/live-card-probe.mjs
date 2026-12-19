@@ -10,6 +10,12 @@ import { fileURLToPath } from 'node:url'
 const SITE = 'https://field-tonight.jeffunglesbee.workers.dev'
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
 
+/** The brief.game_id spellings that address a game row: its own id, its bare ESPN event id, and `espn:<event id>` (src/Desk.fs: only these two key spaces resolve to a game row). Pure. */
+export const briefKeysOf = (gameId) => {
+  const ev = String(gameId ?? '').match(/_e(\d+)$/)
+  return ev ? [String(gameId), ev[1], `espn:${ev[1]}`] : [String(gameId)]
+}
+
 /** Whether a page text is the whole of one of the game's briefs (trimmed) and does not end in an ellipsis the brief lacks. Pure. */
 export const judgeText = (pageText, briefTexts) => {
   const t = String(pageText ?? '').trim()
@@ -35,6 +41,8 @@ const selfTest = () => {
   const bad = []
   const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`) }
   const brief = 'West Ham defeated Birmingham 2-0 at St. Andrew\'s Stadium in a Paramount+ broadcast. Konstantinos Mavropanos scored in the 42nd minute and J. Ajala added a goal in the 51st minute this season. Birmingham remains 5th with 36 points through 21 games, while West Ham moves to 10th with 31 points through 21 games.'
+  eq('brief keys: the id, the bare event id and the espn: form', briefKeysOf('EFL Championship_2026-12-19_e401880088'), ['EFL Championship_2026-12-19_e401880088', '401880088', 'espn:401880088'])
+  eq('brief keys: an id with no event id is only itself', briefKeysOf('nhl_2026-12-18_e2026020560x'), ['nhl_2026-12-18_e2026020560x'])
   eq('the whole brief is whole', judgeText(brief, [brief]).whole, true)
   eq('a brief cut with an ellipsis is not whole', judgeText(brief.slice(0, 297).trimEnd() + '…', [brief]).whole, false)
   eq('...and says why', [judgeText(brief.slice(0, 297).trimEnd() + '…', [brief]).endsInCutEllipsis, judgeText(brief.slice(0, 297).trimEnd() + '…', [brief]).isPrefixOfALongerBrief], [true, true])
@@ -79,7 +87,7 @@ const run = async () => {
   const out = { generated_at: new Date().toISOString(), url: `${SITE}/?date=${day}`, day, home, away, cardFound: !!found, gameId: found?.id ?? null, errors }
   if (found) {
     const ctx = await (await fetch(`${RELAY}/context/date/${day}`)).json().catch(() => null)
-    const briefs = (ctx?.briefs ?? []).filter(b => b.game_id === found.id).map(b => ({ type: b.brief_type, text: b.brief_text }))
+    const briefs = (ctx?.briefs ?? []).filter(b => briefKeysOf(found.id).includes(String(b.game_id))).map(b => ({ type: b.brief_type, text: b.brief_text }))
     out.relayBriefs = briefs.map(b => ({ type: b.type, length: String(b.text ?? '').trim().length }))
     const texts = briefs.map(b => b.text)
     out.card = found.cardDebrief.map(t => ({ ...judgeText(t, texts), closing: t.trim().slice(-50) }))

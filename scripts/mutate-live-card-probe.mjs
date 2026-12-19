@@ -9,6 +9,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const SRC = join(HERE, 'live-card-probe.mjs'), COPY = join(HERE, '.mutant-live-card-probe.mjs')
 const text = readFileSync(SRC, 'utf8')
 const MUTANTS = [
+  ['the bare event id not a brief key', "return ev ? [String(gameId), ev[1], `espn:${ev[1]}`] : [String(gameId)]", "return [String(gameId)]"],
+  ['the espn: form not a brief key', "[String(gameId), ev[1], `espn:${ev[1]}`]", "[String(gameId), ev[1]]"],
   ['a text matching no brief called whole', "whole: equalsABrief }", "whole: true }"],
   ['the cut-ellipsis reason not reported', "const endsInCutEllipsis = t.endsWith('…') && !briefs.some(b => b.endsWith('…'))", "const endsInCutEllipsis = false"],
   ['the prefix reason not reported', "briefs.some(b => b.length > t.length && b.startsWith(t.replace(/…$/, '').trimEnd()))", "false"],
