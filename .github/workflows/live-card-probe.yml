@@ -6,11 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       home:
-        description: 'home team words as the card prints them'
-        required: true
+        description: 'home team words as the card prints them (not used with all)'
+        required: false
       away:
-        description: 'away team words as the card prints them'
-        required: true
+        description: 'away team words as the card prints them (not used with all)'
+        required: false
+      all:
+        description: 'true: read every card on the page'
+        required: false
       day:
         description: 'YYYY-MM-DD (default: today in ET)'
         required: false
@@ -39,14 +42,18 @@ jobs:
           IN_HOME: ${{ github.event.inputs.home }}
           IN_AWAY: ${{ github.event.inputs.away }}
           IN_DAY: ${{ github.event.inputs.day }}
+          IN_ALL: ${{ github.event.inputs.all }}
         run: |
-          ARGS=(--home "$IN_HOME" --away "$IN_AWAY")
+          if [ "$IN_ALL" = "true" ]; then ARGS=(--all); else ARGS=(--home "$IN_HOME" --away "$IN_AWAY"); fi
           if [ -n "$IN_DAY" ]; then ARGS+=(--day "$IN_DAY"); fi
           node scripts/live-card-probe.mjs "${ARGS[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit
         if: always()
+        env:
+          IN_ALL: ${{ github.event.inputs.all }}
         run: |
-          bash scripts/commit-record.sh "probe: a game's card on the deployed page against the relay's brief" "" "outbox/live-card-probe-latest.json" "outbox/live-card-probe-*.png"
+          if [ "$IN_ALL" = "true" ]; then MAIN=outbox/live-card-probe-all-latest.json; else MAIN=outbox/live-card-probe-latest.json; fi
+          bash scripts/commit-record.sh "probe: a game's card on the deployed page against the relay's brief" "" "$MAIN" "outbox/live-card-probe-*.png"
       - name: The result decides the job
         if: steps.probe.outcome == 'failure'
         run: |

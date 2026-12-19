@@ -19,3 +19,7 @@ Not cuts of the brief: `CardForecast` (a forecast reason, 80 characters) and `Ed
 
 ## Not verified
 The deployed page after the deploy of this commit; the screenshot's game is a live-day game, so the check is the same scenario on the deployed site once it is up.
+
+## Every card on the page (added 2026-12-19)
+
+Owner: "Check the other game cards on the live site." `scripts/live-card-probe.mjs --all` (workflow `live-card-probe`, input `all: true`) loads the deployed page once, judges every card's debrief against the relay briefs for that game (keys: id, bare event id, `espn:<id>`), opens the Dossier for each judged card, and writes `outbox/live-card-probe-all-latest.json` with its coverage in the output (Rule 91). Pure summariser `summariseAll` has self-test rows; 14 of 14 mutants caught (`node scripts/mutate-live-card-probe.mjs`).

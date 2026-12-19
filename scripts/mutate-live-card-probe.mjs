@@ -19,6 +19,10 @@ const MUTANTS = [
   ['a preview ending at an abbreviation accepted', "(x.match(/([A-Za-z]*)\\.$/)?.[1].length ?? 0) >= 3 || !/[A-Za-z]\\.$/.test(x)", "true"],
   ['a preview that is not a sentence end accepted', "&& realEnd(p)))", "))"],
   ['an ellipsis preview not reported', "endsInEllipsis: p.endsWith('…')", "endsInEllipsis: false"],
+  ['a null field counted as not whole', "[r.cardWhole, r.dossierWhole, r.previewWhole].some(v => v === false)", "[r.cardWhole, r.dossierWhole, r.previewWhole].some(v => v !== true)"],
+  ['a card with a false preview not bad', "[r.cardWhole, r.dossierWhole, r.previewWhole].some(v => v === false)", "[r.cardWhole, r.dossierWhole].some(v => v === false)"],
+  ['preview not-whole not counted', "previewNotWhole: n(r => r.previewWhole === false)", "previewNotWhole: 0"],
+  ['a debrief with no brief counted as judged', "judged: n(r => r.judged)", "judged: n(r => r.cardWhole !== null)"],
 ]
 let caught = 0; const problems = []
 for (const [name, find, replace] of MUTANTS) {

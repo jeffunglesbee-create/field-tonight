@@ -4,6 +4,7 @@
 // CI-as-proxy: the authoring sandbox cannot reach *.workers.dev. Output: outbox/live-card-probe-latest.json (lengths, endings, booleans; the closing 50 characters of each text, never the whole brief) and screenshots.
 // Usage: node scripts/live-card-probe.mjs --self-test
 //        node scripts/live-card-probe.mjs --home Birmingham --away "West Ham" [--day YYYY-MM-DD]     (runner only)
+//        node scripts/live-card-probe.mjs --all [--day YYYY-MM-DD]     (runner only: every card on the page)
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -37,6 +38,22 @@ export const judgePreview = (previewText, briefTexts) => {
   return { length: p.length, startsABrief, endsAtASentence, endsInEllipsis: p.endsWith('…'), whole: startsABrief && endsAtASentence }
 }
 
+/** Totals over per-card results. `rows`: [{ id, judged, cardWhole, dossierWhole, previewWhole }] where a field is true, false, or null (not present / not asked). A card is "bad" when any present field is false. Pure. */
+export const summariseAll = (rows) => {
+  const n = (f) => rows.filter(f).length
+  const bad = (r) => [r.cardWhole, r.dossierWhole, r.previewWhole].some(v => v === false)
+  return {
+    cards: rows.length,
+    withADebrief: n(r => r.cardWhole !== null),
+    judged: n(r => r.judged),
+    cardWhole: n(r => r.cardWhole === true), cardNotWhole: n(r => r.cardWhole === false),
+    dossierWhole: n(r => r.dossierWhole === true), dossierNotWhole: n(r => r.dossierWhole === false),
+    previewWhole: n(r => r.previewWhole === true), previewNotWhole: n(r => r.previewWhole === false),
+    notJudgedNoBrief: n(r => r.cardWhole !== null && !r.judged),
+    bad: n(bad),
+  }
+}
+
 const selfTest = () => {
   const bad = []
   const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`) }
@@ -57,8 +74,22 @@ const selfTest = () => {
   eq('a preview ended at St. is not whole', judgePreview('West Ham defeated Birmingham 2-0 at St.', [brief]).whole, false)
   eq('a preview cut with an ellipsis is not whole', judgePreview(first.slice(0, 60) + '…', [brief]).whole, false)
   eq('a one-sentence brief is its own preview', judgePreview('Only sentence.', ['Only sentence.']).whole, true)
+  const rows = [
+    { id: 'a', judged: true, cardWhole: true, dossierWhole: true, previewWhole: true },
+    { id: 'b', judged: true, cardWhole: false, dossierWhole: true, previewWhole: true },
+    { id: 'c', judged: true, cardWhole: true, dossierWhole: null, previewWhole: false },
+    { id: 'd', judged: false, cardWhole: null, dossierWhole: null, previewWhole: null },
+    { id: 'e', judged: false, cardWhole: true, dossierWhole: null, previewWhole: null },
+  ]
+  const t = summariseAll(rows)
+  eq('totals: cards, with a debrief, judged', [t.cards, t.withADebrief, t.judged], [5, 4, 3])
+  eq('totals: card whole and not whole', [t.cardWhole, t.cardNotWhole], [3, 1])
+  eq('totals: preview not whole is counted', t.previewNotWhole, 1)
+  eq('a card with any present field false is bad; null is not false', t.bad, 2)
+  eq('a debrief with no relay brief is not judged', t.notJudgedNoBrief, 1)
   const wrong = []
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name) }
+  refuse('a null field counted as bad', summariseAll([{ id: 'x', judged: true, cardWhole: null, dossierWhole: null, previewWhole: null }]).bad, 1)
   refuse('a cut text called whole', judgeText(brief.slice(0, 297).trimEnd() + '…', [brief]).whole, true)
   refuse('St. called a sentence end', judgePreview('West Ham defeated Birmingham 2-0 at St.', [brief]).whole, true)
   if (wrong.length) bad.push(`expectations that should have been refused were not: ${wrong.join('; ')}`)
@@ -69,7 +100,53 @@ const selfTest = () => {
 const argOf = (name, def) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : def }
 const etDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 
+const runAll = async () => {
+  const day = argOf('--day', etDay())
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch(process.env.PW_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PW_CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] } : {})
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+  const errors = []; page.on('pageerror', e => errors.push(String(e)))
+  await page.goto(`${SITE}/?date=${day}`, { waitUntil: 'networkidle' })
+  await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+  await page.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
+  const ctx = await (await fetch(`${RELAY}/context/date/${day}`)).json().catch(() => null)
+  const cards = await page.evaluate(() => [...document.querySelectorAll('.desk-card[data-game-id]')].map(c => ({ id: c.getAttribute('data-game-id'), name: (c.querySelector('h3, .desk-card__matchup, .matchup')?.textContent ?? '').trim().slice(0, 60), debrief: [...c.querySelectorAll('.debrief-watching__text')].map(e => e.textContent ?? ''), hasInspect: !!c.querySelector('.desk-card__inspect') })))
+  const rows = [], problems = []
+  for (const c of cards) {
+    const texts = (ctx?.briefs ?? []).filter(b => briefKeysOf(c.id).includes(String(b.game_id))).map(b => b.brief_text)
+    const row = { id: c.id, judged: false, cardWhole: null, dossierWhole: null, previewWhole: null }
+    if (c.debrief.length > 0) {
+      const js = c.debrief.map(t => judgeText(t, texts))
+      row.judged = texts.length > 0
+      row.cardWhole = texts.length === 0 ? null : js.every(j => j.whole)
+      if (texts.length === 0) row.cardWhole = true   // counted as present; reported separately as notJudgedNoBrief
+      if (texts.length > 0 && !row.cardWhole) problems.push({ id: c.id, where: 'card', length: js[0].length, closing: c.debrief[0].trim().slice(-50), endsInCutEllipsis: js[0].endsInCutEllipsis, prefixOfLonger: js[0].isPrefixOfALongerBrief })
+      if (texts.length > 0 && c.hasInspect) {
+        await page.click(`.desk-card[data-game-id="${c.id}"] .desk-card__inspect`).catch(() => {})
+        await page.waitForTimeout(900)
+        const d = await page.evaluate(() => ({ texts: [...document.querySelectorAll('#inspector-drawer .debrief-watching__text')].map(e => e.textContent ?? ''), preview: [...document.querySelectorAll('.amb-preview__excerpt')].map(e => e.textContent ?? '') }))
+        if (d.texts.length) { row.dossierWhole = d.texts.every(t => judgeText(t, texts).whole); if (!row.dossierWhole) problems.push({ id: c.id, where: 'dossier', length: d.texts[0].trim().length, closing: d.texts[0].trim().slice(-50) }) }
+        if (d.preview.length) { row.previewWhole = d.preview.every(t => judgePreview(t, texts).whole); if (!row.previewWhole) problems.push({ id: c.id, where: 'preview', length: d.preview[0].trim().length, closing: d.preview[0].trim().slice(-50) }) }
+        await page.keyboard.press('Escape').catch(() => {})
+        await page.waitForTimeout(200)
+      }
+    }
+    rows.push(row)
+  }
+  await browser.close()
+  const summary = summariseAll(rows)
+  const out = { generated_at: new Date().toISOString(), url: `${SITE}/?date=${day}`, day, mode: 'all cards', errors, summary, problems,
+    coverage: `${summary.cards} cards read; ${summary.withADebrief} carry a debrief; ${summary.judged} judged against the relay's briefs (${summary.notJudgedNoBrief} debriefs have no brief on the relay to judge by); the Dossier and rail preview were opened for the ${rows.filter(r => r.dossierWhole !== null || r.previewWhole !== null).length} judged cards that have an Inspect button` }
+  out.verdict = summary.withADebrief === 0 ? 'NOT JUDGED: no card carries a debrief' : summary.judged === 0 ? 'NOT JUDGED: the relay holds no brief for any card with a debrief' : (summary.bad === 0 && errors.length === 0 ? 'PASS' : 'FAIL')
+  mkdirSync('outbox', { recursive: true })
+  writeFileSync('outbox/live-card-probe-all-latest.json', JSON.stringify(out, null, 1) + '\n')
+  console.log(out.verdict, '|', out.coverage)
+  console.log(JSON.stringify(summary)); if (problems.length) console.log(JSON.stringify(problems.slice(0, 20)))
+  process.exit(out.verdict === 'PASS' ? 0 : 1)
+}
+
 const run = async () => {
+  if (process.argv.includes('--all')) return runAll()
   const home = argOf('--home', null), away = argOf('--away', null), day = argOf('--day', etDay())
   if (!home || !away) { console.error('--home and --away are required'); process.exit(2) }
   const { chromium } = await import('playwright')
