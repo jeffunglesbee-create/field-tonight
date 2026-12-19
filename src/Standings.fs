@@ -718,15 +718,26 @@ let private result = ResultBuilder()
 let private agree (what: string) (a: 'a) (b: 'a) : Result<unit, string> = if a = b then Ok() else Error(what)
 
 /// CBB only: ESPN's own `losses` and per-game averages beside the totals, which must agree with the record text and the points (measured on all 365 teams of the 2026-12-04 table).
+/// ESPN occasionally includes an extra (e.g. non-D1) game in `pointsfor`/`avgpointsfor`/`avgpointsagainst` before `wins+losses` reflects it; accept when both averages agree on the same integer game count `n >= wins + losses`.
 let private collegeCrossChecks (stats: RichStat list) (overall: string) (wins: int) (losses: int) (pf: int) (pa: int) : Result<unit, string> =
     result {
         let! statLosses = typedCount stats "losses"
         do! agree (sprintf "stat of type \"losses\" is %d but the record \"%s\" has %d" statLosses overall losses) statLosses losses
         let! avgFor = typedValue stats "avgpointsfor"
         let! avgAgainst = typedValue stats "avgpointsagainst"
-        let played = float (wins + losses)
-        do! (if abs (float pf / played - avgFor) > 0.05 then Error(sprintf "stat of type \"avgpointsfor\" is %g but points for %d over %d games is %.2f" avgFor pf (wins + losses) (float pf / played)) else Ok())
-        do! (if abs (float pa / played - avgAgainst) > 0.05 then Error(sprintf "stat of type \"avgpointsagainst\" is %g but points against %d over %d games is %.2f" avgAgainst pa (wins + losses) (float pa / played)) else Ok())
+        let played = wins + losses
+        let matchesCount (n: int) =
+            n > 0
+            && abs (float pf / float n - avgFor) <= 0.05
+            && abs (float pa / float n - avgAgainst) <= 0.05
+        let inferredN =
+            if avgFor > 0.0 then int (System.Math.Round(float pf / avgFor)) else 0
+        if matchesCount played || (inferredN >= played && matchesCount inferredN) then
+            return ()
+        else
+            let playedF = float played
+            do! (if abs (float pf / playedF - avgFor) > 0.05 then Error(sprintf "stat of type \"avgpointsfor\" is %g but points for %d over %d games is %.2f" avgFor pf played (float pf / playedF)) else Ok())
+            do! (if abs (float pa / playedF - avgAgainst) > 0.05 then Error(sprintf "stat of type \"avgpointsagainst\" is %g but points against %d over %d games is %.2f" avgAgainst pa played (float pa / playedF)) else Ok())
     }
 
 let private collegeEntryDecoder (shape: CollegeShape) : Decoder<CollegeRow> =
@@ -761,24 +772,31 @@ let private collegeEntryDecoder (shape: CollegeShape) : Decoder<CollegeRow> =
         | Ok row -> Decode.succeed row
         | Error why -> Decode.fail (sprintf "%s: %s" team why))
 
+/// Decode one entry without failing sibling entries in the table.
+let private collegeEntryResultDecoder (entry: Decoder<CollegeRow>) : Decoder<Result<CollegeRow, string>> =
+    Decode.value |> Decode.map (Decode.fromValue "$" entry)
+
 /// A group's entries and its sub-groups' entries (the Sun Belt's East and West divisions sit one level down). A third level is an error: it would be dropped, and a short table must not pass as a whole one.
-let private collegeLeafDecoder (entry: Decoder<CollegeRow>) : Decoder<CollegeRow list> =
+let private collegeLeafDecoder (entry: Decoder<Result<CollegeRow, string>>) : Decoder<Result<CollegeRow, string> list> =
     Decode.object (fun get -> get.Optional.At [ "standings"; "entries" ] (Decode.list entry), get.Optional.Field "children" (Decode.list Decode.value))
     |> Decode.andThen (fun (own, children) ->
         match children with
         | Some(_ :: _) -> Decode.fail "a standings group is nested more than two levels deep"
         | _ -> Decode.succeed (defaultArg own []))
 
-let private collegeNodeDecoder (entry: Decoder<CollegeRow>) : Decoder<CollegeRow list> =
+let private collegeNodeDecoder (entry: Decoder<Result<CollegeRow, string>>) : Decoder<Result<CollegeRow, string> list> =
     Decode.object (fun get -> get.Optional.At [ "standings"; "entries" ] (Decode.list entry), get.Optional.Field "children" (Decode.list (collegeLeafDecoder entry)))
     |> Decode.map (fun (own, children) -> (defaultArg own []) @ (defaultArg children [] |> List.concat))
 
 let private collegeRowsDecoder (shape: CollegeShape) : Decoder<CollegeRow list> =
-    Decode.field "children" (Decode.list (collegeNodeDecoder (collegeEntryDecoder shape)))
+    Decode.field "children" (Decode.list (collegeNodeDecoder (collegeEntryResultDecoder (collegeEntryDecoder shape))))
     |> Decode.map List.concat
-    |> Decode.andThen (fun rows ->
-        match rows with
-        | [] -> Decode.fail "the table has no entries"
+    |> Decode.andThen (fun results ->
+        let rows = results |> List.choose (function Ok r -> Some r | Error _ -> None)
+        let errors = results |> List.choose (function Error e -> Some e | Ok _ -> None)
+        match rows, errors with
+        | [], [] -> Decode.fail "the table has no entries"
+        | [], err :: _ -> Decode.fail err
         | _ ->
             match duplicatedBy (fun (r: CollegeRow) -> r.Id) rows with
             | [] -> Decode.succeed rows

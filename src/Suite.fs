@@ -12370,9 +12370,22 @@ let private collegeRows () =
           (false, "all.forEach(function(e){e.stats.reverse()})")
           (false, "all[0].stats.forEach(function(s){if(s.type==='streak')s.displayValue='W9'})")
 
-      Verify.check "College tables: a team ESPN says anything inconsistent about is a named refusal, never a row of guesses (a missing stat type, one stated twice, a record that is not W-L, wins that disagree with the record, a point difference that is not for minus against, a blank id, no games played, a streak that is not W or L and a number, two teams under one id, a blank split, an empty table, a third level of groups; for basketball, ESPN's own losses and per-game averages disagreeing with the record and points)"
+      Verify.check "College tables: a team ESPN says anything inconsistent about is a named refusal when alone, never a row of guesses, and one bad entry does not discard sibling teams (while CBB averages agreeing on an extra game still decode)"
           (fun (cases: (bool * string * string) list) ->
-              cases |> List.forall (fun (cbb, js, needle) -> match decode cbb (edit cbb js) with Error why -> why.Contains needle | Ok _ -> false))
+              let singleRefusal =
+                  cases |> List.forall (fun (cbb, js, needle) ->
+                      let solo = js + ";if(!o.children||!o.children.length)o.children=[{}];o.children=[{standings:{entries:[all[0]]}}]"
+                      let target = if js.Contains "o.children" || js.Contains "all[1]" then edit cbb js else edit cbb solo
+                      match decode cbb target with Error why -> why.Contains needle | Ok _ -> false)
+              let siblingSurvives =
+                  match decode true (edit true "all[0].stats.forEach(function(s){if(s.type==='avgpointsfor')s.value=s.value+5})") with
+                  | Ok rows -> List.length rows = 11
+                  | Error _ -> false
+              let commonCountOk =
+                  match decode true (edit true "var pf=1096,pa=838;all[0].stats.forEach(function(s){if(s.type==='total')s.displayValue='11-0';if(s.type==='wins')s.value=11;if(s.type==='losses')s.value=0;if(s.type==='pointsfor')s.value=pf;if(s.type==='pointsagainst')s.value=pa;if(s.type==='pointdifferential')s.value=pf-pa;if(s.type==='avgpointsfor')s.value=pf/12;if(s.type==='avgpointsagainst')s.value=pa/12})") with
+                  | Ok rows -> List.length rows = 12
+                  | Error _ -> false
+              singleRefusal && siblingSurvives && commonCountOk)
           [ (false, "all[0].stats=all[0].stats.filter(function(s){return s.type!=='total'})", "UTSA: missing stat of type \"total\"")
             (false, "var s=all[0].stats.filter(function(s){return s.type==='pointsfor'})[0];all[0].stats.push(JSON.parse(JSON.stringify(s)))", "UTSA: more than one stat of type \"pointsfor\"")
             (false, "all[0].stats.forEach(function(s){if(s.type==='total')s.displayValue='10-2-1'})", "UTSA: stat of type \"total\" is \"10-2-1\", not a W-L record")

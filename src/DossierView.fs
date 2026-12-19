@@ -226,7 +226,15 @@ let private splitsBlock (panel: HTMLElement) (g: Game) (title: string) (testId: 
         block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
         panel.appendChild block |> ignore
     | Splits.Cannot why ->
-        let note = el "p" "dossier__line dossier__line--move" (cannotLead + why)
+        let isExpectedAbsence =
+            cannotId = "dossier-recent-games-cannot"
+            && why = "ESPN match summary (ESPN's summary carries no lastFiveGames)"
+        let cls, text =
+            if isExpectedAbsence then
+                "dossier__line", "Last five games: not included in ESPN's summary once play is under way."
+            else
+                "dossier__line dossier__line--move", cannotLead + why
+        let note = el "p" cls text
         note.setAttribute ("data-testid", cannotId)
         panel.appendChild note |> ignore
     | Splits.NotApplicable -> ()
@@ -294,7 +302,12 @@ let private meetingsBlock (panel: HTMLElement) (outcome: Splits.Meetings) =
         block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
         panel.appendChild block |> ignore
     | Splits.MeetingsCannot why ->
-        let note = el "p" "dossier__line dossier__line--move" ("Head to head unavailable: " + why)
+        let cls, text =
+            if why = "ESPN match summary (ESPN's summary carries no seasonseries)" then
+                "dossier__line", "Head to head: no prior meetings listed in ESPN's summary."
+            else
+                "dossier__line dossier__line--move", "Head to head unavailable: " + why
+        let note = el "p" cls text
         note.setAttribute ("data-testid", "dossier-h2h-cannot")
         panel.appendChild note |> ignore
     | Splits.MeetingsNotApplicable -> ()
@@ -542,11 +555,18 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
         // Compact inline SVG shot map (sharedPitch: Home attacks x=100, Away attacks x=0)
         let pitchWrap = el "div" "sm-pitch-wrap" ""
         let svg = svgEl "svg" [ "viewBox", "0 0 100 68"; "class", "sm-pitch"; "aria-label", "Shot map" ]
-        svg.appendChild (svgEl "rect" [ "x", "0"; "y", "0"; "width", "100"; "height", "68"; "fill", "#eef3ec" ]) |> ignore
-        svg.appendChild (svgEl "line" [ "x1", "50"; "y1", "0"; "x2", "50"; "y2", "68"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
-        svg.appendChild (svgEl "circle" [ "cx", "50"; "cy", "34"; "r", "9.15"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
-        svg.appendChild (svgEl "rect" [ "x", "0"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
-        svg.appendChild (svgEl "rect" [ "x", "83.5"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none"; "stroke", "#c8d4c4"; "stroke-width", "0.35" ]) |> ignore
+        svg.appendChild (svgEl "rect" [ "x", "0"; "y", "0"; "width", "100"; "height", "68"; "fill", "#3a7635" ]) |> ignore
+        for sx in [ 0; 20; 40; 60; 80 ] do
+            svg.appendChild (svgEl "rect" [ "x", string sx; "y", "0"; "width", "10"; "height", "68"; "fill", "#3f7f3a" ]) |> ignore
+        let lineAttrs = [ "stroke", "#e8f3e6"; "stroke-opacity", "0.58"; "stroke-width", "0.38" ]
+        svg.appendChild (svgEl "rect" ([ "x", "0.2"; "y", "0.2"; "width", "99.6"; "height", "67.6"; "fill", "none" ] @ lineAttrs)) |> ignore
+        svg.appendChild (svgEl "line" ([ "x1", "50"; "y1", "0"; "x2", "50"; "y2", "68" ] @ lineAttrs)) |> ignore
+        svg.appendChild (svgEl "circle" ([ "cx", "50"; "cy", "34"; "r", "9.15"; "fill", "none" ] @ lineAttrs)) |> ignore
+        svg.appendChild (svgEl "circle" [ "cx", "50"; "cy", "34"; "r", "0.45"; "fill", "#e8f3e6"; "fill-opacity", "0.65" ]) |> ignore
+        svg.appendChild (svgEl "rect" ([ "x", "0"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none" ] @ lineAttrs)) |> ignore
+        svg.appendChild (svgEl "rect" ([ "x", "83.5"; "y", "13.84"; "width", "16.5"; "height", "40.32"; "fill", "none" ] @ lineAttrs)) |> ignore
+        svg.appendChild (svgEl "rect" ([ "x", "0"; "y", "24.84"; "width", "5.5"; "height", "18.32"; "fill", "none" ] @ lineAttrs)) |> ignore
+        svg.appendChild (svgEl "rect" ([ "x", "94.5"; "y", "24.84"; "width", "5.5"; "height", "18.32"; "fill", "none" ] @ lineAttrs)) |> ignore
 
         let tip = el "div" "sm-tip" (sprintf "%s attacks ← · %s attacks → · ● goal · ○ shot — tap or hover a dot" g.Away g.Home)
         for s in sm.Shots do
@@ -561,9 +581,9 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
                       "cy", sprintf "%.2f" cy
                       "r", sprintf "%.2f" r
                       "fill", (if isGoal then c else "#faf9f6")
-                      "fill-opacity", (if isGoal then "0.95" else "0.78")
-                      "stroke", (if isGoal then "#141413" else c)
-                      "stroke-width", (if isGoal then "0.55" else "0.45")
+                      "fill-opacity", (if isGoal then "0.96" else "0.85")
+                      "stroke", (if isGoal then "#ffffff" else c)
+                      "stroke-width", (if isGoal then "0.55" else "0.5")
                       "style", "cursor:pointer" ]
             let sideName = if s.IsHome then g.Home else g.Away
             let mTxt = SoccerMatch.formatMinute s.Minute (if s.Added > 0 then Some s.Added else None)

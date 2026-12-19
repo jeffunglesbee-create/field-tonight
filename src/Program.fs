@@ -1552,7 +1552,11 @@ let private start () =
                         | true, None -> Promise.lift (Error(sprintf "the slate date %s is not an ISO date, so the season is unknown" payload.Date))
                         | true, Some id ->
                             Epoch.fetchText epoch FETCH_TIMEOUT_MS
-                                (RELAY_BASE + "/nhl-stats/team/summary?limit=-1&cayenneExp=" + Fable.Core.JS.encodeURIComponent (sprintf "seasonId=%s and gameTypeId=2" id))
+                                (RELAY_BASE
+                                 + "/nhl-stats/team/summary?isAggregate=false&isGame=false&sort="
+                                 + Fable.Core.JS.encodeURIComponent """[{"property":"points","direction":"DESC"},{"property":"wins","direction":"DESC"},{"property":"teamId","direction":"ASC"}]"""
+                                 + "&start=0&limit=50&cayenneExp="
+                                 + Fable.Core.JS.encodeURIComponent (sprintf "gameTypeId=2 and seasonId<=%s and seasonId>=%s" id id))
                     nbaPull
                     |> Promise.iter (fun nbaResult ->
                         nhlPull
