@@ -795,8 +795,10 @@ let private collegeRowsDecoder (shape: CollegeShape) : Decoder<CollegeRow list> 
         let rows = results |> List.choose (function Ok r -> Some r | Error _ -> None)
         let errors = results |> List.choose (function Error e -> Some e | Ok _ -> None)
         match rows, errors with
-        | [], [] -> Decode.fail "the table has no entries"
         | [], err :: _ -> Decode.fail err
+        | _ ->
+        match rows with
+        | [] -> Decode.fail "the table has no entries"
         | _ ->
             match duplicatedBy (fun (r: CollegeRow) -> r.Id) rows with
             | [] -> Decode.succeed rows
