@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T16:24:12.875Z",
+ "generated_at": "2026-12-19T16:25:18.519Z",
  "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-19",
  "day": "2026-12-19",
  "home": "Birmingham",
@@ -7,24 +7,37 @@
  "cardFound": true,
  "gameId": "EFL Championship_2026-12-19_e401880088",
  "errors": [],
- "relayBriefs": [],
+ "relayBriefs": [
+  {
+   "type": "game_live",
+   "length": 299
+  },
+  {
+   "type": "game_recap",
+   "length": 303
+  },
+  {
+   "type": "pre_game",
+   "length": 314
+  }
+ ],
  "card": [
   {
    "length": 303,
-   "equalsABrief": false,
+   "equalsABrief": true,
    "endsInCutEllipsis": false,
    "isPrefixOfALongerBrief": false,
-   "whole": false,
+   "whole": true,
    "closing": " Birmingham remains at 36 points through 22 games."
   }
  ],
  "dossier": [
   {
    "length": 303,
-   "equalsABrief": false,
+   "equalsABrief": true,
    "endsInCutEllipsis": false,
    "isPrefixOfALongerBrief": false,
-   "whole": false,
+   "whole": true,
    "closing": " Birmingham remains at 36 points through 22 games."
   },
   {
@@ -53,10 +66,10 @@
   },
   {
    "length": 303,
-   "equalsABrief": false,
+   "equalsABrief": true,
    "endsInCutEllipsis": false,
    "isPrefixOfALongerBrief": false,
-   "whole": false,
+   "whole": true,
    "closing": " Birmingham remains at 36 points through 22 games."
   },
   {
@@ -119,13 +132,13 @@
  "railPreview": [
   {
    "length": 111,
-   "startsABrief": false,
-   "endsAtASentence": false,
+   "startsABrief": true,
+   "endsAtASentence": true,
    "endsInEllipsis": false,
-   "whole": false,
+   "whole": true,
    "closing": " defeating Birmingham 2-0 at St. Andrew's Stadium."
   }
  ],
- "coverage": "card debrief texts 1, Dossier debrief texts 12, rail previews 1; relay briefs for the game 0",
- "verdict": "NOT JUDGED: the relay holds no brief for this game"
+ "coverage": "card debrief texts 1, Dossier debrief texts 12, rail previews 1; relay briefs for the game 3",
+ "verdict": "FAIL"
 }
