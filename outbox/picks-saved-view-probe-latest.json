@@ -1,46 +1,16 @@
 {
  "verdict": "PASS",
  "site": "https://field-tonight.jeffunglesbee.workers.dev",
- "coverage": "5 past day(s) read on the deployed page (0 not judged: not yet past); chips seen on 4 of them; the RECORDED read-back is exercised only when a recorded day is past (it was not, this run)",
+ "coverage": "3 past day(s) read on the deployed page (0 not judged: not yet past); chips seen on 3 of them; the RECORDED read-back is exercised only when a recorded day is past (it was)",
  "days": [
   {
-   "day": "2026-05-01",
-   "saved": "reconstructed",
-   "cards": 2,
+   "day": "2026-12-18",
+   "saved": "recorded",
+   "cards": 55,
    "verdict": "MATCH",
    "problems": [],
-   "chipsExpected": 0,
-   "chipsSeen": 0,
-   "offSlate": []
-  },
-  {
-   "day": "2026-05-07",
-   "saved": "reconstructed",
-   "cards": 7,
-   "verdict": "MATCH",
-   "problems": [],
-   "chipsExpected": 2,
-   "chipsSeen": 2,
-   "offSlate": []
-  },
-  {
-   "day": "2026-08-07",
-   "saved": "reconstructed",
-   "cards": 29,
-   "verdict": "MATCH",
-   "problems": [],
-   "chipsExpected": 3,
-   "chipsSeen": 3,
-   "offSlate": []
-  },
-  {
-   "day": "2026-11-06",
-   "saved": "reconstructed",
-   "cards": 26,
-   "verdict": "MATCH",
-   "problems": [],
-   "chipsExpected": 4,
-   "chipsSeen": 4,
+   "chipsExpected": 5,
+   "chipsSeen": 5,
    "offSlate": []
   },
   {
@@ -51,6 +21,16 @@
    "problems": [],
    "chipsExpected": 5,
    "chipsSeen": 5,
+   "offSlate": []
+  },
+  {
+   "day": "2026-05-07",
+   "saved": "reconstructed",
+   "cards": 7,
+   "verdict": "MATCH",
+   "problems": [],
+   "chipsExpected": 2,
+   "chipsSeen": 2,
    "offSlate": []
   }
  ],
