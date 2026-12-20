@@ -1,23 +1,23 @@
 {
- "generated_at": "2026-12-20T08:21:23.666Z",
+ "generated_at": "2026-12-20T10:27:22.058Z",
  "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-19",
  "day": "2026-12-19",
  "mode": "all cards",
  "errors": [],
  "summary": {
   "cards": 113,
-  "withADebrief": 59,
-  "judged": 59,
-  "cardWhole": 59,
+  "withADebrief": 67,
+  "judged": 67,
+  "cardWhole": 67,
   "cardNotWhole": 0,
-  "dossierWhole": 59,
+  "dossierWhole": 67,
   "dossierNotWhole": 0,
-  "previewWhole": 59,
+  "previewWhole": 67,
   "previewNotWhole": 0,
   "notJudgedNoBrief": 0,
   "bad": 0
  },
  "problems": [],
- "coverage": "113 cards read; 59 carry a debrief; 59 judged against the relay's briefs (0 debriefs have no brief on the relay to judge by); the Dossier and rail preview were opened for the 59 judged cards that have an Inspect button",
+ "coverage": "113 cards read; 67 carry a debrief; 67 judged against the relay's briefs (0 debriefs have no brief on the relay to judge by); the Dossier and rail preview were opened for the 67 judged cards that have an Inspect button",
  "verdict": "PASS"
 }
