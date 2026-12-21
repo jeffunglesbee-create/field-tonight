@@ -1,0 +1,68 @@
+{
+ "generated_at": "2026-12-21T06:17:22.079Z",
+ "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-20",
+ "day": "2026-12-20",
+ "mode": "overnight",
+ "errors": [],
+ "summary": {
+  "cards": 49,
+  "finalized": 42,
+  "finalizedWithDebrief": 42,
+  "finalizedNoDebrief": 0,
+  "staleUnfinalized": 6,
+  "staleWithDebrief": 0,
+  "staleShownBlank": 6,
+  "staleStatusTexts": {
+   "Start time passed, no score served": 6
+  },
+  "finalizedStatusTexts": {
+   "Final": 42
+  }
+ },
+ "staleGames": [
+  {
+   "id": "NFL_2026-12-20_e401873138",
+   "game": "Lions @ Vikings",
+   "hoursSinceStart": 5,
+   "statusText": "Start time passed, no score served",
+   "hasDebrief": false
+  },
+  {
+   "id": "NBA_2026-12-20_e401910156",
+   "game": "Pistons @ Celtics",
+   "hoursSinceStart": 5.3,
+   "statusText": "Start time passed, no score served",
+   "hasDebrief": false
+  },
+  {
+   "id": "NBA_2026-12-20_e401910157",
+   "game": "Warriors @ Bucks",
+   "hoursSinceStart": 5.3,
+   "statusText": "Start time passed, no score served",
+   "hasDebrief": false
+  },
+  {
+   "id": "NHL_2026-12-20_e401892975",
+   "game": "Rangers @ Islanders",
+   "hoursSinceStart": 6.3,
+   "statusText": "Start time passed, no score served",
+   "hasDebrief": false
+  },
+  {
+   "id": "NHL_2026-12-20_e401892976",
+   "game": "Ducks @ Oilers",
+   "hoursSinceStart": 6.3,
+   "statusText": "Start time passed, no score served",
+   "hasDebrief": false
+  },
+  {
+   "id": "NHL_2026-12-20_e401892977",
+   "game": "Kraken @ Avalanche",
+   "hoursSinceStart": 5.3,
+   "statusText": "Start time passed, no score served",
+   "hasDebrief": false
+  }
+ ],
+ "coverage": "70 cards on the page; 49 matched a relay game row by id; 6 are stale (no finalized_at, started 4+ hours before this run)",
+ "verdict": "GAP VISIBLE: stale games show no debrief"
+}
