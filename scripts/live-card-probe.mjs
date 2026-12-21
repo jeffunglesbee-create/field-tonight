@@ -54,6 +54,20 @@ export const summariseAll = (rows) => {
   }
 }
 
+/** The overnight question: for games that are over but unfinalized on the relay, what does the page show? `rows`: [{ id, finalizedAt (string|null), startedOverHoursAgo (number|null), statusText, hasDebrief }].
+ *  "stale" = no finalized_at and started at least `minHours` ago. A stale game is "shown blank" when its card has no debrief. Pure. */
+export const summariseOvernight = (rows, minHours = 4) => {
+  const stale = rows.filter(r => r.finalizedAt === null && r.startedOverHoursAgo !== null && r.startedOverHoursAgo >= minHours)
+  const finalized = rows.filter(r => r.finalizedAt !== null)
+  const tally = (list) => list.reduce((m, r) => ({ ...m, [r.statusText]: (m[r.statusText] ?? 0) + 1 }), {})
+  return {
+    cards: rows.length,
+    finalized: finalized.length, finalizedWithDebrief: finalized.filter(r => r.hasDebrief).length, finalizedNoDebrief: finalized.filter(r => !r.hasDebrief).length,
+    staleUnfinalized: stale.length, staleWithDebrief: stale.filter(r => r.hasDebrief).length, staleShownBlank: stale.filter(r => !r.hasDebrief).length,
+    staleStatusTexts: tally(stale), finalizedStatusTexts: tally(finalized),
+  }
+}
+
 const selfTest = () => {
   const bad = []
   const eq = (name, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`) }
@@ -87,6 +101,19 @@ const selfTest = () => {
   eq('totals: preview not whole is counted', t.previewNotWhole, 1)
   eq('a card with any present field false is bad; null is not false', t.bad, 2)
   eq('a debrief with no relay brief is not judged', t.notJudgedNoBrief, 1)
+  const ov = summariseOvernight([
+    { id: 'a', finalizedAt: '2026-12-21 02:45:27', startedOverHoursAgo: 9, statusText: 'Final', hasDebrief: true },
+    { id: 'b', finalizedAt: '2026-12-21 02:45:27', startedOverHoursAgo: 9, statusText: 'Final', hasDebrief: false },
+    { id: 'c', finalizedAt: null, startedOverHoursAgo: 5, statusText: 'Final', hasDebrief: false },
+    { id: 'd', finalizedAt: null, startedOverHoursAgo: 6, statusText: 'In progress', hasDebrief: true },
+    { id: 'e', finalizedAt: null, startedOverHoursAgo: 1, statusText: 'In progress', hasDebrief: false },
+    { id: 'f', finalizedAt: null, startedOverHoursAgo: null, statusText: '7:30 PM', hasDebrief: false },
+    { id: 'g', finalizedAt: null, startedOverHoursAgo: 7, statusText: 'Final', hasDebrief: false },
+  ])
+  eq('overnight: stale means no finalized_at and started 4h+ ago', [ov.cards, ov.finalized, ov.staleUnfinalized], [7, 2, 3])
+  eq('overnight: stale shown blank / with debrief', [ov.staleShownBlank, ov.staleWithDebrief], [2, 1])
+  eq('overnight: finalized with / without debrief', [ov.finalizedWithDebrief, ov.finalizedNoDebrief], [1, 1])
+  eq('overnight: stale status texts tallied', ov.staleStatusTexts, { Final: 2, 'In progress': 1 })
   const wrong = []
   const refuse = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) wrong.push(name) }
   refuse('a null field counted as bad', summariseAll([{ id: 'x', judged: true, cardWhole: null, dossierWhole: null, previewWhole: null }]).bad, 1)
@@ -145,7 +172,38 @@ const runAll = async () => {
   process.exit(out.verdict === 'PASS' ? 0 : 1)
 }
 
+const runOvernight = async () => {
+  const day = argOf('--day', etDay())
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch(process.env.PW_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PW_CHROMIUM_EXECUTABLE, args: ['--no-sandbox'] } : {})
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+  const errors = []; page.on('pageerror', e => errors.push(String(e)))
+  await page.goto(`${SITE}/?date=${day}`, { waitUntil: 'networkidle' })
+  await page.evaluate(() => document.querySelectorAll('.lens-off').forEach(e => e.classList.remove('lens-off')))
+  await page.waitForSelector('.desk-card', { timeout: 30000 }).catch(() => {})
+  const ctx = await (await fetch(`${RELAY}/context/date/${day}`)).json().catch(() => null)
+  const games = [...(ctx?.games?.regular ?? []), ...(ctx?.games?.postseason ?? [])]
+  const byId = new Map(games.map(g => [String(g.id), g]))
+  const cards = await page.evaluate(() => [...document.querySelectorAll('.desk-card[data-game-id]')].map(c => ({ id: c.getAttribute('data-game-id'), statusText: (c.querySelector('.desk-card__status')?.textContent ?? '').trim(), hasDebrief: c.querySelectorAll('.debrief-watching__text').length > 0 })))
+  const nowMs = Date.now()
+  const rows = cards.filter(c => byId.has(c.id)).map(c => {
+    const g = byId.get(c.id)
+    const t = g.start_time ? Date.parse(g.start_time.replace(/Z$/, ':00Z').replace(/(\d{2}:\d{2}):00:00Z$/, '$1:00Z')) : NaN
+    return { id: c.id, finalizedAt: g.finalized_at === undefined || g.finalized_at === null ? null : String(g.finalized_at), startedOverHoursAgo: Number.isNaN(t) ? null : (nowMs - t) / 3600000, statusText: c.statusText, hasDebrief: c.hasDebrief, sport: g.sport, home: g.home, away: g.away }
+  })
+  await browser.close()
+  const summary = summariseOvernight(rows)
+  const stale = rows.filter(r => r.finalizedAt === null && r.startedOverHoursAgo !== null && r.startedOverHoursAgo >= 4).map(r => ({ id: r.id, game: `${r.away} @ ${r.home}`, hoursSinceStart: Math.round(r.startedOverHoursAgo * 10) / 10, statusText: r.statusText, hasDebrief: r.hasDebrief }))
+  const out = { generated_at: new Date().toISOString(), url: `${SITE}/?date=${day}`, day, mode: 'overnight', errors, summary, staleGames: stale,
+    coverage: `${cards.length} cards on the page; ${rows.length} matched a relay game row by id; ${summary.staleUnfinalized} are stale (no finalized_at, started 4+ hours before this run)` }
+  out.verdict = summary.staleUnfinalized === 0 ? 'NOT JUDGED: no stale unfinalized game on this day at this hour' : (summary.staleShownBlank > 0 ? 'GAP VISIBLE: stale games show no debrief' : 'NO GAP: every stale game shows a debrief')
+  mkdirSync('outbox', { recursive: true })
+  writeFileSync('outbox/live-card-probe-overnight-latest.json', JSON.stringify(out, null, 1) + '\n')
+  console.log(out.verdict, '|', out.coverage); console.log(JSON.stringify(summary)); console.log(JSON.stringify(stale))
+}
+
 const run = async () => {
+  if (process.argv.includes('--overnight')) return runOvernight()
   if (process.argv.includes('--all')) return runAll()
   const home = argOf('--home', null), away = argOf('--away', null), day = argOf('--day', etDay())
   if (!home || !away) { console.error('--home and --away are required'); process.exit(2) }

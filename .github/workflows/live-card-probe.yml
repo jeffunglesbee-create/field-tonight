@@ -14,6 +14,9 @@ on:
       all:
         description: 'true: read every card on the page'
         required: false
+      overnight:
+        description: 'true: for games over but not finalized on the relay, what does the page show'
+        required: false
       day:
         description: 'YYYY-MM-DD (default: today in ET)'
         required: false
@@ -43,16 +46,18 @@ jobs:
           IN_AWAY: ${{ github.event.inputs.away }}
           IN_DAY: ${{ github.event.inputs.day }}
           IN_ALL: ${{ github.event.inputs.all }}
+          IN_OVERNIGHT: ${{ github.event.inputs.overnight }}
         run: |
-          if [ "$IN_ALL" = "true" ]; then ARGS=(--all); else ARGS=(--home "$IN_HOME" --away "$IN_AWAY"); fi
+          if [ "$IN_OVERNIGHT" = "true" ]; then ARGS=(--overnight); elif [ "$IN_ALL" = "true" ]; then ARGS=(--all); else ARGS=(--home "$IN_HOME" --away "$IN_AWAY"); fi
           if [ -n "$IN_DAY" ]; then ARGS+=(--day "$IN_DAY"); fi
           node scripts/live-card-probe.mjs "${ARGS[@]}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit
         if: always()
         env:
           IN_ALL: ${{ github.event.inputs.all }}
+          IN_OVERNIGHT: ${{ github.event.inputs.overnight }}
         run: |
-          if [ "$IN_ALL" = "true" ]; then MAIN=outbox/live-card-probe-all-latest.json; else MAIN=outbox/live-card-probe-latest.json; fi
+          if [ "$IN_OVERNIGHT" = "true" ]; then MAIN=outbox/live-card-probe-overnight-latest.json; elif [ "$IN_ALL" = "true" ]; then MAIN=outbox/live-card-probe-all-latest.json; else MAIN=outbox/live-card-probe-latest.json; fi
           bash scripts/commit-record.sh "probe: a game's card on the deployed page against the relay's brief" "" "$MAIN" "outbox/live-card-probe-*.png"
       - name: The result decides the job
         if: steps.probe.outcome == 'failure'

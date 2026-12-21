@@ -23,3 +23,7 @@ The deployed page after the deploy of this commit; the screenshot's game is a li
 ## Every card on the page (added 2026-12-19)
 
 Owner: "Check the other game cards on the live site." `scripts/live-card-probe.mjs --all` (workflow `live-card-probe`, input `all: true`) loads the deployed page once, judges every card's debrief against the relay briefs for that game (keys: id, bare event id, `espn:<id>`), opens the Dossier for each judged card, and writes `outbox/live-card-probe-all-latest.json` with its coverage in the output (Rule 91). Pure summariser `summariseAll` has self-test rows; 14 of 14 mutants caught (`node scripts/mutate-live-card-probe.mjs`).
+
+## Overnight view (added 2026-12-21)
+
+Question (owner, "Check the page"): during the relay's dead hours (03:00-09:59 UTC), what does the deployed page show for a game that is over but has no `finalized_at` yet? `scripts/live-card-probe.mjs --overnight` (workflow input `overnight: true`) reads every card (status text, whether it carries a debrief), joins each to the relay's row by id, and counts games with no `finalized_at` that started 4+ hours before the run. Output `outbox/live-card-probe-overnight-latest.json` with coverage. Pure `summariseOvernight` has self-test rows; 19 of 19 mutants caught.

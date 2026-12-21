@@ -23,6 +23,11 @@ const MUTANTS = [
   ['a card with a false preview not bad', "[r.cardWhole, r.dossierWhole, r.previewWhole].some(v => v === false)", "[r.cardWhole, r.dossierWhole].some(v => v === false)"],
   ['preview not-whole not counted', "previewNotWhole: n(r => r.previewWhole === false)", "previewNotWhole: 0"],
   ['a debrief with no brief counted as judged', "judged: n(r => r.judged)", "judged: n(r => r.cardWhole !== null)"],
+  ['stale without the hours test', "r.finalizedAt === null && r.startedOverHoursAgo !== null && r.startedOverHoursAgo >= minHours", "r.finalizedAt === null"],
+  ['stale threshold off by one hour', "r.startedOverHoursAgo >= minHours)", "r.startedOverHoursAgo > minHours + 1)"],
+  ['a finalized game counted as stale', "const stale = rows.filter(r => r.finalizedAt === null && r.startedOverHoursAgo !== null && r.startedOverHoursAgo >= minHours)", "const stale = rows.filter(r => r.finalizedAt !== undefined && r.startedOverHoursAgo !== null && r.startedOverHoursAgo >= minHours)"],
+  ['blank means has a debrief', "staleShownBlank: stale.filter(r => !r.hasDebrief).length", "staleShownBlank: stale.filter(r => r.hasDebrief).length"],
+  ['status texts not tallied per row', "(m[r.statusText] ?? 0) + 1", "1"],
 ]
 let caught = 0; const problems = []
 for (const [name, find, replace] of MUTANTS) {
