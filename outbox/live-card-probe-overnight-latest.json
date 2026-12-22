@@ -1,68 +1,24 @@
 {
- "generated_at": "2026-12-21T06:17:22.079Z",
- "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-20",
- "day": "2026-12-20",
+ "generated_at": "2026-12-22T06:31:05.877Z",
+ "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-21",
+ "day": "2026-12-21",
  "mode": "overnight",
  "errors": [],
  "summary": {
-  "cards": 49,
-  "finalized": 42,
-  "finalizedWithDebrief": 42,
+  "cards": 20,
+  "finalized": 20,
+  "finalizedWithDebrief": 20,
   "finalizedNoDebrief": 0,
-  "staleUnfinalized": 6,
+  "staleUnfinalized": 0,
   "staleWithDebrief": 0,
-  "staleShownBlank": 6,
-  "staleStatusTexts": {
-   "Start time passed, no score served": 6
-  },
+  "staleShownBlank": 0,
+  "staleStatusTexts": {},
   "finalizedStatusTexts": {
-   "Final": 42
+   "Final": 19,
+   "Final / OT": 1
   }
  },
- "staleGames": [
-  {
-   "id": "NFL_2026-12-20_e401873138",
-   "game": "Lions @ Vikings",
-   "hoursSinceStart": 5,
-   "statusText": "Start time passed, no score served",
-   "hasDebrief": false
-  },
-  {
-   "id": "NBA_2026-12-20_e401910156",
-   "game": "Pistons @ Celtics",
-   "hoursSinceStart": 5.3,
-   "statusText": "Start time passed, no score served",
-   "hasDebrief": false
-  },
-  {
-   "id": "NBA_2026-12-20_e401910157",
-   "game": "Warriors @ Bucks",
-   "hoursSinceStart": 5.3,
-   "statusText": "Start time passed, no score served",
-   "hasDebrief": false
-  },
-  {
-   "id": "NHL_2026-12-20_e401892975",
-   "game": "Rangers @ Islanders",
-   "hoursSinceStart": 6.3,
-   "statusText": "Start time passed, no score served",
-   "hasDebrief": false
-  },
-  {
-   "id": "NHL_2026-12-20_e401892976",
-   "game": "Ducks @ Oilers",
-   "hoursSinceStart": 6.3,
-   "statusText": "Start time passed, no score served",
-   "hasDebrief": false
-  },
-  {
-   "id": "NHL_2026-12-20_e401892977",
-   "game": "Kraken @ Avalanche",
-   "hoursSinceStart": 5.3,
-   "statusText": "Start time passed, no score served",
-   "hasDebrief": false
-  }
- ],
- "coverage": "70 cards on the page; 49 matched a relay game row by id; 6 are stale (no finalized_at, started 4+ hours before this run)",
- "verdict": "GAP VISIBLE: stale games show no debrief"
+ "staleGames": [],
+ "coverage": "51 cards on the page; 20 matched a relay game row by id; 0 are stale (no finalized_at, started 4+ hours before this run)",
+ "verdict": "NOT JUDGED: no stale unfinalized game on this day at this hour"
 }
