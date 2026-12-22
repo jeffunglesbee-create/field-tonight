@@ -1,46 +1,46 @@
 {
- "day": "2026-12-21",
- "file": "2026-12-21.json",
+ "day": "2026-12-22",
+ "file": "2026-12-22.json",
  "record": {
-  "day": "2026-12-21",
-  "capturedAt": "2026-12-21T19:50:51.749Z",
+  "day": "2026-12-22",
+  "capturedAt": "2026-12-22T17:35:17.613Z",
   "site": "https://field-tonight.jeffunglesbee.workers.dev",
-  "version": "f9d7261e6285a34619db93470963a1a26b4b063b",
+  "version": "616adf3e4efbe584629a5f83b4d48ea4830f7abd",
   "field": {
    "gameId": null,
-   "collapse": "no pick section in this payload",
-   "text": "Field's PickThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.No pick section in this payload. The analytics bundle either has not run for this date or predates the ranked field."
+   "collapse": null,
+   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 1 others on the same signals\nWashington Wizards vs Toronto Raptors\nprime time\nOklahoma City Thunder vs Detroit Pistons\nprime time\nGolden State Warriors vs Dallas Mavericks"
   },
   "scout": {
-   "gameId": "NBA_2026-12-21_e401910159",
+   "gameId": "NBA_2026-12-22_e401910169",
    "collapse": null,
-   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\n76ers @ Hornets\nlevel with 6 others on the same signals: Kings @ Magic; Bulls @ Heat; Suns @ Timberwolves; Grizzlies @ Pelicans; Bucks @ Spurs; Pacers @ Lakers\nBrandon Miller is 22 points from 500 points this season (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\n76ers 56%\nWatch (NBA League Pass)\nGates — 76ers @ Hornets\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Brandon Miller is 22 points from 500 points this season (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nno — the market had a favourite (76ers 56%, Hornets 44%)\n\nBroadcast outlets not in the registry: KPHE, KPHO, ACCNX, SECN+, YouTube"
+   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nRaptors @ Wizards\nlevel with 2 others on the same signals: Pistons @ Thunder; Mavericks @ Warriors\nKyshawn George is 4 points from 500 points this season (NBA.com); the market had it level before the game (Raptors 49%, Wizards 51%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (51/49)\nWatch (NBA League Pass)\nGates — Raptors @ Wizards\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Kyshawn George is 4 points from 500 points this season (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nqualifies — the market had it level before the game (Raptors 49%, Wizards 51%)\n\nBroadcast outlets not in the registry: Spiideo, ACCNX, SECN+, B1G+, YouTube, FloSports"
   },
   "deep": [
    {
     "window": "w1200",
     "gameId": null,
-    "text": "12pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies."
+    "text": "12pm · 5 games\n\nNo deep cut in this window: none of its 5 games qualifies."
    },
    {
     "window": "w1400",
     "gameId": null,
-    "text": "2pm · 4 games\n\nNo deep cut in this window: none of its 4 games qualifies."
+    "text": "2pm · 10 games\n\nNo deep cut in this window: 5 games would qualify, but their broadcast cannot be told."
    },
    {
     "window": "w1600",
-    "gameId": "La Liga_2026-12-21_e401882765",
-    "text": "4pm · 10 games\nAthletic v Betis\nBetis' #5 attack (1.75 goals a game) against Athletic's #4 defense (1.06 conceded a game) (ESPN)\nChosen as the only game that qualifies.\nAthletic 50% · Draw 25%\nSan Mamés · open air\nWatch (ESPN+)"
+    "gameId": null,
+    "text": "4pm · 10 games\n\nNo deep cut in this window: none of its 10 games qualifies."
    },
    {
     "window": "w1930",
-    "gameId": "NBA_2026-12-21_e401910161",
-    "text": "7:30pm · 28 games\nKings @ Magic\nlevel with 4 others on the same signals: Bulls @ Heat; Suns @ Timberwolves; Grizzlies @ Pelicans; Bucks @ Spurs\nWendell Carter Jr. is 21 rebounds from 4,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nMagic 81%\nWatch (NBA League Pass)"
+    "gameId": "NBA_2026-12-22_e401910170",
+    "text": "7:30pm · 45 games\nPistons @ Thunder\nDuncan Robinson is 15 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nThunder 54%\nWatch free (NBC)"
    },
    {
     "window": "w2200",
-    "gameId": "NBA_2026-12-21_e401910167",
-    "text": "10pm · 7 games\nPacers @ Lakers\nKevon Looney is 9 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nLakers 77%\nWatch (NBA TV)"
+    "gameId": "NBA_2026-12-22_e401910171",
+    "text": "10pm · 13 games\nMavericks @ Warriors\nNaji Marshall is 14 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nWarriors 58%\nWatch free (NBC)"
    }
   ],
   "duplicates": [],
