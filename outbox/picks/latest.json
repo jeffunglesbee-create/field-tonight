@@ -1,46 +1,46 @@
 {
- "day": "2026-12-22",
- "file": "2026-12-22.json",
+ "day": "2026-12-23",
+ "file": "2026-12-23.json",
  "record": {
-  "day": "2026-12-22",
-  "capturedAt": "2026-12-22T17:35:17.613Z",
+  "day": "2026-12-23",
+  "capturedAt": "2026-12-23T17:23:29.601Z",
   "site": "https://field-tonight.jeffunglesbee.workers.dev",
-  "version": "616adf3e4efbe584629a5f83b4d48ea4830f7abd",
+  "version": "3ad7b683b0cbe848bae4c07a1c40286eadea7163",
   "field": {
    "gameId": null,
    "collapse": null,
-   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 1 others on the same signals\nWashington Wizards vs Toronto Raptors\nprime time\nOklahoma City Thunder vs Detroit Pistons\nprime time\nGolden State Warriors vs Dallas Mavericks"
+   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nAtlanta Hawks vs Detroit Pistons\nprime time\nOrlando Magic vs Charlotte Hornets\nprime time\nWashington Wizards vs Cleveland Cavaliers\nprime time\nBoston Celtics vs Portland Trail Blazers\nprime time\nBrooklyn Nets vs San Antonio Spurs\nprime time"
   },
   "scout": {
-   "gameId": "NBA_2026-12-22_e401910169",
+   "gameId": "NBA_2026-12-23_e401910172",
    "collapse": null,
-   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nRaptors @ Wizards\nlevel with 2 others on the same signals: Pistons @ Thunder; Mavericks @ Warriors\nKyshawn George is 4 points from 500 points this season (NBA.com); the market had it level before the game (Raptors 49%, Wizards 51%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (51/49)\nWatch (NBA League Pass)\nGates — Raptors @ Wizards\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Kyshawn George is 4 points from 500 points this season (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nqualifies — the market had it level before the game (Raptors 49%, Wizards 51%)\n\nBroadcast outlets not in the registry: Spiideo, ACCNX, SECN+, B1G+, YouTube, FloSports"
+   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPistons @ Hawks\nlevel with 9 others on the same signals: Hornets @ Magic; Cavaliers @ Wizards; Trail Blazers @ Celtics; Spurs @ Nets; Bulls @ Heat; Jazz @ Knicks; Thunder @ Pelicans; Nuggets @ Lakers; Mavericks @ Kings\nDuncan Robinson is 13 assists from 1,000 career assists (NBA.com); the market had it level before the game (Pistons 47%, Hawks 53%)\nChosen as its qualifying gate comes first in the documented order.\nCoin-flip (53/47)\nWatch (NBA League Pass)\nGates — Pistons @ Hawks\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Duncan Robinson is 13 assists from 1,000 career assists (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nqualifies — the market had it level before the game (Pistons 47%, Hawks 53%)\n\nBroadcast outlets not in the registry: KPHE, KPHO"
   },
   "deep": [
    {
     "window": "w1200",
     "gameId": null,
-    "text": "12pm · 5 games\n\nNo deep cut in this window: none of its 5 games qualifies."
+    "text": "12pm · 0 games\n\nNo games kick off in this window."
    },
    {
     "window": "w1400",
     "gameId": null,
-    "text": "2pm · 10 games\n\nNo deep cut in this window: 5 games would qualify, but their broadcast cannot be told."
+    "text": "2pm · 1 game\n\nNo deep cut in this window: none of its 1 game qualifies."
    },
    {
     "window": "w1600",
     "gameId": null,
-    "text": "4pm · 10 games\n\nNo deep cut in this window: none of its 10 games qualifies."
+    "text": "4pm · 3 games\n\nNo deep cut in this window: none of its 3 games qualifies."
    },
    {
     "window": "w1930",
-    "gameId": "NBA_2026-12-22_e401910170",
-    "text": "7:30pm · 45 games\nPistons @ Thunder\nDuncan Robinson is 15 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nThunder 54%\nWatch free (NBC)"
+    "gameId": "NBA_2026-12-23_e401910173",
+    "text": "7:30pm · 17 games\nHornets @ Magic\nlevel with 6 others on the same signals: Cavaliers @ Wizards; Trail Blazers @ Celtics; Spurs @ Nets; Bulls @ Heat; Jazz @ Knicks; Thunder @ Pelicans\nWendell Carter Jr. is 14 rebounds from 4,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nMagic 58%\nWatch (NBA League Pass)"
    },
    {
     "window": "w2200",
-    "gameId": "NBA_2026-12-22_e401910171",
-    "text": "10pm · 13 games\nMavericks @ Warriors\nNaji Marshall is 14 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nWarriors 58%\nWatch free (NBC)"
+    "gameId": "NBA_2026-12-23_e401910184",
+    "text": "10pm · 5 games\nNuggets @ Lakers\nlevel with 1 other on the same signals: Mavericks @ Kings\nKevon Looney is 9 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nLakers 62%\nWatch (Prime Video)"
    }
   ],
   "duplicates": [],
