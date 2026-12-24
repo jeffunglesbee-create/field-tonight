@@ -1,0 +1,46 @@
+# The DEPLOYED page's Dossier "Game intelligence" block in a real Chromium, with screenshots (scripts/tonight-dossier-gio-probe.mjs). The authoring sandbox cannot reach
+# *.workers.dev. Output: outbox/tonight-dossier-gio-probe-latest.json and outbox/tonight-dossier-gio-probe-<n>.png.
+# Owner approved this runner 2026-12-24 ("#3. Runner approved"). Dispatch only, no schedule. outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+name: tonight-dossier-gio-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'date|gameId pairs, comma separated (empty: the two default games)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install Chromium
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tonight-dossier-gio-probe.mjs --self-test
+      - name: Read the deployed Dossier
+        id: probe
+        continue-on-error: true
+        env:
+          PROBE_GAMES: ${{ inputs.games }}
+        run: node scripts/tonight-dossier-gio-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed Dossier game intelligence block" "" "outbox/tonight-dossier-gio-probe-latest.json" "outbox/tonight-dossier-gio-probe-*.png"
+      - name: The probe's result decides the job
+        if: steps.probe.outcome == 'failure'
+        run: |
+          echo "tonight-dossier-gio-probe did not PASS: see the step summary and the manifest"
+          exit 1
