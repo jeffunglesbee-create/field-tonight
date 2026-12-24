@@ -903,6 +903,41 @@ let private start () =
                 match g.EspnEventId with
                 | Some id -> summaries () |> Map.tryFind id |> Option.defaultValue EspnSummary.NotRead
                 | None -> EspnSummary.Failed "the slate row carries no ESPN event id"
+            // The Game Intelligence Object (`Gio.fs`), one per game, read when that game's Dossier is shown. Pull only. A live game is read again once 30 seconds have
+            // passed and the Dossier is redrawn; any other game is read once for this slate. `gioAskedAt` is when each was last asked for.
+            let gioFeeds, setGioFeeds = Solid.createSignal (Map.empty : Map<string, Gio.Feed>)
+            let mutable gioAskedAt : Map<string, float> = Map.empty
+            let gioOf (g: Game) : Gio.Feed = gioFeeds () |> Map.tryFind g.Id |> Option.defaultValue Gio.NotRead
+            let wantGio (state: GameState) (passed: bool) (g: Game) =
+                match Gio.relayKey g.Sport, g.EspnEventId, g.Day, queryParam "data" with
+                | Some sport, Some eventId, Some day, None ->
+                    let held = gioOf g
+                    let live =
+                        match state, held with
+                        | InProgress _, _ -> true
+                        | _, Gio.Read gio -> gio.State = Some "live"
+                        | _ -> false
+                    let now = float (System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+                    let started = passed || state <> Scheduled
+                    if Gio.worthAsking g.Sport started && Gio.shouldRead live (Map.tryFind g.Id gioAskedAt) now then
+                        gioAskedAt <- Map.add g.Id now gioAskedAt
+                        // a re-read keeps what is on screen until the new body lands
+                        if held = Gio.NotRead then setGioFeeds (Map.add g.Id Gio.Pending (gioFeeds ()))
+                        promise {
+                            let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + Gio.gioRoute sport day eventId)
+                            Epoch.commit epoch (fun () ->
+                                let feed =
+                                    match r with
+                                    | Error why -> Gio.Failed why
+                                    | Ok resp ->
+                                        match Gio.fromString resp.Body with
+                                        | Ok gio -> Gio.Read gio
+                                        | Error why -> Gio.Failed why
+                                setGioFeeds (Map.add g.Id feed (gioFeeds ()))
+                                DossierView.refresh ())
+                        }
+                        |> ignore
+                | _ -> ()
             let bsdShotmapOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.BsdShotmap> =
                 match g.BsdEventId with
                 | Some id -> bsdShotmaps () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
@@ -1261,10 +1296,12 @@ let private start () =
                     cardHandles.Value <- handles
                     // The Dossier reads the SAME live readings, services and tables the board does.
                     let briefMap = briefsByGame games briefs
+                    let dossierStateOf (g: Game) =
+                        handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.map (fun h -> h.EffectiveState ()) |> Option.defaultValue (gameState g)
                     DossierView.setContext
                         { Games = games
                           BriefOf = fun g -> Map.tryFind g.Id briefMap
-                          StateOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.map (fun h -> h.EffectiveState ()) |> Option.defaultValue (gameState g)
+                          StateOf = dossierStateOf
                           Services = userServices
                           TableOf = fun sport -> tableFor sport
                           TeamStats = clashFeed
@@ -1286,7 +1323,10 @@ let private start () =
                           FifaRanking = fifaRankingOf
                           LiveWinProbOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.bind (fun h -> h.LiveWinProb ())
                           Summary = summaryOf
-                          Want = wantSummary
+                          Gio = gioOf
+                          Want = fun g ->
+                            wantSummary g
+                            wantGio (dossierStateOf g) (startTimePassed g) g
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
                           OnPick = fun () ->
                             DossierView.refresh ()

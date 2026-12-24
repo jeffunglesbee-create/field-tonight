@@ -42,6 +42,9 @@ let mutable private loaded : Map<string, string> = Map.empty
 let paths =
     [ "fixtures/nba-stats-leaders-season-2026-27-20261130.json"
       "fixtures/nba-stats-leaders-career-20261130.json"
+      "fixtures/gio-nba-401910172-final.json"
+      "fixtures/gio-cfb-401874413-live.json"
+      "fixtures/gio-nhl-2026020590-final.json"
       "fixtures/standings-nba-2026-11-30.json"
       "fixtures/standings-nhl-2026-11-30.json"
       "fixtures/nhl-team-summary-2026-11-30.json"
@@ -276,6 +279,12 @@ let statsapiNestedAltered () : string =
 /// 30 teams) and career totals of the active players (566 rows), byte for byte.
 let nbaLeadersSeason () : string = read "fixtures/nba-stats-leaders-season-2026-27-20261130.json"
 let nbaLeadersCareer () : string = read "fixtures/nba-stats-leaders-career-20261130.json"
+
+/// `GET /v2/gio` as the deployed relay served it on 2026-12-24: an NBA final (Pistons at Hawks) and an NHL final (nhl:2026020590), both read that day.
+let gioNbaFinal () : string = read "fixtures/gio-nba-401910172-final.json"
+let gioNhlFinal () : string = read "fixtures/gio-nhl-2026020590-final.json"
+/// A college football game read in play on 2026-12-23 (UTSA at Air Force, end of the third quarter), before the relay served team figures: it carries none.
+let gioCfbLive () : string = read "fixtures/gio-cfb-401874413-live.json"
 
 /// A real live tennis payload, captured 2026-09-06 from
 /// `/bsd/tennis/matches/live` by `scripts/capture-tennis-fixture.mjs`.

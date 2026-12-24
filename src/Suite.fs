@@ -13013,6 +13013,126 @@ let private briefAge () : Verify.Sealed list =
           "2026-07-18 00:17:00"
           "2026-12-18 00:17:00" ]
 
+/// The Dossier's one GIO block (owner 2026-12-24, step 5 option 1). Every row reads a real `/v2/gio` body or a named edit of one.
+let private gioBlockRows () : Verify.Sealed list =
+    let read (raw: string) : Gio.GioV1 =
+        match Gio.fromString raw with
+        | Ok g -> g
+        | Error why -> failwithf "GIO fixture did not decode: %s" why
+    let nba () = read (Fixtures.gioNbaFinal ())
+    let cfb () = read (Fixtures.gioCfbLive ())
+    let linesOf (sport: Sport) (pageFinal: bool) (g: Gio.GioV1) =
+        Gio.shown sport pageFinal g |> Option.map (fun s -> s.Lines) |> Option.defaultValue []
+    let figure (label: string) (home: string) (away: string) : Gio.FigureRow = { Label = label; Home = home; Away = away }
+    let halftime () = read ((Fixtures.gioCfbLive ()).Replace("\"detail\":\"In Progress\"", "\"detail\":\"Halftime\""))
+    let baseball (g: Gio.GioV1) =
+        { g with
+            Situation =
+                Some
+                    { DownDistanceText = None; Outs = Some 1; Balls = Some 2; Strikes = Some 1
+                      OnFirst = Some true; OnSecond = Some false; OnThird = Some true; LastPlay = None } }
+    let repeated (g: Gio.GioV1) =
+        let fig (v: string) : Gio.TeamFigure = { Name = "interceptions"; Label = None; Value = v }
+        { g with
+            Away = { g.Away with Statistics = Some [ fig "1"; fig "2" ] }
+            Home = { g.Home with Statistics = Some [ fig "3"; fig "4" ] }
+            InjuriesCount = None }
+    [ Verify.check "GIO reads the real NBA final: 25 team figures a side and ESPN's injury counts"
+          (fun (g: Gio.GioV1) ->
+              (g.Away.Statistics |> Option.map List.length) = Some 25
+              && (g.Home.Statistics |> Option.map List.length) = Some 25
+              && g.InjuriesCount = Some { Away = 3; Home = 5 })
+          (nba ())
+          (cfb ())
+      Verify.check "GIO reads the real live football body: status, down and distance, last play"
+          (fun (g: Gio.GioV1) ->
+              (g.Status |> Option.bind (fun s -> s.Detail)) = Some "In Progress"
+              && (g.Situation |> Option.bind (fun s -> s.DownDistanceText)) = Some "2nd & 10 at AF 31"
+              && (g.Situation |> Option.bind (fun s -> s.LastPlay)) = Some "End of 3rd quarter.")
+          (cfb ())
+          (nba ())
+      Verify.check "GIO keeps the record when the slate gave no id, sport, league or state, and still refuses another schema"
+          (fun (raw: string) ->
+              match Gio.fromString raw with
+              | Ok g -> g.Id = None && g.Sport = None && g.League = None && g.State = None && (g.Away.Statistics |> Option.map List.length) = Some 25
+              | Error _ -> false)
+          ((Fixtures.gioNbaFinal ())
+              .Replace("\"id\":\"espn:401910172\"", "\"id\":null")
+              .Replace("\"sport\":\"nba\"", "\"sport\":null")
+              .Replace("\"league\":\"NBA\"", "\"league\":null")
+              .Replace("\"state\":\"final\"", "\"state\":null"))
+          ((Fixtures.gioNbaFinal ()).Replace("field.gio.v1", "field.gio.v2"))
+      Verify.check "the GIO block asks for the US team sports only, by the relay's keys"
+          (fun (cases: (Sport * string option) list) -> cases |> List.forall (fun (sport, key) -> Gio.relayKey sport = key))
+          [ (Sport.NBA, Some "nba"); (Sport.WNBA, Some "wnba"); (Sport.NHL, Some "nhl"); (Sport.NFL, Some "nfl"); (Sport.CFB, Some "cfb")
+            (Sport.CBB, Some "cbb"); (Sport.MLB, Some "mlb"); (Sport.EPL, None); (Sport.MLS, None); (Sport.AFL, None) ]
+          [ (Sport.EPL, Some "epl") ]
+      Verify.check "before the start a read is worth it only where an injury count can show: not for the NFL, never for soccer"
+          (fun (cases: (Sport * bool * bool) list) -> cases |> List.forall (fun (sport, started, want) -> Gio.worthAsking sport started = want))
+          [ (Sport.NBA, false, true); (Sport.NHL, false, true); (Sport.NFL, false, false); (Sport.NFL, true, true); (Sport.EPL, true, false) ]
+          [ (Sport.NFL, false, true) ]
+      Verify.check "a live game is read again after 30 seconds, anything else once"
+          (fun (cases: (bool * float option * float * bool) list) ->
+              cases |> List.forall (fun (live, asked, now, want) -> Gio.shouldRead live asked now = want))
+          [ (false, None, 1000.0, true); (true, Some 1000.0, 31000.0, true); (true, Some 1000.0, 11000.0, false); (false, Some 1000.0, 9999999.0, false) ]
+          [ (false, Some 1000.0, 9999999.0, true) ]
+      Verify.check "a live football game shows down and distance and the last play"
+          (fun (g: Gio.GioV1) ->
+              linesOf Sport.CFB false g = [ "Down and distance: 2nd & 10 at AF 31"; "Last play: End of 3rd quarter." ])
+          (cfb ())
+          (nba ())
+      Verify.check "at halftime the down and distance left over is not shown; the last play is"
+          (fun (g: Gio.GioV1) -> linesOf Sport.CFB false g = [ "Last play: End of 3rd quarter." ])
+          (halftime ())
+          (cfb ())
+      Verify.check "a game the page holds as final shows nothing live, however old the read"
+          (fun (pageFinal: bool) -> linesOf Sport.CFB pageFinal (cfb ()) = [])
+          true
+          false
+      Verify.check "a baseball game shows outs, the count and the runners"
+          (fun (g: Gio.GioV1) -> linesOf Sport.MLB false g = [ "Outs: 1 · count 2-1 · runners on 1st and 3rd" ])
+          (baseball (cfb ()))
+          (cfb ())
+      Verify.check "the team box score pairs each side's own figure under its own team"
+          (fun (g: Gio.GioV1) ->
+              match Gio.shown Sport.NBA true g with
+              | Some s ->
+                  s.Figures.Length = 25
+                  && s.HomeName = "Atlanta Hawks"
+                  && s.AwayName = "Detroit Pistons"
+                  // Expected from the UNEDITED capture, so a body with the two sides exchanged cannot pass: Atlanta (home) 38-92 is not Detroit's figure.
+                  && (let n = nba ()
+                      s.Figures |> List.contains (figure "FG" n.Home.Statistics.Value.Head.Value n.Away.Statistics.Value.Head.Value)
+                      && n.Home.Statistics.Value.Head.Value <> n.Away.Statistics.Value.Head.Value)
+              | None -> false)
+          (nba ())
+          (let g = nba () in { g with Home = { g.Home with Statistics = g.Away.Statistics }; Away = { g.Away with Statistics = g.Home.Statistics } })
+      Verify.check "a figure ESPN lists twice makes two rows, each with its own values"
+          (fun (g: Gio.GioV1) ->
+              match Gio.shown Sport.NFL true g with
+              | Some s -> s.Figures = [ figure "interceptions" "3" "1"; figure "interceptions" "4" "2" ]
+              | None -> false)
+          (repeated (nba ()))
+          (nba ())
+      Verify.check "the injury count shows for the NBA and the NHL and never for the NFL, whose players the page lists"
+          (fun (sport: Sport) ->
+              let injuryLines = linesOf sport true >> List.filter (fun l -> l.StartsWith "Players on ESPN's injury list: ")
+              injuryLines (nba ()) = [ "Players on ESPN's injury list: Detroit Pistons 3, Atlanta Hawks 5" ]
+              && (injuryLines (read (Fixtures.gioNhlFinal ()))).Length = 1)
+          Sport.NBA
+          Sport.NFL
+      Verify.check "with nothing to add there is no block"
+          (fun (pageFinal: bool) -> (Gio.shown Sport.CFB pageFinal { cfb () with InjuriesCount = None }).IsNone)
+          true
+          false
+      Verify.check "the block says when it was read, in Eastern time"
+          (fun (g: Gio.GioV1) ->
+              match Gio.shown Sport.NBA true g with
+              | Some s -> s.AsOf |> Option.exists (fun t -> t.EndsWith " ET" && t.Contains ":")
+              | None -> false)
+          (nba ())
+          (let g = nba () in { g with Provenance = { g.Provenance with AssembledAt = "not a time" } }) ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -13176,7 +13296,8 @@ let groups () : (string * Verify.Sealed list) list =
                { Minute = 88; Added = 0; IsHome = true; Xg = 0.15; Xgot = None; Outcome = SoccerMatch.Saved; X = 88.0; Y = 52.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None }
                { Minute = 90; Added = 3; IsHome = false; Xg = 0.5; Xgot = None; Outcome = SoccerMatch.Goal; X = 10.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None } ]
              [] ])
-      "Brief age", briefAge () ]
+      "Brief age", briefAge ()
+      "GIO block", gioBlockRows () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

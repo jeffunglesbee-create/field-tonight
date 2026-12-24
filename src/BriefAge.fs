@@ -100,3 +100,7 @@ let asOfText (now: DateTimeOffset) (briefType: string option) (updatedAt: string
             Some(sprintf "as of %s ET" (clockInFieldZone (float (written.ToUnixTimeMilliseconds()))))
         | _ -> None
     | _ -> None
+
+/// "4:12 PM ET" for one instant, by the same zone rule as the label above. For a reading the page shows with its own time (`Gio.fs`).
+let etClock (at: DateTimeOffset) : string =
+    sprintf "%s ET" (clockInFieldZone (float (at.ToUnixTimeMilliseconds())))

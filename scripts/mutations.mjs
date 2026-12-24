@@ -11227,5 +11227,113 @@ export const MUTATIONS = [
   "replace": "let excerpt (text: string) : string = text.Trim()",
   "caughtBy": "the rail preview is the brief's first sentence WHOLE",
   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-id-required",
+   "file": "src/Gio.fs",
+   "claim": "a slate that gives no id does not lose the whole record",
+   "find": "Id = get.Optional.Field \"id\" Decode.string",
+   "replace": "Id = Some (get.Required.Field \"id\" Decode.string)",
+   "caughtBy": "GIO keeps the record when the slate gave no id",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-statistics-not-read",
+   "file": "src/Gio.fs",
+   "claim": "the team box score is read",
+   "find": "Statistics = get.Optional.Field \"statistics\" (Decode.list teamFigureDecoder) })",
+   "replace": "Statistics = None })",
+   "caughtBy": "GIO reads the real NBA final",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-injuries-not-read",
+   "file": "src/Gio.fs",
+   "claim": "ESPN's injury counts are read",
+   "find": "InjuriesCount = get.Optional.At [ \"context\"; \"injuriesCount\" ] perSideDecoder",
+   "replace": "InjuriesCount = None",
+   "caughtBy": "GIO reads the real NBA final",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-halftime-down-shown",
+   "file": "src/Gio.fs",
+   "claim": "a down and distance left over at halftime is not shown",
+   "find": "let down = if halftime then None else s.DownDistanceText |> Option.map",
+   "replace": "let down = s.DownDistanceText |> Option.map",
+   "caughtBy": "at halftime the down and distance left over is not shown",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-final-drawn-as-live",
+   "file": "src/Gio.fs",
+   "claim": "a game the page holds as final shows nothing live",
+   "find": "if g.State = Some \"live\" && not pageFinal then",
+   "replace": "if g.State = Some \"live\" then",
+   "caughtBy": "a game the page holds as final shows nothing live",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-nfl-injury-count-doubled",
+   "file": "src/Gio.fs",
+   "claim": "NFL injuries are not counted beside the page's own list",
+   "find": "let private countsInjuries (sport: Desk.Sport) : bool = sport <> Desk.Sport.NFL",
+   "replace": "let private countsInjuries (sport: Desk.Sport) : bool = true",
+   "caughtBy": "never for the NFL",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-soccer-asked",
+   "file": "src/Gio.fs",
+   "claim": "soccer is not asked: the page has BSD for it",
+   "find": "| Desk.Sport.MLB -> Some \"mlb\"\n    | _ -> None",
+   "replace": "| Desk.Sport.MLB -> Some \"mlb\"\n    | Desk.Sport.EPL -> Some \"epl\"\n    | _ -> None",
+   "caughtBy": "the GIO block asks for the US team sports only",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-live-never-read-again",
+   "file": "src/Gio.fs",
+   "claim": "a live game is read again after 30 seconds",
+   "find": "| Some asked -> live && nowMs - asked >= 30000.0",
+   "replace": "| Some asked -> false",
+   "caughtBy": "a live game is read again after 30 seconds",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-figure-sides-swapped",
+   "file": "src/Gio.fs",
+   "claim": "each side's figure sits under its own team",
+   "find": "Home = valueIn home key\n          Away = valueIn away key })",
+   "replace": "Home = valueIn away key\n          Away = valueIn home key })",
+   "caughtBy": "the team box score pairs each side's own figure",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-repeated-figure-collapsed",
+   "file": "src/Gio.fs",
+   "claim": "a figure name ESPN lists twice keeps both values",
+   "find": "|> List.mapi (fun i f -> (f.Name, figures |> List.take i |> List.filter (fun p -> p.Name = f.Name) |> List.length), f)",
+   "replace": "|> List.mapi (fun i f -> (f.Name, 0), f)",
+   "caughtBy": "a figure ESPN lists twice makes two rows",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-runners-list-reworded",
+   "file": "src/Gio.fs",
+   "claim": "the runners read as a sentence",
+   "find": "| many -> Some(\"runners on \" + String.concat \" and \" many)",
+   "replace": "| many -> Some(\"runners on \" + String.concat \", \" many)",
+   "caughtBy": "a baseball game shows outs",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "gio-read-time-dropped",
+   "file": "src/Gio.fs",
+   "claim": "the block says when it was read",
+   "find": "| true, at -> Some(BriefAge.etClock at)",
+   "replace": "| true, at -> None",
+   "caughtBy": "the block says when it was read",
+   "origin": "field-tonight"
  }
 ]

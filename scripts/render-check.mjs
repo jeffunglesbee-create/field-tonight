@@ -85,7 +85,10 @@ const fx = name => readFileSync(join(FIX, name), 'utf8')
 // the vendor's rating rows in the relay's shape with INVENTED values on the measured key paths (scripts/make-synthetic-ratings-rows.mjs; test/fixtures/synthetic-ratings-rows.json says why they are not a capture)
 const SYN = JSON.parse(fx('synthetic-ratings-rows.json'))
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
+const GIO_BODIES = { '401910172': 'gio-nba-401910172-final.json', '401874413': 'gio-cfb-401874413-live.json' }
+
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, gio = null, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
+  let gioCount = 0
   const seen = []
   page.on('request', r => seen.push(r.url()))
   await page.route(u => u.href.startsWith(RELAY) || /open-meteo|statsapi|espn|raw\.githubusercontent/.test(u.hostname), route => {
@@ -140,6 +143,16 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     if (p.startsWith('/espn-standings/')) return json(route, fx('standings-eng1-2026-11-08.json'))
     // the college basketball board (`cbb`: a body, or 'fail' for a 502), answered only when a section asks; every other sport's feed is empty
     // the college football board (`cfb`: a body, or 'fail' for a 502), answered only when a section asks, as `cbb` is
+    // The Game Intelligence Object (`/v2/gio?sport=&date=&event=`), the relay's own bodies of 2026-12-23/24, answered by event id only when a section asks
+    // (`gio`: true, or 'fail' for a 500); otherwise unreachable like the other services this check does not mock.
+    if (p === '/v2/gio') {
+      if (gio === null) return route.abort()
+      // a page that asks on every redraw would ask tens of thousands of times: after 20 the request is left unanswered, so the loop stops and the count says why
+      if (++gioCount > 20) return new Promise(() => {})
+      if (gio === 'fail') return json(route, { error: 'down' }, 500)
+      const file = GIO_BODIES[u.searchParams.get('event')]
+      return file ? json(route, fx(file)) : json(route, { error: 'not mocked' }, 404)
+    }
     if (p.startsWith('/v2/games')) {
       const sport = u.searchParams.get('sport')
       if (sport === 'cbb' && cbb !== null) return cbb === 'fail' ? json(route, { error: 'down' }, 502) : json(route, cbb)
@@ -2801,6 +2814,75 @@ const main = async () => {
       check('A5, Edition: both labels are on screen and clear the contrast floor in light and in dark', rl.shown && rd.shown && lStale.contrast?.shown && hd.contrast?.shown && rl.low.length + rd.low.length + lStale.contrast.low.length + hd.contrast.low.length === 0, JSON.stringify({ rl, rd, lead: lStale.contrast, leadDark: hd.contrast }))
       await E.page.close()
     }
+  }
+
+
+  // AZ. The Dossier's one Game Intelligence block (owner 2026-12-24, GIO step 5 option 1): only what the page does not already show, from `/v2/gio`. The slate rows are the real
+  // /context/date/2026-12-23 rows (Pistons at Hawks, UTSA at Air Force); the live case uses the same football row with its two final scores removed, the row as it stood before they were written.
+  {
+    const NBAID = 'NBA_2026-12-23_e401910172', CFBID = 'CFB_2026-12-23_e401874413', DAY23 = '2026-12-23'
+    const slate = fx('context-2026-12-23-gio-subset.json')
+    const unscored = (() => { const c = JSON.parse(slate); for (const g of c.games.regular) if (g.id === CFBID) { g.home_score = null; g.away_score = null } return c })()
+    const gioAsked = P => P.seen.map(u => new URL(u)).filter(u => u.pathname === '/v2/gio').map(u => u.search)
+    // the page's clock is fixed, so "31 seconds later" is set here rather than waited for
+    const T0 = Date.parse('2026-12-24T01:00:00Z'), LATER = new Date(T0 + 31000)
+    // close and open the same game's Dossier again, by DOM clicks (see above)
+    const reopen = async (P, id) => {
+      await P.page.evaluate(() => document.querySelector('[data-testid="dossier-close"]')?.click()); await P.page.waitForTimeout(300)
+      await P.page.evaluate(i => document.querySelector(`[data-inspect-btn="${i}"]`)?.click(), id); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 8000 }).catch(() => {}); await P.page.waitForTimeout(500)
+    }
+    const look = P => P.page.evaluate(() => {
+      const d = document.getElementById('inspector-drawer'); const b = d.querySelector('[data-testid="dossier-gio"]')
+      return {
+        open: !d.hasAttribute('hidden'),
+        title: b?.querySelector('h3')?.textContent ?? null,
+        lines: b ? [...b.querySelectorAll('p.dossier__line:not(.dossier__source)')].map(p => p.textContent) : [],
+        rows: b ? [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)) : [],
+        source: b?.querySelector('.dossier__source')?.textContent ?? '',
+        cannot: d.querySelector('[data-testid="dossier-gio-cannot"]')?.textContent ?? '' }
+    })
+    const openGio = async (path, opts) => {
+      // 'load', then a bounded wait for quiet: a block that asks on every redraw never goes quiet, and the check below must say so rather than time out opening the page
+      const P = await open(path, { lens: 'board', waitUntil: 'load', ...opts }); await P.page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {}); await P.page.waitForTimeout(600)
+      return P
+    }
+    const N = await openGio(`/?date=${DAY23}&game=${NBAID}`, { contextBody: slate, gio: true, clock: new Date(T0).toISOString() })
+    const n = await look(N)
+    const askedOnOpen = gioAsked(N).length
+    const served = JSON.parse(fx('gio-nba-401910172-final.json'))
+    const fg = [served.competitors.home.statistics[0].value, served.competitors.away.statistics[0].value]
+    check('NBA Dossier: the block shows ESPN\'s injury counts and the 25 team figures, home column first, with its source and time',
+      n.open && n.title === 'Game intelligence' && JSON.stringify(n.lines) === JSON.stringify(['Players on ESPN\'s injury list: Detroit Pistons 3, Atlanta Hawks 5'])
+        && n.rows.length === 26 && JSON.stringify(n.rows[0]) === JSON.stringify(['', 'Atlanta Hawks', 'Detroit Pistons']) && JSON.stringify(n.rows[1]) === JSON.stringify(['FG', ...fg]) && fg[0] !== fg[1]
+        && /^Source: ESPN, through the FIELD relay · as of \d{1,2}:\d\d [AP]M ET$/.test(n.source) && n.cannot === '', JSON.stringify({ ...n, rows: n.rows.slice(0, 2), count: n.rows.length }))
+    await N.page.clock.setFixedTime(LATER); await reopen(N, NBAID)
+    const again = await look(N)
+    check('a finished game is asked for once, by sport, day and event, and a second look 31 seconds later asks nothing',
+      askedOnOpen === 1 && again.title === 'Game intelligence' && JSON.stringify(gioAsked(N)) === JSON.stringify([`?sport=nba&date=${DAY23}&event=401910172`]) && N.errors.length === 0, JSON.stringify({ askedOnOpen, asked: gioAsked(N).length, first: gioAsked(N)[0], errors: N.errors }))
+    await N.page.close()
+    const L = await openGio(`/?date=${DAY23}&game=${CFBID}`, { contextBody: unscored, gio: true, clock: new Date(T0).toISOString() })
+    const l = await look(L)
+    check('a football game read in play shows down and distance and the last play, and no table when no figures are served',
+      l.title === 'Game intelligence' && JSON.stringify(l.lines) === JSON.stringify(['Down and distance: 2nd & 10 at AF 31', 'Last play: End of 3rd quarter.']) && l.rows.length === 0 && L.errors.length === 0, JSON.stringify(l))
+    await reopen(L, CFBID)
+    const within = gioAsked(L).length
+    await L.page.clock.setFixedTime(LATER); await reopen(L, CFBID)
+    const after = await look(L)
+    check('a game in play is not asked again within 30 seconds, and is asked again when reopened 31 seconds later', within === 1 && gioAsked(L).length === 2 && after.title === 'Game intelligence', JSON.stringify({ within, asked: gioAsked(L).length, after }))
+    await L.page.close()
+    const F = await openGio(`/?date=${DAY23}&game=${CFBID}`, { contextBody: slate, gio: true })
+    const f = await look(F)
+    check('the same live body over a row that holds a final score draws nothing live, and no empty block', f.open && f.title === null && f.cannot === '' && gioAsked(F).length === 1, JSON.stringify({ f, asked: gioAsked(F) }))
+    await F.page.close()
+    const X = await openGio(`/?date=${DAY23}&game=${NBAID}`, { contextBody: slate, gio: 'fail' })
+    const x = await look(X)
+    check('a failed read is named in the block\'s own words, with nothing drawn in its place', x.title === null && x.cannot.startsWith('Game intelligence unavailable: ') && X.errors.length === 0, JSON.stringify(x))
+    await X.page.close()
+    const S = await openGio('/?date=2026-12-03&game=EPL_2026-12-03_e401878749', { contextBody: fx('context-2026-12-03-epl-subset.json'), gio: true })
+    const sc = await look(S)
+    check('a soccer Dossier asks /v2/gio nothing and draws no block', sc.open && sc.title === null && sc.cannot === '' && gioAsked(S).length === 0, JSON.stringify({ sc, asked: gioAsked(S) }))
+    await S.page.close()
+    console.log('GIO block coverage: 3 slate games (1 NBA final, 1 college football read in play, 1 soccer), 2 of the relay bodies of 2026-12-23/24; NHL, NFL, CBB, WNBA and MLB Dossiers are not opened here')
   }
 
   console.log(`\n${pass}/${total} checks passed`)

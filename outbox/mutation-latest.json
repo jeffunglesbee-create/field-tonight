@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-19T15:24:30.786Z",
+  "generated_at": "2026-12-24T14:56:00.882Z",
   "shards": 3,
   "ok": true,
   "tally": {
-    "CAUGHT": 1278
+    "CAUGHT": 1290
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1278 of 1278 mutations in the table",
+  "coverage": "checked 1290 of 1290 mutations in the table",
   "records": [
     {
       "id": "db-brief-cut-again",
@@ -65,47 +65,6 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 73
-    },
-    {
-      "id": "dossier-excerpt-capped",
-      "file": "src/DossierView.fs",
-      "claim": "the rail preview is not cut at 160 characters",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview keeps a first sentence longer than 160 characters whole"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 73
-    },
-    {
-      "id": "dossier-excerpt-naive-split",
-      "file": "src/DossierView.fs",
-      "claim": "an abbreviation does not end the preview",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 72
-    },
-    {
-      "id": "dossier-excerpt-whole-text",
-      "file": "src/DossierView.fs",
-      "claim": "the preview is the first sentence, not the whole brief",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
-        "the rail preview keeps a first sentence longer than 160 characters whole",
-        "the rail preview of a text with no sentence end is the whole text"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 77
     },
     {
       "id": "db-late-capture-no-story",
@@ -17571,111 +17530,6 @@
       "seconds": 61
     },
     {
-      "id": "brief-age-no-slack",
-      "file": "src/BriefAge.fs",
-      "claim": "the label waits for the next tick's write to land: a brief is not called late the moment the next mark passes",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a live brief is labelled once now is later than the next tick plus its slack",
-        "at the threshold itself the brief is not yet late",
-        "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
-        "a write exactly on a tick mark opens its own window, not the previous one",
-        "the window crosses midnight and the new year"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 70
-    },
-    {
-      "id": "brief-age-no-next-tick",
-      "file": "src/BriefAge.fs",
-      "claim": "the label opens a whole tick after the mark that opens the write, not at the mark itself",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a live brief is labelled once now is later than the next tick plus its slack",
-        "at the threshold itself the brief is not yet late",
-        "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
-        "a write exactly on a tick mark opens its own window, not the previous one",
-        "the window crosses midnight and the new year"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 69
-    },
-    {
-      "id": "brief-age-from-write-time",
-      "file": "src/BriefAge.fs",
-      "claim": "the window opens from the tick mark, not from the write time (an age rule is a different rule)",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a live brief is labelled once now is later than the next tick plus its slack",
-        "at the threshold itself the brief is not yet late",
-        "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
-        "a write exactly on a tick mark opens its own window, not the previous one",
-        "the window crosses midnight and the new year"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 71
-    },
-    {
-      "id": "brief-age-inclusive-threshold",
-      "file": "src/BriefAge.fs",
-      "claim": "the label needs now strictly later than the threshold",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "at the threshold itself the brief is not yet late"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 70
-    },
-    {
-      "id": "brief-age-labels-every-type",
-      "file": "src/BriefAge.fs",
-      "claim": "only a game_live brief is ever labelled",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "only a game_live brief is ever labelled",
-        "a brief with no type is never labelled"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 71
-    },
-    {
-      "id": "brief-age-label-in-utc",
-      "file": "src/BriefAge.fs",
-      "claim": "the label reads in FIELD's zone, America/New_York, with EST and EDT from the platform's rules",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the label reads in ET: winter is UTC-5",
-        "the label reads in ET: summer is UTC-4"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 75
-    },
-    {
-      "id": "brief-age-impossible-date-accepted",
-      "file": "src/BriefAge.fs",
-      "claim": "an impossible date is no time at all",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "an impossible date is no time at all"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 74
-    },
-    {
       "id": "tonight-picks-census-streams-counted-blank",
       "file": "src/PicksCensus.fs",
       "claim": "a blank streams string is not a broadcast",
@@ -18145,6 +17999,315 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 74
+    },
+    {
+      "id": "brief-age-no-slack",
+      "file": "src/BriefAge.fs",
+      "claim": "the label waits for the next tick's write to land: a brief is not called late the moment the next mark passes",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a live brief is labelled once now is later than the next tick plus its slack",
+        "at the threshold itself the brief is not yet late",
+        "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
+        "a write exactly on a tick mark opens its own window, not the previous one",
+        "the window crosses midnight and the new year"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "brief-age-no-next-tick",
+      "file": "src/BriefAge.fs",
+      "claim": "the label opens a whole tick after the mark that opens the write, not at the mark itself",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a live brief is labelled once now is later than the next tick plus its slack",
+        "at the threshold itself the brief is not yet late",
+        "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
+        "a write exactly on a tick mark opens its own window, not the previous one",
+        "the window crosses midnight and the new year"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "brief-age-from-write-time",
+      "file": "src/BriefAge.fs",
+      "claim": "the window opens from the tick mark, not from the write time (an age rule is a different rule)",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a live brief is labelled once now is later than the next tick plus its slack",
+        "at the threshold itself the brief is not yet late",
+        "a write 3 minutes 59 seconds after a tick mark shares that mark's window",
+        "a write exactly on a tick mark opens its own window, not the previous one",
+        "the window crosses midnight and the new year"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "brief-age-inclusive-threshold",
+      "file": "src/BriefAge.fs",
+      "claim": "the label needs now strictly later than the threshold",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "at the threshold itself the brief is not yet late"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "brief-age-labels-every-type",
+      "file": "src/BriefAge.fs",
+      "claim": "only a game_live brief is ever labelled",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "only a game_live brief is ever labelled",
+        "a brief with no type is never labelled"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "brief-age-label-in-utc",
+      "file": "src/BriefAge.fs",
+      "claim": "the label reads in FIELD's zone, America/New_York, with EST and EDT from the platform's rules",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the label reads in ET: winter is UTC-5",
+        "the label reads in ET: summer is UTC-4"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "brief-age-impossible-date-accepted",
+      "file": "src/BriefAge.fs",
+      "claim": "an impossible date is no time at all",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an impossible date is no time at all"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 67
+    },
+    {
+      "id": "dossier-excerpt-capped",
+      "file": "src/DossierView.fs",
+      "claim": "the rail preview is not cut at 160 characters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview keeps a first sentence longer than 160 characters whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "dossier-excerpt-naive-split",
+      "file": "src/DossierView.fs",
+      "claim": "an abbreviation does not end the preview",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 65
+    },
+    {
+      "id": "dossier-excerpt-whole-text",
+      "file": "src/DossierView.fs",
+      "claim": "the preview is the first sentence, not the whole brief",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
+        "the rail preview keeps a first sentence longer than 160 characters whole",
+        "the rail preview of a text with no sentence end is the whole text"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "gio-id-required",
+      "file": "src/Gio.fs",
+      "claim": "a slate that gives no id does not lose the whole record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GIO keeps the record when the slate gave no id, sport, league or state, and still refuses another schema"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "gio-statistics-not-read",
+      "file": "src/Gio.fs",
+      "claim": "the team box score is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GIO reads the real NBA final: 25 team figures a side and ESPN's injury counts",
+        "GIO keeps the record when the slate gave no id, sport, league or state, and still refuses another schema",
+        "the team box score pairs each side's own figure under its own team"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "gio-injuries-not-read",
+      "file": "src/Gio.fs",
+      "claim": "ESPN's injury counts are read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GIO reads the real NBA final: 25 team figures a side and ESPN's injury counts",
+        "the injury count shows for the NBA and the NHL and never for the NFL, whose players the page lists"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "gio-halftime-down-shown",
+      "file": "src/Gio.fs",
+      "claim": "a down and distance left over at halftime is not shown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "at halftime the down and distance left over is not shown; the last play is"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "gio-final-drawn-as-live",
+      "file": "src/Gio.fs",
+      "claim": "a game the page holds as final shows nothing live",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a game the page holds as final shows nothing live, however old the read",
+        "with nothing to add there is no block"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "gio-nfl-injury-count-doubled",
+      "file": "src/Gio.fs",
+      "claim": "NFL injuries are not counted beside the page's own list",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "before the start a read is worth it only where an injury count can show: not for the NFL, never for soccer",
+        "the injury count shows for the NBA and the NHL and never for the NFL, whose players the page lists"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "gio-soccer-asked",
+      "file": "src/Gio.fs",
+      "claim": "soccer is not asked: the page has BSD for it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the GIO block asks for the US team sports only, by the relay's keys",
+        "before the start a read is worth it only where an injury count can show: not for the NFL, never for soccer"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "gio-live-never-read-again",
+      "file": "src/Gio.fs",
+      "claim": "a live game is read again after 30 seconds",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a live game is read again after 30 seconds, anything else once"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "gio-figure-sides-swapped",
+      "file": "src/Gio.fs",
+      "claim": "each side's figure sits under its own team",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the team box score pairs each side's own figure under its own team",
+        "a figure ESPN lists twice makes two rows, each with its own values"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "gio-repeated-figure-collapsed",
+      "file": "src/Gio.fs",
+      "claim": "a figure name ESPN lists twice keeps both values",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a figure ESPN lists twice makes two rows, each with its own values"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "gio-runners-list-reworded",
+      "file": "src/Gio.fs",
+      "claim": "the runners read as a sentence",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a baseball game shows outs, the count and the runners"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "gio-read-time-dropped",
+      "file": "src/Gio.fs",
+      "claim": "the block says when it was read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the block says when it was read, in Eastern time"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
     }
   ]
 }

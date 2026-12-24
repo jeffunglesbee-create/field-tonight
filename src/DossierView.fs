@@ -66,6 +66,8 @@ type Context =
       LiveWinProbOf: Game -> LiveFeed.LiveWinProb option
       /// What the page has read of one game's ESPN match summary (its last five games and head-to-head); `EspnSummary.NotRead` until the game's Dossier has been opened.
       Summary: Game -> EspnSummary.Feed
+      /// What the page has read of one game's Game Intelligence Object (`/v2/gio`); `Gio.NotRead` until the game's Dossier has been opened.
+      Gio: Game -> Gio.Feed
       /// Called when the Dossier shows a game: the page reads what that game needs (its summary), once. Idempotent: it is called again on every redraw.
       Want: Game -> unit
       /// The slate's date (ISO), the key the Pick'em panel stores this day's picks under.
@@ -98,6 +100,7 @@ let private emptyContext : Context =
       FifaRanking = fun _ -> SoccerIntel.FifaNotRead
       LiveWinProbOf = fun _ -> None
       Summary = fun _ -> EspnSummary.NotRead
+      Gio = fun _ -> Gio.NotRead
       Want = ignore
       PickemDay = fun () -> ""
       OnPick = ignore }
@@ -371,6 +374,43 @@ let private linescoresBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
         block.appendChild (el "p" "dossier__line dossier__source" "Source: ESPN") |> ignore
         panel.appendChild block |> ignore
     | _ -> ()
+
+/// The one block read from `/v2/gio`: what the page does not already show (`Gio.shown`). Nothing while pending or with nothing to add; a failed read is named.
+let private gioBlock (panel: HTMLElement) (g: Game) (state: GameState) (feed: Gio.Feed) =
+    match feed with
+    | Gio.Read gio ->
+        let pageFinal = match state with Final _ -> true | _ -> false
+        match Gio.shown g.Sport pageFinal gio with
+        | Some shown ->
+            let block = el "div" "dossier__block dossier__splits" ""
+            block.setAttribute ("data-testid", "dossier-gio")
+            block.appendChild (el "h3" "dossier__h" "Game intelligence") |> ignore
+            for line in shown.Lines do
+                block.appendChild (el "p" "dossier__line" line) |> ignore
+            if not (List.isEmpty shown.Figures) then
+                let table = el "table" "dossier__splits-table" ""
+                let head = el "tr" "" ""
+                head.appendChild (el "th" "" "") |> ignore
+                head.appendChild (el "th" "" shown.HomeName) |> ignore
+                head.appendChild (el "th" "" shown.AwayName) |> ignore
+                table.appendChild head |> ignore
+                for row in shown.Figures do
+                    let tr = el "tr" "" ""
+                    tr.appendChild (el "th" "" row.Label) |> ignore
+                    tr.appendChild (el "td" "" row.Home) |> ignore
+                    tr.appendChild (el "td" "" row.Away) |> ignore
+                    table.appendChild tr |> ignore
+                block.appendChild table |> ignore
+            let readAt = shown.AsOf |> Option.map (sprintf " · as of %s") |> Option.defaultValue ""
+            block.appendChild (el "p" "dossier__line dossier__source" ("Source: ESPN, through the FIELD relay" + readAt)) |> ignore
+            panel.appendChild block |> ignore
+        | None -> ()
+    | Gio.Failed why ->
+        let line = el "p" "dossier__line" ("Game intelligence unavailable: " + why)
+        line.setAttribute ("data-testid", "dossier-gio-cannot")
+        panel.appendChild line |> ignore
+    | Gio.NotRead
+    | Gio.Pending -> ()
 
 let private formatPlayerLine (p: EspnSummary.PlayerLine) : string =
     let pm = match p.PlusMinus with Some v when v.Trim() <> "" -> sprintf " · %s" v | _ -> ""
@@ -669,6 +709,7 @@ let private overviewTab (g: Game) : HTMLElement =
          panel.appendChild note |> ignore)
     linescoresBlock panel g (ctx.Summary g)
     boxLeadersBlock panel g (ctx.Summary g)
+    gioBlock panel g state (ctx.Gio g)
     renderSoccerMatchBlock panel g
     splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Season leaders" "dossier-nba-leaders" "dossier-nba-leaders-cannot" "NBA season leaders unavailable: " (Splits.nbaLeadersFor (ctx.NbaLeaders ()) g.Sport g.Home g.Away)
