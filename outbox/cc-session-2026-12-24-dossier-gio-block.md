@@ -39,3 +39,10 @@ What it shows: down and distance or outs/count/runners and the last play (game i
 - A failed read of a game the slate does not mark in progress is not retried until the page is reloaded.
 - WNBA and MLB bodies were not read live. The college football capture in play predates the relay's team figures.
 - The browser checks open an NBA final, a college football game in play and a soccer game. They open no NHL, NFL, CBB, WNBA or MLB Dossier.
+
+## Found after deploy
+
+Pushed and deployed 2026-12-24 (live `version.txt` = `f3a56d6`). Then the relay was asked sport by sport with the ids this page sends: **every NHL game answered 404**, so
+every NHL Dossier shows "Game intelligence unavailable". NBA, NFL, CFB, MLB, WNBA and CBB answered 200. The cause is in the relay, which did not find an NHL game by
+ESPN's id although its contract says it does; the fix is field-relay-nba `ea4afc3c8` and the page needs no change. It got through because the captured NHL body here
+was fetched by the NHL game id, which this page never sends, and no NHL Dossier was opened in the browser check. The deployed page has not been rendered.
