@@ -1,15 +1,356 @@
 {
-  "generated_at": "2026-12-24T14:56:00.882Z",
-  "shards": 3,
+  "generated_at": "2026-12-24T17:08:11.770Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1290
+    "CAUGHT": 1302
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1290 of 1290 mutations in the table",
+  "coverage": "checked 1302 of 1302 mutations in the table",
   "records": [
+    {
+      "id": "status-started-row-still-reads-scheduled",
+      "file": "src/Scoreboard.fs",
+      "claim": "a Scheduled row whose start time has passed says the start time passed, not 'Scheduled <time>'",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a Scheduled row whose start time has passed says so, and does not read as Scheduled",
+        "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte",
+        "a row with a raw start time that did not parse is 'Scheduled <raw> (UNPARSED)', byte for byte",
+        "a row with no start time at all is 'Scheduled — no start time', byte for byte"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "status-pre-kickoff-text-moves",
+      "file": "src/Scoreboard.fs",
+      "claim": "the pre-kickoff status string, which the 2026-11-21 forecast probe parses, does not change",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "status-passed-guard-reaches-in-progress-and-final",
+      "file": "src/Scoreboard.fs",
+      "claim": "only a Scheduled row reads the start time; In progress and Final are the same whatever it says",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "In progress is 'In progress' even when the start time has passed",
+        "Final is 'Final' even when the start time has passed",
+        "Final after overtime is 'Final / OT' even when the start time has passed"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-pricetext-home-first-on-away-at-home",
+      "file": "src/Scoreboard.fs",
+      "claim": "the moneyline pair orders through presentByMatchup rather than always printing home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the moneyline pair orders through presentByMatchup: away first on @ sports, home first on v sports, none on events",
+        "Scoreboard.oddsText: an open/close pair that is not a sequence reads as one price with no timestamp and no NOT SEQUENCED wording, a lone snapshot states when it was taken, a real sequence at the same price says unmoved"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "tonight-lines-pricing-home-first-on-away-at-home",
+      "file": "src/Scoreboard.fs",
+      "claim": "the spread pricing pair orders through presentByMatchup rather than always printing home first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the spread pricing pair orders through presentByMatchup while keeping H explicit on a balanced handicap"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-scoreboard-window-prime-edge-lte",
+      "file": "src/Scoreboard.fs",
+      "claim": "the 7 PM hour is Prime, not Early Evening",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.timeWindowOf buckets ET kickoffs into Prime Time vs Afternoon",
+        "Scoreboard.timeWindowOf: 18:xx ET is Early Evening and 19:xx ET is Prime Time (the 7 PM cut)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-scoreboard-window-order-swapped",
+      "file": "src/Scoreboard.fs",
+      "claim": "the By Window buckets are listed earliest first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the By Window order lists every bucket the cut can produce, earliest first"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "tonight-scoreboard-window-label-offset",
+      "file": "src/Scoreboard.fs",
+      "claim": "a bucket's name states the hour its cut uses",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.timeWindowOf buckets ET kickoffs into Prime Time vs Afternoon",
+        "Scoreboard.timeWindowOf: 16:xx ET is Afternoon and 17:xx ET is Early Evening (the 5 PM cut)",
+        "Scoreboard.timeWindowOf: 18:xx ET is Early Evening and 19:xx ET is Prime Time (the 7 PM cut)",
+        "Scoreboard.timeWindowOf: 20:xx ET is Prime Time and 21:xx ET is Late Night (the 9 PM cut)",
+        "Scoreboard.timeWindowOf: the hour just BEFORE each cut stays in the earlier bucket (16:59-style, by whole hours)"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-filter-watchable-ignores-services",
+      "file": "src/Scoreboard.fs",
+      "claim": "a game on a service the viewer has is watchable",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "tonight-filter-watchable-drops-free",
+      "file": "src/Scoreboard.fs",
+      "claim": "a free over-the-air game is watchable with no services",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.matchesFilter Watchable: a free over-the-air game is watchable with no services at all",
+        "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed",
+        "Scoreboard.matchesFilter Watchable: a game with no outlet listed is not watchable (nothing to watch it on)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 82
+    },
+    {
+      "id": "tonight-filter-watchable-counts-add-ons",
+      "file": "src/Scoreboard.fs",
+      "claim": "a game that needs a service the viewer lacks is not watchable",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.matchesFilter Watchable: a free over-the-air game is watchable with no services at all",
+        "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not",
+        "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "tonight-filter-myslate-matches-everything",
+      "file": "src/Scoreboard.fs",
+      "claim": "a pinned game matches and an unpinned one does not",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.matchesFilter My Slate: a pinned game matches and an unpinned one does not"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "tonight-odds-not-a-sequence-wording-restored",
+      "file": "src/Scoreboard.fs",
+      "claim": "an open/close pair that is not a sequence prints its two timestamps and the words NOT SEQUENCED on the card face again",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Scoreboard.oddsText: an open/close pair that is not a sequence reads as one price with no timestamp and no NOT SEQUENCED wording, a lone snapshot states when it was taken, a real sequence at the same price says unmoved"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "zone-map-tint-scale-changes",
+      "file": "src/CfbMap.fs",
+      "claim": "the tint scale is full from seven points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "zone-map-tint-colours-swapped",
+      "file": "src/CfbMap.fs",
+      "claim": "teal is more often and amber less often",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 81
+    },
+    {
+      "id": "zone-map-difference-reversed",
+      "file": "src/CfbMap.fs",
+      "claim": "the difference is the team less the college average",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: all 36 cells draw the share and the difference from the college average that the laboratory's page printed (short left, middle, right, deep left, middle, right, then run left, middle, right)",
+        "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "zone-map-sentence-takes-three",
+      "file": "src/CfbMap.fs",
+      "claim": "the sentence names the two biggest differences",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 82
+    },
+    {
+      "id": "zone-map-sentence-counts-small-ones",
+      "file": "src/CfbMap.fs",
+      "claim": "a difference under a point is not a difference worth saying",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: an offense within a point of the average everywhere is said to be, not given a difference"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 82
+    },
+    {
+      "id": "zone-map-synthetic-accepted",
+      "file": "src/CfbMap.fs",
+      "claim": "a map made from synthetic plays is never shown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "zone-map-shares-need-not-be-one-whole",
+      "file": "src/CfbMap.fs",
+      "claim": "the shares of a team are parts of one whole",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "zone-map-zone-order-unchecked",
+      "file": "src/CfbMap.fs",
+      "claim": "a file that orders its zones differently is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "zone-map-home-side-drawn-first",
+      "file": "src/CfbMap.fs",
+      "claim": "the visitor is drawn first, as the card names them",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map, the two shipped files: each decodes under its own game id, the visitor first, a deep pass from 20 yards, with each offense's pass and run counts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 79
+    },
+    {
+      "id": "zone-map-filed-under-another-game",
+      "file": "src/CfbMap.fs",
+      "claim": "a map filed under another game id is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the shipped file is keyed by game id, and a map filed under another game's id is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "zone-map-on-any-sport",
+      "file": "src/CfbMap.fs",
+      "claim": "only a college football card gets a map",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: only a college football card with that ESPN event id gets a map"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 86
+    },
+    {
+      "id": "zone-map-depth-stated-regardless",
+      "file": "src/CfbMap.fs",
+      "claim": "the depth line is stated only when the data say it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the depth line is stated only when the data say it (true of at least 99% of passes), and the note credits the source either way"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 84
+    },
     {
       "id": "db-brief-cut-again",
       "file": "src/Debrief.fs",
@@ -1276,55 +1617,6 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 48
-    },
-    {
-      "id": "status-started-row-still-reads-scheduled",
-      "file": "src/Scoreboard.fs",
-      "claim": "a Scheduled row whose start time has passed says the start time passed, not 'Scheduled <time>'",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a Scheduled row whose start time has passed says so, and does not read as Scheduled",
-        "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte",
-        "a row with a raw start time that did not parse is 'Scheduled <raw> (UNPARSED)', byte for byte",
-        "a row with no start time at all is 'Scheduled — no start time', byte for byte"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "status-pre-kickoff-text-moves",
-      "file": "src/Scoreboard.fs",
-      "claim": "the pre-kickoff status string, which the 2026-11-21 forecast probe parses, does not change",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "before kickoff the status is 'Scheduled <raw> (parsed HH:mm)', byte for byte"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "status-passed-guard-reaches-in-progress-and-final",
-      "file": "src/Scoreboard.fs",
-      "claim": "only a Scheduled row reads the start time; In progress and Final are the same whatever it says",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "In progress is 'In progress' even when the start time has passed",
-        "Final is 'Final' even when the start time has passed",
-        "Final after overtime is 'Final / OT' even when the start time has passed"
-      ],
-      "failingCount": 3,
-      "buildRetried": true,
-      "buildAttempts": 2,
-      "buildCrashes": [
-        "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
-      ],
-      "restoredClean": true,
-      "seconds": 83
     },
     {
       "id": "start-time-passed-excludes-the-instant",
@@ -3202,33 +3494,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 56
-    },
-    {
-      "id": "tonight-pricetext-home-first-on-away-at-home",
-      "file": "src/Scoreboard.fs",
-      "claim": "the moneyline pair orders through presentByMatchup rather than always printing home first",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the moneyline pair orders through presentByMatchup: away first on @ sports, home first on v sports, none on events",
-        "Scoreboard.oddsText: an open/close pair that is not a sequence reads as one price with no timestamp and no NOT SEQUENCED wording, a lone snapshot states when it was taken, a real sequence at the same price says unmoved"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 64
-    },
-    {
-      "id": "tonight-lines-pricing-home-first-on-away-at-home",
-      "file": "src/Scoreboard.fs",
-      "claim": "the spread pricing pair orders through presentByMatchup rather than always printing home first",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the spread pricing pair orders through presentByMatchup while keeping H explicit on a balanced handicap"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 42
     },
     {
       "id": "tonight-winprob-home-first-on-away-at-home",
@@ -7204,50 +7469,6 @@
       "seconds": 49
     },
     {
-      "id": "tonight-scoreboard-window-prime-edge-lte",
-      "file": "src/Scoreboard.fs",
-      "claim": "the 7 PM hour is Prime, not Early Evening",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.timeWindowOf buckets ET kickoffs into Prime Time vs Afternoon",
-        "Scoreboard.timeWindowOf: 18:xx ET is Early Evening and 19:xx ET is Prime Time (the 7 PM cut)"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-scoreboard-window-order-swapped",
-      "file": "src/Scoreboard.fs",
-      "claim": "the By Window buckets are listed earliest first",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the By Window order lists every bucket the cut can produce, earliest first"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-scoreboard-window-label-offset",
-      "file": "src/Scoreboard.fs",
-      "claim": "a bucket's name states the hour its cut uses",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.timeWindowOf buckets ET kickoffs into Prime Time vs Afternoon",
-        "Scoreboard.timeWindowOf: 16:xx ET is Afternoon and 17:xx ET is Early Evening (the 5 PM cut)",
-        "Scoreboard.timeWindowOf: 18:xx ET is Early Evening and 19:xx ET is Prime Time (the 7 PM cut)",
-        "Scoreboard.timeWindowOf: 20:xx ET is Prime Time and 21:xx ET is Late Night (the 9 PM cut)",
-        "Scoreboard.timeWindowOf: the hour just BEFORE each cut stays in the earlier bucket (16:59-style, by whole hours)"
-      ],
-      "failingCount": 6,
-      "restoredClean": true,
-      "seconds": 56
-    },
-    {
       "id": "tonight-clash-top-n-is-six",
       "file": "src/Clash.fs",
       "claim": "the top band is 5",
@@ -7692,62 +7913,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 37
-    },
-    {
-      "id": "tonight-filter-watchable-ignores-services",
-      "file": "src/Scoreboard.fs",
-      "claim": "a game on a service the viewer has is watchable",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 51
-    },
-    {
-      "id": "tonight-filter-watchable-drops-free",
-      "file": "src/Scoreboard.fs",
-      "claim": "a free over-the-air game is watchable with no services",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.matchesFilter Watchable: a free over-the-air game is watchable with no services at all",
-        "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed",
-        "Scoreboard.matchesFilter Watchable: a game with no outlet listed is not watchable (nothing to watch it on)"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 54
-    },
-    {
-      "id": "tonight-filter-watchable-counts-add-ons",
-      "file": "src/Scoreboard.fs",
-      "claim": "a game that needs a service the viewer lacks is not watchable",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.matchesFilter Watchable: a free over-the-air game is watchable with no services at all",
-        "Scoreboard.matchesFilter Watchable: a game on a service the viewer HAS is watchable, and not when they do not",
-        "Scoreboard.matchesFilter Watchable: a game that needs a service the viewer lacks is not watchable, and nor is one with no outlet listed"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-filter-myslate-matches-everything",
-      "file": "src/Scoreboard.fs",
-      "claim": "a pinned game matches and an unpinned one does not",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.matchesFilter My Slate: a pinned game matches and an unpinned one does not"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 62
     },
     {
       "id": "tonight-dossier-market-tab-always",
@@ -16534,19 +16699,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 60
-    },
-    {
-      "id": "tonight-odds-not-a-sequence-wording-restored",
-      "file": "src/Scoreboard.fs",
-      "claim": "an open/close pair that is not a sequence prints its two timestamps and the words NOT SEQUENCED on the card face again",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Scoreboard.oddsText: an open/close pair that is not a sequence reads as one price with no timestamp and no NOT SEQUENCED wording, a lone snapshot states when it was taken, a real sequence at the same price says unmoved"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 59
     },
     {
       "id": "tonight-alias-lookup-ignores-aliases",

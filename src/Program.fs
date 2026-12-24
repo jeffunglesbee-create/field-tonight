@@ -827,6 +827,23 @@ let private start () =
                 | Ok overlay -> overlay
                 | Error why -> { Cfb.notServed with Block = Cfb.NotLoaded why }
 
+            // The college football zone maps this site ships (`cfb-map.json`, `CfbMap.fs`): read once per slate load, only when the slate has a CFB game, from the page's own
+            // origin. A file that does not read is named on the status line and no card draws a map. A page pinned to a capture reads nothing.
+            let! zoneMapsResult =
+                if not cfbWanted || (queryParam "data").IsSome then Promise.lift (Ok Map.empty)
+                else
+                    promise {
+                        let! r = Epoch.fetchText epoch CFB_TIMEOUT_MS "./cfb-map.json"
+                        return
+                            (match r with
+                             | Ok http -> CfbMap.decodeAll http.Body
+                             | Error why -> Error why)
+                    }
+            let zoneMaps, zoneMapsNote =
+                match zoneMapsResult with
+                | Ok maps -> maps, ""
+                | Error why -> Map.empty, sprintf " · college zone maps not read: %s" why
+
             // The unnamed count is APPENDED, never folded into the game count.
             // `decoded N` is what every check parses, and a payload where one
             // row could not be drawn must still report the number that were —
@@ -851,7 +868,7 @@ let private start () =
             finderGames <- games
             report
                 "decode-status"
-                (sprintf "decoded %d game(s) for %s%s%s%s" (List.length games) payload.Date unnamed twinsNote cbbNote)
+                (sprintf "decoded %d game(s) for %s%s%s%s%s" (List.length games) payload.Date unnamed twinsNote cbbNote zoneMapsNote)
             if (queryParam "data").IsNone then
                 report "viewed-date" (viewedDate ())
                 // A live region announcing an unparseable string is half a fix.
@@ -1292,7 +1309,7 @@ let private start () =
 
                 Solid.createRoot (fun dispose ->
                     Epoch.onDispose epoch (fun () -> dispose.Invoke())
-                    let handles = Scoreboard.renderSlate mount games briefs tableFor userServices cbbOverlay
+                    let handles = Scoreboard.renderSlate mount games briefs tableFor userServices cbbOverlay zoneMaps
                     cardHandles.Value <- handles
                     // The Dossier reads the SAME live readings, services and tables the board does.
                     let briefMap = briefsByGame games briefs

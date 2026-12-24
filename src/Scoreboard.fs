@@ -860,7 +860,7 @@ let private watchNode (game: Game) (userServices: unit -> Set<Broadcast.Service>
 
 /// Builds the card and mounts it. Returns its handle so scores can be pushed
 /// reactively without re-rendering the card — the whole point of an island.
-let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) (cbbValues: Cbb.GameValues option) : CardHandle =
+let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: unit -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) (cbbValues: Cbb.GameValues option) (zoneMap: CfbMap.GameMap option) : CardHandle =
     let state, setState = Solid.createSignal (gameState game)
     // The feed's reading, and what the card SHOWS: the archive's state with the reading folded over it. The archive's `Final`
     // always wins and a reading never makes a game Final (LiveScore.foldReading), so the amnesty zone stays closed until the
@@ -1169,6 +1169,11 @@ let render (mount: HTMLElement) (game: Game) (briefOpt: Brief option) (table: un
      | Some node -> card.appendChild node |> ignore
      | None -> ())
 
+    // The college football zone map, on the two games a map was made for (`CfbMapView.fs`); nothing on any other card.
+    (match CfbMapView.affordance zoneMap with
+     | Some node -> card.appendChild node |> ignore
+     | None -> ())
+
     // Compact card actions: Pin to My Slate + Copy direct ?date=&game= link + Reveal (in spoiler-free mode).
     let actions = el "div" "desk-card__actions" ""
     let pinBtn = el "button" "desk-card__act" (if Set.contains game.Id pinnedGames then "★ Pinned" else "☆ Pin")
@@ -1318,7 +1323,7 @@ let briefCoverage (games: Game list) (briefs: Brief list) : int * int =
         |> List.length
     briefed, List.length games
 
-let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (tableFor: Sport -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) (cbb: Cbb.Overlay) =
+let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (tableFor: Sport -> CardForecast.TableState) (userServices: unit -> Set<Broadcast.Service>) (cbb: Cbb.Overlay) (zoneMaps: CfbMap.Maps) =
     initPersonalization ()
     servicesNow <- userServices
     let handles = ResizeArray<CardHandle>()
@@ -1365,7 +1370,7 @@ let renderSlate (mount: HTMLElement) (games: Game list) (briefs: Brief list) (ta
 
         let grid = el "div" "sport-group__grid" ""
         for game in gs do
-            handles.Add(render grid game (Map.tryFind game.Id byGame) (fun () -> tableFor sport) userServices (Cbb.valuesFor cbb game))
+            handles.Add(render grid game (Map.tryFind game.Id byGame) (fun () -> tableFor sport) userServices (Cbb.valuesFor cbb game) (CfbMap.mapFor zoneMaps game))
         section.appendChild grid |> ignore
 
         mount.appendChild section |> ignore

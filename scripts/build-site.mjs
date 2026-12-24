@@ -2,7 +2,8 @@
 //
 // Adapted from field-laboratory's scripts/build-site.mjs, with these differences, each deliberate:
 //   - the page's source is site/index.html (the laboratory's is index.html at the root);
-//   - NO data/ directory is shipped (the laboratory's is 133 MB of test captures; a public page reads the relay). The one exception is the saved picks, outbox/picks/*.json (a few KB each), copied to public/picks/;
+//   - NO data/ directory is shipped (the laboratory's is 133 MB of test captures; a public page reads the relay). The two exceptions are the saved picks, outbox/picks/*.json (a few KB each), copied to public/picks/, and the college football zone maps,
+//     site/cfb-map/<ESPN event id>.json (one game each, as field-laboratory's runner printed them), joined into public/cfb-map.json (`src/CfbMap.fs` reads it);
 //   - the test modules (Verify, Suite, VerifyMain) are not copied: tests do not belong on the site;
 //   - the commit stamp REFUSES anything that is not a 40-hex SHA. The laboratory writes "unknown" when git is unavailable, which would make every
 //     later "is the live site on this commit" comparison quietly meaningless.
@@ -42,6 +43,20 @@ export const headersFile = bundleName => `/app.*.js
   Referrer-Policy: strict-origin-when-cross-origin
 `
 
+/** The zone maps (`[{ name, text }]`, one game each) as the one file the page reads, keyed by the game's id. A file whose name is not its game's id, or two files for one
+ *  game, is refused: the page would show a map on the wrong card or silently drop one. Pure. */
+export const joinZoneMaps = files => {
+  const games = {}
+  for (const { name, text } of files) {
+    const map = JSON.parse(text)
+    const id = String(map?.game?.id)
+    if (name !== `${id}.json`) throw new Error(`zone map ${name} is for game ${id}`)
+    if (id in games) throw new Error(`two zone maps for game ${id}`)
+    games[id] = map
+  }
+  return JSON.stringify({ games })
+}
+
 /** The Fable output files that ship. Test modules do not. Pure. */
 export const ships = file => !/^(Verify|VerifyMain|Suite|Fixtures|FixturesNode)\.(js|js\.map)$/.test(basename(file))
 
@@ -59,6 +74,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await rm(OUT, { recursive: true, force: true })
   await mkdir(OUT, { recursive: true })
   await cp(`${ROOT}fonts`, `${OUT}/fonts`, { recursive: true })
+
+  const mapDir = `${ROOT}site/cfb-map`
+  const mapFiles = await Promise.all((await readdir(mapDir)).filter(f => f.endsWith('.json')).sort().map(async name => ({ name, text: await readFile(`${mapDir}/${name}`, 'utf8') })))
+  await writeFile(`${OUT}/cfb-map.json`, joinZoneMaps(mapFiles))
 
   // The saved picks (outbox/picks: recorded from the page by picks-record, reconstructed by picks-reconstruct), so the page can show a past day's picks from the SAME origin, no third party and no relay
   // route. Only the per-day JSON files (a few KB each); README.md and latest.json are not shipped. This is the one place the site ships anything out of outbox/ (owner, 2026-12-18: the picks are saved

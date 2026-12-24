@@ -13133,6 +13133,106 @@ let private gioBlockRows () : Verify.Sealed list =
           (nba ())
           (let g = nba () in { g with Provenance = { g.Provenance with AssembledAt = "not a time" } }) ]
 
+let private zoneMapRows () : Verify.Sealed list =
+    let game (espn: string option) (sport: Sport) : Desk.Game =
+        { Id = "zm"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "Tulane"; Away = "Wyoming"
+          HomeScore = None; AwayScore = None; Venue = None; Streams = None; Note = None; LocalNote = None
+          Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None; DramaPeak = None
+          DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent; Overtime = RegulationOnly
+          EspnEventId = espn; BsdEventId = None; FinalizedAt = None; HomeTeamId = None; AwayTeamId = None }
+    let nm, hawaii = "401874415", "401874416"
+    let text = Fixtures.zoneMap nm
+    // A decode that fails is an empty map here, so a stricter decoder is a red row and not an exception while the rows are built.
+    let decoded (id: string) : CfbMap.GameMap =
+        match CfbMap.decodeGame (Fixtures.zoneMap id) with
+        | Ok m -> m
+        | Error _ -> { GameId = ""; LeaguePass = []; LeagueRun = []; DeepFrom = None; Teams = [] }
+    let team (id: string) (name: string) =
+        match (decoded id).Teams |> List.tryFind (fun t -> t.Name = name) with
+        | Some t -> t
+        | None -> { Name = ""; Home = false; PassPlays = 0; Pass = []; RunPlays = 0; Run = [] }
+    let drawn (id: string) (name: string) =
+        let m, t = decoded id, team id name
+        if List.length m.Teams <> 2 then [] else (CfbMap.passCells m t @ CfbMap.runCells m t) |> List.map (fun c -> CfbMap.percent c.Share, CfbMap.signed c.Points)
+    let joined (maps: (string * string) list) = sprintf """{ "games": { %s } }""" (maps |> List.map (fun (id, body) -> sprintf "\"%s\": %s" id body) |> String.concat ", ")
+    let refused (body: string) = match CfbMap.decodeGame body with Error _ -> true | Ok _ -> false
+    let swapped (a: string) (b: string) (s: string) = s.Replace(a, "@@").Replace(b, a).Replace("@@", b)
+    let maps = match CfbMap.decodeAll (joined [ nm, text; hawaii, Fixtures.zoneMap hawaii ]) with Ok m -> m | Error _ -> Map.empty
+    [ Verify.check "zone map, the two shipped files: each decodes under its own game id, the visitor first, a deep pass from 20 yards, with each offense's pass and run counts"
+          (fun (cases: (string * string list * (int * int) list) list) ->
+              cases |> List.forall (fun (id, names, plays) ->
+                  let m = decoded id
+                  m.GameId = id && m.DeepFrom = Some 20 && (m.Teams |> List.map (fun t -> t.Name)) = names && (m.Teams |> List.map (fun t -> t.PassPlays, t.RunPlays)) = plays))
+          [ (nm, [ "Wyoming"; "Tulane" ], [ (261, 392); (342, 348) ]); (hawaii, [ "San Diego State"; "UNLV" ], [ (344, 434); (307, 417) ]) ]
+          [ (nm, [ "Tulane"; "Wyoming" ], [ (342, 348); (261, 392) ]) ]
+
+      Verify.check "zone map: all 36 cells draw the share and the difference from the college average that the laboratory's page printed (short left, middle, right, deep left, middle, right, then run left, middle, right)"
+          (fun (cases: (string * string * (string * string) list) list) -> cases |> List.forall (fun (id, name, want) -> drawn id name = want))
+          [ (nm, "Wyoming", [ "29%", "-1.3"; "17%", "-1.6"; "39%", "+2.7"; "5%", "+0.3"; "3%", "-0.5"; "6%", "+0.4"; "23%", "+2.9"; "48%", "-11.2"; "29%", "+8.3" ])
+            (nm, "Tulane", [ "30%", "-0.3"; "21%", "+2.3"; "36%", "-1.0"; "6%", "+0.5"; "3%", "-0.2"; "4%", "-1.3"; "22%", "+1.2"; "56%", "-3.2"; "22%", "+2.0" ])
+            (hawaii, "San Diego State", [ "31%", "+0.8"; "16%", "-2.9"; "36%", "-1.0"; "6%", "+1.1"; "3%", "-0.2"; "8%", "+2.1"; "18%", "-3.0"; "61%", "+2.0"; "21%", "+0.9" ])
+            (hawaii, "UNLV", [ "28%", "-2.7"; "21%", "+2.4"; "35%", "-1.6"; "5%", "+0.2"; "4%", "+1.1"; "6%", "+0.6"; "19%", "-1.9"; "58%", "-0.7"; "23%", "+2.6" ]) ]
+          [ (nm, "Wyoming", [ "29%", "+1.3" ]) ]
+
+      Verify.check "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
+          (fun (cases: (string * string * string) list) -> cases |> List.forall (fun (id, name, want) -> CfbMap.headline (decoded id) (team id name) = want))
+          [ (nm, "Wyoming", "Runs middle 11.2 points less often; runs right 8.3 points more often than average.")
+            (nm, "Tulane", "Runs middle 3.2 points less often; short middle passes 2.3 points more often than average.")
+            (hawaii, "San Diego State", "Runs left 3.0 points less often; short middle passes 2.9 points less often than average.")
+            (hawaii, "UNLV", "Short left passes 2.7 points less often; runs right 2.6 points more often than average.") ]
+          [ (nm, "Wyoming", "Runs right 8.3 points more often; runs middle 11.2 points less often than average.") ]
+
+      Verify.check "zone map: an offense within a point of the average everywhere is said to be, not given a difference"
+          (fun (run: float list) ->
+              let m = decoded nm
+              CfbMap.headline m { Name = "x"; Home = true; PassPlays = 1; Pass = m.LeaguePass; RunPlays = 1; Run = run } = "Within a point of the college average everywhere.")
+          // nine tenths of a point moved from the middle run to the left one, then two points
+          (match (decoded nm).LeagueRun with [ l; c; r ] -> [ l + 0.009; c - 0.009; r ] | other -> other)
+          (match (decoded nm).LeagueRun with [ l; c; r ] -> [ l + 0.02; c - 0.02; r ] | other -> other)
+
+      Verify.check "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
+          (fun (cases: (float * int * string) list) -> cases |> List.forall (fun (points, level, tint) -> CfbMap.level points = level && CfbMap.tint points = tint))
+          [ (0.0, 0, ""); (0.99, 0, ""); (-0.99, 0, ""); (1.0, 1, "zm-more1"); (-1.0, 1, "zm-less1"); (2.99, 1, "zm-more1"); (3.0, 2, "zm-more2"); (5.0, 3, "zm-more3"); (7.0, 4, "zm-more4"); (-20.0, 4, "zm-less4") ]
+          [ (-1.0, 1, "zm-more1") ]
+
+      Verify.check "zone map: a difference that rounds to nothing carries no sign"
+          (fun (cases: (float * string) list) -> cases |> List.forall (fun (points, want) -> CfbMap.signed points = want))
+          [ (0.0, "0.0"); (0.04, "0.0"); (-0.04, "0.0"); (0.06, "+0.1"); (-0.06, "-0.1") ]
+          [ (-0.04, "-0.0") ]
+
+      Verify.check "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+          (fun (bodies: string list) -> bodies |> List.forall (fun b -> b <> text && refused b))
+          [ text.Replace("\"synthetic\": false", "\"synthetic\": true")
+            swapped "\"short left\"" "\"short right\"" text
+            swapped "\"run left\"" "\"run right\"" text
+            text.Replace("0.289970081327132", "0.389970081327132")
+            text.Replace("0.289970081327132,", "")
+            text.Replace("\"home\": false", "\"home\": true")
+            text.Replace("\"plays\": 261", "\"plays\": 0") ]
+          [ text ]
+
+      Verify.check "zone map: the shipped file is keyed by game id, and a map filed under another game's id is refused"
+          (fun (cases: (string * int option) list) ->
+              cases |> List.forall (fun (body, want) -> (match CfbMap.decodeAll body with Ok m -> Some m.Count | Error _ -> None) = want))
+          [ (joined [ nm, text; hawaii, Fixtures.zoneMap hawaii ], Some 2); (joined [], Some 0); (joined [ hawaii, text ], None); ("""{}""", None) ]
+          [ (joined [ hawaii, text ], Some 1) ]
+
+      Verify.check "zone map: only a college football card with that ESPN event id gets a map"
+          (fun (cases: (string option * Sport * string option) list) ->
+              cases |> List.forall (fun (espn, sport, want) -> (CfbMap.mapFor maps (game espn sport) |> Option.map (fun m -> m.GameId)) = want))
+          [ (Some nm, Sport.CFB, Some nm); (Some hawaii, Sport.CFB, Some hawaii); (Some nm, Sport.CBB, None); (Some nm, Sport.NFL, None); (Some "401874417", Sport.CFB, None); (None, Sport.CFB, None) ]
+          [ (Some nm, Sport.CBB, Some nm) ]
+
+      Verify.check "zone map: the depth line is stated only when the data say it (true of at least 99% of passes), and the note credits the source either way"
+          (fun (cases: (string * int option * string) list) ->
+              cases |> List.forall (fun (body, deep, starts) ->
+                  match CfbMap.decodeGame body with
+                  | Ok m -> m.DeepFrom = deep && (CfbMap.note m).StartsWith starts && (CfbMap.note m).EndsWith "Data provided by CollegeFootballData.com."
+                  | Error _ -> false))
+          [ (text, Some 20, "A deep pass is 20 or more yards in the air.")
+            (text.Replace("\"holds\": 0.9993124507087824", "\"holds\": 0.98"), None, "The feed marks each pass short or deep; where it draws the line is not stated.") ]
+          [ (text, None, "The feed marks") ] ]
+
 let groups () : (string * Verify.Sealed list) list =
     [ "Boundaries of the five new modules", boundaryRows ()
       "Gate B milestones", milestoneRows ()
@@ -13297,7 +13397,8 @@ let groups () : (string * Verify.Sealed list) list =
                { Minute = 90; Added = 3; IsHome = false; Xg = 0.5; Xgot = None; Outcome = SoccerMatch.Goal; X = 10.0; Y = 50.0; Body = None; Situation = "open_play"; GoalType = None; PlayerId = None } ]
              [] ])
       "Brief age", briefAge ()
-      "GIO block", gioBlockRows () ]
+      "GIO block", gioBlockRows ()
+      "Zone map", zoneMapRows () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
 /// forget one, and forgetting one is not a compile error.

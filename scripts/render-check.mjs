@@ -49,7 +49,12 @@ export const lowContrastTeams = (rows, floor) =>
 /** In-page: every visible text node's contrast against the background it is composited on (ancestor opacity and translucent backgrounds included, which is how `opacity: .5` text
  *  used to pass every token check and fail on the page). Large text (>= 24px, or >= 18.66px bold) owes 3.0, the rest 4.5. Returns the failures. Run through page.evaluate. */
 export const scanTextContrast = () => {
-  const parse = c => { const m = /rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null }
+  // `color(srgb r g b [/ a])` (channels 0 to 1) is what a `color-mix` background computes to; a background the scan cannot read is skipped, so a tint would pass unmeasured
+  const parse = c => {
+    const s = /color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/.exec(c)
+    if (s) return [255 * s[1], 255 * s[2], 255 * s[3], s[4] === undefined ? 1 : +s[4]]
+    const m = /rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null
+  }
   const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b) }
   const blend = (fg, bg, a) => [0, 1, 2].map(i => fg[i] * a + bg[i] * (1 - a))
   const bgOf = el => { const layers = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break } } let base = [255, 255, 255]; for (const c of layers.reverse()) base = blend(c, base, c[3]); return base }
@@ -2883,6 +2888,75 @@ const main = async () => {
     check('a soccer Dossier asks /v2/gio nothing and draws no block', sc.open && sc.title === null && sc.cannot === '' && gioAsked(S).length === 0, JSON.stringify({ sc, asked: gioAsked(S) }))
     await S.page.close()
     console.log('GIO block coverage: 3 slate games (1 NBA final, 1 college football read in play, 1 soccer), 2 of the relay bodies of 2026-12-23/24; NHL, NFL, CBB, WNBA and MLB Dossiers are not opened here')
+  }
+
+  // AP. The college football zone maps (2026-12-24, owner: "add the two maps to field-tonight"). The slate is the two CFB rows of the relay's context for that day; the maps are the ones the site ships
+  // (site/cfb-map/, as field-laboratory's runner printed them), served from public/cfb-map.json by the build. The EXPECTED cells are formatted here from those files, not by the page and not by the F#.
+  {
+    const DAY24 = '2026-12-24', BEFORE = '2026-12-24T16:00:00Z', NM = '401874415', HI = '401874416'
+    const body = fx('context-2026-12-24-cfb-subset.json')
+    const file = id => JSON.parse(readFileSync(join(ROOT, 'site', 'cfb-map', `${id}.json`), 'utf8'))
+    const teamsOf = id => { const m = file(id); return [...m.teams].sort((a, b) => Number(a.home) - Number(b.home)).map(t => ({ m, t })) }
+    const cellWant = (m, t, type, i) => { const d = 100 * (t[type].share[i] - m.league[type][i]); return `${(100 * t[type].share[i]).toFixed(0)}% ${d > 0.05 ? '+' + d.toFixed(1) : d < -0.05 ? '-' + Math.abs(d).toFixed(1) : '0.0'}` }
+    const gridWant = id => teamsOf(id).map(({ m, t }) => ({ team: `${t.name} offense`, rows: [['', 'Left', 'Middle', 'Right'], ['Deep pass', ...[3, 4, 5].map(i => cellWant(m, t, 'pass', i))], ['Short pass', ...[0, 1, 2].map(i => cellWant(m, t, 'pass', i))], ['Run', ...[0, 1, 2].map(i => cellWant(m, t, 'run', i))]] }))
+    const asked = P => P.seen.filter(u => u.endsWith('/cfb-map.json')).length
+    const P = await open(`/?date=${DAY24}`, { lens: 'board', contextBody: body, clock: BEFORE })
+    const closed = await P.page.$$eval('details.desk-card__zonemap', ds => ds.map(d => ({ id: d.dataset.zonemap, open: d.hasAttribute('open'), label: d.querySelector('summary').textContent, drawn: d.querySelector('.desk-card__zonemap-body').childElementCount, teams: d.closest('.desk-card').querySelector('.desk-card__teams')?.textContent })))
+    check('the two games with a map carry a closed, empty "Show zone map" on their cards, and the file was asked for once',
+      JSON.stringify(closed.map(c => [c.id, c.open, c.label, c.drawn])) === JSON.stringify([[NM, false, 'Show zone map', 0], [HI, false, 'Show zone map', 0]]) && /Wyoming/.test(closed[0]?.teams ?? '') && /UNLV/.test(closed[1]?.teams ?? '') && asked(P) === 1, JSON.stringify({ closed, asked: asked(P) }))
+    const requestsBefore = P.seen.length
+    for (const s of await P.page.$$('.desk-card__zonemap-summary')) await s.click()
+    await P.page.waitForSelector(`[data-zonemap="${HI}"] .zm-note`, { timeout: 5000 }).catch(() => {})
+    const read = id => P.page.$eval(`[data-zonemap="${id}"]`, d => ({
+      label: d.querySelector('summary').textContent,
+      grids: [...d.querySelectorAll('.zm-team')].map(b => ({ team: b.querySelector('h4').textContent, rows: [...b.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.querySelector('b') ? `${c.querySelector('b').textContent} ${c.querySelector('small').textContent}` : c.textContent)) })),
+      leads: [...d.querySelectorAll('.zm-lead')].map(e => e.textContent), note: d.querySelector('.zm-note')?.textContent ?? '', flipped: d.closest('.desk-card').classList.contains('is-flipped'), drawer: !document.getElementById('inspector-drawer').hasAttribute('hidden') }))
+    const nm = await read(NM), hi = await read(HI)
+    check('opened, each card draws both offenses, visitor first, as field grids whose 36 numbers are the shipped files\'',
+      nm.label === 'Hide zone map' && JSON.stringify(nm.grids) === JSON.stringify(gridWant(NM)) && JSON.stringify(hi.grids) === JSON.stringify(gridWant(HI)), JSON.stringify({ got: nm.grids, want: gridWant(NM) }))
+    check('each offense\'s sentence is the one the laboratory\'s page printed, and the note credits the data',
+      JSON.stringify(nm.leads) === JSON.stringify(['Runs middle 11.2 points less often; runs right 8.3 points more often than average.', 'Runs middle 3.2 points less often; short middle passes 2.3 points more often than average.'])
+        && JSON.stringify(hi.leads) === JSON.stringify(['Runs left 3.0 points less often; short middle passes 2.9 points less often than average.', 'Short left passes 2.7 points less often; runs right 2.6 points more often than average.'])
+        && nm.note.includes('A deep pass is 20 or more yards in the air.') && nm.note.endsWith('Data provided by CollegeFootballData.com.'), JSON.stringify({ nm: nm.leads, hi: hi.leads, note: nm.note }))
+    await P.page.click(`[data-zonemap="${NM}"] td[data-zone="run middle"]`)
+    const after = await read(NM)
+    check('opening asks the network for nothing, and a click inside the map neither turns the card over nor opens the Dossier',
+      P.seen.length === requestsBefore && !after.flipped && !after.drawer && after.label === 'Hide zone map' && P.errors.length === 0, JSON.stringify({ asked: P.seen.slice(requestsBefore), after: [after.flipped, after.drawer, after.label], errors: P.errors }))
+    for (const width of [390, 320]) {
+      await P.page.setViewportSize({ width, height: 900 })
+      const fit = await P.page.evaluate(() => ({ overflow: document.documentElement.scrollWidth - innerWidth, spill: [...document.querySelectorAll('.zm-grid')].map(t => Math.round(t.getBoundingClientRect().right - t.closest('.desk-card').getBoundingClientRect().right)) }))
+      check(`at ${width} px with both maps open nothing scrolls sideways and every grid ends inside its card`, fit.overflow <= 0 && fit.spill.length === 4 && fit.spill.every(s => s <= 0), JSON.stringify(fit))
+    }
+    await P.page.close()
+    for (const scheme of ['light', 'dark']) {
+      const X = await open(`/?date=${DAY24}`, { lens: 'board', contextBody: body, clock: BEFORE, colorScheme: scheme })
+      for (const s of await X.page.$$('.desk-card__zonemap-summary')) await s.click()
+      await X.page.waitForSelector(`[data-zonemap="${HI}"] .zm-note`, { timeout: 5000 }).catch(() => {})
+      const tints = await X.page.$$eval('.zm-grid td[data-zone]', tds => new Set(tds.map(td => getComputedStyle(td).backgroundColor)).size)
+      const scan = await X.page.evaluate(scanTextContrast)
+      check(`no visible text on the ${scheme === 'light' ? 'Daylight' : 'Evening'} page with both maps open is below AA against what it is painted on, the tinted cells included (${scan.measured} text nodes measured, ${tints} cell colours)`,
+        scan.measured > 100 && tints >= 5 && scan.failures.length === 0, JSON.stringify({ measured: scan.measured, tints, failures: scan.failures.slice(0, 6), n: scan.failures.length }))
+      await X.page.close()
+    }
+    const O = await open(`/?date=2026-12-04`, { lens: 'board', contextBody: fx('context-2026-12-04-cfb-subset.json'), clock: '2026-12-04T14:00:00Z' })
+    const other = await O.page.evaluate(() => ({ cards: document.querySelectorAll('.desk-card').length, maps: document.querySelectorAll('[data-zonemap], .desk-card__zonemap').length, status: document.getElementById('decode-status').textContent }))
+    check('another day\'s college games carry no zone map element at all', other.cards === 5 && other.maps === 0 && !other.status.includes('zone maps') && asked(O) === 1, JSON.stringify({ other, asked: asked(O) }))
+    await O.page.close()
+    const Q = await open(`/?date=2026-12-03`, { lens: 'board', contextBody: fx('context-2026-12-03-epl-subset.json'), clock: '2026-12-03T12:00:00Z' })
+    check('a day with no college football game never asks for the map file', asked(Q) === 0 && Q.errors.length === 0, JSON.stringify({ asked: asked(Q), errors: Q.errors }))
+    await Q.page.close()
+    {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+      const errors = []; page.on('pageerror', e => errors.push(String(e)))
+      await mockRelay(page, { contextBody: body })
+      await page.route('**/cfb-map.json', route => route.fulfill({ status: 500, body: 'down' }))
+      await page.clock.setFixedTime(new Date(BEFORE))
+      await page.goto(base + `/?date=${DAY24}&lens=board`, { waitUntil: 'networkidle' })
+      const failed = await page.evaluate(() => ({ cards: document.querySelectorAll('.desk-card').length, maps: document.querySelectorAll('[data-zonemap]').length, status: document.getElementById('decode-status').textContent }))
+      check('a map file that does not load is named on the status line, the cards are drawn, and none shows a map',
+        failed.cards === 2 && failed.maps === 0 && /college zone maps not read: 500/.test(failed.status) && errors.length === 0, JSON.stringify({ failed, errors }))
+      await page.close()
+    }
   }
 
   console.log(`\n${pass}/${total} checks passed`)
