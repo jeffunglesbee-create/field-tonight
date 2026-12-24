@@ -1329,6 +1329,7 @@ let private start () =
                           College = collegeFeed
                           Cbb = fun () -> cbbOverlay
                           Cfb = fun () -> cfbOverlay
+                          ZoneMapOf = CfbMap.mapFor zoneMaps
                           Fpl = fplFeed
                           BsdShotmap = bsdShotmapOf
                           BsdIncidents = bsdIncidentsOf

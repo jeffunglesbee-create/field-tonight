@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T17:08:11.770Z",
+  "generated_at": "2026-12-24T20:02:25.894Z",
   "shards": 2,
   "ok": true,
   "tally": {
@@ -10,6 +10,47 @@
   "notGood": [],
   "coverage": "checked 1302 of 1302 mutations in the table",
   "records": [
+    {
+      "id": "dossier-excerpt-capped",
+      "file": "src/DossierView.fs",
+      "claim": "the rail preview is not cut at 160 characters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview keeps a first sentence longer than 160 characters whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 66
+    },
+    {
+      "id": "dossier-excerpt-naive-split",
+      "file": "src/DossierView.fs",
+      "claim": "an abbreviation does not end the preview",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 66
+    },
+    {
+      "id": "dossier-excerpt-whole-text",
+      "file": "src/DossierView.fs",
+      "claim": "the preview is the first sentence, not the whole brief",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
+        "the rail preview keeps a first sentence longer than 160 characters whole",
+        "the rail preview of a text with no sentence end is the whole text"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 69
+    },
     {
       "id": "status-started-row-still-reads-scheduled",
       "file": "src/Scoreboard.fs",
@@ -18256,47 +18297,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 67
-    },
-    {
-      "id": "dossier-excerpt-capped",
-      "file": "src/DossierView.fs",
-      "claim": "the rail preview is not cut at 160 characters",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview keeps a first sentence longer than 160 characters whole"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 71
-    },
-    {
-      "id": "dossier-excerpt-naive-split",
-      "file": "src/DossierView.fs",
-      "claim": "an abbreviation does not end the preview",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 65
-    },
-    {
-      "id": "dossier-excerpt-whole-text",
-      "file": "src/DossierView.fs",
-      "claim": "the preview is the first sentence, not the whole brief",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
-        "the rail preview keeps a first sentence longer than 160 characters whole",
-        "the rail preview of a text with no sentence end is the whole text"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 70
     },
     {
       "id": "gio-id-required",

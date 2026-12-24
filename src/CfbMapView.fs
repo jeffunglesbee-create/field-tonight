@@ -1,6 +1,6 @@
 module CfbMapView
 
-// The zone map as a card disclosure (`CfbMap.fs` holds the numbers and words). Drawn when first opened, so a closed card's text is unchanged.
+// The zone map as a card disclosure and as a Dossier block (`CfbMap.fs` holds the numbers and words). The card's is drawn when first opened, so a closed card's text is unchanged.
 // Pull only: the maps arrived with the slate; opening asks for nothing.
 
 open Browser.Dom
@@ -47,6 +47,24 @@ let private teamBlock (m: CfbMap.GameMap) (t: CfbMap.Team) : HTMLElement =
     block.appendChild (el "p" "zm-n" (CfbMap.playsLine t)) |> ignore
     block
 
+/// The key, each offense's block and the note: what both places draw.
+let private fill (body: HTMLElement) (m: CfbMap.GameMap) : unit =
+    body.appendChild (el "p" "zm-key" CfbMap.key) |> ignore
+    for t in m.Teams do
+        body.appendChild (teamBlock m t) |> ignore
+    body.appendChild (el "p" "zm-note" (CfbMap.note m)) |> ignore
+
+/// The Dossier's zone map block, or none. Drawn open, not as a disclosure: the Dossier is rebuilt whenever a live reading lands, which would close one.
+let dossierBlock (map: CfbMap.GameMap option) : HTMLElement option =
+    match map with
+    | None -> None
+    | Some m ->
+        let block = el "div" "dossier__block dossier__zonemap" ""
+        block.setAttribute ("data-testid", "dossier-zonemap")
+        block.appendChild (el "h3" "dossier__h" "Zone map") |> ignore
+        fill block m
+        Some block
+
 /// The card's zone map element, or none when no map was made for this game (nothing is drawn in its place).
 let affordance (map: CfbMap.GameMap option) : HTMLElement option =
     match map with
@@ -64,9 +82,6 @@ let affordance (map: CfbMap.GameMap option) : HTMLElement option =
             summary.textContent <- if isOpen then "Hide zone map" else "Show zone map"
             if isOpen && not drawn.Value then
                 drawn.Value <- true
-                body.appendChild (el "p" "zm-key" CfbMap.key) |> ignore
-                for t in m.Teams do
-                    body.appendChild (teamBlock m t) |> ignore
-                body.appendChild (el "p" "zm-note" (CfbMap.note m)) |> ignore)
+                fill body m)
         // No stopPropagation: the card's own tap handlers already ignore anything inside a `details` (Scoreboard's `isInteractiveTarget`), and the page's keys (lenses, Escape) keep working here.
         Some details

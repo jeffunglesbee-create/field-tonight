@@ -2957,6 +2957,55 @@ const main = async () => {
         failed.cards === 2 && failed.maps === 0 && /college zone maps not read: 500/.test(failed.status) && errors.length === 0, JSON.stringify({ failed, errors }))
       await page.close()
     }
+    // AQ. The same map in the game's Dossier (2026-12-24, owner: "Populate the map in the dossier"). It is drawn open: the Dossier is rebuilt whenever a live reading lands.
+    const dossier = page => page.evaluate(() => {
+      const d = document.getElementById('inspector-drawer'), b = d.querySelector('[data-testid="dossier-zonemap"]')
+      return { open: !d.hasAttribute('hidden'), title: d.querySelector('.dossier__title')?.textContent, blocks: d.querySelectorAll('[data-testid="dossier-zonemap"]').length,
+        heading: b?.querySelector('.dossier__h')?.textContent ?? null, folded: b ? b.querySelectorAll('details').length : null,
+        drawn: b ? [...b.querySelectorAll('.zm-grid')].filter(g => g.getBoundingClientRect().height > 0).length : 0,
+        grids: b ? [...b.querySelectorAll('.zm-team')].map(x => ({ team: x.querySelector('h4').textContent, rows: [...x.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.querySelector('b') ? `${c.querySelector('b').textContent} ${c.querySelector('small').textContent}` : c.textContent)) })) : [],
+        leads: b ? [...b.querySelectorAll('.zm-lead')].map(e => e.textContent) : [], note: b?.querySelector('.zm-note')?.textContent ?? '' }
+    })
+    const openFirst = async page => { await page.click('[data-inspect-btn] >> nth=0'); await page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 8000 }); await page.waitForTimeout(200) }
+    const D = await open(`/?date=${DAY24}`, { lens: 'board', contextBody: body, clock: BEFORE })
+    await openFirst(D.page)
+    const first = await dossier(D.page)
+    check('the Dossier of a game with a map draws it open under "Zone map", with no click: the same 36 numbers as the shipped file, and no second request for it',
+      first.open && /Wyoming/.test(first.title ?? '') && first.blocks === 1 && first.heading === 'Zone map' && first.folded === 0 && first.drawn === 2 && JSON.stringify(first.grids) === JSON.stringify(gridWant(NM)) && asked(D) === 1, JSON.stringify({ first, asked: asked(D) }))
+    check('the Dossier map carries each offense\'s sentence and the credit',
+      first.leads.length === 2 && first.leads[0] === 'Runs middle 11.2 points less often; runs right 8.3 points more often than average.' && first.note.endsWith('Data provided by CollegeFootballData.com.'), JSON.stringify({ leads: first.leads, note: first.note }))
+    const kept = await D.page.evaluate(() => {
+      const d = document.getElementById('inspector-drawer'), before = d.querySelector('[data-testid="dossier-zonemap"]')
+      before.querySelectorAll('.zm-grid')[1].scrollIntoView({ block: 'center' })
+      const top = d.scrollTop
+      d.querySelector('[data-testid="dossier-pin"]').click()
+      const after = d.querySelector('[data-testid="dossier-zonemap"]')
+      return { rebuilt: after !== null && after !== before, grids: after?.querySelectorAll('.zm-grid').length ?? 0, top, after: d.scrollTop }
+    })
+    check('when the Dossier is rebuilt the map is still there and open, and the reader\'s place in it does not move', kept.rebuilt && kept.grids === 2 && kept.top > 0 && Math.abs(kept.after - kept.top) <= 2, JSON.stringify(kept))
+    await D.page.click('[data-testid="dossier-next"]'); await D.page.waitForTimeout(200)
+    const second = await dossier(D.page)
+    check('Next shows the other game\'s own map', /UNLV/.test(second.title ?? '') && second.blocks === 1 && JSON.stringify(second.grids) === JSON.stringify(gridWant(HI)), JSON.stringify({ title: second.title, leads: second.leads }))
+    for (const width of [390, 320]) {
+      await D.page.setViewportSize({ width, height: 900 })
+      const fit = await D.page.evaluate(() => { const d = document.getElementById('inspector-drawer'); return { overflow: d.scrollWidth - d.clientWidth, spill: [...d.querySelectorAll('.zm-grid')].map(t => Math.round(t.getBoundingClientRect().right - d.getBoundingClientRect().right)) } })
+      check(`at ${width} px the Dossier with its map scrolls no way sideways`, fit.overflow <= 0 && fit.spill.length === 2 && fit.spill.every(s => s <= 0), JSON.stringify(fit))
+    }
+    check('nothing threw while the Dossier map was opened, rebuilt and stepped', D.errors.length === 0, JSON.stringify(D.errors))
+    await D.page.close()
+    for (const scheme of ['light', 'dark']) {
+      const X = await open(`/?date=${DAY24}`, { lens: 'board', contextBody: body, clock: BEFORE, colorScheme: scheme })
+      await openFirst(X.page)
+      const scan = await X.page.evaluate(scanTextContrast)
+      check(`no visible text on the ${scheme === 'light' ? 'Daylight' : 'Evening'} page with a Dossier map open is below AA against what it is painted on (${scan.measured} text nodes measured)`,
+        scan.measured > 100 && scan.failures.length === 0, JSON.stringify({ measured: scan.measured, failures: scan.failures.slice(0, 6), n: scan.failures.length }))
+      await X.page.close()
+    }
+    const N = await open(`/?date=2026-12-04`, { lens: 'board', contextBody: fx('context-2026-12-04-cfb-subset.json'), clock: '2026-12-04T14:00:00Z' })
+    await openFirst(N.page)
+    const none = await dossier(N.page)
+    check('a college game with no map has no zone map block in its Dossier, and no heading for one', none.open && none.blocks === 0 && N.errors.length === 0, JSON.stringify({ title: none.title, blocks: none.blocks, errors: N.errors }))
+    await N.page.close()
   }
 
   console.log(`\n${pass}/${total} checks passed`)

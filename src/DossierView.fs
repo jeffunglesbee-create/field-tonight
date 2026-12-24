@@ -44,6 +44,8 @@ type Context =
       Cbb: unit -> Cbb.Overlay
       /// The college football board's vendor values (`Cfb.fs`), read once per slate; `Cfb.notServed` when there was no CFB game or the page is pinned.
       Cfb: unit -> Cfb.Overlay
+      /// The zone map made for a game (`CfbMap.mapFor` over the maps the slate read), or none.
+      ZoneMapOf: Game -> CfbMap.GameMap option
       /// Fantasy Premier League's squad numbers (`Fpl.fs`) for a Premier League game; `Fpl.NotRead` until the page has asked.
       Fpl: unit -> Fpl.Feed
       /// BSD match shotmap/stats/momentum for a game with `BsdEventId`.
@@ -89,6 +91,7 @@ let private emptyContext : Context =
       College = fun () -> College.NotRead
       Cbb = fun () -> Cbb.notServed
       Cfb = fun () -> Cfb.notServed
+      ZoneMapOf = fun _ -> None
       Fpl = fun () -> Fpl.NotRead
       BsdShotmap = fun _ -> SoccerMatch.NotRead
       BsdIncidents = fun _ -> SoccerMatch.NotRead
@@ -710,6 +713,9 @@ let private overviewTab (g: Game) : HTMLElement =
     linescoresBlock panel g (ctx.Summary g)
     boxLeadersBlock panel g (ctx.Summary g)
     gioBlock panel g state (ctx.Gio g)
+    (match CfbMapView.dossierBlock (ctx.ZoneMapOf g) with
+     | Some block -> panel.appendChild block |> ignore
+     | None -> ())
     renderSoccerMatchBlock panel g
     splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Season leaders" "dossier-nba-leaders" "dossier-nba-leaders-cannot" "NBA season leaders unavailable: " (Splits.nbaLeadersFor (ctx.NbaLeaders ()) g.Sport g.Home g.Away)

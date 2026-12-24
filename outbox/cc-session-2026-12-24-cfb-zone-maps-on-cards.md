@@ -28,7 +28,7 @@ Owner: "add the two maps to field-tonight".
 
 ## Not verified, and limits
 - Two games only. A map for another game needs a runner run in field-relay-nba (`cfb-zone-test.yml`, `test=map`) and its file added here.
-- The Dossier does not show the map; only the card does.
+- (Superseded the same day: the Dossier now shows the map too, below.)
 - The numbers are season tendencies, offense only. Opt-outs and new play callers are not reflected. Left and right are assumed to be from the offense's side; the feed does not say.
 - CollegeFootballData.com's terms bar publishing its data as a standalone dataset. What ships here is shares computed from it, shown on a game card with attribution,
   and the two files are readable at `/cfb-map.json`. No legal assessment was made (Rule 45): for the owner.
@@ -39,3 +39,13 @@ Owner: "add the two maps to field-tonight".
   the committed file, `/cfb-map.json` asked for once, no page errors, nothing scrolls sideways. Looked at by eye.
 - Weather did not load in that browser: this cloud environment does not allow `api.open-meteo.com` (the proxy refused it). The maps do not use it.
 - `field-tonight.jeffunglesbee.workers.dev` was added to the FIELD environment's allowed hosts for this check (owner approved).
+
+## The map in the Dossier (owner: "Populate the map in the dossier if not already")
+- `CfbMapView.dossierBlock` draws the same key, grids, sentences and note as the card, open, under "Zone map" on the Overview tab after the game-intelligence block.
+  It is not a disclosure: the Dossier is rebuilt whenever a live reading lands, which would have closed one. `DossierView.Context.ZoneMapOf`, set in `Program.fs`.
+- `scripts/render-check.mjs`, section AQ (10 checks): 36 numbers equal to the shipped file; both games; a rebuild keeps the map and the scroll position; 390 and 320 px;
+  contrast in both themes; a college game with no map gets no block.
+- Seven deliberate breaks, each failing a named check: not appended; no maps handed over; every game given the first map; drawn folded; scroll reset on rebuild;
+  unreadable cells; a grid too wide. The two stylesheet breaks were first run on the previous break's compiled code (their build step only recopied the site), which
+  added a false scroll failure; both were run again from a clean compile and failed only their own checks.
+- Looked at on the live relay's slate with Wyoming at Tulane in play (7-7), 1280 px light and 390 px dark.
