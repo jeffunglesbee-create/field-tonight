@@ -32,3 +32,10 @@ Owner: "add the two maps to field-tonight".
 - The numbers are season tendencies, offense only. Opt-outs and new play callers are not reflected. Left and right are assumed to be from the offense's side; the feed does not say.
 - CollegeFootballData.com's terms bar publishing its data as a standalone dataset. What ships here is shares computed from it, shown on a game card with attribution,
   and the two files are readable at `/cfb-map.json`. No legal assessment was made (Rule 45): for the owner.
+
+## Live check (2026-12-24, 17:55 UTC)
+- `0569b64` passed `verify` (run 51632953036) and deployed (run 51634098906); the live `version.txt` equals it.
+- The deployed page in a browser, real relay, nothing mocked, 1280 px light and 390 px dark: both disclosures open, 18 cells each, every share equal to
+  the committed file, `/cfb-map.json` asked for once, no page errors, nothing scrolls sideways. Looked at by eye.
+- Weather did not load in that browser: this cloud environment does not allow `api.open-meteo.com` (the proxy refused it). The maps do not use it.
+- `field-tonight.jeffunglesbee.workers.dev` was added to the FIELD environment's allowed hosts for this check (owner approved).
