@@ -106,7 +106,10 @@ let paths =
       "data/statsapi-schedule-2026-06-29.json"
       "data/tennis-live.json"
       "data/tennis-draw.json"
-      "data/standings-eng1-2026-11-08.json" ]
+      "data/standings-eng1-2026-11-08.json"
+      // the zone maps the site SHIPS, not copies of them (site/cfb-map/, joined into public/cfb-map.json by build-site)
+      "../site/cfb-map/401874415.json"
+      "../site/cfb-map/401874416.json" ]
 
 /// Hand this module a file's bytes.
 let load (path: string) (text: string) = loaded <- Map.add path text loaded
@@ -134,6 +137,8 @@ let private read (path: string) : string =
 /// pairing a forecast with its own hindsight, which is why the card checks below
 /// build their fixtures at instants AFTER this capture's own date.
 let standingsEng1 () : string = read "data/standings-eng1-2026-11-08.json"
+/// One shipped zone map by its ESPN event id, byte for byte as field-laboratory's runner printed it (site/cfb-map/).
+let zoneMap (gameId: string) : string = read (sprintf "../site/cfb-map/%s.json" gameId)
 
 /// Real relay captures of 2026-11-30 for Phase E multi-league tables and Gate C matchup splits.
 let standingsNba () : string = read "fixtures/standings-nba-2026-11-30.json"

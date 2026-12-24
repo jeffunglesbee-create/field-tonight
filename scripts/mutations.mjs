@@ -11335,5 +11335,113 @@ export const MUTATIONS = [
    "replace": "| true, at -> None",
    "caughtBy": "the block says when it was read",
    "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-tint-scale-changes",
+  "file": "src/CfbMap.fs",
+  "claim": "the tint scale is full from seven points",
+  "find": "min 4 (int ((abs points + 1.0) / 2.0))",
+  "replace": "min 4 (int (abs points / 2.0))",
+  "caughtBy": "zone map: the tint is the same scale",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-tint-colours-swapped",
+  "file": "src/CfbMap.fs",
+  "claim": "teal is more often and amber less often",
+  "find": "(if points > 0.0 then \"more\" else \"less\") n",
+  "replace": "(if points > 0.0 then \"less\" else \"more\") n",
+  "caughtBy": "zone map: the tint is the same scale",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-difference-reversed",
+  "file": "src/CfbMap.fs",
+  "claim": "the difference is the team less the college average",
+  "find": "Points = 100.0 * (share - average)",
+  "replace": "Points = 100.0 * (average - share)",
+  "caughtBy": "zone map: all 36 cells",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-sentence-takes-three",
+  "file": "src/CfbMap.fs",
+  "claim": "the sentence names the two biggest differences",
+  "find": "|> List.truncate 2\n    match top with",
+  "replace": "|> List.truncate 3\n    match top with",
+  "caughtBy": "zone map: each offense's sentence",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-sentence-counts-small-ones",
+  "file": "src/CfbMap.fs",
+  "claim": "a difference under a point is not a difference worth saying",
+  "find": "abs points >= 1.0)",
+  "replace": "abs points >= 0.0)",
+  "caughtBy": "zone map: an offense within a point",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-synthetic-accepted",
+  "file": "src/CfbMap.fs",
+  "claim": "a map made from synthetic plays is never shown",
+  "find": "if synthetic then Decode.fail",
+  "replace": "if false then Decode.fail",
+  "caughtBy": "zone map: a file that is not what the page draws is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-shares-need-not-be-one-whole",
+  "file": "src/CfbMap.fs",
+  "claim": "the shares of a team are parts of one whole",
+  "find": " || abs (List.sum xs - 1.0) > 0.001 then",
+  "replace": " then",
+  "caughtBy": "zone map: a file that is not what the page draws is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-zone-order-unchecked",
+  "file": "src/CfbMap.fs",
+  "claim": "a file that orders its zones differently is refused",
+  "find": "if names = expected then",
+  "replace": "if true then",
+  "caughtBy": "zone map: a file that is not what the page draws is refused",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-home-side-drawn-first",
+  "file": "src/CfbMap.fs",
+  "claim": "the visitor is drawn first, as the card names them",
+  "find": "Decode.succeed [ visitor; home ]",
+  "replace": "Decode.succeed [ home; visitor ]",
+  "caughtBy": "zone map, the two shipped files",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-filed-under-another-game",
+  "file": "src/CfbMap.fs",
+  "claim": "a map filed under another game id is refused",
+  "find": "(fun (id, m) -> id <> m.GameId)",
+  "replace": "(fun (id, m) -> false)",
+  "caughtBy": "keyed by game id",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-on-any-sport",
+  "file": "src/CfbMap.fs",
+  "claim": "only a college football card gets a map",
+  "find": "if game.Sport <> Sport.CFB then None",
+  "replace": "if false then None",
+  "caughtBy": "only a college football card",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-depth-stated-regardless",
+  "file": "src/CfbMap.fs",
+  "claim": "the depth line is stated only when the data say it",
+  "find": "if holds >= 0.99 then Some yards else None",
+  "replace": "if holds >= 0.0 then Some yards else None",
+  "caughtBy": "zone map: the depth line",
+  "origin": "field-tonight"
  }
 ]

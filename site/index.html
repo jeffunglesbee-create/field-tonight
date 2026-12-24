@@ -1258,6 +1258,29 @@
   .desk-card__lineup-summary { cursor: pointer; opacity: .75; }
   .desk-card__lineup-summary:focus-visible { outline: 2px solid var(--discovery); outline-offset: 2px; }
   .desk-card__lineup-body { margin-top: .5rem; cursor: default; }
+  .desk-card__zonemap { margin-top: .6rem; font-size: .75rem; }
+  .desk-card__zonemap-summary { cursor: pointer; opacity: .75; }
+  .desk-card__zonemap-summary:focus-visible { outline: 2px solid var(--discovery); outline-offset: 2px; }
+  .desk-card__zonemap-body { margin-top: .5rem; cursor: default; }
+  .zm-key, .zm-n, .zm-note { color: var(--dim-text); margin: .35rem 0 0; }
+  .zm-team { margin-top: .75rem; }
+  .zm-team h4 { margin: 0; font-size: .82rem; }
+  .zm-lead { margin: .15rem 0 .35rem; }
+  .zm-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
+  .zm-grid th { font-weight: 400; color: var(--dim-text); font-size: .68rem; padding: 0; text-align: center; }
+  .zm-grid th[scope="row"], .zm-grid .zm-corner { width: 3.6rem; text-align: left; }
+  .zm-grid td[data-zone] { background: var(--card2); border-radius: 4px; text-align: center; padding: .25rem 0; color: var(--text); }
+  .zm-grid td b { display: block; font-size: .95rem; }
+  .zm-grid td small { display: block; font-size: .68rem; }
+  .zm-grid tr.zm-run > * { border-top: 2px solid var(--edge-strong); }
+  .zm-grid td.zm-more1[data-zone] { background: color-mix(in srgb, var(--discovery) 9%, var(--card2)); }
+  .zm-grid td.zm-more2[data-zone] { background: color-mix(in srgb, var(--discovery) 16%, var(--card2)); }
+  .zm-grid td.zm-more3[data-zone] { background: color-mix(in srgb, var(--discovery) 23%, var(--card2)); }
+  .zm-grid td.zm-more4[data-zone] { background: color-mix(in srgb, var(--discovery) 30%, var(--card2)); }
+  .zm-grid td.zm-less1[data-zone] { background: color-mix(in srgb, var(--caution) 9%, var(--card2)); }
+  .zm-grid td.zm-less2[data-zone] { background: color-mix(in srgb, var(--caution) 16%, var(--card2)); }
+  .zm-grid td.zm-less3[data-zone] { background: color-mix(in srgb, var(--caution) 23%, var(--card2)); }
+  .zm-grid td.zm-less4[data-zone] { background: color-mix(in srgb, var(--caution) 30%, var(--card2)); }
   .desk-card .lu-sides, .desk-card .lu-unavails { grid-template-columns: 1fr; }
   .desk-card .lu-panel h2 { font-size: .8rem; margin: 0 0 .4rem; }
 
