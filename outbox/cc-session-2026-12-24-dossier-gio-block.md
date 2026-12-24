@@ -46,3 +46,6 @@ Pushed and deployed 2026-12-24 (live `version.txt` = `f3a56d6`). Then the relay 
 every NHL Dossier shows "Game intelligence unavailable". NBA, NFL, CFB, MLB, WNBA and CBB answered 200. The cause is in the relay, which did not find an NHL game by
 ESPN's id although its contract says it does; the fix is field-relay-nba `ea4afc3c8` and the page needs no change. It got through because the captured NHL body here
 was fetched by the NHL game id, which this page never sends, and no NHL Dossier was opened in the browser check. The deployed page has not been rendered.
+
+**Fixed the same day.** The relay fix is deployed (its run 51629795277): 27 of 27 NHL ids of 2026-12-20 to 12-22 answer. This page's build, served locally against the
+deployed relay at 390 px, shows the block in 11 of 11 NHL Dossiers of 12-22. The deployed address itself has not been loaded, and no NHL game was in play.
