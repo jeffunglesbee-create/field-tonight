@@ -1,0 +1,31 @@
+{
+ "generated_at": "2026-12-24T22:33:57.417Z",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "deployed_version": "0c88bde830678e218c3b1d344da31ff9c47c95bc",
+ "coverage": "checked 2 of 2 named games",
+ "verdict": "PASS",
+ "games": [
+  {
+   "date": "2026-12-22",
+   "id": "NHL_2026-12-22_e401892983",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-22&game=NHL_2026-12-22_e401892983",
+   "loaded": true,
+   "block": "dossier-gio",
+   "text": "GAME INTELLIGENCE\n\nPlayers on ESPN's injury list: St. Louis Blues 2, Tampa Bay Lightning 5\n\n\tTampa Bay Lightning\tSt. Louis Blues\nBlocked Shots\t8\t23\nHits\t19\t16\nTakeaways\t4\t3\nShots\t30\t32\nPower Play Goals\t0\t0\nPower Play Opportunities\t2\t1\nPower Play Percentage\t0.0\t0.0\nShort Handed Goals\t0\t0\nShootout Goals\t0\t0\nFaceoffs Won\t39\t23\nFaceoff Win Percent\t62.9\t37.1\nGiveaways\t15\t16\nTotal Penalties\t4\t5\nPenalty Minutes\t11\t13\n\nSource: ESPN, through the FIELD relay · as of 5:33 PM ET",
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-dossier-gio-probe-1.png",
+   "verdict": "PASS"
+  },
+  {
+   "date": "2026-12-23",
+   "id": "NBA_2026-12-23_e401910172",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-23&game=NBA_2026-12-23_e401910172",
+   "loaded": true,
+   "block": "dossier-gio",
+   "text": "GAME INTELLIGENCE\n\nPlayers on ESPN's injury list: Detroit Pistons 3, Atlanta Hawks 5\n\n\tAtlanta Hawks\tDetroit Pistons\nFG\t44-74\t38-92\nField Goal %\t59\t41\n3PT\t14-29\t11-47\nThree Point %\t48\t23\nFT\t27-34\t15-21\nFree Throw %\t79\t71\nRebounds\t48\t36\nOffensive Rebounds\t5\t11\nDefensive Rebounds\t43\t25\nAssists\t29\t26\nSteals\t8\t5\nBlocks\t4\t6\nTurnovers\t11\t10\nTeam Turnovers\t2\t0\nTotal Turnovers\t13\t10\nTechnical Fouls\t3\t2\nTotal Technical Fouls\t3\t2\nFlagrant Fouls\t0\t0\nPoints Conceded Off Turnovers\t11\t11\nFast Break Points\t17\t5\nPoints in Paint\t56\t52\nFouls\t20\t22\nLargest Lead\t30\t0\nLead Changes\t0\t0\nPercent Led\t97\t0\n\nSource: ESPN, through the FIELD relay · as of 5:33 PM ET",
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-dossier-gio-probe-2.png",
+   "verdict": "PASS"
+  }
+ ]
+}
