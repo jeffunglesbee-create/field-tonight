@@ -21,6 +21,20 @@ type Team =
       RunPlays: int
       Run: float list }
 
+/// What one offense then did in the game the map was made for: shares of that game's passes and runs with a recorded zone.
+type Got =
+    { PassPlays: int
+      Pass: float list
+      RunPlays: int
+      Run: float list }
+
+/// The laboratory's comparison of one completed game with its map (site/cfb-actual/, joined on by build-site only to the map it was compared against).
+type Actual =
+    { GameId: string
+      Teams: Map<string, Got>
+      /// How much more (or less) often this stadium's records put a run left, middle, right. The map has it taken out; the game's own numbers do not.
+      StadiumRun: float list option }
+
 type GameMap =
     { GameId: string
       LeaguePass: float list
@@ -28,7 +42,9 @@ type GameMap =
       /// Air yards from which a pass is deep, stated only when that is true of at least 99% of the passes with a recorded distance.
       DeepFrom: int option
       /// The visitor first, then the home side: the order the card names them.
-      Teams: Team list }
+      Teams: Team list
+      /// `None` until the game has been compared.
+      Actual: Actual option }
 
 type Maps = Map<string, GameMap>
 
@@ -74,6 +90,35 @@ let private real: Decoder<unit> =
     Decode.at [ "meta"; "synthetic" ] Decode.bool
     |> Decode.andThen (fun synthetic -> if synthetic then Decode.fail "Expecting real plays but this map is synthetic" else Decode.succeed ())
 
+let private got: Decoder<string * Got> =
+    Decode.object (fun get ->
+        get.Required.Field "name" Decode.string,
+        { PassPlays = get.Required.At [ "pass"; "n" ] plays
+          Pass = get.Required.At [ "pass"; "share" ] (shares 6)
+          RunPlays = get.Required.At [ "run"; "n" ] plays
+          Run = get.Required.At [ "run"; "share" ] (shares 3) })
+
+let private stadium: Decoder<float list> =
+    Decode.list Decode.float
+    |> Decode.andThen (fun xs -> if List.length xs = 3 then Decode.succeed xs else Decode.fail "Expecting a stadium figure for each of the three run directions")
+
+let private completed: Decoder<unit> =
+    Decode.field "status" Decode.string
+    |> Decode.andThen (fun status -> if status = "COMPARED" then Decode.succeed () else Decode.fail "Expecting a comparison of a completed game")
+
+let private comparison: Decoder<Actual> =
+    completed
+    |> Decode.andThen (fun () ->
+        // Nothing is computed inside the object builder: a field that fails to decode is null there, and working on it throws instead of refusing.
+        Decode.object (fun get ->
+            get.Required.At [ "game"; "id" ] Decode.int,
+            get.Required.Field "teams" (Decode.list got),
+            get.Required.Field "teams" (Decode.list (Decode.object (fun t -> t.Optional.At [ "run"; "venue"; "effect" ] stadium)))))
+    |> Decode.map (fun (gameId, teams, venues) ->
+        { GameId = string gameId
+          Teams = Map.ofList teams
+          StadiumRun = venues |> List.tryPick id })
+
 let private body: Decoder<GameMap> =
     Decode.object (fun get ->
         let deep =
@@ -84,13 +129,22 @@ let private body: Decoder<GameMap> =
           LeaguePass = get.Required.At [ "league"; "pass" ] (shares 6)
           LeagueRun = get.Required.At [ "league"; "run" ] (shares 3)
           DeepFrom = deep |> Option.bind (fun (yards, holds) -> if holds >= 0.99 then Some yards else None)
-          Teams = get.Required.Field "teams" sides })
+          Teams = get.Required.Field "teams" sides
+          Actual = get.Optional.Field "actual" comparison })
+
+/// A comparison of another game, or of other teams, is refused: its numbers would sit beside the wrong map.
+let private matched (m: GameMap) : Decoder<GameMap> =
+    match m.Actual with
+    | Some a when a.GameId <> m.GameId -> Decode.fail "Expecting the comparison of this game"
+    | Some a when (a.Teams |> Map.toList |> List.map fst) <> (m.Teams |> List.map (fun t -> t.Name) |> List.sort) -> Decode.fail "Expecting the comparison of this map's two teams"
+    | _ -> Decode.succeed m
 
 let private gameMap: Decoder<GameMap> =
     real
     |> Decode.andThen (fun () -> stated [ "zones"; "pass" ] passZones)
     |> Decode.andThen (fun () -> stated [ "zones"; "run" ] runZones)
     |> Decode.andThen (fun () -> body)
+    |> Decode.andThen matched
 
 /// One file as the run printed it.
 let decodeGame (text: string) : Result<GameMap, string> = Decode.fromString gameMap text
@@ -151,13 +205,42 @@ let headline (m: GameMap) (t: Team) : string =
 
 let playsLine (t: Team) : string = sprintf "%d passes and %d runs with a recorded zone." t.PassPlays t.RunPlays
 
-let key: string =
-    "Each big number is the share of that offense's passes, or of its runs. The small number is points above or below the college average: teal more often, amber less often."
+let gotLine (g: Got) : string = sprintf "In this game: %d passes and %d runs with a recorded zone." g.PassPlays g.RunPlays
+
+/// The line of a cell that says what the offense did in the game.
+let gotCell (share: float) : string = "game " + percent share
+
+let key (m: GameMap) : string =
+    let season =
+        "Each big number is the share of that offense's passes, or of its runs. The small number is points above or below the college average: teal more often, amber less often."
+    match m.Actual with
+    | None -> season
+    | Some _ -> season + " The line marked game is what the offense then did in this game."
+
+/// What this stadium's records do to run direction, in one sentence, when it is five points or more; otherwise nothing.
+let stadiumLine (run: float list) : string option =
+    let side, effect = List.zip [ "to the left"; "in the middle"; "to the right" ] run |> List.maxBy (fun (_, x) -> abs x)
+    if abs effect < 0.05 then None
+    else
+        Some(
+            sprintf "This stadium's records put about %.0f points %s of the runs %s than usual: the map takes that out, the game numbers do not."
+                (100.0 * abs effect)
+                (if effect > 0.0 then "more" else "fewer")
+                side
+        )
 
 let note (m: GameMap) : string =
     let depth =
         match m.DeepFrom with
         | Some yards -> sprintf "A deep pass is %d or more yards in the air." yards
         | None -> "The feed marks each pass short or deep; where it draws the line is not stated."
+    let played =
+        match m.Actual with
+        | None -> ""
+        | Some a ->
+            " One game is too few plays to judge the map."
+            + (a.StadiumRun |> Option.bind stadiumLine |> Option.map (fun said -> " " + said) |> Option.defaultValue "")
     depth
-    + " Shares are pulled toward the college average, because part of a season is a noisy sample, and run direction has the stadium's effect taken out. Left and right are from the offense's side (the usual convention, not confirmed for this feed). These are season tendencies before this game: opt-outs and new play callers are not reflected. Data provided by CollegeFootballData.com."
+    + " Shares are pulled toward the college average, because part of a season is a noisy sample, and run direction has the stadium's effect taken out. Left and right are from the offense's side (the usual convention, not confirmed for this feed). These are season tendencies before this game: opt-outs and new play callers are not reflected."
+    + played
+    + " Data provided by CollegeFootballData.com."

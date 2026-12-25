@@ -11,6 +11,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { join, extname, normalize, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { joinZoneMaps } from './build-site.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FIX = join(ROOT, 'test/fixtures')
@@ -2963,6 +2964,18 @@ const main = async () => {
       JSON.stringify(nm.leads) === JSON.stringify(['Runs middle 11.2 points less often; runs right 8.3 points more often than average.', 'Runs middle 3.2 points less often; short middle passes 2.3 points more often than average.'])
         && JSON.stringify(hi.leads) === JSON.stringify(['Runs left 3.0 points less often; short middle passes 2.9 points less often than average.', 'Short left passes 2.7 points less often; runs right 2.6 points more often than average.'])
         && nm.note.includes('A deep pass is 20 or more yards in the air.') && nm.note.endsWith('Data provided by CollegeFootballData.com.'), JSON.stringify({ nm: nm.leads, hi: hi.leads, note: nm.note }))
+    // Since 2026-12-25 both games are compared: each cell also says what the offense did. The expected lines are formatted here from the laboratory's result file.
+    const gotWant = id => { const r = JSON.parse(readFileSync(join(ROOT, 'site', 'cfb-actual', '2026-12-24.json'), 'utf8')).results.find(x => String(x.game.id) === id)
+      return teamsOf(id).map(({ t }) => { const g = r.teams.find(x => x.name === t.name); return { cells: [...[3, 4, 5, 0, 1, 2].map(i => g.pass.share[i]), ...g.run.share].map(s => `game ${(100 * s).toFixed(0)}%`), line: `In this game: ${g.pass.n} passes and ${g.run.n} runs with a recorded zone.` } }) }
+    const gotRead = (page, selector) => page.$eval(selector, d => ({ teams: [...d.querySelectorAll('.zm-team')].map(b => ({ cells: [...b.querySelectorAll('.zm-got')].map(e => e.textContent), line: b.querySelector('.zm-got-n')?.textContent ?? '' })),
+      key: d.querySelector('.zm-key')?.textContent ?? '', note: d.querySelector('.zm-note')?.textContent ?? '' }))
+    const gnm = await gotRead(P.page, `[data-zonemap="${NM}"]`), ghi = await gotRead(P.page, `[data-zonemap="${HI}"]`)
+    check('each cell of a compared game also says what the offense did: 36 game shares equal to the laboratory\'s result file, with that game\'s pass and run counts',
+      JSON.stringify(gnm.teams) === JSON.stringify(gotWant(NM)) && JSON.stringify(ghi.teams) === JSON.stringify(gotWant(HI)) && gnm.teams.flatMap(x => x.cells).length === 18 && ghi.teams.flatMap(x => x.cells).length === 18, JSON.stringify({ got: gnm.teams, want: gotWant(NM) }))
+    check('the key explains the game line, and each note says one game is too few plays and what that stadium\'s records do',
+      gnm.key.endsWith('The line marked game is what the offense then did in this game.')
+        && gnm.note.includes('One game is too few plays to judge the map. This stadium\'s records put about 14 points fewer of the runs in the middle than usual')
+        && ghi.note.includes('about 16 points more of the runs in the middle than usual') && gnm.note.endsWith('Data provided by CollegeFootballData.com.'), JSON.stringify({ key: gnm.key, nm: gnm.note, hi: ghi.note }))
     await P.page.click(`[data-zonemap="${NM}"] td[data-zone="run middle"]`)
     const after = await read(NM)
     check('opening asks the network for nothing, and a click inside the map neither turns the card over nor opens the Dossier',
@@ -2971,6 +2984,8 @@ const main = async () => {
       await P.page.setViewportSize({ width, height: 900 })
       const fit = await P.page.evaluate(() => ({ overflow: document.documentElement.scrollWidth - innerWidth, spill: [...document.querySelectorAll('.zm-grid')].map(t => Math.round(t.getBoundingClientRect().right - t.closest('.desk-card').getBoundingClientRect().right)) }))
       check(`at ${width} px with both maps open nothing scrolls sideways and every grid ends inside its card`, fit.overflow <= 0 && fit.spill.length === 4 && fit.spill.every(s => s <= 0), JSON.stringify(fit))
+      const lines = await P.page.$$eval('.zm-got', es => es.map(e => ({ text: e.textContent, wraps: e.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(e).fontSize) + 4, spills: e.scrollWidth - e.clientWidth })))
+      check(`at ${width} px every game line is on one line and inside its cell`, lines.length === 36 && lines.every(l => !l.wraps && l.spills <= 0), JSON.stringify({ n: lines.length, bad: lines.filter(l => l.wraps || l.spills > 0).slice(0, 4) }))
     }
     await P.page.close()
     for (const scheme of ['light', 'dark']) {
@@ -2990,6 +3005,35 @@ const main = async () => {
     const Q = await open(`/?date=2026-12-03`, { lens: 'board', contextBody: fx('context-2026-12-03-epl-subset.json'), clock: '2026-12-03T12:00:00Z' })
     check('a day with no college football game never asks for the map file', asked(Q) === 0 && Q.errors.length === 0, JSON.stringify({ asked: asked(Q), errors: Q.errors }))
     await Q.page.close()
+    const mapFiles = [NM, HI].map(id => ({ name: `${id}.json`, text: readFileSync(join(ROOT, 'site', 'cfb-map', `${id}.json`), 'utf8') }))
+    const resultFile = readFileSync(join(ROOT, 'site', 'cfb-actual', '2026-12-24.json'), 'utf8')
+    {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
+      await mockRelay(page, { contextBody: body })
+      await page.route('**/cfb-map.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: joinZoneMaps(mapFiles) }))
+      await page.clock.setFixedTime(new Date(BEFORE))
+      await page.goto(base + `/?date=${DAY24}&lens=board`, { waitUntil: 'networkidle' })
+      for (const s of await page.$$('.desk-card__zonemap-summary')) await s.click()
+      await page.waitForSelector(`[data-zonemap="${HI}"] .zm-note`, { timeout: 5000 }).catch(() => {})
+      const bare = await page.evaluate(() => ({ grids: document.querySelectorAll('.zm-grid').length, got: document.querySelectorAll('.zm-got, .zm-got-n').length, key: document.querySelector('.zm-key')?.textContent ?? '', note: document.querySelector('.zm-note')?.textContent ?? '' }))
+      check('a map with no comparison yet draws its grids with no game line, and says nothing about one', bare.grids === 4 && bare.got === 0 && !bare.key.includes('marked game') && !bare.note.includes('One game') && !bare.note.includes('stadium\'s records'), JSON.stringify(bare))
+      await page.close()
+    }
+    {
+      const refuses = (files, results) => { try { joinZoneMaps(files, results); return '' } catch (e) { return String(e.message) } }
+      const as = edit => [{ name: 'r.json', text: edit(resultFile) }]
+      const moved = mapFiles.map((f, i) => i === 0 ? { ...f, text: f.text.replace('"plays": 261', '"plays": 262') } : f)
+      const said = {
+        real: refuses(mapFiles, as(t => t)),
+        changedMap: refuses(moved, as(t => t)),
+        synthetic: refuses(mapFiles, as(t => t.replace('"synthetic": false', '"synthetic": true'))),
+        unfinished: refuses(mapFiles, as(t => t.replace('"status": "COMPARED"', '"status": "NOT-COMPLETED"'))),
+        noMap: refuses(mapFiles.slice(1), as(t => t)),
+        twice: refuses(mapFiles, [...as(t => t), ...as(t => t)]),
+      }
+      check('the build attaches a comparison only to the very map it was made against, and refuses a changed map, synthetic plays, an unfinished game, a game with no map, and two comparisons of one game',
+        moved[0].text !== mapFiles[0].text && said.real === '' && /different map/.test(said.changedMap) && /real plays/.test(said.synthetic) && /not COMPARED/.test(said.unfinished) && /no zone map/.test(said.noMap) && /two comparisons/.test(said.twice), JSON.stringify(said))
+    }
     {
       const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } })
       const errors = []; page.on('pageerror', e => errors.push(String(e)))
@@ -3019,6 +3063,8 @@ const main = async () => {
       first.open && /Wyoming/.test(first.title ?? '') && first.blocks === 1 && first.heading === 'Zone map' && first.folded === 0 && first.drawn === 2 && JSON.stringify(first.grids) === JSON.stringify(gridWant(NM)) && asked(D) === 1, JSON.stringify({ first, asked: asked(D) }))
     check('the Dossier map carries each offense\'s sentence and the credit',
       first.leads.length === 2 && first.leads[0] === 'Runs middle 11.2 points less often; runs right 8.3 points more often than average.' && first.note.endsWith('Data provided by CollegeFootballData.com.'), JSON.stringify({ leads: first.leads, note: first.note }))
+    const dg = await gotRead(D.page, '[data-testid="dossier-zonemap"]')
+    check('the Dossier map says what each offense did in the game too', JSON.stringify(dg.teams) === JSON.stringify(gotWant(NM)) && dg.note.includes('One game is too few plays'), JSON.stringify(dg.teams))
     const kept = await D.page.evaluate(() => {
       const d = document.getElementById('inspector-drawer'), before = d.querySelector('[data-testid="dossier-zonemap"]')
       before.querySelectorAll('.zm-grid')[1].scrollIntoView({ block: 'center' })

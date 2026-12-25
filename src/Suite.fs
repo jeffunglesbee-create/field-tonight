@@ -1,6 +1,7 @@
 module Suite
 
 open System
+open Thoth.Json
 open Desk
 
 // field-tonight's suite. Ported from field-laboratory's `Suite.fs` (the "Live sources" group, 18 rows) when this repository began: the
@@ -13215,7 +13216,7 @@ let private zoneMapRows () : Verify.Sealed list =
     let decoded (id: string) : CfbMap.GameMap =
         match CfbMap.decodeGame (Fixtures.zoneMap id) with
         | Ok m -> m
-        | Error _ -> { GameId = ""; LeaguePass = []; LeagueRun = []; DeepFrom = None; Teams = [] }
+        | Error _ -> { GameId = ""; LeaguePass = []; LeagueRun = []; DeepFrom = None; Teams = []; Actual = None }
     let team (id: string) (name: string) =
         match (decoded id).Teams |> List.tryFind (fun t -> t.Name = name) with
         | Some t -> t
@@ -13227,6 +13228,22 @@ let private zoneMapRows () : Verify.Sealed list =
     let refused (body: string) = match CfbMap.decodeGame body with Error _ -> true | Ok _ -> false
     let swapped (a: string) (b: string) (s: string) = s.Replace(a, "@@").Replace(b, a).Replace("@@", b)
     let maps = match CfbMap.decodeAll (joined [ nm, text; hawaii, Fixtures.zoneMap hawaii ]) with Ok m -> m | Error _ -> Map.empty
+    // The comparison of the two games, one result each, joined to its map as build-site joins them.
+    let results: string list =
+        match Decode.fromString (Decode.field "results" (Decode.list Decode.value)) (Fixtures.zoneActual ()) with
+        | Ok values -> values |> List.map (fun v -> Encode.toString 0 v)
+        | Error _ -> []
+    let result (i: int) = results |> List.tryItem i |> Option.defaultValue ""
+    let joinedTo (map: string) (actual: string) = map.TrimEnd().TrimEnd('}') + ", \"actual\": " + actual + " }"
+    let played (id: string) (i: int) : CfbMap.GameMap =
+        match CfbMap.decodeGame (joinedTo (Fixtures.zoneMap id) (result i)) with
+        | Ok m -> m
+        | Error _ -> decoded ""
+    let gameShares (id: string) (i: int) (name: string) =
+        match (played id i).Actual |> Option.bind (fun a -> Map.tryFind name a.Teams) with
+        | Some g -> (g.PassPlays, g.RunPlays), (g.Pass @ g.Run) |> List.map CfbMap.gotCell
+        | None -> (0, 0), []
+
     [ Verify.check "zone map, the two shipped files: each decodes under its own game id, the visitor first, a deep pass from 20 yards, with each offense's pass and run counts"
           (fun (cases: (string * string list * (int * int) list) list) ->
               cases |> List.forall (fun (id, names, plays) ->
@@ -13258,6 +13275,49 @@ let private zoneMapRows () : Verify.Sealed list =
           // nine tenths of a point moved from the middle run to the left one, then two points
           (match (decoded nm).LeagueRun with [ l; c; r ] -> [ l + 0.009; c - 0.009; r ] | other -> other)
           (match (decoded nm).LeagueRun with [ l; c; r ] -> [ l + 0.02; c - 0.02; r ] | other -> other)
+
+      Verify.check "zone map: the comparison puts each offense's shares from the game beside its map (short left, middle, right, deep left, middle, right, run left, middle, right), with that game's pass and run counts"
+          (fun (cases: (string * int * string * (int * int) * string list) list) ->
+              cases |> List.forall (fun (id, i, name, plays, want) -> gameShares id i name = (plays, want |> List.map (fun p -> "game " + p))))
+          [ (nm, 0, "Wyoming", (29, 28), [ "34%"; "21%"; "41%"; "3%"; "0%"; "0%"; "21%"; "64%"; "14%" ])
+            (nm, 0, "Tulane", (39, 27), [ "41%"; "21%"; "31%"; "0%"; "3%"; "5%"; "37%"; "41%"; "22%" ])
+            (hawaii, 1, "San Diego State", (24, 32), [ "21%"; "21%"; "33%"; "13%"; "0%"; "13%"; "6%"; "81%"; "13%" ])
+            (hawaii, 1, "UNLV", (28, 40), [ "14%"; "29%"; "32%"; "4%"; "14%"; "7%"; "3%"; "75%"; "23%" ]) ]
+          [ (nm, 0, "Wyoming", (261, 392), []) ]
+
+      Verify.check "zone map: the game's lines and sentences appear only when the game has been compared; the credit stays last either way"
+          (fun (withGame: CfbMap.GameMap, without: CfbMap.GameMap) ->
+              without.Actual = None
+              && not ((CfbMap.key without).Contains "marked game")
+              && not ((CfbMap.note without).Contains "One game")
+              && (CfbMap.key withGame).EndsWith "The line marked game is what the offense then did in this game."
+              && (CfbMap.note withGame).Contains " One game is too few plays to judge the map."
+              && (CfbMap.note withGame).EndsWith "Data provided by CollegeFootballData.com."
+              && (CfbMap.note without).EndsWith "Data provided by CollegeFootballData.com.")
+          (played nm 0, decoded nm)
+          (decoded nm, decoded nm)
+
+      Verify.check "zone map: the stadium sentence names the run direction its records move most, more or fewer, and says nothing under five points"
+          (fun (cases: (float list * string option) list) -> cases |> List.forall (fun (run, want) -> CfbMap.stadiumLine run = want))
+          [ ([ 0.0607; -0.1388; 0.078 ], Some "This stadium's records put about 14 points fewer of the runs in the middle than usual: the map takes that out, the game numbers do not.")
+            ([ -0.1021; 0.161; -0.0589 ], Some "This stadium's records put about 16 points more of the runs in the middle than usual: the map takes that out, the game numbers do not.")
+            ([ 0.09; -0.04; -0.05 ], Some "This stadium's records put about 9 points more of the runs to the left than usual: the map takes that out, the game numbers do not.")
+            ([ 0.03; -0.049; 0.019 ], None) ]
+          [ ([ 0.0607; -0.1388; 0.078 ], None) ]
+
+      Verify.check "zone map: each game's note carries its own stadium's sentence"
+          (fun (cases: (string * string) list) -> cases |> List.forall (fun (note, words) -> note.Contains words))
+          [ (CfbMap.note (played nm 0), "about 14 points fewer of the runs in the middle"); (CfbMap.note (played hawaii 1), "about 16 points more of the runs in the middle") ]
+          [ (CfbMap.note (played nm 0), "about 16 points more") ]
+
+      Verify.check "zone map: a comparison of another game, of other teams, of a game not completed, or with shares that are not one whole, is refused"
+          (fun (bodies: string list) -> bodies |> List.forall (fun b -> b <> joinedTo text (result 0) && refused b))
+          [ joinedTo text (result 1)
+            joinedTo text ((result 0).Replace("\"name\":\"Wyoming\"", "\"name\":\"Nevada\""))
+            joinedTo text ((result 0).Replace("\"id\":401874415", "\"id\":401874499"))
+            joinedTo text ((result 0).Replace("\"status\":\"COMPARED\"", "\"status\":\"NOT-COMPLETED\""))
+            joinedTo text ((result 0).Replace("0.3448275862068966", "0.4448275862068966")) ]
+          [ joinedTo text (result 0) ]
 
       Verify.check "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
           (fun (cases: (float * int * string) list) -> cases |> List.forall (fun (points, level, tint) -> CfbMap.level points = level && CfbMap.tint points = tint))

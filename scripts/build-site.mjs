@@ -45,7 +45,7 @@ export const headersFile = bundleName => `/app.*.js
 
 /** The zone maps (`[{ name, text }]`, one game each) as the one file the page reads, keyed by the game's id. A file whose name is not its game's id, or two files for one
  *  game, is refused: the page would show a map on the wrong card or silently drop one. Pure. */
-export const joinZoneMaps = files => {
+export const joinZoneMaps = (files, comparisons = []) => {
   const games = {}
   for (const { name, text } of files) {
     const map = JSON.parse(text)
@@ -53,6 +53,20 @@ export const joinZoneMaps = files => {
     if (name !== `${id}.json`) throw new Error(`zone map ${name} is for game ${id}`)
     if (id in games) throw new Error(`two zone maps for game ${id}`)
     games[id] = map
+  }
+  // What each team then did, beside its map (site/cfb-actual/*.json, as field-laboratory's runner printed it). A result is attached only to the exact map it was compared against.
+  for (const { name, text } of comparisons) {
+    const run = JSON.parse(text)
+    if (run?.meta?.synthetic !== false) throw new Error(`comparison ${name} is not stated to be of real plays`)
+    for (const result of run.results) {
+      const id = String(result?.game?.id)
+      if (result.status !== 'COMPARED') throw new Error(`comparison ${name}: game ${id} is ${result.status}, not COMPARED`)
+      const map = files.find(f => f.name === `${id}.json`)
+      if (map === undefined) throw new Error(`comparison ${name}: no zone map for game ${id}`)
+      if (createHash('sha256').update(map.text).digest('hex') !== result.mapSha256) throw new Error(`comparison ${name}: game ${id} was compared against a different map`)
+      if (games[id].actual !== undefined) throw new Error(`two comparisons for game ${id}`)
+      games[id].actual = result
+    }
   }
   return JSON.stringify({ games })
 }
@@ -75,9 +89,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(OUT, { recursive: true })
   await cp(`${ROOT}fonts`, `${OUT}/fonts`, { recursive: true })
 
-  const mapDir = `${ROOT}site/cfb-map`
-  const mapFiles = await Promise.all((await readdir(mapDir)).filter(f => f.endsWith('.json')).sort().map(async name => ({ name, text: await readFile(`${mapDir}/${name}`, 'utf8') })))
-  await writeFile(`${OUT}/cfb-map.json`, joinZoneMaps(mapFiles))
+  const jsonIn = async dir => Promise.all((await readdir(dir)).filter(f => f.endsWith('.json')).sort().map(async name => ({ name, text: await readFile(`${dir}/${name}`, 'utf8') })))
+  await writeFile(`${OUT}/cfb-map.json`, joinZoneMaps(await jsonIn(`${ROOT}site/cfb-map`), await jsonIn(`${ROOT}site/cfb-actual`)))
 
   // The saved picks (outbox/picks: recorded from the page by picks-record, reconstructed by picks-reconstruct), so the page can show a past day's picks from the SAME origin, no third party and no relay
   // route. Only the per-day JSON files (a few KB each); README.md and latest.json are not shipped. This is the one place the site ships anything out of outbox/ (owner, 2026-12-18: the picks are saved

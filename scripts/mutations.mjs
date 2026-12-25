@@ -11506,5 +11506,86 @@ export const MUTATIONS = [
   "replace": "    away, home\n",
   "caughtBy": "the home team first for soccer",
   "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-comparison-of-another-game",
+  "file": "src/CfbMap.fs",
+  "claim": "a comparison of another game is refused",
+  "find": "| Some a when a.GameId <> m.GameId ->",
+  "replace": "| Some a when false ->",
+  "caughtBy": "comparison of another game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-comparison-of-other-teams",
+  "file": "src/CfbMap.fs",
+  "claim": "a comparison naming other teams is refused",
+  "find": "<> (m.Teams |> List.map (fun t -> t.Name) |> List.sort) ->",
+  "replace": "<> (a.Teams |> Map.toList |> List.map fst) ->",
+  "caughtBy": "comparison of another game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-unfinished-comparison-accepted",
+  "file": "src/CfbMap.fs",
+  "claim": "only a completed game is shown",
+  "find": "if status = \"COMPARED\" then",
+  "replace": "if status <> \"\" then",
+  "caughtBy": "comparison of another game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-game-shares-need-not-be-one-whole",
+  "file": "src/CfbMap.fs",
+  "claim": "the game's shares must be parts of one whole",
+  "find": "Pass = get.Required.At [ \"pass\"; \"share\" ] (shares 6)\n          RunPlays = get.Required.At [ \"run\"; \"n\" ] plays",
+  "replace": "Pass = get.Required.At [ \"pass\"; \"share\" ] (Decode.list Decode.float)\n          RunPlays = get.Required.At [ \"run\"; \"n\" ] plays",
+  "caughtBy": "comparison of another game",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-stadium-takes-first-direction",
+  "file": "src/CfbMap.fs",
+  "claim": "the stadium sentence names the direction moved most",
+  "find": "|> List.maxBy (fun (_, x) -> abs x)",
+  "replace": "|> List.head",
+  "caughtBy": "stadium sentence names",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-stadium-more-and-fewer-swapped",
+  "file": "src/CfbMap.fs",
+  "claim": "more and fewer are said the right way round",
+  "find": "(if effect > 0.0 then \"more\" else \"fewer\")",
+  "replace": "(if effect > 0.0 then \"fewer\" else \"more\")",
+  "caughtBy": "stadium sentence names",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-stadium-says-small-effects",
+  "file": "src/CfbMap.fs",
+  "claim": "nothing is said under five points",
+  "find": "if abs effect < 0.05 then None",
+  "replace": "if abs effect < 0.0 then None",
+  "caughtBy": "stadium sentence names",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-stadium-not-read",
+  "file": "src/CfbMap.fs",
+  "claim": "each game's note carries its stadium's sentence",
+  "find": "StadiumRun = venues |> List.tryPick id })",
+  "replace": "StadiumRun = None })",
+  "caughtBy": "note carries its own stadium",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "zone-map-game-key-said-without-comparison",
+  "file": "src/CfbMap.fs",
+  "claim": "a map not compared says nothing about a game",
+  "find": "| None -> season\n    | Some _ ->",
+  "replace": "| None -> season + \" The line marked game is what the offense then did in this game.\"\n    | Some _ ->",
+  "caughtBy": "appear only when the game has been compared",
+  "origin": "field-tonight"
  }
 ]

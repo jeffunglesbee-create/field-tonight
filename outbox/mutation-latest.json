@@ -1,15 +1,292 @@
 {
-  "generated_at": "2026-12-25T05:26:55.600Z",
+  "generated_at": "2026-12-25T15:28:08.479Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1309
+    "CAUGHT": 1318
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1309 of 1309 mutations in the table",
+  "coverage": "checked 1318 of 1318 mutations in the table",
   "records": [
+    {
+      "id": "zone-map-tint-scale-changes",
+      "file": "src/CfbMap.fs",
+      "claim": "the tint scale is full from seven points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "zone-map-tint-colours-swapped",
+      "file": "src/CfbMap.fs",
+      "claim": "teal is more often and amber less often",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "zone-map-difference-reversed",
+      "file": "src/CfbMap.fs",
+      "claim": "the difference is the team less the college average",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: all 36 cells draw the share and the difference from the college average that the laboratory's page printed (short left, middle, right, deep left, middle, right, then run left, middle, right)",
+        "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "zone-map-sentence-takes-three",
+      "file": "src/CfbMap.fs",
+      "claim": "the sentence names the two biggest differences",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 59
+    },
+    {
+      "id": "zone-map-sentence-counts-small-ones",
+      "file": "src/CfbMap.fs",
+      "claim": "a difference under a point is not a difference worth saying",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: an offense within a point of the average everywhere is said to be, not given a difference"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "zone-map-synthetic-accepted",
+      "file": "src/CfbMap.fs",
+      "claim": "a map made from synthetic plays is never shown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "zone-map-shares-need-not-be-one-whole",
+      "file": "src/CfbMap.fs",
+      "claim": "the shares of a team are parts of one whole",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a comparison of another game, of other teams, of a game not completed, or with shares that are not one whole, is refused",
+        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "zone-map-zone-order-unchecked",
+      "file": "src/CfbMap.fs",
+      "claim": "a file that orders its zones differently is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "zone-map-home-side-drawn-first",
+      "file": "src/CfbMap.fs",
+      "claim": "the visitor is drawn first, as the card names them",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map, the two shipped files: each decodes under its own game id, the visitor first, a deep pass from 20 yards, with each offense's pass and run counts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 58
+    },
+    {
+      "id": "zone-map-filed-under-another-game",
+      "file": "src/CfbMap.fs",
+      "claim": "a map filed under another game id is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the shipped file is keyed by game id, and a map filed under another game's id is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "zone-map-on-any-sport",
+      "file": "src/CfbMap.fs",
+      "claim": "only a college football card gets a map",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: only a college football card with that ESPN event id gets a map"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "zone-map-depth-stated-regardless",
+      "file": "src/CfbMap.fs",
+      "claim": "the depth line is stated only when the data say it",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the depth line is stated only when the data say it (true of at least 99% of passes), and the note credits the source either way"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "zone-map-comparison-of-another-game",
+      "file": "src/CfbMap.fs",
+      "claim": "a comparison of another game is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a comparison of another game, of other teams, of a game not completed, or with shares that are not one whole, is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "zone-map-comparison-of-other-teams",
+      "file": "src/CfbMap.fs",
+      "claim": "a comparison naming other teams is refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a comparison of another game, of other teams, of a game not completed, or with shares that are not one whole, is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
+    {
+      "id": "zone-map-unfinished-comparison-accepted",
+      "file": "src/CfbMap.fs",
+      "claim": "only a completed game is shown",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a comparison of another game, of other teams, of a game not completed, or with shares that are not one whole, is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 57
+    },
+    {
+      "id": "zone-map-game-shares-need-not-be-one-whole",
+      "file": "src/CfbMap.fs",
+      "claim": "the game's shares must be parts of one whole",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: a comparison of another game, of other teams, of a game not completed, or with shares that are not one whole, is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "zone-map-stadium-takes-first-direction",
+      "file": "src/CfbMap.fs",
+      "claim": "the stadium sentence names the direction moved most",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the stadium sentence names the run direction its records move most, more or fewer, and says nothing under five points",
+        "zone map: each game's note carries its own stadium's sentence"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "zone-map-stadium-more-and-fewer-swapped",
+      "file": "src/CfbMap.fs",
+      "claim": "more and fewer are said the right way round",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the stadium sentence names the run direction its records move most, more or fewer, and says nothing under five points",
+        "zone map: each game's note carries its own stadium's sentence"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 53
+    },
+    {
+      "id": "zone-map-stadium-says-small-effects",
+      "file": "src/CfbMap.fs",
+      "claim": "nothing is said under five points",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the stadium sentence names the run direction its records move most, more or fewer, and says nothing under five points"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 54
+    },
+    {
+      "id": "zone-map-stadium-not-read",
+      "file": "src/CfbMap.fs",
+      "claim": "each game's note carries its stadium's sentence",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: each game's note carries its own stadium's sentence"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 55
+    },
+    {
+      "id": "zone-map-game-key-said-without-comparison",
+      "file": "src/CfbMap.fs",
+      "claim": "a map not compared says nothing about a game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "zone map: the game's lines and sentences appear only when the game has been compared; the credit stays last either way"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 56
+    },
     {
       "id": "status-started-row-still-reads-scheduled",
       "file": "src/Scoreboard.fs",
@@ -193,163 +470,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 73
-    },
-    {
-      "id": "zone-map-tint-scale-changes",
-      "file": "src/CfbMap.fs",
-      "claim": "the tint scale is full from seven points",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 80
-    },
-    {
-      "id": "zone-map-tint-colours-swapped",
-      "file": "src/CfbMap.fs",
-      "claim": "teal is more often and amber less often",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: the tint is the same scale in every game, none within a point, full from seven, teal for more and amber for less"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 81
-    },
-    {
-      "id": "zone-map-difference-reversed",
-      "file": "src/CfbMap.fs",
-      "claim": "the difference is the team less the college average",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: all 36 cells draw the share and the difference from the college average that the laboratory's page printed (short left, middle, right, deep left, middle, right, then run left, middle, right)",
-        "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "zone-map-sentence-takes-three",
-      "file": "src/CfbMap.fs",
-      "claim": "the sentence names the two biggest differences",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: each offense's sentence is its two biggest differences, as the laboratory's page said them"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 82
-    },
-    {
-      "id": "zone-map-sentence-counts-small-ones",
-      "file": "src/CfbMap.fs",
-      "claim": "a difference under a point is not a difference worth saying",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: an offense within a point of the average everywhere is said to be, not given a difference"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 82
-    },
-    {
-      "id": "zone-map-synthetic-accepted",
-      "file": "src/CfbMap.fs",
-      "claim": "a map made from synthetic plays is never shown",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "zone-map-shares-need-not-be-one-whole",
-      "file": "src/CfbMap.fs",
-      "claim": "the shares of a team are parts of one whole",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "zone-map-zone-order-unchecked",
-      "file": "src/CfbMap.fs",
-      "claim": "a file that orders its zones differently is refused",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: a file that is not what the page draws is refused (synthetic plays, another zone order, shares that are not one whole, too few zones, two home sides, a team with no plays)"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "zone-map-home-side-drawn-first",
-      "file": "src/CfbMap.fs",
-      "claim": "the visitor is drawn first, as the card names them",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map, the two shipped files: each decodes under its own game id, the visitor first, a deep pass from 20 yards, with each offense's pass and run counts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 79
-    },
-    {
-      "id": "zone-map-filed-under-another-game",
-      "file": "src/CfbMap.fs",
-      "claim": "a map filed under another game id is refused",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: the shipped file is keyed by game id, and a map filed under another game's id is refused"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "zone-map-on-any-sport",
-      "file": "src/CfbMap.fs",
-      "claim": "only a college football card gets a map",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: only a college football card with that ESPN event id gets a map"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 86
-    },
-    {
-      "id": "zone-map-depth-stated-regardless",
-      "file": "src/CfbMap.fs",
-      "claim": "the depth line is stated only when the data say it",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "zone map: the depth line is stated only when the data say it (true of at least 99% of passes), and the note credits the source either way"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 84
     },
     {
       "id": "db-brief-cut-again",
