@@ -21,13 +21,17 @@ type Venue =
 type TeamFigure =
     { Name: string
       Label: string option
-      Value: string }
+      Value: string
+      /// Baseball only: `batting`, `pitching` or `fielding`. A name repeats across them.
+      Group: string option
+      /// Baseball only: served after the basic figures, and hidden on the page until asked for.
+      Advanced: bool }
 
 type Side =
     { Name: string option
       Abbr: string option
       Score: int option
-      /// null before the start, and for a sport whose figures the relay does not serve (baseball).
+      /// null before the start.
       Statistics: TeamFigure list option }
 
 type Status =
@@ -114,7 +118,9 @@ let private teamFigureDecoder : Decoder<TeamFigure> =
     Decode.object (fun get ->
         { Name = get.Required.Field "name" Decode.string
           Label = get.Optional.Field "label" Decode.string
-          Value = get.Required.Field "value" Decode.string })
+          Value = get.Required.Field "value" Decode.string
+          Group = get.Optional.Field "group" Decode.string
+          Advanced = get.Optional.Field "advanced" Decode.bool |> Option.defaultValue false })
 
 let private sideDecoder : Decoder<Side> =
     Decode.object (fun get ->
@@ -218,12 +224,16 @@ type Feed =
 type FigureRow =
     { Label: string
       Home: string
-      Away: string }
+      Away: string
+      /// Baseball only, so the page can head each group; `Hits` alone does not say whose.
+      Group: string option }
 
 /// What the block draws. `None` from `shown` means there is nothing to draw.
 type Shown =
     { Lines: string list
       Figures: FigureRow list
+      /// Baseball's advanced figures: drawn closed, under their own heading.
+      Advanced: FigureRow list
       HomeName: string
       AwayName: string
       AsOf: string option }
@@ -281,22 +291,27 @@ let private liveLines (g: GioV1) : string list =
             | parts -> Some(String.concat " · " parts)
         List.choose id [ down; atBat; s.LastPlay |> Option.map (sprintf "Last play: %s") ]
 
-/// Each figure keyed by its name and how many times that name came before it: the NFL lists `interceptions` twice.
-let private keyed (figures: TeamFigure list) : ((string * int) * TeamFigure) list =
+/// Each figure keyed by its group, its name and how many times that pair came before it: the NFL lists `interceptions` twice, and baseball has `hits` under both batting and pitching.
+let private keyed (figures: TeamFigure list) : ((string option * string * int) * TeamFigure) list =
     figures
-    |> List.mapi (fun i f -> (f.Name, figures |> List.take i |> List.filter (fun p -> p.Name = f.Name) |> List.length), f)
+    |> List.mapi (fun i f -> (f.Group, f.Name, figures |> List.take i |> List.filter (fun p -> p.Group = f.Group && p.Name = f.Name) |> List.length), f)
 
 /// One row per figure, each side's value under that side. A figure one side lacks leaves that cell empty.
-let private figureRows (g: GioV1) : FigureRow list =
-    let home = keyed (defaultArg g.Home.Statistics [])
-    let away = keyed (defaultArg g.Away.Statistics [])
+let private figureRows (advanced: bool) (g: GioV1) : FigureRow list =
+    let tier (side: Side) = defaultArg side.Statistics [] |> List.filter (fun f -> f.Advanced = advanced) |> keyed
+    let home = tier g.Home
+    let away = tier g.Away
     let valueIn side key = side |> List.tryFind (fun (k, _) -> k = key) |> Option.map (fun (_, f: TeamFigure) -> f.Value) |> Option.defaultValue ""
     let onlyAway = away |> List.filter (fun (k, _) -> not (home |> List.exists (fun (h, _) -> h = k)))
     (home @ onlyAway)
     |> List.map (fun (key, f) ->
         { Label = defaultArg f.Label f.Name
           Home = valueIn home key
-          Away = valueIn away key })
+          Away = valueIn away key
+          Group = f.Group })
+    // a figure only the away side has (a ratio the other side had nothing to divide by) stays with its group
+    |> List.groupBy (fun r -> r.Group)
+    |> List.collect snd
 
 let private nameOf (fallback: string) (side: Side) : string =
     side.Name |> Option.orElse side.Abbr |> Option.defaultValue fallback
@@ -313,13 +328,15 @@ let shown (sport: Desk.Sport) (pageFinal: bool) (g: GioV1) : Shown option =
                 [ sprintf "Players on ESPN's injury list: %s %d, %s %d" (nameOf "Away" g.Away) n.Away (nameOf "Home" g.Home) n.Home ]
             | _ -> []
         let lines = live @ injuries
-        let figures = figureRows g
-        if List.isEmpty lines && List.isEmpty figures then
+        let figures = figureRows false g
+        let advanced = figureRows true g
+        if List.isEmpty lines && List.isEmpty figures && List.isEmpty advanced then
             None
         else
             Some
                 { Lines = lines
                   Figures = figures
+                  Advanced = advanced
                   HomeName = nameOf "Home" g.Home
                   AwayName = nameOf "Away" g.Away
                   AsOf =

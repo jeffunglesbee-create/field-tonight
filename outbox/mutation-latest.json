@@ -1,56 +1,15 @@
 {
-  "generated_at": "2026-12-24T20:02:25.894Z",
+  "generated_at": "2026-12-25T01:14:20.712Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1302
+    "CAUGHT": 1307
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1302 of 1302 mutations in the table",
+  "coverage": "checked 1307 of 1307 mutations in the table",
   "records": [
-    {
-      "id": "dossier-excerpt-capped",
-      "file": "src/DossierView.fs",
-      "claim": "the rail preview is not cut at 160 characters",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview keeps a first sentence longer than 160 characters whole"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 66
-    },
-    {
-      "id": "dossier-excerpt-naive-split",
-      "file": "src/DossierView.fs",
-      "claim": "an abbreviation does not end the preview",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 66
-    },
-    {
-      "id": "dossier-excerpt-whole-text",
-      "file": "src/DossierView.fs",
-      "claim": "the preview is the first sentence, not the whole brief",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
-        "the rail preview keeps a first sentence longer than 160 characters whole",
-        "the rail preview of a text with no sentence end is the whole text"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 69
-    },
     {
       "id": "status-started-row-still-reads-scheduled",
       "file": "src/Scoreboard.fs",
@@ -18299,6 +18258,47 @@
       "seconds": 67
     },
     {
+      "id": "dossier-excerpt-capped",
+      "file": "src/DossierView.fs",
+      "claim": "the rail preview is not cut at 160 characters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview keeps a first sentence longer than 160 characters whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "dossier-excerpt-naive-split",
+      "file": "src/DossierView.fs",
+      "claim": "an abbreviation does not end the preview",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "dossier-excerpt-whole-text",
+      "file": "src/DossierView.fs",
+      "claim": "the preview is the first sentence, not the whole brief",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
+        "the rail preview keeps a first sentence longer than 160 characters whole",
+        "the rail preview of a text with no sentence end is the whole text"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
       "id": "gio-id-required",
       "file": "src/Gio.fs",
       "claim": "a slate that gives no id does not lose the whole record",
@@ -18309,7 +18309,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 73
+      "seconds": 81
     },
     {
       "id": "gio-statistics-not-read",
@@ -18320,11 +18320,13 @@
       "failingRows": [
         "GIO reads the real NBA final: 25 team figures a side and ESPN's injury counts",
         "GIO keeps the record when the slate gave no id, sport, league or state, and still refuses another schema",
-        "the team box score pairs each side's own figure under its own team"
+        "the team box score pairs each side's own figure under its own team",
+        "GIO reads the real baseball final: 59 figures a side, 38 of them advanced, each with its group",
+        "a baseball block holds the 21 basic figures and the 38 advanced ones apart"
       ],
-      "failingCount": 3,
+      "failingCount": 7,
       "restoredClean": true,
-      "seconds": 69
+      "seconds": 86
     },
     {
       "id": "gio-injuries-not-read",
@@ -18338,7 +18340,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 71
+      "seconds": 86
     },
     {
       "id": "gio-halftime-down-shown",
@@ -18351,7 +18353,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 73
+      "seconds": 83
     },
     {
       "id": "gio-final-drawn-as-live",
@@ -18365,7 +18367,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 74
+      "seconds": 84
     },
     {
       "id": "gio-nfl-injury-count-doubled",
@@ -18379,7 +18381,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 73
+      "seconds": 85
     },
     {
       "id": "gio-soccer-asked",
@@ -18393,7 +18395,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 73
+      "seconds": 81
     },
     {
       "id": "gio-live-never-read-again",
@@ -18406,7 +18408,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 74
+      "seconds": 79
     },
     {
       "id": "gio-figure-sides-swapped",
@@ -18416,11 +18418,14 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "the team box score pairs each side's own figure under its own team",
-        "a figure ESPN lists twice makes two rows, each with its own values"
+        "a figure ESPN lists twice makes two rows, each with its own values",
+        "a baseball block holds the 21 basic figures and the 38 advanced ones apart",
+        "a figure one side lacks does not borrow the same name from another group (SIMULATED: the home batting runs removed)",
+        "a figure only one side has stays inside its group (SIMULATED: the home strikeouts per walk removed)"
       ],
-      "failingCount": 2,
+      "failingCount": 5,
       "restoredClean": true,
-      "seconds": 75
+      "seconds": 80
     },
     {
       "id": "gio-repeated-figure-collapsed",
@@ -18433,7 +18438,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 76
+      "seconds": 79
     },
     {
       "id": "gio-runners-list-reworded",
@@ -18446,7 +18451,11 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 75
+      "restoreAttempts": 2,
+      "restoreCrashes": [
+        "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
+      ],
+      "seconds": 113
     },
     {
       "id": "gio-read-time-dropped",
@@ -18459,7 +18468,82 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 71
+      "seconds": 77
+    },
+    {
+      "id": "gio-group-not-read",
+      "file": "src/Gio.fs",
+      "claim": "a baseball figure's group is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GIO reads the real baseball final: 59 figures a side, 38 of them advanced, each with its group",
+        "a baseball block holds the 21 basic figures and the 38 advanced ones apart",
+        "a figure one side lacks does not borrow the same name from another group (SIMULATED: the home batting runs removed)",
+        "a figure only one side has stays inside its group (SIMULATED: the home strikeouts per walk removed)"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "restoreAttempts": 2,
+      "restoreCrashes": [
+        "./build/fable_modules/Thoth.Json.10.5.1/Types.fs(33,1): (37,6) error FSHARP: internal error: Object reference not set to an instance of an object. (code 193) | ./build/fable_modules/Thoth.Json.10.5.1/Decode.fs(201,23): (201,67) error FSHARP: internal error: Object reference not set to an instance of"
+      ],
+      "seconds": 110
+    },
+    {
+      "id": "gio-advanced-not-read",
+      "file": "src/Gio.fs",
+      "claim": "the advanced mark is read",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GIO reads the real baseball final: 59 figures a side, 38 of them advanced, each with its group",
+        "a baseball block holds the 21 basic figures and the 38 advanced ones apart",
+        "a figure only one side has stays inside its group (SIMULATED: the home strikeouts per walk removed)"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 80
+    },
+    {
+      "id": "gio-figures-keyed-without-group",
+      "file": "src/Gio.fs",
+      "claim": "batting and pitching figures of one name stay apart",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a figure one side lacks does not borrow the same name from another group (SIMULATED: the home batting runs removed)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 83
+    },
+    {
+      "id": "gio-one-sided-figure-leaves-its-group",
+      "file": "src/Gio.fs",
+      "claim": "a figure only one side has stays inside its group",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a figure only one side has stays inside its group (SIMULATED: the home strikeouts per walk removed)"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 83
+    },
+    {
+      "id": "gio-advanced-shown-as-basic",
+      "file": "src/Gio.fs",
+      "claim": "the advanced figures are held apart from the basic ones",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a baseball block holds the 21 basic figures and the 38 advanced ones apart",
+        "a figure only one side has stays inside its group (SIMULATED: the home strikeouts per walk removed)"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 83
     }
   ]
 }

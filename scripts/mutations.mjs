@@ -11304,8 +11304,8 @@ export const MUTATIONS = [
    "id": "gio-figure-sides-swapped",
    "file": "src/Gio.fs",
    "claim": "each side's figure sits under its own team",
-   "find": "Home = valueIn home key\n          Away = valueIn away key })",
-   "replace": "Home = valueIn away key\n          Away = valueIn home key })",
+   "find": "Home = valueIn home key\n          Away = valueIn away key\n",
+   "replace": "Home = valueIn away key\n          Away = valueIn home key\n",
    "caughtBy": "the team box score pairs each side's own figure",
    "origin": "field-tonight"
  },
@@ -11313,8 +11313,8 @@ export const MUTATIONS = [
    "id": "gio-repeated-figure-collapsed",
    "file": "src/Gio.fs",
    "claim": "a figure name ESPN lists twice keeps both values",
-   "find": "|> List.mapi (fun i f -> (f.Name, figures |> List.take i |> List.filter (fun p -> p.Name = f.Name) |> List.length), f)",
-   "replace": "|> List.mapi (fun i f -> (f.Name, 0), f)",
+   "find": "|> List.mapi (fun i f -> (f.Group, f.Name, figures |> List.take i |> List.filter (fun p -> p.Group = f.Group && p.Name = f.Name) |> List.length), f)",
+   "replace": "|> List.mapi (fun i f -> (f.Group, f.Name, 0), f)",
    "caughtBy": "a figure ESPN lists twice makes two rows",
    "origin": "field-tonight"
  },
@@ -11442,6 +11442,51 @@ export const MUTATIONS = [
   "find": "if holds >= 0.99 then Some yards else None",
   "replace": "if holds >= 0.0 then Some yards else None",
   "caughtBy": "zone map: the depth line",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-group-not-read",
+  "file": "src/Gio.fs",
+  "claim": "a baseball figure's group is read",
+  "find": "Group = get.Optional.Field \"group\" Decode.string",
+  "replace": "Group = None",
+  "caughtBy": "GIO reads the real baseball final",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-advanced-not-read",
+  "file": "src/Gio.fs",
+  "claim": "the advanced mark is read",
+  "find": "Advanced = get.Optional.Field \"advanced\" Decode.bool |> Option.defaultValue false })",
+  "replace": "Advanced = false })",
+  "caughtBy": "GIO reads the real baseball final",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-figures-keyed-without-group",
+  "file": "src/Gio.fs",
+  "claim": "batting and pitching figures of one name stay apart",
+  "find": "List.filter (fun p -> p.Group = f.Group && p.Name = f.Name) |> List.length), f)",
+  "replace": "List.filter (fun p -> p.Name = f.Name) |> List.length), f)\n    |> List.map (fun ((_, name, nth), f) -> (None, name, nth), f)",
+  "caughtBy": "does not borrow the same name from another group",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-one-sided-figure-leaves-its-group",
+  "file": "src/Gio.fs",
+  "claim": "a figure only one side has stays inside its group",
+  "find": "    |> List.groupBy (fun r -> r.Group)\n    |> List.collect snd\n",
+  "replace": "",
+  "caughtBy": "stays inside its group",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-advanced-shown-as-basic",
+  "file": "src/Gio.fs",
+  "claim": "the advanced figures are held apart from the basic ones",
+  "find": "List.filter (fun f -> f.Advanced = advanced)",
+  "replace": "List.filter (fun _ -> not advanced)",
+  "caughtBy": "holds the 21 basic figures",
   "origin": "field-tonight"
  }
 ]

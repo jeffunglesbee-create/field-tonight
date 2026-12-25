@@ -90,7 +90,7 @@ const fx = name => readFileSync(join(FIX, name), 'utf8')
 // the vendor's rating rows in the relay's shape with INVENTED values on the measured key paths (scripts/make-synthetic-ratings-rows.mjs; test/fixtures/synthetic-ratings-rows.json says why they are not a capture)
 const SYN = JSON.parse(fx('synthetic-ratings-rows.json'))
 
-const GIO_BODIES = { '401910172': 'gio-nba-401910172-final.json', '401874413': 'gio-cfb-401874413-live.json' }
+const GIO_BODIES = { '401910172': 'gio-nba-401910172-final.json', '401874413': 'gio-cfb-401874413-live.json', '401908045': 'gio-mlb-401908045-final.json', '401908046': 'gio-mlb-401908045-final.json' }
 
 const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, gio = null, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
   let gioCount = 0
@@ -2887,7 +2887,44 @@ const main = async () => {
     const sc = await look(S)
     check('a soccer Dossier asks /v2/gio nothing and draws no block', sc.open && sc.title === null && sc.cannot === '' && gioAsked(S).length === 0, JSON.stringify({ sc, asked: gioAsked(S) }))
     await S.page.close()
-    console.log('GIO block coverage: 3 slate games (1 NBA final, 1 college football read in play, 1 soccer), 2 of the relay bodies of 2026-12-23/24; NHL, NFL, CBB, WNBA and MLB Dossiers are not opened here')
+    // Baseball: the basic figures in the block, the advanced ones behind a tap (owner 2026-12-24). The slate row is the real /context/date/2026-10-27 row; a second row is a SIMULATED copy of it under
+    // another event id, answered with the same body, so that "closed at first" can be read on a second game.
+    const MLBID = 'MLB_2026-10-27_e401908045', OTHER = 'MLB_2026-10-27_e401908046'
+    const two = (() => { const c = JSON.parse(fx('context-2026-10-27-mlb-subset.json')); c.games.regular.push({ ...c.games.regular[0], id: OTHER, espn_event_id: '401908046' }); return c })()
+    const lookBaseball = P => P.page.evaluate(() => {
+      const d = document.getElementById('inspector-drawer'); const b = d.querySelector('[data-testid="dossier-gio"]'); const a = b?.querySelector('[data-testid="dossier-gio-advanced"]')
+      const rowsOf = t => t ? [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)) : []
+      const cell = a?.querySelector('td')
+      return { basic: rowsOf(b?.querySelector(':scope > table')), advanced: rowsOf(a?.querySelector('table')), present: Boolean(a), open: Boolean(a?.open), seen: Boolean(cell?.checkVisibility()),
+        summary: [...(a?.querySelector('summary')?.children ?? [])].map(c => c.textContent) }
+    })
+    const tap = async P => { await P.page.evaluate(() => document.querySelector('[data-testid="dossier-gio-advanced"] > summary')?.click()); await P.page.waitForTimeout(300) }
+    const B = await openGio(`/?date=2026-10-27&game=${MLBID}`, { contextBody: two, gio: true, clock: '2026-10-28T06:00:00Z' })
+    const bb = await lookBaseball(B)
+    const mlb = JSON.parse(fx('gio-mlb-401908045-final.json'))
+    const pick = (side, group, name) => mlb.competitors[side].statistics.find(e => e.group === group && e.name === name).value
+    const rowOf = (rows, group, label) => { const at = rows.findIndex(r => r.length === 1 && r[0] === group); return rows.slice(at + 1).find(r => r[0] === label) }
+    check('MLB Dossier: the 21 basic figures under Batting, Pitching and Fielding, home column first; batting and pitching hits are their own rows',
+      bb.basic.length === 25 && JSON.stringify(bb.basic[0]) === JSON.stringify(['', 'Tampa Bay Rays', 'Milwaukee Brewers']) && JSON.stringify(bb.basic.filter(r => r.length === 1)) === JSON.stringify([['Batting'], ['Pitching'], ['Fielding']])
+        && JSON.stringify(rowOf(bb.basic, 'Batting', 'Hits')) === JSON.stringify(['Hits', pick('home', 'batting', 'hits'), pick('away', 'batting', 'hits')])
+        && JSON.stringify(rowOf(bb.basic, 'Pitching', 'Hits')) === JSON.stringify(['Hits', pick('home', 'pitching', 'hits'), pick('away', 'pitching', 'hits')]) && B.errors.length === 0, JSON.stringify({ count: bb.basic.length, head: bb.basic.slice(0, 4), errors: B.errors }))
+    check('MLB Dossier: the 38 advanced figures are there and closed, so none shows until asked',
+      bb.present && !bb.open && !bb.seen && JSON.stringify(bb.summary) === JSON.stringify(['Advanced figures', '38 figures']) && bb.advanced.filter(r => r.length === 3 && r[0] !== '').length === 38, JSON.stringify({ present: bb.present, open: bb.open, seen: bb.seen, summary: bb.summary, count: bb.advanced.length }))
+    await tap(B)
+    const opened = await lookBaseball(B)
+    await reopen(B, MLBID)
+    const redrawn = await lookBaseball(B)
+    check('MLB Dossier: a tap shows the advanced figures, and a redraw of the panel leaves them showing', opened.open && opened.seen && redrawn.open && redrawn.seen && B.errors.length === 0, JSON.stringify({ opened: [opened.open, opened.seen], redrawn: [redrawn.open, redrawn.seen] }))
+    await reopen(B, OTHER)
+    const other = await lookBaseball(B)
+    await reopen(B, MLBID)
+    const back = await lookBaseball(B)
+    check('MLB Dossier: another game starts closed, and the one that was opened is still open on the way back', other.present && !other.open && back.open, JSON.stringify({ other: [other.present, other.open], back: back.open }))
+    await tap(B); await reopen(B, MLBID)
+    const shut = await lookBaseball(B)
+    check('MLB Dossier: closed again by a tap, a redraw leaves it closed', shut.present && !shut.open, JSON.stringify([shut.present, shut.open]))
+    await B.page.close()
+    console.log('GIO block coverage: 5 slate games (1 NBA final, 1 college football read in play, 1 MLB final and a simulated second, 1 soccer), 3 relay bodies (2 deployed of 2026-12-23/24, 1 MLB made by the relay code run in Node); NHL, NFL, CBB and WNBA Dossiers are not opened here')
   }
 
   // AP. The college football zone maps (2026-12-24, owner: "add the two maps to field-tonight"). The slate is the two CFB rows of the relay's context for that day; the maps are the ones the site ships

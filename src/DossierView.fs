@@ -378,6 +378,36 @@ let private linescoresBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
         panel.appendChild block |> ignore
     | _ -> ()
 
+/// The game whose advanced figures were opened. The panel is rebuilt on every redraw (a live game's is redrawn each time it is read), and a redraw must not close them.
+let mutable private advancedOpenFor : string option = None
+
+/// The team box score: home column first. A sport whose figures come in groups gets a row naming each group above its figures.
+let private figureTable (homeName: string) (awayName: string) (rows: Gio.FigureRow list) =
+    let table = el "table" "dossier__splits-table" ""
+    let head = el "tr" "" ""
+    head.appendChild (el "th" "" "") |> ignore
+    head.appendChild (el "th" "" homeName) |> ignore
+    head.appendChild (el "th" "" awayName) |> ignore
+    table.appendChild head |> ignore
+    let mutable group : string option = None
+    for row in rows do
+        if row.Group <> group then
+            group <- row.Group
+            match row.Group with
+            | Some name ->
+                let sub = el "tr" "dossier__sub" ""
+                let cell = el "th" "" (name.Substring(0, 1).ToUpperInvariant() + name.Substring(1))
+                cell.setAttribute ("colspan", "3")
+                sub.appendChild cell |> ignore
+                table.appendChild sub |> ignore
+            | None -> ()
+        let tr = el "tr" "" ""
+        tr.appendChild (el "th" "" row.Label) |> ignore
+        tr.appendChild (el "td" "" row.Home) |> ignore
+        tr.appendChild (el "td" "" row.Away) |> ignore
+        table.appendChild tr |> ignore
+    table
+
 /// The one block read from `/v2/gio`: what the page does not already show (`Gio.shown`). Nothing while pending or with nothing to add; a failed read is named.
 let private gioBlock (panel: HTMLElement) (g: Game) (state: GameState) (feed: Gio.Feed) =
     match feed with
@@ -391,19 +421,21 @@ let private gioBlock (panel: HTMLElement) (g: Game) (state: GameState) (feed: Gi
             for line in shown.Lines do
                 block.appendChild (el "p" "dossier__line" line) |> ignore
             if not (List.isEmpty shown.Figures) then
-                let table = el "table" "dossier__splits-table" ""
-                let head = el "tr" "" ""
-                head.appendChild (el "th" "" "") |> ignore
-                head.appendChild (el "th" "" shown.HomeName) |> ignore
-                head.appendChild (el "th" "" shown.AwayName) |> ignore
-                table.appendChild head |> ignore
-                for row in shown.Figures do
-                    let tr = el "tr" "" ""
-                    tr.appendChild (el "th" "" row.Label) |> ignore
-                    tr.appendChild (el "td" "" row.Home) |> ignore
-                    tr.appendChild (el "td" "" row.Away) |> ignore
-                    table.appendChild tr |> ignore
-                block.appendChild table |> ignore
+                block.appendChild (figureTable shown.HomeName shown.AwayName shown.Figures) |> ignore
+            if not (List.isEmpty shown.Advanced) then
+                // closed until the viewer asks (owner 2026-12-24: advanced metrics available but hidden at first)
+                let details = el "details" "dossier__file" ""
+                details.setAttribute ("data-testid", "dossier-gio-advanced")
+                if advancedOpenFor = Some g.Id then details.setAttribute ("open", "")
+                let summary = el "summary" "" ""
+                summary.appendChild (el "span" "dossier__file-title" "Advanced figures") |> ignore
+                summary.appendChild (el "span" "dossier__count" (sprintf "%d figures" (List.length shown.Advanced))) |> ignore
+                details.appendChild summary |> ignore
+                details.appendChild (figureTable shown.HomeName shown.AwayName shown.Advanced) |> ignore
+                details.addEventListener ("toggle", fun _ ->
+                    if details.hasAttribute "open" then advancedOpenFor <- Some g.Id
+                    elif advancedOpenFor = Some g.Id then advancedOpenFor <- None)
+                block.appendChild details |> ignore
             let readAt = shown.AsOf |> Option.map (sprintf " · as of %s") |> Option.defaultValue ""
             block.appendChild (el "p" "dossier__line dossier__source" ("Source: ESPN, through the FIELD relay" + readAt)) |> ignore
             panel.appendChild block |> ignore

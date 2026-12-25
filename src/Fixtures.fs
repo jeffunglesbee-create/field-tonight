@@ -45,6 +45,7 @@ let paths =
       "fixtures/gio-nba-401910172-final.json"
       "fixtures/gio-cfb-401874413-live.json"
       "fixtures/gio-nhl-2026020590-final.json"
+      "fixtures/gio-mlb-401908045-final.json"
       "fixtures/standings-nba-2026-11-30.json"
       "fixtures/standings-nhl-2026-11-30.json"
       "fixtures/nhl-team-summary-2026-11-30.json"
@@ -288,6 +289,9 @@ let nbaLeadersCareer () : string = read "fixtures/nba-stats-leaders-career-20261
 /// `GET /v2/gio` as the deployed relay served it on 2026-12-24: an NBA final (Pistons at Hawks) and an NHL final (nhl:2026020590), both read that day.
 let gioNbaFinal () : string = read "fixtures/gio-nba-401910172-final.json"
 let gioNhlFinal () : string = read "fixtures/gio-nhl-2026020590-final.json"
+/// A baseball final (Brewers at Rays, 2026-10-27) with the basic and advanced team figures. NOT a deployed body: the relay's own Worker (commit 57635da61) run in Node
+/// on 2026-12-24 against ESPN's real documents, with no archive bound.
+let gioMlbFinal () : string = read "fixtures/gio-mlb-401908045-final.json"
 /// A college football game read in play on 2026-12-23 (UTSA at Air Force, end of the third quarter), before the relay served team figures: it carries none.
 let gioCfbLive () : string = read "fixtures/gio-cfb-401874413-live.json"
 

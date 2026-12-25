@@ -13023,7 +13023,12 @@ let private gioBlockRows () : Verify.Sealed list =
     let cfb () = read (Fixtures.gioCfbLive ())
     let linesOf (sport: Sport) (pageFinal: bool) (g: Gio.GioV1) =
         Gio.shown sport pageFinal g |> Option.map (fun s -> s.Lines) |> Option.defaultValue []
-    let figure (label: string) (home: string) (away: string) : Gio.FigureRow = { Label = label; Home = home; Away = away }
+    let figure (label: string) (home: string) (away: string) : Gio.FigureRow = { Label = label; Home = home; Away = away; Group = None }
+    let mlb () = read (Fixtures.gioMlbFinal ())
+    let strip (names: string list) (side: Gio.Side) =
+        { side with Statistics = side.Statistics |> Option.map (List.filter (fun f -> not (List.contains (defaultArg f.Group "" + "." + f.Name) names))) }
+    let valueOf (side: Gio.Side) (group: string) (name: string) =
+        side.Statistics.Value |> List.find (fun f -> f.Group = Some group && f.Name = name) |> fun f -> f.Value
     let halftime () = read ((Fixtures.gioCfbLive ()).Replace("\"detail\":\"In Progress\"", "\"detail\":\"Halftime\""))
     let baseball (g: Gio.GioV1) =
         { g with
@@ -13032,7 +13037,7 @@ let private gioBlockRows () : Verify.Sealed list =
                     { DownDistanceText = None; Outs = Some 1; Balls = Some 2; Strikes = Some 1
                       OnFirst = Some true; OnSecond = Some false; OnThird = Some true; LastPlay = None } }
     let repeated (g: Gio.GioV1) =
-        let fig (v: string) : Gio.TeamFigure = { Name = "interceptions"; Label = None; Value = v }
+        let fig (v: string) : Gio.TeamFigure = { Name = "interceptions"; Label = None; Value = v; Group = None; Advanced = false }
         { g with
             Away = { g.Away with Statistics = Some [ fig "1"; fig "2" ] }
             Home = { g.Home with Statistics = Some [ fig "3"; fig "4" ] }
@@ -13113,6 +13118,54 @@ let private gioBlockRows () : Verify.Sealed list =
               | Some s -> s.Figures = [ figure "interceptions" "3" "1"; figure "interceptions" "4" "2" ]
               | None -> false)
           (repeated (nba ()))
+          (nba ())
+      Verify.check "GIO reads the real baseball final: 59 figures a side, 38 of them advanced, each with its group"
+          (fun (g: Gio.GioV1) ->
+              [ g.Home; g.Away ]
+              |> List.forall (fun side ->
+                  match side.Statistics with
+                  | Some figures ->
+                      figures.Length = 59
+                      && (figures |> List.filter (fun f -> f.Advanced)).Length = 38
+                      && (figures |> List.map (fun f -> f.Group) |> List.distinct) = [ Some "batting"; Some "pitching"; Some "fielding" ]
+                  | None -> false))
+          (mlb ())
+          (nba ())
+      Verify.check "a baseball block holds the 21 basic figures and the 38 advanced ones apart"
+          (fun (g: Gio.GioV1) ->
+              match Gio.shown Sport.MLB true g with
+              | Some s ->
+                  s.Figures.Length = 21 && s.Advanced.Length = 38
+                  && s.Figures.Head = { Label = "At Bats"; Home = valueOf g.Home "batting" "atBats"; Away = valueOf g.Away "batting" "atBats"; Group = Some "batting" }
+                  && (s.Advanced |> List.exists (fun r -> r.Label = "Earned Run Average" && r.Group = Some "pitching"))
+                  && not (s.Figures |> List.exists (fun r -> r.Label = "Earned Run Average"))
+              | None -> false)
+          (mlb ())
+          (nba ())
+      Verify.check "a figure one side lacks does not borrow the same name from another group (SIMULATED: the home batting runs removed)"
+          (fun (g: Gio.GioV1) ->
+              let cut = { g with Home = strip [ "batting.runs" ] g.Home }
+              match Gio.shown Sport.MLB true cut with
+              | Some s ->
+                  let runs group = s.Figures |> List.filter (fun r -> r.Label = "Runs" && r.Group = Some group)
+                  // expected from the UNEDITED body, so one with the two sides exchanged cannot pass
+                  let n = mlb ()
+                  runs "batting" = [ { Label = "Runs"; Home = ""; Away = valueOf n.Away "batting" "runs"; Group = Some "batting" } ]
+                  && runs "pitching" = [ { Label = "Runs"; Home = valueOf n.Home "pitching" "runs"; Away = valueOf n.Away "pitching" "runs"; Group = Some "pitching" } ]
+                  && valueOf n.Home "batting" "runs" <> valueOf n.Away "batting" "runs"
+              | None -> false)
+          (mlb ())
+          (let g = mlb () in { g with Home = { g.Home with Statistics = g.Away.Statistics }; Away = { g.Away with Statistics = g.Home.Statistics } })
+      Verify.check "a figure only one side has stays inside its group (SIMULATED: the home strikeouts per walk removed)"
+          (fun (g: Gio.GioV1) ->
+              match Gio.shown Sport.MLB true { g with Home = strip [ "pitching.strikeoutToWalkRatio" ] g.Home } with
+              | Some s ->
+                  s.Advanced.Length = 38
+                  && (s.Advanced |> List.map (fun r -> r.Group) |> List.fold (fun acc x -> if List.tryHead acc = Some x then acc else x :: acc) [] |> List.rev)
+                     = [ Some "batting"; Some "pitching"; Some "fielding" ]
+                  && (s.Advanced |> List.exists (fun r -> r.Label = "Strikeout To Walk Ratio" && r.Home = "" && r.Away <> ""))
+              | None -> false)
+          (mlb ())
           (nba ())
       Verify.check "the injury count shows for the NBA and the NHL and never for the NFL, whose players the page lists"
           (fun (sport: Sport) ->
