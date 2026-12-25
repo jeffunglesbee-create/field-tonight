@@ -36,3 +36,7 @@ A first attempt at these three passed 435 of 435 each and meant nothing: the cop
 
 - No deployed baseball body exists until the relay change is deployed. The page shows nothing for baseball figures before then.
 - No MLB game in play has been read. It is the off-season.
+
+## Deployed and read, 2026-12-25
+
+The site served `72defa3` (deploy run 51709559811) before the relay was deployed. After it, on the public site, World Series Game 4 (401908045): 21 basic and 38 advanced figures, each equal to the relay's, advanced closed until tapped, no page error; probe run 51716053557 PASS. Home is the first column here, as before.
