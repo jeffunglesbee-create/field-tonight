@@ -216,14 +216,16 @@ let private splitsBlock (panel: HTMLElement) (g: Game) (title: string) (testId: 
         let table = el "table" "dossier__splits-table" ""
         let head = el "tr" "" ""
         head.appendChild (el "th" "" "") |> ignore
-        head.appendChild (el "th" "" g.Home) |> ignore
-        head.appendChild (el "th" "" g.Away) |> ignore
+        let first, second = Dossier.listed g.Sport g.Home g.Away
+        head.appendChild (el "th" "" first) |> ignore
+        head.appendChild (el "th" "" second) |> ignore
         table.appendChild head |> ignore
         for r in rows do
             let tr = el "tr" "" ""
             tr.appendChild (el "th" "" r.Label) |> ignore
-            tr.appendChild (el "td" "" r.Home) |> ignore
-            tr.appendChild (el "td" "" r.Away) |> ignore
+            let a, b = Dossier.listed g.Sport r.Home r.Away
+            tr.appendChild (el "td" "" a) |> ignore
+            tr.appendChild (el "td" "" b) |> ignore
             table.appendChild tr |> ignore
         block.appendChild table |> ignore
         block.appendChild (el "p" "dossier__line dossier__source" ("Source: " + source)) |> ignore
@@ -262,8 +264,9 @@ let private ratingsBlock (panel: HTMLElement) (g: Game) (title: string) (testId:
             let table = el "table" "dossier__splits-table dossier__ratings-table" ""
             let head = el "tr" "" ""
             head.appendChild (el "th" "" "") |> ignore
-            head.appendChild (el "th" "" g.Home) |> ignore
-            head.appendChild (el "th" "" g.Away) |> ignore
+            let first, second = Dossier.listed g.Sport g.Home g.Away
+            head.appendChild (el "th" "" first) |> ignore
+            head.appendChild (el "th" "" second) |> ignore
             table.appendChild head |> ignore
             for sec in f.Sections do
                 if sec.Heading <> "" then
@@ -278,8 +281,9 @@ let private ratingsBlock (panel: HTMLElement) (g: Game) (title: string) (testId:
                     let label = el "th" "" r.Label
                     label.setAttribute ("title", r.Path)
                     tr.appendChild label |> ignore
-                    tr.appendChild (el "td" "" r.Home) |> ignore
-                    tr.appendChild (el "td" "" r.Away) |> ignore
+                    let a, b = Dossier.listed g.Sport r.Home r.Away
+                    tr.appendChild (el "td" "" a) |> ignore
+                    tr.appendChild (el "td" "" b) |> ignore
                     table.appendChild tr |> ignore
             if count > 0 then details.appendChild table |> ignore
             block.appendChild details |> ignore
@@ -371,8 +375,9 @@ let private linescoresBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
                 tr.appendChild (el "td" "" v) |> ignore
             tr.appendChild (el "td" "" (sumVals vals)) |> ignore
             table.appendChild tr |> ignore
-        addRow g.Away ls.Away
-        addRow g.Home ls.Home
+        let (firstName, firstScores), (secondName, secondScores) = Dossier.listed g.Sport (g.Home, ls.Home) (g.Away, ls.Away)
+        addRow firstName firstScores
+        addRow secondName secondScores
         block.appendChild table |> ignore
         block.appendChild (el "p" "dossier__line dossier__source" "Source: ESPN") |> ignore
         panel.appendChild block |> ignore
@@ -381,13 +386,14 @@ let private linescoresBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
 /// The game whose advanced figures were opened. The panel is rebuilt on every redraw (a live game's is redrawn each time it is read), and a redraw must not close them.
 let mutable private advancedOpenFor : string option = None
 
-/// The team box score: home column first. A sport whose figures come in groups gets a row naming each group above its figures.
-let private figureTable (homeName: string) (awayName: string) (rows: Gio.FigureRow list) =
+/// The team box score, in the Dossier's order (`Dossier.listed`). A sport whose figures come in groups gets a row naming each group above its figures.
+let private figureTable (sport: Sport) (homeName: string) (awayName: string) (rows: Gio.FigureRow list) =
     let table = el "table" "dossier__splits-table" ""
     let head = el "tr" "" ""
     head.appendChild (el "th" "" "") |> ignore
-    head.appendChild (el "th" "" homeName) |> ignore
-    head.appendChild (el "th" "" awayName) |> ignore
+    let first, second = Dossier.listed sport homeName awayName
+    head.appendChild (el "th" "" first) |> ignore
+    head.appendChild (el "th" "" second) |> ignore
     table.appendChild head |> ignore
     let mutable group : string option = None
     for row in rows do
@@ -403,8 +409,9 @@ let private figureTable (homeName: string) (awayName: string) (rows: Gio.FigureR
             | None -> ()
         let tr = el "tr" "" ""
         tr.appendChild (el "th" "" row.Label) |> ignore
-        tr.appendChild (el "td" "" row.Home) |> ignore
-        tr.appendChild (el "td" "" row.Away) |> ignore
+        let a, b = Dossier.listed sport row.Home row.Away
+        tr.appendChild (el "td" "" a) |> ignore
+        tr.appendChild (el "td" "" b) |> ignore
         table.appendChild tr |> ignore
     table
 
@@ -421,7 +428,7 @@ let private gioBlock (panel: HTMLElement) (g: Game) (state: GameState) (feed: Gi
             for line in shown.Lines do
                 block.appendChild (el "p" "dossier__line" line) |> ignore
             if not (List.isEmpty shown.Figures) then
-                block.appendChild (figureTable shown.HomeName shown.AwayName shown.Figures) |> ignore
+                block.appendChild (figureTable g.Sport shown.HomeName shown.AwayName shown.Figures) |> ignore
             if not (List.isEmpty shown.Advanced) then
                 // closed until the viewer asks (owner 2026-12-24: advanced metrics available but hidden at first)
                 let details = el "details" "dossier__file" ""
@@ -431,7 +438,7 @@ let private gioBlock (panel: HTMLElement) (g: Game) (state: GameState) (feed: Gi
                 summary.appendChild (el "span" "dossier__file-title" "Advanced figures") |> ignore
                 summary.appendChild (el "span" "dossier__count" (sprintf "%d figures" (List.length shown.Advanced))) |> ignore
                 details.appendChild summary |> ignore
-                details.appendChild (figureTable shown.HomeName shown.AwayName shown.Advanced) |> ignore
+                details.appendChild (figureTable g.Sport shown.HomeName shown.AwayName shown.Advanced) |> ignore
                 details.addEventListener ("toggle", fun _ ->
                     if details.hasAttribute "open" then advancedOpenFor <- Some g.Id
                     elif advancedOpenFor = Some g.Id then advancedOpenFor <- None)
@@ -463,8 +470,9 @@ let private boxLeadersBlock (panel: HTMLElement) (g: Game) (summary: EspnSummary
             for p in players do
                 list.appendChild (el "li" "" (formatPlayerLine p)) |> ignore
             block.appendChild list |> ignore
-        addTeam g.Away bl.Away
-        addTeam g.Home bl.Home
+        let (firstName, firstPlayers), (secondName, secondPlayers) = Dossier.listed g.Sport (g.Home, bl.Home) (g.Away, bl.Away)
+        addTeam firstName firstPlayers
+        addTeam secondName secondPlayers
         block.appendChild (el "p" "dossier__line dossier__source" "Source: ESPN") |> ignore
         panel.appendChild block |> ignore
     | _ -> ()

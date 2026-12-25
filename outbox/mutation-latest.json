@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-25T01:14:20.712Z",
+  "generated_at": "2026-12-25T05:26:55.600Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1307
+    "CAUGHT": 1309
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1307 of 1307 mutations in the table",
+  "coverage": "checked 1309 of 1309 mutations in the table",
   "records": [
     {
       "id": "status-started-row-still-reads-scheduled",
@@ -7915,114 +7915,6 @@
       "seconds": 37
     },
     {
-      "id": "tonight-dossier-market-tab-always",
-      "file": "src/Dossier.fs",
-      "claim": "Market & Model is offered only when there is something to show",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tabsFor: a game with everything offers all four tabs, in order",
-        "Dossier.tabsFor: Market & Model is offered only when there is a price or a forecast",
-        "Dossier.tabsFor: Overview and Provenance & Share are always there, even for a game with nothing else"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-dossier-lineups-needs-both",
-      "file": "src/Dossier.fs",
-      "claim": "Lineups & Venue needs a lineup OR a venue",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tabsFor: Lineups & Venue is hidden only when a game has NEITHER a lineup nor a venue",
-        "Dossier.tabsFor: a lineup alone is enough for the tab"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 60
-    },
-    {
-      "id": "tonight-dossier-lineups-ignores-lineup",
-      "file": "src/Dossier.fs",
-      "claim": "a lineup alone is enough",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tabsFor: a lineup alone is enough for the tab"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 62
-    },
-    {
-      "id": "tonight-dossier-step-no-wrap",
-      "file": "src/Dossier.fs",
-      "claim": "Prev and Next wrap",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.step: Next from the last game wraps to the first, Prev from the first wraps to the last",
-        "Dossier.step: Prev from the first game wraps to the last"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-dossier-position-zero-based",
-      "file": "src/Dossier.fs",
-      "claim": "the position counts from one",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.positionText counts from one"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 47
-    },
-    {
-      "id": "tonight-dossier-close-keeps-game",
-      "file": "src/Dossier.fs",
-      "claim": "closing clears ?game=",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.closedSearch removes ?game= and nothing else"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 49
-    },
-    {
-      "id": "tonight-dossier-deeplink-keeps-lens",
-      "file": "src/Dossier.fs",
-      "claim": "the deep link is the date and the game",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.deepLinkSearch is the slate's date and the game, nothing else"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 48
-    },
-    {
-      "id": "tonight-dossier-sealed-note-drops-final",
-      "file": "src/Dossier.fs",
-      "claim": "the sealed note names when the debrief opens",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.sealedNote says the debrief is sealed until the game is final"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 56
-    },
-    {
       "id": "tonight-tables-ucl-cut-moved",
       "file": "src/Tables.fs",
       "claim": "the UEFA lines are after 8, 16 and 24, where the feed's own notes change (re-anchored 2026-12-05 for the owner ruling \"Zones from the feed\"; it moved the hard-coded 8 and 24, it now moves the lines the feed's notes drew)",
@@ -8627,75 +8519,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 57
-    },
-    {
-      "id": "tonight-dossier-tap-at-1024-opens",
-      "file": "src/Dossier.fs",
-      "claim": "a tap opens the Dossier at 1024 px too",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 62
-    },
-    {
-      "id": "tonight-dossier-tap-ignores-interactive",
-      "file": "src/Dossier.fs",
-      "claim": "a tap on a button also opens the Dossier",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tapOpens: a tap on a link, button, disclosure or field keeps its own job"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 41
-    },
-    {
-      "id": "tonight-dossier-tap-ignores-selection",
-      "file": "src/Dossier.fs",
-      "claim": "a tap that ends a selection opens the Dossier",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tapOpens: a tap that ends a text selection does not open it"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 62
-    },
-    {
-      "id": "tonight-dossier-tap-never-narrow",
-      "file": "src/Dossier.fs",
-      "claim": "a tap never opens it on a narrow screen",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier",
-        "Dossier.tapOpens: at 1024 px and above the Inspect button is the way in, not the card",
-        "Dossier.tapOpens: a tap on a link, button, disclosure or field keeps its own job",
-        "Dossier.tapOpens: a tap that ends a text selection does not open it"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 61
-    },
-    {
-      "id": "tonight-dossier-tap-threshold-1280",
-      "file": "src/Dossier.fs",
-      "claim": "the tap threshold is 1280",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier",
-        "Dossier.TAP_OPENS_BELOW_PX is the owner's 1024"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 50
     },
     {
       "id": "tonight-calendar-slate-counts-skipped-as-written",
@@ -11119,19 +10942,6 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 50
-    },
-    {
-      "id": "tonight-nfl-inj-facts-availability-ignored",
-      "file": "src/Dossier.fs",
-      "claim": "an availability report does not give a game the Lineups & Venue tab",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "an availability report alone gives a game the Lineups & Venue tab, and without one (and no lineup or venue) the tab is not offered"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 56
     },
     {
       "id": "tonight-nfl-std-count-not-checked",
@@ -18258,47 +18068,6 @@
       "seconds": 67
     },
     {
-      "id": "dossier-excerpt-capped",
-      "file": "src/DossierView.fs",
-      "claim": "the rail preview is not cut at 160 characters",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview keeps a first sentence longer than 160 characters whole"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 76
-    },
-    {
-      "id": "dossier-excerpt-naive-split",
-      "file": "src/DossierView.fs",
-      "claim": "an abbreviation does not end the preview",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 78
-    },
-    {
-      "id": "dossier-excerpt-whole-text",
-      "file": "src/DossierView.fs",
-      "claim": "the preview is the first sentence, not the whole brief",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
-        "the rail preview keeps a first sentence longer than 160 characters whole",
-        "the rail preview of a text with no sentence end is the whole text"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 80
-    },
-    {
       "id": "gio-id-required",
       "file": "src/Gio.fs",
       "claim": "a slate that gives no id does not lose the whole record",
@@ -18544,6 +18313,267 @@
       "failingCount": 2,
       "restoredClean": true,
       "seconds": 83
+    },
+    {
+      "id": "tonight-dossier-market-tab-always",
+      "file": "src/Dossier.fs",
+      "claim": "Market & Model is offered only when there is something to show",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tabsFor: a game with everything offers all four tabs, in order",
+        "Dossier.tabsFor: Market & Model is offered only when there is a price or a forecast",
+        "Dossier.tabsFor: Overview and Provenance & Share are always there, even for a game with nothing else"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 65
+    },
+    {
+      "id": "tonight-dossier-lineups-needs-both",
+      "file": "src/Dossier.fs",
+      "claim": "Lineups & Venue needs a lineup OR a venue",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tabsFor: Lineups & Venue is hidden only when a game has NEITHER a lineup nor a venue",
+        "Dossier.tabsFor: a lineup alone is enough for the tab"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-dossier-lineups-ignores-lineup",
+      "file": "src/Dossier.fs",
+      "claim": "a lineup alone is enough",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tabsFor: a lineup alone is enough for the tab"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 60
+    },
+    {
+      "id": "tonight-dossier-step-no-wrap",
+      "file": "src/Dossier.fs",
+      "claim": "Prev and Next wrap",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.step: Next from the last game wraps to the first, Prev from the first wraps to the last",
+        "Dossier.step: Prev from the first game wraps to the last"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "tonight-dossier-position-zero-based",
+      "file": "src/Dossier.fs",
+      "claim": "the position counts from one",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.positionText counts from one"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "tonight-dossier-close-keeps-game",
+      "file": "src/Dossier.fs",
+      "claim": "closing clears ?game=",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.closedSearch removes ?game= and nothing else"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "tonight-dossier-deeplink-keeps-lens",
+      "file": "src/Dossier.fs",
+      "claim": "the deep link is the date and the game",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.deepLinkSearch is the slate's date and the game, nothing else"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-dossier-sealed-note-drops-final",
+      "file": "src/Dossier.fs",
+      "claim": "the sealed note names when the debrief opens",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.sealedNote says the debrief is sealed until the game is final"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 67
+    },
+    {
+      "id": "tonight-dossier-tap-at-1024-opens",
+      "file": "src/Dossier.fs",
+      "claim": "a tap opens the Dossier at 1024 px too",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "tonight-dossier-tap-ignores-interactive",
+      "file": "src/Dossier.fs",
+      "claim": "a tap on a button also opens the Dossier",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tapOpens: a tap on a link, button, disclosure or field keeps its own job"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 65
+    },
+    {
+      "id": "tonight-dossier-tap-ignores-selection",
+      "file": "src/Dossier.fs",
+      "claim": "a tap that ends a selection opens the Dossier",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tapOpens: a tap that ends a text selection does not open it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-dossier-tap-never-narrow",
+      "file": "src/Dossier.fs",
+      "claim": "a tap never opens it on a narrow screen",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier",
+        "Dossier.tapOpens: at 1024 px and above the Inspect button is the way in, not the card",
+        "Dossier.tapOpens: a tap on a link, button, disclosure or field keeps its own job",
+        "Dossier.tapOpens: a tap that ends a text selection does not open it"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "tonight-dossier-tap-threshold-1280",
+      "file": "src/Dossier.fs",
+      "claim": "the tap threshold is 1280",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "Dossier.tapOpens: a plain tap below 1024 px opens the Dossier",
+        "Dossier.TAP_OPENS_BELOW_PX is the owner's 1024"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 61
+    },
+    {
+      "id": "tonight-nfl-inj-facts-availability-ignored",
+      "file": "src/Dossier.fs",
+      "claim": "an availability report does not give a game the Lineups & Venue tab",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an availability report alone gives a game the Lineups & Venue tab, and without one (and no lineup or venue) the tab is not offered"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
+    },
+    {
+      "id": "dossier-excerpt-capped",
+      "file": "src/DossierView.fs",
+      "claim": "the rail preview is not cut at 160 characters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview keeps a first sentence longer than 160 characters whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 63
+    },
+    {
+      "id": "dossier-excerpt-naive-split",
+      "file": "src/DossierView.fs",
+      "claim": "an abbreviation does not end the preview",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 66
+    },
+    {
+      "id": "dossier-excerpt-whole-text",
+      "file": "src/DossierView.fs",
+      "claim": "the preview is the first sentence, not the whole brief",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
+        "the rail preview keeps a first sentence longer than 160 characters whole",
+        "the rail preview of a text with no sentence end is the whole text"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 68
+    },
+    {
+      "id": "dossier-tables-home-first-everywhere",
+      "file": "src/Dossier.fs",
+      "claim": "a Dossier table lists the away team first for every sport but soccer",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the Dossier's tables list the away team first for a sport that is not soccer",
+        "...and the home team first for soccer",
+        "AFL, home first in its title, is not soccer, so its tables list the away team first"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "dossier-tables-away-first-everywhere",
+      "file": "src/Dossier.fs",
+      "claim": "a soccer Dossier table still lists the home team first",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the Dossier's tables list the away team first for a sport that is not soccer",
+        "...and the home team first for soccer",
+        "AFL, home first in its title, is not soccer, so its tables list the away team first"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 75
     }
   ]
 }

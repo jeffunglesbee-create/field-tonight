@@ -1509,13 +1509,13 @@ const main = async () => {
     }
     const nba = await splits('NBA_2026-10-10_e401902645')
     check('NBA Dossier: record, last 10, PPG, PPG allowed and point diff for both teams, credited to ESPN',
-      JSON.stringify(nba.rows) === JSON.stringify([['', 'Raptors', 'Clippers'], ['Record', '8-11', '4-15'], ['Last 10', '3-7', '2-8'], ['PPG', '112.5', '109.2'], ['PPG allowed', '110.7', '116.1'], ['Point diff', '+1.8', '-6.9']]) && nba.source === 'Source: ESPN', JSON.stringify(nba))
+      JSON.stringify(nba.rows) === JSON.stringify([['', 'Clippers', 'Raptors'], ['Record', '4-15', '8-11'], ['Last 10', '2-8', '3-7'], ['PPG', '109.2', '112.5'], ['PPG allowed', '116.1', '110.7'], ['Point diff', '-6.9', '+1.8']]) && nba.source === 'Source: ESPN', JSON.stringify(nba))
     check('NBA Dossier: the stats are named PPG and never a rating', !/Off(ensive)?\/Def|Rtg|Rating/.test(nba.text), nba.text.slice(0, 300))
     const nhl = await splits('NHL_2026-10-10_e401892469')
     check('NHL Dossier: power play, penalty kill and goals for/against per game, credited to NHL.com',
-      JSON.stringify(nhl.rows) === JSON.stringify([['', 'Bruins', 'Flyers'], ['Power play', '21.4%', '19.1%'], ['Penalty kill', '81.1%', '78.4%'], ['Goals for / game', '3.42', '2.62'], ['Goals against / game', '2.73', '3.38']]) && nhl.source === 'Source: NHL.com', JSON.stringify(nhl))
+      JSON.stringify(nhl.rows) === JSON.stringify([['', 'Flyers', 'Bruins'], ['Power play', '19.1%', '21.4%'], ['Penalty kill', '78.4%', '81.1%'], ['Goals for / game', '2.62', '3.42'], ['Goals against / game', '3.38', '2.73']]) && nhl.source === 'Source: NHL.com', JSON.stringify(nhl))
     check('NHL Dossier: where the two teams stand: conference rank, record, last 10 and streak (NHL.com standings)',
-      JSON.stringify(nhl.stand) === JSON.stringify([['', 'Bruins', 'Flyers'], ['Table', '#5 Eastern', '#11 Eastern'], ['Played', '26', '29'], ['Record', '16-9-1', '10-13-6'], ['Points', '33', '26'], ['Goal diff', '+19', '-23'], ['Last 10', '5-5-0', '6-3-1'], ['Streak', 'W1', 'L1']]) && nhl.standSource === 'Source: NHL.com' && nhl.standTitle === 'In the standings', JSON.stringify(nhl.stand))
+      JSON.stringify(nhl.stand) === JSON.stringify([['', 'Flyers', 'Bruins'], ['Table', '#11 Eastern', '#5 Eastern'], ['Played', '29', '26'], ['Record', '10-13-6', '16-9-1'], ['Points', '26', '33'], ['Goal diff', '-23', '+19'], ['Last 10', '6-3-1', '5-5-0'], ['Streak', 'L1', 'W1']]) && nhl.standSource === 'Source: NHL.com' && nhl.standTitle === 'In the standings', JSON.stringify(nhl.stand))
     const mls = await splits('2026-10-10-mls-min-hou')
     check('MLS Dossier: the clubs are found in the table by their short names ("Minnesota" for "Minnesota United FC") and show rank, record, goal difference, points, goals',
       JSON.stringify(mls.stand) === JSON.stringify([['', 'Minnesota United FC', 'Houston Dynamo FC'], ['Table', '#10 Western Conference', '#5 Western Conference'], ['Played', '34', '34'], ['Record', '11-11-12', '14-9-11'], ['Goal diff', '-2', '0'], ['Points', '44', '51'], ['Goals for-against', '56-58', '43-43']]) && mls.standSource === 'Source: ESPN' && !mls.block, JSON.stringify(mls))
@@ -1954,19 +1954,19 @@ const main = async () => {
     }
     const ok = await dossier({ nfl: true })
     check('NFL Dossier: the Rams and the Chiefs on EPA per play and success rate, each with its rank of 32 (defense: lowest allowed is 1), credited to nflverse',
-      ok.open && JSON.stringify(ok.season?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Offense EPA/play', '+0.075 (#8)', '+0.115 (#5)'], ['Defense EPA/play allowed', '-0.079 (#2)', '-0.078 (#3)'], ['Offense success rate', '50.2% (#4)', '48.8% (#6)']])
+      ok.open && JSON.stringify(ok.season?.rows) === JSON.stringify([['', 'Chiefs', 'Rams'], ['Offense EPA/play', '+0.115 (#5)', '+0.075 (#8)'], ['Defense EPA/play allowed', '-0.078 (#3)', '-0.079 (#2)'], ['Offense success rate', '48.8% (#6)', '50.2% (#4)']])
         && ok.season?.source === 'Source: nflverse play-by-play, 2026 season, updated 2026-12-03', JSON.stringify(ok.season))
     check('NFL Dossier: the last four weeks beside the season, the window by weeks and games (a bye shows 3 games against 4), with the builder\'s own difference',
-      JSON.stringify(ok.recent?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Window', 'weeks 9-12, 3 games', 'weeks 9-12, 4 games'], ['Offense EPA/play', '+0.097 (season +0.075, +0.023)', '+0.146 (season +0.115, +0.031)'],
-        ['Defense EPA/play allowed', '-0.218 (season -0.079, -0.138)', '-0.194 (season -0.078, -0.116)'], ['Offense success rate', '48.9% (season 50.2%, -1.3 pts)', '49.4% (season 48.8%, +0.6 pts)']])
+      JSON.stringify(ok.recent?.rows) === JSON.stringify([['', 'Chiefs', 'Rams'], ['Window', 'weeks 9-12, 4 games', 'weeks 9-12, 3 games'], ['Offense EPA/play', '+0.146 (season +0.115, +0.031)', '+0.097 (season +0.075, +0.023)'],
+        ['Defense EPA/play allowed', '-0.194 (season -0.078, -0.116)', '-0.218 (season -0.079, -0.138)'], ['Offense success rate', '49.4% (season 48.8%, +0.6 pts)', '48.9% (season 50.2%, -1.3 pts)']])
         && ok.recent?.source === 'Source: nflverse play-by-play, recent weeks against the season, updated 2026-12-03', JSON.stringify(ok.recent))
     check('NFL Dossier: each club\'s lead quarterback, rusher and receiver with the Next Gen Stats that were asked for',
-      JSON.stringify(ok.players?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Quarterback', 'Matthew Stafford · CPOE +0.5 · 2.70 s to throw', 'Patrick Mahomes · CPOE -0.5 · 2.73 s to throw'],
-        ['Lead rusher', 'Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61', 'Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38'], ['Lead receiver', 'Puka Nacua · separation 3.2 yd · YAC+ +1.1', 'Josh Downs · separation 2.9 yd · YAC+ +0.6']])
+      JSON.stringify(ok.players?.rows) === JSON.stringify([['', 'Chiefs', 'Rams'], ['Quarterback', 'Patrick Mahomes · CPOE -0.5 · 2.73 s to throw', 'Matthew Stafford · CPOE +0.5 · 2.70 s to throw'],
+        ['Lead rusher', 'Kenneth Walker III · RYOE +254 (+1.66/att) · efficiency 3.38', 'Kyren Williams · RYOE +39 (+0.26/att) · efficiency 3.61'], ['Lead receiver', 'Josh Downs · separation 2.9 yd · YAC+ +0.6', 'Puka Nacua · separation 3.2 yd · YAC+ +1.1']])
         && ok.players?.source === "Source: nflverse Next Gen Stats, the club's leader by attempts or targets", JSON.stringify(ok.players))
     check('NFL Dossier, Lineups & Venue tab: Unavailable / Injury Watch gives each club\'s report week, who is Out and Questionable by name and cause, and how many more are listed with no game designation',
-      ok.lineups.tab && ok.lineups.injuries?.title === 'Unavailable / Injury Watch' && JSON.stringify(ok.lineups.injuries?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Report', 'week 13', 'week 13'], ['Out', 'Coleman Shelton (C) · Hamstring', 'Jalen Royals (WR) · Ankle; Jaylon Moore (T) · Ankle; Omarr Norman-Lott (DT) · Not injury related - personal matter; Trey Smith (G) · Ankle'],
-        ['Questionable', 'none', 'Joshua Ezeudu (G) · Foot; Peter Woods (DT) · Neck'], ['Others on the report', '9, no game designation', '7, no game designation']])
+      ok.lineups.tab && ok.lineups.injuries?.title === 'Unavailable / Injury Watch' && JSON.stringify(ok.lineups.injuries?.rows) === JSON.stringify([['', 'Chiefs', 'Rams'], ['Report', 'week 13', 'week 13'], ['Out', 'Jalen Royals (WR) · Ankle; Jaylon Moore (T) · Ankle; Omarr Norman-Lott (DT) · Not injury related - personal matter; Trey Smith (G) · Ankle', 'Coleman Shelton (C) · Hamstring'],
+        ['Questionable', 'Joshua Ezeudu (G) · Foot; Peter Woods (DT) · Neck', 'none'], ['Others on the report', '7, no game designation', '9, no game designation']])
         && ok.lineups.injuries?.source === 'Source: nflverse injury reports, updated 2026-12-03', JSON.stringify(ok.lineups))
     check('the six nflverse files are each asked for exactly once, and the page has no error', JSON.stringify(ok.asked) === JSON.stringify(['nfl-injuries.json', 'ngs-passing.json', 'ngs-receiving.json', 'ngs-rushing.json', 'team_epa.json', 'team_epa_recent.json']) && ok.errors.length === 0, JSON.stringify({ asked: ok.asked, errors: ok.errors }))
     // a slate with no NFL game spends nothing on the NFL feeds
@@ -1995,8 +1995,8 @@ const main = async () => {
     // AI-2. NFL standings (slice 1c): the Dossier's "In the standings" block and the Standings tab, from the ESPN capture of 2026-12-03 through the route WITH the capture's query parameters.
     const NFL_STANDINGS_QUERY = '?region=us&lang=en&contentorigin=espn&type=0&level=2&sort=playoffseed:asc'
     check('NFL Dossier: In the standings gives each club\'s seed in its conference, record, win percentage, home, road, points for and against, point difference and streak, credited to ESPN',
-      JSON.stringify(ok.standings?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Table', '#7 National Football Conference', '#5 American Football Conference'], ['Record', '7-4', '8-3'], ['Win pct', '.636', '.727'], ['Home', '3-3', '5-0'], ['Road', '4-1', '3-3'],
-        ['Points for', '274', '281'], ['Points against', '200', '176'], ['Point diff', '+74', '+105'], ['Streak', 'W5', 'L1']]) && ok.standings?.source === 'Source: ESPN', JSON.stringify(ok.standings))
+      JSON.stringify(ok.standings?.rows) === JSON.stringify([['', 'Chiefs', 'Rams'], ['Table', '#5 American Football Conference', '#7 National Football Conference'], ['Record', '8-3', '7-4'], ['Win pct', '.727', '.636'], ['Home', '5-0', '3-3'], ['Road', '3-3', '4-1'],
+        ['Points for', '281', '274'], ['Points against', '176', '200'], ['Point diff', '+105', '+74'], ['Streak', 'L1', 'W5']]) && ok.standings?.source === 'Source: ESPN', JSON.stringify(ok.standings))
     check('the NFL table is asked for once, through the route with the capture\'s query parameters', JSON.stringify(ok.standingsAsked) === JSON.stringify([NFL_STANDINGS_QUERY]) && ok.errors.length === 0, JSON.stringify(ok.standingsAsked))
     {
       const none = await open(`/?date=${DAY}`, { nfl: true })
@@ -2137,6 +2137,8 @@ const main = async () => {
       const q = id => document.querySelector(`#inspector-drawer [data-testid="${id}"]`)
       const recent = q('dossier-recent-games'), h2h = q('dossier-h2h')
       return {
+        // the period-score rows under the heading row: each team's name, its periods and its total
+        periods: [...(q('dossier-linescores')?.querySelectorAll('tr') ?? [])].slice(1).map(tr => [...tr.children].map(c => c.textContent)),
         recent: recent ? { title: recent.querySelector('h3')?.textContent ?? '', rows: [...recent.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent)), source: recent.querySelector('.dossier__source')?.textContent ?? '' } : null,
         h2h: h2h ? { title: h2h.querySelector('h3')?.textContent ?? '', sentence: h2h.querySelector('p.dossier__line')?.textContent ?? '', lines: [...h2h.querySelectorAll('li')].map(li => li.textContent), source: h2h.querySelector('.dossier__source')?.textContent ?? '' } : null,
         recentNote: q('dossier-recent-games-cannot')?.textContent ?? '', h2hNote: q('dossier-h2h-cannot')?.textContent ?? '', open: !document.getElementById('inspector-drawer').hasAttribute('hidden') } })
@@ -2149,8 +2151,8 @@ const main = async () => {
     }
     const rams = await dossier(NFLID, nflBody, { summary: true }, '2026-12-03', true)
     check('NFL Dossier: Last five games gives each club\'s results oldest first, record, scored-conceded and latest game, from ESPN\'s match summary',
-      rams.open && rams.recent?.title === 'Last five games' && JSON.stringify(rams.recent?.rows) === JSON.stringify([['', 'Rams', 'Chiefs'], ['Results (oldest first)', 'W W W W W', 'L W W W L'], ['Record', '5-0', '3-2'], ['Scored-conceded', '139-62', '138-73'],
-        ['Latest game', 'W 26-13 vs Green Bay Packers (2026-11-26, NFL)', 'L 10-13 @ Buffalo Bills (2026-11-27, NFL)']]) && rams.recent?.source === 'Source: ESPN match summary', JSON.stringify(rams.recent))
+      rams.open && rams.recent?.title === 'Last five games' && JSON.stringify(rams.recent?.rows) === JSON.stringify([['', 'Chiefs', 'Rams'], ['Results (oldest first)', 'L W W W L', 'W W W W W'], ['Record', '3-2', '5-0'], ['Scored-conceded', '138-73', '139-62'],
+        ['Latest game', 'L 10-13 @ Buffalo Bills (2026-11-27, NFL)', 'W 26-13 vs Green Bay Packers (2026-11-26, NFL)']]) && rams.recent?.source === 'Source: ESPN match summary', JSON.stringify(rams.recent))
     check('NFL Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words and draws no meetings',
       rams.h2h === null && rams.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && rams.recentNote === '', JSON.stringify({ h2h: rams.h2h, note: rams.h2hNote }))
     check('the summary is asked for once, for this game\'s league and event, and the page has no error', JSON.stringify(rams.asked) === JSON.stringify(['/espn-summary/sports/football/nfl/summary?event=401873096']) && rams.errors.length === 0, JSON.stringify({ asked: rams.asked, errors: rams.errors }))
@@ -2161,6 +2163,8 @@ const main = async () => {
     check('a second look at the same game asks nothing more, and draws the same block', summariesAsked(rams.P).length === 1 && again.open && JSON.stringify(again.recent?.rows) === JSON.stringify(rams.recent?.rows) && rams.P.errors.length === 0, JSON.stringify({ asked: summariesAsked(rams.P), open: again.open }))
     await rams.P.page.close()
     const spurs = await dossier(EPLID, eplBody, { summary: true })
+    check('EPL Dossier: Scoring by period lists the home team first, as soccer does (Spurs 0, then Fulham 1)',
+      JSON.stringify(spurs.periods) === JSON.stringify([['Spurs', '0', '0', '0'], ['Fulham', '1', '0', '1']]), JSON.stringify(spurs.periods))
     check('EPL Dossier: Last five games gives Tottenham\'s W W L W W and Fulham\'s L D D D L as wins-draws-losses, with goals scored-conceded and the latest game with its competition',
       JSON.stringify(spurs.recent?.rows) === JSON.stringify([['', 'Spurs', 'Fulham'], ['Results (oldest first)', 'W W L W W', 'L D D D L'], ['Record', '4-0-1', '0-3-2'], ['Scored-conceded', '8-1', '4-6'],
         ['Latest game', 'W 2-0 @ Sunderland (2026-11-29, Premier League)', 'L 1-2 vs AFC Bournemouth (2026-11-29, Premier League)']]) && spurs.recent?.source === 'Source: ESPN match summary' && spurs.recentNote === '', JSON.stringify(spurs.recent))
@@ -2186,6 +2190,8 @@ const main = async () => {
     const fin = await dossier(NFLID, finished, { summary: true })
     check('a finished NFL game, whose summary carries neither key, says so in ESPN\'s words in both blocks and draws neither',
       fin.recent === null && fin.h2h === null && fin.recentNote === 'Last five games: not included in ESPN\'s summary once play is under way.' && fin.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && fin.errors.length === 0, JSON.stringify({ note: fin.recentNote, h2h: fin.h2hNote }))
+    check('NFL Dossier: Scoring by period lists the away team first (Panthers 38, then Buccaneers 20)',
+      JSON.stringify(fin.periods) === JSON.stringify([['Panthers', '3', '14', '14', '7', '38'], ['Buccaneers', '0', '7', '13', '0', '20']]), JSON.stringify(fin.periods))
     // a summary of the clubs the other way round is refused, not drawn under the wrong names
     const swapped = (() => { const b = JSON.parse(nflBody); for (const g of b.games.regular) [g.home_team_id, g.away_team_id] = [g.away_team_id, g.home_team_id]; return JSON.stringify(b) })()
     const sw = await dossier(NFLID, swapped, { summary: true })
@@ -2449,11 +2455,11 @@ const main = async () => {
     const whole = n => n.toFixed(0), signed = n => (n >= 0 ? '+' : '') + n.toFixed(1), hashed = n => '#' + n
     const cfbWant = g => {
       const c = cfbCtxGames.find(x => x.espn_event_id === g.espnEventId), h = g.home.cfbd, a = g.away.cfbd
-      return { id: c.id, dossier: [['', c.home, c.away], ['Elo', whole(h.elo), whole(a.elo)], ['SP+ rating', signed(h.spRating), signed(a.spRating)], ['SP+ rank', hashed(h.spRank), hashed(a.spRank)], ['FPI', signed(h.fpi), signed(a.fpi)]],
+      return { id: c.id, dossier: [['', c.away, c.home], ['Elo', whole(a.elo), whole(h.elo)], ['SP+ rating', signed(a.spRating), signed(h.spRating)], ['SP+ rank', hashed(a.spRank), hashed(h.spRank)], ['FPI', signed(a.fpi), signed(h.fpi)]],
         stats: [['ELO', `${c.away}: ${whole(a.elo)} | ${c.home}: ${whole(h.elo)}`], ['SP+ RATING', `${c.away}: ${signed(a.spRating)} | ${c.home}: ${signed(h.spRating)}`], ['SP+ RANK', `${c.away}: ${hashed(a.spRank)} | ${c.home}: ${hashed(h.spRank)}`], ['FPI', `${c.away}: ${signed(a.fpi)} | ${c.home}: ${signed(h.fpi)}`]], home: c.home, away: c.away }
     }
     const libertyWant = cfbWant(realBoard.games.find(g => g.espnEventId === '401869535')), cfbRatingRows = libertyWant.stats
-    check('the captured college football board and the context capture agree on the slate: the same five events, and for every game the same home and away team id (so the expected rows below are read in the right order)',
+    check('the captured college football board and the context capture agree on the slate: the same five events, and for every game the same home and away team id (so the expected columns below belong to the right clubs)',
       realBoard.games.length === 5 && cfbCtxGames.length === 5 && realBoard.games.every(g => { const c = cfbCtxGames.find(x => x.espn_event_id === g.espnEventId); return c !== undefined && String(c.home_team_id) === g.home.teamId && String(c.away_team_id) === g.away.teamId }),
       JSON.stringify({ board: realBoard.games.map(g => [g.espnEventId, g.home.teamId, g.away.teamId]), context: cfbCtxGames.map(c => [c.espn_event_id, c.home_team_id, c.away_team_id]) }))
     // FOUND 2026-12-04 (the committed script went 342 of 343 at 22:11Z with no edit of mine): this section's slate is dated 2026-12-04, and the real day was 2026-12-04. Prairie View's game kicks off at 21:00Z, so from then
@@ -2484,6 +2490,8 @@ const main = async () => {
       const parents = [...new Set(paths.map(parentOf))]
       return parents.flatMap(par => [...(par === '' ? [] : [[par.split('.').map(asWords).join(' · ')]]), ...paths.filter(p => parentOf(p) === par).map(p => [asWords(p.split('.').pop()), home ? (cell(h, p) === undefined ? 'not in this row' : printed(cell(h, p))) : 'X', away ? (cell(a, p) === undefined ? 'not in this row' : printed(cell(a, p))) : 'X'])])
     }
+    // the page lists the away column first for these sports; the rows keep the order the home row gives them
+    const awayFirst = rows => rows.map(r => (r.length === 3 ? [r[0], r[2], r[1]] : r))
     const readAll = (P, id) => P.page.evaluate(testId => {
       const b = document.querySelector(`#inspector-drawer [data-testid="${testId}"]`)
       if (!b) return null
@@ -2493,17 +2501,17 @@ const main = async () => {
           tips: [...d.querySelectorAll('tr[data-path] > th')].map(th => th.getAttribute('title')), overflow: d.querySelector('table') ? d.querySelector('table').scrollWidth > d.clientWidth + 1 : false })) } }, id)
     const jax = await opened(CFBID, cfbBody, { cfb: cfbBoard }); const jb = await readBlocks(jax)
     check('CFB Dossier: In the standings gives Liberty 11-1 and Jax State 9-3 with the home, away, conference and AP Top 25 records and the streak, credited to ESPN',
-      jb.open && jb.standings?.title === 'In the standings' && JSON.stringify(jb.standings?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Record', '11-1', '9-3'], ['Home', '6-0', '6-0'], ['Away', '5-1', '3-3'], ['vs Conference', '8-0', '7-1'], ['vs AP Top 25', '0-0', '0-0'], ['Streak', 'W11', 'W2']])
+      jb.open && jb.standings?.title === 'In the standings' && JSON.stringify(jb.standings?.rows) === JSON.stringify([['', 'Jax State', 'Liberty'], ['Record', '9-3', '11-1'], ['Home', '6-0', '6-0'], ['Away', '3-3', '5-1'], ['vs Conference', '7-1', '8-0'], ['vs AP Top 25', '0-0', '0-0'], ['Streak', 'W2', 'W11']])
         && jb.standings?.source === STAND_SRC && jb.standingsNote === '', JSON.stringify({ block: jb.standings, note: jb.standingsNote }))
     check('CFB Dossier: Points per game adds the season totals and the difference to the per-game figures, each rate with its rank of the 12 teams (Liberty 35.42 #5 and 15.67 #3, Jax State 28.25 #11 and 20.08 #6)',
-      jb.points?.title === 'Points per game' && JSON.stringify(jb.points?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Points for', '425', '339'], ['Points against', '188', '241'], ['Point diff', '+237', '+98'],
-        ['Points for / game', '35.42 (#5 of 12)', '28.25 (#11 of 12)'], ['Points against / game', '15.67 (#3 of 12)', '20.08 (#6 of 12)']]) && jb.points?.source === POINTS_SRC && jb.pointsNote === '', JSON.stringify({ block: jb.points, note: jb.pointsNote }))
+      jb.points?.title === 'Points per game' && JSON.stringify(jb.points?.rows) === JSON.stringify([['', 'Jax State', 'Liberty'], ['Points for', '339', '425'], ['Points against', '241', '188'], ['Point diff', '+98', '+237'],
+        ['Points for / game', '28.25 (#11 of 12)', '35.42 (#5 of 12)'], ['Points against / game', '20.08 (#6 of 12)', '15.67 (#3 of 12)']]) && jb.points?.source === POINTS_SRC && jb.pointsNote === '', JSON.stringify({ block: jb.points, note: jb.pointsNote }))
     check('CFB Dossier: Ratings gives each side\'s Elo (a whole number), SP+ rating (signed, one decimal), SP+ rank (#) and FPI (signed), credited in the relay\'s own words, with no note',
       jb.cfbRatings?.title === 'Ratings' && JSON.stringify(jb.cfbRatings?.rows) === JSON.stringify(libertyWant.dossier)
         && jb.cfbRatings?.source === 'Source: Data provided by CollegeFootballData.com.' && jb.cfbNote === '', JSON.stringify({ block: jb.cfbRatings, note: jb.cfbNote, want: libertyWant.dossier }))
     const cfbAll = []
     for (const g of realBoard.games) { const P = await opened(cfbWant(g).id, cfbBody, { cfb: cfbBoard }); const bl = await readBlocks(P); cfbAll.push({ id: cfbWant(g).id, rows: bl.cfbRatings?.rows ?? null, source: bl.cfbRatings?.source ?? null, note: bl.cfbNote }); await P.page.close() }
-    check('CFB Dossier, every game on the real board (5 games, 10 sides): each Ratings block holds exactly the numbers the board carries for that game, the home side first, in the same formatting, with the credit line and no note',
+    check('CFB Dossier, every game on the real board (5 games, 10 sides): each Ratings block holds exactly the numbers the board carries for that game, the away side first, in the same formatting, with the credit line and no note',
       cfbAll.length === realBoard.games.length && cfbAll.every((r, i) => JSON.stringify(r.rows) === JSON.stringify(cfbWant(realBoard.games[i]).dossier) && r.source === 'Source: Data provided by CollegeFootballData.com.' && r.note === ''),
       JSON.stringify({ drawn: cfbAll, want: realBoard.games.map(g => cfbWant(g).dossier) }))
     check('a football Dossier draws no basketball ratings block and no note about one, asks for the football board once for the viewed day, the football table once and the basketball table (6.1 MB) not at all, and the page has no error',
@@ -2511,11 +2519,11 @@ const main = async () => {
     // The all-fields block of the football Dossier (Liberty at home, so the synthetic HOME rows are Liberty's and the AWAY rows Jax State's)
     const FILES = [['elo', 'Elo'], ['srs', 'SRS'], ['sp', 'SP+'], ['fpi', 'FPI'], ['core', 'CORE'], ['wepa', 'WEPA']]
     const allCfb = await readAll(jax, 'dossier-cfb-ratings-all')
-    const wantCfb = FILES.map(([k]) => [['', 'Liberty', 'Jax State'], ...fileRows(SYN.home.ratings[k], SYN.away.ratings[k])])
+    const wantCfb = FILES.map(([k]) => [['', 'Jax State', 'Liberty'], ...awayFirst(fileRows(SYN.home.ratings[k], SYN.away.ratings[k]))])
     check('CFB Dossier, every field: under the four headline rows a "Ratings, every field" block holds the six vendor files in order (Elo, SRS, SP+, FPI, CORE, WEPA), each open, with its count (2, 4, 27, 12, 9, 23 values) and the credit line',
       allCfb !== null && allCfb.title === 'Ratings, every field' && allCfb.source === 'Source: Data provided by CollegeFootballData.com.'
         && JSON.stringify(allCfb.files.map(f => [f.id, f.title, f.count, f.open])) === JSON.stringify(FILES.map(([k, t], i) => [`dossier-cfb-ratings-all-${k}`, t, `${[2, 4, 27, 12, 9, 23][i]} values`, true])), JSON.stringify(allCfb?.files?.map(f => [f.id, f.title, f.count, f.open])))
-    check('CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, home side first, grouped by the object it sits in (a sub-heading row per object), each number with at most three decimals, null as "not sent", in the order the oracle derives from the rows (77 rows in all)',
+    check('CFB Dossier, every field: each file draws EVERY leaf of the synthetic row, away side first, grouped by the object it sits in (a sub-heading row per object), each number with at most three decimals, null as "not sent", in the order the oracle derives from the rows (77 rows in all)',
       allCfb !== null && JSON.stringify(allCfb.files.map(f => f.rows)) === JSON.stringify(wantCfb) && allCfb.files.reduce((n, f) => n + f.paths.length, 0) === 77,
       JSON.stringify(allCfb?.files?.map((f, i) => JSON.stringify(f.rows) === JSON.stringify(wantCfb[i]) ? 'same' : { got: f.rows.slice(0, 6), want: wantCfb[i].slice(0, 6) })))
     check('CFB Dossier, every field: each row carries its exact vendor path (file.path) and shows it as a tooltip, so a label read as words is never the only trace of the key',
@@ -2548,17 +2556,17 @@ const main = async () => {
 
     const duke = await opened(CBBID, cbbBody, { cbb: board }); const db = await readBlocks(duke)
     check('CBB Dossier: Ratings and poll gives each side\'s conference, net rating with its sign, net rank and AP poll place (or "unranked"), credited in the relay\'s own words',
-      db.ratings?.title === 'Ratings and poll' && JSON.stringify(db.ratings?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Conference', 'ACC', 'Ivy'], ['Net rating', '+26.1', '-3.4'], ['Net rank', '#4', '#210'], ['AP poll', 'No. 3', 'unranked']])
+      db.ratings?.title === 'Ratings and poll' && JSON.stringify(db.ratings?.rows) === JSON.stringify([['', 'Harvard', 'Duke'], ['Conference', 'Ivy', 'ACC'], ['Net rating', '-3.4', '+26.1'], ['Net rank', '#210', '#4'], ['AP poll', 'unranked', 'No. 3']])
         && db.ratings?.source === 'Source: Data provided by CollegeBasketballData.com.' && db.ratingsNote === '', JSON.stringify({ block: db.ratings, note: db.ratingsNote }))
     check('CBB Dossier: In the standings gives Duke 6-2 and Harvard 3-7 with the AP Top 25 record (2-2 and 0-0) and the streak (W3 and L3), and every conference record 0-0 as ESPN has it this early in the season',
-      JSON.stringify(db.standings?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Record', '6-2', '3-7'], ['Home', '3-1', '1-3'], ['Away', '1-0', '2-4'], ['vs Conference', '0-0', '0-0'], ['vs AP Top 25', '2-2', '0-0'], ['Streak', 'W3', 'L3']])
+      JSON.stringify(db.standings?.rows) === JSON.stringify([['', 'Harvard', 'Duke'], ['Record', '3-7', '6-2'], ['Home', '1-3', '3-1'], ['Away', '2-4', '1-0'], ['vs Conference', '0-0', '0-0'], ['vs AP Top 25', '0-0', '2-2'], ['Streak', 'L3', 'W3']])
         && db.standings?.source === STAND_SRC && db.standingsNote === '', JSON.stringify({ block: db.standings, note: db.standingsNote }))
     check('CBB Dossier: Points per game is the per-game figures alone, each with its rank of the 12 teams (Duke 83.38 #2 and 65.88 #2, Harvard 65.30 #11 and 65.90 #3)',
-      JSON.stringify(db.points?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Points for / game', '83.38 (#2 of 12)', '65.30 (#11 of 12)'], ['Points against / game', '65.88 (#2 of 12)', '65.90 (#3 of 12)']]) && db.points?.source === POINTS_SRC && db.pointsNote === '', JSON.stringify({ block: db.points, note: db.pointsNote }))
+      JSON.stringify(db.points?.rows) === JSON.stringify([['', 'Harvard', 'Duke'], ['Points for / game', '65.30 (#11 of 12)', '83.38 (#2 of 12)'], ['Points against / game', '65.90 (#3 of 12)', '65.88 (#2 of 12)']]) && db.points?.source === POINTS_SRC && db.pointsNote === '', JSON.stringify({ block: db.points, note: db.pointsNote }))
     check('a basketball slate asks for the board once and the basketball table once, never the football table, and the page has no error',
       duke.seen.filter(u => u.includes('/v2/games') && u.includes('sport=cbb')).length === 1 && asks(duke, CBB_ROUTE) === 1 && asks(duke, CFB_ROUTE) === 0 && duke.errors.length === 0, JSON.stringify({ boards: duke.seen.filter(u => u.includes('/v2/games')), cbb: asks(duke, CBB_ROUTE), cfb: asks(duke, CFB_ROUTE), errors: duke.errors }))
     const allCbb = await readAll(duke, 'dossier-cbb-ratings-all')
-    const wantCbb = [['', 'Duke', 'Harvard'], ...fileRows(SYN.home.adjusted, SYN.away.adjusted)]
+    const wantCbb = [['', 'Harvard', 'Duke'], ...awayFirst(fileRows(SYN.home.adjusted, SYN.away.adjusted))]
     check('CBB Dossier, every field: a "Ratings, every field" block holds the vendor\'s /ratings/adjusted row, open, with its count (7 values), every leaf for both sides (the top-level values, then the rankings under their own heading), the exact path on each row and the credit line',
       allCbb !== null && allCbb.title === 'Ratings, every field' && allCbb.source === 'Source: Data provided by CollegeBasketballData.com.' && allCbb.files.length === 1
         && allCbb.files[0].id === 'dossier-cbb-ratings-all-adjusted' && allCbb.files[0].title === 'Adjusted' && allCbb.files[0].count === '7 values' && allCbb.files[0].open === true
@@ -2588,16 +2596,16 @@ const main = async () => {
     const summaryAsks = P => P.seen.map(u => new URL(u)).filter(u => u.pathname.startsWith('/espn-summary/')).map(u => u.pathname + u.search)
     const jaxS = await opened(CFBID, cfbBody, { summary: true }); const js = await readSummary(jaxS)
     check('CFB Dossier: Last five games gives Liberty W W W W W (5-0, 204-90) and Jax State W W L W W (4-1, 148-82) with each latest game and its competition, from ESPN\'s match summary',
-      js.recent?.title === 'Last five games' && JSON.stringify(js.recent?.rows) === JSON.stringify([['', 'Liberty', 'Jax State'], ['Results (oldest first)', 'W W W W W', 'W W L W W'], ['Record', '5-0', '4-1'], ['Scored-conceded', '204-90', '148-82'],
-        ['Latest game', 'W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)', 'W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)']]) && js.recent?.source === 'Source: ESPN match summary' && js.recentNote === '', JSON.stringify(js.recent))
+      js.recent?.title === 'Last five games' && JSON.stringify(js.recent?.rows) === JSON.stringify([['', 'Jax State', 'Liberty'], ['Results (oldest first)', 'W W L W W', 'W W W W W'], ['Record', '4-1', '5-0'], ['Scored-conceded', '148-82', '204-90'],
+        ['Latest game', 'W 28-14 @ Delaware Blue Hens (2026-11-28, NCAAF)', 'W 52-29 @ Missouri State Bears (2026-11-28, NCAAF)']]) && js.recent?.source === 'Source: ESPN match summary' && js.recentNote === '', JSON.stringify(js.recent))
     check('CFB Dossier: the capture has no seasonseries, so Head to head says that in ESPN\'s words, the summary is asked for once through the hyphenated league, and the page has no error',
       !js.h2h && js.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && JSON.stringify(summaryAsks(jaxS)) === JSON.stringify(['/espn-summary/sports/football/college-football/summary?event=401869535']) && jaxS.errors.length === 0,
       JSON.stringify({ h2h: js.h2h, note: js.h2hNote, asked: summaryAsks(jaxS), errors: jaxS.errors }))
     await jaxS.page.close()
     const pvS = await opened(PVID, cbbBody, { cbb: board, summary: true }); const ps = await readSummary(pvS)
     check('CBB Dossier: Last five games gives Prairie View L L L L L (0-5, 289-425) and, for Jarvis Chrstn (whose entry lists no games in the capture), "none listed" in every row, never a zero',
-      JSON.stringify(ps.recent?.rows) === JSON.stringify([['', 'Prairie View', 'Jarvis Chrstn'], ['Results (oldest first)', 'L L L L L', 'none listed'], ['Record', '0-5', 'none listed'], ['Scored-conceded', '289-425', 'none listed'],
-        ['Latest game', 'L 47-88 @ Iowa Hawkeyes (2026-11-28, NCAAM)', 'none listed']]) && ps.recent?.source === 'Source: ESPN match summary' && ps.recentNote === '', JSON.stringify(ps.recent))
+      JSON.stringify(ps.recent?.rows) === JSON.stringify([['', 'Jarvis Chrstn', 'Prairie View'], ['Results (oldest first)', 'none listed', 'L L L L L'], ['Record', 'none listed', '0-5'], ['Scored-conceded', 'none listed', '289-425'],
+        ['Latest game', 'none listed', 'L 47-88 @ Iowa Hawkeyes (2026-11-28, NCAAM)']]) && ps.recent?.source === 'Source: ESPN match summary' && ps.recentNote === '', JSON.stringify(ps.recent))
     check('CBB Dossier: the summary is asked for once through the men\'s college basketball league, the head-to-head names the missing seasonseries, and the page has no error',
       JSON.stringify(summaryAsks(pvS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401926079']) && ps.h2hNote === 'Head to head: no prior meetings listed in ESPN\'s summary.' && pvS.errors.length === 0,
       JSON.stringify({ asked: summaryAsks(pvS), note: ps.h2hNote, errors: pvS.errors }))
@@ -2606,8 +2614,8 @@ const main = async () => {
     // game at T-Mobile Arena). The decoder refused this whole summary on the live page until that day, so the Dossier drew "Last five games unavailable" for the game. Expected values were summed from the capture by a one-off script.
     const dukeS = await opened(CBBID, cbbBody, { cbb: board, summary: true }); const ds = await readSummary(dukeS)
     check('CBB Dossier, a neutral-site game among the last five (`vs` with the club listed away): Last five games gives Duke W L W W W (4-1, 397-346) and Harvard L W L L L (1-4, 326-338) with each latest game, no note, one request, no page error',
-      JSON.stringify(ds.recent?.rows) === JSON.stringify([['', 'Duke', 'Harvard'], ['Results (oldest first)', 'W L W W W', 'L W L L L'], ['Record', '4-1', '1-4'], ['Scored-conceded', '397-346', '326-338'],
-        ['Latest game', 'W 74-63 @ Florida Gators (2026-12-02, NCAAM)', 'L 48-55 @ New Hampshire Wildcats (2026-12-02, NCAAM)']]) && ds.recent?.source === 'Source: ESPN match summary' && ds.recentNote === ''
+      JSON.stringify(ds.recent?.rows) === JSON.stringify([['', 'Harvard', 'Duke'], ['Results (oldest first)', 'L W L L L', 'W L W W W'], ['Record', '1-4', '4-1'], ['Scored-conceded', '326-338', '397-346'],
+        ['Latest game', 'L 48-55 @ New Hampshire Wildcats (2026-12-02, NCAAM)', 'W 74-63 @ Florida Gators (2026-12-02, NCAAM)']]) && ds.recent?.source === 'Source: ESPN match summary' && ds.recentNote === ''
         && JSON.stringify(summaryAsks(dukeS)) === JSON.stringify(['/espn-summary/sports/basketball/mens-college-basketball/summary?event=401909569']) && dukeS.errors.length === 0, JSON.stringify({ recent: ds.recent, note: ds.recentNote, asked: summaryAsks(dukeS), errors: dukeS.errors }))
     await dukeS.page.close()
     // a college game whose summary the relay cannot serve (the mock answers THIS game's summary with a 500; the Duke capture above is the same game answered) is named in the block's own words and draws no figure
@@ -2855,10 +2863,10 @@ const main = async () => {
     const n = await look(N)
     const askedOnOpen = gioAsked(N).length
     const served = JSON.parse(fx('gio-nba-401910172-final.json'))
-    const fg = [served.competitors.home.statistics[0].value, served.competitors.away.statistics[0].value]
-    check('NBA Dossier: the block shows ESPN\'s injury counts and the 25 team figures, home column first, with its source and time',
+    const fg = [served.competitors.away.statistics[0].value, served.competitors.home.statistics[0].value]
+    check('NBA Dossier: the block shows ESPN\'s injury counts and the 25 team figures, away column first, with its source and time',
       n.open && n.title === 'Game intelligence' && JSON.stringify(n.lines) === JSON.stringify(['Players on ESPN\'s injury list: Detroit Pistons 3, Atlanta Hawks 5'])
-        && n.rows.length === 26 && JSON.stringify(n.rows[0]) === JSON.stringify(['', 'Atlanta Hawks', 'Detroit Pistons']) && JSON.stringify(n.rows[1]) === JSON.stringify(['FG', ...fg]) && fg[0] !== fg[1]
+        && n.rows.length === 26 && JSON.stringify(n.rows[0]) === JSON.stringify(['', 'Detroit Pistons', 'Atlanta Hawks']) && JSON.stringify(n.rows[1]) === JSON.stringify(['FG', ...fg]) && fg[0] !== fg[1]
         && /^Source: ESPN, through the FIELD relay · as of \d{1,2}:\d\d [AP]M ET$/.test(n.source) && n.cannot === '', JSON.stringify({ ...n, rows: n.rows.slice(0, 2), count: n.rows.length }))
     await N.page.clock.setFixedTime(LATER); await reopen(N, NBAID)
     const again = await look(N)
@@ -2904,10 +2912,10 @@ const main = async () => {
     const mlb = JSON.parse(fx('gio-mlb-401908045-final.json'))
     const pick = (side, group, name) => mlb.competitors[side].statistics.find(e => e.group === group && e.name === name).value
     const rowOf = (rows, group, label) => { const at = rows.findIndex(r => r.length === 1 && r[0] === group); return rows.slice(at + 1).find(r => r[0] === label) }
-    check('MLB Dossier: the 21 basic figures under Batting, Pitching and Fielding, home column first; batting and pitching hits are their own rows',
-      bb.basic.length === 25 && JSON.stringify(bb.basic[0]) === JSON.stringify(['', 'Tampa Bay Rays', 'Milwaukee Brewers']) && JSON.stringify(bb.basic.filter(r => r.length === 1)) === JSON.stringify([['Batting'], ['Pitching'], ['Fielding']])
-        && JSON.stringify(rowOf(bb.basic, 'Batting', 'Hits')) === JSON.stringify(['Hits', pick('home', 'batting', 'hits'), pick('away', 'batting', 'hits')])
-        && JSON.stringify(rowOf(bb.basic, 'Pitching', 'Hits')) === JSON.stringify(['Hits', pick('home', 'pitching', 'hits'), pick('away', 'pitching', 'hits')]) && B.errors.length === 0, JSON.stringify({ count: bb.basic.length, head: bb.basic.slice(0, 4), errors: B.errors }))
+    check('MLB Dossier: the 21 basic figures under Batting, Pitching and Fielding, away column first; batting and pitching hits are their own rows',
+      bb.basic.length === 25 && JSON.stringify(bb.basic[0]) === JSON.stringify(['', 'Milwaukee Brewers', 'Tampa Bay Rays']) && JSON.stringify(bb.basic.filter(r => r.length === 1)) === JSON.stringify([['Batting'], ['Pitching'], ['Fielding']])
+        && JSON.stringify(rowOf(bb.basic, 'Batting', 'Hits')) === JSON.stringify(['Hits', pick('away', 'batting', 'hits'), pick('home', 'batting', 'hits')])
+        && JSON.stringify(rowOf(bb.basic, 'Pitching', 'Hits')) === JSON.stringify(['Hits', pick('away', 'pitching', 'hits'), pick('home', 'pitching', 'hits')]) && B.errors.length === 0, JSON.stringify({ count: bb.basic.length, head: bb.basic.slice(0, 4), errors: B.errors }))
     check('MLB Dossier: the 38 advanced figures are there and closed, so none shows until asked',
       bb.present && !bb.open && !bb.seen && JSON.stringify(bb.summary) === JSON.stringify(['Advanced figures', '38 figures']) && bb.advanced.filter(r => r.length === 3 && r[0] !== '').length === 38, JSON.stringify({ present: bb.present, open: bb.open, seen: bb.seen, summary: bb.summary, count: bb.advanced.length }))
     await tap(B)

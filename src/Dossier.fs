@@ -77,3 +77,8 @@ let sealedNote : string = "The post-game debrief and drama trace open when this 
 
 /// "Heat @ Celtics" style label for the header, whatever the sport's own convention.
 let title (g: Game) : string = matchupText g.Sport g.Home g.Away
+
+/// The order the Dossier's tables list the two teams in: the home team first for soccer, the away team first for every other sport (owner, 2026-12-25:
+/// "Every sport but soccer"). Not the title's rule: an AFL title reads home first, and no AFL game draws a Dossier table today.
+let listed (sport: Sport) (home: 'a) (away: 'a) : 'a * 'a =
+    if (sportMeta sport).IsSoccer then home, away else away, home

@@ -4991,6 +4991,22 @@ let navigationAndFailures () : Verify.Sealed list =
           "?date=2026-10-11&draw=904&season=2026&simulate=1"
           "?date=2026-10-11"
 
+      Verify.check "the Dossier's tables list the away team first for a sport that is not soccer"
+          (fun (sport: Sport) -> Dossier.listed sport "home" "away" = ("away", "home"))
+          Sport.NBA
+          Sport.EPL
+
+      Verify.check "...and the home team first for soccer"
+          (fun (sport: Sport) -> Dossier.listed sport "home" "away" = ("home", "away"))
+          Sport.EPL
+          Sport.NFL
+
+      // The rule is soccer or not, not the title's order: AFL titles read home first ("v") and its tables would still list the away team first.
+      Verify.check "AFL, home first in its title, is not soccer, so its tables list the away team first"
+          (fun (sport: Sport) -> Dossier.listed sport "home" "away" = ("away", "home") && Desk.matchupText sport "home" "away" = "home v away")
+          Sport.AFL
+          Sport.MLS
+
       Verify.check "withoutQueryParam removes draw while preserving date"
           (fun expected ->
               Desk.withoutQueryParam "?date=2026-10-10&draw=904" "draw" = expected)

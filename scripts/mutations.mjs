@@ -11488,5 +11488,23 @@ export const MUTATIONS = [
   "replace": "List.filter (fun _ -> not advanced)",
   "caughtBy": "holds the 21 basic figures",
   "origin": "field-tonight"
+ },
+ {
+  "id": "dossier-tables-home-first-everywhere",
+  "file": "src/Dossier.fs",
+  "claim": "a Dossier table lists the away team first for every sport but soccer",
+  "find": "    if (sportMeta sport).IsSoccer then home, away else away, home\n",
+  "replace": "    home, away\n",
+  "caughtBy": "list the away team first for a sport that is not soccer",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "dossier-tables-away-first-everywhere",
+  "file": "src/Dossier.fs",
+  "claim": "a soccer Dossier table still lists the home team first",
+  "find": "    if (sportMeta sport).IsSoccer then home, away else away, home\n",
+  "replace": "    away, home\n",
+  "caughtBy": "the home team first for soccer",
+  "origin": "field-tonight"
  }
 ]
