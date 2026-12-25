@@ -1,11 +1,11 @@
 {
- "day": "2026-12-24",
- "file": "2026-12-24.json",
+ "day": "2026-12-25",
+ "file": "2026-12-25.json",
  "record": {
-  "day": "2026-12-24",
-  "capturedAt": "2026-12-24T17:18:04.525Z",
+  "day": "2026-12-25",
+  "capturedAt": "2026-12-25T17:15:13.738Z",
   "site": "https://field-tonight.jeffunglesbee.workers.dev",
-  "version": "f3a56d6ef8c606da254de01de87fae9231905716",
+  "version": "bbd53db8141e53097d7c6c1f1851ba36c6ec535e",
   "field": {
    "gameId": null,
    "collapse": "no pick section in this payload",
@@ -14,13 +14,13 @@
   "scout": {
    "gameId": null,
    "collapse": "no game qualifies on this slate",
-   "text": "Scout's Pick\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.No game qualifies from this payload — and for most gates that is because the data is not here, not because the answer is no. The gates are listed below for the first game on the slate, with what each would need.Gates — Texans @ EaglesGate 0 — already easy to findno — national broadcast on Prime Video, no local option listedGate A — series contextno — no series context in league or series sectionGate B — a player near a milestoneno — milestones are measured for NBA players onlyGate C — a matchup clashno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (nflverse)Gate D — tournament stakesno — a regular-season league fixture (NFL)Gate F — table stakesno — table stakes are read for the English leagues onlyGate E — coin-flip marketno — the market had a favourite (Texans 73%, Eagles 27%)"
+   "text": "Scout's Pick\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.No game qualifies from this payload — and for most gates that is because the data is not here, not because the answer is no. The gates are listed below for the first game on the slate, with what each would need.Gates — Spurs @ KnicksGate 0 — already easy to findno — national broadcast on ABC, no local option listedGate A — series contextno — no series context in league or series sectionGate B — a player near a milestonequalifies — Harrison Barnes is 12 rebounds from 5,000 career rebounds (NBA.com)Gate C — a matchup clashno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)Gate D — tournament stakescannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)Gate F — table stakesno — table stakes are read for the English leagues onlyGate E — coin-flip marketno — the market had a favourite (Spurs 62%, Knicks 38%)"
   },
   "deep": [
    {
     "window": "w1200",
     "gameId": null,
-    "text": "12pm · 0 gamesNo games kick off in this window."
+    "text": "12pm · 2 gamesNo deep cut in this window: none of its 2 games qualifies."
    },
    {
     "window": "w1400",
@@ -30,7 +30,7 @@
    {
     "window": "w1600",
     "gameId": null,
-    "text": "4pm · 0 gamesNo games kick off in this window."
+    "text": "4pm · 2 gamesNo deep cut in this window: none of its 2 games qualifies."
    },
    {
     "window": "w1930",
@@ -40,7 +40,7 @@
    {
     "window": "w2200",
     "gameId": null,
-    "text": "10pm · 0 gamesNo games kick off in this window."
+    "text": "10pm · 1 gameNo deep cut in this window: none of its 1 game qualifies."
    }
   ],
   "duplicates": [],
