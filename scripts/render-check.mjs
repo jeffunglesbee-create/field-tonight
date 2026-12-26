@@ -3120,10 +3120,10 @@ const main = async () => {
         cannot: d.querySelector('[data-testid="dossier-match-change-cannot"]')?.textContent ?? null,
         analytics: !!d.querySelector('[data-testid="dossier-soccer-analytics"]') }
     })
-    const PARA = 'The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken.'
+    const PARA = 'The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken. Still possible: the run of play in added time. In added time after the card Chelsea took 7 of the 7 shots, and outside it 4 of the 6.'
     const played = await openMatch(incidents); const first = await readChange(played)
     check('What changed: a finished match with a red card shows the paragraph, how far to lean on it, and when its data was read',
-      first.lines?.[0] === 'What changed' && first.lines?.[1] === PARA && first.lines?.[2] === 'A reading of the record, not a measurement: 2 other explanations are still open.'
+      first.lines?.[0] === 'What changed' && first.lines?.[1] === PARA && first.lines?.[2] === 'A reading of the record, not a measurement: 3 other explanations are still open.'
         && /^Source: BSD shots and match events, through the FIELD relay · read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC$/.test(first.lines?.[3] ?? '') && played.errors.length === 0, JSON.stringify([first, played.errors]))
     const asks = () => played.seen.filter(u => new URL(u).pathname === '/bsd/events/209689/shotmap').length
     const before = asks()

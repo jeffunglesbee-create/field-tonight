@@ -11605,6 +11605,54 @@ export const MUTATIONS = [
    "origin": "field-laboratory"
  },
  {
+   "id": "swing-forgets-added-time",
+   "file": "src/DismissalSwing.fs",
+   "claim": "added time is named as an explanation",
+   "find": "                    @ added\n",
+   "replace": "                    @ []\n",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-sees-no-added-time",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a fraction in the minute means added time",
+   "find": "e.Minute - floor e.Minute > 0.001",
+   "replace": "e.Minute - floor e.Minute > 1.0",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-always-rules-added-time-out",
+   "file": "src/DismissalSwing.fs",
+   "claim": "added time is ruled out only by the shots outside it",
+   "find": "Test = (if without then RuledOut fact else StillPossible fact) } ]",
+   "replace": "Test = RuledOut fact } ]",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-never-rules-added-time-out",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a swing that shows without added time rules it out",
+   "find": "Test = (if without then RuledOut fact else StillPossible fact) } ]",
+   "replace": "Test = StillPossible fact } ]",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-rules-added-time-out-on-few-shots",
+   "file": "src/DismissalSwing.fs",
+   "claim": "under five shots outside added time rule nothing out",
+   "find": "List.length outside >= swingMethod.Needs\n                            && ",
+   "replace": "List.length outside >= 1\n                            && ",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-lets-added-time-replace-chance",
+   "file": "src/DismissalSwing.fs",
+   "claim": "the added-time check never takes the place of chance",
+   "find": "(match chasing @ changes with",
+   "replace": "(match chasing @ changes @ added with",
+   "origin": "field-laboratory"
+ },
+ {
    "id": "swing-reports-any-move",
    "file": "src/DismissalSwing.fs",
    "claim": "a move under twenty points is not reported",
