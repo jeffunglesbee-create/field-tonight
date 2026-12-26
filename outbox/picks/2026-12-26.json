@@ -1,0 +1,63 @@
+{
+ "day": "2026-12-26",
+ "records": [
+  {
+   "day": "2026-12-26",
+   "capturedAt": "2026-12-26T16:27:52.906Z",
+   "site": "https://field-tonight.jeffunglesbee.workers.dev",
+   "version": "2f6a94bba9cfd3d3e731160a9c2a98b7cd5d6da9",
+   "field": {
+    "gameId": null,
+    "collapse": "no pick section in this payload",
+    "text": "Field's PickThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.No pick section in this payload. The analytics bundle either has not run for this date or predates the ranked field."
+   },
+   "scout": {
+    "gameId": "NBA_2026-12-26_e401910190",
+    "collapse": null,
+    "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPelicans @ Nets\nlevel with 3 others on the same signals: Raptors @ Magic; Pistons @ Bulls; Suns @ Mavericks\nTerance Mann is 10 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nNets 54%\nWatch (NBA League Pass)\n1 qualifier already finished, so the pick has moved on.\nGates — Trail Blazers @ Wizards\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nno — no player of either team is near a season or career milestone (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nno — the market had a favourite (Trail Blazers 66%, Wizards 34%)\n\nBroadcast outlets not in the registry: WRAL-TV"
+   },
+   "deep": [
+    {
+     "window": "w0730",
+     "gameId": null,
+     "text": "7:30am · 3 games\n\nEvery game that qualified in this window has finished (1)."
+    },
+    {
+     "window": "w1000",
+     "gameId": "EPL_2026-12-26_e401879196",
+     "text": "10am · 38 games\nIpswich v Brentford\nlevel with 1 other on the same signals: Salford City v Grimsby\nBrentford's #5 attack (1.81 goals a game) against Ipswich's #18 defense (2.19 conceded a game) (ESPN); Ipswich (19th, 12 pts) is 0 points from the mid-table / Relegation line; Brentford (7th, 25 pts) is 2 points from the Europa League / mid-table line (ESPN)\nChosen as its qualifying gate comes first in the documented order.\nBrentford 57% · Draw 23%\nPortman Road · open air\nWatch (Peacock)"
+    },
+    {
+     "window": "w1200",
+     "gameId": null,
+     "text": "12pm · 3 games\n\nNo deep cut in this window: none of its 3 games qualifies."
+    },
+    {
+     "window": "w1400",
+     "gameId": null,
+     "text": "2pm · 1 game\n\nNo deep cut in this window: none of its 1 game qualifies."
+    },
+    {
+     "window": "w1600",
+     "gameId": null,
+     "text": "4pm · 6 games\n\nNo deep cut in this window: none of its 6 games qualifies."
+    },
+    {
+     "window": "w1930",
+     "gameId": "NBA_2026-12-26_e401910191",
+     "text": "7:30pm · 14 games\nRaptors @ Magic\nlevel with 2 others on the same signals: Pistons @ Bulls; Suns @ Mavericks\nWendell Carter Jr. is 11 rebounds from 4,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nMagic 60%\nWatch (NBA League Pass)"
+    },
+    {
+     "window": "w2200",
+     "gameId": "NHL_2026-12-26_e401893004",
+     "text": "10pm · 4 games\nGolden Knights @ Sharks\nVegas Golden Knights' #2 power play (28.8%) against San Jose Sharks' #31 penalty kill (69.4%) (NHL.com)\nChosen as its qualifying gate comes first in the documented order.\nGolden Knights 60%\nWatch (ESPN+)"
+    }
+   ],
+   "duplicates": [],
+   "tiersNamed": [
+    "scout",
+    "deep"
+   ]
+  }
+ ]
+}
