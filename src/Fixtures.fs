@@ -111,7 +111,9 @@ let paths =
       // the zone maps the site SHIPS, not copies of them (site/cfb-map/, joined into public/cfb-map.json by build-site)
       "../site/cfb-map/401874415.json"
       "../site/cfb-map/401874416.json"
-      "../site/cfb-actual/2026-12-24.json" ]
+      "../site/cfb-actual/2026-12-24.json"
+      "fixtures/bsd-209689-shotmap.json"
+      "fixtures/bsd-209689-incidents.json" ]
 
 /// Hand this module a file's bytes.
 let load (path: string) (text: string) = loaded <- Map.add path text loaded
@@ -457,3 +459,8 @@ let tennisDrawSetCorrupted () : string =
 /// Real BSD finished-match shotmap and incidents capture (FC Augsburg 2-2 Bayern Munich, 41 shots).
 let bsdShotmap () : string = read "fixtures/bsd-flow-finished-stats.json"
 let bsdIncidents () : string = read "fixtures/bsd-flow-finished-incidents.json"
+
+/// Chelsea 0-2 Aston Villa, 2026-12-21, with a red card at 55': `/bsd/events/209689/shotmap` and `/incidents` as the
+/// relay served them at 2026-12-26T05:40:35Z, byte for byte.
+let dismissalShotmap () : string = read "fixtures/bsd-209689-shotmap.json"
+let dismissalIncidents () : string = read "fixtures/bsd-209689-incidents.json"

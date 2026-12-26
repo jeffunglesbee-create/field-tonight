@@ -93,7 +93,7 @@ const SYN = JSON.parse(fx('synthetic-ratings-rows.json'))
 
 const GIO_BODIES = { '401910172': 'gio-nba-401910172-final.json', '401874413': 'gio-cfb-401874413-live.json', '401908045': 'gio-mlb-401908045-final.json', '401908046': 'gio-mlb-401908045-final.json' }
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, gio = null, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, gio = null, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null, bsdMatch = null } = {}) => {
   let gioCount = 0
   const seen = []
   page.on('request', r => seen.push(r.url()))
@@ -166,6 +166,9 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
       return json(route, { games: [] })
     }
     if (p === '/bsd/tennis/matches/live') return json(route, fx('live-capture-bsd-tennis-live-20261126-2338Z.json'))
+    // one match's shots and events, answered only when a section asks: { id, shotmap, incidents } (bodies as strings)
+    if (bsdMatch && p === `/bsd/events/${bsdMatch.id}/shotmap`) return json(route, bsdMatch.shotmap)
+    if (bsdMatch && p === `/bsd/events/${bsdMatch.id}/incidents`) return json(route, bsdMatch.incidents)
     if (p === '/bsd/events/live') return json(route, fx('live-capture-bsd-events-live-20261126-2338Z.json'))
     if (p === '/bsd/tennis/draw') return drawRefusal ? json(route, drawRefusal, 409) : draw ? json(route, draw) : json(route, { error: 'no draw mocked' }, 404)
     // stats.nba.com leagueLeaders through the relay (Scout's Gate B), answered from the real captures of 2026-11-30 only when asked: every other section runs with it unmocked (aborted).
@@ -3101,6 +3104,44 @@ const main = async () => {
 
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
+  // BA. "What changed" (`src/MatchChange.fs`): Chelsea 0-2 Aston Villa, 2026-12-21, on the relay's own shot and event bodies, red card at 55'.
+  {
+    const ID = 'EPL_2026-12-21_e401879202', body = fx('context-2026-12-21-epl-subset.json')
+    const shotmap = fx('bsd-209689-shotmap.json'), incidents = fx('bsd-209689-incidents.json')
+    const openMatch = async inc => {
+      const P = await open(`/?date=2026-12-21&game=${ID}`, { lens: 'board', contextBody: body, bsdMatch: { id: '209689', shotmap, incidents: inc } })
+      await P.page.waitForSelector('#inspector-drawer [data-testid="dossier-soccer-analytics"]', { timeout: 15000 }).catch(() => {})
+      return P
+    }
+    const readChange = P => P.page.evaluate(() => {
+      const d = document.querySelector('#inspector-drawer')
+      const b = d.querySelector('[data-testid="dossier-match-change"]')
+      return { lines: b ? [...b.querySelectorAll('h3, p')].map(e => e.textContent) : null,
+        cannot: d.querySelector('[data-testid="dossier-match-change-cannot"]')?.textContent ?? null,
+        analytics: !!d.querySelector('[data-testid="dossier-soccer-analytics"]') }
+    })
+    const PARA = 'The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken.'
+    const played = await openMatch(incidents); const first = await readChange(played)
+    check('What changed: a finished match with a red card shows the paragraph, how far to lean on it, and when its data was read',
+      first.lines?.[0] === 'What changed' && first.lines?.[1] === PARA && first.lines?.[2] === 'A reading of the record, not a measurement: 2 other explanations are still open.'
+        && /^Source: BSD shots and match events, through the FIELD relay · read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC$/.test(first.lines?.[3] ?? '') && played.errors.length === 0, JSON.stringify([first, played.errors]))
+    const asks = () => played.seen.filter(u => new URL(u).pathname === '/bsd/events/209689/shotmap').length
+    const before = asks()
+    await played.page.reload({ waitUntil: 'networkidle' })
+    await played.page.waitForSelector('#inspector-drawer [data-testid="dossier-match-change"]', { timeout: 15000 }).catch(() => {})
+    const again = await readChange(played)
+    check('What changed: a reload shows the kept body with the time it was first read, and asks the relay for the shots no second time',
+      before === 1 && asks() === 1 && again.lines?.length === 4 && JSON.stringify(again.lines) === JSON.stringify(first.lines), JSON.stringify([before, asks(), again.lines]))
+    await played.page.close()
+    const noRed = await openMatch(incidents.replace('yellowRed', 'yellow')); const n = await readChange(noRed)
+    check('What changed: with no red card nothing is shown, and the match analytics still are', n.analytics && n.lines === null && n.cannot === null && noRed.errors.length === 0, JSON.stringify([n, noRed.errors]))
+    await noRed.page.close()
+    const early = await openMatch(incidents.replace('"FT"', '"2H"')); const e = await readChange(early)
+    check('What changed: a record that does not reach full time says so and draws no conclusion',
+      e.lines === null && e.cannot === 'The red card\'s effect on the shots: not read, the record of this match does not reach full time.' && early.errors.length === 0, JSON.stringify([e, early.errors]))
+    await early.page.close()
+  }
+
   await browser.close(); server.close()
   process.exit(pass === total ? 0 : 1)
 }

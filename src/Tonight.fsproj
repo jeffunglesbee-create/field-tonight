@@ -26,6 +26,8 @@
     <Compile Include="SeasonForecast.fs" />
     <Compile Include="Typography.fs" />
     <Compile Include="Journalism.fs" />
+    <Compile Include="Intelligence.fs" />
+    <Compile Include="DismissalSwing.fs" />
     <Compile Include="BriefAge.fs" />
     <Compile Include="Scoreline.fs" />
     <Compile Include="Tennis.fs" />
@@ -61,6 +63,7 @@
     <Compile Include="Gio.fs" />
     <Compile Include="Soccer.fs" />
     <Compile Include="SoccerMatch.fs" />
+    <Compile Include="MatchChange.fs" />
     <Compile Include="College.fs" />
     <Compile Include="Fpl.fs" />
     <Compile Include="Clash.fs" />

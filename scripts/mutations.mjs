@@ -11587,5 +11587,186 @@ export const MUTATIONS = [
   "replace": "| None -> season + \" The line marked game is what the offense then did in this game.\"\n    | Some _ ->",
   "caughtBy": "appear only when the game has been compared",
   "origin": "field-tonight"
+ },
+ {
+   "id": "swing-reads-a-partial-record",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a record that stops before full time concludes nothing",
+   "find": "elif not (input.Events |> List.exists (fun e -> e.What = FullTime)) then",
+   "replace": "elif false then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-compares-too-few-shots",
+   "file": "src/DismissalSwing.fs",
+   "claim": "five shots either side is the fewest compared",
+   "find": "      Needs = 5 }",
+   "replace": "      Needs = 1 }",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-reports-any-move",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a move under twenty points is not reported",
+   "find": "            if abs moved < points then",
+   "replace": "            if abs moved < 0 then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-counts-the-card-minute",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a shot in the card minute is on neither side of it",
+   "find": "let before = shots |> List.filter (fun s -> s.Minute < at)",
+   "replace": "let before = shots |> List.filter (fun s -> s.Minute <= at)",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-never-rules-out",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a spell that already showed the swing rules out the changes",
+   "find": "Test = (if already then RuledOut fact else StillPossible fact) } ]",
+   "replace": "Test = StillPossible fact } ]",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-rules-out-on-any-spell",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a spell of under five shots rules nothing out",
+   "find": "List.length spell >= swingMethod.Needs\n                            && ",
+   "replace": "List.length spell >= 1\n                            && ",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-raises-chasing-for-a-side-ahead",
+   "file": "src/DismissalSwing.fs",
+   "claim": "chasing is raised only for a side that was behind",
+   "find": "if behind <= 0 then",
+   "replace": "if behind <= -9 then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-names-no-alternative-but-chance",
+   "file": "src/DismissalSwing.fs",
+   "claim": "the explanations in the record are named",
+   "find": "match chasing @ changes with",
+   "replace": "match (ignore (chasing @ changes); []) with",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-reads-any-event",
+   "file": "src/DismissalSwing.fs",
+   "claim": "only a dismissal is this analysis",
+   "find": "if input.Around.What <> Dismissal then",
+   "replace": "if false then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-ignores-unattributed-shots",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a shot by a side not playing concludes nothing",
+   "find": "if shots |> List.exists (fun s -> s.By <> Some carded && s.By <> Some opponent) then",
+   "replace": "if false then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-loses-stoppage-time",
+   "file": "src/DismissalSwing.fs",
+   "claim": "45+2 is written 45+2",
+   "find": "if added > 0 then sprintf \"%d+%d\" whole added else",
+   "replace": "if added > 99 then sprintf \"%d+%d\" whole added else",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "intelligence-concludes-on-too-little",
+   "file": "src/Intelligence.fs",
+   "claim": "a method that has not seen enough concludes nothing",
+   "find": "    if sample < need then\n",
+   "replace": "    if sample < 0 then\n",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "intelligence-still-possible-reads-as-ruled-out",
+   "file": "src/Intelligence.fs",
+   "claim": "an explanation still possible keeps a claim open",
+   "find": "                | Untested\n                | StillPossible _ -> true)",
+   "replace": "                | Untested -> true\n                | StillPossible _ -> false)",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "intelligence-age-of-the-newest-input",
+   "file": "src/Intelligence.fs",
+   "claim": "a finding is as fresh as its oldest input",
+   "find": "    |> List.min\n",
+   "replace": "    |> List.max\n",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "intelligence-age-skips-the-tests",
+   "file": "src/Intelligence.fs",
+   "claim": "the facts that tested an alternative count toward the age",
+   "find": "    (fst f.Evidence.Facts :: snd f.Evidence.Facts) @ tested\n",
+   "replace": "    (fst f.Evidence.Facts :: snd f.Evidence.Facts)\n",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "intelligence-one-test-marks-every-alternative",
+   "file": "src/Intelligence.fs",
+   "claim": "testing an alternative changes that one and no other",
+   "find": "if a.Explanation = explanation then",
+   "replace": "if true then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "intelligence-a-blank-id-is-a-subject",
+   "file": "src/Intelligence.fs",
+   "claim": "a subject with a blank provider id is refused",
+   "find": "if blank name || (first :: rest) |> List.exists (fun p -> blank p.Provider || blank p.Id) then",
+   "replace": "if blank name then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "match-change-reads-a-yellow-as-a-red",
+   "file": "src/MatchChange.fs",
+   "claim": "only a red or second yellow is a dismissal",
+   "find": "c = \"red\" || c = \"yellowred\"",
+   "replace": "c <> \"\"",
+   "caughtBy": "a match with no red card has nothing to say",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "match-change-takes-any-whistle-for-full-time",
+   "file": "src/MatchChange.fs",
+   "claim": "only the FT whistle ends a record",
+   "find": "when text.Trim().ToLowerInvariant() = \"ft\" ->",
+   "replace": "when text.Length > 0 ->",
+   "caughtBy": "a record without the full-time whistle concludes nothing",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "match-change-skips-the-event-id",
+   "file": "src/MatchChange.fs",
+   "claim": "shots of another match are refused",
+   "find": "when shotmap.EventId |> Option.map string = Some bsd ->",
+   "replace": "when true ->",
+   "caughtBy": "shots recorded for another match conclude nothing",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "match-change-skips-a-goal-it-cannot-place",
+   "file": "src/MatchChange.fs",
+   "claim": "a goal with no running score stops the analysis",
+   "find": "            | _ -> None)\n        (Some(0, 0, []))",
+   "replace": "            | _ -> acc)\n        (Some(0, 0, []))",
+   "caughtBy": "a goal with no running score concludes nothing",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "match-change-calls-a-reading-counted",
+   "file": "src/MatchChange.fs",
+   "claim": "a reading is never labelled a count",
+   "find": "    | Open n -> sprintf \"A reading of the record, not a measurement: %d other explanations are still open.\" n",
+   "replace": "    | Open _ -> \"Counted from the record.\"",
+   "caughtBy": "the relay's bytes for a real match become the paragraph about its red card",
+   "origin": "field-tonight"
  }
 ]

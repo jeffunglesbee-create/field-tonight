@@ -911,6 +911,30 @@ let private start () =
             let summaries, setSummaries = Solid.createSignal (Map.empty : Map<string, EspnSummary.Feed>)
             let bsdShotmaps, setBsdShotmaps = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.BsdShotmap>>)
             let bsdIncidents, setBsdIncidents = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.Incident list>>)
+            // Where and when each shot and incident body was read, for the finding made from them (`MatchChange.fs`).
+            // Keyed "shots:<bsd id>" and "incidents:<bsd id>". Set before the feed is, so a redraw finds both.
+            let mutable bsdReads : Map<string, Intelligence.SourceRef> = Map.empty
+            let noteRead (part: string) (bid: string) (from: string) (at: string) =
+                bsdReads <-
+                    Map.add
+                        (part + ":" + bid)
+                        ({ Provider = "bsd"; From = from; Field = part; FetchedAt = at } : Intelligence.SourceRef)
+                        bsdReads
+            let nowIso () : string = emitJsExpr () "new Date().toISOString().slice(0, 19) + 'Z'"
+            /// A final match's body kept in this browser, with where and when it was read. A body without that record is
+            /// not used: it is read again.
+            let keptRead (key: string) (part: string) (bid: string) : string option =
+                try
+                    match window.localStorage.getItem key, window.localStorage.getItem (key + ":read") with
+                    | (null | ""), _
+                    | _, (null | "") -> None
+                    | body, read ->
+                        match read.Split '|' with
+                        | [| at; from |] ->
+                            noteRead part bid from at
+                            Some body
+                        | _ -> None
+                with _ -> None
             let bsdRosters, setBsdRosters = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<Map<int, string * string option>>>)
             let mlsMetricsFeed, setMlsMetricsFeed = Solid.createSignal SoccerIntel.MlsNotRead
             let fplSetPieceFeed, setFplSetPieceFeed = Solid.createSignal SoccerIntel.SetPieceNotRead
@@ -968,6 +992,12 @@ let private start () =
                 | Some id -> bsdRosters () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
                 | None -> SoccerMatch.NotRead
             let bsdMetadata, setBsdMetadata = Solid.createSignal (Map.empty : Map<string, SoccerMatch.FeedState<SoccerMatch.MatchMetadata>>)
+            let bsdReadsOf (g: Game) : MatchChange.Reads option =
+                g.BsdEventId
+                |> Option.bind (fun bid ->
+                    match Map.tryFind ("shots:" + bid) bsdReads, Map.tryFind ("incidents:" + bid) bsdReads with
+                    | Some shots, Some incidents -> Some { MatchChange.Shots = shots; MatchChange.Incidents = incidents }
+                    | _ -> None)
             let bsdMetadataOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.MatchMetadata> =
                 match g.BsdEventId with
                 | Some id -> bsdMetadata () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
@@ -1028,14 +1058,11 @@ let private start () =
                         | None ->
                             let cached =
                                 if isFinal then
-                                    try
-                                        match window.localStorage.getItem smKey with
-                                        | null | "" -> None
-                                        | raw ->
-                                            match SoccerMatch.decodeBsdShotmap raw with
-                                            | Ok sm -> Some sm
-                                            | Error _ -> None
-                                    with _ -> None
+                                    keptRead smKey "shots" bid
+                                    |> Option.bind (fun raw ->
+                                        match SoccerMatch.decodeBsdShotmap raw with
+                                        | Ok sm -> Some sm
+                                        | Error _ -> None)
                                 else None
                             match cached with
                             | Some sm ->
@@ -1049,12 +1076,12 @@ let private start () =
                                         | Error why -> Error why
                                         | Ok resp ->
                                             match SoccerMatch.decodeBsdShotmap resp.Body with
-                                            | Ok sm when not (List.isEmpty sm.Shots) -> Ok(resp.Body, sm)
+                                            | Ok sm when not (List.isEmpty sm.Shots) -> Ok(route, resp.Body, sm)
                                             | Ok _ -> Error "empty shotmap"
                                             | Error why -> Error why
                                     let! finalRes =
                                         match primary, isFinal, r2Slug |> Option.bind (fun s -> SoccerMatch.bsdR2StatsPath s bid) with
-                                        | Ok(body, sm), _, _ -> Promise.lift (Ok(body, sm))
+                                        | Ok(from, body, sm), _, _ -> Promise.lift (Ok(from, body, sm))
                                         | Error _, true, Some r2Route ->
                                             promise {
                                                 let! r2 = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + r2Route)
@@ -1063,7 +1090,7 @@ let private start () =
                                                     | Error why -> Error why
                                                     | Ok resp ->
                                                         match SoccerMatch.decodeBsdShotmap resp.Body with
-                                                        | Ok sm -> Ok(resp.Body, sm)
+                                                        | Ok sm -> Ok(r2Route, resp.Body, sm)
                                                         | Error why -> Error why
                                             }
                                         | Error why, _, _ -> Promise.lift (Error why)
@@ -1071,9 +1098,14 @@ let private start () =
                                         let feed =
                                             match finalRes with
                                             | Error why -> SoccerMatch.Failed why
-                                            | Ok(body, sm) ->
+                                            | Ok(from, body, sm) ->
+                                                let at = nowIso ()
+                                                noteRead "shots" bid from at
                                                 if isFinal && not (List.isEmpty sm.Shots) then
-                                                    (try window.localStorage.setItem (smKey, body) with _ -> ())
+                                                    (try
+                                                        window.localStorage.setItem (smKey, body)
+                                                        window.localStorage.setItem (smKey + ":read", at + "|" + from)
+                                                     with _ -> ())
                                                 SoccerMatch.Read sm
                                         setBsdShotmaps (Map.add bid feed (bsdShotmaps ()))
                                         DossierView.refresh ())
@@ -1087,14 +1119,11 @@ let private start () =
                         | None ->
                             let cached =
                                 if isFinal then
-                                    try
-                                        match window.localStorage.getItem incKey with
-                                        | null | "" -> None
-                                        | raw ->
-                                            match SoccerMatch.decodeBsdIncidents raw with
-                                            | Ok inc -> Some inc
-                                            | Error _ -> None
-                                    with _ -> None
+                                    keptRead incKey "incidents" bid
+                                    |> Option.bind (fun raw ->
+                                        match SoccerMatch.decodeBsdIncidents raw with
+                                        | Ok inc -> Some inc
+                                        | Error _ -> None)
                                 else None
                             match cached with
                             | Some inc ->
@@ -1108,12 +1137,12 @@ let private start () =
                                         | Error why -> Error why
                                         | Ok resp ->
                                             match SoccerMatch.decodeBsdIncidents resp.Body with
-                                            | Ok inc when not (List.isEmpty inc) -> Ok(resp.Body, inc)
+                                            | Ok inc when not (List.isEmpty inc) -> Ok(route, resp.Body, inc)
                                             | Ok _ -> Error "empty incidents"
                                             | Error why -> Error why
                                     let! finalRes =
                                         match primary, isFinal, r2Slug |> Option.bind (fun s -> SoccerMatch.bsdR2IncidentsPath s bid) with
-                                        | Ok(body, inc), _, _ -> Promise.lift (Ok(body, inc))
+                                        | Ok(from, body, inc), _, _ -> Promise.lift (Ok(from, body, inc))
                                         | Error _, true, Some r2Route ->
                                             promise {
                                                 let! r2 = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + r2Route)
@@ -1122,7 +1151,7 @@ let private start () =
                                                     | Error why -> Error why
                                                     | Ok resp ->
                                                         match SoccerMatch.decodeBsdIncidents resp.Body with
-                                                        | Ok inc -> Ok(resp.Body, inc)
+                                                        | Ok inc -> Ok(r2Route, resp.Body, inc)
                                                         | Error why -> Error why
                                             }
                                         | Error why, _, _ -> Promise.lift (Error why)
@@ -1130,9 +1159,14 @@ let private start () =
                                         let feed =
                                             match finalRes with
                                             | Error why -> SoccerMatch.Failed why
-                                            | Ok(body, inc) ->
+                                            | Ok(from, body, inc) ->
+                                                let at = nowIso ()
+                                                noteRead "incidents" bid from at
                                                 if isFinal && not (List.isEmpty inc) then
-                                                    (try window.localStorage.setItem (incKey, body) with _ -> ())
+                                                    (try
+                                                        window.localStorage.setItem (incKey, body)
+                                                        window.localStorage.setItem (incKey + ":read", at + "|" + from)
+                                                     with _ -> ())
                                                 SoccerMatch.Read inc
                                         setBsdIncidents (Map.add bid feed (bsdIncidents ()))
                                         DossierView.refresh ())
@@ -1335,6 +1369,7 @@ let private start () =
                           BsdIncidents = bsdIncidentsOf
                           BsdRoster = bsdRosterOf
                           BsdMetadata = bsdMetadataOf
+                          BsdReads = bsdReadsOf
                           MlsMetrics = mlsMetricsFeed
                           FplSetPieces = fplSetPieceFeed
                           Tournament = tournamentFeed

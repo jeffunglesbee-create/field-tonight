@@ -104,12 +104,15 @@ type Incident =
     | GoalEvent of minute: int * added: int option * isHome: bool * player: string * playerId: int option * assist: string option * homeScore: int option * awayScore: int option
     | CardEvent of minute: int * added: int option * isHome: bool * player: string * playerId: int option * cardType: string * reason: string option
     | SubEvent of minute: int * added: int option * isHome: bool * playerIn: string * playerInId: int option * playerOut: string * playerOutId: int option
+    /// A whistle: "HT", "FT", "ET", "PEN". `live` is BSD's mark for a period still being played.
+    | PeriodEvent of minute: int * added: int option * text: string * live: bool
 
 let incidentMinute (i: Incident) : int * int =
     match i with
     | GoalEvent(m, a, _, _, _, _, _, _) -> m, Option.defaultValue 0 a
     | CardEvent(m, a, _, _, _, _, _) -> m, Option.defaultValue 0 a
     | SubEvent(m, a, _, _, _, _, _) -> m, Option.defaultValue 0 a
+    | PeriodEvent(m, a, _, _) -> m, Option.defaultValue 0 a
 
 type FeedState<'a> =
     | NotRead
@@ -280,6 +283,16 @@ let private incidentDecoder : Decoder<Incident option> =
                         get.Required.Raw(optIntField "player_in_id"),
                         get.Optional.Field "player_out" Decode.string |> Option.defaultValue "Unknown",
                         get.Required.Raw(optIntField "player_out_id")
+                    )
+                ))
+        | "period" ->
+            Decode.object (fun get ->
+                Some(
+                    PeriodEvent(
+                        get.Optional.Field "minute" Decode.int |> Option.defaultValue 0,
+                        get.Required.Raw(optIntField "added_time"),
+                        get.Optional.Field "text" Decode.string |> Option.defaultValue "",
+                        get.Optional.Field "is_live" Decode.bool |> Option.defaultValue false
                     )
                 ))
         | _ -> Decode.succeed None)

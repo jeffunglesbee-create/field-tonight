@@ -56,6 +56,8 @@ type Context =
       BsdRoster: Game -> SoccerMatch.FeedState<Map<int, string * string option>>
       /// BSD match metadata (`jerseys` confirmed kit colours and `funfacts`) for a game with `BsdEventId`.
       BsdMetadata: Game -> SoccerMatch.FeedState<SoccerMatch.MatchMetadata>
+      /// Where and when the shot and incident bodies were read, once both have been.
+      BsdReads: Game -> MatchChange.Reads option
       /// MLS season attack profile (`/mls/stats/team-metrics`).
       MlsMetrics: unit -> SoccerIntel.MlsFeed
       /// FPL set-piece taker notes (`/fpl/set-piece-notes`).
@@ -97,6 +99,7 @@ let private emptyContext : Context =
       BsdIncidents = fun _ -> SoccerMatch.NotRead
       BsdRoster = fun _ -> SoccerMatch.NotRead
       BsdMetadata = fun _ -> SoccerMatch.NotRead
+      BsdReads = fun _ -> None
       MlsMetrics = fun () -> SoccerIntel.MlsNotRead
       FplSetPieces = fun () -> SoccerIntel.SetPieceNotRead
       Tournament = fun () -> SoccerIntel.TournamentNotRead
@@ -688,7 +691,8 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
                     let side = if isH then g.Home else g.Away
                     let cLbl = if cardType.ToLowerInvariant().Contains "red" then "Red Card" else "Yellow Card"
                     Some(sprintf "%s %s · %s (%s)" (SoccerMatch.formatMinute m add) cLbl p side)
-                | SoccerMatch.SubEvent _ -> None)
+                | SoccerMatch.SubEvent _
+                | SoccerMatch.PeriodEvent _ -> None)
         if not (List.isEmpty keyEvents) then
             block.appendChild (el "div" "sm-sub-h" "Match events") |> ignore
             let evUl = el "ul" "sm-list" ""
@@ -719,6 +723,33 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
             renderIntervalTable "Half-boundary windows (first 5', last 5', stoppage)" intervals.Specialized
 
         panel.appendChild block |> ignore
+    | _ -> ()
+
+/// What the shots did when a side had a player sent off, for a finished match: the paragraph written from the record, how
+/// far to lean on it, and when its data was read. Nothing is shown when nobody was sent off.
+let private renderMatchChange (panel: HTMLElement) (g: Game) (state: GameState) =
+    match state, ctx.BsdShotmap g, ctx.BsdIncidents g, ctx.BsdReads g with
+    | Final _, SoccerMatch.Read sm, SoccerMatch.Read incidents, Some reads ->
+        match MatchChange.firstDismissal g sm incidents reads with
+        | None -> ()
+        | Some(Intelligence.Found finding) ->
+            let block = el "div" "dossier__block" ""
+            block.setAttribute ("data-testid", "dossier-match-change")
+            block.appendChild (el "h3" "" "What changed") |> ignore
+            block.appendChild (el "p" "dossier__line" (Intelligence.paragraph finding)) |> ignore
+            block.appendChild (el "p" "dossier__line" (MatchChange.standingLine finding)) |> ignore
+            let asOf = Intelligence.asOf finding
+            let readAt = sprintf "%s %s UTC" (asOf.Substring(0, 10)) (asOf.Substring(11, 5))
+            block.appendChild (el "p" "dossier__line dossier__source" ("Source: BSD shots and match events, through the FIELD relay · read " + readAt))
+            |> ignore
+            panel.appendChild block |> ignore
+        | Some other ->
+            match MatchChange.whyNot other with
+            | Some why ->
+                let line = el "p" "dossier__line" ("The red card's effect on the shots: not read, " + why + ".")
+                line.setAttribute ("data-testid", "dossier-match-change-cannot")
+                panel.appendChild line |> ignore
+            | None -> ()
     | _ -> ()
 
 let private overviewTab (g: Game) : HTMLElement =
@@ -757,6 +788,7 @@ let private overviewTab (g: Game) : HTMLElement =
      | Some block -> panel.appendChild block |> ignore
      | None -> ())
     renderSoccerMatchBlock panel g
+    renderMatchChange panel g state
     splitsBlock panel g "Tonight's matchup" "dossier-splits" "dossier-splits-cannot" "Matchup stats unavailable: " (Splits.splitsFor (ctx.TeamStats ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Season leaders" "dossier-nba-leaders" "dossier-nba-leaders-cannot" "NBA season leaders unavailable: " (Splits.nbaLeadersFor (ctx.NbaLeaders ()) g.Sport g.Home g.Away)
     splitsBlock panel g "Tonight's matchup" "dossier-nfl-season" "dossier-nfl-season-cannot" "NFL team stats unavailable: " (Splits.nflSeasonFor (ctx.Nfl ()) g.Sport g.Home g.Away)

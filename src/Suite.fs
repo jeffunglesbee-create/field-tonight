@@ -12949,6 +12949,368 @@ let private soccerAnalyticsRows () : Verify.Sealed list =
 // `updated_at`, plus 15 minutes, plus 4 minutes of slack (measured: the 32 live rows
 // last written since 2026-12-17 21:17Z all landed 1 to 3 minutes after a mark).
 // Every instant below is a literal; the rule takes `now` as an argument.
+// --- the intelligence record (src/Intelligence.fs) ---------------------------
+
+let private intelligence () : Verify.Sealed list =
+    let at (hour: string) : Intelligence.SourceRef =
+        { Provider = "bsd"
+          From = "/bsd/events/1"
+          Field = "shots"
+          FetchedAt = "2026-12-26T" + hour + ":00:00Z" }
+
+    let shots (hour: string) = Intelligence.Reported("shots", 7.0, at hour)
+    let method: Intelligence.Method = { Name = "change"; Version = 1; Needs = 5 }
+
+    let team (id: string) =
+        Intelligence.subject Intelligence.Team "Ayr United" Intelligence.ByProviderId { Provider = "espn"; Id = id } []
+
+    let evidence (claim: Intelligence.Claim) (first: string) (second: string) : Intelligence.Evidence =
+        { Subjects = (Option.get (team "1"), [])
+          Claim = claim
+          Facts = (shots first, [ shots second ])
+          Window = Intelligence.Named Journalism.Tonight
+          Limits = [] }
+
+    let inferred (a: Intelligence.Test) (b: Intelligence.Test) =
+        Intelligence.Inferred(
+            "they sat deeper after the red card",
+            "fewer shots after minute 60",
+            { Explanation = "protecting a lead"; Test = a },
+            [ { Explanation = "tired legs"; Test = b } ]
+        )
+
+    let found (claim: Intelligence.Claim) =
+        match Intelligence.conclude method 5 (evidence claim "12" "11") with
+        | Intelligence.Found f -> f
+        | _ -> failwith "five observations are enough for this method"
+
+    let ruled = Intelligence.RuledOut(shots "12")
+    let possible = Intelligence.StillPossible(shots "12")
+
+    [ Verify.check "a subject with a blank provider id is refused"
+          (fun id -> (team id).IsNone)
+          ""
+          "359"
+
+      Verify.check "a method that has not seen enough concludes nothing"
+          (fun sample ->
+              Intelligence.conclude method sample (evidence (Intelligence.Measured "7 shots") "12" "11") =
+                  Intelligence.Insufficient(sample, 5))
+          4
+          5
+
+      Verify.check "enough observations make a finding, and it keeps the count"
+          (fun sample ->
+              match Intelligence.conclude method sample (evidence (Intelligence.Measured "7 shots") "12" "11") with
+              | Intelligence.Found f -> Intelligence.sampleOf f = sample
+              | _ -> false)
+          5
+          4
+
+      Verify.check "an untested alternative keeps an inferred claim open"
+          (fun test -> Intelligence.standingOf (found (inferred ruled test)) = Intelligence.Open 1)
+          Intelligence.Untested
+          ruled
+
+      Verify.check "an alternative still possible keeps it open too"
+          (fun test -> Intelligence.standingOf (found (inferred ruled test)) = Intelligence.Open 1)
+          possible
+          ruled
+
+      Verify.check "testing an alternative changes that one and no other"
+          (fun explanation ->
+              let before = found (inferred Intelligence.Untested Intelligence.Untested)
+              let after = Intelligence.testAlternative explanation ruled before
+              Intelligence.standingOf after = Intelligence.Open 1)
+          "tired legs"
+          "no such explanation"
+
+      Verify.check "a finding is as fresh as its oldest input"
+          (fun second ->
+              match Intelligence.conclude method 5 (evidence (Intelligence.Measured "7 shots") "12" second) with
+              | Intelligence.Found f -> Intelligence.asOf f = "2026-12-26T10:00:00Z"
+              | _ -> false)
+          "10"
+          "11"
+
+      Verify.check "the facts that tested an alternative count toward that age"
+          (fun hour ->
+              let claim = inferred (Intelligence.RuledOut(shots hour)) Intelligence.Untested
+              Intelligence.asOf (found claim) = "2026-12-26T09:00:00Z")
+          "09"
+          "12"
+
+      Verify.check "a subject keeps every id it was given, and how it was joined"
+          (fun linked ->
+              let second: Intelligence.ProviderId = { Provider = "bsd"; Id = "3" }
+
+              match
+                  Intelligence.subject Intelligence.Team "Ayr United" linked { Provider = "espn"; Id = "1" } [ second ]
+              with
+              | Some s ->
+                  List.length (Intelligence.idsOf s) = 2
+                  && Intelligence.linkedBy s = Intelligence.ByRule "name and date"
+              | None -> false)
+          (Intelligence.ByRule "name and date")
+          Intelligence.ByProviderId
+
+      Verify.check "a finding keeps the method that concluded it"
+          (fun version -> (Intelligence.methodOf (found (Intelligence.Measured "7 shots"))).Version = version)
+          1
+          2
+
+      Verify.check "a computed fact carries every source under it"
+          (fun fact -> List.length (Intelligence.sourcesOf fact) = 2)
+          (Intelligence.Computed("shots in all", 14.0, "sum", shots "12", [ shots "11" ]))
+          (shots "12") ]
+
+// --- the dismissal swing (src/DismissalSwing.fs) ------------------------------
+
+// Chelsea 0-2 Aston Villa, 2026-12-21, BSD event 209689. The minutes and sides below were generated from
+// /bsd/events/209689/shotmap and /incidents as the relay served them on 2026-12-26T05:40Z.
+let private dismissalSwing () : Verify.Sealed list =
+    let seen: Intelligence.SourceRef =
+        { Provider = "bsd"
+          From = "/bsd/events/209689"
+          Field = "shotmap, incidents"
+          FetchedAt = "2026-12-26T05:40:35Z" }
+
+    let side (name: string) (id: string) =
+        Option.get (
+            Intelligence.subject Intelligence.Team name Intelligence.ByProviderId { Provider = "espn"; Id = id } []
+        )
+
+    let chelsea = side "Chelsea" "363"
+    let villa = side "Aston Villa" "362"
+    let other = side "Arsenal" "359"
+
+    let game =
+        Option.get (
+            Intelligence.subject
+                Intelligence.Match
+                "Chelsea v Aston Villa"
+                (Intelligence.ByRule "the relay's archive row holds both ids")
+                { Provider = "espn"; Id = "401879202" }
+                [ { Provider = "bsd"; Id = "209689" } ]
+        )
+
+    let happened (what: DismissalSwing.Happening) (minute: float) (by: Intelligence.Subject) =
+        ({ Minute = minute
+           What = what
+           By = Some by
+           Told = seen }
+        : Intelligence.Occurrence<DismissalSwing.Happening>)
+
+    let shot (minute: float, home: bool) =
+        happened DismissalSwing.Shot minute (if home then chelsea else villa)
+
+    let shots =
+        [
+          4.0, false; 5.0, false; 9.0, false; 9.0, true; 30.0, true; 31.0, true; 31.0, true
+          36.0, true; 37.0, false; 41.0, true; 42.0, false; 44.0, true; 45.02, true; 45.03, false
+          50.0, false; 63.0, false; 69.0, true; 74.0, true; 80.0, true; 81.0, false; 88.0, true
+          90.02, true; 90.02, true; 90.02, true; 90.02, true; 90.04, true; 90.09, true; 90.09, true ]
+        |> List.map shot
+
+    let goals = [ 9.0; 37.0 ] |> List.map (fun m -> happened DismissalSwing.Goal m villa)
+
+    let changes =
+        [ 62.0, chelsea; 62.0, chelsea; 73.0, villa; 78.0, villa; 80.0, chelsea; 88.0, villa ]
+        |> List.map (fun (m, by) -> happened DismissalSwing.Substitution m by)
+
+    let card = happened DismissalSwing.Dismissal 55.0 villa
+    let fullTime = { card with What = DismissalSwing.FullTime; Minute = 90.0; By = None }
+    let asPlayed = shots @ goals @ changes @ [ card; fullTime ]
+
+    let input (around: Intelligence.Occurrence<DismissalSwing.Happening>) events : Intelligence.EventInput<DismissalSwing.Happening> =
+        { Scope =
+            { About = (game, [ chelsea; villa ])
+              Measure = "share of the shots"
+              Window = Intelligence.WithinMatch "2026-12-21" }
+          Events = events
+          Around = around
+          Span = 200.0 }
+
+    let run events = DismissalSwing.analyse (input card events)
+
+    let said events =
+        match run events with
+        | Intelligence.Found f -> Intelligence.paragraph f
+        | other -> sprintf "%A" other
+
+    let says (piece: string) events = (said events).Contains piece
+
+    // `n` shots a side, at minutes `from`, `from` + 0.01, and so on.
+    let some (n: int) (home: bool) (from: float) =
+        [ for k in 0 .. n - 1 -> shot (from + 0.01 * float k, home) ]
+
+    let balanced (chelseaAfter: int) =
+        some 5 true 10.0 @ some 5 false 20.0 @ some chelseaAfter true 60.0 @ some (10 - chelseaAfter) false 70.0
+        @ [ card; fullTime ]
+
+    [ Verify.check "the match as played reads as one paragraph, from the record"
+          (fun events ->
+              let expected =
+                  "The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken."
+
+              said events = expected)
+          asPlayed
+          (shots @ goals @ [ card; fullTime ])
+
+      Verify.check "a record that stops before full time concludes nothing"
+          (fun events -> run events = Intelligence.Unavailable "the record of this match does not reach full time")
+          (shots @ goals @ changes @ [ card ])
+          asPlayed
+
+      Verify.check "four shots on one side of the card are not enough"
+          (fun events -> run events = Intelligence.Insufficient(4, 5))
+          (some 2 true 10.0 @ some 2 false 20.0 @ some 6 true 60.0 @ [ card; fullTime ])
+          (some 3 true 10.0 @ some 2 false 20.0 @ some 6 true 60.0 @ [ card; fullTime ])
+
+      Verify.check "a share that moved by less than twenty points is not reported"
+          (fun after ->
+              match run (balanced after) with
+              | Intelligence.NothingNotable _ -> true
+              | _ -> false)
+          6
+          7
+
+      Verify.check "a spell that already showed the swing rules out the later changes"
+          (fun n ->
+              says
+                  "Ruled out: the changes Chelsea made in the 62nd minute."
+                  (some 4 true 10.0 @ some 4 false 20.0 @ some n true 56.0 @ some 3 true 70.0
+                   @ changes @ [ card; fullTime ]))
+          5
+          4
+
+      Verify.check "chasing is raised only for a side that was behind"
+          (fun events -> says "chasing the game" events)
+          asPlayed
+          (shots @ changes @ [ card; fullTime ])
+
+      Verify.check "a shot in the card's own minute is counted on neither side of it"
+          (fun minute -> says "Before it Chelsea took 8 of the 15 shots." (shot (minute, false) :: asPlayed))
+          55.0
+          54.0
+
+      Verify.check "with nothing else in the record, chance is named and not tested"
+          (fun events -> says "Not tested: chance, on this few shots." events)
+          (shots @ [ card; fullTime ])
+          asPlayed
+
+      Verify.check "a minute in stoppage time is written 45+2, and others as 1st, 2nd, 3rd, 11th and 55th"
+          (fun (words: string list) ->
+              let written =
+                  [ 45.02; 1.0; 2.0; 3.0; 11.0; 55.0 ]
+                  |> List.map (fun m ->
+                      let around = { card with Minute = m }
+                      let spread = some 3 true 0.0 @ some 3 false 0.0 @ some 6 true 80.0 @ [ around; fullTime ]
+
+                      match DismissalSwing.analyse (input around spread) with
+                      | Intelligence.Found f -> Intelligence.paragraph f
+                      | other -> sprintf "%A" other)
+
+              List.forall2
+                  (fun (text: string) (word: string) -> text.Contains(sprintf "sent off in the %s minute" word))
+                  written
+                  words)
+          [ "45+2"; "1st"; "2nd"; "3rd"; "11th"; "55th" ]
+          [ "45th"; "1st"; "2nd"; "3rd"; "11th"; "55th" ]
+
+      Verify.check "an event that is not a dismissal is not this analysis"
+          (fun what ->
+              match DismissalSwing.analyse (input { card with What = what } asPlayed) with
+              | Intelligence.NotApplicable _ -> true
+              | _ -> false)
+          DismissalSwing.Goal
+          DismissalSwing.Dismissal
+
+      Verify.check "a card shown to neither side of the match concludes nothing"
+          (fun by ->
+              match DismissalSwing.analyse (input { card with By = Some by } asPlayed) with
+              | Intelligence.Unavailable _ -> true
+              | _ -> false)
+          other
+          villa
+
+      Verify.check "a shot by a side that is not playing concludes nothing"
+          (fun by -> run (happened DismissalSwing.Shot 20.0 by :: asPlayed) = Intelligence.Unavailable "a shot with no side")
+          other
+          villa ]
+
+// ---------------------------------------------------------------------------
+// "What changed" (`MatchChange.fs` over `DismissalSwing.fs`): the whole path on one real match, from the relay's bytes
+// through this page's own decoders to the paragraph.
+// ---------------------------------------------------------------------------
+
+let private matchChangeRows () : Verify.Sealed list =
+    let read (from: string) : Intelligence.SourceRef =
+        { Provider = "bsd"; From = from; Field = from; FetchedAt = "2026-12-26T05:40:35Z" }
+
+    let reads: MatchChange.Reads =
+        { Shots = read "/bsd/events/209689/shotmap"
+          Incidents = read "/bsd/events/209689/incidents" }
+
+    let played: Desk.Game =
+        { Id = "EPL_2026-12-21_e401879202"; Sport = Sport.EPL; League = "EPL"; Day = FieldDay.ofIso "2026-12-21"
+          Home = "Chelsea"; Away = "Aston Villa"; HomeScore = Some 0; AwayScore = Some 2; Venue = None; Streams = None
+          Note = None; LocalNote = None; Crew = None; Tags = NotPresent; StartTime = None; RawStartTime = None
+          DramaPeak = None; DramaArc = NotPresent; OpeningOdds = NotPresent; ClosingOdds = NotPresent
+          Overtime = RegulationOnly; EspnEventId = Some "401879202"; BsdEventId = Some "209689"; FinalizedAt = None
+          HomeTeamId = Some "363"; AwayTeamId = Some "362" }
+
+    let answer (g: Desk.Game) (shotJson: string) (incJson: string) =
+        match SoccerMatch.decodeBsdShotmap shotJson, SoccerMatch.decodeBsdIncidents incJson with
+        | Ok sm, Ok incidents -> MatchChange.firstDismissal g sm incidents reads
+        | _ -> failwith "the fixture does not decode"
+
+    let unfinished (incJson: string) = incJson.Replace("\"FT\"", "\"2H\"")
+
+    let cannot (outcome: Intelligence.Outcome option) =
+        match outcome with
+        | Some(Intelligence.Unavailable _) -> true
+        | _ -> false
+
+    [ Verify.check "the relay's bytes for a real match become the paragraph about its red card"
+          (fun (shotJson: string) ->
+              match answer played shotJson (Fixtures.dismissalIncidents ()) with
+              | Some(Intelligence.Found f) ->
+                  let expected =
+                      "The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken."
+
+                  Intelligence.paragraph f = expected
+                  && Intelligence.asOf f = "2026-12-26T05:40:35Z"
+                  && MatchChange.standingLine f = "A reading of the record, not a measurement: 2 other explanations are still open."
+              | _ -> false)
+          (Fixtures.dismissalShotmap ())
+          ((Fixtures.dismissalShotmap ()).Replace("\"home\":true", "\"home\":false"))
+
+      Verify.check "a match with no red card has nothing to say"
+          (fun (incJson: string) -> answer played (Fixtures.dismissalShotmap ()) incJson = None)
+          ((Fixtures.dismissalIncidents ()).Replace("yellowRed", "yellow"))
+          (Fixtures.dismissalIncidents ())
+
+      Verify.check "a record without the full-time whistle concludes nothing"
+          (fun (incJson: string) -> cannot (answer played (Fixtures.dismissalShotmap ()) incJson))
+          (unfinished (Fixtures.dismissalIncidents ()))
+          (Fixtures.dismissalIncidents ())
+
+      Verify.check "shots recorded for another match conclude nothing"
+          (fun (g: Desk.Game) -> cannot (answer g (Fixtures.dismissalShotmap ()) (Fixtures.dismissalIncidents ())))
+          { played with BsdEventId = Some "209690" }
+          played
+
+      Verify.check "a side with no team id concludes nothing"
+          (fun (g: Desk.Game) -> cannot (answer g (Fixtures.dismissalShotmap ()) (Fixtures.dismissalIncidents ())))
+          { played with AwayTeamId = None }
+          played
+
+      Verify.check "a goal with no running score concludes nothing"
+          (fun (incJson: string) -> cannot (answer played (Fixtures.dismissalShotmap ()) incJson))
+          ((Fixtures.dismissalIncidents ()).Replace("\"away_score\"", "\"was_away_score\""))
+          (Fixtures.dismissalIncidents ()) ]
+
 // ---------------------------------------------------------------------------
 
 let private briefAge () : Verify.Sealed list =
@@ -13527,6 +13889,9 @@ let groups () : (string * Verify.Sealed list) list =
              [] ])
       "Brief age", briefAge ()
       "GIO block", gioBlockRows ()
+      "Intelligence", intelligence ()
+      "Dismissal swing", dismissalSwing ()
+      "What changed", matchChangeRows ()
       "Zone map", zoneMapRows () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to

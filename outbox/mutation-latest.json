@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-25T15:28:08.479Z",
+  "generated_at": "2026-12-26T06:44:41.551Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1318
+    "CAUGHT": 1340
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1318 of 1318 mutations in the table",
+  "coverage": "checked 1340 of 1340 mutations in the table",
   "records": [
     {
       "id": "zone-map-tint-scale-changes",
@@ -18625,47 +18625,6 @@
       "seconds": 64
     },
     {
-      "id": "dossier-excerpt-capped",
-      "file": "src/DossierView.fs",
-      "claim": "the rail preview is not cut at 160 characters",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview keeps a first sentence longer than 160 characters whole"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 63
-    },
-    {
-      "id": "dossier-excerpt-naive-split",
-      "file": "src/DossierView.fs",
-      "claim": "an abbreviation does not end the preview",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 66
-    },
-    {
-      "id": "dossier-excerpt-whole-text",
-      "file": "src/DossierView.fs",
-      "claim": "the preview is the first sentence, not the whole brief",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
-        "the rail preview keeps a first sentence longer than 160 characters whole",
-        "the rail preview of a text with no sentence end is the whole text"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 68
-    },
-    {
       "id": "dossier-tables-home-first-everywhere",
       "file": "src/Dossier.fs",
       "claim": "a Dossier table lists the away team first for every sport but soccer",
@@ -18692,6 +18651,347 @@
         "AFL, home first in its title, is not soccer, so its tables list the away team first"
       ],
       "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "dossier-excerpt-capped",
+      "file": "src/DossierView.fs",
+      "claim": "the rail preview is not cut at 160 characters",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview keeps a first sentence longer than 160 characters whole"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "dossier-excerpt-naive-split",
+      "file": "src/DossierView.fs",
+      "claim": "an abbreviation does not end the preview",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "dossier-excerpt-whole-text",
+      "file": "src/DossierView.fs",
+      "claim": "the preview is the first sentence, not the whole brief",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the rail preview is the brief's first sentence WHOLE: 'St. Andrew's' and an initial do not end it, and a long first sentence is not cut or given an ellipsis",
+        "the rail preview keeps a first sentence longer than 160 characters whole",
+        "the rail preview of a text with no sentence end is the whole text"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "swing-reads-a-partial-record",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a record that stops before full time concludes nothing",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record that stops before full time concludes nothing",
+        "a record without the full-time whistle concludes nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "swing-compares-too-few-shots",
+      "file": "src/DismissalSwing.fs",
+      "claim": "five shots either side is the fewest compared",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "four shots on one side of the card are not enough",
+        "a spell that already showed the swing rules out the later changes"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 78
+    },
+    {
+      "id": "swing-reports-any-move",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a move under twenty points is not reported",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a share that moved by less than twenty points is not reported"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "swing-counts-the-card-minute",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a shot in the card minute is on neither side of it",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a shot in the card's own minute is counted on neither side of it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "swing-never-rules-out",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a spell that already showed the swing rules out the changes",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a spell that already showed the swing rules out the later changes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "swing-rules-out-on-any-spell",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a spell of under five shots rules nothing out",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a spell that already showed the swing rules out the later changes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "swing-raises-chasing-for-a-side-ahead",
+      "file": "src/DismissalSwing.fs",
+      "claim": "chasing is raised only for a side that was behind",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "four shots on one side of the card are not enough",
+        "a share that moved by less than twenty points is not reported",
+        "a spell that already showed the swing rules out the later changes",
+        "chasing is raised only for a side that was behind",
+        "with nothing else in the record, chance is named and not tested"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "swing-names-no-alternative-but-chance",
+      "file": "src/DismissalSwing.fs",
+      "claim": "the explanations in the record are named",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the match as played reads as one paragraph, from the record",
+        "a spell that already showed the swing rules out the later changes",
+        "chasing is raised only for a side that was behind",
+        "with nothing else in the record, chance is named and not tested",
+        "the relay's bytes for a real match become the paragraph about its red card"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "swing-reads-any-event",
+      "file": "src/DismissalSwing.fs",
+      "claim": "only a dismissal is this analysis",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an event that is not a dismissal is not this analysis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 70
+    },
+    {
+      "id": "swing-ignores-unattributed-shots",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a shot by a side not playing concludes nothing",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a shot by a side that is not playing concludes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 69
+    },
+    {
+      "id": "swing-loses-stoppage-time",
+      "file": "src/DismissalSwing.fs",
+      "claim": "45+2 is written 45+2",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a minute in stoppage time is written 45+2, and others as 1st, 2nd, 3rd, 11th and 55th"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "intelligence-concludes-on-too-little",
+      "file": "src/Intelligence.fs",
+      "claim": "a method that has not seen enough concludes nothing",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a method that has not seen enough concludes nothing",
+        "enough observations make a finding, and it keeps the count"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 76
+    },
+    {
+      "id": "intelligence-still-possible-reads-as-ruled-out",
+      "file": "src/Intelligence.fs",
+      "claim": "an explanation still possible keeps a claim open",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an alternative still possible keeps it open too",
+        "the relay's bytes for a real match become the paragraph about its red card"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "intelligence-age-of-the-newest-input",
+      "file": "src/Intelligence.fs",
+      "claim": "a finding is as fresh as its oldest input",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a finding is as fresh as its oldest input",
+        "the facts that tested an alternative count toward that age"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 72
+    },
+    {
+      "id": "intelligence-age-skips-the-tests",
+      "file": "src/Intelligence.fs",
+      "claim": "the facts that tested an alternative count toward the age",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the facts that tested an alternative count toward that age"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 71
+    },
+    {
+      "id": "intelligence-one-test-marks-every-alternative",
+      "file": "src/Intelligence.fs",
+      "claim": "testing an alternative changes that one and no other",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "testing an alternative changes that one and no other"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "intelligence-a-blank-id-is-a-subject",
+      "file": "src/Intelligence.fs",
+      "claim": "a subject with a blank provider id is refused",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a subject with a blank provider id is refused"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "match-change-reads-a-yellow-as-a-red",
+      "file": "src/MatchChange.fs",
+      "claim": "only a red or second yellow is a dismissal",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's bytes for a real match become the paragraph about its red card",
+        "a match with no red card has nothing to say"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "match-change-takes-any-whistle-for-full-time",
+      "file": "src/MatchChange.fs",
+      "claim": "only the FT whistle ends a record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record without the full-time whistle concludes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 74
+    },
+    {
+      "id": "match-change-skips-the-event-id",
+      "file": "src/MatchChange.fs",
+      "claim": "shots of another match are refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "shots recorded for another match conclude nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "match-change-skips-a-goal-it-cannot-place",
+      "file": "src/MatchChange.fs",
+      "claim": "a goal with no running score stops the analysis",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a goal with no running score concludes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 73
+    },
+    {
+      "id": "match-change-calls-a-reading-counted",
+      "file": "src/MatchChange.fs",
+      "claim": "a reading is never labelled a count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's bytes for a real match become the paragraph about its red card"
+      ],
+      "failingCount": 1,
       "restoredClean": true,
       "seconds": 75
     }
