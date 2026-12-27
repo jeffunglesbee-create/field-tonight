@@ -11962,6 +11962,33 @@ export const MUTATIONS = [
    "origin": "field-laboratory"
  },
  {
+   "id": "swing-reads-a-missing-record-as-too-few",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a record with no shot is missing them, not short of them",
+   "find": "elif not (input.Events |> List.exists (fun e -> e.What = Shot)) then",
+   "replace": "elif false then",
+   "caughtBy": "a record with no shot in it is missing them, which is not the same as too few",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "shots-read-takes-any-empty-body",
+   "file": "src/SoccerMatch.fs",
+   "claim": "only a body naming the match is an answer about its record",
+   "find": "List.isEmpty shotmap.Shots && shotmap.EventId |> Option.map string = Some bsdEventId",
+   "replace": "List.isEmpty shotmap.Shots",
+   "caughtBy": "a body that does not name the match says nothing about its record, though it holds no shot",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "shots-read-calls-a-full-record-empty",
+   "file": "src/SoccerMatch.fs",
+   "claim": "a body with shots is not an empty record",
+   "find": "List.isEmpty shotmap.Shots && shotmap.EventId |> Option.map string = Some bsdEventId",
+   "replace": "shotmap.EventId |> Option.map string = Some bsdEventId",
+   "caughtBy": "a body with shots in it is not an empty record",
+   "origin": "field-tonight"
+ },
+ {
    "id": "intelligence-concludes-on-too-little",
    "file": "src/Intelligence.fs",
    "claim": "a method that has not seen enough concludes nothing",

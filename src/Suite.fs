@@ -13236,6 +13236,16 @@ let private dismissalSwing () : Verify.Sealed list =
           (shots @ goals @ changes @ [ card ])
           asPlayed
 
+      Verify.check "a record with no shot in it is missing them, which is not the same as too few"
+          (fun events -> run events = Intelligence.Unavailable "the record of this match holds no shot-by-shot data")
+          (goals @ changes @ [ card; fullTime ])
+          (shot (10.0, true) :: goals @ changes @ [ card; fullTime ])
+
+      Verify.check "a record with no shot that stops before full time says it stops short"
+          (fun events -> run events = Intelligence.Unavailable "the record of this match does not reach full time")
+          (goals @ [ card ])
+          (goals @ [ card; fullTime ])
+
       Verify.check "four shots on one side of the card are not enough"
           (fun events -> run events = Intelligence.Insufficient(4, 5))
           (some 2 true 10.0 @ some 2 false 20.0 @ some 6 true 60.0 @ [ card; fullTime ])
@@ -13538,6 +13548,13 @@ let private matchChangeRows () : Verify.Sealed list =
         | Some(Intelligence.Unavailable _) -> true
         | _ -> false
 
+    let noShot (bsdId: string) (shotJson: string) =
+        match SoccerMatch.decodeBsdShotmap shotJson with
+        | Ok sm -> SoccerMatch.answersWithNoShot bsdId sm
+        | Error why -> failwith why
+
+    let emptyRecord = """{"event_id":209689,"shotmap":[]}"""
+
     // Three of Chelsea's shots before the card, in minutes 30 and 31, given to Villa: 5 of 15 and then 11 of 13 is past
     // the chance test, and the match as played is not.
     let passing (shotJson: string) =
@@ -13547,7 +13564,22 @@ let private matchChangeRows () : Verify.Sealed list =
             "$1false"
         )
 
-    [ Verify.check "the relay's bytes for a real match are within chance as played"
+    [ Verify.check "a body for this match with no shot in it is an answer about its record"
+          (fun bsdId -> noShot bsdId emptyRecord)
+          "209689"
+          "209690"
+
+      Verify.check "a body that does not name the match says nothing about its record, though it holds no shot"
+          (noShot "209689")
+          emptyRecord
+          """{"error":"down"}"""
+
+      Verify.check "a body with shots in it is not an empty record"
+          (noShot "209689")
+          emptyRecord
+          (Fixtures.dismissalShotmap ())
+
+      Verify.check "the relay's bytes for a real match are within chance as played"
           (fun (shotJson: string) ->
               let expected =
                   "Chelsea's share of the shots moved by 32 points, which chance can do on counts like these"

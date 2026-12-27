@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-27T04:34:08.183Z",
+  "generated_at": "2026-12-27T06:01:31.124Z",
   "shards": 4,
   "ok": true,
   "tally": {
-    "CAUGHT": 1373
+    "CAUGHT": 1376
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1373 of 1373 mutations in the table",
+  "coverage": "checked 1376 of 1376 mutations in the table",
   "records": [
     {
       "id": "zone-map-tint-scale-changes",
@@ -18784,11 +18784,12 @@
       "verdict": "CAUGHT",
       "failingRows": [
         "a record that stops before full time concludes nothing",
+        "a record with no shot that stops before full time says it stops short",
         "a record without the full-time whistle concludes nothing"
       ],
-      "failingCount": 2,
+      "failingCount": 3,
       "restoredClean": true,
-      "seconds": 142
+      "seconds": 120
     },
     {
       "id": "swing-counts-the-card-minute",
@@ -18801,7 +18802,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 135
+      "seconds": 114
     },
     {
       "id": "swing-raises-chasing-for-a-side-ahead",
@@ -18818,7 +18819,7 @@
       ],
       "failingCount": 12,
       "restoredClean": true,
-      "seconds": 115
+      "seconds": 124
     },
     {
       "id": "swing-sees-no-added-time",
@@ -18835,7 +18836,7 @@
       ],
       "failingCount": 12,
       "restoredClean": true,
-      "seconds": 115
+      "seconds": 119
     },
     {
       "id": "swing-rules-added-time-out-on-few-shots",
@@ -18852,7 +18853,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 109
+      "seconds": 97
     },
     {
       "id": "swing-loosens-the-odds",
@@ -18869,7 +18870,7 @@
       ],
       "failingCount": 10,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 95
     },
     {
       "id": "swing-shows-within-chance",
@@ -18886,7 +18887,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 95
     },
     {
       "id": "swing-ignores-unattributed-shots",
@@ -18899,7 +18900,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 107
+      "seconds": 100
     },
     {
       "id": "account-counts-the-card-minute-goal",
@@ -18912,7 +18913,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 106
+      "seconds": 99
     },
     {
       "id": "account-says-zero-per-cent",
@@ -18925,7 +18926,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 105
+      "seconds": 94
     },
     {
       "id": "account-takes-any-event",
@@ -18938,7 +18939,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 112
+      "seconds": 95
     },
     {
       "id": "match-change-drops-what-else-was-going-on",
@@ -18951,7 +18952,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 108
+      "seconds": 96
     },
     {
       "id": "swing-words-two-as-count",
@@ -18965,7 +18966,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 109
+      "seconds": 101
     },
     {
       "id": "swing-words-outside-all-as-count",
@@ -18978,7 +18979,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 112
+      "seconds": 94
     },
     {
       "id": "swing-words-one-point-plural",
@@ -18991,7 +18992,21 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 115
+      "seconds": 97
+    },
+    {
+      "id": "shots-read-takes-any-empty-body",
+      "file": "src/SoccerMatch.fs",
+      "claim": "only a body naming the match is an answer about its record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a body for this match with no shot in it is an answer about its record",
+        "a body that does not name the match says nothing about its record, though it holds no shot"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 96
     },
     {
       "id": "match-change-takes-any-whistle-for-full-time",
@@ -19004,7 +19019,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 116
+      "seconds": 104
     },
     {
       "id": "match-change-calls-a-reading-counted",
@@ -19017,7 +19032,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 90
+      "seconds": 72
     },
     {
       "id": "swing-compares-too-few-shots",
@@ -19033,7 +19048,7 @@
       ],
       "failingCount": 4,
       "restoredClean": true,
-      "seconds": 141
+      "seconds": 119
     },
     {
       "id": "swing-never-rules-out",
@@ -19047,7 +19062,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 136
+      "seconds": 113
     },
     {
       "id": "swing-names-no-alternative-but-chance",
@@ -19064,7 +19079,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 115
+      "seconds": 124
     },
     {
       "id": "swing-always-rules-added-time-out",
@@ -19081,7 +19096,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 115
+      "seconds": 122
     },
     {
       "id": "swing-names-chance-only-alone",
@@ -19096,7 +19111,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 109
+      "seconds": 96
     },
     {
       "id": "swing-tests-one-direction",
@@ -19113,7 +19128,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 95
     },
     {
       "id": "swing-shows-on-too-few-shots",
@@ -19127,7 +19142,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 106
+      "seconds": 96
     },
     {
       "id": "swing-loses-stoppage-time",
@@ -19140,7 +19155,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 98
     },
     {
       "id": "account-odds-on-any-sample",
@@ -19153,7 +19168,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 104
+      "seconds": 100
     },
     {
       "id": "account-counts-an-unsided-shot",
@@ -19166,7 +19181,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 104
+      "seconds": 95
     },
     {
       "id": "match-change-dates-the-counts-by-the-newest-read",
@@ -19179,7 +19194,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 97
     },
     {
       "id": "account-counts-an-empty-record",
@@ -19192,7 +19207,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 97
     },
     {
       "id": "swing-words-none-of-them",
@@ -19207,7 +19222,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 106
+      "seconds": 100
     },
     {
       "id": "swing-words-one-change-plural",
@@ -19221,7 +19236,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 113
+      "seconds": 95
     },
     {
       "id": "swing-words-no-move-as-nought",
@@ -19234,7 +19249,20 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 116
+      "seconds": 98
+    },
+    {
+      "id": "shots-read-calls-a-full-record-empty",
+      "file": "src/SoccerMatch.fs",
+      "claim": "a body with shots is not an empty record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a body with shots in it is not an empty record"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 95
     },
     {
       "id": "match-change-skips-the-event-id",
@@ -19247,7 +19275,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 118
+      "seconds": 102
     },
     {
       "id": "swing-reports-any-move",
@@ -19262,7 +19290,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 142
+      "seconds": 117
     },
     {
       "id": "swing-rules-out-on-any-spell",
@@ -19276,7 +19304,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 135
+      "seconds": 115
     },
     {
       "id": "swing-forgets-added-time",
@@ -19293,7 +19321,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 115
+      "seconds": 123
     },
     {
       "id": "swing-never-rules-added-time-out",
@@ -19308,7 +19336,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 114
+      "seconds": 120
     },
     {
       "id": "swing-reports-what-chance-does",
@@ -19325,7 +19353,7 @@
       ],
       "failingCount": 7,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 95
     },
     {
       "id": "swing-drops-equal-splits",
@@ -19342,7 +19370,7 @@
       ],
       "failingCount": 9,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 95
     },
     {
       "id": "swing-reads-any-event",
@@ -19355,7 +19383,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 110
+      "seconds": 95
     },
     {
       "id": "account-counts-the-other-side",
@@ -19372,7 +19400,7 @@
       ],
       "failingCount": 6,
       "restoredClean": true,
-      "seconds": 106
+      "seconds": 100
     },
     {
       "id": "account-hides-a-short-record",
@@ -19385,7 +19413,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 104
+      "seconds": 99
     },
     {
       "id": "account-takes-any-card-side",
@@ -19398,7 +19426,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 103
+      "seconds": 96
     },
     {
       "id": "match-change-counts-without-the-card",
@@ -19411,7 +19439,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 108
+      "seconds": 96
     },
     {
       "id": "swing-words-one-of-the-one",
@@ -19426,7 +19454,7 @@
       ],
       "failingCount": 3,
       "restoredClean": true,
-      "seconds": 112
+      "seconds": 95
     },
     {
       "id": "swing-words-two-sides-one-sentence",
@@ -19439,7 +19467,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 108
+      "seconds": 101
     },
     {
       "id": "swing-words-that-change-plural",
@@ -19453,7 +19481,20 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 114
+      "seconds": 96
+    },
+    {
+      "id": "swing-reads-a-missing-record-as-too-few",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a record with no shot is missing them, not short of them",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record with no shot in it is missing them, which is not the same as too few"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 98
     },
     {
       "id": "match-change-reads-a-yellow-as-a-red",
@@ -19470,7 +19511,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 116
+      "seconds": 96
     },
     {
       "id": "match-change-skips-a-goal-it-cannot-place",
@@ -19483,7 +19524,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 117
+      "seconds": 102
     }
   ]
 }

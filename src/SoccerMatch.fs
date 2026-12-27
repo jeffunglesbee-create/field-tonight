@@ -241,6 +241,11 @@ let private bsdShotmapDecoder : Decoder<BsdShotmap> =
 let decodeBsdShotmap (json: string) : Result<BsdShotmap, string> =
     Decode.fromString bsdShotmapDecoder json
 
+/// The body is this match's and its shot list is empty: an answer about the record, not a failed read. A body that
+/// does not name the match also decodes with no shot in it, and says nothing about the record.
+let answersWithNoShot (bsdEventId: string) (shotmap: BsdShotmap) : bool =
+    List.isEmpty shotmap.Shots && shotmap.EventId |> Option.map string = Some bsdEventId
+
 let private incidentDecoder : Decoder<Incident option> =
     Decode.field "type" Decode.string
     |> Decode.andThen (fun kind ->

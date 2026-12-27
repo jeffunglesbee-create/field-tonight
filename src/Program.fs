@@ -1071,14 +1071,16 @@ let private start () =
                                 setBsdShotmaps (Map.add bid SoccerMatch.Pending (bsdShotmaps ()))
                                 promise {
                                     let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + route)
-                                    let primary =
+                                    let answered =
                                         match r with
                                         | Error why -> Error why
                                         | Ok resp ->
-                                            match SoccerMatch.decodeBsdShotmap resp.Body with
-                                            | Ok sm when not (List.isEmpty sm.Shots) -> Ok(route, resp.Body, sm)
-                                            | Ok _ -> Error "empty shotmap"
-                                            | Error why -> Error why
+                                            SoccerMatch.decodeBsdShotmap resp.Body |> Result.map (fun sm -> resp.Body, sm)
+                                    let primary =
+                                        match answered with
+                                        | Ok(body, sm) when not (List.isEmpty sm.Shots) -> Ok(route, body, sm)
+                                        | Ok _ -> Error "empty shotmap"
+                                        | Error why -> Error why
                                     let! finalRes =
                                         match primary, isFinal, r2Slug |> Option.bind (fun s -> SoccerMatch.bsdR2StatsPath s bid) with
                                         | Ok(from, body, sm), _, _ -> Promise.lift (Ok(from, body, sm))
@@ -1094,6 +1096,12 @@ let private start () =
                                                         | Error why -> Error why
                                             }
                                         | Error why, _, _ -> Promise.lift (Error why)
+                                    // A finished match the relay answers for with no shot is read, where no stored copy has more.
+                                    let finalRes =
+                                        match finalRes, answered with
+                                        | Error _, Ok(body, sm) when isFinal && SoccerMatch.answersWithNoShot bid sm ->
+                                            Ok(route, body, sm)
+                                        | _ -> finalRes
                                     Epoch.commit epoch (fun () ->
                                         let feed =
                                             match finalRes with

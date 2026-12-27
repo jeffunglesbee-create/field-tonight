@@ -3157,6 +3157,23 @@ const main = async () => {
     check('What changed: where the records cannot be tied to the two sides, one line says so and nothing is counted',
       untied !== body && u.lines === null && u.cannot === CANNOT + 'which match, sides or goals these records are about.' && U.errors.length === 0, JSON.stringify([u, U.errors]))
     await U.page.close()
+    // A finished match whose record holds no shot: the shot-by-shot data is missing, and the page says that. It counts nothing.
+    const noShots = JSON.stringify({ ...JSON.parse(shotmap), shotmap: [], momentum: [] })
+    const blank = await open(`/?date=2026-12-21&game=${ID}`, { lens: 'board', contextBody: body, bsdMatch: { id: '209689', shotmap: noShots, incidents } })
+    await blank.page.waitForSelector('#inspector-drawer [data-testid="dossier-match-change-cannot"]', { timeout: 15000 }).catch(() => {})
+    const b0 = await readChange(blank)
+    check('What changed: a finished match whose record holds no shot says there is no shot-by-shot data, and counts nothing',
+      b0.lines === null && b0.cannot === CANNOT + 'the record of this match holds no shot-by-shot data.' && blank.errors.length === 0, JSON.stringify([b0, blank.errors]))
+    await blank.page.close()
+    // A body that does not name the match is not its record, though it decodes as holding no shot: nothing is said about the data.
+    const odd = await open(`/?date=2026-12-21&game=${ID}`, { lens: 'board', contextBody: body, bsdMatch: { id: '209689', shotmap: '{"error":"down"}', incidents } })
+    await odd.page.waitForLoadState('networkidle')
+    await odd.page.waitForTimeout(1500)
+    const o0 = await readChange(odd)
+    const oddAsked = odd.seen.filter(u => new URL(u).pathname === '/bsd/events/209689/shotmap').length
+    check('What changed: a shot answer that is not the match\'s record says nothing about its data',
+      oddAsked >= 1 && o0.lines === null && o0.cannot === null && odd.errors.length === 0, JSON.stringify([oddAsked, o0, odd.errors]))
+    await odd.page.close()
   }
 
   console.log(`\n${pass}/${total} checks passed`)
