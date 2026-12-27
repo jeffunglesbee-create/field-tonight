@@ -23,7 +23,7 @@ Commit `fedac34` on `main`, pushed after the relay route was live (relay deploy 
 
 **Done-condition probe, on the deployed page in Chromium against the live relay** (`outbox/gio-journalism-deployed-probe-2026-12-27.mjs`, its manifest `.json` and screenshot `.png` beside it): for `NBA_2026-12-26_e401910187` (Wizards 123, Trail Blazers 113) the page asked the route exactly once (`?sport=nba&date=2026-12-26&event=401910187`), drew the Archive brief with its story shape and window ("Routine hold · 250 archived NBA games (2026-11-19 to 2026-12-26)"), 3 sentence buttons, 1 beat-notebook thread, no receipt open; a click on the first sentence opened its receipt ("Lead claim · Inferred ... 2 alternatives remain open", method, read time, limits); no page error. `RESULT: PASS`.
 
-Coverage: ONE game on the deployed page, one viewport (1000 px), one browser. The relay side was probed on 8 of 8 final games; the page was not driven for the other 7. NHL games are never asked (no `espnEventId` on the NHL slate, relay CC-CMD 2026-11-22 addendum).
+Coverage: four of the eight finals driven on the deployed page with the same script (`NBA_2026-12-26_e401910187`, committed as manifest and screenshot; `e401910188`, `e401910192`, `e401910194`, `RESULT: PASS` each, output not committed), one viewport (1000 px), one browser. The relay side was probed on 8 of 8 final games; the page was not driven for the other four. NHL games are never asked (no `espnEventId` on the NHL slate, relay CC-CMD 2026-11-22 addendum).
 
 ## Carry-forwards, each with where it lives
 
