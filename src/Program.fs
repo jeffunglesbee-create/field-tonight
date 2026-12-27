@@ -979,6 +979,29 @@ let private start () =
                         }
                         |> ignore
                 | _ -> ()
+            // Archive-backed nimble journalism (`GioJournalism.fs`), read once per finished game when its Dossier opens. Pull only.
+            let gioJournalismFeeds, setGioJournalismFeeds = Solid.createSignal (Map.empty : Map<string, GioJournalism.Feed>)
+            let gioJournalismOf (g: Game) : GioJournalism.Feed =
+                gioJournalismFeeds () |> Map.tryFind g.Id |> Option.defaultValue GioJournalism.NotRead
+            let wantGioJournalism (state: GameState) (g: Game) =
+                match state, Gio.relayKey g.Sport, g.EspnEventId, g.Day, queryParam "data" with
+                | Final _, Some sport, Some eventId, Some day, None when gioJournalismOf g = GioJournalism.NotRead ->
+                    setGioJournalismFeeds (Map.add g.Id GioJournalism.Pending (gioJournalismFeeds ()))
+                    promise {
+                        let! r = Epoch.fetchText epoch FETCH_TIMEOUT_MS (RELAY_BASE + GioJournalism.route sport day eventId)
+                        Epoch.commit epoch (fun () ->
+                            let feed =
+                                match r with
+                                | Error why -> GioJournalism.Failed why
+                                | Ok resp ->
+                                    match GioJournalism.fromString resp.Body with
+                                    | Ok brief -> GioJournalism.Read brief
+                                    | Error why -> GioJournalism.Failed why
+                            setGioJournalismFeeds (Map.add g.Id feed (gioJournalismFeeds ()))
+                            DossierView.refresh ())
+                    }
+                    |> ignore
+                | _ -> ()
             let bsdShotmapOf (g: Game) : SoccerMatch.FeedState<SoccerMatch.BsdShotmap> =
                 match g.BsdEventId with
                 | Some id -> bsdShotmaps () |> Map.tryFind id |> Option.defaultValue SoccerMatch.NotRead
@@ -1385,9 +1408,11 @@ let private start () =
                           LiveWinProbOf = fun g -> handles |> Seq.tryFind (fun h -> h.Game.Id = g.Id) |> Option.bind (fun h -> h.LiveWinProb ())
                           Summary = summaryOf
                           Gio = gioOf
+                          GioJournalism = gioJournalismOf
                           Want = fun g ->
                             wantSummary g
                             wantGio (dossierStateOf g) (startTimePassed g) g
+                            wantGioJournalism (dossierStateOf g) g
                           PickemDay = fun () -> FieldDay.iso (FieldDay.ofIso payload.Date |> Option.defaultWith viewedDay)
                           OnPick = fun () ->
                             DossierView.refresh ()

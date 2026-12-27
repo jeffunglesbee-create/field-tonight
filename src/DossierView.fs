@@ -72,6 +72,8 @@ type Context =
       Summary: Game -> EspnSummary.Feed
       /// What the page has read of one game's Game Intelligence Object (`/v2/gio`); `Gio.NotRead` until the game's Dossier has been opened.
       Gio: Game -> Gio.Feed
+      /// Archive-backed nimble journalism & click-for-claim receipts (`/v2/gio/journalism`); `GioJournalism.NotRead` until opened.
+      GioJournalism: Game -> GioJournalism.Feed
       /// Called when the Dossier shows a game: the page reads what that game needs (its summary), once. Idempotent: it is called again on every redraw.
       Want: Game -> unit
       /// The slate's date (ISO), the key the Pick'em panel stores this day's picks under.
@@ -107,6 +109,7 @@ let private emptyContext : Context =
       LiveWinProbOf = fun _ -> None
       Summary = fun _ -> EspnSummary.NotRead
       Gio = fun _ -> Gio.NotRead
+      GioJournalism = fun _ -> GioJournalism.NotRead
       Want = ignore
       PickemDay = fun () -> ""
       OnPick = ignore }
@@ -725,6 +728,129 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
         panel.appendChild block |> ignore
     | _ -> ()
 
+/// Which claim clause's receipt is currently open, keyed by "<gameId>:<blockId>" so redraws preserve it cleanly.
+let mutable private openClaimKey : Map<string, string> = Map.empty
+
+let private formatAsOfShort (iso: string) =
+    if iso.Length >= 16 then sprintf "%s %s UTC" (iso.Substring(0, 10)) (iso.Substring(11, 5))
+    else iso
+
+let private renderReceiptCard (clause: ArchiveBrief.TraceableClause) : HTMLElement =
+    let r = clause.Receipt
+    let card = el "div" "dossier__receipt" ""
+    card.setAttribute ("data-testid", "claim-receipt")
+    card.setAttribute ("role", "region")
+    card.setAttribute ("aria-label", "Claim evidence receipt")
+
+    let head = el "div" "dossier__receipt-head" ""
+    let kindLabel =
+        match r.ClaimKind with
+        | ArchiveBrief.MeasuredClaim -> "Measured"
+        | ArchiveBrief.InferredClaim -> "Inferred"
+
+    head.appendChild (el "span" "dossier__receipt-badge" (sprintf "%s · %s" (ArchiveBrief.roleLabel clause.Role) kindLabel)) |> ignore
+    head.appendChild (el "span" "" (sprintf "n=%d · %s" r.Sample r.Window)) |> ignore
+    card.appendChild head |> ignore
+
+    card.appendChild (el "p" "dossier__line" r.Standing) |> ignore
+
+    if not (List.isEmpty r.Facts) then
+        let ul = el "ul" "dossier__receipt-list" ""
+        for fact in r.Facts do
+            let srcNote =
+                match fact.Sources with
+                | first :: _ -> sprintf " (%s · %s)" first.Provider first.From
+                | [] -> ""
+            ul.appendChild (el "li" "" (fact.Statement + srcNote)) |> ignore
+        card.appendChild ul |> ignore
+
+    if not (List.isEmpty r.Alternatives) then
+        let altTitle = el "p" "dossier__receipt-meta" "Competing explanations:"
+        card.appendChild altTitle |> ignore
+        let ul = el "ul" "dossier__receipt-list" ""
+        for alt in r.Alternatives do
+            let detail =
+                match alt.Evidence with
+                | Some e when e.Trim() <> "" -> sprintf "%s [%s] — %s" alt.Explanation alt.Status e
+                | _ -> sprintf "%s [%s]" alt.Explanation alt.Status
+            ul.appendChild (el "li" "" detail) |> ignore
+        card.appendChild ul |> ignore
+
+    card.appendChild (el "p" "dossier__receipt-meta" (sprintf "Method: %s (v%d) · read %s" r.MethodName r.MethodVersion (formatAsOfShort r.AsOf))) |> ignore
+    for lim in r.Limits do
+        card.appendChild (el "p" "dossier__receipt-meta" lim) |> ignore
+    card
+
+/// Render nimble clauses as interactive click-for-claim buttons with an inline evidence receipt drawer below.
+let private renderTraceableClauses (parent: HTMLElement) (stateKey: string) (clauses: ArchiveBrief.TraceableClause list) =
+    if not (List.isEmpty clauses) then
+        let para = el "p" "dossier__claims" ""
+        let receiptHost = el "div" "" ""
+        let buttons = ResizeArray<string * HTMLElement>()
+
+        let syncSelection () =
+            let activeId = Map.tryFind stateKey openClaimKey
+            receiptHost.textContent <- ""
+            for cid, btn in buttons do
+                let isOn = activeId = Some cid
+                if isOn then btn.classList.add "dossier__claim--active"
+                else btn.classList.remove "dossier__claim--active"
+                btn.setAttribute ("aria-expanded", if isOn then "true" else "false")
+            match activeId |> Option.bind (fun id -> clauses |> List.tryFind (fun c -> c.Id = id)) with
+            | Some chosen -> receiptHost.appendChild (renderReceiptCard chosen) |> ignore
+            | None -> ()
+
+        clauses
+        |> List.iteri (fun i clause ->
+            if i > 0 then para.appendChild (document.createTextNode " ") |> ignore
+            let btn = el "button" "dossier__claim" clause.Text
+            btn.setAttribute ("type", "button")
+            btn.setAttribute ("data-testid", "claim-btn-" + clause.Id)
+            btn.addEventListener (
+                "click",
+                fun _ ->
+                    let next =
+                        if Map.tryFind stateKey openClaimKey = Some clause.Id then Map.remove stateKey openClaimKey
+                        else Map.add stateKey clause.Id openClaimKey
+                    openClaimKey <- next
+                    syncSelection ()
+            )
+            buttons.Add(clause.Id, btn)
+            para.appendChild btn |> ignore)
+
+        parent.appendChild para |> ignore
+        parent.appendChild (el "p" "dossier__claim-hint" "Click any sentence to inspect its receipt.") |> ignore
+        parent.appendChild receiptHost |> ignore
+        syncSelection ()
+
+/// Archive-backed, nimble editorial brief from `GET /v2/gio/journalism` (`field.gio.journalism.v1`):
+/// story shape, click-for-claim paragraph, and collapsible beat notebook threads.
+let private renderGioJournalism (panel: HTMLElement) (g: Game) (feed: GioJournalism.Feed) =
+    match feed with
+    | GioJournalism.Read brief when not (List.isEmpty brief.Clauses) ->
+        let block = el "div" "dossier__block" ""
+        block.setAttribute ("data-testid", "dossier-gio-journalism")
+        block.appendChild (el "div" "dossier__kicker" (sprintf "%s · %s" brief.ShapeLabel brief.ArchiveWindow)) |> ignore
+        block.appendChild (el "h3" "dossier__h" "Archive brief") |> ignore
+        renderTraceableClauses block (g.Id + ":archive-brief") brief.Clauses
+        if not (List.isEmpty brief.Threads) then
+            let details = el "details" "dossier__file" ""
+            details.setAttribute ("data-testid", "dossier-beat-notebook")
+            let summary = el "summary" "" ""
+            summary.appendChild (el "span" "dossier__file-title" "Beat notebook") |> ignore
+            summary.appendChild (el "span" "dossier__count" (sprintf "%d threads" brief.Threads.Length)) |> ignore
+            details.appendChild summary |> ignore
+            let ul = el "ul" "dossier__meetings-list" ""
+            for t in brief.Threads do
+                let li = el "li" "" ""
+                li.appendChild (el "span" "dossier__thread-verdict" (ArchiveBrief.verdictLabel t.Verdict)) |> ignore
+                li.appendChild (document.createTextNode (sprintf "%s (%s): %s" t.Team t.Topic t.Summary)) |> ignore
+                ul.appendChild li |> ignore
+            details.appendChild ul |> ignore
+            block.appendChild details |> ignore
+        panel.appendChild block |> ignore
+    | _ -> ()
+
 /// What the shots did when a side had a player sent off, for a finished match: the paragraph written from the record and
 /// how far to lean on it, or, where nothing can be read, one line saying why and the counts; then when its data was read.
 /// Nothing is shown when nobody was sent off.
@@ -798,6 +924,7 @@ let private overviewTab (g: Game) : HTMLElement =
     linescoresBlock panel g (ctx.Summary g)
     boxLeadersBlock panel g (ctx.Summary g)
     gioBlock panel g state (ctx.Gio g)
+    renderGioJournalism panel g (ctx.GioJournalism g)
     (match CfbMapView.dossierBlock (ctx.ZoneMapOf g) with
      | Some block -> panel.appendChild block |> ignore
      | None -> ())

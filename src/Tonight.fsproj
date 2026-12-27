@@ -28,6 +28,8 @@
     <Compile Include="Journalism.fs" />
     <Compile Include="Intelligence.fs" />
     <Compile Include="DismissalSwing.fs" />
+    <Compile Include="Change.fs" />
+    <Compile Include="ArchiveBrief.fs" />
     <Compile Include="BriefAge.fs" />
     <Compile Include="Scoreline.fs" />
     <Compile Include="Tennis.fs" />
@@ -61,6 +63,7 @@
     <Compile Include="Nfl.fs" />
     <Compile Include="EspnSummary.fs" />
     <Compile Include="Gio.fs" />
+    <Compile Include="GioJournalism.fs" />
     <Compile Include="Soccer.fs" />
     <Compile Include="SoccerMatch.fs" />
     <Compile Include="MatchChange.fs" />
