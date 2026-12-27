@@ -3102,14 +3102,14 @@ const main = async () => {
     await N.page.close()
   }
 
-  console.log(`\n${pass}/${total} checks passed`)
-  console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   // BA. "What changed" (`src/MatchChange.fs`): Chelsea 0-2 Aston Villa, 2026-12-21, on the relay's own shot and event bodies, red card at 55'.
   {
     const ID = 'EPL_2026-12-21_e401879202', body = fx('context-2026-12-21-epl-subset.json')
     const shotmap = fx('bsd-209689-shotmap.json'), incidents = fx('bsd-209689-incidents.json')
-    const openMatch = async inc => {
-      const P = await open(`/?date=2026-12-21&game=${ID}`, { lens: 'board', contextBody: body, bsdMatch: { id: '209689', shotmap, incidents: inc } })
+    // Three of Chelsea's shots before the card, in minutes 30 and 31, given to Villa: past the chance test, as played is not.
+    const passing = shotmap.replace(/("min":3[01],"pos":\{[^{}]*\},"sit":"[^"]*","body":"[^"]*","home":)true/g, '$1false')
+    const openMatch = async (inc, shots = passing) => {
+      const P = await open(`/?date=2026-12-21&game=${ID}`, { lens: 'board', contextBody: body, bsdMatch: { id: '209689', shotmap: shots, incidents: inc } })
       await P.page.waitForSelector('#inspector-drawer [data-testid="dossier-soccer-analytics"]', { timeout: 15000 }).catch(() => {})
       return P
     }
@@ -3120,10 +3120,10 @@ const main = async () => {
         cannot: d.querySelector('[data-testid="dossier-match-change-cannot"]')?.textContent ?? null,
         analytics: !!d.querySelector('[data-testid="dossier-soccer-analytics"]') }
     })
-    const PARA = 'The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken. Still possible: the run of play in added time. In added time after the card Chelsea took 7 of the 7 shots, and outside it 4 of the 6.'
+    const PARA = 'The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 5 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken. Still possible: the run of play in added time. In added time after the card Chelsea took 7 of the 7 shots, and outside it 4 of the 6. Still possible: chance. By chance alone, counts this uneven come up less than 1 time in 20.'
     const played = await openMatch(incidents); const first = await readChange(played)
     check('What changed: a finished match with a red card shows the paragraph, how far to lean on it, and when its data was read',
-      first.lines?.[0] === 'What changed' && first.lines?.[1] === PARA && first.lines?.[2] === 'A reading of the record, not a measurement: 3 other explanations are still open.'
+      first.lines?.[0] === 'What changed' && first.lines?.[1] === PARA && first.lines?.[2] === 'A reading of the record, not a measurement: 4 other explanations are still open.'
         && /^Source: BSD shots and match events, through the FIELD relay · read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC$/.test(first.lines?.[3] ?? '') && played.errors.length === 0, JSON.stringify([first, played.errors]))
     const asks = () => played.seen.filter(u => new URL(u).pathname === '/bsd/events/209689/shotmap').length
     const before = asks()
@@ -3133,6 +3133,10 @@ const main = async () => {
     check('What changed: a reload shows the kept body with the time it was first read, and asks the relay for the shots no second time',
       before === 1 && asks() === 1 && again.lines?.length === 4 && JSON.stringify(again.lines) === JSON.stringify(first.lines), JSON.stringify([before, asks(), again.lines]))
     await played.page.close()
+    const asPlayed = await openMatch(incidents, shotmap); const w = await readChange(asPlayed)
+    check('What changed: a swing that chance can do is not given as a reading, and one line says so',
+      passing !== shotmap && w.analytics && w.lines === null && w.cannot === 'The red card\'s effect on the shots: not read, Chelsea\'s share of the shots moved by 32 points, which chance can do on counts like these.' && asPlayed.errors.length === 0, JSON.stringify([w, asPlayed.errors]))
+    await asPlayed.page.close()
     const noRed = await openMatch(incidents.replace('yellowRed', 'yellow')); const n = await readChange(noRed)
     check('What changed: with no red card nothing is shown, and the match analytics still are', n.analytics && n.lines === null && n.cannot === null && noRed.errors.length === 0, JSON.stringify([n, noRed.errors]))
     await noRed.page.close()
@@ -3142,6 +3146,8 @@ const main = async () => {
     await early.page.close()
   }
 
+  console.log(`\n${pass}/${total} checks passed`)
+  console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')
   await browser.close(); server.close()
   process.exit(pass === total ? 0 : 1)
 }

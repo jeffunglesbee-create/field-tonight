@@ -11605,11 +11605,59 @@ export const MUTATIONS = [
    "origin": "field-laboratory"
  },
  {
+   "id": "swing-reports-any-move",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a move under twenty points is not reported",
+   "find": "            if abs moved < points then",
+   "replace": "            if abs moved < 0 then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-counts-the-card-minute",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a shot in the card minute is on neither side of it",
+   "find": "let before = shots |> List.filter (fun s -> s.Minute < at)",
+   "replace": "let before = shots |> List.filter (fun s -> s.Minute <= at)",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-never-rules-out",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a spell that already showed the swing rules out the changes",
+   "find": "Test = (if already then RuledOut fact else StillPossible fact) } ]",
+   "replace": "Test = StillPossible fact } ]",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-rules-out-on-any-spell",
+   "file": "src/DismissalSwing.fs",
+   "claim": "the changes are ruled out only by a spell that clears the bar",
+   "find": "let already = shows gainer spell",
+   "replace": "let already = not (List.isEmpty spell)",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-raises-chasing-for-a-side-ahead",
+   "file": "src/DismissalSwing.fs",
+   "claim": "chasing is raised only for a side that was behind",
+   "find": "if behind <= 0 then",
+   "replace": "if behind <= -9 then",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-names-no-alternative-but-chance",
+   "file": "src/DismissalSwing.fs",
+   "claim": "the explanations in the record are named",
+   "find": "chasing @ changes @ added @ [ chance ]",
+   "replace": "added @ [ chance ]",
+   "origin": "field-laboratory"
+ },
+ {
    "id": "swing-forgets-added-time",
    "file": "src/DismissalSwing.fs",
    "claim": "added time is named as an explanation",
-   "find": "                    @ added\n",
-   "replace": "                    @ []\n",
+   "find": "chasing @ changes @ added @ [ chance ]",
+   "replace": "chasing @ changes @ [ chance ]",
    "origin": "field-laboratory"
  },
  {
@@ -11639,65 +11687,65 @@ export const MUTATIONS = [
  {
    "id": "swing-rules-added-time-out-on-few-shots",
    "file": "src/DismissalSwing.fs",
-   "claim": "under five shots outside added time rule nothing out",
-   "find": "List.length outside >= swingMethod.Needs\n                            && ",
-   "replace": "List.length outside >= 1\n                            && ",
+   "claim": "added time is ruled out only by shots that clear the bar",
+   "find": "let without = shows gainer outside",
+   "replace": "let without = not (List.isEmpty outside)",
    "origin": "field-laboratory"
  },
  {
-   "id": "swing-lets-added-time-replace-chance",
+   "id": "swing-names-chance-only-alone",
    "file": "src/DismissalSwing.fs",
-   "claim": "the added-time check never takes the place of chance",
-   "find": "(match chasing @ changes with",
-   "replace": "(match chasing @ changes @ added with",
+   "claim": "chance is named beside the other explanations, not instead of them",
+   "find": "chasing @ changes @ added @ [ chance ]",
+   "replace": "(match chasing @ changes with [] -> added @ [ chance ] | found -> found @ added)",
    "origin": "field-laboratory"
  },
  {
-   "id": "swing-reports-any-move",
+   "id": "swing-reports-what-chance-does",
    "file": "src/DismissalSwing.fs",
-   "claim": "a move under twenty points is not reported",
-   "find": "            if abs moved < points then",
-   "replace": "            if abs moved < 0 then",
+   "claim": "a swing chance often makes is not reported",
+   "find": "elif chanceOf opponent after >= odds then",
+   "replace": "elif false then",
    "origin": "field-laboratory"
  },
  {
-   "id": "swing-counts-the-card-minute",
+   "id": "swing-loosens-the-odds",
    "file": "src/DismissalSwing.fs",
-   "claim": "a shot in the card minute is on neither side of it",
-   "find": "let before = shots |> List.filter (fun s -> s.Minute < at)",
-   "replace": "let before = shots |> List.filter (fun s -> s.Minute <= at)",
+   "claim": "the line is 1 time in 20",
+   "find": "let private odds = 0.05",
+   "replace": "let private odds = 0.2",
    "origin": "field-laboratory"
  },
  {
-   "id": "swing-never-rules-out",
+   "id": "swing-tests-one-direction",
    "file": "src/DismissalSwing.fs",
-   "claim": "a spell that already showed the swing rules out the changes",
-   "find": "Test = (if already then RuledOut fact else StillPossible fact) } ]",
-   "replace": "Test = StillPossible fact } ]",
+   "claim": "a split is as rare as both directions make it",
+   "find": "[ max 0 (own - after) .. min before own ]",
+   "replace": "[ max 0 (own - after) .. ownBefore ]",
    "origin": "field-laboratory"
  },
  {
-   "id": "swing-rules-out-on-any-spell",
+   "id": "swing-drops-equal-splits",
+   "file": "src/DismissalSwing.fs",
+   "claim": "the split seen counts towards how often chance does it",
+   "find": "p <= seen * (1.0 + 1e-9)",
+   "replace": "p < seen * (1.0 - 1e-9)",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-shows-within-chance",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a spell within chance rules nothing out",
+   "find": "                && chanceOf side spell < odds\n",
+   "replace": "                && true\n",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-shows-on-too-few-shots",
    "file": "src/DismissalSwing.fs",
    "claim": "a spell of under five shots rules nothing out",
-   "find": "List.length spell >= swingMethod.Needs\n                            && ",
-   "replace": "List.length spell >= 1\n                            && ",
-   "origin": "field-laboratory"
- },
- {
-   "id": "swing-raises-chasing-for-a-side-ahead",
-   "file": "src/DismissalSwing.fs",
-   "claim": "chasing is raised only for a side that was behind",
-   "find": "if behind <= 0 then",
-   "replace": "if behind <= -9 then",
-   "origin": "field-laboratory"
- },
- {
-   "id": "swing-names-no-alternative-but-chance",
-   "file": "src/DismissalSwing.fs",
-   "claim": "the explanations in the record are named",
-   "find": "match chasing @ changes with",
-   "replace": "match (ignore (chasing @ changes); []) with",
+   "find": "List.length spell >= swingMethod.Needs\n                && ",
+   "replace": "List.length spell >= 1\n                && ",
    "origin": "field-laboratory"
  },
  {
@@ -11814,7 +11862,7 @@ export const MUTATIONS = [
    "claim": "a reading is never labelled a count",
    "find": "    | Open n -> sprintf \"A reading of the record, not a measurement: %d other explanations are still open.\" n",
    "replace": "    | Open _ -> \"Counted from the record.\"",
-   "caughtBy": "the relay's bytes for a real match become the paragraph about its red card",
+   "caughtBy": "with three shots given to the other side, the same bytes become the paragraph",
    "origin": "field-tonight"
  }
 ]
