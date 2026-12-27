@@ -25,3 +25,13 @@ Three comment sites in `src/LiveFeed.fs`: the NHL paragraph (it said the NHL fee
 
 - field-tonight's confidence gate, `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, run on the tree with this edit (HEAD `2a3b8c0`, tree dirty, mode full): `confidence 100% (15 of 15 rows) - PASS`, including `build`, `no-warnings`, `suite`, `mutation-anchors`, `outbox-pairing` and `page-in-a-browser` (375 s).
 - This repo's copy of `readingFor` also reads a retired `post` state (the laboratory's does not); it is not touched.
+
+## Correction, later 2026-12-27 (the owner asked "What do playoff rows from April-June 2026 look like?")
+
+"The name join is the ONLY join for an NHL playoff card, and the relay's slate cannot give it an id" (above, and in the comment this commit's predecessor wrote from it) overreached. What the archive shows (D1 read 2026-12-27, `field-archive`):
+
+- The 15 NHL playoff rows of 2026 sit in `postseason_games` only, ids `nhl-east-semis-2026-g6` to `scf_2026_g6`, all created 2026-06-15 (9 at 15:47:51, the 6 Cup Final rows at 20:30:29). `espn_event_id` is null on all 15, `start_time` set on 3, scores null on 2. There is no NHL row in `regular_season_games` between 2026-03-15 and 2026-09-19: the ESPN-keyed writer (`NHL_<date>_e<id>`) made its first NHL row on 2026-09-19 10:01:45. So those rows predate the writer.
+- After the writer began, playoff games were written by it, not hand-seeded: MLB's playoff game of 2026-10-14 (ESPN scoreboard `season.type` 3, series type `playoff`) is `MLB_2026-10-14_e401908032` in `regular_season_games`, with its ESPN id and `start_time`, and there is no `postseason_games` row for that date. MLB's October rows (33) and WNBA's (20) are all ESPN-keyed.
+- So a 2027 NHL playoff game will probably carry an ESPN id, and the slate's lookup (which reads `regular_season_games`) would then give it one. NOT observed for the NHL.
+
+The decision stands, on narrower ground: the join stays because AFLW has no id by design, because a card from a row with no `espn_event_id` (the shape of the 2026 NHL playoff rows) has nothing else to join on, and because a game the relay finds no verified twin for (ambiguous, start mismatch, archive read failing) carries no key. The comment in `src/LiveFeed.fs` now says exactly this (comment-only again: the generated JavaScript is identical with comments stripped, no F# warning; this repo's confidence gate 15 of 15 on the corrected tree, `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`).
