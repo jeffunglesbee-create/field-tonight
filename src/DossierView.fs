@@ -725,30 +725,44 @@ let private renderSoccerMatchBlock (panel: HTMLElement) (g: Game) =
         panel.appendChild block |> ignore
     | _ -> ()
 
-/// What the shots did when a side had a player sent off, for a finished match: the paragraph written from the record, how
-/// far to lean on it, and when its data was read. Nothing is shown when nobody was sent off.
+/// What the shots did when a side had a player sent off, for a finished match: the paragraph written from the record and
+/// how far to lean on it, or, where nothing can be read, one line saying why and the counts; then when its data was read.
+/// Nothing is shown when nobody was sent off.
 let private renderMatchChange (panel: HTMLElement) (g: Game) (state: GameState) =
     match state, ctx.BsdShotmap g, ctx.BsdIncidents g, ctx.BsdReads g with
     | Final _, SoccerMatch.Read sm, SoccerMatch.Read incidents, Some reads ->
+        let line (into: HTMLElement) (cls: string) (testid: string) (text: string) =
+            let p = el "p" cls text
+            if testid <> "" then p.setAttribute ("data-testid", testid)
+            into.appendChild p |> ignore
+        // The section, the same whether there is a reading or only counts: its lines, then when its data was read.
+        let section (asOf: string) (fill: HTMLElement -> unit) =
+            let block = el "div" "dossier__block" ""
+            block.setAttribute ("data-testid", "dossier-match-change")
+            block.appendChild (el "h3" "dossier__h" "What changed") |> ignore
+            fill block
+            let readAt = sprintf "%s %s UTC" (asOf.Substring(0, 10)) (asOf.Substring(11, 5))
+            line block "dossier__line dossier__source" "" ("Source: BSD shots and match events, through the FIELD relay · read " + readAt)
+            panel.appendChild block |> ignore
         match MatchChange.firstDismissal g sm incidents reads with
         | None -> ()
         | Some(Intelligence.Found finding) ->
-            let block = el "div" "dossier__block" ""
-            block.setAttribute ("data-testid", "dossier-match-change")
-            block.appendChild (el "h3" "" "What changed") |> ignore
-            block.appendChild (el "p" "dossier__line" (Intelligence.paragraph finding)) |> ignore
-            block.appendChild (el "p" "dossier__line" (MatchChange.standingLine finding)) |> ignore
-            let asOf = Intelligence.asOf finding
-            let readAt = sprintf "%s %s UTC" (asOf.Substring(0, 10)) (asOf.Substring(11, 5))
-            block.appendChild (el "p" "dossier__line dossier__source" ("Source: BSD shots and match events, through the FIELD relay · read " + readAt))
-            |> ignore
-            panel.appendChild block |> ignore
+            section (Intelligence.asOf finding) (fun block ->
+                line block "dossier__line" "" (Intelligence.paragraph finding)
+                line block "dossier__line" "" (MatchChange.standingLine finding))
         | Some other ->
             match MatchChange.whyNot other with
             | Some why ->
-                let line = el "p" "dossier__line" ("The red card's effect on the shots: not read, " + why + ".")
-                line.setAttribute ("data-testid", "dossier-match-change-cannot")
-                panel.appendChild line |> ignore
+                let cannot = "The red card's effect on the shots: not read, " + why + "."
+                match MatchChange.firstDismissalCounts g sm incidents reads |> Option.map MatchChange.countsText with
+                | Some counts ->
+                    section counts.AsOf (fun block ->
+                        line block "dossier__line" "dossier-match-change-cannot" cannot
+                        line block "dossier__line" "dossier-match-change-counts" counts.Counts
+                        line block "dossier__line" "dossier-match-change-also" counts.Also
+                        line block "dossier__line" "" MatchChange.countsStanding)
+                // the records cannot be tied to sides, so there is nothing to count either
+                | None -> line panel "dossier__line" "dossier-match-change-cannot" cannot
             | None -> ()
     | _ -> ()
 

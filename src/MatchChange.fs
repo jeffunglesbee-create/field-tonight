@@ -33,14 +33,14 @@ let private credited (incidents: SoccerMatch.Incident list) : (float * bool) lis
         (Some(0, 0, []))
     |> Option.map (fun (_, _, goals) -> List.rev goals)
 
-/// What happened to the shots around the first red card. `None` when there was no red card: there is nothing to look
-/// at, which is not the same as not being able to look.
-let firstDismissal
+/// The match as the analysis takes it, around its first red card. `None` when there was no red card; `Error` says why
+/// these records cannot be tied to a match and its sides.
+let private atFirstDismissal
     (g: Game)
     (shotmap: SoccerMatch.BsdShotmap)
     (incidents: SoccerMatch.Incident list)
     (reads: Reads)
-    : Outcome option =
+    : Result<EventInput<Happening>, string> option =
     let dismissal =
         incidents
         |> List.tryPick (function
@@ -98,7 +98,7 @@ let firstDismissal
             let card = happened Dismissal at (Some(side cardedHome)) reads.Incidents
 
             Some(
-                analyse
+                Ok
                     { Scope =
                         { About = (game, [ home; away ])
                           Measure = "share of the shots"
@@ -107,7 +107,49 @@ let firstDismissal
                       Around = card
                       Span = 1000.0 }
             )
-        | _ -> Some(Unavailable "which match, sides or goals these records are about")
+        | _ -> Some(Error "which match, sides or goals these records are about")
+
+/// What happened to the shots around the first red card. `None` when there was no red card: there is nothing to look
+/// at, which is not the same as not being able to look.
+let firstDismissal
+    (g: Game)
+    (shotmap: SoccerMatch.BsdShotmap)
+    (incidents: SoccerMatch.Incident list)
+    (reads: Reads)
+    : Outcome option =
+    atFirstDismissal g shotmap incidents reads
+    |> Option.map (function
+        | Ok input -> analyse input
+        | Error why -> Unavailable why)
+
+/// The counts beside the first red card, for when nothing is read from them.
+let firstDismissalCounts
+    (g: Game)
+    (shotmap: SoccerMatch.BsdShotmap)
+    (incidents: SoccerMatch.Incident list)
+    (reads: Reads)
+    : Account option =
+    atFirstDismissal g shotmap incidents reads
+    |> Option.bind (function
+        | Ok input -> account input
+        | Error _ -> None)
+
+/// The counts in words, what else was going on, and the oldest of the reads under them.
+type CountsText =
+    { Counts: string
+      Also: string
+      AsOf: string }
+
+let countsText (a: Account) : CountsText =
+    let all = [ a.Card; a.Before; a.After ] @ a.Also
+    let said (facts: Datum list) = facts |> List.map (fun d -> statementOf d + ".") |> String.concat " "
+
+    { Counts = said [ a.Card; a.Before; a.After ]
+      Also = "Also going on: " + said a.Also
+      AsOf = all |> List.collect sourcesOf |> List.map (fun s -> s.FetchedAt) |> List.min }
+
+/// Said under counts that carry no reading.
+let countsStanding = "Counted from the record. No effect of the red card is read from these counts."
 
 /// How the finding may be read, in words.
 let standingLine (f: Finding) : string =

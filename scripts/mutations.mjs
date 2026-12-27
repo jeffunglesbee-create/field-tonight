@@ -11773,6 +11773,114 @@ export const MUTATIONS = [
    "origin": "field-laboratory"
  },
  {
+   "id": "account-counts-the-other-side",
+   "file": "src/DismissalSwing.fs",
+   "claim": "the counts are for the side with the extra player",
+   "find": "let opponent = if carded = a then b else a",
+   "replace": "let opponent = if carded = a then a else b",
+   "caughtBy": "the counts are for the side with the extra player, whichever side was carded",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-counts-the-card-minute-goal",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a goal in the card minute is not in the score before it",
+   "find": "let scored = input.Events |> List.filter (fun e -> e.What = Goal && e.Minute < at)",
+   "replace": "let scored = input.Events |> List.filter (fun e -> e.What = Goal && e.Minute <= at)",
+   "caughtBy": "a goal in the card's own minute is not in the score before it",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-odds-on-any-sample",
+   "file": "src/DismissalSwing.fs",
+   "claim": "no odds are given under five shots on one side",
+   "find": "if min (List.length shotsBefore) (List.length shotsAfter) < swingMethod.Needs then",
+   "replace": "if min (List.length shotsBefore) (List.length shotsAfter) < 0 then",
+   "caughtBy": "no odds are given under five shots on one side of the card",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-hides-a-short-record",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a record that stops short says so in the count after the card",
+   "find": "\"After it, as far as the record goes,\"",
+   "replace": "\"After it\"",
+   "caughtBy": "a record that stops short counts what it holds, and says as far as it goes",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-says-zero-per-cent",
+   "file": "src/DismissalSwing.fs",
+   "claim": "under one per cent is not written as zero",
+   "find": "| 0 -> \"less than 1%\"",
+   "replace": "| 0 -> \"about 0%\"",
+   "caughtBy": "a split chance seldom makes is said to be under one per cent",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-counts-an-unsided-shot",
+   "file": "src/DismissalSwing.fs",
+   "claim": "no counts where a shot has no side",
+   "find": "elif shots |> List.exists (fun s -> s.By <> Some a && s.By <> Some b) then",
+   "replace": "elif false then",
+   "caughtBy": "no counts for a shot with no side, a card with none, or an event that is not a card",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-takes-any-card-side",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a card shown to neither side has no counts",
+   "find": "Some carded when carded = a || carded = b ->",
+   "replace": "Some carded ->",
+   "caughtBy": "a card shown to neither side has no counts",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "account-takes-any-event",
+   "file": "src/DismissalSwing.fs",
+   "claim": "only a dismissal has counts",
+   "find": "    | Dismissal, [ a; b ], Some carded when carded = a || carded = b ->",
+   "replace": "    | _, [ a; b ], Some carded when carded = a || carded = b ->",
+   "caughtBy": "an event that is not a dismissal has no counts",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "match-change-dates-the-counts-by-the-newest-read",
+   "file": "src/MatchChange.fs",
+   "claim": "the counts are as old as the oldest read under them",
+   "find": "|> List.map (fun s -> s.FetchedAt) |> List.min }",
+   "replace": "|> List.map (fun s -> s.FetchedAt) |> List.max }",
+   "caughtBy": "the counts are as old as the oldest read under them",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "match-change-counts-without-the-card",
+   "file": "src/MatchChange.fs",
+   "claim": "the counts name who was sent off",
+   "find": "{ Counts = said [ a.Card; a.Before; a.After ]",
+   "replace": "{ Counts = said [ a.Before; a.After ]",
+   "caughtBy": "where nothing is read, the same bytes still give the counts and what else was going on",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "match-change-drops-what-else-was-going-on",
+   "file": "src/MatchChange.fs",
+   "claim": "all of what else was going on is said",
+   "find": "Also = \"Also going on: \" + said a.Also",
+   "replace": "Also = \"Also going on: \" + said [ List.head a.Also ]",
+   "caughtBy": "where nothing is read, the same bytes still give the counts and what else was going on",
+   "origin": "field-tonight"
+ },
+ {
+   "id": "account-counts-an-empty-record",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a record with no shot in it gives no counts",
+   "find": "if List.isEmpty shots then",
+   "replace": "if false then",
+   "caughtBy": "a record with no shot in it gives no counts, rather than saying nobody shot",
+   "origin": "field-laboratory"
+ },
+ {
    "id": "intelligence-concludes-on-too-little",
    "file": "src/Intelligence.fs",
    "claim": "a method that has not seen enough concludes nothing",

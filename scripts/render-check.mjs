@@ -3134,16 +3134,29 @@ const main = async () => {
       before === 1 && asks() === 1 && again.lines?.length === 4 && JSON.stringify(again.lines) === JSON.stringify(first.lines), JSON.stringify([before, asks(), again.lines]))
     await played.page.close()
     const asPlayed = await openMatch(incidents, shotmap); const w = await readChange(asPlayed)
-    check('What changed: a swing that chance can do is not given as a reading, and one line says so',
-      passing !== shotmap && w.analytics && w.lines === null && w.cannot === 'The red card\'s effect on the shots: not read, Chelsea\'s share of the shots moved by 32 points, which chance can do on counts like these.' && asPlayed.errors.length === 0, JSON.stringify([w, asPlayed.errors]))
+    const CANNOT = 'The red card\'s effect on the shots: not read, '
+    const STANDING = 'Counted from the record. No effect of the red card is read from these counts.'
+    check('What changed: a swing that chance can do is not given as a reading: one line says why, then the counts, what else was going on and when it was read',
+      passing !== shotmap && w.analytics && w.lines?.length === 6 && w.lines[0] === 'What changed' && w.lines[1] === w.cannot
+        && w.lines[2] === 'Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots.'
+        && w.lines[3] === 'Also going on: The score before the minute of the card was Chelsea 0, Aston Villa 2. Chelsea made the first changes after the card, in the 62nd minute. Between the card and those changes no shot was taken. In added time after the card Chelsea took 7 of the 7 shots, and outside it 4 of the 6. By chance alone, counts at least this uneven come up about 11% of the time.'
+        && w.lines[4] === STANDING && /^Source: BSD shots and match events, through the FIELD relay · read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC$/.test(w.lines[5]) && w.cannot === 'The red card\'s effect on the shots: not read, Chelsea\'s share of the shots moved by 32 points, which chance can do on counts like these.' && asPlayed.errors.length === 0, JSON.stringify([w, asPlayed.errors]))
     await asPlayed.page.close()
     const noRed = await openMatch(incidents.replace('yellowRed', 'yellow')); const n = await readChange(noRed)
     check('What changed: with no red card nothing is shown, and the match analytics still are', n.analytics && n.lines === null && n.cannot === null && noRed.errors.length === 0, JSON.stringify([n, noRed.errors]))
     await noRed.page.close()
     const early = await openMatch(incidents.replace('"FT"', '"2H"')); const e = await readChange(early)
-    check('What changed: a record that does not reach full time says so and draws no conclusion',
-      e.lines === null && e.cannot === 'The red card\'s effect on the shots: not read, the record of this match does not reach full time.' && early.errors.length === 0, JSON.stringify([e, early.errors]))
+    check('What changed: a record that does not reach full time says so, counts as far as it goes and draws no conclusion',
+      e.cannot === CANNOT + 'the record of this match does not reach full time.' && e.lines?.[2]?.includes('After it, as far as the record goes, Chelsea took 11 of the 13 shots.') && e.lines?.[4] === STANDING && early.errors.length === 0, JSON.stringify([e, early.errors]))
     await early.page.close()
+    // With a team id missing the sides are not known, so there is nothing to count: the line stands alone.
+    const untied = body.replace(/"away_team_id":\s*"362"/, '"away_team_id":null')
+    const U = await open(`/?date=2026-12-21&game=${ID}`, { lens: 'board', contextBody: untied, bsdMatch: { id: '209689', shotmap: passing, incidents } })
+    await U.page.waitForSelector('#inspector-drawer [data-testid="dossier-match-change-cannot"]', { timeout: 15000 }).catch(() => {})
+    const u = await readChange(U)
+    check('What changed: where the records cannot be tied to the two sides, one line says so and nothing is counted',
+      untied !== body && u.lines === null && u.cannot === CANNOT + 'which match, sides or goals these records are about.' && U.errors.length === 0, JSON.stringify([u, U.errors]))
+    await U.page.close()
   }
 
   console.log(`\n${pass}/${total} checks passed`)
