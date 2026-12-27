@@ -93,7 +93,7 @@ const SYN = JSON.parse(fx('synthetic-ratings-rows.json'))
 
 const GIO_BODIES = { '401910172': 'gio-nba-401910172-final.json', '401874413': 'gio-cfb-401874413-live.json', '401908045': 'gio-mlb-401908045-final.json', '401908046': 'gio-mlb-401908045-final.json' }
 
-const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, gio = null, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null, bsdMatch = null } = {}) => {
+const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw = null, pickStatus = 200, failDates = [], nbaStats = false, clashStatus = 200, tableStatus = 200, weather = false, tableDelay = 0, eflListings = null, cbb = null, drawRefusal = null, nfl = null, summary = null, summaryDelay = 0, gio = null, fpl = null, fplDelay = 0, collegeDelay = 0, cfb = null, gioJournalism = null, bsdMatch = null } = {}) => {
   let gioCount = 0
   const seen = []
   page.on('request', r => seen.push(r.url()))
@@ -151,6 +151,12 @@ const mockRelay = async (page, { contextStatus = 200, contextBody = null, draw =
     // the college football board (`cfb`: a body, or 'fail' for a 502), answered only when a section asks, as `cbb` is
     // The Game Intelligence Object (`/v2/gio?sport=&date=&event=`), the relay's own bodies of 2026-12-23/24, answered by event id only when a section asks
     // (`gio`: true, or 'fail' for a 500); otherwise unreachable like the other services this check does not mock.
+    // The archive-backed brief (`/v2/gio/journalism?sport=&date=&event=`): a body (the relay's own handler run on real archive rows), or 'fail' for a 500; otherwise unreachable
+    if (p === '/v2/gio/journalism') {
+      if (gioJournalism === null) return route.abort()
+      if (gioJournalism === 'fail') return json(route, { ok: false, error: 'down' }, 500)
+      return json(route, gioJournalism)
+    }
     if (p === '/v2/gio') {
       if (gio === null) return route.abort()
       // a page that asks on every redraw would ask tens of thousands of times: after 20 the request is left unanswered, so the loop stops and the count says why
@@ -3158,6 +3164,65 @@ const main = async () => {
       untied !== body && u.lines === null && u.cannot === CANNOT + 'which match, sides or goals these records are about.' && U.errors.length === 0, JSON.stringify([u, U.errors]))
     await U.page.close()
   }
+
+  // BB. The Dossier's "Archive brief" (`src/GioJournalism.fs`, `src/DossierView.fs`): the relay's `GET /v2/gio/journalism` body, each sentence a button that opens its
+  // receipt. The body is one the relay's own handler served on 22 real archive rows (field-relay-nba `outbox/gio-journalism-real-rows-2026-12-27.mjs`), for ANOTHER game than
+  // the page's: these checks prove the rendering, the click and what a failed read shows, not the join of a game to its body.
+  {
+    const NBAID = 'NBA_2026-12-23_e401910172', DAY23 = '2026-12-23'
+    const slate = fx('context-2026-12-23-gio-subset.json')
+    const served = JSON.parse(fx('gio-journalism-nba-served-by-relay-handler-2026-12-27.json'))
+    const asked = P => P.seen.map(u => new URL(u)).filter(u => u.pathname === '/v2/gio/journalism').map(u => u.search)
+    // close and open the same game's Dossier again, by DOM clicks
+    const reopen = async (P, id) => {
+      await P.page.evaluate(() => document.querySelector('[data-testid="dossier-close"]')?.click()); await P.page.waitForTimeout(300)
+      await P.page.evaluate(i => document.querySelector(`[data-inspect-btn="${i}"]`)?.click(), id); await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 8000 }).catch(() => {}); await P.page.waitForTimeout(500)
+    }
+    const openBrief = async journalism => {
+      const P = await open(`/?date=${DAY23}&game=${NBAID}`, { lens: 'board', waitUntil: 'load', contextBody: slate, gio: true, gioJournalism: journalism, clock: '2026-12-24T01:00:00Z' })
+      await P.page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+      await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {})
+      await P.page.waitForSelector('#inspector-drawer [data-testid="dossier-gio-journalism"]', { timeout: 6000 }).catch(() => {})
+      return P
+    }
+    const lookBrief = P => P.page.evaluate(() => {
+      const d = document.querySelector('#inspector-drawer'), b = d.querySelector('[data-testid="dossier-gio-journalism"]')
+      const btns = b ? [...b.querySelectorAll('button.dossier__claim')] : []
+      const r = b?.querySelector('[data-testid="claim-receipt"]')
+      return { block: !!b, kicker: b?.querySelector('.dossier__kicker')?.textContent ?? null, title: b?.querySelector('h3')?.textContent ?? null,
+        claims: btns.map(x => x.textContent), expanded: btns.map(x => x.getAttribute('aria-expanded')), hint: b?.querySelector('.dossier__claim-hint')?.textContent ?? null,
+        receipt: r ? r.textContent : null, notebook: [...(d.querySelectorAll('[data-testid="dossier-beat-notebook"] li') ?? [])].map(li => li.textContent) }
+    })
+    const B = await openBrief(served)
+    const b0 = await lookBrief(B)
+    check('Archive brief: a finished game with a body shows its story shape and window, one button per sentence, a hint, no receipt open, and asks once',
+      b0.block && b0.title === 'Archive brief' && b0.kicker === `${served.storyShape.label} · ${served.archiveWindow.label}` && b0.claims.length === served.brief.clauses.length && b0.claims.length > 0
+        && b0.claims[0] === served.brief.clauses[0].text && b0.expanded.every(x => x === 'false') && b0.hint === 'Click any sentence to inspect its receipt.' && b0.receipt === null
+        && JSON.stringify(asked(B)) === JSON.stringify([`?sport=nba&date=${DAY23}&event=401910172`]) && B.errors.length === 0, JSON.stringify({ b0, asked: asked(B), errors: B.errors }))
+    check('Archive brief: the beat notebook lists every thread the body carries, each with its verdict word',
+      b0.notebook.length === served.beatNotebook.length && b0.notebook.length > 0 && b0.notebook.every((t, i) => t.includes(served.beatNotebook[i].summary) && t.includes(served.beatNotebook[i].team)), JSON.stringify(b0.notebook))
+    await B.page.click('[data-testid="dossier-gio-journalism"] button.dossier__claim')
+    const b1 = await lookBrief(B)
+    const rc = served.brief.clauses[0].receipt
+    check('Archive brief: a click opens that sentence\'s receipt: Measured or Inferred, the sample and window, its method and version, when it was read, and its limits',
+      b1.expanded[0] === 'true' && !!b1.receipt && b1.receipt.includes(rc.claimKind === 'measured' ? 'Measured' : 'Inferred') && b1.receipt.includes(`n=${rc.sample}`) && b1.receipt.includes(rc.window)
+        && b1.receipt.includes(`Method: ${rc.method.name} (v${rc.method.version})`) && /read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC/.test(b1.receipt) && rc.limits.every(l => b1.receipt.includes(l))
+        && rc.facts.every(f => b1.receipt.includes(f.statement)), JSON.stringify(b1))
+    await reopen(B, NBAID)
+    const b2 = await lookBrief(B)
+    check('Archive brief: the open receipt is still open after the Dossier is closed and opened again (the choice is kept per game)', b2.expanded[0] === 'true' && !!b2.receipt, JSON.stringify(b2))
+    await B.page.click('[data-testid="dossier-gio-journalism"] button.dossier__claim')
+    const b3 = await lookBrief(B)
+    check('Archive brief: a second click closes the receipt', b3.expanded[0] === 'false' && b3.receipt === null, JSON.stringify(b3))
+    await B.page.close()
+    const Fl = await openBrief('fail'); const f = await lookBrief(Fl)
+    check('Archive brief: a failed read draws no block, and nothing in its place', !f.block && f.claims.length === 0 && Fl.errors.length === 0, JSON.stringify({ f, errors: Fl.errors }))
+    await Fl.page.close()
+    const Bad = await openBrief({ ...served, schema: 'field.gio.journalism.v2' }); const bd = await lookBrief(Bad)
+    check('Archive brief: a body with another schema is refused, and nothing is drawn', !bd.block && Bad.errors.length === 0, JSON.stringify({ bd, errors: Bad.errors }))
+    await Bad.page.close()
+  }
+
 
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')

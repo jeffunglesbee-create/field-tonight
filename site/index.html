@@ -241,6 +241,17 @@
   .dossier__brief-text { margin: 0; font-size: .95rem; line-height: 1.5; max-width: 64ch; }
   .dossier__sealed { margin: 0; font-size: .8rem; color: var(--dim-text); border-left: 3px solid var(--edge-strong); padding-left: .6rem; }
   .dossier__line { margin: 0 0 .2rem; font-size: .88rem; }
+  .dossier__claims { margin: 0 0 .35rem; font-family: var(--serif); font-size: .96rem; line-height: 1.55; max-width: 64ch; }
+  .dossier__claim { appearance: none; background: transparent; border: 0; border-bottom: 1px dotted var(--edge-strong); padding: 0 .06rem; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: inline; }
+  .dossier__claim:hover, .dossier__claim:focus-visible { border-bottom-style: solid; border-bottom-color: var(--discovery); outline: none; }
+  .dossier__claim--active { background: var(--card2); border-bottom: 2px solid var(--discovery); border-radius: 2px; }
+  .dossier__claim-hint { margin: 0 0 .3rem; font-size: .72rem; color: var(--dim-text); }
+  .dossier__receipt { margin: .35rem 0 .45rem; padding: .55rem .7rem; background: var(--card2); border-left: 3px solid var(--discovery); border-radius: 0 4px 4px 0; font-size: .8rem; display: grid; gap: .3rem; }
+  .dossier__receipt-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--dim-text); }
+  .dossier__receipt-badge { font-weight: 700; color: var(--text); }
+  .dossier__receipt-list { margin: 0; padding-left: 1.05rem; display: grid; gap: .18rem; }
+  .dossier__receipt-meta { margin: 0; font-family: var(--mono); font-size: .7rem; color: var(--dim-text); }
+  .dossier__thread-verdict { font-family: var(--mono); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-right: .35rem; color: var(--discovery); }
   .dossier__access { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
   .dossier__access-row { display: flex; justify-content: space-between; gap: .6rem; font-size: .85rem; }
   .dossier__access-status { font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
