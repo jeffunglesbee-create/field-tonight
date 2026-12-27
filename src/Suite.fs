@@ -14243,7 +14243,20 @@ let groups () : (string * Verify.Sealed list) list =
                      cs.Length >= 2 && cs |> List.exists (fun c -> c.Role = ArchiveBrief.Caveat && c.Receipt.Alternatives.Length = 1)
                  | _ -> false)
              5
-             20 ])
+             20
+         Verify.check "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+             (fun (raw: string) ->
+                 match GioJournalism.fromString raw with
+                 | Ok brief ->
+                     brief.TeamCallbacks.Length = 1
+                     && brief.TeamCallbacks.[0].Opponent = "Miami Heat"
+                     && brief.ActorMemory.Length = 1
+                     && brief.ActorMemory.[0].PlayerName = "J. Gomes"
+                     && brief.ActorMemory.[0].Clauses.Length = 1
+                 | Error _ -> false)
+             (samplePayload.Substring(0, samplePayload.Length - 1)
+              + ""","teamCallbacks":[{"team":"Boston Celtics","gameId":"501","date":"2026-12-22","opponent":"Miami Heat","briefType":"game_recap","excerpt":"Boston leaned on Tatum.","fetchedAt":"2026-12-23T01:00:00Z"}],"actorMemory":[{"playerId":528,"playerName":"J. Gomes","team":"Aston Villa","trigger":"dismissal","window":"2026-08-23 to 2026-12-21","text":"Discipline has been the recurring cost.","clauses":[{"id":"p1","text":"Discipline has been the recurring cost.","role":"lead","receipt":{"claimKind":"measured","standing":"Measured from confirmed lineups.","method":{"name":"r2 archived player run","version":1,"needs":5},"sample":19,"window":"2026-08-23 to 2026-12-21","facts":[{"statement":"19 appearances","sources":[{"provider":"bsd","from":"R2","field":"lineups","fetchedAt":"2026-12-21T17:00:00Z"}]}],"alternatives":[],"asOf":"2026-12-21T17:00:00Z","limits":[]}}]}]}""")
+             samplePayload ])
       "Zone map", zoneMapRows () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to

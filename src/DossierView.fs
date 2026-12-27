@@ -848,6 +848,19 @@ let private renderGioJournalism (panel: HTMLElement) (g: Game) (feed: GioJournal
                 ul.appendChild li |> ignore
             details.appendChild ul |> ignore
             block.appendChild details |> ignore
+        if not (List.isEmpty brief.ActorMemory) then
+            let details = el "details" "dossier__file" ""
+            details.setAttribute ("data-testid", "dossier-actor-memory")
+            let summary = el "summary" "" ""
+            summary.appendChild (el "span" "dossier__file-title" "Player archive notes") |> ignore
+            summary.appendChild (el "span" "dossier__count" (sprintf "%d players" brief.ActorMemory.Length)) |> ignore
+            details.appendChild summary |> ignore
+            for actor in brief.ActorMemory do
+                let sub = el "div" "" ""
+                sub.appendChild (el "p" "dossier__kicker" (sprintf "%s · %s · %s" actor.PlayerName actor.Team actor.Window)) |> ignore
+                renderTraceableClauses sub (sprintf "%s:actor:%d" g.Id actor.PlayerId) actor.Clauses
+                details.appendChild sub |> ignore
+            block.appendChild details |> ignore
         panel.appendChild block |> ignore
     | _ -> ()
 

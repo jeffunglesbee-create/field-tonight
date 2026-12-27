@@ -110,6 +110,31 @@ let private callbackDecoder : Decoder<PriorCallback> =
               Field = "brief_text"
               FetchedAt = fetchedAt } })
 
+let private teamCallbackDecoder : Decoder<TeamCallback> =
+    Decode.object (fun get ->
+        let fetchedAt = get.Required.Field "fetchedAt" Decode.string
+        { Team = get.Required.Field "team" Decode.string
+          GameId = get.Required.Field "gameId" Decode.string
+          Date = get.Required.Field "date" Decode.string
+          Opponent = get.Required.Field "opponent" Decode.string
+          BriefType = get.Required.Field "briefType" Decode.string
+          Text = get.Required.Field "excerpt" Decode.string
+          Source =
+            { Provider = "field_archive"
+              From = "D1 briefs"
+              Field = "brief_text"
+              FetchedAt = fetchedAt } })
+
+let private actorMemoryDecoder : Decoder<ActorMemoryNote> =
+    Decode.object (fun get ->
+        { PlayerId = get.Required.Field "playerId" Decode.int
+          PlayerName = get.Required.Field "playerName" Decode.string
+          Team = get.Required.Field "team" Decode.string
+          Trigger = get.Required.Field "trigger" Decode.string
+          Window = get.Required.Field "window" Decode.string
+          Text = get.Required.Field "text" Decode.string
+          Clauses = get.Required.Field "clauses" (Decode.list clauseDecoder) })
+
 let decoder : Decoder<TraceableBrief> =
     Decode.object (fun get ->
         let schema = get.Required.Field "schema" Decode.string
@@ -122,7 +147,9 @@ let decoder : Decoder<TraceableBrief> =
           ArchiveWindow = get.Required.At [ "archiveWindow"; "label" ] Decode.string
           Clauses = get.Required.At [ "brief"; "clauses" ] (Decode.list clauseDecoder)
           Threads = get.Optional.Field "beatNotebook" (Decode.list threadDecoder) |> Option.defaultValue []
-          Callback = get.Optional.Field "callback" callbackDecoder })
+          Callback = get.Optional.Field "callback" callbackDecoder
+          TeamCallbacks = get.Optional.Field "teamCallbacks" (Decode.list teamCallbackDecoder) |> Option.defaultValue []
+          ActorMemory = get.Optional.Field "actorMemory" (Decode.list actorMemoryDecoder) |> Option.defaultValue [] })
 
 let fromString (raw: string) : Result<TraceableBrief, string> =
     try
