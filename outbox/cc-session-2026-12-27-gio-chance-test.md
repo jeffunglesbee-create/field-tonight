@@ -11,8 +11,19 @@ public field-tonight page shows for those 54 matches".
 - A spell has to pass the same test before it rules an explanation out.
 - Every block that is shown names chance as still possible, so it no longer says the other explanations are ruled out.
 
-Over the 260 matches with a sending-off that the relay held on 2026-12-26, the block is reported for 29 instead of 83.
-8 of the 29 change a "Ruled out" to "Still possible". Figures and limits are in the laboratory's record.
+Over the 260 matches with a sending-off that the relay held on 2026-12-26, the method reports a swing for 29 instead of
+83. 8 of the 29 change a "Ruled out" to "Still possible". Figures and limits are in the laboratory's record.
+
+Those are counts from the stored data, not from this page. The page builds the block only when the match's relay row has
+ESPN's match id and both team ids. Read from `/context/date` on 2026-12-27 (43 dates):
+
+| The 83 matches the older method reported | Now withheld | Still reported |
+|---|---|---|
+| row has all three ids: the page can show it | 11 | 3 |
+| ids missing: "not read, which match, sides or goals these records are about", before and after | 40 | 23 |
+| no row on the date carries the match's BSD id | 3 | 3 |
+
+So the change shows on 14 of the 83, not on all 54 withheld as the question that was approved said.
 
 ## Changed
 - `src/DismissalSwing.fs`: byte-identical to the laboratory's, method version 3.
@@ -30,3 +41,11 @@ Over the 260 matches with a sending-off that the relay held on 2026-12-26, the b
 - 28 breaks (this module and `MatchChange.fs`), each applied and caught. Anchors: 1352 of 1352.
 - `scripts/confidence.mjs` in this container: 100%, 15 of 15 rows, run on the uncommitted tree over `1e2afe7`.
 - Not checked here: the deployed page. That follows the push.
+
+## The public page after the push (2026-12-27 01:17 UTC)
+`version.txt` served `3bb8a83`; `verify` run 52036076673 and deploy run 52036832820 succeeded. Read in Chromium:
+- Chelsea v Aston Villa (2026-12-21): "not read, Chelsea's share of the shots moved by 32 points, which chance can do on
+  counts like these."
+- Venezia v Sassuolo (2026-12-07): the block, with "Still possible: chance" and "2 other explanations are still open".
+- Hamburg v Bayern (2026-11-28, a row without team ids): "not read, which match, sides or goals these records are about."
+
