@@ -14018,6 +14018,44 @@ let groups () : (string * Verify.Sealed list) list =
       "Intelligence", intelligence ()
       "Dismissal swing", dismissalSwing ()
       "What changed", matchChangeRows ()
+      "Archive journalism & click-for-claim",
+      (let samplePayload =
+          """{"schema":"field.gio.journalism.v1","gameId":"nba_tonight","espnEventId":"401910999","sport":"nba","league":"NBA","date":"2026-12-26","home":"Brooklyn Nets","away":"Boston Celtics","score":{"home":109,"away":107},"storyShape":{"key":"late_heist","label":"Late heist"},"archiveWindow":{"games":12,"from":"2026-11-01","to":"2026-12-26","label":"12 archived NBA games (2026-11-01 to 2026-12-26)"},"brief":{"text":"Brooklyn Nets flipped a game the market had leaned cleanly toward Boston Celtics. Still worth weighing: single-game shooting or finishing variance.","numeralCount":0,"numeralBudget":3,"clauses":[{"id":"c1","text":"Brooklyn Nets flipped a game the market had leaned cleanly toward Boston Celtics.","role":"lead","receipt":{"claimKind":"inferred","standing":"Inferred from the record; 2 alternatives remain open.","method":{"name":"pre-game market expectation against archived outcome","version":1,"needs":1},"sample":1,"window":"2026-12-26","facts":[{"statement":"Pre-game market implied Boston Celtics at 70% to win","sources":[{"provider":"field_archive","from":"D1 regular_season_games","field":"opening_odds","fetchedAt":"2026-12-26T05:00:00Z"}]}],"alternatives":[{"explanation":"single-game shooting or finishing variance","status":"untested","evidence":null}],"asOf":"2026-12-26T05:00:00Z","limits":["Compares closing market expectation with the final score only."]}},{"id":"c2","text":"Still worth weighing: single-game shooting or finishing variance.","role":"caveat","receipt":{"claimKind":"inferred","standing":"Inferred from the record; 2 alternatives remain open.","method":{"name":"pre-game market expectation against archived outcome","version":1,"needs":1},"sample":1,"window":"2026-12-26","facts":[{"statement":"Pre-game market implied Boston Celtics at 70% to win","sources":[{"provider":"field_archive","from":"D1 regular_season_games","field":"opening_odds","fetchedAt":"2026-12-26T05:00:00Z"}]}],"alternatives":[{"explanation":"single-game shooting or finishing variance","status":"untested","evidence":null}],"asOf":"2026-12-26T05:00:00Z","limits":["Compares closing market expectation with the final score only."]}}]},"beatNotebook":[{"team":"Brooklyn Nets","topic":"Home and road split","summary":"Brooklyn Nets had been a different side away from home.","verdict":"broken","sample":6,"window":"2026-11-01 to 2026-11-19","asOf":"2026-11-02T05:00:00Z"}],"callback":{"gameId":"401800001","date":"2026-11-18","briefType":"game_recap","excerpt":"Boston controlled the glass early.","fetchedAt":"2026-11-19T05:10:00Z"}}"""
+       let badSchema = samplePayload.Replace("field.gio.journalism.v1", "field.gio.journalism.v9")
+       let sampleDay = FieldDay.ofIso "2026-12-26" |> Option.get
+       [ Verify.check "GioJournalism.fromString decodes field.gio.journalism.v1 clauses, receipts, beat notebook, and callback strictly"
+             (fun (raw: string) ->
+                 match GioJournalism.fromString raw with
+                 | Ok brief ->
+                     brief.Shape = ArchiveBrief.LateHeist
+                     && brief.Clauses.Length = 2
+                     && brief.Clauses.[0].Receipt.ClaimKind = ArchiveBrief.InferredClaim
+                     && brief.Clauses.[0].Receipt.Alternatives.Length = 1
+                     && brief.Threads.Length = 1
+                     && brief.Threads.[0].Verdict = ArchiveBrief.Broken
+                     && brief.Callback.IsSome
+                 | Error _ -> false)
+             samplePayload
+             badSchema
+         Verify.check "GioJournalism.route encodes sport, date, and event into /v2/gio/journalism"
+             (fun (sport: string) ->
+                 GioJournalism.route sport sampleDay "401910999" = "/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999")
+             "nba"
+             "nhl"
+         Verify.check "ArchiveBrief.traceableOfFinding builds clickable receipt clauses for an inferred finding without dropping open alternatives"
+             (fun (need: int) ->
+                 let src : Intelligence.SourceRef = { Provider = "bsd"; From = "/bsd/shots"; Field = "shots"; FetchedAt = "2026-12-26T15:00:00Z" }
+                 let subj = Intelligence.subject Intelligence.Match "Chelsea v Aston Villa" Intelligence.ByProviderId { Provider = "bsd"; Id = "99" } [] |> Option.get
+                 let f1 = Intelligence.Reported("Villa took 11 of 14 shots after the card", 11.0, src)
+                 let alt : Intelligence.Alternative = { Explanation = "chasing a goal"; Test = Intelligence.StillPossible f1 }
+                 let m : Intelligence.Method = { Name = "dismissal swing"; Version = 3; Needs = need }
+                 match Intelligence.conclude m 14 { Subjects = (subj, []); Claim = Intelligence.Inferred("Aston Villa took over the shots after the dismissal", "share rose", alt, []); Facts = (f1, []); Window = Intelligence.WithinMatch "2026-12-21"; Limits = [] } with
+                 | Intelligence.Found finding ->
+                     let cs = ArchiveBrief.traceableOfFinding finding
+                     cs.Length >= 2 && cs |> List.exists (fun c -> c.Role = ArchiveBrief.Caveat && c.Receipt.Alternatives.Length = 1)
+                 | _ -> false)
+             5
+             20 ])
       "Zone map", zoneMapRows () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
