@@ -17,6 +17,14 @@ Coverage, said where the result is read (Rule 91): section BB renders ONE body, 
 
 Not verified: the deployed page showing an Archive brief against the live relay for a real finished game (needs the relay route deployed; recorded below); NHL games, which the page never asks for because the NHL slate carries no `espnEventId` (relay `docs/CC-CMD-2026-11-22-nhl-feed-espn-event-id.md`, addendum 2026-12-27); mutation-table entries for `GioJournalism.fs` and the new `DossierView.fs` blocks (adding to `scripts/mutations.mjs` changes the count the merged record `outbox/mutation-latest.json` is checked against, and that record is written by `mutation-run.yml` on a runner: its own task, below).
 
+## Landed and verified on the deployed page (2026-12-27)
+
+Commit `fedac34` on `main`, pushed after the relay route was live (relay deploy run 52061726981, `GET /v2/gio/journalism` answering 200 for all 8 final NBA games of 2026-12-26: `field-relay-nba` `outbox/gio-journalism-live-probe-2026-12-27.out`). `verify` run 52066674782 and the deploy that follows it both passed; `version.txt` on the deployed site reads `fedac346e1a7b3e7e430ec3f47574ea0747ba39f`.
+
+**Done-condition probe, on the deployed page in Chromium against the live relay** (`outbox/gio-journalism-deployed-probe-2026-12-27.mjs`, its manifest `.json` and screenshot `.png` beside it): for `NBA_2026-12-26_e401910187` (Wizards 123, Trail Blazers 113) the page asked the route exactly once (`?sport=nba&date=2026-12-26&event=401910187`), drew the Archive brief with its story shape and window ("Routine hold · 250 archived NBA games (2026-11-19 to 2026-12-26)"), 3 sentence buttons, 1 beat-notebook thread, no receipt open; a click on the first sentence opened its receipt ("Lead claim · Inferred ... 2 alternatives remain open", method, read time, limits); no page error. `RESULT: PASS`.
+
+Coverage: ONE game on the deployed page, one viewport (1000 px), one browser. The relay side was probed on 8 of 8 final games; the page was not driven for the other 7. NHL games are never asked (no `espnEventId` on the NHL slate, relay CC-CMD 2026-11-22 addendum).
+
 ## Carry-forwards, each with where it lives
 
 1. Mutation entries for the click-for-claim blocks and `GioJournalism.fs`, then a `mutation-run.yml` run to record them: unblocked, not built; `field-laboratory` `docs/CC-CMD-2026-12-26-gio-archive-journalism-landing.md` item 3.

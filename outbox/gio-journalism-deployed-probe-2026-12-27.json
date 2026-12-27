@@ -1,0 +1,19 @@
+{
+  "site": "https://field-tonight.jeffunglesbee.workers.dev",
+  "deployedVersion": "fedac346e1a7b3e7e430ec3f47574ea0747ba39f",
+  "date": "2026-12-26",
+  "gameId": "NBA_2026-12-26_e401910187",
+  "asked": [
+    "/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910187"
+  ],
+  "blockPresent": true,
+  "kicker": "Routine hold · 250 archived NBA games (2026-11-19 to 2026-12-26)",
+  "claimButtons": 3,
+  "firstClaim": "Wizards flipped a game the market had leaned cleanly toward Trail Blazers.",
+  "receiptClosedBeforeClick": true,
+  "receiptOpenAfterClick": true,
+  "receiptText": "Lead claim · Inferredn=1 · 2026-12-26Inferred from the record; 2 alternatives remain open.Pre-game market implied Trail Blazers at 66% to win (field_archive · D1 regular_season_games)Final score: Wizards 123, Trail Blazers 113 (field_archive · D1 regular_season_games)Competing explanations:single-game shooting or finishing variance [untested]late lineup availability after the line was captured [untested]Method: pre-game market expectation against archived outcome (v1) · read 2026-12-26 20:33 UTCCompares closing market expectation with the final score only; shot quality is untested here.",
+  "notebookItems": 1,
+  "pageErrors": [],
+  "pass": true
+}
