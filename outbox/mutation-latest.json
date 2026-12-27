@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-27T02:52:03.948Z",
+  "generated_at": "2026-12-27T04:34:08.183Z",
   "shards": 4,
   "ok": true,
   "tally": {
-    "CAUGHT": 1364
+    "CAUGHT": 1373
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1364 of 1364 mutations in the table",
+  "coverage": "checked 1373 of 1373 mutations in the table",
   "records": [
     {
       "id": "zone-map-tint-scale-changes",
@@ -18668,183 +18668,6 @@
       "seconds": 103
     },
     {
-      "id": "swing-reads-a-partial-record",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a record that stops before full time concludes nothing",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a record that stops before full time concludes nothing",
-        "a record without the full-time whistle concludes nothing"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 107
-    },
-    {
-      "id": "swing-counts-the-card-minute",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a shot in the card minute is on neither side of it",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a shot in the card's own minute is counted on neither side of it"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 101
-    },
-    {
-      "id": "swing-raises-chasing-for-a-side-ahead",
-      "file": "src/DismissalSwing.fs",
-      "claim": "chasing is raised only for a side that was behind",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a split chance makes one time in 20 or more is not reported",
-        "a rise that is rare in one direction only is not enough",
-        "a swing to the ten men is tested like any other",
-        "a share that moved by less than twenty points is not reported, however unlikely",
-        "a spell that already showed the swing rules out the later changes, from five shots up"
-      ],
-      "failingCount": 12,
-      "restoredClean": true,
-      "seconds": 99
-    },
-    {
-      "id": "swing-sees-no-added-time",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a fraction in the minute means added time",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "shots in added time are a further explanation, with both counts",
-        "a swing that already showed outside added time rules added time out, past the same test",
-        "four shots outside added time rule nothing out",
-        "with no shot in added time the explanation is not raised"
-      ],
-      "failingCount": 9,
-      "restoredClean": true,
-      "seconds": 97
-    },
-    {
-      "id": "swing-rules-added-time-out-on-few-shots",
-      "file": "src/DismissalSwing.fs",
-      "claim": "added time is ruled out only by shots that clear the bar",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "shots in added time are a further explanation, with both counts",
-        "a swing that already showed outside added time rules added time out, past the same test",
-        "four shots outside added time rule nothing out",
-        "ruling added time out does not rule chance out"
-      ],
-      "failingCount": 6,
-      "restoredClean": true,
-      "seconds": 98
-    },
-    {
-      "id": "swing-loosens-the-odds",
-      "file": "src/DismissalSwing.fs",
-      "claim": "the line is 1 time in 20",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the match as played is within chance, and says so",
-        "a split chance makes one time in 20 or more is not reported",
-        "a rise that is rare in one direction only is not enough",
-        "a swing to the ten men is tested like any other",
-        "a spell within chance rules nothing out"
-      ],
-      "failingCount": 10,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "swing-shows-within-chance",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a spell within chance rules nothing out",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "a spell within chance rules nothing out",
-        "shots in added time are a further explanation, with both counts",
-        "a swing that already showed outside added time rules added time out, past the same test",
-        "ruling added time out does not rule chance out"
-      ],
-      "failingCount": 6,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "swing-ignores-unattributed-shots",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a shot by a side not playing concludes nothing",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a shot by a side that is not playing concludes nothing"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "account-counts-the-card-minute-goal",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a goal in the card minute is not in the score before it",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a goal in the card's own minute is not in the score before it"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 94
-    },
-    {
-      "id": "account-says-zero-per-cent",
-      "file": "src/DismissalSwing.fs",
-      "claim": "under one per cent is not written as zero",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a split chance seldom makes is said to be under one per cent"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 95
-    },
-    {
-      "id": "account-takes-any-event",
-      "file": "src/DismissalSwing.fs",
-      "claim": "only a dismissal has counts",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "an event that is not a dismissal has no counts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 95
-    },
-    {
-      "id": "match-change-drops-what-else-was-going-on",
-      "file": "src/MatchChange.fs",
-      "claim": "all of what else was going on is said",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "where nothing is read, the same bytes still give the counts and what else was going on"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 95
-    },
-    {
       "id": "intelligence-still-possible-reads-as-ruled-out",
       "file": "src/Intelligence.fs",
       "claim": "an explanation still possible keeps a claim open",
@@ -18872,32 +18695,6 @@
       "seconds": 98
     },
     {
-      "id": "match-change-takes-any-whistle-for-full-time",
-      "file": "src/MatchChange.fs",
-      "claim": "only the FT whistle ends a record",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a record without the full-time whistle concludes nothing"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 97
-    },
-    {
-      "id": "match-change-calls-a-reading-counted",
-      "file": "src/MatchChange.fs",
-      "claim": "a reading is never labelled a count",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "with three shots given to the other side, the same bytes become the paragraph"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 72
-    },
-    {
       "id": "dossier-excerpt-naive-split",
       "file": "src/DossierView.fs",
       "claim": "an abbreviation does not end the preview",
@@ -18909,186 +18706,6 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 105
-    },
-    {
-      "id": "swing-compares-too-few-shots",
-      "file": "src/DismissalSwing.fs",
-      "claim": "five shots either side is the fewest compared",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "four shots on one side of the card are not enough",
-        "a spell that already showed the swing rules out the later changes, from five shots up",
-        "four shots outside added time rule nothing out",
-        "no odds are given under five shots on one side of the card"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 105
-    },
-    {
-      "id": "swing-never-rules-out",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a spell that already showed the swing rules out the changes",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a spell that already showed the swing rules out the later changes, from five shots up",
-        "a spell within chance rules nothing out"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 100
-    },
-    {
-      "id": "swing-names-no-alternative-but-chance",
-      "file": "src/DismissalSwing.fs",
-      "claim": "the explanations in the record are named",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "a spell that already showed the swing rules out the later changes, from five shots up",
-        "a spell within chance rules nothing out",
-        "chasing is raised only for a side that was behind",
-        "chance is named beside the other explanations too"
-      ],
-      "failingCount": 6,
-      "restoredClean": true,
-      "seconds": 103
-    },
-    {
-      "id": "swing-always-rules-added-time-out",
-      "file": "src/DismissalSwing.fs",
-      "claim": "added time is ruled out only by the shots outside it",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "shots in added time are a further explanation, with both counts",
-        "a swing that already showed outside added time rules added time out, past the same test",
-        "four shots outside added time rule nothing out",
-        "ruling added time out does not rule chance out"
-      ],
-      "failingCount": 6,
-      "restoredClean": true,
-      "seconds": 97
-    },
-    {
-      "id": "swing-names-chance-only-alone",
-      "file": "src/DismissalSwing.fs",
-      "claim": "chance is named beside the other explanations, not instead of them",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "chance is named beside the other explanations too",
-        "with three shots given to the other side, the same bytes become the paragraph"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 98
-    },
-    {
-      "id": "swing-tests-one-direction",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a split is as rare as both directions make it",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a split chance makes one time in 20 or more is not reported",
-        "a rise that is rare in one direction only is not enough",
-        "a swing to the ten men is tested like any other",
-        "the counts beside a card are there when nothing is read from them",
-        "where nothing is read, the same bytes still give the counts and what else was going on"
-      ],
-      "failingCount": 5,
-      "restoredClean": true,
-      "seconds": 97
-    },
-    {
-      "id": "swing-shows-on-too-few-shots",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a spell of under five shots rules nothing out",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a spell that already showed the swing rules out the later changes, from five shots up",
-        "four shots outside added time rule nothing out"
-      ],
-      "failingCount": 2,
-      "buildRetried": true,
-      "buildAttempts": 2,
-      "buildCrashes": [
-        "at FSharp.Compiler.Text.LayoutRender.bufferR@185.FSharp.Compiler.Text.LayoutRenderer<FSharp.Compiler.Text.NoResult, FSharp.Compiler.Text.NoState>.AddText(NoState z, TaggedText s) in /home/dev/Projects/fsharp/src/Compiler/Facilities/TextLayoutRender.fs:line 189 | at FSharp.Compiler.Text.LayoutRender."
-      ],
-      "restoredClean": true,
-      "seconds": 108
-    },
-    {
-      "id": "swing-loses-stoppage-time",
-      "file": "src/DismissalSwing.fs",
-      "claim": "45+2 is written 45+2",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a minute in stoppage time is written 45+2, and others as 1st, 2nd, 3rd, 11th and 55th"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "account-odds-on-any-sample",
-      "file": "src/DismissalSwing.fs",
-      "claim": "no odds are given under five shots on one side",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "no odds are given under five shots on one side of the card"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "account-counts-an-unsided-shot",
-      "file": "src/DismissalSwing.fs",
-      "claim": "no counts where a shot has no side",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "no counts for a shot with no side, a card with none, or an event that is not a card"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "match-change-dates-the-counts-by-the-newest-read",
-      "file": "src/MatchChange.fs",
-      "claim": "the counts are as old as the oldest read under them",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the counts are as old as the oldest read under them"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 94
-    },
-    {
-      "id": "account-counts-an-empty-record",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a record with no shot in it gives no counts",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a record with no shot in it gives no counts, rather than saying nobody shot"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 95
     },
     {
       "id": "intelligence-age-of-the-newest-input",
@@ -19118,19 +18735,6 @@
       "seconds": 97
     },
     {
-      "id": "match-change-skips-the-event-id",
-      "file": "src/MatchChange.fs",
-      "claim": "shots of another match are refused",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "shots recorded for another match conclude nothing"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 95
-    },
-    {
       "id": "dossier-excerpt-whole-text",
       "file": "src/DossierView.fs",
       "claim": "the preview is the first sentence, not the whole brief",
@@ -19144,167 +18748,6 @@
       "failingCount": 3,
       "restoredClean": true,
       "seconds": 102
-    },
-    {
-      "id": "swing-reports-any-move",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a move under twenty points is not reported",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a share that moved by less than twenty points is not reported, however unlikely"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 104
-    },
-    {
-      "id": "swing-rules-out-on-any-spell",
-      "file": "src/DismissalSwing.fs",
-      "claim": "the changes are ruled out only by a spell that clears the bar",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a spell that already showed the swing rules out the later changes, from five shots up",
-        "a spell within chance rules nothing out"
-      ],
-      "failingCount": 2,
-      "restoredClean": true,
-      "seconds": 102
-    },
-    {
-      "id": "swing-forgets-added-time",
-      "file": "src/DismissalSwing.fs",
-      "claim": "added time is named as an explanation",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing past the test reads as one paragraph, from the record",
-        "shots in added time are a further explanation, with both counts",
-        "a swing that already showed outside added time rules added time out, past the same test",
-        "four shots outside added time rule nothing out",
-        "with no shot in added time the explanation is not raised"
-      ],
-      "failingCount": 7,
-      "restoredClean": true,
-      "seconds": 101
-    },
-    {
-      "id": "swing-never-rules-added-time-out",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a swing that shows without added time rules it out",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a swing that already showed outside added time rules added time out, past the same test",
-        "four shots outside added time rule nothing out",
-        "ruling added time out does not rule chance out"
-      ],
-      "failingCount": 3,
-      "restoredClean": true,
-      "seconds": 97
-    },
-    {
-      "id": "swing-reports-what-chance-does",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a swing chance often makes is not reported",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the match as played is within chance, and says so",
-        "a split chance makes one time in 20 or more is not reported",
-        "a rise that is rare in one direction only is not enough",
-        "a swing to the ten men is tested like any other",
-        "with nothing else in the record, chance is still named"
-      ],
-      "failingCount": 7,
-      "restoredClean": true,
-      "seconds": 99
-    },
-    {
-      "id": "swing-drops-equal-splits",
-      "file": "src/DismissalSwing.fs",
-      "claim": "the split seen counts towards how often chance does it",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the match as played is within chance, and says so",
-        "a split chance makes one time in 20 or more is not reported",
-        "a rise that is rare in one direction only is not enough",
-        "a swing to the ten men is tested like any other",
-        "with nothing else in the record, chance is still named"
-      ],
-      "failingCount": 9,
-      "restoredClean": true,
-      "seconds": 97
-    },
-    {
-      "id": "swing-reads-any-event",
-      "file": "src/DismissalSwing.fs",
-      "claim": "only a dismissal is this analysis",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "an event that is not a dismissal is not this analysis"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 94
-    },
-    {
-      "id": "account-counts-the-other-side",
-      "file": "src/DismissalSwing.fs",
-      "claim": "the counts are for the side with the extra player",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "the counts beside a card are there when nothing is read from them",
-        "a record that stops short counts what it holds, and says as far as it goes",
-        "the counts are for the side with the extra player, whichever side was carded",
-        "where nothing is read, the same bytes still give the counts and what else was going on"
-      ],
-      "failingCount": 4,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "account-hides-a-short-record",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a record that stops short says so in the count after the card",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a record that stops short counts what it holds, and says as far as it goes"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 96
-    },
-    {
-      "id": "account-takes-any-card-side",
-      "file": "src/DismissalSwing.fs",
-      "claim": "a card shown to neither side has no counts",
-      "origin": "field-laboratory",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "a card shown to neither side has no counts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 95
-    },
-    {
-      "id": "match-change-counts-without-the-card",
-      "file": "src/MatchChange.fs",
-      "claim": "the counts name who was sent off",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "where nothing is read, the same bytes still give the counts and what else was going on"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 97
     },
     {
       "id": "intelligence-concludes-on-too-little",
@@ -19334,6 +18777,685 @@
       "seconds": 96
     },
     {
+      "id": "swing-reads-a-partial-record",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a record that stops before full time concludes nothing",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record that stops before full time concludes nothing",
+        "a record without the full-time whistle concludes nothing"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 142
+    },
+    {
+      "id": "swing-counts-the-card-minute",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a shot in the card minute is on neither side of it",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a shot in the card's own minute is counted on neither side of it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 135
+    },
+    {
+      "id": "swing-raises-chasing-for-a-side-ahead",
+      "file": "src/DismissalSwing.fs",
+      "claim": "chasing is raised only for a side that was behind",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a split chance makes one time in 20 or more is not reported",
+        "a rise that is rare in one direction only is not enough",
+        "a swing to the ten men is tested like any other",
+        "a share that moved by less than twenty points is not reported, however unlikely",
+        "a spell that already showed the swing rules out the later changes, from five shots up"
+      ],
+      "failingCount": 12,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "swing-sees-no-added-time",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a fraction in the minute means added time",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "shots in added time are a further explanation, with both counts",
+        "a swing that already showed outside added time rules added time out, past the same test",
+        "four shots outside added time rule nothing out",
+        "with no shot in added time the explanation is not raised"
+      ],
+      "failingCount": 12,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "swing-rules-added-time-out-on-few-shots",
+      "file": "src/DismissalSwing.fs",
+      "claim": "added time is ruled out only by shots that clear the bar",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "shots in added time are a further explanation, with both counts",
+        "a swing that already showed outside added time rules added time out, past the same test",
+        "four shots outside added time rule nothing out",
+        "ruling added time out does not rule chance out"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 109
+    },
+    {
+      "id": "swing-loosens-the-odds",
+      "file": "src/DismissalSwing.fs",
+      "claim": "the line is 1 time in 20",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the match as played is within chance, and says so",
+        "a split chance makes one time in 20 or more is not reported",
+        "a rise that is rare in one direction only is not enough",
+        "a swing to the ten men is tested like any other",
+        "a spell within chance rules nothing out"
+      ],
+      "failingCount": 10,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "swing-shows-within-chance",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a spell within chance rules nothing out",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "a spell within chance rules nothing out",
+        "shots in added time are a further explanation, with both counts",
+        "a swing that already showed outside added time rules added time out, past the same test",
+        "ruling added time out does not rule chance out"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "swing-ignores-unattributed-shots",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a shot by a side not playing concludes nothing",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a shot by a side that is not playing concludes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 107
+    },
+    {
+      "id": "account-counts-the-card-minute-goal",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a goal in the card minute is not in the score before it",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a goal in the card's own minute is not in the score before it"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 106
+    },
+    {
+      "id": "account-says-zero-per-cent",
+      "file": "src/DismissalSwing.fs",
+      "claim": "under one per cent is not written as zero",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a split chance seldom makes is said to be under one per cent"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 105
+    },
+    {
+      "id": "account-takes-any-event",
+      "file": "src/DismissalSwing.fs",
+      "claim": "only a dismissal has counts",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an event that is not a dismissal has no counts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 112
+    },
+    {
+      "id": "match-change-drops-what-else-was-going-on",
+      "file": "src/MatchChange.fs",
+      "claim": "all of what else was going on is said",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "where nothing is read, the same bytes still give the counts and what else was going on"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 108
+    },
+    {
+      "id": "swing-words-two-as-count",
+      "file": "src/DismissalSwing.fs",
+      "claim": "two of two shots are both shots",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "both of two shots are both shots",
+        "added time and the rest are two sentences when different sides took them all"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 109
+    },
+    {
+      "id": "swing-words-outside-all-as-count",
+      "file": "src/DismissalSwing.fs",
+      "claim": "every shot outside added time is said as all of them",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a side that took every shot outside added time took all of them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 112
+    },
+    {
+      "id": "swing-words-one-point-plural",
+      "file": "src/DismissalSwing.fs",
+      "claim": "one point is singular",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a move of one point is one point"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "match-change-takes-any-whistle-for-full-time",
+      "file": "src/MatchChange.fs",
+      "claim": "only the FT whistle ends a record",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record without the full-time whistle concludes nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 116
+    },
+    {
+      "id": "match-change-calls-a-reading-counted",
+      "file": "src/MatchChange.fs",
+      "claim": "a reading is never labelled a count",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "with three shots given to the other side, the same bytes become the paragraph"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 90
+    },
+    {
+      "id": "swing-compares-too-few-shots",
+      "file": "src/DismissalSwing.fs",
+      "claim": "five shots either side is the fewest compared",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "four shots on one side of the card are not enough",
+        "a spell that already showed the swing rules out the later changes, from five shots up",
+        "four shots outside added time rule nothing out",
+        "no odds are given under five shots on one side of the card"
+      ],
+      "failingCount": 4,
+      "restoredClean": true,
+      "seconds": 141
+    },
+    {
+      "id": "swing-never-rules-out",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a spell that already showed the swing rules out the changes",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a spell that already showed the swing rules out the later changes, from five shots up",
+        "a spell within chance rules nothing out"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 136
+    },
+    {
+      "id": "swing-names-no-alternative-but-chance",
+      "file": "src/DismissalSwing.fs",
+      "claim": "the explanations in the record are named",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "a spell that already showed the swing rules out the later changes, from five shots up",
+        "a spell within chance rules nothing out",
+        "chasing is raised only for a side that was behind",
+        "chance is named beside the other explanations too"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "swing-always-rules-added-time-out",
+      "file": "src/DismissalSwing.fs",
+      "claim": "added time is ruled out only by the shots outside it",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "shots in added time are a further explanation, with both counts",
+        "a swing that already showed outside added time rules added time out, past the same test",
+        "four shots outside added time rule nothing out",
+        "ruling added time out does not rule chance out"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "swing-names-chance-only-alone",
+      "file": "src/DismissalSwing.fs",
+      "claim": "chance is named beside the other explanations, not instead of them",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "chance is named beside the other explanations too",
+        "with three shots given to the other side, the same bytes become the paragraph"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 109
+    },
+    {
+      "id": "swing-tests-one-direction",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a split is as rare as both directions make it",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a split chance makes one time in 20 or more is not reported",
+        "a rise that is rare in one direction only is not enough",
+        "a swing to the ten men is tested like any other",
+        "the counts beside a card are there when nothing is read from them",
+        "where nothing is read, the same bytes still give the counts and what else was going on"
+      ],
+      "failingCount": 5,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "swing-shows-on-too-few-shots",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a spell of under five shots rules nothing out",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a spell that already showed the swing rules out the later changes, from five shots up",
+        "four shots outside added time rule nothing out"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 106
+    },
+    {
+      "id": "swing-loses-stoppage-time",
+      "file": "src/DismissalSwing.fs",
+      "claim": "45+2 is written 45+2",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a minute in stoppage time is written 45+2, and others as 1st, 2nd, 3rd, 11th and 55th"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "account-odds-on-any-sample",
+      "file": "src/DismissalSwing.fs",
+      "claim": "no odds are given under five shots on one side",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "no odds are given under five shots on one side of the card"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "account-counts-an-unsided-shot",
+      "file": "src/DismissalSwing.fs",
+      "claim": "no counts where a shot has no side",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "no counts for a shot with no side, a card with none, or an event that is not a card"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "match-change-dates-the-counts-by-the-newest-read",
+      "file": "src/MatchChange.fs",
+      "claim": "the counts are as old as the oldest read under them",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the counts are as old as the oldest read under them"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "account-counts-an-empty-record",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a record with no shot in it gives no counts",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record with no shot in it gives no counts, rather than saying nobody shot"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "swing-words-none-of-them",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a side that took none is told from the other side",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the only shot of a spell is the other side's when it was not theirs",
+        "a side that took none of a spell is told from the side that took them all",
+        "added time and the rest are two sentences when different sides took them all"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 106
+    },
+    {
+      "id": "swing-words-one-change-plural",
+      "file": "src/DismissalSwing.fs",
+      "claim": "one player swapped is a change",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "one player swapped is a change, and two are changes",
+        "the paragraph calls one player swapped a change"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 113
+    },
+    {
+      "id": "swing-words-no-move-as-nought",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a share that did not move is not nought points",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a share that did not move is said as less than a point, not as nought points"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 116
+    },
+    {
+      "id": "match-change-skips-the-event-id",
+      "file": "src/MatchChange.fs",
+      "claim": "shots of another match are refused",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "shots recorded for another match conclude nothing"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 118
+    },
+    {
+      "id": "swing-reports-any-move",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a move under twenty points is not reported",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a share that moved by less than twenty points is not reported, however unlikely",
+        "a move of one point is one point",
+        "a share that did not move is said as less than a point, not as nought points"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 142
+    },
+    {
+      "id": "swing-rules-out-on-any-spell",
+      "file": "src/DismissalSwing.fs",
+      "claim": "the changes are ruled out only by a spell that clears the bar",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a spell that already showed the swing rules out the later changes, from five shots up",
+        "a spell within chance rules nothing out"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 135
+    },
+    {
+      "id": "swing-forgets-added-time",
+      "file": "src/DismissalSwing.fs",
+      "claim": "added time is named as an explanation",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing past the test reads as one paragraph, from the record",
+        "shots in added time are a further explanation, with both counts",
+        "a swing that already showed outside added time rules added time out, past the same test",
+        "four shots outside added time rule nothing out",
+        "with no shot in added time the explanation is not raised"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "swing-never-rules-added-time-out",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a swing that shows without added time rules it out",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a swing that already showed outside added time rules added time out, past the same test",
+        "four shots outside added time rule nothing out",
+        "ruling added time out does not rule chance out"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 114
+    },
+    {
+      "id": "swing-reports-what-chance-does",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a swing chance often makes is not reported",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the match as played is within chance, and says so",
+        "a split chance makes one time in 20 or more is not reported",
+        "a rise that is rare in one direction only is not enough",
+        "a swing to the ten men is tested like any other",
+        "with nothing else in the record, chance is still named"
+      ],
+      "failingCount": 7,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "swing-drops-equal-splits",
+      "file": "src/DismissalSwing.fs",
+      "claim": "the split seen counts towards how often chance does it",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the match as played is within chance, and says so",
+        "a split chance makes one time in 20 or more is not reported",
+        "a rise that is rare in one direction only is not enough",
+        "a swing to the ten men is tested like any other",
+        "with nothing else in the record, chance is still named"
+      ],
+      "failingCount": 9,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "swing-reads-any-event",
+      "file": "src/DismissalSwing.fs",
+      "claim": "only a dismissal is this analysis",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "an event that is not a dismissal is not this analysis"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 110
+    },
+    {
+      "id": "account-counts-the-other-side",
+      "file": "src/DismissalSwing.fs",
+      "claim": "the counts are for the side with the extra player",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the counts beside a card are there when nothing is read from them",
+        "a record that stops short counts what it holds, and says as far as it goes",
+        "the counts are for the side with the extra player, whichever side was carded",
+        "one shot in added time is the only shot",
+        "a side that took every shot outside added time took all of them"
+      ],
+      "failingCount": 6,
+      "restoredClean": true,
+      "seconds": 106
+    },
+    {
+      "id": "account-hides-a-short-record",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a record that stops short says so in the count after the card",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a record that stops short counts what it holds, and says as far as it goes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 104
+    },
+    {
+      "id": "account-takes-any-card-side",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a card shown to neither side has no counts",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a card shown to neither side has no counts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 103
+    },
+    {
+      "id": "match-change-counts-without-the-card",
+      "file": "src/MatchChange.fs",
+      "claim": "the counts name who was sent off",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "where nothing is read, the same bytes still give the counts and what else was going on"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 108
+    },
+    {
+      "id": "swing-words-one-of-the-one",
+      "file": "src/DismissalSwing.fs",
+      "claim": "a spell with one shot says the only shot",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a spell's only shot is said as the only shot, by the side that took it",
+        "the only shot of a spell is the other side's when it was not theirs",
+        "one shot in added time is the only shot"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 112
+    },
+    {
+      "id": "swing-words-two-sides-one-sentence",
+      "file": "src/DismissalSwing.fs",
+      "claim": "two sides in added time get two sentences",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "added time and the rest are two sentences when different sides took them all"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 108
+    },
+    {
+      "id": "swing-words-that-change-plural",
+      "file": "src/DismissalSwing.fs",
+      "claim": "one change is called that change",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "one player swapped is a change, and two are changes",
+        "the paragraph calls one player swapped a change"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 114
+    },
+    {
       "id": "match-change-reads-a-yellow-as-a-red",
       "file": "src/MatchChange.fs",
       "claim": "only a red or second yellow is a dismissal",
@@ -19348,7 +19470,7 @@
       ],
       "failingCount": 5,
       "restoredClean": true,
-      "seconds": 100
+      "seconds": 116
     },
     {
       "id": "match-change-skips-a-goal-it-cannot-place",
@@ -19361,7 +19483,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 95
+      "seconds": 117
     }
   ]
 }

@@ -11881,6 +11881,87 @@ export const MUTATIONS = [
    "origin": "field-laboratory"
  },
  {
+   "id": "swing-words-one-of-the-one",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a spell with one shot says the only shot",
+   "find": "| 1 -> \"the only shot\"",
+   "replace": "| 1 -> \"1 of the 1 shots\"",
+   "caughtBy": "a spell's only shot is said as the only shot, by the side that took it",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-two-as-count",
+   "file": "src/DismissalSwing.fs",
+   "claim": "two of two shots are both shots",
+   "find": "| 2 -> \"both shots\"",
+   "replace": "| 2 -> \"all 2 shots\"",
+   "caughtBy": "both of two shots are both shots",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-none-of-them",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a side that took none is told from the other side",
+   "find": "elif own > 0 then",
+   "replace": "elif own >= 0 then",
+   "caughtBy": "a side that took none of a spell is told from the side that took them all",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-two-sides-one-sentence",
+   "file": "src/DismissalSwing.fs",
+   "claim": "two sides in added time get two sentences",
+   "find": "if whoOut <> whoIn then",
+   "replace": "if false then",
+   "caughtBy": "added time and the rest are two sentences when different sides took them all",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-outside-all-as-count",
+   "file": "src/DismissalSwing.fs",
+   "claim": "every shot outside added time is said as all of them",
+   "find": "elif ownOut > 0 && ownOut < List.length outside then",
+   "replace": "elif true then",
+   "caughtBy": "a side that took every shot outside added time took all of them",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-one-change-plural",
+   "file": "src/DismissalSwing.fs",
+   "claim": "one player swapped is a change",
+   "find": "if made = 1 then \"change\" else \"changes\"",
+   "replace": "if false then \"change\" else \"changes\"",
+   "caughtBy": "one player swapped is a change, and two are changes",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-that-change-plural",
+   "file": "src/DismissalSwing.fs",
+   "claim": "one change is called that change",
+   "find": "if made = 1 then \"that change\" else \"those changes\"",
+   "replace": "if false then \"that change\" else \"those changes\"",
+   "caughtBy": "one player swapped is a change, and two are changes",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-one-point-plural",
+   "file": "src/DismissalSwing.fs",
+   "claim": "one point is singular",
+   "find": "| 1 -> \"moved by 1 point\"",
+   "replace": "| 1 -> \"moved by 1 points\"",
+   "caughtBy": "a move of one point is one point",
+   "origin": "field-laboratory"
+ },
+ {
+   "id": "swing-words-no-move-as-nought",
+   "file": "src/DismissalSwing.fs",
+   "claim": "a share that did not move is not nought points",
+   "find": "| 0 -> \"moved by less than 1 point\"",
+   "replace": "| 0 -> \"moved by 0 points\"",
+   "caughtBy": "a share that did not move is said as less than a point, not as nought points",
+   "origin": "field-laboratory"
+ },
+ {
    "id": "intelligence-concludes-on-too-little",
    "file": "src/Intelligence.fs",
    "claim": "a method that has not seen enough concludes nothing",
