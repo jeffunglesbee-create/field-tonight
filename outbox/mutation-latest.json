@@ -1,15 +1,80 @@
 {
-  "generated_at": "2026-12-28T03:23:34.298Z",
-  "shards": 4,
+  "generated_at": "2026-12-28T15:20:06.296Z",
+  "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1377
+    "CAUGHT": 1382
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1377 of 1377 mutations in the table",
+  "coverage": "checked 1382 of 1382 mutations in the table",
   "records": [
+    {
+      "id": "gio-journalism-reads-team-callbacks-from-the-wrong-key",
+      "file": "src/GioJournalism.fs",
+      "claim": "the page reads `teamCallbacks` from the key the relay serves it under",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 75
+    },
+    {
+      "id": "gio-journalism-reads-actor-memory-from-the-wrong-key",
+      "file": "src/GioJournalism.fs",
+      "claim": "the page reads `actorMemory` from the key the relay serves it under",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 77
+    },
+    {
+      "id": "gio-journalism-team-callback-opponent-is-the-team",
+      "file": "src/GioJournalism.fs",
+      "claim": "a team callback's opponent is the field the relay serves as `opponent`, not the team itself",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 85
+    },
+    {
+      "id": "gio-journalism-actor-name-is-the-team",
+      "file": "src/GioJournalism.fs",
+      "claim": "an actor note's player name is the field the relay serves as `playerName`",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 86
+    },
+    {
+      "id": "gio-journalism-actor-clauses-dropped",
+      "file": "src/GioJournalism.fs",
+      "claim": "an actor note keeps the receipts of its clauses",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 78
+    },
     {
       "id": "zone-map-tint-scale-changes",
       "file": "src/CfbMap.fs",

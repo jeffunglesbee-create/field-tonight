@@ -12089,5 +12089,50 @@ export const MUTATIONS = [
   "replace": "    | Goal | Saved -> true\n    | ClearedOffLine | Missed | Blocked | Post | Other _ -> false",
   "caughtBy": "a ball cleared off the line is a shot on target and is listed among the outcomes",
   "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-reads-team-callbacks-from-the-wrong-key",
+  "file": "src/GioJournalism.fs",
+  "claim": "the page reads `teamCallbacks` from the key the relay serves it under",
+  "find": "get.Optional.Field \"teamCallbacks\" (Decode.list teamCallbackDecoder)",
+  "replace": "get.Optional.Field \"teamCallback\" (Decode.list teamCallbackDecoder)",
+  "caughtBy": "decodes optional Pass 2 teamCallbacks and actorMemory",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-reads-actor-memory-from-the-wrong-key",
+  "file": "src/GioJournalism.fs",
+  "claim": "the page reads `actorMemory` from the key the relay serves it under",
+  "find": "get.Optional.Field \"actorMemory\" (Decode.list actorMemoryDecoder)",
+  "replace": "get.Optional.Field \"actorMemories\" (Decode.list actorMemoryDecoder)",
+  "caughtBy": "decodes optional Pass 2 teamCallbacks and actorMemory",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-team-callback-opponent-is-the-team",
+  "file": "src/GioJournalism.fs",
+  "claim": "a team callback's opponent is the field the relay serves as `opponent`, not the team itself",
+  "find": "Opponent = get.Required.Field \"opponent\" Decode.string",
+  "replace": "Opponent = get.Required.Field \"team\" Decode.string",
+  "caughtBy": "decodes optional Pass 2 teamCallbacks and actorMemory",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-actor-name-is-the-team",
+  "file": "src/GioJournalism.fs",
+  "claim": "an actor note's player name is the field the relay serves as `playerName`",
+  "find": "PlayerName = get.Required.Field \"playerName\" Decode.string",
+  "replace": "PlayerName = get.Required.Field \"team\" Decode.string",
+  "caughtBy": "decodes optional Pass 2 teamCallbacks and actorMemory",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-actor-clauses-dropped",
+  "file": "src/GioJournalism.fs",
+  "claim": "an actor note keeps the receipts of its clauses",
+  "find": "Clauses = get.Required.Field \"clauses\" (Decode.list clauseDecoder) })",
+  "replace": "Clauses = [] })",
+  "caughtBy": "decodes optional Pass 2 teamCallbacks and actorMemory",
+  "origin": "field-tonight"
  }
 ]
