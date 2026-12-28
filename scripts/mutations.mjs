@@ -12080,5 +12080,14 @@ export const MUTATIONS = [
    "replace": "    | Open _ -> \"Counted from the record.\"",
    "caughtBy": "with three shots given to the other side, the same bytes become the paragraph",
    "origin": "field-tonight"
+ },
+ {
+  "id": "cleared-off-the-line-not-on-target",
+  "file": "src/SoccerMatch.fs",
+  "claim": "a ball cleared off the line is on target",
+  "find": "    | Goal | Saved | ClearedOffLine -> true\n    | Missed | Blocked | Post | Other _ -> false",
+  "replace": "    | Goal | Saved -> true\n    | ClearedOffLine | Missed | Blocked | Post | Other _ -> false",
+  "caughtBy": "a ball cleared off the line is a shot on target and is listed among the outcomes",
+  "origin": "field-tonight"
  }
 ]

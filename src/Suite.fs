@@ -12877,6 +12877,21 @@ let private soccerAnalyticsRows () : Verify.Sealed list =
           (Fixtures.bsdShotmap (), Fixtures.bsdIncidents ())
           ("{}", """{"incidents":[]}""")
 
+      // A real captured shot (the relay's fixture of 2026-12-27). ESPN's on-target totals matched 76 of 76 counting it, 63 without.
+      Verify.check "a ball cleared off the line is a shot on target and is listed among the outcomes"
+          (fun (kind: string) ->
+              let json =
+                  sprintf """{"event_id":1,"shotmap":[{"xg":0.1003,"min":5,"pos":{"x":10.4,"y":46,"z":0},"sit":"assisted","body":"left-foot","home":true,"type":"%s","xgot":null,"player_id":433}]}""" kind
+              match SoccerMatch.decodeBsdShotmap json with
+              | Ok sm ->
+                  let h = SoccerMatch.computeTeamAnalytics true sm [] Map.empty
+                  sm.Shots |> List.forall (fun s -> SoccerMatch.isOnTarget s.Outcome)
+                  && h.Shots = 1
+                  && (h.Outcomes |> List.sumBy (fun o -> o.Count)) = 1
+              | Error _ -> false)
+          "blocked-off-line"
+          "block"
+
       Verify.check "flowRunsSummary detects unopposed 3+ shot runs in the BSD fixture"
           (fun (shotJson: string) ->
               match SoccerMatch.decodeBsdShotmap shotJson with

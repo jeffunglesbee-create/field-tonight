@@ -21,6 +21,7 @@ type ShotOutcome =
     | Saved
     | Missed
     | Blocked
+    | ClearedOffLine
     | Post
     | Other of string
 
@@ -30,12 +31,14 @@ let shotOutcomeLabel (o: ShotOutcome) : string =
     | Saved -> "Saved"
     | Missed -> "Missed"
     | Blocked -> "Blocked"
+    | ClearedOffLine -> "Cleared off line"
     | Post -> "Post"
     | Other w -> w
 
 let isOnTarget (o: ShotOutcome) : bool =
     match o with
-    | Goal | Saved -> true
+    // On target: a goal, a save, or a ball cleared off the line (the relay's shot definition, src/shot-figures.js).
+    | Goal | Saved | ClearedOffLine -> true
     | Missed | Blocked | Post | Other _ -> false
 
 type Shot =
@@ -171,6 +174,7 @@ let private shotOutcomeOf (raw: string) : ShotOutcome =
     | "save" | "saved" -> Saved
     | "miss" | "missed" -> Missed
     | "block" | "blocked" -> Blocked
+    | "blocked-off-line" -> ClearedOffLine
     | "post" | "woodwork" -> Post
     | other -> Other other
 
@@ -606,6 +610,7 @@ let computeTeamAnalytics
     let outcomeOrder =
         [ Goal, "#141413", "Goal"
           Saved, "#4a7c59", "Saved"
+          ClearedOffLine, "#8aa891", "Cleared off line"
           Post, "#b85c38", "Post"
           Blocked, "#9a978e", "Blocked"
           Missed, "#d6d2c8", "Missed" ]

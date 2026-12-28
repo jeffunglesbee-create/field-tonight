@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-27T06:01:31.124Z",
+  "generated_at": "2026-12-28T03:23:34.298Z",
   "shards": 4,
   "ok": true,
   "tally": {
-    "CAUGHT": 1376
+    "CAUGHT": 1377
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1376 of 1376 mutations in the table",
+  "coverage": "checked 1377 of 1377 mutations in the table",
   "records": [
     {
       "id": "zone-map-tint-scale-changes",
@@ -19006,7 +19006,7 @@
       ],
       "failingCount": 2,
       "restoredClean": true,
-      "seconds": 96
+      "seconds": 64
     },
     {
       "id": "match-change-takes-any-whistle-for-full-time",
@@ -19262,7 +19262,7 @@
       ],
       "failingCount": 1,
       "restoredClean": true,
-      "seconds": 95
+      "seconds": 64
     },
     {
       "id": "match-change-skips-the-event-id",
@@ -19525,6 +19525,19 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 102
+    },
+    {
+      "id": "cleared-off-the-line-not-on-target",
+      "file": "src/SoccerMatch.fs",
+      "claim": "a ball cleared off the line is on target",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a ball cleared off the line is a shot on target and is listed among the outcomes"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 64
     }
   ]
 }
