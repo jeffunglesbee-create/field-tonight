@@ -5,7 +5,8 @@ half for this site (`origin/antigravity/gio-journalism-pass2`) and keeps `src/Ar
 (`cmp` says identical), which now follows the relay's shot rule (the laboratory's `outbox/cc-session-2026-12-28-gio-process-shot-rule.md`).
 
 ## Changed
-- `src/GioJournalism.fs`, `src/DossierView.fs`: the pass-2 decoders for `teamCallbacks` and `actorMemory`, and their render path. Both
+- `src/GioJournalism.fs`, `src/DossierView.fs`: the pass-2 decoders for `teamCallbacks` and `actorMemory`. `DossierView.fs` draws `actorMemory` only
+  (`grep -n -i callback src/DossierView.fs` finds no match); `TeamCallbacks` is decoded and read by one suite row and drawn nowhere on this page. Both
   carry a STAGED comment (Rule 63/74): the relay's pass 2 builds `teamCallbacks` from a team's earlier recap
   and always answers `actorMemory: []` (`/v2/gio/player` is unrouted). Read off the deployed route 2026-12-28 by the relay's
   post-deploy probe (deploy run 52316018179 succeeded; `outbox/gio-journalism-post-deploy-probe-2026-12-28.out` there): `actorMemory` is `[]` on every answer,
@@ -28,3 +29,11 @@ half for this site (`origin/antigravity/gio-journalism-pass2`) and keeps `src/Ar
   (nothing they depend on changed: no table entry targets `ArchiveBrief.fs`, and the other two edited files differ by comments
   and the new decoders). A full run is `mutation-run.yml`.
 - Gate: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, 15 of 15 rows, 100% (tree dirty, HEAD `cd50a26`), run after the merge of `cd50a26`.
+
+## Not read, with its unblock criteria (Rule 74)
+- **The dossier on the deployed page for a game that has a team callback.** Not opened in a browser here: `scripts/render-check.mjs` mocks the relay, and
+  the live relay's `teamCallbacks` was read by the relay's probe, not through this page. Blocked by: no deployed-page probe opens a dossier. Unblocked when a
+  finished game with an `espnEventId` is on the live slate and a probe clicks its card. Verify then: the dossier shows the callback clause that the relay's
+  `brief.clauses` holds for that game (`curl "$RELAY/v2/gio/journalism?sport=epl&date=2026-12-27&event=<id>"`, a clause whose `role` is `callback`).
+- **Drawing `teamCallbacks` as its own block.** Not built and not asked for. It is the structured form of what `brief.clauses` already carries as a callback clause;
+  drawing it twice would repeat the sentence. Owner's call.
