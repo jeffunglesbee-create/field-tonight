@@ -13556,6 +13556,14 @@ let private matchChangeRows () : Verify.Sealed list =
         | Ok sm, Ok incidents -> MatchChange.firstDismissalCounts g sm incidents r |> Option.map MatchChange.countsText
         | _ -> failwith "the fixture does not decode"
 
+    let receiptFor (shotJson: string) (incJson: string) =
+        match SoccerMatch.decodeBsdShotmap shotJson, SoccerMatch.decodeBsdIncidents incJson with
+        | Ok sm, Ok incidents ->
+            MatchChange.firstDismissal played sm incidents reads
+            |> Option.bind (fun outcome ->
+                MatchChange.receipt "2026-12-21" outcome (MatchChange.firstDismissalCounts played sm incidents reads))
+        | _ -> failwith "the fixture does not decode"
+
     let unfinished (incJson: string) = incJson.Replace("\"FT\"", "\"2H\"")
 
     let cannot (outcome: Intelligence.Outcome option) =
@@ -13669,6 +13677,39 @@ let private matchChangeRows () : Verify.Sealed list =
 
       Verify.check "a match with no red card has no counts either"
           (fun (incJson: string) -> counted reads played (Fixtures.dismissalShotmap ()) incJson = None)
+          ((Fixtures.dismissalIncidents ()).Replace("yellowRed", "yellow"))
+          (Fixtures.dismissalIncidents ())
+
+      // What a tap on the section's first line shows.
+      Verify.check "a reading's tap shows its other explanations and the bar it had to pass"
+          (fun (shotJson: string) ->
+              match receiptFor shotJson (Fixtures.dismissalIncidents ()) with
+              | Some r ->
+                  r.ClaimKind = ArchiveBrief.InferredClaim
+                  && r.Alternatives.Length = 4
+                  && List.contains "A move chance would make 1 time in 20 or more is not reported" r.Limits
+                  && r.AsOf = "2026-12-26T05:40:35Z"
+              | None -> false)
+          (passing (Fixtures.dismissalShotmap ()))
+          (Fixtures.dismissalShotmap ())
+
+      Verify.check "with nothing read, the tap shows each count with where it was read, the sample and the bar"
+          (fun (shotJson: string) ->
+              match receiptFor shotJson (Fixtures.dismissalIncidents ()) with
+              | Some r ->
+                  r.ClaimKind = ArchiveBrief.MeasuredClaim
+                  && r.Standing = MatchChange.countsStanding
+                  && r.Sample = 13
+                  && r.Window = "2026-12-21"
+                  && r.Limits = DismissalSwing.limits
+                  && (r.Facts |> List.exists (fun f -> f.Statement = "Before it Chelsea took 8 of the 15 shots"))
+                  && (r.Facts |> List.forall (fun f -> not (List.isEmpty f.Sources)))
+              | None -> false)
+          (Fixtures.dismissalShotmap ())
+          (passing (Fixtures.dismissalShotmap ()))
+
+      Verify.check "a match with no red card has no receipt"
+          (fun (incJson: string) -> receiptFor (Fixtures.dismissalShotmap ()) incJson = None)
           ((Fixtures.dismissalIncidents ()).Replace("yellowRed", "yellow"))
           (Fixtures.dismissalIncidents ()) ]
 

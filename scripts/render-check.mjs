@@ -3126,11 +3126,24 @@ const main = async () => {
         cannot: d.querySelector('[data-testid="dossier-match-change-cannot"]')?.textContent ?? null,
         analytics: !!d.querySelector('[data-testid="dossier-soccer-analytics"]') }
     })
+    // The section's first line is a button: a tap draws the evidence under it, the next takes it away.
+    const tap = async P => {
+      await P.page.click('#inspector-drawer [data-testid="claim-btn-what-changed"]')
+      return P.page.evaluate(() => {
+        const b = document.querySelector('#inspector-drawer [data-testid="dossier-match-change"]')
+        const r = b.querySelector('[data-testid="claim-receipt"]')
+        return { expanded: b.querySelector('[data-testid="claim-btn-what-changed"]').getAttribute('aria-expanded'), receipt: r ? r.textContent : null }
+      })
+    }
     const PARA = 'The shooting swung to Chelsea once Aston Villa were a player down. Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 5 of the 15 shots. After it Chelsea took 11 of the 13 shots. Still possible: Chelsea were two goals behind and chasing the game. Between the last goal and the card Chelsea took 3 of the 6 shots. Still possible: the changes Chelsea made in the 62nd minute. Between the card and those changes no shot was taken. Still possible: the run of play in added time. In added time after the card Chelsea took all 7 shots, and outside it 4 of the 6. Still possible: chance. By chance alone, counts this uneven come up less than 1 time in 20.'
     const played = await openMatch(incidents); const first = await readChange(played)
     check('What changed: a finished match with a red card shows the paragraph, how far to lean on it, and when its data was read',
       first.lines?.[0] === 'What changed' && first.lines?.[1] === PARA && first.lines?.[2] === 'A reading of the record, not a measurement: 4 other explanations are still open.'
         && /^Source: BSD shots and match events, through the FIELD relay · read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC$/.test(first.lines?.[3] ?? '') && played.errors.length === 0, JSON.stringify([first, played.errors]))
+    const openReading = await tap(played); const shutReading = await tap(played)
+    check('What changed: a tap on the reading shows its other explanations and the bar it had to pass, and a second tap takes them away',
+      openReading.expanded === 'true' && openReading.receipt?.includes('Competing explanations:') && openReading.receipt.includes('A move chance would make 1 time in 20 or more is not reported') && openReading.receipt.includes('Before it Chelsea took 5 of the 15 shots (bsd · /bsd/events/209689') && openReading.receipt.includes('After it Chelsea took 11 of the 13 shots')
+        && shutReading.expanded === 'false' && shutReading.receipt === null, JSON.stringify([openReading, shutReading]))
     const asks = () => played.seen.filter(u => new URL(u).pathname === '/bsd/events/209689/shotmap').length
     const before = asks()
     await played.page.reload({ waitUntil: 'networkidle' })
@@ -3147,6 +3160,11 @@ const main = async () => {
         && w.lines[2] === 'Aston Villa had a player sent off in the 55th minute. Before it Chelsea took 8 of the 15 shots. After it Chelsea took 11 of the 13 shots.'
         && w.lines[3] === 'Also going on: The score before the minute of the card was Chelsea 0, Aston Villa 2. Chelsea made the first changes after the card, in the 62nd minute. Between the card and those changes no shot was taken. In added time after the card Chelsea took all 7 shots, and outside it 4 of the 6. By chance alone, counts at least this uneven come up about 11% of the time.'
         && w.lines[4] === STANDING && /^Source: BSD shots and match events, through the FIELD relay · read \d{4}-\d{2}-\d{2} \d\d:\d\d UTC$/.test(w.lines[5]) && w.cannot === 'The red card\'s effect on the shots: not read, Chelsea\'s share of the shots moved by 32 points, which chance can do on counts like these.' && asPlayed.errors.length === 0, JSON.stringify([w, asPlayed.errors]))
+    const openCounts = await tap(asPlayed); const shutCounts = await tap(asPlayed)
+    check('What changed: with nothing read, a tap on the line shows each count with where it was read, the sample and the bar, and a second tap takes them away',
+      openCounts.expanded === 'true' && openCounts.receipt?.includes('n=13 · 2026-12-21') && openCounts.receipt.includes('Before it Chelsea took 8 of the 15 shots (bsd · /bsd/events/209689')
+        && openCounts.receipt.includes('A move of fewer than 20 points is not reported') && !openCounts.receipt.includes('Competing explanations:')
+        && shutCounts.expanded === 'false' && shutCounts.receipt === null, JSON.stringify([openCounts, shutCounts]))
     await asPlayed.page.close()
     const noRed = await openMatch(incidents.replace('yellowRed', 'yellow')); const n = await readChange(noRed)
     check('What changed: with no red card nothing is shown, and the match analytics still are', n.analytics && n.lines === null && n.cannot === null && noRed.errors.length === 0, JSON.stringify([n, noRed.errors]))

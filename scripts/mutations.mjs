@@ -12134,5 +12134,32 @@ export const MUTATIONS = [
   "replace": "Clauses = [] })",
   "caughtBy": "decodes optional Pass 2 teamCallbacks and actorMemory",
   "origin": "field-tonight"
+ },
+ {
+  "id": "match-change-receipt-drops-the-bar",
+  "file": "src/MatchChange.fs",
+  "claim": "the counts are shown with the bar a reading has to pass",
+  "find": "              Limits = DismissalSwing.limits }",
+  "replace": "              Limits = [] }",
+  "caughtBy": "with nothing read, the tap shows each count with where it was read, the sample and the bar",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "match-change-receipt-drops-the-sources",
+  "file": "src/MatchChange.fs",
+  "claim": "each count says where it was read",
+  "find": "Sources = sourcesOf d })",
+  "replace": "Sources = [] })",
+  "caughtBy": "with nothing read, the tap shows each count with where it was read, the sample and the bar",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "match-change-receipt-drops-the-reading",
+  "file": "src/MatchChange.fs",
+  "claim": "a reading keeps its own receipt behind the tap",
+  "find": "        ArchiveBrief.traceableOfFinding f |> List.tryHead |> Option.map (fun clause -> clause.Receipt)",
+  "replace": "        None",
+  "caughtBy": "a reading's tap shows its other explanations and the bar it had to pass",
+  "origin": "field-tonight"
  }
 ]

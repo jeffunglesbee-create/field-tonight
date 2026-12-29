@@ -151,6 +151,29 @@ let countsText (a: Account) : CountsText =
 /// Said under counts that carry no reading.
 let countsStanding = "Counted from the record. No effect of the red card is read from these counts."
 
+/// What a tap on the section's first line shows: the reading's own receipt, or, where nothing is read from the counts,
+/// the counts with where each was read and the bar a reading has to pass. `None` when there is nothing to show.
+let receipt (day: string) (outcome: Outcome) (counts: Account option) : ArchiveBrief.ClaimReceipt option =
+    match outcome, counts with
+    | Found f, _ ->
+        ArchiveBrief.traceableOfFinding f |> List.tryHead |> Option.map (fun clause -> clause.Receipt)
+    | NotApplicable _, _
+    | _, None -> None
+    | _, Some a ->
+        let facts = [ a.Card; a.Before; a.After ] @ a.Also
+
+        Some
+            { ClaimKind = ArchiveBrief.MeasuredClaim
+              Standing = countsStanding
+              MethodName = swingMethod.Name
+              MethodVersion = swingMethod.Version
+              Sample = a.Sample
+              Window = day
+              Facts = facts |> List.map (fun d -> { Statement = statementOf d; Sources = sourcesOf d })
+              Alternatives = []
+              AsOf = facts |> List.collect sourcesOf |> List.map (fun s -> s.FetchedAt) |> List.min
+              Limits = DismissalSwing.limits }
+
 /// How the finding may be read, in words.
 let standingLine (f: Finding) : string =
     match standingOf f with

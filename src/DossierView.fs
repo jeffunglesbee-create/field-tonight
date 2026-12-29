@@ -868,6 +868,39 @@ let private renderGioJournalism (panel: HTMLElement) (g: Game) (feed: GioJournal
         panel.appendChild block |> ignore
     | _ -> ()
 
+/// A line that opens its evidence: the line is a button, and the receipt is drawn under it on a tap and taken away on the next.
+let private tappableLine (into: HTMLElement) (testid: string) (stateKey: string) (clause: ArchiveBrief.TraceableClause) =
+    let para = el "p" "dossier__line" ""
+    if testid <> "" then para.setAttribute ("data-testid", testid)
+    let button = el "button" "dossier__claim" clause.Text
+    button.setAttribute ("type", "button")
+    button.setAttribute ("data-testid", "claim-btn-" + clause.Id)
+    let receiptHost = el "div" "" ""
+
+    let draw () =
+        let isOpen = Map.tryFind stateKey openClaimKey = Some clause.Id
+        receiptHost.textContent <- ""
+        if isOpen then
+            button.classList.add "dossier__claim--active"
+            receiptHost.appendChild (renderReceiptCard clause) |> ignore
+        else
+            button.classList.remove "dossier__claim--active"
+        button.setAttribute ("aria-expanded", if isOpen then "true" else "false")
+
+    button.addEventListener (
+        "click",
+        fun _ ->
+            openClaimKey <-
+                if Map.tryFind stateKey openClaimKey = Some clause.Id then Map.remove stateKey openClaimKey
+                else Map.add stateKey clause.Id openClaimKey
+            draw ()
+    )
+
+    para.appendChild button |> ignore
+    into.appendChild para |> ignore
+    into.appendChild receiptHost |> ignore
+    draw ()
+
 /// What the shots did when a side had a player sent off, for a finished match: the paragraph written from the record and
 /// how far to lean on it, or, where nothing can be read, one line saying why and the counts; then when its data was read.
 /// Nothing is shown when nobody was sent off.
@@ -887,20 +920,27 @@ let private renderMatchChange (panel: HTMLElement) (g: Game) (state: GameState) 
             let readAt = sprintf "%s %s UTC" (asOf.Substring(0, 10)) (asOf.Substring(11, 5))
             line block "dossier__line dossier__source" "" ("Source: BSD shots and match events, through the FIELD relay · read " + readAt)
             panel.appendChild block |> ignore
+        // The first line of the section, as a button where there is evidence to open under it.
+        let first (into: HTMLElement) (testid: string) (role: ArchiveBrief.ClauseRole) (text: string) (outcome: Intelligence.Outcome) (counts: DismissalSwing.Account option) =
+            let day = g.Day |> Option.map FieldDay.iso |> Option.defaultValue ""
+            match MatchChange.receipt day outcome counts with
+            | Some receipt -> tappableLine into testid (g.Id + ":what-changed") { Id = "what-changed"; Text = text; Role = role; Receipt = receipt }
+            | None -> line into "dossier__line" testid text
         match MatchChange.firstDismissal g sm incidents reads with
         | None -> ()
-        | Some(Intelligence.Found finding) ->
+        | Some(Intelligence.Found finding as found) ->
             section (Intelligence.asOf finding) (fun block ->
-                line block "dossier__line" "" (Intelligence.paragraph finding)
+                first block "" ArchiveBrief.Lead (Intelligence.paragraph finding) found None
                 line block "dossier__line" "" (MatchChange.standingLine finding))
         | Some other ->
             match MatchChange.whyNot other with
             | Some why ->
                 let cannot = "The red card's effect on the shots: not read, " + why + "."
-                match MatchChange.firstDismissalCounts g sm incidents reads |> Option.map MatchChange.countsText with
+                let account = MatchChange.firstDismissalCounts g sm incidents reads
+                match account |> Option.map MatchChange.countsText with
                 | Some counts ->
                     section counts.AsOf (fun block ->
-                        line block "dossier__line" "dossier-match-change-cannot" cannot
+                        first block "dossier-match-change-cannot" ArchiveBrief.Evidence cannot other account
                         line block "dossier__line" "dossier-match-change-counts" counts.Counts
                         line block "dossier__line" "dossier-match-change-also" counts.Also
                         line block "dossier__line" "" MatchChange.countsStanding)
