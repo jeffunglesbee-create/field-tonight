@@ -13967,6 +13967,51 @@ let private gioBlockRows () : Verify.Sealed list =
           (nba ())
           (let g = nba () in { g with Provenance = { g.Provenance with AssembledAt = "not a time" } }) ]
 
+// The beat notebook reads final margins only, so its two close-game notes say nothing about how a game finished (owner, 2026-12-30:
+// "Late-game leaks" is "Close losses" and "Close-game nerve" is "Close wins").
+let private closeNoteRows () : Verify.Sealed list =
+    let seen: Intelligence.SourceRef =
+        { Provider = "d1"; From = "/archive/games"; Field = "home_score"; FetchedAt = "2026-12-26T05:00:00Z" }
+
+    let game (id: string) (day: string) (hs: int) (aws: int) : ArchiveBrief.ArchivedGame =
+        { Id = id; Sport = "soccer"; League = "EPL"; Date = day; Home = "Arsenal"; Away = "Chelsea"
+          HomeScore = hs; AwayScore = aws; DramaPeak = None; ImpliedHomeWinProb = None; ClosingSpread = None
+          HomeLinescores = []; AwayLinescores = []; PriorBrief = None; Seen = seen }
+
+    let record (hs: int) (aws: int) =
+        [ for i in 1..5 -> game (sprintf "p%d" i) (sprintf "2026-12-0%d" i) hs aws ]
+
+    // What is said after a close loss, a close win, a one-sided win and a draw.
+    let notes (priors: ArchiveBrief.ArchivedGame list) =
+        [ 0, 1; 1, 0; 4, 0; 1, 1 ]
+        |> List.map (fun (hs, aws) ->
+            ArchiveBrief.beatNotebook "Arsenal" (game "tonight" "2026-12-26" hs aws) priors
+            |> List.map (fun t -> t.Topic, t.Summary))
+
+    let broke = "Arsenal had been winning close games across the archive but did not win this one"
+    let again = "Arsenal again failed to win a close game, extending an archived pattern"
+
+    let winsSay =
+        [ [ "Close wins", broke ]
+          [ "Close wins", "Arsenal won another close game" ]
+          [ "Close wins", "Arsenal has built a habit of winning close games across the archive" ]
+          [ "Close wins", broke ] ]
+
+    let lossesSay =
+        [ [ "Close losses", again ]
+          [ "Close losses", "Arsenal had been losing close games across the archive before winning this one" ]
+          [ "Close losses", "Close games have repeatedly gone against Arsenal in the archive" ]
+          [ "Close losses", again ] ]
+
+    [ Verify.check "a record of close wins is written as close wins, never as how a game finished, and a draw is not called a loss"
+          (fun (priors: ArchiveBrief.ArchivedGame list) -> notes priors = winsSay)
+          (record 2 1)
+          (record 1 2)
+      Verify.check "a record of close losses is written as close losses, never as how a game finished, and a draw is not called a loss"
+          (fun (priors: ArchiveBrief.ArchivedGame list) -> notes priors = lossesSay)
+          (record 1 2)
+          (record 2 1) ]
+
 let private zoneMapRows () : Verify.Sealed list =
     let game (espn: string option) (sport: Sport) : Desk.Game =
         { Id = "zm"; Sport = sport; League = (sportMeta sport).Label; Day = None; Home = "Tulane"; Away = "Wyoming"
@@ -14345,6 +14390,7 @@ let groups () : (string * Verify.Sealed list) list =
              (samplePayload.Substring(0, samplePayload.Length - 1)
               + ""","teamCallbacks":[{"team":"Boston Celtics","gameId":"501","date":"2026-12-22","opponent":"Miami Heat","briefType":"game_recap","excerpt":"Boston leaned on Tatum.","fetchedAt":"2026-12-23T01:00:00Z"}],"actorMemory":[{"playerId":528,"playerName":"J. Gomes","team":"Aston Villa","trigger":"dismissal","window":"2026-08-23 to 2026-12-21","text":"Discipline has been the recurring cost.","clauses":[{"id":"p1","text":"Discipline has been the recurring cost.","role":"lead","receipt":{"claimKind":"measured","standing":"Measured from confirmed lineups.","method":{"name":"r2 archived player run","version":1,"needs":5},"sample":19,"window":"2026-08-23 to 2026-12-21","facts":[{"statement":"19 appearances","sources":[{"provider":"bsd","from":"R2","field":"lineups","fetchedAt":"2026-12-21T17:00:00Z"}]}],"alternatives":[],"asOf":"2026-12-21T17:00:00Z","limits":[]}}]}]}""")
              samplePayload ])
+      "Close-game notes", closeNoteRows ()
       "Zone map", zoneMapRows () ]
 
 /// The flat suite, DERIVED from the groups rather than assembled a second time: two lists of the same bindings would be two places to
