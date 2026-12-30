@@ -1,46 +1,46 @@
 {
- "day": "2026-12-29",
- "file": "2026-12-29.json",
+ "day": "2026-12-30",
+ "file": "2026-12-30.json",
  "record": {
-  "day": "2026-12-29",
-  "capturedAt": "2026-12-29T18:05:04.823Z",
+  "day": "2026-12-30",
+  "capturedAt": "2026-12-30T17:42:30.707Z",
   "site": "https://field-tonight.jeffunglesbee.workers.dev",
-  "version": "661b29558f4a3505899b5c2026eb11f2ab6f6828",
+  "version": "f3f518e5b92ab09ef060b9d3f9098b5f3d5a9bc6",
   "field": {
    "gameId": null,
    "collapse": null,
-   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nAtlanta Hawks vs Chicago Bulls\nprime time\nCharlotte Hornets vs Orlando Magic\nprime time\nIndiana Pacers vs LA Clippers\nprime time\nDallas Mavericks vs Miami Heat\nprime time\nMemphis Grizzlies vs San Antonio Spurs\nprime time"
+   "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nDetroit Pistons vs New Orleans Pelicans\nprime time\nToronto Raptors vs Washington Wizards\nprime time\nChicago Bulls vs Boston Celtics\nprime time\nPhoenix Suns vs Philadelphia 76ers\nprime time\nUtah Jazz vs New York Knicks\nprime time"
   },
   "scout": {
-   "gameId": "NBA_2026-12-29_e401910211",
+   "gameId": "NBA_2026-12-30_e401910220",
    "collapse": null,
-   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nBulls @ Hawks\nlevel with 2 others on the same signals: Spurs @ Grizzlies; Rockets @ Lakers\nNic Claxton is 12 rebounds from 3,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nHawks 64%\nWatch (NBA League Pass)\nGates — Bulls @ Hawks\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Nic Claxton is 12 rebounds from 3,000 career rebounds (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nno — the market had a favourite (Bulls 36%, Hawks 64%)\n\nBroadcast outlets not in the registry: SECN+, B1G+, YouTube"
+   "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nPelicans @ Pistons\nlevel with 4 others on the same signals: Wizards @ Raptors; Celtics @ Bulls; 76ers @ Suns; Knicks @ Jazz\nDuncan Robinson is 4 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nPistons 76%\nWatch (NBA League Pass)\nGates — Pelicans @ Pistons\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Duncan Robinson is 4 assists from 1,000 career assists (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nno — the market had a favourite (Pelicans 24%, Pistons 76%)\n\nBroadcast outlets not in the registry: Spectrum News 1"
   },
   "deep": [
    {
     "window": "w1200",
-    "gameId": "EFL Championship_2026-12-29_e401879666",
-    "text": "12pm · 2 games\nWrexham v Blackburn\nWrexham (10th, 35 pts) is 0 points from the Promotion Playoffs / mid-table line; Blackburn (15th, 29 pts) is 6 points from the Promotion Playoffs / mid-table line (ESPN)\nChosen as the only game that qualifies.\nWrexham 53% · Draw 26%\nWatch free (CBS Sports Golazo)"
+    "gameId": null,
+    "text": "12pm · 2 games\n\nNo deep cut in this window: none of its 2 games qualifies."
    },
    {
     "window": "w1400",
-    "gameId": "EPL_2026-12-29_e401879186",
-    "text": "2pm · 37 games\nSpurs v Brighton\nlevel with 2 others on the same signals: Boro v Bolton; Watford v Wolves\nBrighton's #1 attack (2.12 goals a game) against Spurs' #4 defense (1.00 conceded a game) (ESPN); Spurs (11th, 23 pts) is 4 points from the Europa League / mid-table line; Brighton (3rd, 33 pts) is 3 points from the Champions League / Europa League line (ESPN)\nChosen as its qualifying gate comes first in the documented order.\nBrighton 42% · Draw 28%\nTottenham Hotspur Stadium · open air\nWatch (Peacock)"
+    "gameId": "EPL_2026-12-30_e401878730",
+    "text": "2pm · 8 games\nCoventry v Brentford\nBrentford's #5 attack (1.71 goals a game) against Coventry's #19 defense (2.18 conceded a game) (ESPN); Coventry (16th, 16 pts) is 2 points from the mid-table / Relegation line; Brentford (7th, 26 pts) is 2 points from the Europa League / mid-table line (ESPN)\nChosen as its qualifying gate comes first in the documented order.\nBrentford 55% · Draw 23%\nCoventry Building Society Arena · open air\nWatch (Peacock)"
    },
    {
     "window": "w1600",
-    "gameId": "EFL Championship_2026-12-29_e401879670",
-    "text": "4pm · 6 games\nSouthampton v West Ham\nSouthampton (8th, 35 pts) is 0 points from the Promotion Playoffs / mid-table line; West Ham (7th, 35 pts) is 0 points from the Promotion Playoffs / mid-table line (ESPN); the market could not split the sides before the game, the draw aside (Southampton 37%, West Ham 37%; draw 25%)\nChosen as the only game that qualifies.\nSouthampton 37% · Draw 25%\nSt. Mary's Stadium · open air\nWatch free (CBS Sports Golazo)"
+    "gameId": "EPL_2026-12-30_e401879189",
+    "text": "4pm · 7 games\nIpswich v Chelsea\nChelsea's #2 attack (1.94 goals a game) against Ipswich's #17 defense (2.06 conceded a game) (ESPN); Ipswich (20th, 13 pts) is 0 points from the mid-table / Relegation line; Chelsea (8th, 26 pts) is 2 points from the Europa League / mid-table line (ESPN)\nChosen as the only game that qualifies.\nChelsea 57% · Draw 24%\nPortman Road · open air\nWatch (Peacock)"
    },
    {
     "window": "w1930",
-    "gameId": "NBA_2026-12-29_e401910215",
-    "text": "7:30pm · 46 games\nSpurs @ Grizzlies\nHarrison Barnes is 10 rebounds from 5,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSpurs 62%\nWatch (NBA League Pass)"
+    "gameId": "NBA_2026-12-30_e401910221",
+    "text": "7:30pm · 21 games\nWizards @ Raptors\nlevel with 1 other on the same signals: Celtics @ Bulls\nAlex Sarr is 14 rebounds from 1,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nRaptors 72%\nWatch (NBA TV)"
    },
    {
     "window": "w2200",
-    "gameId": "NBA_2026-12-29_e401910219",
-    "text": "10pm · 22 games\nRockets @ Lakers\nKevon Looney is 9 assists from 1,000 career assists (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nRockets 57%\nWatch free (NBC)"
+    "gameId": "NBA_2026-12-30_e401910223",
+    "text": "10pm · 7 games\n76ers @ Suns\nlevel with 1 other on the same signals: Knicks @ Jazz\nMiles Bridges is 10 points from 500 points this season (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSuns 58%\nWatch (NBA League Pass)"
    }
   ],
   "duplicates": [],
