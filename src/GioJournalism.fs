@@ -125,9 +125,8 @@ let private teamCallbackDecoder : Decoder<TeamCallback> =
               Field = "brief_text"
               FetchedAt = fetchedAt } })
 
-// STAGED, as the Dossier block that shows it: the relay serves `actorMemory` as [] until field-relay-nba stores a lineups.json per match
-// (its docs/CC-CMD-2026-12-27-bsd-lineups-capture.md). The keys below are the ones its held-back writer produces (read 2026-12-27, src/gio-r2-depth.js
-// at commit 87c3310e: playerId, playerName, team, trigger, window, text, clauses); the suite row holds the decoder to them.
+// The player notes of a finished soccer match, as the relay's player reader writes them (field-relay-nba `src/gio-r2-depth.js`, 2026-12-30:
+// playerId, playerName, team, trigger, window, text, clauses); the suite row holds the decoder to these keys.
 let private actorMemoryDecoder : Decoder<ActorMemoryNote> =
     Decode.object (fun get ->
         { PlayerId = get.Required.Field "playerId" Decode.int

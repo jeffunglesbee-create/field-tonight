@@ -3250,6 +3250,34 @@ const main = async () => {
     const b3 = await lookBrief(B)
     check('Archive brief: a second click closes the receipt', b3.expanded[0] === 'false' && b3.receipt === null, JSON.stringify(b3))
     await B.page.close()
+    // The player notes under it (`actorMemory`): the fixture is the relay's own `loadSoccerR2Enrichment` output for Man City v Chelsea of 2026-12-12, run on the real
+    // match records of 2026-12-30, put on this body (another game, as the body already is).
+    const notes = JSON.parse(fx('gio-actor-memory-relay-2026-12-30.json'))
+    const lookNotes = P => P.page.evaluate(() => {
+      const d = document.querySelector('#inspector-drawer [data-testid="dossier-actor-memory"]')
+      const r = d?.querySelector('[data-testid="claim-receipt"]')
+      return { block: !!d, title: d?.querySelector('summary .dossier__file-title')?.textContent ?? null, count: d?.querySelector('summary .dossier__count')?.textContent ?? null,
+        kickers: d ? [...d.querySelectorAll('.dossier__kicker')].map(x => x.textContent) : [], claims: d ? [...d.querySelectorAll('button.dossier__claim')].map(x => x.textContent) : [],
+        receipt: r ? r.textContent : null }
+    })
+    const none = await (async () => { const P = await openBrief(served); const n = await lookNotes(P); await P.page.close(); return n })()
+    check('Player notes: a body with none draws no block', !served.actorMemory?.length && !none.block, JSON.stringify(none))
+    const N = await openBrief({ ...served, actorMemory: notes })
+    const n0 = await lookNotes(N)
+    check('Player notes: a body with two draws each player with their club and window, one button per sentence, and counts them',
+      n0.block && n0.title === 'Player archive notes' && n0.count === '2 players' && JSON.stringify(n0.kickers) === JSON.stringify(notes.map(a => `${a.playerName} · ${a.team} · ${a.window}`))
+        && JSON.stringify(n0.claims) === JSON.stringify(notes.flatMap(a => a.clauses.map(c => c.text))) && n0.receipt === null && N.errors.length === 0, JSON.stringify({ n0, errors: N.errors }))
+    await N.page.click('#inspector-drawer [data-testid="dossier-actor-memory"] summary')
+    await N.page.click('#inspector-drawer [data-testid="dossier-actor-memory"] button.dossier__claim')
+    const n1 = await lookNotes(N)
+    const nc = notes[0].clauses[0].receipt
+    check('Player notes: a click on a sentence opens its receipt, with the counted facts and the limits',
+      !!n1.receipt && nc.facts.every(f => n1.receipt.includes(f.statement)) && nc.limits.every(l => n1.receipt.includes(l)) && n1.receipt.includes(`n=${nc.sample}`), JSON.stringify(n1))
+    await N.page.close()
+    const One = await openBrief({ ...served, actorMemory: notes.slice(1) })
+    const o1 = await lookNotes(One)
+    check('Player notes: a body with one says "1 player"', o1.block && o1.count === '1 player' && o1.kickers.length === 1, JSON.stringify(o1))
+    await One.page.close()
     const Fl = await openBrief('fail'); const f = await lookBrief(Fl)
     check('Archive brief: a failed read draws no block, and nothing in its place', !f.block && f.claims.length === 0 && Fl.errors.length === 0, JSON.stringify({ f, errors: Fl.errors }))
     await Fl.page.close()

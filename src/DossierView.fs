@@ -848,16 +848,15 @@ let private renderGioJournalism (panel: HTMLElement) (g: Game) (feed: GioJournal
                 ul.appendChild li |> ignore
             details.appendChild ul |> ignore
             block.appendChild details |> ignore
-        // STAGED: the relay serves `actorMemory` as [] until it stores a lineups.json per match (field-relay-nba
-        // docs/CC-CMD-2026-12-27-bsd-lineups-capture.md; 0 of 1,783 stored matches have one on 2026-12-27), so this block does not draw today.
-        // Unblocked when that CC-CMD's done condition passes. Verify then: a finished EPL game's /v2/gio/journalism has a non-empty `actorMemory`,
-        // and the Dossier shows [data-testid="dossier-actor-memory"] (scripts/render-check.mjs gets that row at the same time).
+        // Player notes (`actorMemory`): the relay fills them from the player reader of 2026-12-30 (field-relay-nba `src/gio-r2-depth.js`),
+        // for up to two players of a finished soccer match; an empty list draws nothing. Held by scripts/render-check.mjs.
         if not (List.isEmpty brief.ActorMemory) then
             let details = el "details" "dossier__file" ""
             details.setAttribute ("data-testid", "dossier-actor-memory")
             let summary = el "summary" "" ""
             summary.appendChild (el "span" "dossier__file-title" "Player archive notes") |> ignore
-            summary.appendChild (el "span" "dossier__count" (sprintf "%d players" brief.ActorMemory.Length)) |> ignore
+            let count = brief.ActorMemory.Length
+            summary.appendChild (el "span" "dossier__count" (sprintf "%d %s" count (if count = 1 then "player" else "players"))) |> ignore
             details.appendChild summary |> ignore
             for actor in brief.ActorMemory do
                 let sub = el "div" "" ""

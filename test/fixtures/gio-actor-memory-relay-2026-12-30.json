@@ -1,0 +1,90 @@
+[
+ {
+  "playerId": 395,
+  "playerName": "C. Palmer",
+  "team": "Chelsea",
+  "trigger": "goal",
+  "window": "2026-10-17 to 2026-12-12",
+  "text": "C. Palmer has been sent off once in recorded EPL appearances for Chelsea since October.",
+  "clauses": [
+   {
+    "id": "p1",
+    "text": "C. Palmer has been sent off once in recorded EPL appearances for Chelsea since October.",
+    "role": "lead",
+    "receipt": {
+     "claimKind": "measured",
+     "standing": "Measured from confirmed archived lineups and match events.",
+     "method": {
+      "name": "r2 archived player run",
+      "version": 1,
+      "needs": 5
+     },
+     "sample": 9,
+     "window": "2026-10-17 to 2026-12-12",
+     "facts": [
+      {
+       "statement": "C. Palmer: 9 appearances (9 starts, 0 off the bench), 2 goals, 3 booked, 1 dismissal, did not play in 0 of 9 matches (0 suspended) since 2026-10-17",
+       "sources": [
+        {
+         "provider": "bsd",
+         "from": "R2 bsd/*/lineups.json + incidents.json",
+         "field": "lineups,incidents",
+         "fetchedAt": "2026-12-30T00:00:00.000Z"
+        }
+       ]
+      }
+     ],
+     "alternatives": [],
+     "asOf": "2026-12-30T00:00:00.000Z",
+     "limits": [
+      "Counts matches with a confirmed team sheet and a full-time record (9 matches, 2026-10-17 to 2026-12-12)."
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "playerId": 511,
+  "playerName": "M. Rogers",
+  "team": "Chelsea",
+  "trigger": "goal",
+  "window": "2026-10-17 to 2026-12-12",
+  "text": "M. Rogers has started most of their recorded EPL appearances for Chelsea since October.",
+  "clauses": [
+   {
+    "id": "p1",
+    "text": "M. Rogers has started most of their recorded EPL appearances for Chelsea since October.",
+    "role": "lead",
+    "receipt": {
+     "claimKind": "measured",
+     "standing": "Measured from confirmed archived lineups and match events.",
+     "method": {
+      "name": "r2 archived player run",
+      "version": 1,
+      "needs": 5
+     },
+     "sample": 9,
+     "window": "2026-10-17 to 2026-12-12",
+     "facts": [
+      {
+       "statement": "M. Rogers: 9 appearances (9 starts, 0 off the bench), 2 goals, 2 booked, 0 dismissals, did not play in 0 of 9 matches (0 suspended) since 2026-10-17",
+       "sources": [
+        {
+         "provider": "bsd",
+         "from": "R2 bsd/*/lineups.json + incidents.json",
+         "field": "lineups,incidents",
+         "fetchedAt": "2026-12-30T00:00:00.000Z"
+        }
+       ]
+      }
+     ],
+     "alternatives": [],
+     "asOf": "2026-12-30T00:00:00.000Z",
+     "limits": [
+      "Counts matches with a confirmed team sheet and a full-time record (9 matches, 2026-10-17 to 2026-12-12)."
+     ]
+    }
+   }
+  ]
+ }
+]
