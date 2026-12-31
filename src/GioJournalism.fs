@@ -18,6 +18,19 @@ let route (sport: string) (date: FieldDay.FieldDay) (eventId: string) : string =
         (FieldDay.iso date)
         (Fable.Core.JS.encodeURIComponent eventId)
 
+/// The `sport` parameter of the archive-brief ask for a game, or None where the page does not ask.
+/// The seven US team sports go by the relay's keys, as they did. A soccer competition goes by the archive's own label (built on the owner's
+/// yes of 2026-12-31; the exchange is in outbox/cc-session-2026-12-31-soccer-archive-brief-ask.md): until then no soccer match was asked for, so its brief and its player notes
+/// (`actorMemory`, which the relay fills for soccer only) never reached this page. The relay finds the row by its ESPN event id and its day
+/// and needs only a sport that is not empty (`handleV2GioJournalismRoute`, field-relay-nba `src/gio-journalism.js`), so this does not go
+/// through `Gio.relayKey`, which also decides who asks `/v2/gio` and stays as it is.
+let askSport (sport: Desk.Sport) : string option =
+    match Gio.relayKey sport with
+    | Some key -> Some key
+    | None ->
+        let meta = Desk.sportMeta sport
+        if meta.IsSoccer then Some meta.Label else None
+
 let private shapeOfKey (k: string) : StoryShape =
     match k.Trim().ToLowerInvariant() with
     | "wire_to_wire" -> WireToWire
@@ -25,6 +38,7 @@ let private shapeOfKey (k: string) : StoryShape =
     | "second_half_separation" -> SecondHalfSeparation
     | "rematch_flip" -> RematchFlip
     | "quiet_crack" -> QuietCrack
+    | "level_finish" -> LevelFinish
     | _ -> RoutineHold
 
 let private roleOfString (s: string) : ClauseRole =

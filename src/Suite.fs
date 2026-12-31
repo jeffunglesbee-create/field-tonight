@@ -14344,6 +14344,18 @@ let groups () : (string * Verify.Sealed list) list =
           """{"schema":"field.gio.journalism.v1","gameId":"nba_tonight","espnEventId":"401910999","sport":"nba","league":"NBA","date":"2026-12-26","home":"Brooklyn Nets","away":"Boston Celtics","score":{"home":109,"away":107},"storyShape":{"key":"late_heist","label":"Late heist"},"archiveWindow":{"games":12,"from":"2026-11-01","to":"2026-12-26","label":"12 archived NBA games (2026-11-01 to 2026-12-26)"},"brief":{"text":"Brooklyn Nets flipped a game the market had leaned cleanly toward Boston Celtics. Still worth weighing: single-game shooting or finishing variance.","numeralCount":0,"numeralBudget":3,"clauses":[{"id":"c1","text":"Brooklyn Nets flipped a game the market had leaned cleanly toward Boston Celtics.","role":"lead","receipt":{"claimKind":"inferred","standing":"Inferred from the record; 2 alternatives remain open.","method":{"name":"pre-game market expectation against archived outcome","version":1,"needs":1},"sample":1,"window":"2026-12-26","facts":[{"statement":"Pre-game market implied Boston Celtics at 70% to win","sources":[{"provider":"field_archive","from":"D1 regular_season_games","field":"opening_odds","fetchedAt":"2026-12-26T05:00:00Z"}]}],"alternatives":[{"explanation":"single-game shooting or finishing variance","status":"untested","evidence":null}],"asOf":"2026-12-26T05:00:00Z","limits":["Compares closing market expectation with the final score only."]}},{"id":"c2","text":"Still worth weighing: single-game shooting or finishing variance.","role":"caveat","receipt":{"claimKind":"inferred","standing":"Inferred from the record; 2 alternatives remain open.","method":{"name":"pre-game market expectation against archived outcome","version":1,"needs":1},"sample":1,"window":"2026-12-26","facts":[{"statement":"Pre-game market implied Boston Celtics at 70% to win","sources":[{"provider":"field_archive","from":"D1 regular_season_games","field":"opening_odds","fetchedAt":"2026-12-26T05:00:00Z"}]}],"alternatives":[{"explanation":"single-game shooting or finishing variance","status":"untested","evidence":null}],"asOf":"2026-12-26T05:00:00Z","limits":["Compares closing market expectation with the final score only."]}}]},"beatNotebook":[{"team":"Brooklyn Nets","topic":"Home and road split","summary":"Brooklyn Nets had been a different side away from home.","verdict":"broken","sample":6,"window":"2026-11-01 to 2026-11-19","asOf":"2026-11-02T05:00:00Z"}],"callback":{"gameId":"401800001","date":"2026-11-18","briefType":"game_recap","excerpt":"Boston controlled the glass early.","fetchedAt":"2026-11-19T05:10:00Z"}}"""
        let badSchema = samplePayload.Replace("field.gio.journalism.v1", "field.gio.journalism.v9")
        let sampleDay = FieldDay.ofIso "2026-12-26" |> Option.get
+       // The archive's row for Man City 3, Chelsea 3 as `GET /context/date/2026-12-12` served it on 2026-12-31 13:20 UTC: id, day, sides, score and drama peak.
+       // Its price and period scores are left out of the value.
+       let levelGame : ArchiveBrief.ArchivedGame =
+           { Id = "EPL_2026-12-12_e401878742"; Sport = "epl"; League = "EPL"; Date = "2026-12-12"; Home = "Man City"; Away = "Chelsea"
+             HomeScore = 3; AwayScore = 3; DramaPeak = Some 62.0; ImpliedHomeWinProb = None; ClosingSpread = None
+             HomeLinescores = []; AwayLinescores = []; PriorBrief = None
+             Seen = { Provider = "field_archive"; From = "D1 regular_season_games"; Field = "archive_row"; FetchedAt = "2026-12-31T13:20:59Z" } }
+       // The sample body with its story shape and its score replaced, nothing else: the decoder reads neither against the other.
+       let levelPayload =
+           samplePayload
+               .Replace("\"storyShape\":{\"key\":\"late_heist\",\"label\":\"Late heist\"}", "\"storyShape\":{\"key\":\"level_finish\",\"label\":\"Level finish\"}")
+               .Replace("\"score\":{\"home\":109,\"away\":107}", "\"score\":{\"home\":109,\"away\":109}")
        [ Verify.check "GioJournalism.fromString decodes field.gio.journalism.v1 clauses, receipts, beat notebook, and callback strictly"
              (fun (raw: string) ->
                  match GioJournalism.fromString raw with
@@ -14363,6 +14375,58 @@ let groups () : (string * Verify.Sealed list) list =
                  GioJournalism.route sport sampleDay "401910999" = "/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910999")
              "nba"
              "nhl"
+         // Before 2026-12-31 the page asked for the seven sports only (the counterexample), so a finished soccer match never showed its brief or its player notes.
+         Verify.check "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else"
+             (fun (cases: (Sport * string option) list) -> cases |> List.forall (fun (sport, asked) -> GioJournalism.askSport sport = asked))
+             [ (Sport.NBA, Some "nba"); (Sport.WNBA, Some "wnba"); (Sport.NHL, Some "nhl"); (Sport.NFL, Some "nfl"); (Sport.CFB, Some "cfb"); (Sport.CBB, Some "cbb"); (Sport.MLB, Some "mlb")
+               (Sport.EPL, Some "EPL"); (Sport.LaLiga, Some "La Liga"); (Sport.MLS, Some "MLS"); (Sport.EFLLeagueTwo, Some "EFL League Two"); (Sport.FIFAWorldCup, Some "FIFA World Cup")
+               (Sport.AFL, None); (Sport.AFLW, None); (Sport.CFL, None); (Sport.Golf, None); (Sport.Unrecognised "x", None) ]
+             [ (Sport.EPL, None) ]
+         Verify.check "every soccer competition is asked for under a string the page reads back as that competition"
+             (fun (sports: Sport list) ->
+                 not (List.isEmpty sports)
+                 && sports |> List.forall (fun sport ->
+                     match GioJournalism.askSport sport with
+                     | Some asked -> sportOfString asked = sport
+                     | None -> false))
+             (allSports |> List.filter (fun s -> (sportMeta s).IsSoccer))
+             [ Sport.AFL ]
+         // No sport asked for before 2026-12-31 had a space in its name. A competition's label can, and the ask must still be one well-formed query.
+         Verify.check "a soccer competition's label is percent-encoded in the ask, so a space in it cannot break the query"
+             (fun (sport: Sport) ->
+                 match GioJournalism.askSport sport with
+                 | Some asked ->
+                     asked.Contains " "
+                     && GioJournalism.route asked sampleDay "401878742"
+                        = sprintf "/v2/gio/journalism?sport=%s&date=2026-12-26&event=401878742" (asked.Replace(" ", "%20"))
+                 | None -> false)
+             Sport.LaLiga
+             Sport.EPL
+         Verify.check "the relay's story key level_finish decodes to the level-finish shape, whose own label is the one the relay serves"
+             (fun (raw: string) ->
+                 match GioJournalism.fromString raw with
+                 | Ok brief -> brief.Shape = ArchiveBrief.LevelFinish && ArchiveBrief.shapeLabel brief.Shape = brief.ShapeLabel
+                 | Error _ -> false)
+             levelPayload
+             samplePayload
+         Verify.check "story shape calls a level final score a level finish, and the same game with a winner a routine hold"
+             (fun (g: ArchiveBrief.ArchivedGame) ->
+                 let level = ArchiveBrief.classifyShape g false false []
+                 let decided = ArchiveBrief.classifyShape { g with HomeScore = g.HomeScore + 1 } false false []
+                 level = ArchiveBrief.LevelFinish
+                 && ArchiveBrief.shapeLabel level = "Level finish"
+                 && decided = ArchiveBrief.RoutineHold
+                 && ArchiveBrief.shapeLabel decided = "Routine hold")
+             levelGame
+             { levelGame with AwayScore = 2 }
+         Verify.check "a level finish takes only the default's place: a draw that ends a habit of close wins is still a quiet crack"
+             (fun (verdict: ArchiveBrief.ThreadVerdict) ->
+                 let thread : ArchiveBrief.BeatThread =
+                     { Team = "Man City"; Topic = "Close wins"; Summary = "had been winning close games and did not win this one"
+                       Verdict = verdict; Sample = 6; Window = "archive"; AsOf = "2026-12-12" }
+                 ArchiveBrief.classifyShape levelGame false false [ thread ] = ArchiveBrief.QuietCrack)
+             ArchiveBrief.Broken
+             ArchiveBrief.Confirmed
          Verify.check "ArchiveBrief.traceableOfFinding builds clickable receipt clauses for an inferred finding without dropping open alternatives"
              (fun (need: int) ->
                  let src : Intelligence.SourceRef = { Provider = "bsd"; From = "/bsd/shots"; Field = "shots"; FetchedAt = "2026-12-26T15:00:00Z" }

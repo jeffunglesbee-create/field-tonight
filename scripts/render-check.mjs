@@ -3286,6 +3286,55 @@ const main = async () => {
     await Bad.page.close()
   }
 
+  // BC. A finished SOCCER match asks for its Archive brief (owner, 2026-12-31). Until then the page asked for the seven US team sports only, so a soccer match's brief, and the
+  // player notes the relay fills for soccer alone, never reached it. BB proves the rendering on another game's body; here the JOIN is the subject: the slate is the relay's own
+  // for 2026-12-12 (read 2026-12-31 13:56 UTC, cut to its four Premier League rows by scripts/subset-fixture.mjs) and the body is the one the relay served for that slate's
+  // Man City 3, Chelsea 3 on 2026-12-31 13:48 UTC, byte for byte.
+  {
+    const MCC = 'EPL_2026-12-12_e401878742', DAY12 = '2026-12-12'
+    const slate = fx('context-2026-12-12-epl-subset.json')
+    const served = JSON.parse(fx('gio-journalism-epl-man-city-chelsea-served-2026-12-31.json'))
+    const row = JSON.parse(slate).games.regular.find(g => g.id === MCC)
+    const asked = P => P.seen.map(u => new URL(u)).filter(u => u.pathname === '/v2/gio/journalism').map(u => u.search)
+    const openMatch = async journalism => {
+      const P = await open(`/?date=${DAY12}&game=${MCC}`, { lens: 'board', waitUntil: 'load', contextBody: slate, gioJournalism: journalism, clock: '2026-12-13T01:00:00Z' })
+      await P.page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
+      await P.page.waitForSelector('#inspector-drawer:not([hidden])', { timeout: 15000 }).catch(() => {})
+      await P.page.waitForSelector('#inspector-drawer [data-testid="dossier-gio-journalism"]', { timeout: 6000 }).catch(() => {})
+      return P
+    }
+    const look = P => P.page.evaluate(() => {
+      const d = document.querySelector('#inspector-drawer'), b = d?.querySelector('[data-testid="dossier-gio-journalism"]')
+      const n = b?.querySelector('[data-testid="dossier-actor-memory"]')
+      const inNotes = x => !!x.closest('[data-testid="dossier-actor-memory"]')
+      return { drawer: !!d && !d.hidden, block: !!b, title: b?.querySelector('h3')?.textContent ?? null, kicker: b?.querySelector('.dossier__kicker')?.textContent ?? null,
+        claims: b ? [...b.querySelectorAll('button.dossier__claim')].filter(x => !inNotes(x)).map(x => x.textContent) : [],
+        notes: { block: !!n, count: n?.querySelector('summary .dossier__count')?.textContent ?? null, kickers: n ? [...n.querySelectorAll('.dossier__kicker')].map(x => x.textContent) : [],
+          claims: n ? [...n.querySelectorAll('button.dossier__claim')].map(x => x.textContent) : [] } }
+    })
+    const S = await openMatch(served)
+    const s0 = await look(S)
+    check('Archive brief, soccer: a finished soccer match asks once, under the archive\'s own label for its competition, with its day and its ESPN id',
+      row.sport === 'EPL' && served.espnEventId === row.espn_event_id && s0.drawer
+        && JSON.stringify(asked(S)) === JSON.stringify([`?sport=${row.sport}&date=${row.date}&event=${row.espn_event_id}`]) && S.errors.length === 0, JSON.stringify({ asked: asked(S), drawer: s0.drawer, errors: S.errors }))
+    check('Archive brief, soccer: the body the relay served for that match is drawn: its label and window, and one button per sentence',
+      s0.block && s0.title === 'Archive brief' && s0.kicker === `${served.storyShape.label} · ${served.archiveWindow.label}` && served.brief.clauses.length > 0
+        && JSON.stringify(s0.claims) === JSON.stringify(served.brief.clauses.map(c => c.text)), JSON.stringify(s0))
+    check('Player notes, soccer: the notes the relay served for that match are drawn, each player with their club and window, and counted',
+      served.actorMemory.length === 2 && s0.notes.block && s0.notes.count === '2 players'
+        && JSON.stringify(s0.notes.kickers) === JSON.stringify(served.actorMemory.map(a => `${a.playerName} · ${a.team} · ${a.window}`))
+        && JSON.stringify(s0.notes.claims) === JSON.stringify(served.actorMemory.flatMap(a => a.clauses.map(c => c.text))), JSON.stringify(s0.notes))
+    await S.page.close()
+    // The label for a level score. The relay that answered on 2026-12-31 still called this match a "Routine hold"; its changed classifier gives this very row the key
+    // `level_finish` and the label "Level finish" (field-relay-nba scripts/check-gio-journalism.mjs, row J17, which reads the same archive row). Only the story shape is replaced.
+    const L = await openMatch({ ...served, storyShape: { key: 'level_finish', label: 'Level finish' } })
+    const l0 = await look(L)
+    check('Archive brief, soccer: a level score\'s label is shown as the relay serves it, "Level finish", and the body is not refused for the new key',
+      served.storyShape.label !== 'Level finish' && l0.block && l0.kicker === `Level finish · ${served.archiveWindow.label}` && l0.claims.length === served.brief.clauses.length && L.errors.length === 0,
+      JSON.stringify({ l0, errors: L.errors }))
+    await L.page.close()
+  }
+
 
   console.log(`\n${pass}/${total} checks passed`)
   console.log('coverage: 1 browser (Chromium), 4 viewports (1000 px for the sections; 390, 360 and 320 px for the sideways-scroll check), 2 dates (2026-10-10 and today in ET), the relay answered from real captures; weather and the MLB schedule are unmocked (aborted) on purpose. NOT checked: the live relay, other browsers, a phone viewport.')

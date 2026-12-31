@@ -980,11 +980,13 @@ let private start () =
                         |> ignore
                 | _ -> ()
             // Archive-backed nimble journalism (`GioJournalism.fs`), read once per finished game when its Dossier opens. Pull only.
+            // Which games are asked for, and under which `sport`, is `GioJournalism.askSport`: the seven US team sports by the relay's keys and, since
+            // 2026-12-31, every soccer competition by the archive's own label. `Gio.relayKey` still decides who asks `/v2/gio` (above); it no longer decides this.
             let gioJournalismFeeds, setGioJournalismFeeds = Solid.createSignal (Map.empty : Map<string, GioJournalism.Feed>)
             let gioJournalismOf (g: Game) : GioJournalism.Feed =
                 gioJournalismFeeds () |> Map.tryFind g.Id |> Option.defaultValue GioJournalism.NotRead
             let wantGioJournalism (state: GameState) (g: Game) =
-                match state, Gio.relayKey g.Sport, g.EspnEventId, g.Day, queryParam "data" with
+                match state, GioJournalism.askSport g.Sport, g.EspnEventId, g.Day, queryParam "data" with
                 | Final _, Some sport, Some eventId, Some day, None when gioJournalismOf g = GioJournalism.NotRead ->
                     setGioJournalismFeeds (Map.add g.Id GioJournalism.Pending (gioJournalismFeeds ()))
                     promise {

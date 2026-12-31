@@ -64,6 +64,11 @@ records for. That changes the public page for every finished soccer match, so it
 2026-12-31); nothing is built. Verify: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node
 outbox/player-notes-deployed-probe-2026-12-31.mjs` prints `RESULT: PASS`.
 
+**Built locally, 2026-12-31 (not pushed).** The owner's yes of that day covered building the ask without pushing it.
+`wantGioJournalism` now asks for a finished soccer match under the archive's own label for its competition. The record, with
+what was verified and the reading of this probe on that build, is `outbox/cc-session-2026-12-31-soccer-archive-brief-ask.md`.
+The public page is unchanged until a push is approved, so the STAGED status above still stands for it.
+
 **For that decision.** The relay's answer for this match has two archive sentences besides the two notes, under the
 story label "Routine hold": the relay has no label for a drawn match and this one ended 3-3. The page prints that
 label above the brief (`src/DossierView.fs`, the kicker of `renderGioJournalism`), so asking for soccer would print

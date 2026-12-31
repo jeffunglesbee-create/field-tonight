@@ -1,0 +1,340 @@
+{
+ "readAt": "2026-12-31T14:44:48.516Z",
+ "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+ "dates": [
+  "2026-06-20",
+  "2026-07-04",
+  "2026-09-19",
+  "2026-10-21",
+  "2026-11-04",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-12-02",
+  "2026-12-06"
+ ],
+ "slates": [
+  {
+   "date": "2026-06-20",
+   "status": 200,
+   "decoded": true,
+   "games": 19,
+   "final": 15,
+   "soccerFinal": 3,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  },
+  {
+   "date": "2026-07-04",
+   "status": 200,
+   "decoded": true,
+   "games": 21,
+   "final": 19,
+   "soccerFinal": 2,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  },
+  {
+   "date": "2026-09-19",
+   "status": 200,
+   "decoded": true,
+   "games": 168,
+   "final": 166,
+   "soccerFinal": 68,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  },
+  {
+   "date": "2026-10-21",
+   "status": 200,
+   "decoded": true,
+   "games": 29,
+   "final": 28,
+   "soccerFinal": 13,
+   "soccerFinalNoId": 1,
+   "soccerFinalNoIdByCompetition": {
+    "MLS": 1
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "status": 200,
+   "decoded": true,
+   "games": 35,
+   "final": 35,
+   "soccerFinal": 14,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  },
+  {
+   "date": "2026-11-25",
+   "status": 200,
+   "decoded": true,
+   "games": 46,
+   "final": 39,
+   "soccerFinal": 15,
+   "soccerFinalNoId": 1,
+   "soccerFinalNoIdByCompetition": {
+    "MLS": 1
+   }
+  },
+  {
+   "date": "2026-11-26",
+   "status": 200,
+   "decoded": true,
+   "games": 41,
+   "final": 41,
+   "soccerFinal": 37,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  },
+  {
+   "date": "2026-12-02",
+   "status": 200,
+   "decoded": true,
+   "games": 35,
+   "final": 27,
+   "soccerFinal": 13,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  },
+  {
+   "date": "2026-12-06",
+   "status": 200,
+   "decoded": true,
+   "games": 55,
+   "final": 53,
+   "soccerFinal": 28,
+   "soccerFinalNoId": 4,
+   "soccerFinalNoIdByCompetition": {
+    "MLS": 4
+   }
+  }
+ ],
+ "soccer": {
+  "asked": 187,
+  "ok200": 182,
+  "decoded": 182,
+  "drawn": 182,
+  "withNotes": 50,
+  "byCompetition": {
+   "FIFA World Cup": {
+    "asked": 5,
+    "ok200": 0,
+    "decoded": 0,
+    "drawn": 0,
+    "withNotes": 0
+   },
+   "EPL": {
+    "asked": 16,
+    "ok200": 16,
+    "decoded": 16,
+    "drawn": 16,
+    "withNotes": 10
+   },
+   "MLS": {
+    "asked": 20,
+    "ok200": 20,
+    "decoded": 20,
+    "drawn": 20,
+    "withNotes": 7
+   },
+   "La Liga": {
+    "asked": 11,
+    "ok200": 11,
+    "decoded": 11,
+    "drawn": 11,
+    "withNotes": 6
+   },
+   "Serie A": {
+    "asked": 8,
+    "ok200": 8,
+    "decoded": 8,
+    "drawn": 8,
+    "withNotes": 4
+   },
+   "Bundesliga": {
+    "asked": 7,
+    "ok200": 7,
+    "decoded": 7,
+    "drawn": 7,
+    "withNotes": 2
+   },
+   "Ligue 1": {
+    "asked": 8,
+    "ok200": 8,
+    "decoded": 8,
+    "drawn": 8,
+    "withNotes": 3
+   },
+   "EFL Championship": {
+    "asked": 17,
+    "ok200": 17,
+    "decoded": 17,
+    "drawn": 17,
+    "withNotes": 8
+   },
+   "EFL League One": {
+    "asked": 14,
+    "ok200": 14,
+    "decoded": 14,
+    "drawn": 14,
+    "withNotes": 0
+   },
+   "EFL League Two": {
+    "asked": 12,
+    "ok200": 12,
+    "decoded": 12,
+    "drawn": 12,
+    "withNotes": 0
+   },
+   "UEFA Champions League": {
+    "asked": 27,
+    "ok200": 27,
+    "decoded": 27,
+    "drawn": 27,
+    "withNotes": 0
+   },
+   "UEFA Europa League": {
+    "asked": 19,
+    "ok200": 19,
+    "decoded": 19,
+    "drawn": 19,
+    "withNotes": 10
+   },
+   "EFL Trophy": {
+    "asked": 1,
+    "ok200": 1,
+    "decoded": 1,
+    "drawn": 1,
+    "withNotes": 0
+   },
+   "UEFA Europa Conference League": {
+    "asked": 18,
+    "ok200": 18,
+    "decoded": 18,
+    "drawn": 18,
+    "withNotes": 0
+   },
+   "FA Cup": {
+    "asked": 4,
+    "ok200": 4,
+    "decoded": 4,
+    "drawn": 4,
+    "withNotes": 0
+   }
+  },
+  "levelFinishes": 41,
+  "levelFinishLabelsServed": {
+   "Routine hold": 39,
+   "Quiet crack": 2
+  }
+ },
+ "otherSports": {
+  "asked": 225,
+  "ok200": 225,
+  "decoded": 225,
+  "drawn": 225,
+  "withNotes": 0,
+  "bySport": {
+   "MLB": {
+    "asked": 37,
+    "ok200": 37,
+    "decoded": 37,
+    "drawn": 37,
+    "withNotes": 0
+   },
+   "WNBA": {
+    "asked": 8,
+    "ok200": 8,
+    "decoded": 8,
+    "drawn": 8,
+    "withNotes": 0
+   },
+   "NHL": {
+    "asked": 36,
+    "ok200": 36,
+    "decoded": 36,
+    "drawn": 36,
+    "withNotes": 0
+   },
+   "CFB": {
+    "asked": 76,
+    "ok200": 76,
+    "decoded": 76,
+    "drawn": 76,
+    "withNotes": 0
+   },
+   "NBA": {
+    "asked": 52,
+    "ok200": 52,
+    "decoded": 52,
+    "drawn": 52,
+    "withNotes": 0
+   },
+   "NFL": {
+    "asked": 16,
+    "ok200": 16,
+    "decoded": 16,
+    "drawn": 16,
+    "withNotes": 0
+   }
+  }
+ },
+ "notAnsweredOrNotDecodedReasons": {
+  "FIFA World Cup: 404 game not finalized in the archive": 5
+ },
+ "notAnsweredOrNotDecoded": [
+  {
+   "date": "2026-06-20",
+   "id": "FIFA World Cup 2026_2026-06-20_netherlands_sweden",
+   "label": "FIFA World Cup",
+   "path": "/v2/gio/journalism?sport=FIFA%20World%20Cup&date=2026-06-20&event=760447",
+   "status": 404,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"game not finalized in the archive\",\"sport\":\"fifa world cup\",\"date\":\"2026-06-20\",\"event\":\"760447\"}"
+  },
+  {
+   "date": "2026-06-20",
+   "id": "FIFA World Cup 2026_2026-06-20_germany_ivorycoast",
+   "label": "FIFA World Cup",
+   "path": "/v2/gio/journalism?sport=FIFA%20World%20Cup&date=2026-06-20&event=760448",
+   "status": 404,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"game not finalized in the archive\",\"sport\":\"fifa world cup\",\"date\":\"2026-06-20\",\"event\":\"760448\"}"
+  },
+  {
+   "date": "2026-06-20",
+   "id": "FIFA World Cup 2026_2026-06-20_ecuador_curao",
+   "label": "FIFA World Cup",
+   "path": "/v2/gio/journalism?sport=FIFA%20World%20Cup&date=2026-06-20&event=760446",
+   "status": 404,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"game not finalized in the archive\",\"sport\":\"fifa world cup\",\"date\":\"2026-06-20\",\"event\":\"760446\"}"
+  },
+  {
+   "date": "2026-07-04",
+   "id": "FIFA World Cup 2026_2026-07-04_canada_morocco",
+   "label": "FIFA World Cup",
+   "path": "/v2/gio/journalism?sport=FIFA%20World%20Cup&date=2026-07-04&event=760502",
+   "status": 404,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"game not finalized in the archive\",\"sport\":\"fifa world cup\",\"date\":\"2026-07-04\",\"event\":\"760502\"}"
+  },
+  {
+   "date": "2026-07-04",
+   "id": "FIFA World Cup 2026_2026-07-04_paraguay_france",
+   "label": "FIFA World Cup",
+   "path": "/v2/gio/journalism?sport=FIFA%20World%20Cup&date=2026-07-04&event=760503",
+   "status": 404,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"game not finalized in the archive\",\"sport\":\"fifa world cup\",\"date\":\"2026-07-04\",\"event\":\"760503\"}"
+  }
+ ],
+ "otherSportsNot200": [],
+ "pass": false
+}
+checked 187 soccer games the page would ask for on 9 date(s) (2026-06-20: 3 final soccer rows, 0 with no ESPN id or day; 2026-07-04: 2 final soccer rows, 0 with no ESPN id or day; 2026-09-19: 68 final soccer rows, 0 with no ESPN id or day; 2026-10-21: 13 final soccer rows, 1 with no ESPN id or day; 2026-11-04: 14 final soccer rows, 0 with no ESPN id or day; 2026-11-25: 15 final soccer rows, 1 with no ESPN id or day; 2026-11-26: 37 final soccer rows, 0 with no ESPN id or day; 2026-12-02: 13 final soccer rows, 0 with no ESPN id or day; 2026-12-06: 28 final soccer rows, 4 with no ESPN id or day)
+answered 200: 182 of 187; decoded by the page: 182 of 187; with a sentence to draw: 182; with player notes: 50
+not answered 200 or not decoded: 5 (5 x FIFA World Cup: 404 game not finalized in the archive)
+RESULT: FAIL
+exit 1

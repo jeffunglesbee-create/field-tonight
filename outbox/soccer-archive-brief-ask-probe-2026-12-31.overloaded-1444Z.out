@@ -1,0 +1,545 @@
+{
+ "readAt": "2026-12-31T14:44:10.099Z",
+ "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+ "dates": [
+  "2026-12-12",
+  "2026-12-30"
+ ],
+ "slates": [
+  {
+   "date": "2026-12-12",
+   "status": 200,
+   "decoded": true,
+   "games": 82,
+   "final": 80,
+   "soccerFinal": 57,
+   "soccerFinalNoId": 1,
+   "soccerFinalNoIdByCompetition": {
+    "MLS": 1
+   }
+  },
+  {
+   "date": "2026-12-30",
+   "status": 200,
+   "decoded": true,
+   "games": 21,
+   "final": 21,
+   "soccerFinal": 7,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  }
+ ],
+ "soccer": {
+  "asked": 63,
+  "ok200": 34,
+  "decoded": 34,
+  "drawn": 34,
+  "withNotes": 24,
+  "byCompetition": {
+   "EPL": {
+    "asked": 11,
+    "ok200": 8,
+    "decoded": 8,
+    "drawn": 8,
+    "withNotes": 7
+   },
+   "MLS": {
+    "asked": 2,
+    "ok200": 2,
+    "decoded": 2,
+    "drawn": 2,
+    "withNotes": 2
+   },
+   "La Liga": {
+    "asked": 4,
+    "ok200": 4,
+    "decoded": 4,
+    "drawn": 4,
+    "withNotes": 4
+   },
+   "Serie A": {
+    "asked": 3,
+    "ok200": 3,
+    "decoded": 3,
+    "drawn": 3,
+    "withNotes": 2
+   },
+   "Bundesliga": {
+    "asked": 5,
+    "ok200": 3,
+    "decoded": 3,
+    "drawn": 3,
+    "withNotes": 3
+   },
+   "Ligue 1": {
+    "asked": 5,
+    "ok200": 3,
+    "decoded": 3,
+    "drawn": 3,
+    "withNotes": 3
+   },
+   "EFL Championship": {
+    "asked": 10,
+    "ok200": 4,
+    "decoded": 4,
+    "drawn": 4,
+    "withNotes": 3
+   },
+   "EFL League One": {
+    "asked": 11,
+    "ok200": 5,
+    "decoded": 5,
+    "drawn": 5,
+    "withNotes": 0
+   },
+   "EFL League Two": {
+    "asked": 12,
+    "ok200": 2,
+    "decoded": 2,
+    "drawn": 2,
+    "withNotes": 0
+   }
+  },
+  "levelFinishes": 8,
+  "levelFinishLabelsServed": {
+   "Routine hold": 8
+  }
+ },
+ "otherSports": {
+  "asked": 37,
+  "ok200": 21,
+  "decoded": 21,
+  "drawn": 21,
+  "withNotes": 0,
+  "bySport": {
+   "NBA": {
+    "asked": 14,
+    "ok200": 8,
+    "decoded": 8,
+    "drawn": 8,
+    "withNotes": 0
+   },
+   "NHL": {
+    "asked": 18,
+    "ok200": 13,
+    "decoded": 13,
+    "drawn": 13,
+    "withNotes": 0
+   },
+   "CFB": {
+    "asked": 5,
+    "ok200": 0,
+    "decoded": 0,
+    "drawn": 0,
+    "withNotes": 0
+   }
+  }
+ },
+ "notAnsweredOrNotDecodedReasons": {
+  "Bundesliga: 500 archive journalism read failed": 2,
+  "Ligue 1: 500 archive journalism read failed": 2,
+  "EFL Championship: 500 archive journalism read failed": 6,
+  "EFL League One: 500 archive journalism read failed": 6,
+  "EFL League Two: 500 archive journalism read failed": 10,
+  "EPL: 500 archive journalism read failed": 3
+ },
+ "notAnsweredOrNotDecoded": [
+  {
+   "date": "2026-12-12",
+   "id": "Bundesliga_2026-12-12_e401884708",
+   "label": "Bundesliga",
+   "path": "/v2/gio/journalism?sport=Bundesliga&date=2026-12-12&event=401884708",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "Bundesliga_2026-12-12_e401884705",
+   "label": "Bundesliga",
+   "path": "/v2/gio/journalism?sport=Bundesliga&date=2026-12-12&event=401884705",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "Ligue 1_2026-12-12_e401876373",
+   "label": "Ligue 1",
+   "path": "/v2/gio/journalism?sport=Ligue%201&date=2026-12-12&event=401876373",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "Ligue 1_2026-12-12_e401876371",
+   "label": "Ligue 1",
+   "path": "/v2/gio/journalism?sport=Ligue%201&date=2026-12-12&event=401876371",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL Championship_2026-12-12_e401880094",
+   "label": "EFL Championship",
+   "path": "/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880094",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL Championship_2026-12-12_e401880093",
+   "label": "EFL Championship",
+   "path": "/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880093",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL Championship_2026-12-12_e401880091",
+   "label": "EFL Championship",
+   "path": "/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880091",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL Championship_2026-12-12_e401880100",
+   "label": "EFL Championship",
+   "path": "/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880100",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL Championship_2026-12-12_e401880098",
+   "label": "EFL Championship",
+   "path": "/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880098",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL Championship_2026-12-12_e401880097",
+   "label": "EFL Championship",
+   "path": "/v2/gio/journalism?sport=EFL%20Championship&date=2026-12-12&event=401880097",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League One_2026-12-12_e401880062",
+   "label": "EFL League One",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20One&date=2026-12-12&event=401880062",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League One_2026-12-12_e401880706",
+   "label": "EFL League One",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20One&date=2026-12-12&event=401880706",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League One_2026-12-12_e401880704",
+   "label": "EFL League One",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20One&date=2026-12-12&event=401880704",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League One_2026-12-12_e401880703",
+   "label": "EFL League One",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20One&date=2026-12-12&event=401880703",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League One_2026-12-12_e401880068",
+   "label": "EFL League One",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20One&date=2026-12-12&event=401880068",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League One_2026-12-12_e401880067",
+   "label": "EFL League One",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20One&date=2026-12-12&event=401880067",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881228",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881228",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881227",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881227",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881226",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881226",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881224",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881224",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881223",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881223",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881222",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881222",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881221",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881221",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881220",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881220",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881219",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881219",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "EFL League Two_2026-12-12_e401881218",
+   "label": "EFL League Two",
+   "path": "/v2/gio/journalism?sport=EFL%20League%20Two&date=2026-12-12&event=401881218",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "EPL_2026-12-30_e401878730",
+   "label": "EPL",
+   "path": "/v2/gio/journalism?sport=EPL&date=2026-12-30&event=401878730",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "EPL_2026-12-30_e401879194",
+   "label": "EPL",
+   "path": "/v2/gio/journalism?sport=EPL&date=2026-12-30&event=401879194",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "EPL_2026-12-30_e401879189",
+   "label": "EPL",
+   "path": "/v2/gio/journalism?sport=EPL&date=2026-12-30&event=401879189",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  }
+ ],
+ "otherSportsNot200": [
+  {
+   "date": "2026-12-12",
+   "id": "CFB_2026-12-12_e401862844",
+   "label": "CFB",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-12",
+   "id": "CFB_2026-12-12_e401874421",
+   "label": "CFB",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NBA_2026-12-30_e401910220",
+   "label": "NBA",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NBA_2026-12-30_e401910221",
+   "label": "NBA",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NBA_2026-12-30_e401910222",
+   "label": "NBA",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NBA_2026-12-30_e401910223",
+   "label": "NBA",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NBA_2026-12-30_e401910224",
+   "label": "NBA",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NBA_2026-12-30_e401910225",
+   "label": "NBA",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NHL_2026-12-30_e401893030",
+   "label": "NHL",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NHL_2026-12-30_e401893031",
+   "label": "NHL",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NHL_2026-12-30_e401893032",
+   "label": "NHL",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NHL_2026-12-30_e401893033",
+   "label": "NHL",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "NHL_2026-12-30_e401893034",
+   "label": "NHL",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CFB_2026-12-30_e401874427",
+   "label": "CFB",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CFB_2026-12-30_e401874428",
+   "label": "CFB",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "CFB_2026-12-30_e401874299",
+   "label": "CFB",
+   "status": 500,
+   "decoded": null,
+   "note": "{\"ok\":false,\"error\":\"archive journalism read failed\",\"detail\":\"D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.\"}"
+  }
+ ],
+ "pass": false
+}
+checked 63 soccer games the page would ask for on 2 date(s) (2026-12-12: 57 final soccer rows, 1 with no ESPN id or day; 2026-12-30: 7 final soccer rows, 0 with no ESPN id or day)
+answered 200: 34 of 63; decoded by the page: 34 of 63; with a sentence to draw: 34; with player notes: 24
+not answered 200 or not decoded: 29 (2 x Bundesliga: 500 archive journalism read failed; 2 x Ligue 1: 500 archive journalism read failed; 6 x EFL Championship: 500 archive journalism read failed; 6 x EFL League One: 500 archive journalism read failed; 10 x EFL League Two: 500 archive journalism read failed; 3 x EPL: 500 archive journalism read failed)
+RESULT: FAIL
+exit 1

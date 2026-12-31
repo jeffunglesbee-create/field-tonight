@@ -1,0 +1,15 @@
+# Two copies of the probe, each broken in one place, each run alone on 2026-12-12 and 2026-12-30 against the live relay. The probe itself is untouched.
+
+# broken on purpose 1: the ask names a wrong event (route(sport, g.Day, g.EspnEventId + '0'))
+checked 63 soccer games the page would ask for on 2 date(s) (2026-12-12: 57 final soccer rows, 1 with no ESPN id or day; 2026-12-30: 7 final soccer rows, 0 with no ESPN id or day)
+answered 200: 0 of 63; decoded by the page: 0 of 63; with a sentence to draw: 0; with player notes: 0
+not answered 200 or not decoded: 63 (11 x EPL: 404 game not found in archive; 2 x MLS: 404 game not found in archive; 4 x La Liga: 404 game not found in archive; 3 x Serie A: 404 game not found in archive; 5 x Bundesliga: 404 game not found in archive; 5 x Ligue 1: 404 game not found in archive; 10 x EFL Championship: 404 game not found in archive; 11 x EFL League One: 404 game not found in archive; 12 x EFL League Two: 404 game not found in archive)
+RESULT: FAIL
+exit 1
+
+# broken on purpose 2: the body's schema is changed before the page decodes it (field.gio.journalism.v1 -> v0)
+checked 63 soccer games the page would ask for on 2 date(s) (2026-12-12: 57 final soccer rows, 1 with no ESPN id or day; 2026-12-30: 7 final soccer rows, 0 with no ESPN id or day)
+answered 200: 63 of 63; decoded by the page: 0 of 63; with a sentence to draw: 0; with player notes: 0
+not answered 200 or not decoded: 63 (11 x EPL: 200, not decoded by the page; 2 x MLS: 200, not decoded by the page; 4 x La Liga: 200, not decoded by the page; 3 x Serie A: 200, not decoded by the page; 5 x Bundesliga: 200, not decoded by the page; 5 x Ligue 1: 200, not decoded by the page; 10 x EFL Championship: 200, not decoded by the page; 11 x EFL League One: 200, not decoded by the page; 12 x EFL League Two: 200, not decoded by the page)
+RESULT: FAIL
+exit 1

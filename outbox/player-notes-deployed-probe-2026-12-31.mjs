@@ -7,6 +7,8 @@
 //
 // Usage: PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node outbox/player-notes-deployed-probe-2026-12-31.mjs [label] [date] [gameId]
 //   label names the output files: player-notes-deployed-probe-2026-12-31.<label>.json and .png
+//   PROBE_SITE=http://localhost:<port> reads a build served from this checkout's public/ in place of the deployed page (added 2026-12-31, to read the
+//   page before a push). The relay is the live one either way, and the manifest's `site` says which page was read.
 // Read-only: page loads and GET requests. Exit 0 only when the notes the relay holds for the match are the notes the page shows.
 //
 // COVERAGE (Rule 91): one soccer match and one control game, one viewport (1000 px wide), one browser. It says nothing about another match,
@@ -15,7 +17,7 @@ import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const SITE = 'https://field-tonight.jeffunglesbee.workers.dev'
+const SITE = process.env.PROBE_SITE || 'https://field-tonight.jeffunglesbee.workers.dev'
 const RELAY = 'https://field-relay-nba.jeffunglesbee.workers.dev'
 const [label = 'read', date = '2026-12-12', gameId = 'EPL_2026-12-12_e401878742'] = process.argv.slice(2)
 const CONTROL = { date: '2026-12-26', gameId: 'NBA_2026-12-26_e401910187' }

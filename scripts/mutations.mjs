@@ -12161,5 +12161,95 @@ export const MUTATIONS = [
   "replace": "        None",
   "caughtBy": "a reading's tap shows its other explanations and the bar it had to pass",
   "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-ask-leaves-soccer-out",
+  "file": "src/GioJournalism.fs",
+  "claim": "a finished soccer match is asked for (before 2026-12-31 none was)",
+  "find": "        if meta.IsSoccer then Some meta.Label else None",
+  "replace": "        if meta.IsSoccer then None else None",
+  "caughtBy": "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-ask-soccer-under-a-made-up-key",
+  "file": "src/GioJournalism.fs",
+  "claim": "a soccer competition is asked for under the archive's own label, not a key of the page's making",
+  "find": "        if meta.IsSoccer then Some meta.Label else None",
+  "replace": "        if meta.IsSoccer then Some \"soccer\" else None",
+  "caughtBy": "every soccer competition is asked for under a string the page reads back as that competition",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-ask-every-sport",
+  "file": "src/GioJournalism.fs",
+  "claim": "a sport that is neither one of the seven with a relay key nor soccer is not asked for",
+  "find": "        if meta.IsSoccer then Some meta.Label else None",
+  "replace": "        Some meta.Label",
+  "caughtBy": "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-ask-us-sport-under-its-label",
+  "file": "src/GioJournalism.fs",
+  "claim": "the seven US team sports are still asked for under the relay's keys",
+  "find": "    | Some key -> Some key",
+  "replace": "    | Some _ -> Some (Desk.sportMeta sport).Label",
+  "caughtBy": "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-route-sport-not-encoded",
+  "file": "src/GioJournalism.fs",
+  "claim": "the sport is percent-encoded in the ask",
+  "find": "        (Fable.Core.JS.encodeURIComponent sport)\n",
+  "replace": "        sport\n",
+  "caughtBy": "a soccer competition's label is percent-encoded in the ask, so a space in it cannot break the query",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "gio-journalism-level-finish-key-not-read",
+  "file": "src/GioJournalism.fs",
+  "claim": "the relay's key `level_finish` is read as its own shape, not as the default",
+  "find": "    | \"level_finish\" -> LevelFinish\n",
+  "replace": "",
+  "caughtBy": "the relay's story key level_finish decodes to the level-finish shape, whose own label is the one the relay serves",
+  "origin": "field-tonight"
+ },
+ {
+  "id": "story-shape-level-finish-is-a-routine-hold-again",
+  "file": "src/ArchiveBrief.fs",
+  "claim": "a level final score is a level finish, not a routine hold",
+  "find": "    elif margin = 0 then LevelFinish\n",
+  "replace": "",
+  "caughtBy": "story shape calls a level final score a level finish, and the same game with a winner a routine hold",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "story-shape-a-one-goal-game-is-a-level-finish",
+  "file": "src/ArchiveBrief.fs",
+  "claim": "only a margin of nothing is level",
+  "find": "elif margin = 0 then LevelFinish",
+  "replace": "elif margin <= 1 then LevelFinish",
+  "caughtBy": "story shape calls a level final score a level finish, and the same game with a winner a routine hold",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "story-shape-level-finish-reads-routine-hold",
+  "file": "src/ArchiveBrief.fs",
+  "claim": "the level finish has its own words",
+  "find": "    | LevelFinish -> \"Level finish\"",
+  "replace": "    | LevelFinish -> \"Routine hold\"",
+  "caughtBy": "story shape calls a level final score a level finish, and the same game with a winner a routine hold",
+  "origin": "field-laboratory"
+ },
+ {
+  "id": "story-shape-level-finish-outranks-a-quiet-crack",
+  "file": "src/ArchiveBrief.fs",
+  "claim": "the level finish takes only the default's place",
+  "find": "    elif brokenThread && margin <= 6 then QuietCrack",
+  "replace": "    elif margin = 0 then LevelFinish\n    elif brokenThread && margin <= 6 then QuietCrack",
+  "caughtBy": "a level finish takes only the default's place: a draw that ends a habit of close wins is still a quiet crack",
+  "origin": "field-laboratory"
  }
 ]

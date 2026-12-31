@@ -1,80 +1,15 @@
 {
-  "generated_at": "2026-12-29T12:23:44.919Z",
+  "generated_at": "2026-12-31T14:47:27.982Z",
   "shards": 2,
   "ok": true,
   "tally": {
-    "CAUGHT": 1385
+    "CAUGHT": 1395
   },
   "missing": [],
   "unknown": [],
   "notGood": [],
-  "coverage": "checked 1385 of 1385 mutations in the table",
+  "coverage": "checked 1395 of 1395 mutations in the table",
   "records": [
-    {
-      "id": "gio-journalism-reads-team-callbacks-from-the-wrong-key",
-      "file": "src/GioJournalism.fs",
-      "claim": "the page reads `teamCallbacks` from the key the relay serves it under",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 75
-    },
-    {
-      "id": "gio-journalism-reads-actor-memory-from-the-wrong-key",
-      "file": "src/GioJournalism.fs",
-      "claim": "the page reads `actorMemory` from the key the relay serves it under",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 77
-    },
-    {
-      "id": "gio-journalism-team-callback-opponent-is-the-team",
-      "file": "src/GioJournalism.fs",
-      "claim": "a team callback's opponent is the field the relay serves as `opponent`, not the team itself",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 85
-    },
-    {
-      "id": "gio-journalism-actor-name-is-the-team",
-      "file": "src/GioJournalism.fs",
-      "claim": "an actor note's player name is the field the relay serves as `playerName`",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 86
-    },
-    {
-      "id": "gio-journalism-actor-clauses-dropped",
-      "file": "src/GioJournalism.fs",
-      "claim": "an actor note keeps the receipts of its clauses",
-      "origin": "field-tonight",
-      "verdict": "CAUGHT",
-      "failingRows": [
-        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
-      ],
-      "failingCount": 1,
-      "restoredClean": true,
-      "seconds": 78
-    },
     {
       "id": "zone-map-tint-scale-changes",
       "file": "src/CfbMap.fs",
@@ -19643,6 +19578,207 @@
       "failingCount": 1,
       "restoredClean": true,
       "seconds": 66
+    },
+    {
+      "id": "gio-journalism-reads-team-callbacks-from-the-wrong-key",
+      "file": "src/GioJournalism.fs",
+      "claim": "the page reads `teamCallbacks` from the key the relay serves it under",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 87
+    },
+    {
+      "id": "gio-journalism-reads-actor-memory-from-the-wrong-key",
+      "file": "src/GioJournalism.fs",
+      "claim": "the page reads `actorMemory` from the key the relay serves it under",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "gio-journalism-team-callback-opponent-is-the-team",
+      "file": "src/GioJournalism.fs",
+      "claim": "a team callback's opponent is the field the relay serves as `opponent`, not the team itself",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "gio-journalism-actor-name-is-the-team",
+      "file": "src/GioJournalism.fs",
+      "claim": "an actor note's player name is the field the relay serves as `playerName`",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 88
+    },
+    {
+      "id": "gio-journalism-actor-clauses-dropped",
+      "file": "src/GioJournalism.fs",
+      "claim": "an actor note keeps the receipts of its clauses",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "GioJournalism.fromString decodes optional Pass 2 teamCallbacks and actorMemory with clickable clause receipts"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 95
+    },
+    {
+      "id": "gio-journalism-ask-leaves-soccer-out",
+      "file": "src/GioJournalism.fs",
+      "claim": "a finished soccer match is asked for (before 2026-12-31 none was)",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else",
+        "every soccer competition is asked for under a string the page reads back as that competition",
+        "a soccer competition's label is percent-encoded in the ask, so a space in it cannot break the query"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 118
+    },
+    {
+      "id": "gio-journalism-ask-soccer-under-a-made-up-key",
+      "file": "src/GioJournalism.fs",
+      "claim": "a soccer competition is asked for under the archive's own label, not a key of the page's making",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else",
+        "every soccer competition is asked for under a string the page reads back as that competition",
+        "a soccer competition's label is percent-encoded in the ask, so a space in it cannot break the query"
+      ],
+      "failingCount": 3,
+      "restoredClean": true,
+      "seconds": 133
+    },
+    {
+      "id": "gio-journalism-ask-every-sport",
+      "file": "src/GioJournalism.fs",
+      "claim": "a sport that is neither one of the seven with a relay key nor soccer is not asked for",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else",
+        "every soccer competition is asked for under a string the page reads back as that competition"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 105
+    },
+    {
+      "id": "gio-journalism-ask-us-sport-under-its-label",
+      "file": "src/GioJournalism.fs",
+      "claim": "the seven US team sports are still asked for under the relay's keys",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the archive brief is asked for the US team sports by the relay's keys, for a soccer competition by the archive's own label, and for nothing else"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 111
+    },
+    {
+      "id": "gio-journalism-route-sport-not-encoded",
+      "file": "src/GioJournalism.fs",
+      "claim": "the sport is percent-encoded in the ask",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a soccer competition's label is percent-encoded in the ask, so a space in it cannot break the query"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 105
+    },
+    {
+      "id": "gio-journalism-level-finish-key-not-read",
+      "file": "src/GioJournalism.fs",
+      "claim": "the relay's key `level_finish` is read as its own shape, not as the default",
+      "origin": "field-tonight",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's story key level_finish decodes to the level-finish shape, whose own label is the one the relay serves"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 92
+    },
+    {
+      "id": "story-shape-level-finish-is-a-routine-hold-again",
+      "file": "src/ArchiveBrief.fs",
+      "claim": "a level final score is a level finish, not a routine hold",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "story shape calls a level final score a level finish, and the same game with a winner a routine hold"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 98
+    },
+    {
+      "id": "story-shape-a-one-goal-game-is-a-level-finish",
+      "file": "src/ArchiveBrief.fs",
+      "claim": "only a margin of nothing is level",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "story shape calls a level final score a level finish, and the same game with a winner a routine hold"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 115
+    },
+    {
+      "id": "story-shape-level-finish-reads-routine-hold",
+      "file": "src/ArchiveBrief.fs",
+      "claim": "the level finish has its own words",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "the relay's story key level_finish decodes to the level-finish shape, whose own label is the one the relay serves",
+        "story shape calls a level final score a level finish, and the same game with a winner a routine hold"
+      ],
+      "failingCount": 2,
+      "restoredClean": true,
+      "seconds": 97
+    },
+    {
+      "id": "story-shape-level-finish-outranks-a-quiet-crack",
+      "file": "src/ArchiveBrief.fs",
+      "claim": "the level finish takes only the default's place",
+      "origin": "field-laboratory",
+      "verdict": "CAUGHT",
+      "failingRows": [
+        "a level finish takes only the default's place: a draw that ends a habit of close wins is still a quiet crack"
+      ],
+      "failingCount": 1,
+      "restoredClean": true,
+      "seconds": 89
     }
   ]
 }

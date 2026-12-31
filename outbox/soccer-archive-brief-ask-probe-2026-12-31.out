@@ -1,0 +1,146 @@
+{
+ "readAt": "2026-12-31T14:46:20.097Z",
+ "relay": "https://field-relay-nba.jeffunglesbee.workers.dev",
+ "dates": [
+  "2026-12-12",
+  "2026-12-30"
+ ],
+ "slates": [
+  {
+   "date": "2026-12-12",
+   "status": 200,
+   "decoded": true,
+   "games": 82,
+   "final": 80,
+   "soccerFinal": 57,
+   "soccerFinalNoId": 1,
+   "soccerFinalNoIdByCompetition": {
+    "MLS": 1
+   }
+  },
+  {
+   "date": "2026-12-30",
+   "status": 200,
+   "decoded": true,
+   "games": 21,
+   "final": 21,
+   "soccerFinal": 7,
+   "soccerFinalNoId": 0,
+   "soccerFinalNoIdByCompetition": {}
+  }
+ ],
+ "soccer": {
+  "asked": 63,
+  "ok200": 63,
+  "decoded": 63,
+  "drawn": 63,
+  "withNotes": 37,
+  "byCompetition": {
+   "EPL": {
+    "asked": 11,
+    "ok200": 11,
+    "decoded": 11,
+    "drawn": 11,
+    "withNotes": 10
+   },
+   "MLS": {
+    "asked": 2,
+    "ok200": 2,
+    "decoded": 2,
+    "drawn": 2,
+    "withNotes": 2
+   },
+   "La Liga": {
+    "asked": 4,
+    "ok200": 4,
+    "decoded": 4,
+    "drawn": 4,
+    "withNotes": 4
+   },
+   "Serie A": {
+    "asked": 3,
+    "ok200": 3,
+    "decoded": 3,
+    "drawn": 3,
+    "withNotes": 2
+   },
+   "Bundesliga": {
+    "asked": 5,
+    "ok200": 5,
+    "decoded": 5,
+    "drawn": 5,
+    "withNotes": 5
+   },
+   "Ligue 1": {
+    "asked": 5,
+    "ok200": 5,
+    "decoded": 5,
+    "drawn": 5,
+    "withNotes": 5
+   },
+   "EFL Championship": {
+    "asked": 10,
+    "ok200": 10,
+    "decoded": 10,
+    "drawn": 10,
+    "withNotes": 9
+   },
+   "EFL League One": {
+    "asked": 11,
+    "ok200": 11,
+    "decoded": 11,
+    "drawn": 11,
+    "withNotes": 0
+   },
+   "EFL League Two": {
+    "asked": 12,
+    "ok200": 12,
+    "decoded": 12,
+    "drawn": 12,
+    "withNotes": 0
+   }
+  },
+  "levelFinishes": 13,
+  "levelFinishLabelsServed": {
+   "Routine hold": 13
+  }
+ },
+ "otherSports": {
+  "asked": 37,
+  "ok200": 37,
+  "decoded": 37,
+  "drawn": 37,
+  "withNotes": 0,
+  "bySport": {
+   "NBA": {
+    "asked": 14,
+    "ok200": 14,
+    "decoded": 14,
+    "drawn": 14,
+    "withNotes": 0
+   },
+   "NHL": {
+    "asked": 18,
+    "ok200": 18,
+    "decoded": 18,
+    "drawn": 18,
+    "withNotes": 0
+   },
+   "CFB": {
+    "asked": 5,
+    "ok200": 5,
+    "decoded": 5,
+    "drawn": 5,
+    "withNotes": 0
+   }
+  }
+ },
+ "notAnsweredOrNotDecodedReasons": {},
+ "notAnsweredOrNotDecoded": [],
+ "otherSportsNot200": [],
+ "pass": true
+}
+checked 63 soccer games the page would ask for on 2 date(s) (2026-12-12: 57 final soccer rows, 1 with no ESPN id or day; 2026-12-30: 7 final soccer rows, 0 with no ESPN id or day)
+answered 200: 63 of 63; decoded by the page: 63 of 63; with a sentence to draw: 63; with player notes: 37
+RESULT: PASS (every soccer game asked for answered 200 and the page decodes it)
+exit 0
