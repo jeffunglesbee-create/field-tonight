@@ -1,0 +1,58 @@
+{
+  "site": "https://field-tonight.jeffunglesbee.workers.dev",
+  "deployedVersion": "b6919c30f9ec15e2ff92c03c41b88494c92e2ab2",
+  "readAt": "2026-12-31T12:08:09.837Z",
+  "label": "before-relay-deploy",
+  "relay": {
+    "asked": "/v2/gio/journalism?sport=EPL&date=2026-12-12&event=401878742",
+    "status": 200,
+    "actorMemory": 0,
+    "players": []
+  },
+  "game": {
+    "date": "2026-12-12",
+    "gameId": "EPL_2026-12-12_e401878742",
+    "relayRequests": 32,
+    "gioAsked": [],
+    "dossierOpen": true,
+    "title": "Man City v Chelsea",
+    "archiveBriefPresent": false,
+    "briefKicker": null,
+    "notesBlockPresent": false,
+    "notesTitle": null,
+    "notesCount": null,
+    "players": [],
+    "sentences": [],
+    "receipt": null,
+    "receiptOpenAfterClick": false,
+    "receiptText": null,
+    "pageErrors": []
+  },
+  "control": {
+    "date": "2026-12-26",
+    "gameId": "NBA_2026-12-26_e401910187",
+    "relayRequests": 29,
+    "gioAsked": [
+      "/v2/gio?sport=nba&date=2026-12-26&event=401910187",
+      "/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910187"
+    ],
+    "dossierOpen": true,
+    "title": "Trail Blazers @ Wizards",
+    "archiveBriefPresent": true,
+    "briefKicker": "Routine hold · 250 archived NBA games (2026-11-22 to 2026-12-30)",
+    "notesBlockPresent": false,
+    "notesTitle": null,
+    "notesCount": null,
+    "players": [],
+    "sentences": [],
+    "receipt": null,
+    "receiptOpenAfterClick": false,
+    "receiptText": null,
+    "pageErrors": []
+  },
+  "probeSeesRequests": true,
+  "pageAskedForThisGame": false,
+  "notesShownAsTheRelayHoldsThem": false,
+  "pass": false,
+  "why": "the relay holds no note for this match"
+}
