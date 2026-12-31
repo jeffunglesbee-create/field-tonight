@@ -1,6 +1,6 @@
 # The mutation table against the F# suite, sharded (scripts/mutation-check.mjs). Each shard breaks its mutations one at a time and requires the suite to go red.
 # The merge job refuses to pass unless EVERY id in the table was run, every verdict is CAUGHT, and each tree was restored clean (scripts/mutation-merge.mjs).
-# Triggers: a push of outbox/.trigger-mutation-run, or workflow_dispatch. No schedule: about 37 s a mutation x 685 (about 420 runner-minutes), an Actions cost, so it is run when asked.
+# Triggers: a push of outbox/.trigger-mutation-run, or workflow_dispatch. No schedule: 1,395 mutations at up to 69 s each took 21.7 runner-hours on 2026-12-31 (run 53019065546), so it is run when asked.
 name: mutation-run
 
 on:
@@ -27,7 +27,7 @@ jobs:
           node -e '
             import("./scripts/mutations.mjs").then(m => {
               const count = m.MUTATIONS.length;
-              const n = Math.max(14, Math.ceil(count / 55));
+              const n = Math.max(14, Math.ceil(count / 40));
               const shards = Array.from({ length: n }, (_, i) => `${i + 1}/${n}`);
               console.log(`mutations=${count} shards=${n}`);
               const out = `shards=${JSON.stringify(shards)}\n`;
@@ -42,7 +42,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Derived from MUTATIONS.length (~55 mutations per shard, 20 shards at 1092 entries) so heaviest shards stay safely under the 60-minute timeout.
+        # Derived from MUTATIONS.length: 40 mutations a shard (35 shards at 1,395 entries). It was 55 until 2026-12-31, when run 53019065546 lost 6 of its 26 shards to the
+        # 60-minute limit: the two shard logs read show 65 to 69 s a mutation, so 54 of them fill the hour, and a shard stopped by the limit writes no result file.
+        # At 69 s, 40 mutations take 46 minutes, plus about 2 of setup (outbox/cc-session-2026-12-31-mutation-run-shard-size.md).
         shard: ${{ fromJson(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
