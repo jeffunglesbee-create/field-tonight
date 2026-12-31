@@ -1,10 +1,14 @@
-# The page asks for a finished soccer match's archive brief (2026-12-31, built locally, not pushed)
+# The page asks for a finished soccer match's archive brief (2026-12-31)
+
+**Pushed 17:12 UTC and deployed 17:22 UTC the same day, and read on the public page.** The last section, "After the push", has
+the push, the runs and the two reads. The sections before it were written before the push and are left as written, except the
+lines that said nothing was pushed.
 
 **The order.** Asked on 2026-12-31: "Want me to (1) push those five record commits to main in field-relay-nba,
 field-laboratory and field-tonight, and (2) build locally, without pushing, the field-tonight change that asks for soccer
 matches, plus a relay label for drawn matches?" The owner's answers: "Yes, save it, add the line and push", then "that applies
-to 1 and 2 and the winter classic item(s) from above". This is the page's half of part 2. **Nothing here is pushed**; a push
-needs a new yes.
+to 1 and 2 and the winter classic item(s) from above". This is the page's half of part 2. When this was written nothing here
+was pushed and a push needed a new yes; that yes came later the same day ("After the push").
 
 **What it resolves.** `outbox/cc-session-2026-12-30-player-notes.md`, STAGED: "Player archive notes" could be drawn and no
 request of the page would fill it. The page asked for a finished game's archive brief only in the seven sports of
@@ -56,7 +60,8 @@ ranked, and the relay computes what it computed.
 - **Consumer:** `wantGioJournalism` (`src/Program.fs`) asks once per finished game when its Dossier opens;
   `GioJournalism.fromString` decodes; `DossierView.renderGioJournalism` draws "Archive brief" and, inside it, "Player archive
   notes". A read that fails draws nothing and is not asked again.
-- **Integration status:** VERIFIED on a build of this checkout against the live relay (below). STAGED for the public page.
+- **Integration status:** VERIFIED on a build of this checkout against the live relay (below) and, since the push, on the
+  public page ("After the push").
 - **Known mismatches:** none.
 
 ## Verified here
@@ -101,14 +106,17 @@ Each line names the command and where its output is. Times are UTC, 2026-12-31.
 
 ## Not verified
 
-- **The public page.** Nothing is pushed, so the deployed page still asks for no soccer match.
+- **The public page** was not verified when this was written: nothing was pushed, and the deployed page asked for no soccer
+  match. Read since: "After the push".
 - **This build in a browser against the live relay.** Not verified when the change was committed (`586e635`): the read then
   was of a build of the working tree. Read since on a build of that commit, under "Read on a build of commit `586e635`" below.
 - **"Level finish" as served.** The deployed relay still calls a level score "Routine hold": of the 54 level soccer scores in the
   probe's reads, 52 came back "Routine hold" and 2 "Quiet crack". The page prints the relay's label, so it prints "Level finish"
   only once the relay's own local commit is deployed. What holds the new key here is a suite row and a page check on a fixture.
+  The relay's commit was deployed at 17:05 UTC, and the public page prints "Level finish" for the match read: "After the push".
 - **Other browsers.** Chromium only.
-- **The 1380 carried mutation verdicts.** `mutation-run.yml` repeats the table on a runner; that needs a push.
+- **The 1380 carried mutation verdicts.** `mutation-run.yml` repeats the table on a runner. The push has happened; the run has
+  not been dispatched, and a dispatch needs the owner's yes.
 - **Phone widths for the new block.** Read once at 390 and 320 px on a build of the working tree (ten opens: no sideways scroll,
   the block drawn, no page error). No committed check opens a soccer Dossier at those widths.
 
@@ -136,18 +144,20 @@ Each line names the command and where its output is. Times are UTC, 2026-12-31.
   browser, one read of each. During the two reads this sandbox's network refused one connection to statsapi.mlb.com (the
   proxy's own report); neither probe reads that host.
 
-## STAGED (Rule 74)
+## STAGED (Rule 74): unblocked and read, 2026-12-31
 
-- **What:** the soccer ask on the public page.
-- **Blocked by:** not pushed. A push needs the owner's yes.
-- **Unblocked when:** this repository's commits are on `main` and `deploy.yml` has published them.
-- **Verify then:** `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node outbox/player-notes-deployed-probe-2026-12-31.mjs after-push`
-  prints `RESULT: PASS` and its manifest's `deployedVersion` is the pushed commit; and
+- **What was staged:** the soccer ask on the public page.
+- **What blocked it:** the commits were not pushed. **What unblocked it:** the push of 17:12 UTC and the deploy after it.
+- **The two commands, run after the deploy: both pass.**
+  `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node outbox/player-notes-deployed-probe-2026-12-31.mjs after-push`
+  printed `RESULT: PASS`, and its manifest's `deployedVersion` is the pushed commit;
   `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node outbox/soccer-archive-brief-refused-read-2026-12-31.mjs after-push`
-  prints `RESULT: PASS`.
-- **Order.** The page change works against the relay as deployed today: every figure above was read from it. If the relay's two
-  local commits (the level-finish label, and the quoted sentence that stopped at an initial) are pushed and deployed first, no
-  drawn match goes public under "Routine hold" and no quote is shown cut at an initial.
+  printed `RESULT: PASS`. Their manifests and what they hold are under "After the push".
+- **Order.** The page change worked against the relay as deployed before its own change: every figure above was read from it.
+  The relay's two commits (the level-finish label, and the quoted sentence that stopped at an initial) were pushed and deployed
+  first, at 17:05 UTC, and this repository was pushed after the relay served the label. So no drawn match went public under
+  "Routine hold" and no quote was shown cut at an initial. What the quote change did to the briefs is in "Observed, not acted
+  on" below: it removed the cut quotes, and for 7 of the 12 briefs it left no quoted line at all.
 
 ## Observed, not acted on
 
@@ -165,8 +175,12 @@ Each line names the command and where its output is. Times are UTC, 2026-12-31.
 - **A quoted sentence cut at an initial.** The brief quotes FIELD's write-up of a side's previous match, and the relay stopped
   that quote at a player's initial (`FIELD noted: "R."`). It shows on 12 of the 279 briefs with a quoted line on these 11 dates
   (10 soccer; and 2 NFL ones, which the relay already serves to the public page's NFL ask). Fixed in field-relay-nba as its own
-  local commit, which the owner did not ask for and can decline: its record is `outbox/cc-session-2026-12-31-quote-initial.md`
-  there.
+  commit, which the owner did not ask for and can decline: its record is `outbox/cc-session-2026-12-31-quote-initial.md`
+  there. **Measured after its deploy (17:05 UTC), on the same briefs:** none of the 12 prints a cut quote; 5 print the whole
+  sentence; 7 print no quoted line, because the whole sentence takes the brief past the relay's limit of 3 numerals and the
+  clause is left out. This page prints the brief's clauses and nothing else of the quote, so for those 7 matches a reader sees
+  no earlier-outing line. The limit was already leaving that line out of 74 of the 279 briefs. None of the 12 was opened on
+  the public page; the figures are the relay's (`outbox/gio-journalism-deploy-diff-2026-12-31.out` there).
 - **The relay's database refused reads while two probes ran together.** At 14:44 the first final run of the ask probe got 500
   `D1_ERROR: D1 DB is overloaded. Too many resources consumed within a 10 second window.` on 45 of its 100 asks
   (`.overloaded-1444Z.out`). Cause: it ran beside a second probe of mine reading the same route from the relay checkout, four
@@ -177,3 +191,39 @@ Each line names the command and where its output is. Times are UTC, 2026-12-31.
   stop, question mark or exclamation mark. Its two uses are inside `compose`, and nothing in this repository calls `compose`
   (`grep -n "compose" src/*.fs` finds its definition and an unrelated comment in `src/Desk.fs`; the laboratory's suite calls
   it). The page shows the relay's text. Not changed.
+
+## After the push (2026-12-31)
+
+Times are UTC.
+
+- **The yes.** A status note gave the owner the number of local commits waiting in each repository ("relay 4, laboratory 2,
+  field-tonight 2, app 1"), and the owner answered "Yes, push all four once the run passes". The app, the relay and the
+  laboratory were pushed at 16:24. This repository was held until the relay served the new label (17:05 deploy, read at 17:08)
+  and pushed at 17:12:35: `dd8db36..bc2a2f0` on `main`, nothing behind.
+- **The runs.** `verify` run `53006174909`: success, 26 of 26 steps, 17:12:38 to 17:20:54. `deploy` run `53007394411`: success,
+  17:20:55 to 17:22:31. The deployed page's `version.txt` then read `bc2a2f00ceb3b6cc12926a7f06d12b1411be7165`, the pushed commit.
+- **A soccer match with notes, on the public page** (17:23:10). `RESULT: PASS`; manifest
+  `outbox/player-notes-deployed-probe-2026-12-31.after-push.json`, picture
+  `outbox/player-notes-deployed-probe-2026-12-31.after-push.png`. For Man City v Chelsea of 2026-12-12 the page asked the relay
+  once (`/v2/gio/journalism?sport=EPL&date=2026-12-12&event=401878742`, answered 200) and drew "Archive brief" with the kicker
+  "Level finish · 206 archived EPL games (2026-05-09 to 2026-12-30)" and "Player archive notes", "2 players" (C. Palmer and M.
+  Rogers), shown as the relay holds them; the receipt opened on a click; no page error. The control, an NBA game of 2026-12-26
+  (Trail Blazers @ Wizards), drew its brief with the kicker "Routine hold · 250 archived NBA games (2026-11-22 to 2026-12-30)"
+  and no notes block.
+- **A refused match, on the public page** (17:23:25). `RESULT: PASS (the refused match was asked for once, answered 404, and
+  drew no block and no error)`; manifest `outbox/soccer-archive-brief-refused-read-2026-12-31.after-push.json`. Netherlands v
+  Sweden of 2026-06-20 was asked for once (`sport=FIFA%20World%20Cup`, event 760447), answered 404, drew no block and raised no
+  page error; the control match drew its block.
+- **What the picture shows for the drawn match.** The score 3-3 under the kicker "Level finish", the lead "Man City and Chelsea
+  finished level without an archived outlier to separate them.", a whole quoted line from Man City's previous match (it ends
+  "... to force a 1-1 draw between Brentford and Manchester City."), and the notes block.
+- **In the picture, a stored text, and not this change's.** The stored recap above the brief reads "Cole Palmer, Colwill, and
+  Iliman Ndiaye scored for Chelsea this season; Erling Haaland, Ndiaye, and Morgan Rogers netted for City this season." ESPN's
+  summary of event 401878742, read once at 17:35, has Ndiaye scoring for Manchester City (62') and Rogers for Chelsea (74'),
+  with Colwill's own goal (84') as City's third. The recap puts Ndiaye on both sides and Rogers on the wrong one, and says "this
+  season" of one match's scorers. The player notes on the same page file Rogers and Palmer under Chelsea, which agrees with
+  ESPN. Correcting a stored write-up is a write to the archive, which is the owner's decision; nothing was changed.
+- **Coverage.** One soccer match with notes, one refused match, one control game of another sport; one viewport (1000 px), one
+  browser (Chromium), one read of each. No match whose quoted line the relay now leaves out was opened.
+- **Still not verified:** other browsers; phone widths on the public page; the 1380 carried mutation verdicts on a runner.
+
