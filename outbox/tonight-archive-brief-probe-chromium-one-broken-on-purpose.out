@@ -1,0 +1,48 @@
+=== PROBE_BREAK=cut
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line CUT (2 characters) · the quoted line stops at a lone capital, or is empty
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 0 print a whole quoted line, 1 a cut one, 0 none (0 with no block to read); the page scrolls sideways in 0
+BREAK cut: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=drop
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 1 of 2 sentences drawn, quoted line none · the sentences drawn are not the sentences served
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 0 print a whole quoted line, 0 a cut one, 1 none (0 with no block to read); the page scrolls sideways in 0
+BREAK drop: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=refuse
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 503, 0 of 0 sentences drawn, quoted line not read · the relay answered 503
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 0 print a whole quoted line, 0 a cut one, 0 none (1 with no block to read); the page scrolls sideways in 0
+BREAK refuse: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=twice
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 2, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters) · the page asked for the brief 2 times
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 1 print a whole quoted line, 0 a cut one, 0 none (0 with no block to read); the page scrolls sideways in 0
+BREAK twice: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=overflow
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters) · the block runs off the side of the screen; the receipt runs off the side of the screen
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 1 print a whole quoted line, 0 a cut one, 0 none (0 with no block to read); the page scrolls sideways in 0
+BREAK overflow: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=nowrap
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters) · the block runs off the side of the screen; a sentence runs out of the block; the receipt runs off the side of the screen
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 1 print a whole quoted line, 0 a cut one, 0 none (0 with no block to read); the page scrolls sideways in 0
+BREAK nowrap: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=cover
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters) · the first sentence is covered or off screen; a tap opened no receipt
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 1 print a whole quoted line, 0 a cut one, 0 none (0 with no block to read); the page scrolls sideways in 0
+BREAK cover: CAUGHT, for its own reason
+exit 0
+=== PROBE_BREAK=throw
+  FAIL     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters) · 1 page error(s)
+FAIL · checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  0 passed, 1 failed, 0 not read; 1 print a whole quoted line, 0 a cut one, 0 none (0 with no block to read); the page scrolls sideways in 0
+BREAK throw: CAUGHT, for its own reason
+exit 0

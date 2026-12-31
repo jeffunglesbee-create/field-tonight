@@ -1,0 +1,79 @@
+{
+ "generated_at": "2026-12-31T19:20:48.311Z",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "deployed_version": "3be8d008d530c19cc0edc067ac2b223e377d461f",
+ "browser": "chromium",
+ "browser_version": "158.0.8127.88",
+ "broken_on_purpose": "cover",
+ "coverage": "checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88",
+ "verdict": "FAIL",
+ "break": {
+  "kind": "cover",
+  "applied": true,
+  "mustFailBecause": "the first sentence is covered or off screen",
+  "caught": true,
+  "said": "CAUGHT, for its own reason"
+ },
+ "counts": {
+  "passed": 0,
+  "failed": 1,
+  "notRead": 0,
+  "printAWholeQuotedLine": 1,
+  "printACutQuotedLine": 0,
+  "printNoQuotedLine": 0,
+  "quotedLineNotRead": 0,
+  "pageScrollsSideways": 0
+ },
+ "observations": [
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 136,
+    "start": "Toulouse secured a 3-2 victory over Rennes at Stadium Munici",
+    "end": "as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": false
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": false,
+   "receiptInsideScreen": false,
+   "pageErrors": [],
+   "screenshot": null,
+   "breakApplied": true,
+   "verdict": "FAIL",
+   "why": [
+    "the first sentence is covered or off screen",
+    "a tap opened no receipt"
+   ]
+  }
+ ]
+}

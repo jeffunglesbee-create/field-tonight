@@ -1,0 +1,19 @@
+CAUGHT     judge ignores a cut quote: FAIL a quote that stops at a lone capital: got PASS, want FAIL
+CAUGHT     judge ignores drawn-versus-served: FAIL a sentence served and not drawn: got PASS, want FAIL
+CAUGHT     judge ignores how many times the page asked: FAIL the page asked twice: got PASS, want FAIL
+CAUGHT     judge ignores the layout: FAIL the block runs off the screen: got PASS, want FAIL
+CAUGHT     judge ignores the receipt: FAIL a tap opens no receipt: got PASS, want FAIL
+CAUGHT     judge ignores page errors: FAIL a page error beside a good block: got PASS, want FAIL
+CAUGHT     a lettered name counts as a cut: FAIL a lettered name is not a cut: got true, want false
+CAUGHT     nothing counts as a cut: FAIL a quote that stops at a lone capital: got PASS, want FAIL
+CAUGHT     same order is not required: FAIL the sentences in another order: got PASS, want FAIL
+CAUGHT     an unread page counts as read: FAIL a page that did not load: got PASS, want NOT-READ
+CAUGHT     NOT-READ hides nothing but passes: FAIL a page that did not load: got PASS, want NOT-READ
+CAUGHT     no game named passes: FAIL no game named is never a pass: got PASS, want NOT-READ
+CAUGHT     a break counts as caught when not applied: FAIL a break that was not applied: got "CAUGHT, for its own reason", want "NOT APPLIED"
+CAUGHT     a break counts as caught for any reason: FAIL a break that failed for another reason: got "CAUGHT, for its own reason", want "FAILED FOR ANOTHER REASON (1 page error(s))"
+CAUGHT     a break reason drifts from the reading wording: FAIL: the break "twice" is not caught for its own reason: FAILED FOR ANOTHER REASON (the page asked for the brief 2 times)
+CAUGHT     a break kind has no self-test case: FAIL: the break "other" has no self-test case
+CAUGHT     a bad game string is accepted: FAIL: 5 of 6 bad inputs were refused
+CAUGHT     an unknown screen size is accepted: FAIL: 5 of 6 bad inputs were refused
+18 of 18 mutants caught (each anchor unique and applied)

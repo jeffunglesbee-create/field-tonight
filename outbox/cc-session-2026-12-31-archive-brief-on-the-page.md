@@ -1,0 +1,134 @@
+# The archive brief on the deployed page: the 12 quote briefs, phone sizes, and a probe that can run in other browsers (2026-12-31)
+
+HEAD before this work: `3be8d00`. One commit: a new probe (`scripts/tonight-archive-brief-probe.mjs`), a dispatch-only workflow that
+runs it in WebKit and Firefox on a runner (`.github/workflows/tonight-archive-brief-probe.yml`), and the Chromium readings made in
+this session. No page code changed: nothing under `src/` or `site/` is touched.
+
+## Who asked for what
+
+The session's report of 18:31 UTC listed three things as not verified: the full mutation tables on runners, that none of the 12
+quote briefs had been opened on the page, and that other browsers and phone widths had not been checked on the public page. The
+owner answered "Yes", and then "To all, for all". Reading those two answers as yes to each open item of that report, a runner
+workflow for the other browsers included, is the session's reading and not the owner's words. The mutation tables are a separate
+record (runs `53019065546` here and `53019068291` in the laboratory, both dispatched 18:42 UTC).
+
+"The 12 quote briefs" are the 12 finished games whose archive brief printed a quoted line cut at an initial before the relay's
+deploy of 2026-12-31 (relay commit `d187608d8`). The relay's own reading after that deploy is its
+`outbox/gio-journalism-packet-twelve-2026-12-31.out`: 5 briefs print a quoted line in their own text, 7 print none.
+
+## What the probe does
+
+It opens each named game on the DEPLOYED page by its own link (`/?date=<day>&game=<id>`), one page load at a time. Each load is one
+read of the relay's slate and one `GET /v2/gio/journalism`. The probe keeps the answer the page itself received and compares what
+the page drew with it.
+
+A load is PASS only when all of these hold:
+
+1. the page asked for the brief exactly once and was answered 200;
+2. the block is drawn and its sentences are the served sentences, in the served order;
+3. no quoted line stops at a lone capital ("R.") or is empty;
+4. the block sits inside the screen, no sentence runs out of the block, and the first sentence is not covered;
+5. a tap (touch sizes) or a click on the first sentence opens a receipt that sits inside the screen;
+6. the page raised no error.
+
+FAIL is any of those false. NOT-READ is a page that did not load or a brief request with no answer seen. The run exits 0 only for
+PASS, and every printed result and committed record states its coverage: how many page loads, which games, which sizes, which browser.
+
+## What was read here (Chromium 158.0.8127.88, in the session's container, against the public page)
+
+**The 12 briefs at 1000x1400 and at 390x844 (a phone's size, with touch): 24 of 24 page loads PASS**, 19:14:45 to 19:17:29 UTC.
+Record `outbox/tonight-archive-brief-probe-chromium-twelve.json`, output beside it.
+
+| Day | Game (home score first) | Label on the page | Quoted line | Sentences |
+|---|---|---|---|---|
+| 2026-12-06 | Rennes 4, Brest 3 | Quiet crack | whole, 136 characters | 2 |
+| 2026-12-12 | Le Havre AC 2, Le Mans 0 | Routine hold | whole, 116 characters | 2 |
+| 2026-09-19 | D.C. United 1, Charlotte 2 | Routine hold | whole, 96 characters | 3 |
+| 2026-12-06 | Falcons 12, Lions 20 | Routine hold | whole, 86 characters | 3 |
+| 2026-12-06 | Vikings 30, Panthers 17 | Routine hold | whole, 86 characters | 2 |
+| 2026-12-12 | Stoke 1, West Brom 0 | Routine hold | none | 2 |
+| 2026-12-12 | Preston 1, Boro 3 | Routine hold | none | 1 |
+| 2026-12-12 | Portsmouth 0, Birmingham 1 | Routine hold | none | 1 |
+| 2026-12-12 | Notts County 1, Plymouth 0 | Routine hold | none | 1 |
+| 2026-12-12 | Burton Albion 2, Reading 5 | Routine hold | none | 1 |
+| 2026-12-12 | PSG 2, Paris FC 0 | Routine hold | none | 1 |
+| 2026-12-12 | Lecce 0, Sassuolo 1 | Routine hold | none | 1 |
+
+5 games print a whole quoted line, 7 print none, 0 print a cut one: the same split the relay's reading gave. At the phone size the
+block runs from 14 to 376 of 390 pixels in all 12, and the page scrolls sideways in none.
+
+**A 4-game sample (Rennes v Brest, Falcons v Lions, Stoke v West Brom, Lecce v Sassuolo) at 360x740, 820x1180 and 1440x1000:
+12 of 12 page loads PASS**, to 19:19:20 UTC. Record `outbox/tonight-archive-brief-probe-chromium-four-other-sizes.json`. This is a
+sample: the other 8 games were not opened at these three sizes.
+
+One picture is kept per screen size (the first game with a whole quoted line): five PNG files, 1.4 MB in all with the records.
+
+**The deployed version changed during the reading.** The first record names `bc2a2f0`, the second `3be8d00`. The hourly deploy
+run `53019253076` had waited in the queue since 18:43 UTC behind the mutation run's jobs and finished at 19:17:58 UTC. The two
+commits differ only under `outbox/` and `docs/` (`git diff --stat bc2a2f0 3be8d00` is empty outside them), so both readings are of
+the same page code.
+
+## Broken on purpose (Rule 90)
+
+Eight breaks, each on Rennes v Brest at the phone size, 19:19:20 to 19:20:58 UTC. A break run exits 0 only when the break was
+applied, the reading was FAIL, and the reading named that break's own reason. **8 of 8 were caught for their own reason**
+(`outbox/tonight-archive-brief-probe-chromium-one-broken-on-purpose.out`, one record each):
+
+| Break | What is done | The reason the run must give |
+|---|---|---|
+| cut | the page's brief request is answered with the quote cut to "R." | the quoted line stops at a lone capital, or is empty |
+| drop | it is answered with the last sentence removed; the page is compared with the unaltered answer | the sentences drawn are not the sentences served |
+| refuse | it is answered 503, and the relay is not asked | the relay answered 503 |
+| twice | the brief is asked for a second time from the page | the page asked for the brief 2 times |
+| overflow | the drawn block is made 2000 px wide | the block runs off the side of the screen |
+| nowrap | the sentences are stopped from wrapping | a sentence runs out of the block |
+| cover | a sheet is laid over the whole screen | the first sentence is covered or off screen |
+| throw | the page raises an error | 1 page error(s) |
+
+The probe's own logic: `--self-test` passes (19 verdict cases, 15 facts, 8 breaks each caught for its own reason, 4 break outcomes,
+6 refused inputs), and 18 mutants of that logic are each caught by it, each anchor asserted unique and applied
+(`outbox/tonight-archive-brief-probe-self-test-mutants-2026-12-31.py`, output beside it: 18 of 18).
+
+## Errors made while building it, with cause and fix
+
+1. The first version printed "whole" beside a quote it had just failed as cut. Cause: it counted any printed quote as a whole one.
+   Fix: one definition (`quoteState`: none, whole or cut) used by the verdict, the reasons, the printed line and the counts.
+2. The first version called a break caught whenever the run failed. Cause: it read only the exit status, so a failure for an
+   unrelated reason would have looked like proof. Fix: the table of reasons above; a break that was not applied prints NOT APPLIED
+   and exits 1 (seen with the cut break on Lecce v Sassuolo, which has no quoted line to cut).
+3. The first version kept two pictures per size and one per break, about 4.1 MB for Chromium alone. Fix: one picture per size,
+   none for a break.
+
+The matrix was run three times before the final run as the script changed; every load passed each time. Only the final run's
+records are committed, so the committed records come from the committed script. In all, about 175 loads of the public page were
+made from this container, one at a time.
+
+## What this does not prove
+
+1. That a brief's statements are right. The probe compares the page with what the relay served, and nothing with the game.
+2. Any browser but Chromium. Firefox and WebKit were not run: this container has Chromium only.
+3. A real iPhone or iPad. A phone or tablet size here is an emulated screen (width, touch, pixel density) on a Linux machine.
+4. The 8 games outside the sample at 360, 820 and 1440 pixels, or any game outside the 12.
+5. The page's request to `statsapi.mlb.com` on a slate with baseball games (2026-09-19): the session's proxy refused that host. It
+   raised no page error and no verdict reads it.
+
+## Staged: WebKit and Firefox on a runner (Rule 74)
+
+- **What is staged:** the same probe in WebKit (the engine Safari uses) at phone and tablet sizes for the 12 briefs and at three
+  more sizes for the 4-game sample, in Firefox at 1000 px for the 12 and at phone and tablet sizes for the sample, and the eight
+  breaks in each browser.
+- **What blocks it:** the workflow must be on `main` before it can be dispatched, and this container cannot run those browsers.
+- **What unblocks it:** this commit pushed, then one dispatch of `tonight-archive-brief-probe`.
+- **How to read it:** the run commits `outbox/tonight-archive-brief-probe-webkit-twelve.json`, `-webkit-four-other-sizes.json`,
+  `-firefox-twelve.json` and `-firefox-four-touch-sizes.json`. Each must say `"verdict": "PASS"`; the job fails if any does not,
+  and the eight breaks in each browser must each print CAUGHT. `node -e 'for (const n of ["webkit-twelve","webkit-four-other-sizes","firefox-twelve","firefox-four-touch-sizes"]) { const r = JSON.parse(require("fs").readFileSync("outbox/tonight-archive-brief-probe-" + n + ".json", "utf8")); console.assert(r.verdict === "PASS", n, r.verdict, r.coverage) }'`
+
+The probe is not in the confidence gate or the mutation table, like the other deployed-page probes
+(`scripts/tonight-dossier-gio-probe.mjs`): its self-test runs in its own workflow.
+
+## The gate
+
+`PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, with this commit's files staged, 19:25:24 to
+19:34:30 UTC: **15 of 15 rows PASS** (mode full, HEAD `3be8d00`, the uncommitted changes scored). The session doc gained this
+section after the run; nothing else changed between the run and the commit. The gate does not run the new probe: its readings
+are the records above.

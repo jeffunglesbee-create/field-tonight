@@ -1,0 +1,60 @@
+{
+ "generated_at": "2026-12-31T19:20:04.148Z",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "deployed_version": "3be8d008d530c19cc0edc067ac2b223e377d461f",
+ "browser": "chromium",
+ "browser_version": "158.0.8127.88",
+ "broken_on_purpose": "refuse",
+ "coverage": "checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in chromium 158.0.8127.88",
+ "verdict": "FAIL",
+ "break": {
+  "kind": "refuse",
+  "applied": true,
+  "mustFailBecause": "the relay answered 503",
+  "caught": true,
+  "said": "CAUGHT, for its own reason"
+ },
+ "counts": {
+  "passed": 0,
+  "failed": 1,
+  "notRead": 0,
+  "printAWholeQuotedLine": 0,
+  "printACutQuotedLine": 0,
+  "printNoQuotedLine": 0,
+  "quotedLineNotRead": 1,
+  "pageScrollsSideways": 0
+ },
+ "observations": [
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 503,
+   "servedClauses": [],
+   "servedQuotedLine": null,
+   "dossierOpen": true,
+   "blockPresent": false,
+   "kicker": null,
+   "pageClauses": [],
+   "pageQuotedLine": null,
+   "quotedWords": null,
+   "layout": null,
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": false,
+   "receiptInsideScreen": false,
+   "pageErrors": [],
+   "screenshot": null,
+   "breakApplied": true,
+   "verdict": "FAIL",
+   "why": [
+    "the relay answered 503"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+# The DEPLOYED page's Dossier "Archive brief" block in WebKit (the engine Safari uses) and in Firefox, on a runner (scripts/tonight-archive-brief-probe.mjs).
+# A Claude Code cloud container has Chromium only; the Chromium readings of 2026-12-31 were made there and sit in outbox/ beside this run's.
+# One job, one page load at a time: each load reads the relay's slate and one GET /v2/gio/journalism.
+# Output: outbox/tonight-archive-brief-probe-webkit-*.json, -firefox-*.json and their screenshots. Dispatch only, no schedule (a monitor is a recurring Actions cost).
+# Owner, 2026-12-31: "Yes", then "To all, for all", answering a report that listed other browsers and phone widths as not verified. Reading that as covering this
+# runner is the session's (outbox/cc-session-2026-12-31-archive-brief-on-the-page.md). outbox/** is in verify's paths-ignore, so the record's commit costs no verify run.
+name: tonight-archive-brief-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'date|gameId pairs, comma separated (empty: the 12 briefs of 2026-12-31, and a 4-game sample of them where a step reads a sample)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tonight-archive-brief-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SAMPLE: '2026-12-06|Ligue 1_2026-12-06_e401876380,2026-12-06|NFL_2026-12-06_e401873098,2026-12-12|EFL Championship_2026-12-12_e401880091,2026-12-12|Serie A_2026-12-12_e401874982'
+      ONE: '2026-12-06|Ligue 1_2026-12-06_e401876380'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install WebKit and Firefox
+        timeout-minutes: 10
+        run: npx playwright install --with-deps webkit firefox
+      - name: The probe's own logic, before it measures anything
+        run: node scripts/tonight-archive-brief-probe.mjs --self-test
+      # Each break exits 0 only when it was applied and the reading failed for the break's own reason, so this step fails if a browser cannot see one of them.
+      - name: Broken on purpose, eight ways, in each browser
+        run: |
+          for B in webkit firefox; do
+            for K in cut drop refuse twice overflow nowrap cover throw; do
+              PROBE_BROWSER=$B PROBE_GAMES="$ONE" PROBE_VIEWS=phone PROBE_LABEL=$B-one PROBE_BREAK=$K node scripts/tonight-archive-brief-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+              test "${PIPESTATUS[0]}" = 0
+              sleep 2
+            done
+          done
+      - name: WebKit, phone and tablet sizes (the 12 briefs)
+        id: webkit_touch
+        continue-on-error: true
+        env:
+          PROBE_BROWSER: webkit
+          PROBE_VIEWS: phone,tablet
+          PROBE_LABEL: webkit-twelve
+          PROBE_GAMES: ${{ inputs.games }}
+        run: node scripts/tonight-archive-brief-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: WebKit, small phone, desktop and wide sizes (a 4-game sample)
+        id: webkit_other
+        continue-on-error: true
+        env:
+          PROBE_BROWSER: webkit
+          PROBE_VIEWS: small-phone,desktop,wide
+          PROBE_LABEL: webkit-four-other-sizes
+          PROBE_GAMES: ${{ inputs.games || env.SAMPLE }}
+        run: node scripts/tonight-archive-brief-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Firefox, desktop size (the 12 briefs)
+        id: firefox_desktop
+        continue-on-error: true
+        env:
+          PROBE_BROWSER: firefox
+          PROBE_VIEWS: desktop
+          PROBE_LABEL: firefox-twelve
+          PROBE_GAMES: ${{ inputs.games }}
+        run: node scripts/tonight-archive-brief-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Firefox, phone and tablet sizes (a 4-game sample)
+        id: firefox_touch
+        continue-on-error: true
+        env:
+          PROBE_BROWSER: firefox
+          PROBE_VIEWS: phone,tablet
+          PROBE_LABEL: firefox-four-touch-sizes
+          PROBE_GAMES: ${{ inputs.games || env.SAMPLE }}
+        run: node scripts/tonight-archive-brief-probe.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Commit
+        if: always()
+        run: |
+          bash scripts/commit-record.sh "probe: the deployed Dossier archive brief in WebKit and Firefox" "" "outbox/tonight-archive-brief-probe-webkit-twelve.json" "outbox/tonight-archive-brief-probe-webkit-*" "outbox/tonight-archive-brief-probe-firefox-*"
+      - name: The readings decide the job
+        if: steps.webkit_touch.outcome != 'success' || steps.webkit_other.outcome != 'success' || steps.firefox_desktop.outcome != 'success' || steps.firefox_touch.outcome != 'success'
+        run: |
+          echo "tonight-archive-brief-probe did not PASS everywhere: webkit phone+tablet ${{ steps.webkit_touch.outcome }}, webkit other sizes ${{ steps.webkit_other.outcome }}, firefox desktop ${{ steps.firefox_desktop.outcome }}, firefox phone+tablet ${{ steps.firefox_touch.outcome }}. See the step summary and the manifests."
+          exit 1

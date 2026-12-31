@@ -1,0 +1,26 @@
+  PASS     desktop     EFL Championship_2026-12-12_e401880091: asked 1, 200, 2 of 2 sentences drawn, quoted line none
+  PASS     desktop     EFL Championship_2026-12-12_e401880094: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     desktop     EFL Championship_2026-12-12_e401880095: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     desktop     EFL League One_2026-12-12_e401880065: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     desktop     EFL League One_2026-12-12_e401880705: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     desktop     Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters)
+  PASS     desktop     Ligue 1_2026-12-12_e401876370: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     desktop     Ligue 1_2026-12-12_e401876373: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (116 characters)
+  PASS     desktop     MLS_2026-09-19_e761819: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (96 characters)
+  PASS     desktop     NFL_2026-12-06_e401873098: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     desktop     NFL_2026-12-06_e401873106: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     desktop     Serie A_2026-12-12_e401874982: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     phone       EFL Championship_2026-12-12_e401880091: asked 1, 200, 2 of 2 sentences drawn, quoted line none
+  PASS     phone       EFL Championship_2026-12-12_e401880094: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     phone       EFL Championship_2026-12-12_e401880095: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     phone       EFL League One_2026-12-12_e401880065: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     phone       EFL League One_2026-12-12_e401880705: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     phone       Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters)
+  PASS     phone       Ligue 1_2026-12-12_e401876370: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     phone       Ligue 1_2026-12-12_e401876373: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (116 characters)
+  PASS     phone       MLS_2026-09-19_e761819: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (96 characters)
+  PASS     phone       NFL_2026-12-06_e401873098: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     phone       NFL_2026-12-06_e401873106: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     phone       Serie A_2026-12-12_e401874982: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+PASS · checked 24 page loads: 12 game(s) at 2 screen size(s) (desktop 1000x1400, phone 390x844) in chromium 158.0.8127.88 · deployed bc2a2f00ceb3b6cc12926a7f06d12b1411be7165
+  24 passed, 0 failed, 0 not read; 10 print a whole quoted line, 0 a cut one, 14 none (0 with no block to read); the page scrolls sideways in 0

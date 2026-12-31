@@ -1,0 +1,14 @@
+  PASS     small-phone Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters)
+  PASS     small-phone NFL_2026-12-06_e401873098: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     small-phone EFL Championship_2026-12-12_e401880091: asked 1, 200, 2 of 2 sentences drawn, quoted line none
+  PASS     small-phone Serie A_2026-12-12_e401874982: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     tablet      Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters)
+  PASS     tablet      NFL_2026-12-06_e401873098: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     tablet      EFL Championship_2026-12-12_e401880091: asked 1, 200, 2 of 2 sentences drawn, quoted line none
+  PASS     tablet      Serie A_2026-12-12_e401874982: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+  PASS     wide        Ligue 1_2026-12-06_e401876380: asked 1, 200, 2 of 2 sentences drawn, quoted line WHOLE (136 characters)
+  PASS     wide        NFL_2026-12-06_e401873098: asked 1, 200, 3 of 3 sentences drawn, quoted line WHOLE (86 characters)
+  PASS     wide        EFL Championship_2026-12-12_e401880091: asked 1, 200, 2 of 2 sentences drawn, quoted line none
+  PASS     wide        Serie A_2026-12-12_e401874982: asked 1, 200, 1 of 1 sentences drawn, quoted line none
+PASS · checked 12 page loads: 4 game(s) at 3 screen size(s) (small-phone 360x740, tablet 820x1180, wide 1440x1000) in chromium 158.0.8127.88 · deployed 3be8d008d530c19cc0edc067ac2b223e377d461f
+  12 passed, 0 failed, 0 not read; 6 print a whole quoted line, 0 a cut one, 6 none (0 with no block to read); the page scrolls sideways in 0
