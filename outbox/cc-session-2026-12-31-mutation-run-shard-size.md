@@ -88,6 +88,28 @@ the file again and compared it with `586e635`'s byte for byte (`cmp`, no differe
   `node -e 'const r=JSON.parse(require("fs").readFileSync("outbox/mutation-latest.json","utf8")); console.assert(r.ok===true && r.shards===35 && r.coverage==="checked 1395 of 1395 mutations in the table", r.ok, r.shards, r.coverage)'`
   prints nothing.
 
+**Resolved 2026-12-31 by run `53042842974`, below.**
+
+## The proof: run 53042842974 (on `6b4b0d9`)
+
+Dispatched after the push. First job started 21:41:44Z, last ended 23:09:54Z: 88 minutes. 37 of 37 jobs ended in success: the
+plan, the 35 shards and the merge.
+
+| what | read |
+|---|---|
+| slowest shard | 48.3 minutes (shard 7 of 35), 11.7 inside the 60-minute limit |
+| median and fastest shard | 37.5 and 27.4 minutes |
+| shards over 45 minutes | 5 of 35 |
+| shards over 60 minutes | 0 |
+| all shards added up | 1,313 runner minutes |
+| merged record | `ok` true, 35 shards, 1,395 CAUGHT, 0 missing, 0 unknown, 0 not good |
+| coverage line | "checked 1395 of 1395 mutations in the table" |
+
+The run committed the merged record itself as `abec649` (generated 23:09:49Z). On that tree the command above printed nothing
+(23:13Z, this container). Times are each job's own start and end as GitHub reports them.
+
+**Not shown:** that the next run stays inside the limit. This is one run, and five shards were within 15 minutes of it.
+
 ## Gate
 
 `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, mode full, in this container:
@@ -96,5 +118,6 @@ the file again and compared it with `586e635`'s byte for byte (`cmp`, no differe
 |---|---|---|
 | first | 21:21:04 to 21:30:19 | 14 of 15: `mutation-record` red, from the overwritten record described above |
 | second | 21:31:28 to 21:40:58 | 15 of 15 |
+| third | 23:13:24 to 23:22:13 | 15 of 15, on `abec649` with the proof section below written and not yet committed |
 
-This commit cites the second run. After it the record file was compared once more with `586e635`'s: no difference.
+The commit that changed the shard size (`6b4b0d9`) cites the second run. The commit that adds the proof section cites the third. After it the record file was compared once more with `586e635`'s: no difference.
