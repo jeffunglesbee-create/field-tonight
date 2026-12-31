@@ -56,6 +56,12 @@ const AN_INITIAL = /(?:^|[^\p{L}\p{N}_])\p{Lu}\.$/u
 const A_LETTERED_NAME = /(?:^|[^\p{L}\p{N}_])(?:Group|Serie)\s\p{Lu}\.$/u
 export const endsAtLoneCapital = (q) => AN_INITIAL.test(q) && !A_LETTERED_NAME.test(q)
 
+// The cut and drop breaks fetch the relay's answer themselves (route.fetch) in order to alter it. On the runner (run 53026402497) the copy fetched for Firefox
+// came back as a zstd frame that route.fetch had not decoded (its first bytes in the log: '(', one that is not text, '/', one that is not text; zstd's magic
+// number is 28 B5 2F FD), so reading it as JSON threw and the break crashed before breaking anything. WebKit's eight breaks had passed in the same step.
+// The copy now asks only for gzip, deflate or br. The page's own request is untouched. Not observed: the Accept-Encoding header Firefox sent.
+export const decodableEncoding = (headers) => ({ ...headers, 'accept-encoding': 'gzip, deflate, br' })
+
 export function parseGames (text) {
   return String(text ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => {
     const [date, id] = s.split('|')
@@ -175,6 +181,8 @@ function selfTest () {
     ['a passing observation has no reason', whyNot(good).length, 0],
     ['the default list is 12 games', parseGames(TWELVE).length, 12],
     ['a game id with a space in it is read whole', parseGames('2026-12-12|EFL League One_2026-12-12_e401880065')[0].event, '401880065'],
+    ['the break path never asks for zstd', decodableEncoding({ 'accept-encoding': 'gzip, deflate, br, zstd', accept: '*/*' })['accept-encoding'], 'gzip, deflate, br'],
+    ["and it keeps the request's other headers", decodableEncoding({ accept: '*/*' }).accept, '*/*'],
   ]
   const off = facts.filter(([, got, want]) => got !== want)
   for (const [name, got, want] of off) console.log(`FAIL ${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`)
@@ -232,7 +240,7 @@ async function observe (browser, engine, game, viewName, shot, breakKind) {
   if (breakKind === 'twice') { let n = 0; await page.route((u) => isBrief(u), (route) => (++n === 1 ? route.continue() : route.fulfill({ status: 200, json: {} }))) }
   if (breakKind === 'cut' || breakKind === 'drop') {
     await page.route((u) => isBrief(u), async (route) => {
-      const real = await route.fetch()
+      const real = await route.fetch({ headers: decodableEncoding(route.request().headers()) })
       const body = await real.json()
       o.status = real.status()
       const altered = JSON.parse(JSON.stringify(body))

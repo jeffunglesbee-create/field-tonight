@@ -126,9 +126,50 @@ made from this container, one at a time.
 The probe is not in the confidence gate or the mutation table, like the other deployed-page probes
 (`scripts/tonight-dossier-gio-probe.mjs`): its self-test runs in its own workflow.
 
+## The first runner run failed, in the probe itself (run 53026402497)
+
+Dispatched 19:35:36 UTC on `95c9c83`. It waited about 23 minutes for a runner (the mutation run had 19 shards running at 19:50)
+and ran 19:58:22 to 20:00:53 UTC.
+
+| step | result |
+|---|---|
+| the probe's self-test | pass |
+| eight breaks in WebKit 27.2 | 8 of 8 CAUGHT, each for its own reason; the run committed the eight records (`fdb94f4`) |
+| eight breaks in Firefox | the first one (cut) crashed; the other seven did not run |
+| the four readings (WebKit 12 and 4, Firefox 12 and 4) | skipped: the job stops at its first failed step |
+
+So **no WebKit or Firefox reading of the briefs exists yet**. This run covered 8 of 16 breaks and 0 of 4 readings.
+
+- **The failure:** `SyntaxError: Unexpected token '(' ... is not valid JSON`, thrown where the cut break reads the relay's answer
+  it has just fetched, before it alters it.
+- **Cause:** the cut and drop breaks fetch the relay's answer themselves (Playwright's `route.fetch`) and hand the page an altered
+  copy. For Firefox that copy came back as a zstd frame, not decoded: the bytes the error printed are `(`, one that is not text,
+  `/`, one that is not text, and zstd's magic number is 28 B5 2F FD. In WebKit and in Chromium the same two breaks read their
+  copy (`-webkit-one-broken-cut.json`, `-webkit-one-broken-drop.json`, and the Chromium breaks above).
+- **Not observed:** the Accept-Encoding header Firefox sent, and the answer's Content-Encoding header. That Firefox offered zstd
+  is an inference from the answer.
+- **The mistake is mine:** the break path had only ever run in Chromium before the dispatch. The readings do not use that path
+  (the browser decodes the page's own request), so the crash says nothing about how the briefs read in Firefox.
+- **Fix:** the copy asks for gzip, deflate or br only (`decodableEncoding` in the probe). The page's own request is untouched.
+- **The fix, broken on purpose:** two self-test rows (17 facts, was 15). With the override removed in a copy of the script, the
+  self-test printed `FAIL the break path never asks for zstd: got "gzip, deflate, br, zstd", want "gzip, deflate, br"` and
+  exited 1.
+- **What the self-test does not cover:** that the break path uses the helper. That wiring is proven by the runner's Firefox
+  breaks, which were red without it in run 53026402497 and must be green with it.
+- **Read here with the fix:** the two breaks that use the changed path, cut and drop, at phone size in Chromium 158: both
+  CAUGHT, each for its own reason (`outbox/tonight-archive-brief-probe-chromium-fixcheck-broken-cut.json` at 20:03:50 UTC and
+  `-chromium-fixcheck-broken-drop.json` at 20:06:43 UTC). That is 2 of 2 changed-path breaks in the one browser this container
+  has. Firefox is proven only by the next runner run.
+- **Unblocked when (Rule 74):** this commit is on `main` and `tonight-archive-brief-probe` is dispatched again. Read it as in the
+  section above; the eight Firefox breaks must each print CAUGHT.
+
 ## The gate
 
 `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, with this commit's files staged, 19:25:24 to
 19:34:30 UTC: **15 of 15 rows PASS** (mode full, HEAD `3be8d00`, the uncommitted changes scored). The session doc gained this
 section after the run; nothing else changed between the run and the commit. The gate does not run the new probe: its readings
 are the records above.
+
+Second run, for the probe fix: the same command with the fix's four files staged, 20:07:04 to 20:16:15 UTC: **15 of 15 rows
+PASS** (mode full, HEAD `fdb94f4`, the uncommitted changes scored). This paragraph and one sentence above (what the self-test
+does not cover) were added after the run; nothing else changed between the run and the commit.
