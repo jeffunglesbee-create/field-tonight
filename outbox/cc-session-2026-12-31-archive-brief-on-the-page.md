@@ -163,6 +163,34 @@ So **no WebKit or Firefox reading of the briefs exists yet**. This run covered 8
 - **Unblocked when (Rule 74):** this commit is on `main` and `tonight-archive-brief-probe` is dispatched again. Read it as in the
   section above; the eight Firefox breaks must each print CAUGHT.
 
+## The second runner run: every reading passed (run 53031909961)
+
+Dispatched 20:17:00 UTC on `22d17bb`, ran 20:18:45 to 20:29:08 UTC, success. The run committed its records as `a5fcb42`.
+
+| record | browser | games and sizes | page loads | pass | whole quoted line | no quoted line | cut | scrolls sideways |
+|---|---|---|---|---|---|---|---|---|
+| `-webkit-twelve.json` | WebKit 27.2 | 12 games at phone 390 and tablet 820 | 24 | 24 | 10 | 14 | 0 | 0 |
+| `-webkit-four-other-sizes.json` | WebKit 27.2 | 4 games at 360, 1000 and 1440 | 12 | 12 | 6 | 6 | 0 | 0 |
+| `-firefox-twelve.json` | Firefox 159.0 | 12 games at desktop 1000 | 12 | 12 | 5 | 7 | 0 | 0 |
+| `-firefox-four-touch-sizes.json` | Firefox 159.0 | 4 games at phone 390 and tablet 820 | 8 | 8 | 4 | 4 | 0 | 0 |
+
+**56 of 56 page loads pass.** Game by game, the 12 read the same in WebKit, Firefox and Chromium: 5 print the whole quoted
+sentence and 7 print none, at every size read (0 games differ between browsers or between sizes).
+
+- **Breaks:** 16 of 16 CAUGHT, each for its own reason: 8 in WebKit and 8 in Firefox. The Firefox cut and drop are among them;
+  cut is the one that crashed before the fix, and drop uses the same path.
+- **The step named "The readings decide the job" shows as skipped.** Its condition runs it only when a reading did not pass, so
+  skipped is the passing state. The four verdicts were also read from the committed records with the command in the Staged
+  section: no assertion fired.
+- **Two page versions were read.** The page repo deployed the fix commit while the run was going (deploy run 53033134720,
+  20:26:15 to 20:27:54 UTC), so the WebKit records say `fdb94f4` and the Firefox records say `22d17bb`. Four files differ between
+  those commits: this record, the two fix-check records and the probe. None is part of the page, so both browsers read a page
+  built from the same source. The public page's `version.txt` read `22d17bb` at 20:30:05 UTC.
+- **This closes** the Staged section and item 2 of "What this does not prove".
+- **Still not proven:** Safari itself, or a real iPhone or iPad (WebKit here is the engine, on a Linux runner, at emulated
+  sizes); the 8 games outside the sample at the sizes where only the sample was read; any game outside the 12; that a brief's
+  statements are right.
+
 ## The gate
 
 `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node scripts/confidence.mjs`, with this commit's files staged, 19:25:24 to
@@ -173,3 +201,7 @@ are the records above.
 Second run, for the probe fix: the same command with the fix's four files staged, 20:07:04 to 20:16:15 UTC: **15 of 15 rows
 PASS** (mode full, HEAD `fdb94f4`, the uncommitted changes scored). This paragraph and one sentence above (what the self-test
 does not cover) were added after the run; nothing else changed between the run and the commit.
+
+Third run, for the record of the second runner run: the same command with this record staged, 20:30:51 to 20:39:43 UTC:
+**15 of 15 rows PASS** (mode full, HEAD `a5fcb42`, the uncommitted changes scored). This paragraph was added after the run;
+nothing else changed between the run and the commit.
