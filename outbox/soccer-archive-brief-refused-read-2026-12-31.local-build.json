@@ -1,0 +1,44 @@
+{
+  "site": "http://127.0.0.1:8765",
+  "deployedVersion": "586e6354208308dc6a539b4d717bb28b975f0998",
+  "readAt": "2026-12-31T15:04:54.947Z",
+  "label": "local-build",
+  "control": {
+    "date": "2026-12-12",
+    "gameId": "EPL_2026-12-12_e401878742",
+    "asked": [
+      {
+        "path": "/v2/gio/journalism?sport=EPL&date=2026-12-12&event=401878742",
+        "status": 200
+      }
+    ],
+    "dossierOpen": true,
+    "title": "Man City v Chelsea",
+    "archiveBriefPresent": true,
+    "briefKicker": "Routine hold · 206 archived EPL games (2026-05-09 to 2026-12-30)",
+    "notesBlockPresent": true,
+    "pageErrors": []
+  },
+  "refused": {
+    "date": "2026-06-20",
+    "gameId": "FIFA World Cup 2026_2026-06-20_netherlands_sweden",
+    "asked": [
+      {
+        "path": "/v2/gio/journalism?sport=FIFA%20World%20Cup&date=2026-06-20&event=760447",
+        "status": 404
+      }
+    ],
+    "dossierOpen": true,
+    "title": "Netherlands v Sweden",
+    "archiveBriefPresent": false,
+    "briefKicker": null,
+    "notesBlockPresent": false,
+    "pageErrors": []
+  },
+  "probeSeesTheBlock": true,
+  "refusedAskedOnce": true,
+  "refusedAnswered404": true,
+  "refusedDrewNoBlock": true,
+  "noPageError": true,
+  "pass": true
+}

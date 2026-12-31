@@ -1,0 +1,71 @@
+{
+  "site": "http://127.0.0.1:8765",
+  "deployedVersion": "586e6354208308dc6a539b4d717bb28b975f0998",
+  "readAt": "2026-12-31T15:04:40.443Z",
+  "label": "local-build",
+  "relay": {
+    "asked": "/v2/gio/journalism?sport=EPL&date=2026-12-12&event=401878742",
+    "status": 200,
+    "actorMemory": 2,
+    "players": [
+      "C. Palmer · Chelsea · 2026-09-18 to 2026-12-12",
+      "M. Rogers · Chelsea · 2026-09-18 to 2026-12-12"
+    ]
+  },
+  "game": {
+    "date": "2026-12-12",
+    "gameId": "EPL_2026-12-12_e401878742",
+    "relayRequests": 33,
+    "gioAsked": [
+      "/v2/gio/journalism?sport=EPL&date=2026-12-12&event=401878742"
+    ],
+    "dossierOpen": true,
+    "title": "Man City v Chelsea",
+    "archiveBriefPresent": true,
+    "briefKicker": "Routine hold · 206 archived EPL games (2026-05-09 to 2026-12-30)",
+    "notesBlockPresent": true,
+    "notesTitle": "Player archive notes",
+    "notesCount": "2 players",
+    "players": [
+      "C. Palmer · Chelsea · 2026-09-18 to 2026-12-12",
+      "M. Rogers · Chelsea · 2026-09-18 to 2026-12-12"
+    ],
+    "sentences": [
+      "C. Palmer has been sent off once in recorded EPL appearances for Chelsea since September.",
+      "Neither their minutes nor their bookings have shifted much in their last five appearances.",
+      "M. Rogers has started most of their recorded EPL appearances for Chelsea since September.",
+      "Bookings have come less often in their last five appearances."
+    ],
+    "receipt": null,
+    "receiptOpenAfterClick": true,
+    "receiptText": "Lead claim · Measuredn=11 · 2026-09-18 to 2026-12-12Measured from confirmed archived lineups and match events.C. Palmer: 11 appearances (11 starts, 0 off the bench), 2 goals, 3 booked, 1 dismissal, did not play in 0 of 11 matches (0 suspended) since 2026-09-18 (bsd · R2 bsd/*/lineups.json + incidents.json)Method: r2 archived player run (v1) · read 2026-12-27 02:30 UTCCounts matches with a confirmed team sheet and a full-time record (11 matches, 2026-09-18 to 2026-12-12).",
+    "pageErrors": []
+  },
+  "control": {
+    "date": "2026-12-26",
+    "gameId": "NBA_2026-12-26_e401910187",
+    "relayRequests": 29,
+    "gioAsked": [
+      "/v2/gio?sport=nba&date=2026-12-26&event=401910187",
+      "/v2/gio/journalism?sport=nba&date=2026-12-26&event=401910187"
+    ],
+    "dossierOpen": true,
+    "title": "Trail Blazers @ Wizards",
+    "archiveBriefPresent": true,
+    "briefKicker": "Routine hold · 250 archived NBA games (2026-11-22 to 2026-12-30)",
+    "notesBlockPresent": false,
+    "notesTitle": null,
+    "notesCount": null,
+    "players": [],
+    "sentences": [],
+    "receipt": null,
+    "receiptOpenAfterClick": false,
+    "receiptText": null,
+    "pageErrors": []
+  },
+  "probeSeesRequests": true,
+  "pageAskedForThisGame": true,
+  "notesShownAsTheRelayHoldsThem": true,
+  "pass": true,
+  "why": null
+}

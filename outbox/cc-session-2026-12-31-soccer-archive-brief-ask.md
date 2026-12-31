@@ -102,8 +102,8 @@ Each line names the command and where its output is. Times are UTC, 2026-12-31.
 ## Not verified
 
 - **The public page.** Nothing is pushed, so the deployed page still asks for no soccer match.
-- **This build in a browser against the live relay.** Read before this commit on a build of the working tree; the commit after
-  this one repeats it on a build whose `version.txt` is this commit and records it here.
+- **This build in a browser against the live relay.** Not verified when the change was committed (`586e635`): the read then
+  was of a build of the working tree. Read since on a build of that commit, under "Read on a build of commit `586e635`" below.
 - **"Level finish" as served.** The deployed relay still calls a level score "Routine hold": of the 54 level soccer scores in the
   probe's reads, 52 came back "Routine hold" and 2 "Quiet crack". The page prints the relay's label, so it prints "Level finish"
   only once the relay's own local commit is deployed. What holds the new key here is a suite row and a page check on a fixture.
@@ -111,6 +111,30 @@ Each line names the command and where its output is. Times are UTC, 2026-12-31.
 - **The 1380 carried mutation verdicts.** `mutation-run.yml` repeats the table on a runner; that needs a push.
 - **Phone widths for the new block.** Read once at 390 and 320 px on a build of the working tree (ten opens: no sideways scroll,
   the block drawn, no page error). No committed check opens a soccer Dossier at those widths.
+
+## Read on a build of commit `586e635` (recorded by the commit after it)
+
+- **The build.** `npm run build` (15:03:43 to 15:04:22): `public/version.txt` is
+  `586e6354208308dc6a539b4d717bb28b975f0998`, the commit itself. `public/` was served on 127.0.0.1:8765 by a server started and
+  stopped inside the same command, and read in Chromium against the LIVE relay.
+- **A soccer match with notes.**
+  `PROBE_SITE=http://127.0.0.1:8765 PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium node outbox/player-notes-deployed-probe-2026-12-31.mjs local-build`
+  (15:04:30 to 15:04:40): `RESULT: PASS`. Manifest `outbox/player-notes-deployed-probe-2026-12-31.local-build.json`, picture
+  `.local-build.png`. For Man City v Chelsea of 2026-12-12 the page asked
+  `/v2/gio/journalism?sport=EPL&date=2026-12-12&event=401878742` once, was answered 200, and drew "Archive brief" (kicker "Routine
+  hold · 206 archived EPL games (2026-05-09 to 2026-12-30)") and "Player archive notes", "2 players": C. Palmer and M. Rogers,
+  the two the relay holds, four sentences. A click on a sentence opened its receipt. No page error. The control game (Trail
+  Blazers @ Wizards, NBA, 2026-12-26) asked under `sport=nba` as before and drew its brief with no notes block.
+- **A refused match.** The same command with `outbox/soccer-archive-brief-refused-read-2026-12-31.mjs local-build` (15:04:40 to
+  15:04:54): `RESULT: PASS`. Manifest `outbox/soccer-archive-brief-refused-read-2026-12-31.local-build.json`. Netherlands v
+  Sweden of 2026-06-20 was asked for once (`sport=FIFA%20World%20Cup`, event 760447), answered 404, drew no block and raised no
+  page error; the control drew its block.
+- **In the picture, and not this change's.** The kicker reads "Routine hold" over a 3-3 score: that is the deployed relay's
+  label (see "Not verified"). The stored recap above the brief opens with an echoed header, "FIELD GAME BRIEF Chelsea @ Man
+  City | Full Time | NBC": a stored text, not touched here.
+- **Coverage.** One soccer match with notes, one refused match, one control game of another sport; one viewport (1000 px), one
+  browser, one read of each. During the two reads this sandbox's network refused one connection to statsapi.mlb.com (the
+  proxy's own report); neither probe reads that host.
 
 ## STAGED (Rule 74)
 
