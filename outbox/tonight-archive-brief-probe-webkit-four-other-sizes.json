@@ -1,0 +1,550 @@
+{
+ "generated_at": "2026-12-31T20:26:49.795Z",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "deployed_version": "fdb94f49f1e53fa3c4f2e04c5bdc9e5c6229928a",
+ "browser": "webkit",
+ "browser_version": "27.2",
+ "broken_on_purpose": null,
+ "coverage": "checked 12 page loads: 4 game(s) at 3 screen size(s) (small-phone 360x740, desktop 1000x1400, wide 1440x1000) in webkit 27.2",
+ "verdict": "PASS",
+ "counts": {
+  "passed": 12,
+  "failed": 0,
+  "notRead": 0,
+  "printAWholeQuotedLine": 6,
+  "printACutQuotedLine": 0,
+  "printNoQuotedLine": 6,
+  "quotedLineNotRead": 0,
+  "pageScrollsSideways": 0
+ },
+ "observations": [
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "small-phone",
+   "screen": "360x740",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 136,
+    "start": "Toulouse secured a 3-2 victory over Rennes at Stadium Munici",
+    "end": "as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   },
+   "layout": {
+    "screenWidth": 360,
+    "blockLeft": 14,
+    "blockRight": 346,
+    "widestSentenceRight": 346,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-archive-brief-probe-webkit-four-other-sizes-small-phone.png",
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873098",
+   "event": "401873098",
+   "view": "small-phone",
+   "screen": "360x740",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873098",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 360,
+    "blockLeft": 14,
+    "blockRight": 346,
+    "widestSentenceRight": 346,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880091",
+   "event": "401880091",
+   "view": "small-phone",
+   "screen": "360x740",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880091",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 360,
+    "blockLeft": 14,
+    "blockRight": 346,
+    "widestSentenceRight": 346,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Serie A_2026-12-12_e401874982",
+   "event": "401874982",
+   "view": "small-phone",
+   "screen": "360x740",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Serie%20A_2026-12-12_e401874982",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 160 archived Serie A games (2026-08-22 to 2026-12-20)",
+   "pageClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 360,
+    "blockLeft": 14,
+    "blockRight": 346,
+    "widestSentenceRight": 346,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "desktop",
+   "screen": "1000x1400",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 136,
+    "start": "Toulouse secured a 3-2 victory over Rennes at Stadium Munici",
+    "end": "as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   },
+   "layout": {
+    "screenWidth": 1000,
+    "blockLeft": 470,
+    "blockRight": 986,
+    "widestSentenceRight": 962,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-archive-brief-probe-webkit-four-other-sizes-desktop.png",
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873098",
+   "event": "401873098",
+   "view": "desktop",
+   "screen": "1000x1400",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873098",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 1000,
+    "blockLeft": 470,
+    "blockRight": 986,
+    "widestSentenceRight": 962,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880091",
+   "event": "401880091",
+   "view": "desktop",
+   "screen": "1000x1400",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880091",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 1000,
+    "blockLeft": 470,
+    "blockRight": 986,
+    "widestSentenceRight": 900,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Serie A_2026-12-12_e401874982",
+   "event": "401874982",
+   "view": "desktop",
+   "screen": "1000x1400",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Serie%20A_2026-12-12_e401874982",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 160 archived Serie A games (2026-08-22 to 2026-12-20)",
+   "pageClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 1000,
+    "blockLeft": 470,
+    "blockRight": 986,
+    "widestSentenceRight": 962,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "wide",
+   "screen": "1440x1000",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 136,
+    "start": "Toulouse secured a 3-2 victory over Rennes at Stadium Munici",
+    "end": "as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   },
+   "layout": {
+    "screenWidth": 1440,
+    "blockLeft": 910,
+    "blockRight": 1426,
+    "widestSentenceRight": 1402,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-archive-brief-probe-webkit-four-other-sizes-wide.png",
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873098",
+   "event": "401873098",
+   "view": "wide",
+   "screen": "1440x1000",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873098",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 1440,
+    "blockLeft": 910,
+    "blockRight": 1426,
+    "widestSentenceRight": 1402,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880091",
+   "event": "401880091",
+   "view": "wide",
+   "screen": "1440x1000",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880091",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 1440,
+    "blockLeft": 910,
+    "blockRight": 1426,
+    "widestSentenceRight": 1340,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Serie A_2026-12-12_e401874982",
+   "event": "401874982",
+   "view": "wide",
+   "screen": "1440x1000",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Serie%20A_2026-12-12_e401874982",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 160 archived Serie A games (2026-08-22 to 2026-12-20)",
+   "pageClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 1440,
+    "blockLeft": 910,
+    "blockRight": 1426,
+    "widestSentenceRight": 1402,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "click",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  }
+ ]
+}

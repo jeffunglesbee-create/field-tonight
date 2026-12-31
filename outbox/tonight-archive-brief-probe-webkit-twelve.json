@@ -1,0 +1,1054 @@
+{
+ "generated_at": "2026-12-31T20:25:29.114Z",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "deployed_version": "fdb94f49f1e53fa3c4f2e04c5bdc9e5c6229928a",
+ "browser": "webkit",
+ "browser_version": "27.2",
+ "broken_on_purpose": null,
+ "coverage": "checked 24 page loads: 12 game(s) at 2 screen size(s) (phone 390x844, tablet 820x1180) in webkit 27.2",
+ "verdict": "PASS",
+ "counts": {
+  "passed": 24,
+  "failed": 0,
+  "notRead": 0,
+  "printAWholeQuotedLine": 10,
+  "printACutQuotedLine": 0,
+  "printNoQuotedLine": 14,
+  "quotedLineNotRead": 0,
+  "pageScrollsSideways": 0
+ },
+ "observations": [
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880091",
+   "event": "401880091",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880091",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880094",
+   "event": "401880094",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880094",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 88 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 88 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880095",
+   "event": "401880095",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880095",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL League One_2026-12-12_e401880065",
+   "event": "401880065",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20League%20One_2026-12-12_e401880065",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Notts County took care of Plymouth without breaking from the season's ordinary pattern."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL League One games (2026-08-15 to 2026-12-29)",
+   "pageClauses": [
+    "Notts County took care of Plymouth without breaking from the season's ordinary pattern."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL League One_2026-12-12_e401880705",
+   "event": "401880705",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20League%20One_2026-12-12_e401880705",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Reading took care of Burton Albion without breaking from the season's ordinary pattern."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL League One games (2026-08-15 to 2026-12-29)",
+   "pageClauses": [
+    "Reading took care of Burton Albion without breaking from the season's ordinary pattern."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 136,
+    "start": "Toulouse secured a 3-2 victory over Rennes at Stadium Munici",
+    "end": "as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-archive-brief-probe-webkit-twelve-phone.png",
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Ligue 1_2026-12-12_e401876370",
+   "event": "401876370",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Ligue%201_2026-12-12_e401876370",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "PSG took care of Paris FC without breaking from the season's ordinary pattern."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "PSG took care of Paris FC without breaking from the season's ordinary pattern."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Ligue 1_2026-12-12_e401876373",
+   "event": "401876373",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Ligue%201_2026-12-12_e401876373",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Le Havre AC took care of Le Mans without breaking from the season's ordinary pattern.",
+    "In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: \"Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Le Havre AC took care of Le Mans without breaking from the season's ordinary pattern.",
+    "In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: \"Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 116,
+    "start": "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V",
+    "end": "as V. Sasso scored the lone goal 10 minutes into this match."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-09-19",
+   "gameId": "MLS_2026-09-19_e761819",
+   "event": "761819",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-09-19&game=MLS_2026-09-19_e761819",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Charlotte took the points even though D.C. United carried the better of the chances.",
+    "Still worth weighing: single-match finishing or goalkeeping variance.",
+    "When FIELD covered their meeting on 2026-08-22, the note was simple: \"Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived MLS games (2026-08-19 to 2026-12-18)",
+   "pageClauses": [
+    "Charlotte took the points even though D.C. United carried the better of the chances.",
+    "Still worth weighing: single-match finishing or goalkeeping variance.",
+    "When FIELD covered their meeting on 2026-08-22, the note was simple: \"Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 96,
+    "start": "Charlotte improved to 9-5-7 this season by defeating D.C. Un",
+    "end": "son by defeating D.C. United 3-1 at Bank of America Stadium."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873098",
+   "event": "401873098",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873098",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873106",
+   "event": "401873106",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873106",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "A climb in Panthers' scoring margin stalled tonight.",
+    "In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "A climb in Panthers' scoring margin stalled tonight.",
+    "In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Serie A_2026-12-12_e401874982",
+   "event": "401874982",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Serie%20A_2026-12-12_e401874982",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 160 archived Serie A games (2026-08-22 to 2026-12-20)",
+   "pageClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880091",
+   "event": "401880091",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880091",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Stoke took the points on the smaller share of the shots.",
+    "Still worth weighing: single-match finishing or goalkeeping variance."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 720,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880094",
+   "event": "401880094",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880094",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 88 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 88 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL Championship_2026-12-12_e401880095",
+   "event": "401880095",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20Championship_2026-12-12_e401880095",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL Championship games (2026-09-01 to 2026-12-29)",
+   "pageClauses": [
+    "Few nights on the EFL Championship archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL League One_2026-12-12_e401880065",
+   "event": "401880065",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20League%20One_2026-12-12_e401880065",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Notts County took care of Plymouth without breaking from the season's ordinary pattern."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL League One games (2026-08-15 to 2026-12-29)",
+   "pageClauses": [
+    "Notts County took care of Plymouth without breaking from the season's ordinary pattern."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "EFL League One_2026-12-12_e401880705",
+   "event": "401880705",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=EFL%20League%20One_2026-12-12_e401880705",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Reading took care of Burton Albion without breaking from the season's ordinary pattern."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived EFL League One games (2026-08-15 to 2026-12-29)",
+   "pageClauses": [
+    "Reading took care of Burton Albion without breaking from the season's ordinary pattern."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"Toulouse secured a 3-2 victory over Rennes at Stadium Municipal de Toulouse as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 136,
+    "start": "Toulouse secured a 3-2 victory over Rennes at Stadium Munici",
+    "end": "as S. Oppong, C. Tengstedt, and T. Jørgensen scored tonight."
+   },
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": "outbox/tonight-archive-brief-probe-webkit-twelve-tablet.png",
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Ligue 1_2026-12-12_e401876370",
+   "event": "401876370",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Ligue%201_2026-12-12_e401876370",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "PSG took care of Paris FC without breaking from the season's ordinary pattern."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "PSG took care of Paris FC without breaking from the season's ordinary pattern."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 779,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Ligue 1_2026-12-12_e401876373",
+   "event": "401876373",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Ligue%201_2026-12-12_e401876373",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Le Havre AC took care of Le Mans without breaking from the season's ordinary pattern.",
+    "In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: \"Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Le Havre AC took care of Le Mans without breaking from the season's ordinary pattern.",
+    "In Le Havre AC's previous outing against Lens on 2026-12-05, FIELD noted: \"Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V. Sasso scored the lone goal 10 minutes into this match.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 116,
+    "start": "Le Havre AC defeated Lens 1-0 at Stade Bollaert-Delelis as V",
+    "end": "as V. Sasso scored the lone goal 10 minutes into this match."
+   },
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-09-19",
+   "gameId": "MLS_2026-09-19_e761819",
+   "event": "761819",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-09-19&game=MLS_2026-09-19_e761819",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Charlotte took the points even though D.C. United carried the better of the chances.",
+    "Still worth weighing: single-match finishing or goalkeeping variance.",
+    "When FIELD covered their meeting on 2026-08-22, the note was simple: \"Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived MLS games (2026-08-19 to 2026-12-18)",
+   "pageClauses": [
+    "Charlotte took the points even though D.C. United carried the better of the chances.",
+    "Still worth weighing: single-match finishing or goalkeeping variance.",
+    "When FIELD covered their meeting on 2026-08-22, the note was simple: \"Charlotte improved to 9-5-7 this season by defeating D.C. United 3-1 at Bank of America Stadium.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 96,
+    "start": "Charlotte improved to 9-5-7 this season by defeating D.C. Un",
+    "end": "son by defeating D.C. United 3-1 at Bank of America Stadium."
+   },
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873098",
+   "event": "401873098",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873098",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "Lions took care of Falcons without breaking from the season's ordinary pattern.",
+    "In Falcons' previous outing against Vikings on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\"",
+    "Falcons' recent fade in scoring margin carried straight into tonight."
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-06",
+   "gameId": "NFL_2026-12-06_e401873106",
+   "event": "401873106",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=NFL_2026-12-06_e401873106",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "A climb in Panthers' scoring margin stalled tonight.",
+    "In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\""
+   ],
+   "servedQuotedLine": "whole",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 250 archived NFL games (2026-08-28 to 2026-12-28)",
+   "pageClauses": [
+    "A climb in Panthers' scoring margin stalled tonight.",
+    "In Vikings' previous outing against Falcons on 2026-11-29, FIELD noted: \"Minnesota improved to 8-3 this season by defeating Atlanta 28-14 at U.S. Bank Stadium.\""
+   ],
+   "pageQuotedLine": "whole",
+   "quotedWords": {
+    "length": 86,
+    "start": "Minnesota improved to 8-3 this season by defeating Atlanta 2",
+    "end": "this season by defeating Atlanta 28-14 at U.S. Bank Stadium."
+   },
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  },
+  {
+   "date": "2026-12-12",
+   "gameId": "Serie A_2026-12-12_e401874982",
+   "event": "401874982",
+   "view": "tablet",
+   "screen": "820x1180",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-12&game=Serie%20A_2026-12-12_e401874982",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "servedQuotedLine": "none",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Routine hold · 160 archived Serie A games (2026-08-22 to 2026-12-20)",
+   "pageClauses": [
+    "Few nights on the Serie A archive matched this finish — it cleared 94 percent of stored games."
+   ],
+   "pageQuotedLine": "none",
+   "quotedWords": null,
+   "layout": {
+    "screenWidth": 820,
+    "blockLeft": 290,
+    "blockRight": 806,
+    "widestSentenceRight": 782,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "verdict": "PASS",
+   "why": []
+  }
+ ]
+}

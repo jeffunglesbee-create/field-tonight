@@ -1,0 +1,78 @@
+{
+ "generated_at": "2026-12-31T20:21:04.724Z",
+ "site": "https://field-tonight.jeffunglesbee.workers.dev",
+ "deployed_version": "fdb94f49f1e53fa3c4f2e04c5bdc9e5c6229928a",
+ "browser": "firefox",
+ "browser_version": "159.0",
+ "broken_on_purpose": "cut",
+ "coverage": "checked 1 page loads: 1 game(s) at 1 screen size(s) (phone 390x844) in firefox 159.0",
+ "verdict": "FAIL",
+ "break": {
+  "kind": "cut",
+  "applied": true,
+  "mustFailBecause": "the quoted line stops at a lone capital, or is empty",
+  "caught": true,
+  "said": "CAUGHT, for its own reason"
+ },
+ "counts": {
+  "passed": 0,
+  "failed": 1,
+  "notRead": 0,
+  "printAWholeQuotedLine": 0,
+  "printACutQuotedLine": 1,
+  "printNoQuotedLine": 0,
+  "quotedLineNotRead": 0,
+  "pageScrollsSideways": 0
+ },
+ "observations": [
+  {
+   "date": "2026-12-06",
+   "gameId": "Ligue 1_2026-12-06_e401876380",
+   "event": "401876380",
+   "view": "phone",
+   "screen": "390x844",
+   "url": "https://field-tonight.jeffunglesbee.workers.dev/?date=2026-12-06&game=Ligue%201_2026-12-06_e401876380",
+   "loaded": true,
+   "askedJournalism": 1,
+   "status": 200,
+   "servedClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"R.\""
+   ],
+   "servedQuotedLine": "cut",
+   "dossierOpen": true,
+   "blockPresent": true,
+   "kicker": "Quiet crack · 128 archived Ligue 1 games (2026-05-13 to 2026-12-13)",
+   "pageClauses": [
+    "Rennes finally got through the opening quarter-hour cleanly after a stretch of early concessions.",
+    "In Rennes' previous outing against Toulouse on 2026-11-29, FIELD noted: \"R.\""
+   ],
+   "pageQuotedLine": "cut",
+   "quotedWords": {
+    "length": 2,
+    "start": "R.",
+    "end": "R."
+   },
+   "layout": {
+    "screenWidth": 390,
+    "blockLeft": 14,
+    "blockRight": 376,
+    "widestSentenceRight": 376,
+    "blockInsideScreen": true,
+    "clausesInsideBlock": true,
+    "firstClauseTappable": true
+   },
+   "pageScrollsSideways": false,
+   "opened": "tap",
+   "receiptOpensOnTap": true,
+   "receiptInsideScreen": true,
+   "pageErrors": [],
+   "screenshot": null,
+   "breakApplied": true,
+   "verdict": "FAIL",
+   "why": [
+    "the quoted line stops at a lone capital, or is empty"
+   ]
+  }
+ ]
+}
