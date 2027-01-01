@@ -1,0 +1,53 @@
+{
+ "day": "2027-01-01",
+ "records": [
+  {
+   "day": "2027-01-01",
+   "capturedAt": "2027-01-01T18:16:05.993Z",
+   "site": "https://field-tonight.jeffunglesbee.workers.dev",
+   "version": "2720d18d43f5f91de48b8315672bee00ecb3b95a",
+   "field": {
+    "gameId": null,
+    "collapse": null,
+    "text": "FIELD'S PICK\n\nThe marquee game, ranked across the whole slate. A national broadcast counts IN ITS FAVOUR here — this is the opposite of Scout's Pick.\n\nPassed on tonight — no game cleared the bar.\n\nClosest on the board\nlevel with 4 others on the same signals\nDetroit Pistons vs Orlando Magic\nprime time\nToronto Raptors vs LA Clippers\nprime time\nMilwaukee Bucks vs Philadelphia 76ers\nprime time\nHouston Rockets vs Dallas Mavericks\nprime time\nUtah Jazz vs Boston Celtics\nprime time"
+   },
+   "scout": {
+    "gameId": "NBA_2027-01-01_e401910235",
+    "collapse": null,
+    "text": "SCOUT'S PICK\n\n\"The one game tonight you'd never find on your own, but definitely should watch.\" A national broadcast DISQUALIFIES a game here — the opposite of Field's Pick.\n\nSpurs @ Wizards\nlevel with 3 others on the same signals: Clippers @ Raptors; Mavericks @ Rockets; Celtics @ Jazz\nAlex Sarr is 10 rebounds from 1,000 career rebounds (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nSpurs 85%\nWatch (NBA TV)\n6 qualifiers already finished, so the pick has moved on.\nGates — Spurs @ Wizards\nGate 0 — already easy to find\nqualifies — no national-only broadcast\nGate A — series context\nno — no series context in league or series section\nGate B — a player near a milestone\nqualifies — Alex Sarr is 10 rebounds from 1,000 career rebounds (NBA.com)\nGate C — a matchup clash\nno — no top-5 offense meets a top-5 or bottom-5 defense in this matchup (ESPN)\nGate D — tournament stakes\ncannot tell — needs the game's note (not served on /context/date yet; the NBA Cup is played inside the league season)\nGate F — table stakes\nno — table stakes are read for the English leagues only\nGate E — coin-flip market\nno — the market had a favourite (Spurs 85%, Wizards 15%)\n\nBroadcast outlets not in the registry: YouTube"
+   },
+   "deep": [
+    {
+     "window": "w1200",
+     "gameId": "EFL Championship_2027-01-01_e401879663",
+     "text": "12pm · 32 games\nBurnley v Sheffield Utd\nBurnley (22nd, 20 pts) is 0 points from the mid-table / Relegation line; Sheffield Utd (11th, 36 pts) is 2 points from the Promotion Playoffs / mid-table line (ESPN)\nChosen as the only unfinished game that qualifies.\nSheffield Utd 42% · Draw 29%\nTurf Moor · open air\nWatch free (CBS Sports Golazo)\n6 qualifiers already finished in this window."
+    },
+    {
+     "window": "w1400",
+     "gameId": null,
+     "text": "2pm · 1 game\n\nNo deep cut in this window: none of its 1 game qualifies."
+    },
+    {
+     "window": "w1600",
+     "gameId": "NHL_2027-01-01_e401893045",
+     "text": "4pm · 9 games\nFlyers @ Sharks\nthe market had it level before the game (Flyers 50%, Sharks 50%)\nChosen as the only game that qualifies.\nCoin-flip (50/50)\nWatch (ESPN+)"
+    },
+    {
+     "window": "w1930",
+     "gameId": "NBA_2027-01-01_e401910237",
+     "text": "7:30pm · 6 games\nClippers @ Raptors\nlevel with 1 other on the same signals: Mavericks @ Rockets\nRJ Barrett is 5 points from 500 points this season (NBA.com)\nChosen as its qualifying gate comes first in the documented order.\nRaptors 73%\nWatch (NBA League Pass)"
+    },
+    {
+     "window": "w2200",
+     "gameId": "NBA_2027-01-01_e401910240",
+     "text": "10pm · 1 game\nCeltics @ Jazz\nJayson Tatum is 45 points from 15,000 career points (NBA.com)\nChosen as the only game that qualifies.\nCeltics 74%\nWatch (NBA League Pass)"
+    }
+   ],
+   "duplicates": [],
+   "tiersNamed": [
+    "scout",
+    "deep"
+   ]
+  }
+ ]
+}
